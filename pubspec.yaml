@@ -22,8 +22,12 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/story_01/
+    - assets/images/story_02/
     - assets/icons/
     - assets/audio/
+    - assets/audio/story_01/
+    - assets/audio/story_02/
     - assets/lottie/
     - assets/fonts/
     - assets/placeholders/
