@@ -1,0 +1,313 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+
+import '../models/activity_attempt.dart';
+import '../models/size_item.dart';
+import '../widgets/draggable_size_item.dart';
+import '../widgets/mascot_guide.dart';
+import '../widgets/shared_next_button.dart';
+import '../widgets/size_sorting_basket.dart';
+
+const List<SizeItem> _allItems = [
+  SizeItem(
+    id: 'big-coconut',
+    imagePath: 'assets/images/math-func/big-coconut.png',
+    category: SizeCategory.big,
+  ),
+  SizeItem(
+    id: 'big-teddy',
+    imagePath: 'assets/images/math-func/big-teddy.png',
+    category: SizeCategory.big,
+  ),
+  SizeItem(
+    id: 'lime',
+    imagePath: 'assets/images/math-func/lime.png',
+    category: SizeCategory.small,
+  ),
+  SizeItem(
+    id: 'small-ball',
+    imagePath: 'assets/images/math-func/small-ball.png',
+    category: SizeCategory.small,
+  ),
+];
+
+class BigSmallSortScene extends StatefulWidget {
+  const BigSmallSortScene({super.key});
+
+  @override
+  State<BigSmallSortScene> createState() => _BigSmallSortSceneState();
+}
+
+class _BigSmallSortSceneState extends State<BigSmallSortScene>
+    with TickerProviderStateMixin {
+  final Set<String> _sortedIds = {};
+  final Set<String> _removingIds = {};
+  final List<SizeItem> _bigBasket = [];
+  final List<SizeItem> _smallBasket = [];
+
+  late final SortingAttempt _attempt;
+  late final AnimationController _successCtrl;
+  late final Animation<double> _successAnim;
+  late final AnimationController _entranceCtrl;
+  late final Animation<Offset> _entranceSlide;
+  late final Animation<double> _entranceFade;
+
+  bool _completed = false;
+  String _subtitle = 'ලොකු දේවල් ලොකු කූඩයට, කුඩා දේවල් කුඩා කූඩයට දාමු.';
+  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+
+  @override
+  void initState() {
+    super.initState();
+    _attempt = SortingAttempt(
+      activityId: 'NUM_BIG_SMALL_001',
+      ageBand: '3-4',
+      concept: 'big_small_comparison',
+      itemsTotal: _allItems.length,
+    );
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    _entranceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 450));
+    _entranceSlide =
+        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+      CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
+    );
+    _entranceFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeIn),
+    );
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _successCtrl.dispose();
+    _entranceCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onCorrectDrop(SizeItem item) {
+    if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
+    _attempt.correctDrops++;
+    if (item.category == SizeCategory.big) {
+      _bigBasket.add(item);
+    } else {
+      _smallBasket.add(item);
+    }
+    setState(() {
+      _removingIds.add(item.id);
+      _subtitle = 'හොඳයි! දිගටම කරමු. 👍';
+    });
+    Future.delayed(const Duration(milliseconds: 320), () {
+      if (!mounted) return;
+      setState(() {
+        _removingIds.remove(item.id);
+        _sortedIds.add(item.id);
+      });
+      if (_sortedIds.length == _allItems.length) {
+        _attempt.recordCompletion();
+        setState(() {
+          _completed = true;
+          _subtitle = 'හරිම හොඳයි! ලොකු සහ කුඩා දේවල් හරි ලෙස වෙන් කළා. 🎉';
+          _mascotAsset = 'assets/images/math-func/bunny-smile.png';
+        });
+        _successCtrl.forward(from: 0);
+      }
+    });
+  }
+
+  void _onDragCanceled() {
+    if (_completed) return;
+    _attempt.wrongDrops++;
+    setState(() {
+      _subtitle = 'තව වරක් බලමු. මේක ලොකුද කුඩාද? 🤔';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Use big-small.jpg as background
+          Image.asset(
+            'assets/images/math-func/picnic-background.png',
+            fit: BoxFit.cover,
+          ),
+          Container(color: const Color(0xFF673AB7).withOpacity(0.12)),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Proportional heights so portrait AND landscape both fit exactly
+                final double h = constraints.maxHeight;
+                final double itemsH = (h * 0.23).clamp(78.0, 115.0);
+                const double topPad = 10;
+                const double gap1 = 8;
+                const double gap2 = 8;
+                const double botPad = 8;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: topPad),
+                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                    SizedBox(height: gap1),
+                    Expanded(child: _buildBasketRow(120)), // 120 is just a fallback height parameter, the basket row itself uses layoutbuilder inside anyway or expands
+                    SizedBox(height: gap2),
+                    if (!_completed)
+                      SizedBox(height: itemsH, child: _buildItemsArea()),
+                    SizedBox(height: botPad),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (_completed) _buildSuccessOverlay(),
+          if (_completed)
+            Positioned(
+              bottom: 24,
+              right: 24,
+              child: ScaleTransition(
+                scale: _successAnim,
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBasketRow(double basketAreaH) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        // Bottom-align: baskets sit on the same "ground"
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(
+            child: SizeSortingBasket(
+              category: SizeCategory.big,
+              droppedItems: _bigBasket,
+              onCorrectDrop: _onCorrectDrop,
+              maxHeight: basketAreaH - 8,
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: SizeSortingBasket(
+              category: SizeCategory.small,
+              droppedItems: _smallBasket,
+              onCorrectDrop: _onCorrectDrop,
+              maxHeight: basketAreaH - 8,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildItemsArea() {
+    return LayoutBuilder(
+      builder: (ctx, constraints) {
+        final double slotH = constraints.maxHeight;
+        // Item images scale with available slot height; big items stay larger than small
+        final double bigSz = (slotH * 0.70).clamp(36.0, 72.0);
+        final double smallSz = (slotH * 0.55).clamp(28.0, 52.0);
+
+        return ClipRect(
+          child: SlideTransition(
+            position: _entranceSlide,
+            child: FadeTransition(
+              opacity: _entranceFade,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: _allItems.map((item) {
+                    final isSorted = _sortedIds.contains(item.id);
+                    final isRemoving = _removingIds.contains(item.id);
+                    final double sz =
+                        item.category == SizeCategory.big ? bigSz : smallSz;
+                    // Fixed-width slot per item to prevent layout shift
+                    return SizedBox(
+                      width: bigSz + 8,
+                      height: slotH,
+                      child: Center(
+                        child: AnimatedOpacity(
+                          duration: const Duration(milliseconds: 260),
+                          opacity: (isSorted || isRemoving) ? 0.0 : 1.0,
+                          child: AnimatedScale(
+                            duration: const Duration(milliseconds: 260),
+                            scale: (isSorted || isRemoving) ? 0.2 : 1.0,
+                            curve: Curves.easeIn,
+                            child: isSorted
+                                ? const SizedBox.shrink()
+                                : DraggableSizeItem(
+                                    key: ValueKey(item.id),
+                                    item: item,
+                                    size: sz,
+                                    onDragCanceled: _onDragCanceled,
+                                  ),
+                          ),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSuccessOverlay() {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _successCtrl,
+        builder: (context, _) {
+          final t = _successCtrl.value;
+          final opacity =
+              (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
+          return Opacity(
+            opacity: opacity,
+            child: const Stack(children: [
+              _StarParticle(top: 0.14, left: 0.08, emoji: '⭐'),
+              _StarParticle(top: 0.10, left: 0.78, emoji: '🌟'),
+              _StarParticle(top: 0.22, left: 0.48, emoji: '✨'),
+              _StarParticle(top: 0.32, left: 0.18, emoji: '⭐'),
+              _StarParticle(top: 0.28, left: 0.72, emoji: '🌟'),
+              _StarParticle(top: 0.40, left: 0.38, emoji: '✨'),
+            ]),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StarParticle extends StatelessWidget {
+  const _StarParticle(
+      {required this.top, required this.left, required this.emoji});
+  final double top;
+  final double left;
+  final String emoji;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = MediaQuery.of(context).size;
+    return Positioned(
+      top: s.height * top,
+      left: s.width * left,
+      child: Text(emoji, style: const TextStyle(fontSize: 48)),
+    );
+  }
+}
