@@ -1,8 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-
 import '../models/story_model.dart';
 
 class StoryBookScreen extends StatefulWidget {
@@ -24,23 +22,8 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   late final List<_BookPage> _pages = _buildPages();
 
   @override
-  void initState() {
-    super.initState();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
-  }
-
-  @override
   void dispose() {
     _audioTimer?.cancel();
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
     super.dispose();
   }
 
@@ -51,6 +34,9 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       pages.add(_BookPage(type: _PageType.story, index: i));
     }
     pages.add(const _BookPage(type: _PageType.vocabulary));
+    for (int i = 0; i < widget.story.vocabulary.length; i++) {
+      pages.add(_BookPage(type: _PageType.vocabWord, index: i));
+    }
     for (int i = 0; i < widget.story.questions.length; i++) {
       pages.add(_BookPage(type: _PageType.question, index: i));
     }
@@ -110,12 +96,6 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     if (_currentPage > 0) _goToPage(_currentPage - 1, forward: false);
   }
 
-  bool get _canGoNext {
-    final page = _pages[_currentPage];
-    if (page.type == _PageType.story) return _audioFinished;
-    return _currentPage < _pages.length - 1;
-  }
-
   @override
   Widget build(BuildContext context) {
     final page = _pages[_currentPage];
@@ -135,7 +115,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 4),
+                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
                 child: Stack(
                   children: [
                     // ── Animated page spread ──────────────────────────────
@@ -245,21 +225,6 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
               ),
             ),
 
-            // ── Bottom bar ────────────────────────────────────────────────
-            _BookNavBar(
-              currentPage: _currentPage,
-              totalPages: _pages.length,
-              canGoBack: _currentPage > 0,
-              canGoNext: _canGoNext,
-              isLastPage: isLast,
-              isStoryPage: isStory,
-              audioPlaying: _audioPlaying,
-              audioFinished: _audioFinished,
-              onPrevious: () => _goToPage(_currentPage - 1, forward: false),
-              onNext: () => _goToPage(_currentPage + 1),
-              onPlay: _startAudio,
-              onClose: () => Navigator.of(context).pop(),
-            ),
           ],
         ),
       ),
@@ -267,6 +232,11 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   }
 
   Widget _buildBookSpread(BuildContext context, _BookPage page) {
+    // Story pages use full-width image with subtitle overlay
+    if (page.type == _PageType.story) {
+      return _buildStorySpread(page);
+    }
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(8),
@@ -302,6 +272,178 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     );
   }
 
+  // Story pages: full-width illustration with subtitle bar at the bottom
+  Widget _buildStorySpread(_BookPage page) {
+    final sp = widget.story.scriptPages[page.index];
+    final totalStoryPages = widget.story.scriptPages.length;
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.5),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(8),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // ── Full-width story illustration ──────────────────────
+            sp.imagePath != null
+                ? Image.asset(
+                    sp.imagePath!,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => _storyPlaceholder(),
+                  )
+                : _storyPlaceholder(),
+
+            // ── Bottom gradient fade behind subtitle ───────────────
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.82),
+                    ],
+                  ),
+                ),
+                padding: const EdgeInsets.fromLTRB(24, 48, 24, 18),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Subtitle text
+                    Text(
+                      sp.text,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        height: 1.65,
+                        shadows: [
+                          Shadow(
+                            color: Colors.black,
+                            blurRadius: 6,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+
+                    // Controls row
+                    Row(
+                      children: [
+                        // Audio button
+                        GestureDetector(
+                          onTap: _startAudio,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _audioPlaying
+                                  ? const Color(0xFFFF8F00)
+                                  : const Color(0xFF0D8B6F),
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _audioPlaying
+                                      ? Icons.pause_rounded
+                                      : Icons.volume_up_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _audioPlaying
+                                      ? 'නතර කරන්න'
+                                      : 'සවන් දෙමු',
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        const Spacer(),
+
+                        // Listened confirmation
+                        if (_audioFinished)
+                          const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.check_circle_rounded,
+                                  color: Color(0xFF81C784), size: 20),
+                              SizedBox(width: 5),
+                              Text(
+                                'ඉදිරියට යන්න!',
+                                style: TextStyle(
+                                  color: Color(0xFF81C784),
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+
+                        const SizedBox(width: 12),
+
+                        // Page counter
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 5),
+                          decoration: BoxDecoration(
+                            color: Colors.black54,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: Text(
+                            'පිටුව ${page.index + 1} / $totalStoryPages',
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _storyPlaceholder() {
+    return Container(
+      color: const Color(0xFFE8F5E9),
+      child: const Center(
+        child: Icon(Icons.image_rounded, size: 80, color: Color(0xFF81C784)),
+      ),
+    );
+  }
+
   Widget _buildLeftPage(BuildContext context, _BookPage page) {
     switch (page.type) {
       case _PageType.cover:
@@ -315,6 +457,13 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
           label: 'නව වචන',
           subtitle: 'අලුත් වචන ඉගෙනගනිමු',
           color: Color(0xFF1565C0),
+        );
+      case _PageType.vocabWord:
+        final w = widget.story.vocabulary[page.index];
+        return _VocabWordImagePage(
+          word: w,
+          index: page.index,
+          total: widget.story.vocabulary.length,
         );
       case _PageType.question:
         final q = widget.story.questions[page.index];
@@ -355,7 +504,9 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
           onPlay: _startAudio,
         );
       case _PageType.vocabulary:
-        return _VocabPage(words: widget.story.vocabulary);
+        return _VocabIntroPage(count: widget.story.vocabulary.length);
+      case _PageType.vocabWord:
+        return _VocabWordTextPage(word: widget.story.vocabulary[page.index]);
       case _PageType.question:
         return _QuestionPage(
           question: widget.story.questions[page.index],
@@ -372,7 +523,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
 
 // ─── Page type model ──────────────────────────────────────────────────────────
 
-enum _PageType { cover, story, vocabulary, question, speakAfterMe, parentActivity }
+enum _PageType { cover, story, vocabulary, vocabWord, question, speakAfterMe, parentActivity }
 
 class _BookPage {
   const _BookPage({required this.type, this.index = 0});
@@ -434,168 +585,6 @@ class _BookTopBar extends StatelessWidget {
   }
 }
 
-// ─── Bottom nav bar ───────────────────────────────────────────────────────────
-
-class _BookNavBar extends StatelessWidget {
-  const _BookNavBar({
-    required this.currentPage,
-    required this.totalPages,
-    required this.canGoBack,
-    required this.canGoNext,
-    required this.isLastPage,
-    required this.isStoryPage,
-    required this.audioPlaying,
-    required this.audioFinished,
-    required this.onPrevious,
-    required this.onNext,
-    required this.onPlay,
-    required this.onClose,
-  });
-
-  final int currentPage;
-  final int totalPages;
-  final bool canGoBack;
-  final bool canGoNext;
-  final bool isLastPage;
-  final bool isStoryPage;
-  final bool audioPlaying;
-  final bool audioFinished;
-  final VoidCallback onPrevious;
-  final VoidCallback onNext;
-  final VoidCallback onPlay;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Back button
-          _NavButton(
-            icon: Icons.arrow_back_ios_new_rounded,
-            label: 'පෙර',
-            onPressed: canGoBack ? onPrevious : null,
-            color: Colors.white,
-          ),
-          const SizedBox(width: 16),
-
-          // Progress dots
-          Expanded(
-            child: _PageDots(current: currentPage, total: totalPages),
-          ),
-          const SizedBox(width: 16),
-
-          // Story page: show play button + next (disabled if audio not done)
-          if (isStoryPage) ...[
-            _NavButton(
-              icon: audioPlaying
-                  ? Icons.pause_rounded
-                  : Icons.volume_up_rounded,
-              label: audioPlaying ? 'නතර' : 'ඇසෙමු',
-              onPressed: onPlay,
-              color: const Color(0xFFFFD54F),
-            ),
-            const SizedBox(width: 12),
-            _NavButton(
-              icon: Icons.arrow_forward_ios_rounded,
-              label: audioFinished ? 'ඊළඟ' : 'ඇහෙන්නන්',
-              onPressed: canGoNext ? onNext : null,
-              color: audioFinished
-                  ? const Color(0xFF81C784)
-                  : Colors.white38,
-            ),
-          ] else if (isLastPage) ...[
-            _NavButton(
-              icon: Icons.check_circle_rounded,
-              label: 'නිමාවිය',
-              onPressed: onClose,
-              color: const Color(0xFF81C784),
-            ),
-          ] else ...[
-            _NavButton(
-              icon: Icons.arrow_forward_ios_rounded,
-              label: 'ඊළඟ',
-              onPressed: canGoNext ? onNext : null,
-              color: Colors.white,
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _NavButton extends StatelessWidget {
-  const _NavButton({
-    required this.icon,
-    required this.label,
-    required this.onPressed,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final VoidCallback? onPressed;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final enabled = onPressed != null;
-    return GestureDetector(
-      onTap: onPressed,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon,
-              color: enabled ? color : Colors.white24, size: 28),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: TextStyle(
-              color: enabled ? color : Colors.white24,
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _PageDots extends StatelessWidget {
-  const _PageDots({required this.current, required this.total});
-
-  final int current;
-  final int total;
-
-  @override
-  Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: List.generate(total, (i) {
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 250),
-            margin: const EdgeInsets.symmetric(horizontal: 3),
-            width: i == current ? 20 : 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: i == current
-                  ? const Color(0xFFFFD54F)
-                  : Colors.white38,
-              borderRadius: BorderRadius.circular(3),
-            ),
-          );
-        }),
-      ),
-    );
-  }
-}
-
 // ─── Page widgets ─────────────────────────────────────────────────────────────
 
 class _CoverLeftPage extends StatelessWidget {
@@ -605,28 +594,38 @@ class _CoverLeftPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFFFF8E1),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          if (story.coverImagePath != null)
-            Image.asset(
-              story.coverImagePath!,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => _coverPlaceholder(),
-            )
-          else
-            _coverPlaceholder(),
-        ],
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF9C4), Color(0xFFE8F5E9)],
+        ),
+      ),
+      padding: const EdgeInsets.all(10),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: story.coverImagePath != null
+            ? Image.asset(
+                story.coverImagePath!,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => _coverPlaceholder(),
+              )
+            : _coverPlaceholder(),
       ),
     );
   }
 
   Widget _coverPlaceholder() {
     return Container(
-      color: const Color(0xFFE0F2EE),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFB2DFDB), Color(0xFF80CBC4)],
+        ),
+      ),
       child: const Center(
-        child: Icon(Icons.menu_book_rounded, size: 100, color: Color(0xFF0D8B6F)),
+        child: Icon(Icons.menu_book_rounded, size: 100, color: Color(0xFF00695C)),
       ),
     );
   }
@@ -639,63 +638,217 @@ class _CoverRightPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFFFF8E1),
-      padding: const EdgeInsets.all(32),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFFDE7), Color(0xFFF0FFF4)],
+        ),
+      ),
+      child: Stack(
         children: [
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: const Color(0xFF0D8B6F),
-              borderRadius: BorderRadius.circular(8),
-            ),
-            child: Text(
-              story.theme,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w700,
+          // Decorative background circles
+          const Positioned(top: -24, right: -24,
+              child: _BgCircle(80, Color(0xFFFFEB3B), 0.28)),
+          const Positioned(bottom: -18, left: -18,
+              child: _BgCircle(64, Color(0xFF0D8B6F), 0.16)),
+          const Positioned(top: 44, left: -14,
+              child: _BgCircle(38, Color(0xFFFF7043), 0.20)),
+          const Positioned(bottom: 44, right: 24,
+              child: _BgCircle(22, Color(0xFF1565C0), 0.18)),
+
+          // Content
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 16, 24, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Theme chip
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0D8B6F),
+                    borderRadius: BorderRadius.circular(20),
                   ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.local_library_rounded,
+                          size: 12, color: Colors.white),
+                      const SizedBox(width: 5),
+                      Text(
+                        story.theme,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                // Title
+                Text(
+                  story.title,
+                  style: const TextStyle(
+                    fontSize: 23,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A1A1A),
+                    height: 1.25,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Stats row
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    _CoverStatBadge(
+                      value: '${story.scriptPages.length}',
+                      label: 'පිටු',
+                      icon: Icons.auto_stories_rounded,
+                      color: const Color(0xFF0D8B6F),
+                    ),
+                    _CoverStatBadge(
+                      value: '${story.vocabulary.length}',
+                      label: 'වචන',
+                      icon: Icons.abc_rounded,
+                      color: const Color(0xFF1565C0),
+                    ),
+                    _CoverStatBadge(
+                      value: '${story.questions.length}',
+                      label: 'ප්‍රශ්න',
+                      icon: Icons.quiz_rounded,
+                      color: const Color(0xFFE65100),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 16),
+
+                // Branding
+                Row(
+                  children: [
+                    Icon(Icons.auto_stories_rounded,
+                        size: 13, color: Colors.grey[400]),
+                    const SizedBox(width: 5),
+                    Text(
+                      'Early Learning App',
+                      style: TextStyle(
+                        color: Colors.grey[400],
+                        fontSize: 11,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 24),
-          Text(
-            story.title,
-            style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF1A1A1A),
-                  height: 1.3,
-                ),
-          ),
-          const SizedBox(height: 32),
-          const Divider(),
-          const SizedBox(height: 16),
-          const _CoverStat(icon: Icons.auto_stories_rounded,
-              text: 'Early Learning App'),
         ],
       ),
     );
   }
 }
 
-class _CoverStat extends StatelessWidget {
-  const _CoverStat({required this.icon, required this.text});
-  final IconData icon;
-  final String text;
+// ─── Shared decorative helpers ────────────────────────────────────────────────
+
+class _BgCircle extends StatelessWidget {
+  const _BgCircle(this.size, this.color, this.opacity);
+  final double size;
+  final Color color;
+  final double opacity;
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: const Color(0xFF0D8B6F)),
-        const SizedBox(width: 8),
-        Text(text,
-            style: Theme.of(context)
-                .textTheme
-                .bodySmall
-                ?.copyWith(color: Colors.grey)),
-      ],
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: opacity),
+        shape: BoxShape.circle,
+      ),
+    );
+  }
+}
+
+class _CoverStatBadge extends StatelessWidget {
+  const _CoverStatBadge({
+    required this.value,
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
+  final String value;
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: color.withValues(alpha: 0.28)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 5),
+          Text(
+            value,
+            style: TextStyle(
+              color: color,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          const SizedBox(width: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: color,
+              fontSize: 11,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LetterBubble extends StatelessWidget {
+  const _LetterBubble(this.letter, this.color);
+  final String letter;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 36,
+      height: 36,
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.15),
+        shape: BoxShape.circle,
+        border: Border.all(color: color.withValues(alpha: 0.35), width: 1.5),
+      ),
+      child: Center(
+        child: Text(
+          letter,
+          style: TextStyle(
+            color: color,
+            fontSize: 15,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -794,11 +947,12 @@ class _StoryTextPage extends StatelessWidget {
             child: Center(
               child: Text(
                 text,
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                      height: 2.0,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1A1A1A),
-                    ),
+                style: const TextStyle(
+                  fontSize: 20,
+                  height: 1.9,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFF1A1A1A),
+                ),
               ),
             ),
           ),
@@ -882,124 +1036,420 @@ class _SectionIconPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final mid = Color.lerp(color, Colors.black, 0.20)!;
     return Container(
-      color: color.withValues(alpha: 0.08),
-      child: Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.15),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(icon, size: 56, color: color),
-            ),
-            const SizedBox(height: 20),
-            Text(
-              label,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: color,
-                  ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              style: Theme.of(context)
-                  .textTheme
-                  .bodyMedium
-                  ?.copyWith(color: Colors.grey[600]),
-            ),
-          ],
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color.lerp(color, Colors.white, 0.25)!, mid],
         ),
+      ),
+      child: Stack(
+        children: [
+          // Background decoration circles
+          const Positioned(top: -32, right: -32,
+              child: _BgCircle(130, Colors.white, 0.10)),
+          const Positioned(bottom: -22, left: -22,
+              child: _BgCircle(100, Colors.white, 0.08)),
+          const Positioned(top: 22, left: 16,
+              child: _BgCircle(32, Colors.white, 0.13)),
+          const Positioned(bottom: 28, right: 28,
+              child: _BgCircle(20, Colors.white, 0.16)),
+
+          // Content
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Icon in white circle
+                Container(
+                  width: 90,
+                  height: 90,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.50),
+                        width: 2.5),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.14),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Icon(icon, size: 46, color: Colors.white),
+                ),
+                const SizedBox(height: 18),
+
+                // Label
+                Text(
+                  label,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 0.3,
+                    shadows: [
+                      Shadow(
+                          color: Colors.black26,
+                          blurRadius: 8,
+                          offset: Offset(0, 2)),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+
+                // Subtitle pill
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.20),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.40),
+                        width: 1.5),
+                  ),
+                  child: Text(
+                    subtitle,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      fontSize: 10,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-class _VocabPage extends StatelessWidget {
-  const _VocabPage({required this.words});
-  final List<StoryVocabWord> words;
+class _VocabIntroPage extends StatelessWidget {
+  const _VocabIntroPage({required this.count});
+  final int count;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFF3F0FF),
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFFE8EAF6), Color(0xFFEDE7F6)],
+        ),
+      ),
+      child: Stack(
         children: [
-          Text(
-            'නව වචන',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF1565C0),
+          // Decorative letter bubbles
+          const Positioned(top: 12, right: 14,
+              child: _LetterBubble('A', Color(0xFF1565C0))),
+          const Positioned(top: 52, right: 60,
+              child: _LetterBubble('ක', Color(0xFF0D8B6F))),
+          const Positioned(bottom: 16, right: 18,
+              child: _LetterBubble('B', Color(0xFFE65100))),
+          const Positioned(bottom: 52, left: 14,
+              child: _LetterBubble('ම', Color(0xFF6A1B9A))),
+          const Positioned(top: 16, left: 48,
+              child: _LetterBubble('C', Color(0xFF00838F))),
+
+          // Main content
+          Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                // Count badge
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 24, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1565C0),
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF1565C0).withValues(alpha: 0.35),
+                        blurRadius: 16,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    'වචන $count ක්',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 26,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                 ),
+                const SizedBox(height: 12),
+
+                const Text(
+                  'ඉගෙනගනිමු!',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1565C0),
+                  ),
+                ),
+                const SizedBox(height: 12),
+
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 18, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.70),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                        color: const Color(0xFF1565C0).withValues(alpha: 0.22)),
+                  ),
+                  child: const Text(
+                    'පින්තූරය බලා\nවචනය කියන්න',
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Color(0xFF283593),
+                      fontWeight: FontWeight.w700,
+                      height: 1.5,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ],
+            ),
           ),
-          const SizedBox(height: 12),
-          Expanded(
-            child: GridView.builder(
-              itemCount: words.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                childAspectRatio: 2.2,
-                crossAxisSpacing: 10,
-                mainAxisSpacing: 10,
+        ],
+      ),
+    );
+  }
+}
+
+class _VocabWordImagePage extends StatelessWidget {
+  const _VocabWordImagePage({
+    required this.word,
+    required this.index,
+    required this.total,
+  });
+  final StoryVocabWord word;
+  final int index;
+  final int total;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: const Color(0xFFF8F9FF),
+      child: Stack(
+        children: [
+          // Full illustration — BoxFit.contain so nothing is cropped
+          Positioned.fill(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 44, 16, 72),
+              child: word.imagePath != null
+                  ? Image.asset(
+                      word.imagePath!,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) => _placeholder(),
+                    )
+                  : _placeholder(),
+            ),
+          ),
+
+          // Word number badge — small, top-left, unobtrusive
+          Positioned(
+            top: 10,
+            left: 10,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1565C0).withValues(alpha: 0.90),
+                borderRadius: BorderRadius.circular(20),
               ),
-              itemBuilder: (context, i) {
-                final w = words[i];
-                return Card(
-                  elevation: 2,
-                  child: Padding(
+              child: Text(
+                '${index + 1} / $total',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+
+          // Sinhala word banner at the bottom of the image page
+          Positioned(
+            left: 10,
+            right: 10,
+            bottom: 10,
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              decoration: BoxDecoration(
+                color: const Color(0xFF1565C0),
+                borderRadius: BorderRadius.circular(18),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF1565C0).withValues(alpha: 0.35),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Text(
+                word.word,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 26,
+                  fontWeight: FontWeight.w900,
+                  height: 1.1,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _placeholder() {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFFBBDEFB),
+      ),
+      child: const Center(
+        child: Icon(Icons.image_rounded, size: 72, color: Color(0xFF1565C0)),
+      ),
+    );
+  }
+}
+
+class _VocabWordTextPage extends StatelessWidget {
+  const _VocabWordTextPage({required this.word});
+  final StoryVocabWord word;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF1976D2), Color(0xFF0D47A1)],
+        ),
+      ),
+      child: Stack(
+        children: [
+          const Positioned(
+              top: -28, right: -28,
+              child: _BgCircle(110, Colors.white, 0.08)),
+          const Positioned(
+              bottom: -32, left: -32,
+              child: _BgCircle(130, Colors.white, 0.06)),
+          const Positioned(
+              top: 30, left: 12,
+              child: _BgCircle(28, Colors.white, 0.12)),
+          const Positioned(
+              bottom: 36, right: 18,
+              child: _BgCircle(20, Colors.white, 0.10)),
+
+          Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // "say it" prompt
+                  Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 12, vertical: 8),
-                    child: Row(
+                        horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.15),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.30)),
+                    ),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
-                        if (w.imagePath != null)
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(6),
-                            child: Image.asset(
-                              w.imagePath!,
-                              width: 40,
-                              height: 40,
-                              fit: BoxFit.cover,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.image_rounded,
-                                size: 36,
-                                color: Color(0xFF1565C0),
-                              ),
-                            ),
-                          )
-                        else
-                          const Icon(Icons.image_rounded,
-                              size: 36, color: Color(0xFF1565C0)),
-                        const SizedBox(width: 10),
-                        Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              w.word,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .titleMedium
-                                  ?.copyWith(fontWeight: FontWeight.w900),
-                            ),
-                            if (w.meaning != null)
-                              Text(w.meaning!,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .bodySmall
-                                      ?.copyWith(color: Colors.grey[600])),
-                          ],
+                        Icon(Icons.volume_up_rounded,
+                            size: 14, color: Colors.white70),
+                        SizedBox(width: 6),
+                        Text(
+                          'නිවැරදිව කියවන්න',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                );
-              },
+                  const SizedBox(height: 18),
+
+                  // Huge Sinhala word
+                  Text(
+                    word.word,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 52,
+                      fontWeight: FontWeight.w900,
+                      height: 1.0,
+                      shadows: [
+                        Shadow(
+                            color: Colors.black26,
+                            blurRadius: 10,
+                            offset: Offset(0, 3)),
+                      ],
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+
+                  if (word.meaning != null) ...[
+                    const SizedBox(height: 16),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 9),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.20),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.35),
+                            width: 1.5),
+                      ),
+                      child: Text(
+                        word.meaning!,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          letterSpacing: 0.4,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  const SizedBox(height: 20),
+                  // Star row
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      3,
+                      (_) => const Padding(
+                        padding: EdgeInsets.symmetric(horizontal: 4),
+                        child: Icon(Icons.star_rounded,
+                            color: Color(0xFFFFD54F), size: 24),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ],
@@ -1108,64 +1558,116 @@ class _SpeakAfterMePageState extends State<_SpeakAfterMePage> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFF3E5F5),
-      padding: const EdgeInsets.all(28),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF3E5F5), Color(0xFFEDE7F6)],
+        ),
+      ),
+      padding: const EdgeInsets.all(16),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'මා පසුපස කියමු',
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: const Color(0xFF6A1B9A),
-                  fontWeight: FontWeight.w700,
-                ),
-          ),
-          const SizedBox(height: 24),
-          Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                  color: const Color(0xFF6A1B9A).withValues(alpha: 0.3), width: 2),
-            ),
-            child: Text(
-              widget.sentence,
-              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF1A1A1A),
-                    height: 1.4,
-                  ),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          const SizedBox(height: 24),
+          // Compact header
           Row(
-            mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6A1B9A),
-                  foregroundColor: Colors.white,
+              Container(
+                width: 32,
+                height: 32,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF6A1B9A),
+                  borderRadius: BorderRadius.circular(8),
                 ),
-                onPressed: () => setState(() => _playing = !_playing),
-                icon: Icon(_playing
-                    ? Icons.pause_rounded
-                    : Icons.volume_up_rounded),
-                label: Text(_playing ? 'නතර' : 'ඇසෙමු'),
+                child: const Icon(Icons.record_voice_over_rounded,
+                    size: 18, color: Colors.white),
               ),
-              const SizedBox(width: 12),
-              ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      _recorded ? const Color(0xFF43A047) : Colors.grey,
-                  foregroundColor: Colors.white,
+              const SizedBox(width: 8),
+              const Text(
+                'මා පසුපස කියමු',
+                style: TextStyle(
+                  color: Color(0xFF6A1B9A),
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15,
                 ),
-                onPressed: () => setState(() => _recorded = !_recorded),
-                icon: Icon(_recorded
-                    ? Icons.check_rounded
-                    : Icons.mic_rounded),
-                label: Text(_recorded ? 'හොඳයි!' : 'කියන්න'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+
+          // Sentence box — fills all remaining space
+          Expanded(
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                    color: const Color(0xFF6A1B9A).withValues(alpha: 0.30),
+                    width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF6A1B9A).withValues(alpha: 0.08),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Text(
+                  widget.sentence,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF1A1A1A),
+                    fontSize: 20,
+                    height: 1.45,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+
+          // Buttons row — full width, compact height
+          Row(
+            children: [
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6A1B9A),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => setState(() => _playing = !_playing),
+                  icon: Icon(
+                      _playing ? Icons.pause_rounded : Icons.volume_up_rounded,
+                      size: 18),
+                  label: Text(_playing ? 'නතර' : 'ඇසෙමු',
+                      style: const TextStyle(fontSize: 13)),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor:
+                        _recorded ? const Color(0xFF43A047) : Colors.grey,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
+                  ),
+                  onPressed: () => setState(() => _recorded = !_recorded),
+                  icon: Icon(
+                      _recorded ? Icons.check_rounded : Icons.mic_rounded,
+                      size: 18),
+                  label: Text(_recorded ? 'හොඳයි!' : 'කියන්න',
+                      style: const TextStyle(fontSize: 13)),
+                ),
               ),
             ],
           ),
@@ -1182,59 +1684,135 @@ class _ParentActivityPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFFBE9E7),
-      padding: const EdgeInsets.all(28),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF8F0), Color(0xFFFFF3E0)],
+        ),
+      ),
+      child: Stack(
         children: [
-          Text(
-            'ගෙදර කාර්යය',
-            style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFFBF360C),
-                ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            'දෙමාපියන් සමඟ',
-            style: TextStyle(color: Colors.grey[600], fontSize: 13),
-          ),
-          const SizedBox(height: 20),
-          Expanded(
-            child: Center(
-              child: Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                      color: const Color(0xFFE65100).withValues(alpha: 0.3),
-                      width: 2),
-                ),
-                child: Text(
-                  activity,
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        height: 1.8,
-                        color: const Color(0xFF1A1A1A),
+          const Positioned(
+              top: -20,
+              right: -20,
+              child: _BgCircle(90, Color(0xFFE65100), 0.07)),
+          const Positioned(
+              bottom: -24,
+              left: -24,
+              child: _BgCircle(110, Color(0xFFFF8F00), 0.07)),
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // ── Header ────────────────────────────────────────
+                Row(
+                  children: [
+                    Container(
+                      width: 38,
+                      height: 38,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFE65100),
+                        borderRadius: BorderRadius.circular(10),
                       ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              const Icon(Icons.star_rounded,
-                  color: Color(0xFFFF8F00), size: 20),
-              const SizedBox(width: 8),
-              Text(
-                'ඉතා හොඳ! ඔබ කතාව නිමා කළා.',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF1A1A1A),
+                      child: const Icon(Icons.home_rounded,
+                          size: 22, color: Colors.white),
                     ),
-              ),
-            ],
+                    const SizedBox(width: 10),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'ගෙදර කාර්යය',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                            color: Color(0xFFBF360C),
+                          ),
+                        ),
+                        Text(
+                          'දෙමාපියන් සමඟ කරන ක්‍රියාකාරකම',
+                          style: TextStyle(
+                            fontSize: 10,
+                            color: Colors.grey[500],
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+
+                // ── Activity text box ──────────────────────────────
+                Expanded(
+                  child: Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(
+                          color:
+                              const Color(0xFFE65100).withValues(alpha: 0.25),
+                          width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              const Color(0xFFE65100).withValues(alpha: 0.08),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: SingleChildScrollView(
+                      child: Text(
+                        activity,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          height: 2.1,
+                          color: Color(0xFF2D2D2D),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 10),
+
+                // ── Completion badge ───────────────────────────────
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFF8F00).withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                        color:
+                            const Color(0xFFFF8F00).withValues(alpha: 0.30)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(Icons.star_rounded,
+                          color: Color(0xFFFF8F00), size: 18),
+                      SizedBox(width: 6),
+                      Text(
+                        'ඉතා හොඳ! ඔබ කතාව නිමා කළා.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
+                          color: Color(0xFFE65100),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),

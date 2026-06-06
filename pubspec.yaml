@@ -24,6 +24,10 @@ flutter:
     - assets/images/
     - assets/images/story_01/
     - assets/images/story_02/
+    - assets/images/story_03/
+    - assets/images/story_04/
+    - assets/images/story_05/
+    - assets/images/story_06/
     - assets/icons/
     - assets/audio/
     - assets/audio/story_01/
