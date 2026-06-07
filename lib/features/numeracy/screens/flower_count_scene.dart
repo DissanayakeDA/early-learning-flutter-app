@@ -5,9 +5,12 @@ import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/answer_button.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import '../widgets/tap_count_bubble.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
 
 class FlowerCountScene extends StatefulWidget {
@@ -31,17 +34,20 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   late final List<Animation<double>> _bounceAnims;
   late final AnimationController _successController;
   late final Animation<double> _successAnim;
+  late final AnimationController _celebrationCtrl;
 
   late final ActivityAttempt _attempt;
 
   bool _answered = false;
   bool _correct = false;
+  bool _celebrating = false;
   String _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
 
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
 
     _attempt = ActivityAttempt(
       activityId: 'NUM_COUNT_FLOWER_001',
@@ -75,6 +81,11 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       parent: _successController,
       curve: Curves.elasticOut,
     );
+
+    _celebrationCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
   }
 
   @override
@@ -83,18 +94,30 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       c.dispose();
     }
     _successController.dispose();
+    _celebrationCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
+  }
+
+  void _onNextPressed() {
+    if (_celebrating) return;
+    setState(() => _celebrating = true);
+    _celebrationCtrl.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) Navigator.of(context).pop();
+    });
   }
 
   void _tapFlower(int index) {
     if (_answered && _correct) return;
     if (_isAwake[index]) return; // already counted
     _tapCount++;
+    GameSounds.tap();
     setState(() {
       _isAwake[index] = true;
       _showSparkle[index] = true;
       _countBubble[index] = _tapCount;
-      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු! 🌼';
+      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
     });
     _bounceControllers[index].forward(from: 0);
     Future.delayed(const Duration(milliseconds: 700), () {
@@ -110,16 +133,18 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     _attempt.recordAnswer(answer);
 
     if (answer == _correctAnswer) {
+      GameSounds.correct();
       setState(() {
         _answered = true;
         _correct = true;
-        _subtitle = 'හරිම හොඳයි! මල් තුනයි! 🌸';
+        _subtitle = 'හරිම හොඳයි! මල් තුනයි!';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successController.forward(from: 0);
     } else {
+      GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් උත්සාහ කරමු. 💪 මල් ගණන් කරමු!';
+        _subtitle = 'තව වරක් උත්සාහ කරමු. මල් ගණන් කරමු!';
       });
     }
   }
@@ -151,14 +176,14 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
               ],
             ),
           ),
-          if (_answered && _correct) _buildSuccessOverlay(),
+          if (_celebrating) _buildSuccessOverlay(),
           if (_answered && _correct)
             Positioned(
               bottom: 24,
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: _onNextPressed),
               ),
             ),
         ],
@@ -200,6 +225,11 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                       ),
                     ),
                   ),
+                  if (i == 0 && _tapCount == 0)
+                    Positioned(
+                      top: -54,
+                      child: TapHintArrow(visible: _tapCount == 0),
+                    ),
                   if (_showSparkle[i])
                     Positioned(top: 0, right: 6, child: _SparkleOverlay()),
                   if (_countBubble[i] != null)
@@ -233,9 +263,9 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   Widget _buildSuccessOverlay() {
     return IgnorePointer(
       child: AnimatedBuilder(
-        animation: _successController,
+        animation: _celebrationCtrl,
         builder: (context, _) {
-          final t = _successController.value;
+          final t = _celebrationCtrl.value;
           return Opacity(
             opacity: (t < 0.6 ? t / 0.6 : (1 - t) / 0.4).clamp(0.0, 1.0),
             child: Stack(

@@ -3,11 +3,12 @@ import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
+import '../widgets/background_music.dart';
 import '../widgets/draggable_shape_piece.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shape_drop_outline.dart';
 import '../widgets/shared_next_button.dart';
-import '../widgets/transition_popup.dart';
 import 'shape_hunt_scene.dart';
 
 const _kOutlineLabels = {
@@ -49,6 +50,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = BuildPlaygroundShapesAttempt(
       activityId: 'NUM_45_BUILD_PLAYGROUND_SHAPES_001',
       ageBand: '4-5',
@@ -74,14 +76,16 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onShapeAccepted(ShapeType type) {
     _attempt.recordDrop(true);
+    GameSounds.correct();
     setState(() {
       _placed.add(type);
-      _subtitle = 'හොඳයි! දිගටම හදමු. 😊';
+      _subtitle = 'හොඳයි! දිගටම හදමු.';
     });
     if (_placed.length == ShapeType.values.length) {
       Future.delayed(const Duration(milliseconds: 350), () {
@@ -99,23 +103,15 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.recordDrop(false);
+    GameSounds.wrong();
     setState(() {
       _subtitle = 'එකම හැඩය තියෙන තැනට දාමු.';
     });
   }
 
-  void _showTransition() {
-    TransitionPopup.show(
-      context,
-      title: 'නියමයි!',
-      subtitle: 'දැන් පින්තූරයේ හැඩ හොයමු.',
-      buttonText: 'ආරම්භ කරමු',
-      onPressed: () {
-        Navigator.of(context).pop();
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const ShapeHuntScene()),
-        );
-      },
+  void _goToNextSubLevel() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const ShapeHuntScene()),
     );
   }
 
@@ -231,7 +227,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: _showTransition),
+                child: SharedNextButton(onPressed: _goToNextSubLevel),
               ),
             ),
         ],

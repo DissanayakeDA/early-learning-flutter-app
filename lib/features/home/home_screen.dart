@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
-import '../numeracy/screens/numeracy_home_screen.dart';
+import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -195,7 +195,7 @@ class _FeatureArea extends StatelessWidget {
                   icon: Icons.calculate_rounded,
                   label: 'ගණිත',
                   color: const Color(0xFF6A1B9A),
-                  onTap: () => _openScreen(context, const NumeracyHomeScreen()),
+                  onTap: () => _openScreen(context, const NumeracyAgeSelectionScreen()),
                 ),
               ),
             ],

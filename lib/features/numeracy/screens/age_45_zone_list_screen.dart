@@ -52,7 +52,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
         children: [
           Positioned.fill(
             child: GameAsset(
-              'assets/images/math-func/flower-garden.svg',
+              'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),
