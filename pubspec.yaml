@@ -12,6 +12,12 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  path_drawing: ^1.0.1
+  vibration: ^2.0.0
+  flutter_svg: ^2.0.10
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+  flutter_tts: ^4.0.2
 
 dev_dependencies:
   flutter_test:
@@ -22,8 +28,19 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/images/login-signup/
+    - assets/images/math-func/
+    - assets/images/story_01/
+    - assets/images/story_02/
+    - assets/images/story_03/
+    - assets/images/story_04/
+    - assets/images/story_05/
+    - assets/images/story_06/
     - assets/icons/
     - assets/audio/
+    - assets/audio/story_01/
+    - assets/audio/story_02/
     - assets/lottie/
     - assets/fonts/
     - assets/placeholders/
+    - assets/letters/sinhala_letters.json
