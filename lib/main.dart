@@ -10,7 +10,7 @@ void main() async {
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  ApiConfig.overrideBaseUrl = 'http://192.168.8.187:3000/api';
+  // ApiConfig.overrideBaseUrl = 'http://192.168.8.187:3000/api';
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

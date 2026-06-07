@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../stories/screens/story_library_screen.dart';
+import '../../app/router/activity_router_screen.dart';
+import '../../shared/models/activity_runtime_type.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
@@ -163,14 +165,20 @@ class _FeatureArea extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          // Secondary activity row
           Row(
             children: [
-              const Expanded(
+              Expanded(
                 child: _PlaceholderCard(
-                  icon: Icons.music_note_rounded,
-                  label: 'ගී',
-                  color: Color(0xFFE65100),
+                  icon: Icons.health_and_safety_rounded,
+                  label: 'සුවැති දිවිය',
+                  color: const Color(0xFF43A047),
+                  caption: 'play',
+                  onTap: () => _openScreen(
+                    context,
+                    const ActivityRouterScreen(
+                      activityRuntimeType: ActivityRuntimeType.healthyMeQuest,
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(width: 14),
@@ -186,6 +194,14 @@ class _FeatureArea extends StatelessWidget {
                       initialLetterId: 'a_ayanna',
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(width: 14),
+              const Expanded(
+                child: _PlaceholderCard(
+                  icon: Icons.music_note_rounded,
+                  label: 'ගී',
+                  color: Color(0xFFE65100),
                 ),
               ),
               const SizedBox(width: 14),
