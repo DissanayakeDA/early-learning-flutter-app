@@ -23,7 +23,7 @@ class EarlyLearningApp extends StatelessWidget {
         GlobalCupertinoLocalizations.delegate,
       ],
       home: const ActivityRouterScreen(
-        activityRuntimeType: ActivityRuntimeType.flutterNative,
+        activityRuntimeType: ActivityRuntimeType.healthyMeQuest,
       ),
     );
   }
