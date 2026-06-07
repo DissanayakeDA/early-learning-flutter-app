@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
-import 'router/activity_router_screen.dart';
 import 'theme/app_theme.dart';
 import 'localization/app_localizations_config.dart';
-import '../../shared/models/activity_runtime_type.dart';
+import '../features/auth/presentation/screens/auth_gate.dart';
 
 class EarlyLearningApp extends StatelessWidget {
   const EarlyLearningApp({super.key});
@@ -22,9 +21,7 @@ class EarlyLearningApp extends StatelessWidget {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: const ActivityRouterScreen(
-        activityRuntimeType: ActivityRuntimeType.healthyMeQuest,
-      ),
+      home: const AuthGate(),
     );
   }
 }
