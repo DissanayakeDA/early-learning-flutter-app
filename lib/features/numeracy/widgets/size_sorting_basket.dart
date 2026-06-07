@@ -28,9 +28,9 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
 
   bool get _isBig => widget.category == SizeCategory.big;
 
-  // Natural (unscaled) sizes
+  // Natural (unscaled) sizes — bumped up so baskets read clearly for little hands
   double get _naturalHeight =>
-      _isBig ? (52 + 6 + 100.0) : (34 + 6 + 64.0); // label + gap + basket
+      _isBig ? (62 + 6 + 128.0) : (44 + 6 + 84.0); // label + gap + basket
 
   @override
   void initState() {
@@ -62,12 +62,12 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
     final double maxH = widget.maxHeight ?? naturalH;
     final double scale = (maxH / naturalH).clamp(0.5, 1.0);
 
-    final double basketW = (_isBig ? 130.0 : 82.0) * scale;
-    final double basketH = (_isBig ? 100.0 : 64.0) * scale;
+    final double basketW = (_isBig ? 164.0 : 106.0) * scale;
+    final double basketH = (_isBig ? 128.0 : 84.0) * scale;
     final Color labelColor =
         _isBig ? const Color(0xFFFF6B6B) : const Color(0xFF4ECDC4);
-    final double labelSize = (_isBig ? 52.0 : 34.0) * scale;
-    final double labelFontSize = (_isBig ? 10.0 : 8.0) * scale.clamp(0.7, 1.0);
+    final double labelSize = (_isBig ? 62.0 : 44.0) * scale;
+    final double labelFontSize = (_isBig ? 12.0 : 10.0) * scale.clamp(0.7, 1.0);
 
     return DragTarget<SizeItem>(
       onWillAcceptWithDetails: (d) => d.data.category == widget.category,
@@ -153,7 +153,7 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                             final item = entry.value;
                             final double xOffset = (i % 2) * 18.0 - 9.0;
                             final double yOffset = (i ~/ 2) * 7.0;
-                            final double sz = (_isBig ? 28.0 : 18.0) * scale;
+                            final double sz = (_isBig ? 36.0 : 24.0) * scale;
                             return Positioned(
                               bottom: yOffset,
                               left: basketW / 2 - sz / 2 + xOffset,

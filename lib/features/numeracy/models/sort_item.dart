@@ -1,4 +1,13 @@
-enum SortCategory { fruit, vegetable }
+enum SortCategory { 
+  fruit, 
+  vegetable,
+  colorRed,
+  colorYellow,
+  colorGreen,
+  shapeCircle,
+  shapeSquare,
+  shapeTriangle,
+}
 
 class SortItem {
   final String id;

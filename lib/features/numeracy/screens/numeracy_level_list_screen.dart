@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import 'flower_count_scene.dart';
 import 'bird_feeding_scene.dart';
@@ -46,8 +47,8 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
         children: [
           // Background Image
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/math-func/list-background.png',
+            child: GameAsset(
+            'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),

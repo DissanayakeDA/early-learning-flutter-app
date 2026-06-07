@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/size_item.dart';
@@ -136,8 +137,8 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
         fit: StackFit.expand,
         children: [
           // Use big-small.jpg as background
-          Image.asset(
-            'assets/images/math-func/picnic-background.png',
+          GameAsset(
+            'assets/images/math-func/big-small.svg',
             fit: BoxFit.cover,
           ),
           Container(color: const Color(0xFF673AB7).withOpacity(0.12)),
@@ -146,7 +147,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
               builder: (context, constraints) {
                 // Proportional heights so portrait AND landscape both fit exactly
                 final double h = constraints.maxHeight;
-                final double itemsH = (h * 0.23).clamp(78.0, 115.0);
+                final double itemsH = (h * 0.28).clamp(100.0, 160.0);
                 const double topPad = 10;
                 const double gap1 = 8;
                 const double gap2 = 8;
@@ -217,8 +218,8 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
       builder: (ctx, constraints) {
         final double slotH = constraints.maxHeight;
         // Item images scale with available slot height; big items stay larger than small
-        final double bigSz = (slotH * 0.70).clamp(36.0, 72.0);
-        final double smallSz = (slotH * 0.55).clamp(28.0, 52.0);
+        final double bigSz = (slotH * 0.78).clamp(52.0, 96.0);
+        final double smallSz = (slotH * 0.62).clamp(40.0, 70.0);
 
         return ClipRect(
           child: SlideTransition(

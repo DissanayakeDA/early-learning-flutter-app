@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/size_item.dart';
+import 'game_motion.dart';
 
 class DraggableSizeItem extends StatelessWidget {
   const DraggableSizeItem({
@@ -18,7 +19,7 @@ class DraggableSizeItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final double sz =
-        size ?? (item.category == SizeCategory.big ? 72.0 : 52.0);
+        size ?? (item.category == SizeCategory.big ? 92.0 : 68.0);
 
     final image = Image.asset(
       item.imagePath,
@@ -30,15 +31,9 @@ class DraggableSizeItem extends StatelessWidget {
     return Draggable<SizeItem>(
       data: item,
       onDraggableCanceled: (_, __) => onDragCanceled(),
-      feedback: Material(
-        color: Colors.transparent,
-        child: Transform.scale(
-          scale: 1.25,
-          child: Opacity(opacity: 0.88, child: image),
-        ),
-      ),
+      feedback: DragLiftFeedback(child: image),
       childWhenDragging: Opacity(opacity: 0.25, child: image),
-      child: image,
+      child: HoverFloat(amplitude: 3, child: image),
     );
   }
 }

@@ -1,11 +1,14 @@
 import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/answer_button.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
+import '../widgets/tap_count_bubble.dart';
+import '../widgets/game_motion.dart';
 
 class FlowerCountScene extends StatefulWidget {
   const FlowerCountScene({super.key});
@@ -21,6 +24,8 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
   final List<bool> _isAwake = List.filled(_flowerCount, false);
   final List<bool> _showSparkle = List.filled(_flowerCount, false);
+  final List<int?> _countBubble = List.filled(_flowerCount, null);
+  int _tapCount = 0;
 
   late final List<AnimationController> _bounceControllers;
   late final List<Animation<double>> _bounceAnims;
@@ -83,15 +88,20 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
   void _tapFlower(int index) {
     if (_answered && _correct) return;
+    if (_isAwake[index]) return; // already counted
+    _tapCount++;
     setState(() {
       _isAwake[index] = true;
       _showSparkle[index] = true;
+      _countBubble[index] = _tapCount;
+      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු! 🌼';
     });
     _bounceControllers[index].forward(from: 0);
     Future.delayed(const Duration(milliseconds: 700), () {
-      if (mounted) {
-        setState(() => _showSparkle[index] = false);
-      }
+      if (mounted) setState(() => _showSparkle[index] = false);
+    });
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) setState(() => _countBubble[index] = null);
     });
   }
 
@@ -120,8 +130,8 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/math-func/flower-garden.png',
+          GameAsset(
+            'assets/images/math-func/flower-garden.svg',
             fit: BoxFit.cover,
           ),
           Container(color: Colors.black.withOpacity(0.18)),
@@ -171,21 +181,34 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                 child: child,
               ),
               child: Stack(
-                alignment: Alignment.topRight,
+                alignment: Alignment.topCenter,
+                clipBehavior: Clip.none,
                 children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 200),
-                    child: Image.asset(
-                      _isAwake[i]
-                          ? 'assets/images/math-func/flower-awake.jpg'
-                          : 'assets/images/math-func/flower-sleep.png',
-                      key: ValueKey(_isAwake[i]),
-                      width: 96,
-                      height: 96,
-                      fit: BoxFit.contain,
+                  HoverFloat(
+                    delay: Duration(milliseconds: i * 220),
+                    amplitude: _isAwake[i] ? 0 : 5,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Image.asset(
+                        _isAwake[i]
+                            ? 'assets/images/math-func/flower-awake.jpg'
+                            : 'assets/images/math-func/flower-sleep.png',
+                        key: ValueKey(_isAwake[i]),
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
-                  if (_showSparkle[i]) _SparkleOverlay(),
+                  if (_showSparkle[i])
+                    Positioned(top: 0, right: 6, child: _SparkleOverlay()),
+                  if (_countBubble[i] != null)
+                    Positioned(
+                      top: -34,
+                      child: TapCountBubble(
+                          key: ValueKey('bubble-$i-${_countBubble[i]}'),
+                          count: _countBubble[i]!),
+                    ),
                 ],
               ),
             ),

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-class WoodenButton extends StatelessWidget {
+class WoodenButton extends StatefulWidget {
   const WoodenButton({
     required this.text,
     required this.onTap,
@@ -17,10 +17,32 @@ class WoodenButton extends StatelessWidget {
   final double fontSize;
 
   @override
+  State<WoodenButton> createState() => _WoodenButtonState();
+}
+
+class _WoodenButtonState extends State<WoodenButton> {
+  bool _pressed = false;
+
+  void _setPressed(bool value) => setState(() => _pressed = value);
+
+  @override
   Widget build(BuildContext context) {
+    final String text = widget.text;
+    final VoidCallback onTap = widget.onTap;
+    final double? width = widget.width;
+    final double? height = widget.height;
+    final double fontSize = widget.fontSize;
+
     return GestureDetector(
       onTap: onTap,
-      child: Container(
+      onTapDown: (_) => _setPressed(true),
+      onTapUp: (_) => _setPressed(false),
+      onTapCancel: () => _setPressed(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: Container(
         width: width,
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -66,6 +88,7 @@ class WoodenButton extends StatelessWidget {
               ),
             ),
           ],
+        ),
         ),
       ),
     );

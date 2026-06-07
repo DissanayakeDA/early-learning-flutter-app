@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'game_motion.dart';
+
 class BiscuitPlate extends StatefulWidget {
   final int biscuitCount;
   final VoidCallback onTap;
@@ -54,6 +56,8 @@ class _BiscuitPlateState extends State<BiscuitPlate> with SingleTickerProviderSt
           scale: _bounceAnim.value,
           child: child,
         ),
+        child: HoverFloat(
+        amplitude: 4,
         child: Container(
           width: 140,
           height: 140,
@@ -77,6 +81,7 @@ class _BiscuitPlateState extends State<BiscuitPlate> with SingleTickerProviderSt
               fit: BoxFit.contain,
             ),
           ),
+        ),
         ),
       ),
     );

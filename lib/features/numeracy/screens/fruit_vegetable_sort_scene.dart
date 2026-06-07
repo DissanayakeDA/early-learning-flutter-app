@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
@@ -126,7 +127,8 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset('assets/images/math-func/market.png', fit: BoxFit.cover),
+          GameAsset(
+            'assets/images/math-func/market.svg', fit: BoxFit.cover),
           Container(color: Colors.black.withOpacity(0.16)),
           SafeArea(
             child: LayoutBuilder(

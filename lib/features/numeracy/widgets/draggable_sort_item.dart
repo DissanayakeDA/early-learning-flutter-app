@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/sort_item.dart';
+import 'game_motion.dart';
 
 class DraggableSortItem extends StatelessWidget {
 
@@ -27,15 +28,9 @@ class DraggableSortItem extends StatelessWidget {
     return Draggable<SortItem>(
       data: item,
       onDraggableCanceled: (_, __) => onDragCanceled(),
-      feedback: Material(
-        color: Colors.transparent,
-        child: Transform.scale(
-          scale: 1.25,
-          child: Opacity(opacity: 0.9, child: image),
-        ),
-      ),
+      feedback: DragLiftFeedback(child: image),
       childWhenDragging: Opacity(opacity: 0.25, child: image),
-      child: image,
+      child: HoverFloat(amplitude: 3, child: image),
     );
   }
 }

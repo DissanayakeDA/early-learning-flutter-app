@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/bird_target.dart';
@@ -89,8 +90,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/math-func/bird-garden.png',
+          GameAsset(
+            'assets/images/math-func/bird-garden.svg',
             fit: BoxFit.cover,
           ),
           Container(color: Colors.black.withOpacity(0.16)),

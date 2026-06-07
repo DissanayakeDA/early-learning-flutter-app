@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/sort_item.dart';
+import 'game_motion.dart';
 
 class SortingBasket extends StatefulWidget {
   const SortingBasket({
@@ -59,7 +60,10 @@ class _SortingBasketState extends State<SortingBasket>
       },
       builder: (context, candidateData, _) {
         final isHovering = candidateData.isNotEmpty;
-        return AnimatedContainer(
+        return PulseGlow(
+          active: isHovering,
+          borderRadius: 20,
+          child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
@@ -160,6 +164,7 @@ class _SortingBasketState extends State<SortingBasket>
                   },
                 ),
             ],
+          ),
           ),
         );
       },

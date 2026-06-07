@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/shape_types.dart';
+import 'game_motion.dart';
 
 const _pieceColors = {
   ShapeType.triangle: Color(0xFFFF7043),
@@ -36,15 +37,9 @@ class DraggableShapePiece extends StatelessWidget {
           : Draggable<ShapeType>(
               data: type,
               onDraggableCanceled: (_, __) => onDragCanceled(),
-              feedback: Material(
-                color: Colors.transparent,
-                child: Transform.scale(
-                  scale: 1.22,
-                  child: _buildShape(color, size),
-                ),
-              ),
+              feedback: DragLiftFeedback(scale: 1.22, child: _buildShape(color, size)),
               childWhenDragging: Opacity(opacity: 0.28, child: shape),
-              child: shape,
+              child: HoverFloat(amplitude: 3, child: shape),
             ),
     );
   }

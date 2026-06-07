@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../widgets/wooden_button.dart';
 import 'numeracy_level_list_screen.dart';
+import 'age_45_zone_list_screen.dart';
 
 class NumeracyAgeSelectionScreen extends StatelessWidget {
   const NumeracyAgeSelectionScreen({super.key});
@@ -41,9 +42,9 @@ class NumeracyAgeSelectionScreen extends StatelessWidget {
                       children: [
                         _buildTitle(),
                         const SizedBox(width: 48),
-                        _buildAgeButton('අවුරුදු 3-4', context),
+                        _buildAgeButton('අවුරුදු 3-4', context, true),
                         const SizedBox(width: 24),
-                        _buildAgeButton('අවුරුදු 4-5', context),
+                        _buildAgeButton('අවුරුදු 4-5', context, false),
                       ],
                     ),
                   ),
@@ -71,14 +72,20 @@ class NumeracyAgeSelectionScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildAgeButton(String title, BuildContext context) {
+  Widget _buildAgeButton(String title, BuildContext context, bool isAge34) {
     return WoodenButton(
       text: title,
       fontSize: 22,
       onTap: () {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (_) => const NumeracyLevelListScreen()),
-        );
+        if (isAge34) {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const NumeracyLevelListScreen()),
+          );
+        } else {
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const Age45ZoneListScreen()),
+          );
+        }
       },
     );
   }

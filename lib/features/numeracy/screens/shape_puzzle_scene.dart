@@ -1,5 +1,6 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
@@ -96,8 +97,8 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/math-func/bird-garden.png',
+          GameAsset(
+            'assets/images/math-func/bird-garden.svg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Container(
               decoration: const BoxDecoration(

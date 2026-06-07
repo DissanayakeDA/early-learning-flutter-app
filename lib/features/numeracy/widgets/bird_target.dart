@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'game_motion.dart';
+
 class BirdTarget extends StatefulWidget {
   const BirdTarget({
     required this.birdIndex,
@@ -68,26 +70,34 @@ class _BirdTargetState extends State<BirdTarget>
             clipBehavior: Clip.none,
             alignment: Alignment.center,
             children: [
-              AnimatedContainer(
-                duration: const Duration(milliseconds: 160),
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isHovering
-                      ? Colors.yellow.withOpacity(0.35)
-                      : Colors.transparent,
-                  border: isHovering
-                      ? Border.all(
-                          color: const Color(0xFFFFD700),
-                          width: 2.5,
-                        )
-                      : null,
-                ),
-                padding: const EdgeInsets.all(10),
-                child: Image.asset(
-                  'assets/images/math-func/bird.jpg',
-                  width: 80,
-                  height: 80,
-                  fit: BoxFit.contain,
+              PulseGlow(
+                active: isHovering,
+                borderRadius: 40,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 160),
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isHovering
+                        ? Colors.yellow.withOpacity(0.35)
+                        : Colors.transparent,
+                    border: isHovering
+                        ? Border.all(
+                            color: const Color(0xFFFFD700),
+                            width: 2.5,
+                          )
+                        : null,
+                  ),
+                  padding: const EdgeInsets.all(10),
+                  child: HoverFloat(
+                    delay: Duration(milliseconds: widget.birdIndex * 200),
+                    amplitude: widget.isFed ? 0 : 4,
+                    child: Image.asset(
+                      'assets/images/math-func/bird.jpg',
+                      width: 80,
+                      height: 80,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
                 ),
               ),
               if (widget.isFed)
