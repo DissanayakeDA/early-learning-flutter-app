@@ -206,7 +206,7 @@ class _FeatureArea extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: _PlaceholderCard(
                   icon: Icons.calculate_rounded,
                   label: 'ගණිත',
