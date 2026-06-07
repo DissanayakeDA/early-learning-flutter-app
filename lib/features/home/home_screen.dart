@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -13,7 +14,7 @@ class HomeScreen extends StatelessWidget {
         child: Row(
           children: [
             // ── Left: branding ───────────────────────────────────────────
-            Expanded(
+            const Expanded(
               flex: 38,
               child: _Branding(),
             ),
@@ -26,7 +27,7 @@ class HomeScreen extends StatelessWidget {
             ),
 
             // ── Right: feature cards ─────────────────────────────────────
-            Expanded(
+            const Expanded(
               flex: 62,
               child: _FeatureArea(),
             ),
@@ -40,6 +41,8 @@ class HomeScreen extends StatelessWidget {
 // ─── Branding panel ───────────────────────────────────────────────────────────
 
 class _Branding extends StatelessWidget {
+  const _Branding();
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -128,6 +131,21 @@ class _Branding extends StatelessWidget {
 // ─── Feature area ─────────────────────────────────────────────────────────────
 
 class _FeatureArea extends StatelessWidget {
+  const _FeatureArea();
+
+  void _openScreen(BuildContext context, Widget screen) {
+    Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => screen,
+        transitionsBuilder: (_, anim, __, child) => FadeTransition(
+          opacity: anim,
+          child: child,
+        ),
+        transitionDuration: const Duration(milliseconds: 280),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -141,39 +159,37 @@ class _FeatureArea extends StatelessWidget {
             sinhala: 'කතා පොත',
             subtitle: 'Sinhala stories for little learners',
             color: const Color(0xFF0D8B6F),
-            onTap: () => Navigator.of(context).push(
-              PageRouteBuilder(
-                pageBuilder: (_, __, ___) => const StoryLibraryScreen(),
-                transitionsBuilder: (_, anim, __, child) => FadeTransition(
-                  opacity: anim,
-                  child: child,
-                ),
-                transitionDuration: const Duration(milliseconds: 280),
-              ),
-            ),
+            onTap: () => _openScreen(context, const StoryLibraryScreen()),
           ),
           const SizedBox(height: 14),
 
-          // Placeholder row for future features
-          const Row(
+          // Secondary activity row
+          Row(
             children: [
-              Expanded(
+              const Expanded(
                 child: _PlaceholderCard(
                   icon: Icons.music_note_rounded,
                   label: 'ගී',
                   color: Color(0xFFE65100),
                 ),
               ),
-              SizedBox(width: 14),
+              const SizedBox(width: 14),
               Expanded(
                 child: _PlaceholderCard(
-                  icon: Icons.brush_rounded,
-                  label: 'ක්‍රියා',
-                  color: Color(0xFF1565C0),
+                  icon: Icons.edit_rounded,
+                  label: 'අයන්න',
+                  color: const Color(0xFF1565C0),
+                  caption: 'practice',
+                  onTap: () => _openScreen(
+                    context,
+                    const LetterPracticeScreen(
+                      initialLetterId: 'a_ayanna',
+                    ),
+                  ),
                 ),
               ),
-              SizedBox(width: 14),
-              Expanded(
+              const SizedBox(width: 14),
+              const Expanded(
                 child: _PlaceholderCard(
                   icon: Icons.calculate_rounded,
                   label: 'ගණිත',
@@ -247,8 +263,8 @@ class _FeatureCard extends StatelessWidget {
               // Text + arrow
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 22, vertical: 16),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
                   child: Row(
                     children: [
                       Expanded(
@@ -309,46 +325,76 @@ class _PlaceholderCard extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.color,
+    this.caption = 'soon',
+    this.onTap,
   });
 
   final IconData icon;
   final String label;
   final Color color;
+  final String caption;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final card = Container(
       padding: const EdgeInsets.symmetric(vertical: 14),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
+        color: color.withValues(alpha: onTap == null ? 0.08 : 0.14),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: color.withValues(alpha: 0.20),
+          color: color.withValues(alpha: onTap == null ? 0.20 : 0.32),
           width: 1.5,
         ),
+        boxShadow: onTap == null
+            ? null
+            : [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.18),
+                  blurRadius: 18,
+                  offset: const Offset(0, 8),
+                ),
+              ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: color.withValues(alpha: 0.5), size: 26),
+          Icon(
+            icon,
+            color: color.withValues(alpha: onTap == null ? 0.5 : 0.88),
+            size: 26,
+          ),
           const SizedBox(height: 6),
           Text(
             label,
             style: TextStyle(
-              color: color.withValues(alpha: 0.55),
+              color: color.withValues(alpha: onTap == null ? 0.55 : 0.92),
               fontSize: 13,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 2),
           Text(
-            'soon',
+            caption,
             style: TextStyle(
-              color: color.withValues(alpha: 0.35),
+              color: color.withValues(alpha: onTap == null ? 0.35 : 0.7),
               fontSize: 10,
             ),
           ),
         ],
+      ),
+    );
+
+    if (onTap == null) {
+      return card;
+    }
+
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: card,
       ),
     );
   }
