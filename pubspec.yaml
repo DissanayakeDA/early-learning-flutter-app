@@ -18,6 +18,7 @@ dependencies:
   flutter_svg: ^2.0.10
   http: ^1.2.2
   shared_preferences: ^2.3.2
+  flutter_tts: ^4.0.2
 
 dev_dependencies:
   flutter_test:
@@ -29,6 +30,7 @@ flutter:
   assets:
     - assets/images/
     - assets/images/login-signup/
+    - assets/images/math-func/
     - assets/images/story_01/
     - assets/images/story_02/
     - assets/images/story_03/

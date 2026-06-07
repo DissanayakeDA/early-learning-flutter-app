@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../numeracy/screens/numeracy_home_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
@@ -197,7 +198,7 @@ class _FeatureArea extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 14),
-              const Expanded(
+              Expanded(
                 child: _PlaceholderCard(
                   icon: Icons.music_note_rounded,
                   label: 'ගී',
@@ -209,7 +210,8 @@ class _FeatureArea extends StatelessWidget {
                 child: _PlaceholderCard(
                   icon: Icons.calculate_rounded,
                   label: 'ගණිත',
-                  color: Color(0xFF6A1B9A),
+                  color: const Color(0xFF6A1B9A),
+                  onTap: () => _openScreen(context, const NumeracyHomeScreen()),
                 ),
               ),
             ],
