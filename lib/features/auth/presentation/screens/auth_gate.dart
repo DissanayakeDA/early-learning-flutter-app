@@ -13,10 +13,9 @@ import 'login_screen.dart';
 /// After a successful login/registration we route into the app; this keeps all
 /// session logic in one place so the rest of the app stays auth-agnostic.
 ///
-/// Orientation: the app as a whole is landscape-locked (see `main.dart`), but
-/// the sign-in / sign-up forms are far easier to use in portrait, so this gate
-/// switches to portrait while the auth flow is on screen and restores landscape
-/// the moment the user enters the home screen.
+/// Orientation: the sign-in / sign-up forms and the home screen are both
+/// portrait, so the gate keeps portrait throughout the auth flow. Individual
+/// activity screens flip to landscape themselves when they need it.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
@@ -54,8 +53,8 @@ class _AuthGateState extends State<AuthGate> {
     if (!mounted) return;
 
     if (user != null) {
-      // Already signed in → skip straight into the landscape app.
-      _setOrientation(portrait: false);
+      // Already signed in → straight into the portrait home screen.
+      _setOrientation(portrait: true);
       setState(() {
         _user = user;
         _checking = false;
@@ -75,8 +74,8 @@ class _AuthGateState extends State<AuthGate> {
       ),
     );
     if (result != null && mounted) {
-      // Entering the app — flip back to the landscape experience.
-      _setOrientation(portrait: false);
+      // Entering the app — the home screen is portrait too.
+      _setOrientation(portrait: true);
       setState(() => _user = result.user);
     }
   }
@@ -99,6 +98,15 @@ class _AuthGateState extends State<AuthGate> {
       return const Scaffold(backgroundColor: Color(0xFFFFF3D6));
     }
 
-    return const HomeScreen();
+    return HomeScreen(childName: _greetingName(_user!));
+  }
+
+  /// The name to greet on the home screen: the first child's nickname if set,
+  /// otherwise their name. Empty when the account has no child profiles.
+  String _greetingName(AuthUser user) {
+    if (user.children.isEmpty) return '';
+    final child = user.children.first;
+    final nickname = child.nickname?.trim() ?? '';
+    return nickname.isNotEmpty ? nickname : child.name.trim();
   }
 }

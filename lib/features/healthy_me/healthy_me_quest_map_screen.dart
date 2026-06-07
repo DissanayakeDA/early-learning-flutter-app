@@ -250,14 +250,19 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
             );
 
             // Grid View Builder
-            Widget buildGridView(EdgeInsets padding, int crossAxisCount, double childAspectRatio) {
+            // Uses a fixed cell height (mainAxisExtent) instead of an aspect
+            // ratio. The card content has an (almost) fixed height, so deriving
+            // the cell height from the width/orientation caused the bottom
+            // overflow seen in portrait. A fixed extent keeps cards correct in
+            // both orientations.
+            Widget buildGridView(EdgeInsets padding, int crossAxisCount, double cellHeight) {
               return GridView.builder(
                 padding: padding,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: crossAxisCount,
                   crossAxisSpacing: 16,
                   mainAxisSpacing: 16,
-                  childAspectRatio: childAspectRatio,
+                  mainAxisExtent: cellHeight,
                 ),
                 itemCount: _modules.length,
                 itemBuilder: (context, index) {
@@ -374,7 +379,7 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                     child: buildGridView(
                       const EdgeInsets.only(right: 16, top: 16, bottom: 16),
                       3,
-                      0.90,
+                      200,
                     ),
                   ),
                 ],
@@ -390,7 +395,7 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                     child: buildGridView(
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       2,
-                      0.82,
+                      200,
                     ),
                   ),
                 ],
