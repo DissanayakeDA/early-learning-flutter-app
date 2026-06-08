@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
 import '../widgets/biscuit_plate.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 
@@ -23,6 +25,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = ActivityAttempt(
       activityId: 'NUM_MORE_BISCUITS_001',
       ageBand: '3-4',
@@ -31,12 +34,19 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
     );
   }
 
+  @override
+  void dispose() {
+    BackgroundMusic.stop();
+    super.dispose();
+  }
+
   void _onPlateTap(int count) {
     if (_answered && _correct) return;
     
     _attempt.recordAnswer(count);
 
     if (count == 4) {
+      GameSounds.correct();
       setState(() {
         _answered = true;
         _correct = true;
@@ -44,6 +54,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
     } else {
+      GameSounds.wrong();
       setState(() {
         _subtitle = 'තව වරක් බලමු. වැඩි බිස්කට් තියෙන්නේ කොහෙද?';
       });
@@ -58,7 +69,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
         children: [
           // Background
           Image.asset(
-            'assets/images/math-func/picnic-background.png',
+            'assets/images/math-func/picnic-background.svg',
             fit: BoxFit.cover,
           ),
           Container(color: Colors.black.withOpacity(0.1)),

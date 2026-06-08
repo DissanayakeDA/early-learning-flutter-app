@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
-import '../widgets/wooden_button.dart';
 import 'pattern_fix_scene.dart';
 
 class PatternContinueScene extends StatefulWidget {
@@ -32,6 +33,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = PatternContinueAttempt(
       activityId: 'NUM_45_PATTERN_CONTINUE_001',
       ageBand: '4-5',
@@ -48,6 +50,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
   void dispose() {
     _successCtrl.dispose();
     _bounceCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -56,77 +59,26 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
     
     if (optionPath == _leafPath) {
       _attempt.recordAction(true);
+      GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! රටාව සම්පූර්ණයි. 🎉';
+        _subtitle = 'හරිම හොඳයි! රටාව සම්පූර්ණයි.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward(from: 0);
       _bounceCtrl.forward(from: 0);
     } else {
       _attempt.recordAction(false);
+      GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. රටාව නැවත බලන්න. 🤔';
+        _subtitle = 'තව වරක් බලමු. රටාව නැවත බලන්න.';
       });
     }
   }
 
-  void _showTransitionPopup() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.95),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 10)),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.stars_rounded, color: Colors.amber, size: 80),
-                const SizedBox(height: 16),
-                const Text(
-                  'නියමයි!',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4A2F1D),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'දැන් කැඩුණු රටාව හදමු.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF795548),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                WoodenButton(
-                  text: 'ආරම්භ කරමු',
-                  fontSize: 28,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => const PatternFixScene()),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  void _goToNextSubLevel() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const PatternFixScene()),
     );
   }
 
@@ -207,7 +159,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: _showTransitionPopup),
+                child: SharedNextButton(onPressed: _goToNextSubLevel),
               ),
             ),
         ],

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import '../widgets/wooden_button.dart';
@@ -34,6 +36,7 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = CountAttempt(
       activityId: 'NUM_45_COUNT_MANGO_001',
       ageBand: '4-5',
@@ -52,6 +55,7 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
   @override
   void dispose() {
     _successCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -59,10 +63,11 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
     if (_completed) return;
     if (_tappedMangoes[index]) return;
     _tapCount++;
+    GameSounds.tap();
     setState(() {
       _tappedMangoes[index] = true;
       _countBubble[index] = _tapCount;
-      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු! 🥭';
+      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
     });
     _attempt.recordTap();
     Future.delayed(const Duration(milliseconds: 950), () {
@@ -76,15 +81,17 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
     _attempt.recordAnswer(answer);
 
     if (answer == _correctCount) {
+      GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! අඹ හතයි. 🎉';
+        _subtitle = 'හරිම හොඳයි! අඹ හතයි.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
     } else {
+      GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් ගණන් කරමු. 🤔';
+        _subtitle = 'තව වරක් ගණන් කරමු.';
       });
     }
   }

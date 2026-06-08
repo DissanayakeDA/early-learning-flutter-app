@@ -144,9 +144,12 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                   ),
                 );
               },
-              onReorderItem: (oldIndex, newIndex) {
+              onReorder: (oldIndex, newIndex) {
                 if (_isSuccess) return;
                 setState(() {
+                  // ReorderableListView reports newIndex as the slot *before*
+                  // removal, so compensate when dragging an item downward.
+                  if (newIndex > oldIndex) newIndex -= 1;
                   final item = _currentSteps.removeAt(oldIndex);
                   _currentSteps.insert(newIndex, item);
                 });
