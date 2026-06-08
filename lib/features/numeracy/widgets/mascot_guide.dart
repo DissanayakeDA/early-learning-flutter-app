@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 class MascotGuide extends StatefulWidget {
   const MascotGuide({
     required this.text,
-    required this.imageAsset,
+    this.imageAsset,
     super.key,
   });
 
   final String text;
-  final String imageAsset;
+  final String? imageAsset;
 
   @override
   State<MascotGuide> createState() => _MascotGuideState();
@@ -55,13 +55,15 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(
-                  widget.imageAsset,
-                  width: 84,
-                  height: 84,
-                  fit: BoxFit.contain,
-                ),
-                const SizedBox(width: 8),
+                if (widget.imageAsset != null) ...[
+                  Image.asset(
+                    widget.imageAsset!,
+                    width: 84,
+                    height: 84,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 Flexible(
                   child: ClipRRect(
                     borderRadius: const BorderRadius.only(

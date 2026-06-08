@@ -195,7 +195,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
               ),
             ),
           if (_completed) _buildSuccessOverlay(),

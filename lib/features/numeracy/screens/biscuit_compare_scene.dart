@@ -67,10 +67,15 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // Background
-          Image.asset(
-            'assets/images/math-func/picnic-background.svg',
-            fit: BoxFit.cover,
+          // Warm gradient background
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFFFE0B2), Color(0xFFFFF3E0), Color(0xFFFFCCBC)],
+              ),
+            ),
           ),
           Container(color: Colors.black.withOpacity(0.1)),
           
@@ -97,17 +102,6 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                   ],
                 ),
                 const Spacer(),
-                // Back button or placeholder
-                Align(
-                  alignment: Alignment.bottomLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white, size: 32),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
-                  ),
-                ),
               ],
             ),
           ),
@@ -116,7 +110,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
             Positioned(
               bottom: 24,
               right: 24,
-              child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+              child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
             ),
         ],
       ),

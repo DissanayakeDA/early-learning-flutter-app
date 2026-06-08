@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/game_sounds.dart';
@@ -101,7 +102,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
         subtitle: 'හරිම හොඳයි! ඔයා රවුම් තුනම හොයාගත්තා.',
         buttonText: 'අවසන් කරමු',
         onPressed: () {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
           );
@@ -126,6 +127,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
             ),
           ),
           Container(color: Colors.black.withOpacity(0.12)),
+
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
