@@ -16,7 +16,8 @@ class StorybookGameWidget extends StatefulWidget {
   State<StorybookGameWidget> createState() => _StorybookGameWidgetState();
 }
 
-class _StorybookGameWidgetState extends State<StorybookGameWidget> {
+class _StorybookGameWidgetState extends State<StorybookGameWidget>
+    with TickerProviderStateMixin {
   int _currentPageIndex = 0;
   bool _isPlayingAudio = false;
   double _audioProgress = 0.0;
@@ -29,15 +30,53 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   bool? _isCorrectChoice;
   String _feedbackText = '';
 
+  // Animation controllers
+  late AnimationController _bounceController;
+  late AnimationController _floatController;
+  late AnimationController _correctPulseController;
+  late Animation<double> _bounceAnim;
+  late Animation<double> _floatAnim;
+  late Animation<double> _correctPulseAnim;
+
   @override
   void initState() {
     super.initState();
     _initTts();
+    _initAnimations();
+  }
+
+  void _initAnimations() {
+    // Bounce animation for choice images (idle loop)
+    _bounceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+    _bounceAnim = Tween<double>(begin: 0.0, end: -8.0).animate(
+      CurvedAnimation(parent: _bounceController, curve: Curves.easeInOut),
+    );
+
+    // Float/wobble animation for story illustration emoji
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+    _floatAnim = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
+    );
+
+    // Correct answer pulse animation
+    _correctPulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _correctPulseAnim = Tween<double>(begin: 1.0, end: 1.12).animate(
+      CurvedAnimation(parent: _correctPulseController, curve: Curves.elasticOut),
+    );
   }
 
   void _initTts() async {
     _flutterTts = FlutterTts();
-    
+
     try {
       bool isSinhalaAvailable = await _flutterTts.isLanguageAvailable("si-LK");
       if (isSinhalaAvailable) {
@@ -49,8 +88,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       debugPrint("TTS Language Setup Error: $e");
     }
 
-    await _flutterTts.setSpeechRate(0.40); // Slightly faster slow-rate to prevent engine time-stretching crackle/stutter
-    await _flutterTts.setPitch(1.0); // Natural pleasant soft voice
+    await _flutterTts.setSpeechRate(0.40);
+    await _flutterTts.setPitch(1.0);
     await _flutterTts.setVolume(1.0);
 
     _flutterTts.setStartHandler(() {
@@ -87,13 +126,15 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     _stopAudioTimer();
     _cancelIdleTimer();
     _flutterTts.stop();
+    _bounceController.dispose();
+    _floatController.dispose();
+    _correctPulseController.dispose();
     super.dispose();
   }
 
   void _startAudioTimer(String text) {
     _audioTimer?.cancel();
     final wordCount = text.split(RegExp(r'\s+')).length;
-    // Assume each Sinhala word takes about 0.65 seconds at 0.40 speed rate
     final double estimatedSeconds = (wordCount * 0.65).clamp(2.5, 25.0);
     const intervalMs = 100;
     final totalSteps = (estimatedSeconds * 1000) / intervalMs;
@@ -132,8 +173,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
           _audioProgress = 0.0;
         });
       }
-      await _flutterTts.stop(); // Stop any active speak sessions
-      await Future.delayed(const Duration(milliseconds: 100)); // Small delay to let native audio channel stabilize
+      await _flutterTts.stop();
+      await Future.delayed(const Duration(milliseconds: 100));
       _startAudioTimer(pageText);
       await _flutterTts.speak(pageText);
       setState(() {
@@ -144,18 +185,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
 
   void _startIdleTimer() {
     _cancelIdleTimer();
-    _idleTimer = Timer(const Duration(seconds: 60), () async {
-      final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
-      if (mounted && _currentPageIndex == pages.length - 1 && _isCorrectChoice != true) {
-        await _flutterTts.stop();
-        _stopAudioTimer();
-        
-        // Speak help prompt
-        await _flutterTts.speak("පැටියෝ, ඔයාට අමතකද මේක? අපි ආයෙත් මුල් කතාව අහමුද?");
-        
-        if (mounted) {
-          _showHelpDialog();
-        }
+    _idleTimer = Timer(const Duration(seconds: 35), () {
+      if (mounted) {
+        _showHelpDialog();
       }
     });
   }
@@ -170,44 +202,161 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       context: context,
       barrierDismissible: false,
       builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text(
-            '💡 උදව්වක් අවශ්‍යද?',
-            style: TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0D8B6F)),
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32),
+            side: const BorderSide(color: Color(0xFFB2DFDB), width: 3),
           ),
-          content: const Text(
-            'පැටියෝ, ඔයාට මේ ප්‍රශ්නයට උත්තරය අමතකද? අපි ආයෙත් මුල් කතාව කියවමුද?',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF5D4037)),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Text(
+                      '💡',
+                      style: TextStyle(fontSize: 28),
+                    ),
+                    const SizedBox(width: 8),
+                    Text(
+                      'උදව්වක් අවශ්‍යද?',
+                      style: TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.bold,
+                        color: const Color(0xFF0D8B6F),
+                        fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'පැටියෝ, ඔයාට මේ ප්‍රශ්නයට උත්තරය අමතකද? අපි ආයෙත් මුල් කතාව කියවමුද?',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: const Color(0xFF5D4037),
+                    height: 1.4,
+                    fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: [
+                    // Card 1: Read Story again (Confused Baby)
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          _flutterTts.stop();
+                          Navigator.of(context).pop();
+                          _goToStartPage();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFF80CBC4), width: 2.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF80CBC4).withValues(alpha: 0.15),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                height: 90,
+                                child: Image.asset(
+                                  'assets/images/baby_scratching_head.png',
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'ඔව්, කතාව කියවමු 📖',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF004D40),
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    // Card 2: Keep answering (Proud Baby)
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          _flutterTts.stop();
+                          Navigator.of(context).pop();
+                          _startIdleTimer();
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFFFB74D), width: 2.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFFFB74D).withValues(alpha: 0.15),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              SizedBox(
+                                height: 90,
+                                child: Image.asset(
+                                  'assets/images/baby_proud.png',
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              const SizedBox(height: 8),
+                              const Text(
+                                'මම උත්තර දෙන්නම් 💪',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFE65100),
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                _flutterTts.stop();
-                Navigator.of(context).pop();
-                _startIdleTimer(); // Restart timer
-              },
-              child: const Text(
-                'මම උත්තර දෙන්නම්',
-                style: TextStyle(color: Color(0xFF0D8B6F), fontWeight: FontWeight.bold),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                _flutterTts.stop();
-                Navigator.of(context).pop();
-                _goToStartPage();
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0D8B6F),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              child: const Text(
-                'ඔව්, කතාව කියවමු 📖',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
         );
       },
     );
@@ -225,8 +374,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       _isCorrectChoice = null;
       _feedbackText = '';
     });
-    
-    // Auto-speak page 1 text
+
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
     final pageText = pages[0]['text'] as String? ?? '';
     await Future.delayed(const Duration(milliseconds: 300));
@@ -241,18 +389,31 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     await _flutterTts.stop();
     _stopAudioTimer();
     _cancelIdleTimer();
+    final isCorrect = choice['isCorrect'] as bool? ?? false;
     setState(() {
       _selectedChoiceIndex = index;
-      _isCorrectChoice = choice['isCorrect'] as bool? ?? false;
+      _isCorrectChoice = isCorrect;
       _feedbackText = choice['feedback'] as String? ?? '';
       _isPlayingAudio = false;
-      _audioProgress = 1.0; // Mark progress as complete once tapped
+      _audioProgress = 1.0;
     });
-    // Speak choice feedback with a tiny delay to let previous stop finalize
+
+    // Play correct pulse animation
+    if (isCorrect) {
+      _correctPulseController.forward(from: 0.0);
+    } else {
+      // After 1.2s show correct answer automatically
+      Future.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted) {
+          setState(() {}); // triggers correct card to glow
+          _correctPulseController.forward(from: 0.0);
+        }
+      });
+    }
+
     await Future.delayed(const Duration(milliseconds: 100));
     await _flutterTts.speak(_feedbackText);
 
-    // If incorrect, start a new 1-minute timer!
     if (_isCorrectChoice == false) {
       _startIdleTimer();
     }
@@ -275,7 +436,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
         _feedbackText = '';
       });
 
-      // Speak question and start timer if entering quiz slide
       final nextPage = pages[newIndex];
       if (nextPage['choices'] != null) {
         final String questionText = nextPage['text'] as String? ?? '';
@@ -284,6 +444,165 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
         _startIdleTimer();
       }
     }
+  }
+
+  // ─── Animated Image Choice Card ───────────────────────────────────────────
+
+  Widget _buildAnimatedImageChoiceCard({
+    required int index,
+    required Map<String, dynamic> choice,
+    required bool isSelected,
+    bool isCorrectReveal = false,
+  }) {
+    final isCorrect = choice['isCorrect'] as bool? ?? false;
+    final imagePath = choice['imagePath'] as String?;
+    final label = choice['text'] as String? ?? '';
+
+    // Visual state
+    Color borderColor = const Color(0xFFB2DFDB);
+    Color bgTop = Colors.white;
+    Color bgBot = const Color(0xFFF0FFF4);
+    Color labelBg = const Color(0xFF0D8B6F);
+    double borderWidth = 2.0;
+
+    if (isCorrectReveal) {
+      borderColor = Colors.green.shade400;
+      bgTop = const Color(0xFFE8F5E9);
+      bgBot = const Color(0xFFC8E6C9);
+      labelBg = Colors.green.shade600;
+      borderWidth = 3.5;
+    } else if (isSelected && isCorrect) {
+      borderColor = Colors.green.shade500;
+      bgTop = const Color(0xFFE8F5E9);
+      bgBot = const Color(0xFFC8E6C9);
+      labelBg = Colors.green.shade600;
+      borderWidth = 3.5;
+    } else if (isSelected && !isCorrect) {
+      borderColor = Colors.red.shade400;
+      bgTop = const Color(0xFFFFEBEE);
+      bgBot = const Color(0xFFFFCDD2);
+      labelBg = Colors.red.shade500;
+      borderWidth = 3.5;
+    }
+
+    // Image content
+    Widget imageWidget = imagePath != null
+        ? Image.asset(imagePath, fit: BoxFit.contain)
+        : Text(label, style: const TextStyle(fontSize: 52), textAlign: TextAlign.center);
+
+    // Animation
+    Widget animatedImage;
+    if ((isSelected && isCorrect) || isCorrectReveal) {
+      animatedImage = ScaleTransition(scale: _correctPulseAnim, child: imageWidget);
+    } else if (!isSelected && !isCorrectReveal) {
+      animatedImage = AnimatedBuilder(
+        animation: _bounceAnim,
+        builder: (ctx, child) => Transform.translate(
+          offset: Offset(0, index.isEven ? _bounceAnim.value : -_bounceAnim.value),
+          child: child,
+        ),
+        child: imageWidget,
+      );
+    } else {
+      animatedImage = imageWidget;
+    }
+
+    // Badge icon
+    IconData? badgeIcon;
+    Color? badgeColor;
+    if (isSelected && isCorrect) {
+      badgeIcon = Icons.check_rounded;
+      badgeColor = Colors.green.shade600;
+    } else if (isSelected && !isCorrect) {
+      badgeIcon = Icons.close_rounded;
+      badgeColor = Colors.red.shade600;
+    } else if (isCorrectReveal) {
+      badgeIcon = Icons.check_rounded;
+      badgeColor = Colors.green.shade600;
+    }
+
+    return GestureDetector(
+      onTap: (_selectedChoiceIndex == null || _isCorrectChoice == false)
+          ? () => _selectChoice(index, choice)
+          : null,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [bgTop, bgBot],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: borderColor, width: borderWidth),
+          boxShadow: [
+            BoxShadow(
+              color: (isSelected || isCorrectReveal)
+                  ? borderColor.withValues(alpha: 0.30)
+                  : const Color(0xFF0D8B6F).withValues(alpha: 0.10),
+              blurRadius: (isSelected || isCorrectReveal) ? 18 : 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: SizedBox.expand(
+            child: Stack(
+              children: [
+                // Image area - top portion
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: 38,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: animatedImage,
+                  ),
+                ),
+                // Label bar - fixed 38px at bottom
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  height: 38,
+                  child: Container(
+                    color: labelBg,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        height: 1.2,
+                      ),
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ),
+                // Badge top-right
+                if (badgeIcon != null)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: CircleAvatar(
+                      radius: 14,
+                      backgroundColor: badgeColor,
+                      child: Icon(badgeIcon, color: Colors.white, size: 17),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
@@ -295,25 +614,38 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     final isLastPage = _currentPageIndex == pages.length - 1;
 
     final hasChoices = currentPage['choices'] != null;
-    final choices = hasChoices ? List<Map<String, dynamic>>.from(currentPage['choices']) : [];
+    final choices = hasChoices
+        ? List<Map<String, dynamic>>.from(currentPage['choices'])
+        : [];
     final canGoNext = !hasChoices || (_isCorrectChoice == true);
 
     final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
 
-    // Illustration Container
+    // Animated Illustration
     final illustrationContainer = Container(
       width: double.infinity,
       height: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFF9FBE7), // Soft lime-yellow background
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFF0FFF4), Color(0xFFF9FBE7)],
+        ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0xFFD4E157), width: 2),
       ),
       alignment: Alignment.center,
-      child: Text(
-        pageEmoji,
-        textAlign: TextAlign.center,
-        style: TextStyle(fontSize: isLandscape ? 64 : (hasChoices ? 64 : 96)),
+      child: AnimatedBuilder(
+        animation: _floatAnim,
+        builder: (context, child) => Transform.scale(
+          scale: _floatAnim.value,
+          child: child,
+        ),
+        child: Text(
+          pageEmoji,
+          textAlign: TextAlign.center,
+          style: TextStyle(fontSize: isLandscape ? 64 : (hasChoices ? 64 : 96)),
+        ),
       ),
     );
 
@@ -327,7 +659,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       ),
       child: Row(
         children: [
-          // Play/Pause circular button
           GestureDetector(
             onTap: _togglePlayPause,
             child: CircleAvatar(
@@ -341,7 +672,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
             ),
           ),
           const SizedBox(width: 8),
-          // Audio seekbar
           Expanded(
             child: SliderTheme(
               data: SliderTheme.of(context).copyWith(
@@ -369,17 +699,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
             ),
           ),
           const SizedBox(width: 4),
-          // Audio speaker icon
-          Icon(
-            Icons.volume_up_rounded,
-            color: Colors.grey.shade600,
-            size: 22,
-          ),
+          Icon(Icons.volume_up_rounded, color: Colors.grey.shade600, size: 22),
         ],
       ),
     );
 
-    // Story Text Container
+    // Story Text
     final storyTextContainer = SingleChildScrollView(
       child: Text(
         pageText,
@@ -387,7 +712,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
         style: const TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
-          color: Color(0xFF5D4037), // Soft friendly brown text
+          color: Color(0xFF5D4037),
           height: 1.5,
         ),
       ),
@@ -400,93 +725,138 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       style: const TextStyle(
         fontSize: 15,
         fontWeight: FontWeight.bold,
-        color: Color(0xFF0D8B6F), // Prominent green theme question
+        color: Color(0xFF0D8B6F),
         height: 1.3,
       ),
     );
 
-    // Choices List Widget
-    final choicesWidget = ListView.builder(
-      shrinkWrap: true,
-      physics: isLandscape ? const ClampingScrollPhysics() : const NeverScrollableScrollPhysics(),
-      itemCount: choices.length,
-      itemBuilder: (context, index) {
-        final choice = choices[index];
-        final isSelected = _selectedChoiceIndex == index;
-        Color cardColor = Colors.white;
-        Color borderColor = Colors.grey.shade300;
-        Widget leadingIcon = Container(
-          width: 24,
-          height: 24,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            border: Border.all(color: Colors.grey.shade400, width: 2),
-          ),
-        );
+    final hasImageChoices =
+        choices.isNotEmpty &&
+        choices.every((c) => c['imagePath'] != null);
 
-        if (isSelected) {
-          if (choice['isCorrect'] == true) {
-            cardColor = const Color(0xFFE8F5E9); // Light green
-            borderColor = Colors.green.shade600;
-            leadingIcon = Icon(Icons.check_circle_rounded, color: Colors.green.shade700, size: 24);
-          } else {
-            cardColor = const Color(0xFFFFEBEE); // Light red
-            borderColor = Colors.red.shade600;
-            leadingIcon = Icon(Icons.cancel_rounded, color: Colors.red.shade700, size: 24);
-          }
-        }
-
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: borderColor, width: isSelected ? 3 : 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.02),
-                blurRadius: 4,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: InkWell(
-            onTap: () => _selectChoice(index, choice),
-            borderRadius: BorderRadius.circular(16),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              child: Row(
-                children: [
-                  leadingIcon,
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      choice['text'] as String? ?? '',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: isSelected
-                            ? (choice['isCorrect'] == true ? Colors.green.shade800 : Colors.red.shade800)
-                            : const Color(0xFF5D4037),
-                      ),
+    // Choices Widget
+    final choicesWidget = hasImageChoices
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(choices.length, (index) {
+              final choice = choices[index];
+              final isSelected = _selectedChoiceIndex == index;
+              // Reveal correct answer when wrong was selected
+              final isCorrectReveal = _selectedChoiceIndex != null &&
+                  _isCorrectChoice == false &&
+                  (choice['isCorrect'] as bool? ?? false) &&
+                  !isSelected;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: AspectRatio(
+                    aspectRatio: isLandscape ? 1.2 : 0.85,
+                    child: _buildAnimatedImageChoiceCard(
+                      index: index,
+                      choice: choice,
+                      isSelected: isSelected,
+                      isCorrectReveal: isCorrectReveal,
                     ),
                   ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
+                ),
+              );
+            }),
+          )
+        : ListView.builder(
+            shrinkWrap: true,
+            physics: isLandscape
+                ? const ClampingScrollPhysics()
+                : const NeverScrollableScrollPhysics(),
+            itemCount: choices.length,
+            itemBuilder: (context, index) {
+              final choice = choices[index];
+              final isSelected = _selectedChoiceIndex == index;
+              Color cardColor = Colors.white;
+              Color borderColor = Colors.grey.shade300;
+              Widget leadingIcon = Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.grey.shade400, width: 2),
+                ),
+              );
 
-    // Feedback Container Widget
-    final feedbackWidget = Container(
+              if (isSelected) {
+                if (choice['isCorrect'] == true) {
+                  cardColor = const Color(0xFFE8F5E9);
+                  borderColor = Colors.green.shade600;
+                  leadingIcon = Icon(Icons.check_circle_rounded,
+                      color: Colors.green.shade700, size: 24);
+                } else {
+                  cardColor = const Color(0xFFFFEBEE);
+                  borderColor = Colors.red.shade600;
+                  leadingIcon = Icon(Icons.cancel_rounded,
+                      color: Colors.red.shade700, size: 24);
+                }
+              }
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: borderColor, width: isSelected ? 3 : 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: InkWell(
+                  onTap: () => _selectChoice(index, choice),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    child: Row(
+                      children: [
+                        leadingIcon,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            choice['text'] as String? ?? '',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: isSelected
+                                  ? (choice['isCorrect'] == true
+                                      ? Colors.green.shade800
+                                      : Colors.red.shade800)
+                                  : const Color(0xFF5D4037),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+
+    // Feedback Container
+    final feedbackWidget = AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOut,
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _isCorrectChoice == true ? const Color(0xFFE0F2F1) : const Color(0xFFFFF3E0),
+        color: _isCorrectChoice == true
+            ? const Color(0xFFE0F2F1)
+            : const Color(0xFFFFF3E0),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: _isCorrectChoice == true ? const Color(0xFF80CBC4) : const Color(0xFFFFCC80),
+          color: _isCorrectChoice == true
+              ? const Color(0xFF80CBC4)
+              : const Color(0xFFFFCC80),
           width: 1.5,
         ),
       ),
@@ -503,7 +873,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.bold,
-                color: _isCorrectChoice == true ? const Color(0xFF004D40) : const Color(0xFFE65100),
+                color: _isCorrectChoice == true
+                    ? const Color(0xFF004D40)
+                    : const Color(0xFFE65100),
                 height: 1.3,
               ),
             ),
@@ -528,84 +900,70 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
               ),
               child: Padding(
                 padding: const EdgeInsets.all(16.0),
-                child: isLandscape
-                    ? Row(
+                child: hasChoices
+                    ? Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // Left side: Illustration
-                          Expanded(
-                            flex: 3,
-                            child: illustrationContainer,
-                          ),
-                          const SizedBox(width: 16),
-                          // Right side: Controls/Text
-                          Expanded(
-                            flex: 4,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.stretch,
-                              children: [
-                                if (!hasChoices) ...[
-                                  audioPlayerContainer,
-                                  const SizedBox(height: 12),
-                                  Expanded(
-                                    child: storyTextContainer,
-                                  ),
-                                ] else ...[
-                                  questionHeader,
-                                  const SizedBox(height: 8),
-                                  Expanded(
-                                    child: SingleChildScrollView(
-                                      child: choicesWidget,
-                                    ),
-                                  ),
-                                  if (_selectedChoiceIndex != null) ...[
-                                    const SizedBox(height: 8),
-                                    feedbackWidget,
-                                  ],
-                                ],
-                              ],
-                            ),
-                          ),
-                        ],
-                      )
-                    : Column(
-                        children: [
-                          Expanded(
-                            flex: hasChoices ? 2 : 4,
-                            child: illustrationContainer,
-                          ),
+                          questionHeader,
                           const SizedBox(height: 16),
-                          if (!hasChoices) ...[
-                            audioPlayerContainer,
-                            const SizedBox(height: 16),
-                            Expanded(
-                              flex: 3,
-                              child: storyTextContainer,
-                            ),
-                          ] else ...[
-                            questionHeader,
+                          Expanded(
+                            child: hasImageChoices
+                                ? Center(child: choicesWidget)
+                                : SingleChildScrollView(child: choicesWidget),
+                          ),
+                          if (_selectedChoiceIndex != null) ...[
                             const SizedBox(height: 12),
-                            Expanded(
-                              flex: 5,
-                              child: choicesWidget,
-                            ),
-                            if (_selectedChoiceIndex != null) ...[
-                              const SizedBox(height: 12),
-                              feedbackWidget,
-                            ],
+                            feedbackWidget,
                           ],
                         ],
-                      ),
+                      )
+                    : (isLandscape
+                        ? Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Expanded(
+                                flex: 3,
+                                child: illustrationContainer,
+                              ),
+                              const SizedBox(width: 16),
+                              Expanded(
+                                flex: 4,
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    audioPlayerContainer,
+                                    const SizedBox(height: 12),
+                                    Expanded(child: storyTextContainer),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          )
+                        : Column(
+                            children: [
+                              Expanded(
+                                flex: 4,
+                                child: illustrationContainer,
+                              ),
+                              const SizedBox(height: 16),
+                              audioPlayerContainer,
+                              const SizedBox(height: 16),
+                              Expanded(
+                                flex: 3,
+                                child: storyTextContainer,
+                              ),
+                            ],
+                          )),
               ),
             ),
           ),
           const SizedBox(height: 16),
 
-          // Storybook Navigation Footer
+          // Navigation Footer
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // Back Button
               ElevatedButton(
                 onPressed: _currentPageIndex > 0 ? () => _changePage(-1) : null,
                 style: ElevatedButton.styleFrom(
@@ -614,11 +972,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                   disabledBackgroundColor: Colors.grey.shade200,
                   disabledForegroundColor: Colors.grey.shade400,
                   elevation: 2,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
-                      color: _currentPageIndex > 0 ? const Color(0xFF0D8B6F) : Colors.transparent,
+                      color: _currentPageIndex > 0
+                          ? const Color(0xFF0D8B6F)
+                          : Colors.transparent,
                       width: 2,
                     ),
                   ),
@@ -627,18 +988,20 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                   children: [
                     Icon(Icons.arrow_back_rounded, size: 20),
                     SizedBox(width: 4),
-                    Text('පෙර පිටුව', style: TextStyle(fontWeight: FontWeight.bold)),
+                    Text('පෙර පිටුව',
+                        style: TextStyle(fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),
 
-              // Page counter badge
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                    horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE0F2F1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFB2DFDB), width: 1.5),
+                  border: Border.all(
+                      color: const Color(0xFFB2DFDB), width: 1.5),
                 ),
                 child: Text(
                   'පිටුව ${_currentPageIndex + 1} / ${pages.length}',
@@ -650,7 +1013,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                 ),
               ),
 
-              // Next/Finish Button
               ElevatedButton(
                 onPressed: canGoNext
                     ? () {
@@ -667,7 +1029,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                   disabledBackgroundColor: Colors.grey.shade300,
                   disabledForegroundColor: Colors.grey.shade500,
                   elevation: 4,
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -676,11 +1039,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                   children: [
                     Text(
                       isLastPage ? 'අවසන්' : 'මීළඟ පිටුව',
-                      style: const TextStyle(fontWeight: FontWeight.bold),
+                      style:
+                          const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(width: 4),
                     Icon(
-                      isLastPage ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
+                      isLastPage
+                          ? Icons.check_circle_rounded
+                          : Icons.arrow_forward_rounded,
                       size: 20,
                     ),
                   ],
