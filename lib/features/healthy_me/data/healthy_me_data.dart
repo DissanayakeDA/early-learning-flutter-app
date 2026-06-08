@@ -274,8 +274,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපිට තනිවම අල්ලලා සෙල්ලම් කරන්න සුදුසු ආරක්ෂිත දේ මොකක්ද?',
               'choices': [
-                {'text': 'මුවහත් කතුර සහ ගිනිපෙට්ටි ✂️🔥', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, ඒවා අනතුරුදායකයි. ඇඟ කැපෙන්න හෝ ගිනි ගන්න පුළුවන්.'},
-                {'text': 'මෘදු සෙල්ලම් වලහා 🧸', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සෙල්ලම් වලහා අපිට සෙල්ලම් කරන්න සම්පූර්ණයෙන්ම ආරක්ෂිතයි.'}
+                {'text': 'මුවහත් කතුර සහ ගිනිපෙට්ටි ✂️🔥', 'imagePath': 'assets/images/item_scissors_matches.png', 'isCorrect': false, 'feedback': 'නැහැ, ඒවා අනතුරුදායකයි. ඇඟ කැපෙන්න හෝ ගිනි ගන්න පුළුවන්.'},
+                {'text': 'මෘදු සෙල්ලම් වලහා 🧸', 'imagePath': 'assets/images/item_teddy_bear.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සෙල්ලම් වලහා අපිට සෙල්ලම් කරන්න සම්පූර්ණයෙන්ම ආරක්ෂිතයි.'}
               ]
             }
           ]
@@ -297,8 +297,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'කුස්සියේ ඇති මුවහත් පිහි සහ කතුරු වැනි දේවල් කුඩා දරුවන් වන අප විසින් කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'අතින් නොඅල්ලා වැඩිහිටියන්ට පමණක් භාවිත කිරීමට ඉඩ දීම 🚫', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! මුවහත් ආයුධ දරුවන්ට අනතුරුදායක බැවින් කිසිවිටක අත නොතැබිය යුතුය.'},
-                {'text': 'තනියම ගෙන සෙල්ලම් කිරීමට උත්සාහ කිරීම 🔪', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අපොයි අනතුරක් විය හැක! තියුණු දේවලින් අත් කැපී තුවාල සිදුවිය හැක.'}
+                {'text': 'අතින් නොඅල්ලා වැඩිහිටියන්ට පමණක් භාවිත කිරීමට ඉඩ දීම 🚫', 'imagePath': 'assets/images/cat_safe_knife.png', 'isCorrect': true, 'feedback': 'නියමයි! මුවහත් ආයුධ දරුවන්ට අනතුරුදායක බැවින් කිසිවිටක අත නොතැබිය යුතුය.'},
+                {'text': 'තනියම ගෙන සෙල්ලම් කිරීමට උත්සාහ කිරීම 🔪', 'imagePath': 'assets/images/cat_playing_knife.png', 'isCorrect': false, 'feedback': 'අපොයි අනතුරක් විය හැක! තියුණු දේවලින් අත් කැපී තුවාල සිදුවිය හැක.'}
               ]
             }
           ]
@@ -502,8 +502,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'කවුරුන් හෝ අපහසුතාවයක් දැනෙන ලෙස අපව ස්පර්ශ කිරීමට හැදුවොත් අපි කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'බය වෙලා කාටවත් නොකියා නිශ්ශබ්දව ඉන්නවා 🤐', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අපොයි එපා! බිය නොවී වහාම ඒ ගැන අම්මාට, තාත්තාට හෝ ගුරුතුමියට කිව යුතුමයි.'},
-                {'text': 'හයියෙන් "එපා!" කියා වහාම ඈතට දුව ගොස් දෙමාපියන්ට පවසනවා 🗣️', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'ඉතාම නිවැරදියි! ඔයාගේ ශරීරයේ අයිතිය තියෙන්නේ ඔයාටම විතරයි.'}
+                {'text': 'බය වෙලා කාටවත් නොකියා නිශ්ශබ්දව ඉන්නවා 🤐', 'imagePath': 'assets/images/cub_scared_silent.png', 'isCorrect': false, 'feedback': 'අපොයි එපා! බිය නොවී වහාම ඒ ගැන අම්මාට, තාත්තාට හෝ ගුරුතුමියට කිව යුතුමයි.'},
+                {'text': 'හයියෙන් "එපා!" කියා වහාම ඈතට දුව ගොස් දෙමාපියන්ට පවසනවා 🗣️', 'imagePath': 'assets/images/cub_brave_shout.png', 'isCorrect': true, 'feedback': 'ඉතාම නිවැරදියි! ඔයාගේ ශරීරයේ අයිතිය තියෙන්නේ ඔයාටම විතරයි.'}
               ]
             }
           ]
@@ -525,8 +525,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපේ සිරුරේ පිහිනුම් ඇඳුමෙන් වැසෙන රහස් කොටස් ස්පර්ශ කිරීමට අයිතිය ඇත්තේ කාටද?',
               'choices': [
-                {'text': 'අපිටම පමණක් වන අතර අවශ්‍යතාවයකදී මව්පියන්ට/වෛද්‍යවරයාට පමණි 🛡️', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! අපේ ශරීරය අපිටම පමණක් අයිති රහස් ප්‍රදේශයකි.'},
-                {'text': 'අප හඳුනන ඕනෑම කෙනෙකුට 🤝', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ! කිසිම කෙනෙකුට අපේ අවසරයකින් තොරව අපේ රහස් ප්‍රදේශ ස්පර්ශ කිරීමට අයිතියක් නැත.'}
+                {'text': 'අපිටම පමණක් වන අතර අවශ්‍යතාවයකදී මව්පියන්ට/වෛද්‍යවරයාට පමණි 🛡️', 'imagePath': 'assets/images/cub_safe_shield.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! අපේ ශරීරය අපිටම පමණක් අයිති රහස් ප්‍රදේශයකි.'},
+                {'text': 'අප හඳුනන ඕනෑම කෙනෙකුට 🤝', 'imagePath': 'assets/images/cub_shaking_hands.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ! කිසිම කෙනෙකුට අපේ අවසරයකින් තොරව අපේ රහස් ප්‍රදේශ ස්පර්ශ කිරීමට අයිතියක් නැත.'}
               ]
             }
           ]
@@ -730,8 +730,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'නීරෝගී දරුවෙකු වීමට නම් අප දිනපතා ජංගම දුරකථන හෝ ටැබ් භාවිතය කළ යුත්තේ කෙසේද?',
               'choices': [
-                {'text': 'දවස පුරාම එක දිගටම වීඩියෝ බලනවා 📱', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, එක දිගටම බැලීමෙන් ඇස් පෙනීම සහ මොළය වෙහෙසට පත්වේ.'},
-                {'text': 'ඉතා කෙටි වෙලාවක් පමණක් බලා ඉතිරි කාලයේ සෙල්ලම් කරනවා 🏃', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සීමිත වෙලාවක් බලා එළිමහනේ ක්‍රීඩා කිරීම ඉතා ගුණදායකයි.'}
+                {'text': 'දවස පුරාම එක දිගටම වීඩියෝ බලනවා 📱', 'imagePath': 'assets/images/rabbit_glued_screen.png', 'isCorrect': false, 'feedback': 'නැහැ, එක දිගටම බැලීමෙන් ඇස් පෙනීම සහ මොළය වෙහෙසට පත්වේ.'},
+                {'text': 'ඉතා කෙටි වෙලාවක් පමණක් බලා ඉතිරි කාලයේ සෙල්ලම් කරනවා 🏃', 'imagePath': 'assets/images/rabbit_playing_ball.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සීමිත වෙලාවක් බලා එළිමහනේ ක්‍රීඩා කිරීම ඉතා ගුණදායකයි.'}
               ]
             }
           ]
@@ -753,8 +753,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'හැමදාම ගෙට වී ජංගම දුරකථනය බලමින් කම්මැලි වී සිටින යාළුවෙකුට අප පැවසිය යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'සවස් වරුවේ එළිමහනට පැමිණ එකතු වී සෙල්ලම් කිරීමට පැවසීම 🦁🥳', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! යාළුවාගේ කම්මැලිකම නැති කර සනීපයෙන් තැබීමට එළිමහන් සෙල්ලම්වලට එක් කරගත යුතුය.'},
-                {'text': 'නිවස තුළම වී තව තවත් ගේම් සෙල්ලම් කිරීමට පැවසීම 📱', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, එය යාළුවා තවත් අසනීප හා කම්මැලි කිරීමට හේතු වේ.'}
+                {'text': 'සවස් වරුවේ එළිමහනට පැමිණ එකතු වී සෙල්ලම් කිරීමට පැවසීම 🦁🥳', 'imagePath': 'assets/images/lion_outdoor_play.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! යාළුවාගේ කම්මැලිකම නැති කර සනීපයෙන් තැබීමට එළිමහන් සෙල්ලම්වලට එක් කරගත යුතුය.'},
+                {'text': 'නිවස තුළම වී තව තවත් ගේම් සෙල්ලම් කිරීමට පැවසීම 📱', 'imagePath': 'assets/images/lion_lazy_couch.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, එය යාළුවා තවත් අසනීප හා කම්මැලි කිරීමට හේතු වේ.'}
               ]
             }
           ]
@@ -924,8 +924,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'නන්නාදුනන හෝ වල් සතුන් අපව සපා කෑමට හෝ සූරා දැමීමට උත්සාහ කරන්නේ ඇයි?',
               'choices': [
-                {'text': 'ඔවුන් අප දැක බිය වී තමන්ව ආරක්ෂා කර ගැනීමට උත්සාහ කරන නිසා 🚫', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සතුන් බිය වූ විට ප්‍රහාර එල්ල කරන බැවින් ඔවුන්ට කරදර නොකර ඈතින් සිටිය යුතුය.'},
-                {'text': 'ඔවුන් අප සමඟ සෙල්ලම් කිරීමට ආදරයෙන් පැමිණෙන නිසා 🐈', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ, නන්නාදුනන සතුන් බිය වී අපට හානි කළ හැකි බැවින් ළඟට නොයා යුතුය.'}
+                {'text': 'ඔවුන් අප දැක බිය වී තමන්ව ආරක්ෂා කර ගැනීමට උත්සාහ කරන නිසා 🚫', 'imagePath': 'assets/images/item_friendly_cat.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සතුන් බිය වූ විට ප්‍රහාර එල්ල කරන බැවින් ඔවුන්ට කරදර නොකර ඈතින් සිටිය යුතුය.'},
+                {'text': 'ඔවුන් අප සමඟ සෙල්ලම් කිරීමට ආදරයෙන් පැමිණෙන නිසා 🐈', 'imagePath': 'assets/images/item_angry_wild_cat.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ, නන්නාදුනන සතුන් බිය වී අපට හානි කළ හැකි බැවින් ළඟට නොයා යුතුය.'}
               ]
             }
           ]
@@ -958,8 +958,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපේ ඇස්වලට කුණු හෝ දූවිලි ගිය විට අප කිසිවිටක නොකළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'අපිරිසිදු දෑත්වලින් ඇස් තදින් ඇතිල්ලීම 🚫', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, ඇස් ඇතිල්ලීමෙන් විෂබීජ ඇතුළු වී පෙනීම හානි විය හැක.'},
-                {'text': 'පිරිසිදු සීතල වතුරෙන් ඇස සෝදා දෙමාපියන්ට පැවසීම 💦', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! වතුරෙන් සෝදා වහාම දෙමාපියන්ගේ සහය ලබාගත යුතුය.'}
+                {'text': 'අපිරිසිදු දෑත්වලින් ඇස් තදින් ඇතිල්ලීම 🚫', 'imagePath': 'assets/images/monkey_rubbing_eyes.png', 'isCorrect': false, 'feedback': 'නැහැ, ඇස් ඇතිල්ලීමෙන් විෂබීජ ඇතුළු වී පෙනීම හානි විය හැක.'},
+                {'text': 'පිරිසිදු සීතල වතුරෙන් ඇස සෝදා දෙමාපියන්ට පැවසීම 💦', 'imagePath': 'assets/images/monkey_washing_eyes.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! වතුරෙන් සෝදා වහාම දෙමාපියන්ගේ සහය ලබාගත යුතුය.'}
               ]
             }
           ]
