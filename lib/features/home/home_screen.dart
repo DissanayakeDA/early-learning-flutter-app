@@ -282,7 +282,7 @@ class _FeatureCard extends StatelessWidget {
               Expanded(
                 child: Padding(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 16),
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
                   child: Row(
                     children: [
                       Expanded(
