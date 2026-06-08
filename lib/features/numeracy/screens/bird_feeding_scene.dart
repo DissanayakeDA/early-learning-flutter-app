@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
 import '../widgets/bird_target.dart';
 import '../widgets/draggable_seed.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 
@@ -16,7 +18,7 @@ class BirdFeedingScene extends StatefulWidget {
 }
 
 class _BirdFeedingSceneState extends State<BirdFeedingScene>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   static const int _count = 3;
 
   final List<bool> _birdFed = List.filled(_count, false);
@@ -25,14 +27,17 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   late final BirdFeedingAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
+  late final AnimationController _celebrationCtrl;
 
   bool _completed = false;
+  bool _celebrating = false;
   String _subtitle = 'එක් කුරුල්ලෙකුට එක් බීජයක් දෙමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
 
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = BirdFeedingAttempt(
       activityId: 'NUM_FEED_BIRDS_001',
       ageBand: '3-4',
@@ -48,28 +53,44 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       parent: _successCtrl,
       curve: Curves.elasticOut,
     );
+    _celebrationCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
   }
 
   @override
   void dispose() {
     _successCtrl.dispose();
+    _celebrationCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
+  }
+
+  void _onNextPressed() {
+    if (_celebrating) return;
+    setState(() => _celebrating = true);
+    _celebrationCtrl.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) Navigator.of(context).pop();
+    });
   }
 
   void _onBirdFed(int birdIndex, int seedIndex) {
     if (_birdFed[birdIndex] || _seedPlaced[seedIndex]) return;
+    GameSounds.correct();
     setState(() {
       _birdFed[birdIndex] = true;
       _seedPlaced[seedIndex] = true;
       _attempt.correctDrops++;
-      _subtitle = 'හොඳයි! දිගටම කරමු. 🌱';
+      _subtitle = 'හොඳයි! දිගටම කරමු.';
     });
 
     if (_attempt.correctDrops == _count) {
       _attempt.recordCompletion();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම බීජ ලැබුණා. 🐦';
+        _subtitle = 'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම බීජ ලැබුණා.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward(from: 0);
@@ -79,8 +100,9 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   void _onSeedDropFailed() {
     if (_completed) return;
     _attempt.wrongDrops++;
+    GameSounds.wrong();
     setState(() {
-      _subtitle = 'බීජය කුරුල්ලා ළඟට දාමු. 🌱';
+      _subtitle = 'බීජය කුරුල්ලා ළඟට දාමු.';
     });
   }
 
@@ -111,14 +133,14 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
               ],
             ),
           ),
-          if (_completed) _buildSuccessOverlay(),
+          if (_celebrating) _buildSuccessOverlay(),
           if (_completed)
             Positioned(
               bottom: 24,
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: _onNextPressed),
               ),
             ),
         ],
@@ -159,9 +181,9 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   Widget _buildSuccessOverlay() {
     return IgnorePointer(
       child: AnimatedBuilder(
-        animation: _successCtrl,
+        animation: _celebrationCtrl,
         builder: (context, _) {
-          final t = _successCtrl.value;
+          final t = _celebrationCtrl.value;
           final opacity =
               (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
           return Opacity(

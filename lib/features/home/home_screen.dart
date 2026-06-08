@@ -6,7 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
-import '../numeracy/screens/numeracy_home_screen.dart';
+import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';

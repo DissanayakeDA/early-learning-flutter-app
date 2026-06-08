@@ -3,7 +3,9 @@ import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
+import '../widgets/background_music.dart';
 import '../widgets/draggable_sort_item.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import 'sort_by_shape_scene.dart';
@@ -46,6 +48,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = SortColorAttempt(
       activityId: 'NUM_45_SORT_COLOR_001',
       ageBand: '4-5',
@@ -72,6 +75,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -79,7 +83,8 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
     
     _attempt.recordDrop(true);
-    
+    GameSounds.correct();
+
     if (item.category == SortCategory.colorRed) {
       _redBasket.add(item);
     } else if (item.category == SortCategory.colorYellow) {
@@ -90,7 +95,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
 
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු. 👍';
+      _subtitle = 'හොඳයි! දිගටම කරමු.';
     });
 
     Future.delayed(const Duration(milliseconds: 320), () {
@@ -102,7 +107,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
       if (_sortedIds.length == _allItems.length) {
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා පාට අනුව හරි ලෙස වෙන් කළා. 🎉';
+          _subtitle = 'හරිම හොඳයි! ඔයා පාට අනුව හරි ලෙස වෙන් කළා.';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -113,8 +118,9 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.recordDrop(false);
+    GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් බලමු. මේකේ පාට මොකක්ද? 🤔';
+      _subtitle = 'තව වරක් බලමු. මේකේ පාට මොකක්ද?';
     });
   }
 

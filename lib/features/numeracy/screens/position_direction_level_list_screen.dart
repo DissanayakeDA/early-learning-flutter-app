@@ -34,7 +34,7 @@ class PositionDirectionLevelListScreen extends StatelessWidget {
         children: [
           // Background Image
           Image.asset(
-            'assets/images/math-func/picnic-background.png', // Or .jpg
+            'assets/images/math-func/picnic-background.svg', // Or .jpg
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
             'assets/images/math-func/list-background.svg',

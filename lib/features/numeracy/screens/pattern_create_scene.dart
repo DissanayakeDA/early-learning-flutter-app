@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
-import '../widgets/wooden_button.dart';
 import '../widgets/game_motion.dart';
+import 'pattern_path_level_list_screen.dart';
 
 class PatternCreateScene extends StatefulWidget {
   const PatternCreateScene({super.key});
@@ -34,6 +36,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = PatternCreateAttempt(
       activityId: 'NUM_45_PATTERN_CREATE_001',
       ageBand: '4-5',
@@ -49,12 +52,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   void dispose() {
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onAccept(int index, String data) {
     if (_completed) return;
 
+    GameSounds.tap();
     setState(() {
       _slots[index] = data;
     });
@@ -78,22 +83,24 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
 
       if (isAB1 || isAB2) {
         _attempt.recordCompletion(_mistakes);
+        GameSounds.correct();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා ලස්සන රටාවක් හැදුවා. 🎉';
+          _subtitle = 'හරිම හොඳයි! ඔයා ලස්සන රටාවක් හැදුවා.';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
           _showSparkle = true;
         });
         _sparkleCtrl.forward(from: 0);
         _successCtrl.forward(from: 0);
-        
+
         Future.delayed(const Duration(milliseconds: 700), () {
           if (mounted) setState(() => _showSparkle = false);
         });
       } else {
         _mistakes++;
+        GameSounds.wrong();
         setState(() {
-          _subtitle = 'මේක රටාවක් නෙවෙයි. එකක් ඇර එකක් තියමු. 🤔';
+          _subtitle = 'මේක රටාවක් නෙවෙයි. එකක් ඇර එකක් තියමු.';
         });
       }
     } else {
@@ -104,66 +111,9 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
     }
   }
 
-  void _showCompletionPopup() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.95),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 10)),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const Icon(Icons.shield, color: Colors.blueAccent, size: 100),
-                    const Icon(Icons.star, color: Colors.amber, size: 50),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Pattern Builder!',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4A2F1D),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'නියමයි! ඔයා රටා මාවත සම්පූර්ණ කළා.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF795548),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                WoodenButton(
-                  text: 'අවසන් කරමු',
-                  fontSize: 28,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  void _goToLevelList() {
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(builder: (_) => const PatternPathLevelListScreen()),
     );
   }
 
@@ -225,7 +175,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: _showCompletionPopup),
+                child: SharedNextButton(onPressed: _goToLevelList),
               ),
             ),
         ],

@@ -3,7 +3,9 @@ import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
+import '../widgets/background_music.dart';
 import '../widgets/draggable_sort_item.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 
@@ -45,6 +47,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = SortShapeAttempt(
       activityId: 'NUM_45_SORT_SHAPE_001',
       ageBand: '4-5',
@@ -71,6 +74,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -78,7 +82,8 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
     
     _attempt.recordDrop(true);
-    
+    GameSounds.correct();
+
     if (item.category == SortCategory.shapeCircle) {
       _circleBox.add(item);
     } else if (item.category == SortCategory.shapeSquare) {
@@ -89,7 +94,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
 
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු. 👍';
+      _subtitle = 'හොඳයි! දිගටම කරමු.';
     });
 
     Future.delayed(const Duration(milliseconds: 320), () {
@@ -101,7 +106,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
       if (_sortedIds.length == _allItems.length) {
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! හැඩ අනුව වෙන් කළා. 🎉';
+          _subtitle = 'හරිම හොඳයි! හැඩ අනුව වෙන් කළා.';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -112,8 +117,9 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.recordDrop(false);
+    GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු. 🤔';
+      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.';
     });
   }
 
