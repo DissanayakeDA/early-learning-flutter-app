@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
 import '../widgets/background_music.dart';
@@ -135,6 +136,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
             errorBuilder: (_, __, ___) => Image.asset('assets/images/math-func/market.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: Colors.blue[100])),
           ),
           Container(color: Colors.black.withOpacity(0.16)),
+
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -170,7 +172,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
               ),
             ),
         ],

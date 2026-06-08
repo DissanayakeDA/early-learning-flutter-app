@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
 import '../widgets/background_music.dart';
@@ -131,6 +132,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
             ),
           ),
           Container(color: Colors.black.withOpacity(0.14)),
+
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
