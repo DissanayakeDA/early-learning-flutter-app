@@ -1,0 +1,147 @@
+import 'package:flutter/material.dart';
+import '../models/health_activity.dart';
+import '../widgets/completion_celebration.dart';
+import '../widgets/sequence_game_widget.dart';
+import '../widgets/sorting_game_widget.dart';
+import '../widgets/scenario_game_widget.dart';
+import '../widgets/storybook_game_widget.dart';
+
+class ActivityPlayerScreen extends StatefulWidget {
+  final HealthActivity activity;
+  final VoidCallback onCompleted;
+
+  const ActivityPlayerScreen({
+    required this.activity,
+    required this.onCompleted,
+    super.key,
+  });
+
+  @override
+  State<ActivityPlayerScreen> createState() => _ActivityPlayerScreenState();
+}
+
+class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
+  bool _showCelebration = false;
+
+  void _onGameFinished() {
+    setState(() {
+      _showCelebration = true;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    Widget gameWidget;
+    switch (widget.activity.gameType) {
+      case HealthGameType.sequence:
+        gameWidget = SequenceGameWidget(
+          gameData: widget.activity.gameData,
+          onCompleted: _onGameFinished,
+        );
+        break;
+      case HealthGameType.sorting:
+        gameWidget = SortingGameWidget(
+          gameData: widget.activity.gameData,
+          onCompleted: _onGameFinished,
+        );
+        break;
+      case HealthGameType.scenario:
+        gameWidget = ScenarioGameWidget(
+          gameData: widget.activity.gameData,
+          onCompleted: _onGameFinished,
+        );
+        break;
+      case HealthGameType.storybook:
+        gameWidget = StorybookGameWidget(
+          gameData: widget.activity.gameData,
+          onCompleted: _onGameFinished,
+        );
+        break;
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.activity.title),
+        backgroundColor: const Color(0xFF0D8B6F),
+        foregroundColor: Colors.white,
+      ),
+      backgroundColor: const Color(0xFFF7F4EA),
+      body: Stack(
+        children: [
+          SafeArea(
+            child: Column(
+              children: [
+                // Voice Prompt Guide Avatar Card (hidden in landscape to maximize game area)
+                if (MediaQuery.of(context).orientation == Orientation.portrait)
+                  Container(
+                    margin: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(24),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.04),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        // Avatar Character
+                        Container(
+                          padding: const EdgeInsets.all(8),
+                          decoration: const BoxDecoration(
+                            color: Color(0xFFE0F2F1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Text(
+                            '🐰', 
+                            style: TextStyle(fontSize: 40),
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        // Speech Bubble
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade50,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(color: Colors.grey.shade200),
+                            ),
+                            child: Text(
+                              widget.activity.voicePrompt,
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF0D8B6F),
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                // Game content
+                Expanded(child: gameWidget),
+              ],
+            ),
+          ),
+          if (_showCelebration)
+            Positioned.fill(
+              child: CompletionCelebration(
+                onNext: () {
+                  widget.activity.isCompleted = true;
+                  widget.onCompleted();
+                  Navigator.of(context).pop();
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

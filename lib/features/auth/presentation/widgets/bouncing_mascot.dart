@@ -7,7 +7,7 @@ import 'package:flutter/material.dart';
 class BouncingMascot extends StatefulWidget {
   const BouncingMascot({
     super.key,
-    this.emoji = '🦊',
+    this.emoji = '🐰',
     this.size = 76,
   });
 
