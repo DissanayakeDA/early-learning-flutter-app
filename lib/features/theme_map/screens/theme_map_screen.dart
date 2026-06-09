@@ -9,8 +9,9 @@ import 'theme_intro_screen.dart';
 final themeListProvider = Provider<List<ThemeModel>>((ref) {
   return [
     ThemeModel()..themeId = 'THEME_HOME'..titleKey = 'myHome'..iconPath = 'assets/icons/home.png',
-    ThemeModel()..themeId = 'THEME_SCHOOL'..titleKey = 'theMarket'..iconPath = 'assets/icons/school.png', // Or market icon for now
+    ThemeModel()..themeId = 'THEME_SCHOOL'..titleKey = 'mySchool'..iconPath = 'assets/icons/school.png',
     ThemeModel()..themeId = 'THEME_VILLAGE'..titleKey = 'myVillage'..iconPath = 'assets/icons/village.png',
+    ThemeModel()..themeId = 'THEME_MARKET'..titleKey = 'theMarket'..iconPath = 'assets/icons/market.png',
   ];
 });
 
