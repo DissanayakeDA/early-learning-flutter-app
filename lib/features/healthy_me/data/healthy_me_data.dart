@@ -1072,8 +1072,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපගේ කන් කැසීමක් හෝ අපිරිසිදු බවක් දැනෙන විට කිසිවිටක නොකළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'කන ඇතුළට පැන්සල්, කූරු හෝ තියුණු දේවල් දැමීම 🚫', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අතිශයින්ම අනතුරුදායකයි! කන් බෙරයට හානි වී ඇසීම නැතිවිය හැක.'},
-                {'text': 'තියුණු දේවල් නොදමා දෙමාපියන්ට පවසා පිරිසිදු කරගැනීම 👂', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! හැමවිටම වැඩිහිටියෙකු ලවා මෘදු ලෙස පිරිසිදු කරගත යුතුය.'}
+                {'text': 'කන ඇතුළට පැන්සල්, කූරු හෝ තියුණු දේවල් දැමීම 🚫', 'imagePath': 'assets/images/mouse_pencil_ear.png', 'isCorrect': false, 'feedback': 'අතිශයින්ම අනතුරුදායකයි! කන් බෙරයට හානි වී ඇසීම නැතිවිය හැක.'},
+                {'text': 'තියුණු දේවල් නොදමා දෙමාපියන්ට පවසා පිරිසිදු කරගැනීම 👂', 'imagePath': 'assets/images/mouse_safe_ear.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! හැමවිටම වැඩිහිටියෙකු ලවා මෘදු ලෙස පිරිසිදු කරගත යුතුය.'}
               ]
             }
           ]
@@ -1095,8 +1095,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'හෙඩ්ෆෝන් හෝ ස්පීකර් භාවිතයෙන් ඉතා අධික ශබ්දයකින් සංගීතය ඇසීමෙන් අපට සිදුවන හානිය කුමක්ද?',
               'choices': [
-                {'text': 'කන් ඇසීමේ ස්නායු දුර්වල වී ශ්‍රවණ ශක්තිය නැති වී යා හැක 🎧', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! අධික ශබ්දය අපගේ කන් බෙර සහ ඇසීමේ හැකියාව සදහටම අඩපණ කළ හැක.'},
-                {'text': 'කන් පිරිසිදු වී ශබ්ද වඩාත් හොඳින් ඇසීමට පටන් ගනී 🎶', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ, අධික ශබ්දය කන්වලට ඉතා හානිකර වේ.'}
+                {'text': 'කන් ඇසීමේ ස්නායු දුර්වල වී ශ්‍රවණ ශක්තිය නැති වී යා හැක 🎧', 'imagePath': 'assets/images/bear_loud_headphones.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! අධික ශබ්දය අපගේ කන් බෙර සහ ඇසීමේ හැකියාව සදහටම අඩපණ කළ හැක.'},
+                {'text': 'කන් පිරිසිදු වී ශබ්ද වඩාත් හොඳින් ඇසීමට පටන් ගනී 🎶', 'imagePath': 'assets/images/bear_soft_music.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ, අධික ශබ්දය කන්වලට ඉතා හානිකර වේ.'}
               ]
             }
           ]
@@ -1129,8 +1129,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'සෙල්ලම් බඩු වලින් සෙල්ලම් කර අවසන් වූ පසු අප වහාම කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'වෙනත් අය ලිස්සා වැටෙන ලෙස බිම විසිර තිබෙන්නට හැරීම 🧸', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අපොයි එපා! බිම ඇති සෙල්ලම් බඩුවල පය පැටලී ඕනෑම අයෙක් වැටී තුවාල විය හැක.'},
-                {'text': 'සෙල්ලම් බඩු පෙට්ටියක දමා නියමිත ස්ථානයේ තැබීම 📦', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සෙල්ලම් බඩු නිවැරදි තැන තැබීමෙන් අනතුරු වළක්වා ගත හැක.'}
+                {'text': 'වෙනත් අය ලිස්සා වැටෙන ලෙස බිම විසිර තිබෙන්නට හැරීම 🧸', 'imagePath': 'assets/images/item_scattered_toys.png', 'isCorrect': false, 'feedback': 'අපොයි එපා! බිම ඇති සෙල්ලම් බඩුවල පය පැටලී ඕනෑම අයෙක් වැටී තුවාල විය හැක.'},
+                {'text': 'සෙල්ලම් බඩු පෙට්ටියක දමා නියමිත ස්ථානයේ තැබීම 📦', 'imagePath': 'assets/images/item_clean_toybox.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! සෙල්ලම් බඩු නිවැරදි තැන තැබීමෙන් අනතුරු වළක්වා ගත හැක.'}
               ]
             }
           ]
@@ -1152,8 +1152,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අප ගන්නා ආහාරවල ඉතුරු කොටස් හෝ කෙසෙල් ලෙලි වැනි දේවල් දැමිය යුත්තේ කොහේටද?',
               'choices': [
-                {'text': 'කුණු කූඩයට (කුණු බක්කියට) පමණක් දැමීම 🗑️', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! කසළ නිවැරදිව බැහැර කිරීමෙන් පරිසරය මෙන්ම අපද නිරෝගී වේ.'},
-                {'text': 'පාර මැදට හෝ බිමට විසි කිරීම 🍌', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, එයින් පරිසරය අපිරිසිදු වන අතර අනෙකුත් අයට අනතුරු විය හැක.'}
+                {'text': 'කුණු කූඩයට (කුණු බක්කියට) පමණක් දැමීම 🗑️', 'imagePath': 'assets/images/monkey_trash_bin.png', 'isCorrect': true, 'feedback': 'නියමයි! කසළ නිවැරදිව බැහැර කිරීමෙන් පරිසරය මෙන්ම අපද නිරෝගී වේ.'},
+                {'text': 'පාර මැදට හෝ බිමට විසි කිරීම 🍌', 'imagePath': 'assets/images/monkey_littering.png', 'isCorrect': false, 'feedback': 'නැහැ, එයින් පරිසරය අපිරිසිදු වන අතර අනෙකුත් අයට අනතුරු විය හැක.'}
               ]
             }
           ]
