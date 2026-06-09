@@ -105,127 +105,167 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF2C1810),
       body: SafeArea(
-        child: Column(
-          children: [
-            _BookTopBar(
-              title: widget.story.title,
-              currentPage: _currentPage,
-              totalPages: _pages.length,
-              onClose: () => Navigator.of(context).pop(),
-            ),
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(12, 0, 12, 10),
-                child: Stack(
-                  children: [
-                    // ── Animated page spread ──────────────────────────────
-                    AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 380),
-                      transitionBuilder: (child, animation) {
-                        final isIncoming =
-                            (child.key as ValueKey<int>).value == _currentPage;
-                        final Offset begin;
-                        if (_goingForward) {
-                          begin = isIncoming
-                              ? const Offset(1.0, 0)
-                              : const Offset(-1.0, 0);
-                        } else {
-                          begin = isIncoming
-                              ? const Offset(-1.0, 0)
-                              : const Offset(1.0, 0);
-                        }
-                        return SlideTransition(
-                          position: Tween<Offset>(
-                            begin: begin,
-                            end: Offset.zero,
-                          ).animate(CurvedAnimation(
-                            parent: animation,
-                            curve: Curves.easeInOut,
-                          )),
-                          child: FadeTransition(
-                            opacity: Tween<double>(begin: 0.6, end: 1.0)
-                                .animate(animation),
-                            child: child,
-                          ),
-                        );
-                      },
-                      child: KeyedSubtree(
-                        key: ValueKey(_currentPage),
-                        child: _buildBookSpread(context, page),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+          child: Stack(
+            children: [
+              // ── Animated page spread ──────────────────────────────
+              Positioned.fill(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 380),
+                  transitionBuilder: (child, animation) {
+                    final isIncoming =
+                        (child.key as ValueKey<int>).value == _currentPage;
+                    final Offset begin;
+                    if (_goingForward) {
+                      begin = isIncoming
+                          ? const Offset(1.0, 0)
+                          : const Offset(-1.0, 0);
+                    } else {
+                      begin = isIncoming
+                          ? const Offset(-1.0, 0)
+                          : const Offset(1.0, 0);
+                    }
+                    return SlideTransition(
+                      position: Tween<Offset>(
+                        begin: begin,
+                        end: Offset.zero,
+                      ).animate(CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeInOut,
+                      )),
+                      child: FadeTransition(
+                        opacity: Tween<double>(begin: 0.6, end: 1.0)
+                            .animate(animation),
+                        child: child,
                       ),
-                    ),
-
-                    // ── Left tap zone ─────────────────────────────────────
-                    Positioned(
-                      left: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: 64,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.translucent,
-                        onTap: _handleTapLeft,
-                        child: AnimatedOpacity(
-                          opacity: _currentPage > 0 ? 1.0 : 0.0,
-                          duration: const Duration(milliseconds: 200),
-                          child: Center(
-                            child: Container(
-                              width: 32,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: Colors.black38,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: const Icon(
-                                Icons.chevron_left_rounded,
-                                color: Colors.white70,
-                                size: 28,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    // ── Right tap zone ────────────────────────────────────
-                    Positioned(
-                      right: 0,
-                      top: 0,
-                      bottom: 0,
-                      width: 64,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.translucent,
-                        onTap: _handleTapRight,
-                        child: AnimatedOpacity(
-                          opacity: isLast ? 0.0 : 1.0,
-                          duration: const Duration(milliseconds: 200),
-                          child: Center(
-                            child: Container(
-                              width: 32,
-                              height: 56,
-                              decoration: BoxDecoration(
-                                color: Colors.black38,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(
-                                isStory && !_audioFinished
-                                    ? Icons.volume_up_rounded
-                                    : Icons.chevron_right_rounded,
-                                color: isStory && !_audioFinished
-                                    ? const Color(0xFFFFD54F)
-                                    : Colors.white70,
-                                size: 24,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                    );
+                  },
+                  child: KeyedSubtree(
+                    key: ValueKey(_currentPage),
+                    child: _buildBookSpread(context, page),
+                  ),
                 ),
               ),
-            ),
 
-          ],
+              // ── Left tap zone ─────────────────────────────────────
+              Positioned(
+                left: 0,
+                top: 0,
+                bottom: 0,
+                width: 64,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _handleTapLeft,
+                  child: AnimatedOpacity(
+                    opacity: _currentPage > 0 ? 1.0 : 0.0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Center(
+                      child: Container(
+                        width: 32,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: Colors.black38,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.chevron_left_rounded,
+                          color: Colors.white70,
+                          size: 28,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Right tap zone ────────────────────────────────────
+              Positioned(
+                right: 0,
+                top: 0,
+                bottom: 0,
+                width: 64,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.translucent,
+                  onTap: _handleTapRight,
+                  child: AnimatedOpacity(
+                    opacity: isLast ? 0.0 : 1.0,
+                    duration: const Duration(milliseconds: 200),
+                    child: Center(
+                      child: Container(
+                        width: 32,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: Colors.black38,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Icon(
+                          isStory && !_audioFinished
+                              ? Icons.volume_up_rounded
+                              : Icons.chevron_right_rounded,
+                          color: isStory && !_audioFinished
+                              ? const Color(0xFFFFD54F)
+                              : Colors.white70,
+                          size: 24,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Floating close button (top-right) ─────────────────
+              Positioned(
+                top: 10,
+                right: 10,
+                child: GestureDetector(
+                  onTap: () => Navigator.of(context).pop(),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.55),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.3),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.close_rounded,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Floating page counter (top-left) ──────────────────
+              Positioned(
+                top: 10,
+                left: 10,
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.50),
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    '${_currentPage + 1} / ${_pages.length}',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -318,7 +358,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                     ],
                   ),
                 ),
-                padding: const EdgeInsets.fromLTRB(24, 48, 24, 18),
+                padding: const EdgeInsets.fromLTRB(20, 28, 20, 14),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -328,9 +368,9 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                       sp.text,
                       style: const TextStyle(
                         color: Colors.white,
-                        fontSize: 19,
+                        fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        height: 1.65,
+                        height: 1.55,
                         shadows: [
                           Shadow(
                             color: Colors.black,
@@ -340,7 +380,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
 
                     // Controls row
                     Row(
@@ -529,60 +569,6 @@ class _BookPage {
   const _BookPage({required this.type, this.index = 0});
   final _PageType type;
   final int index;
-}
-
-// ─── Top bar ──────────────────────────────────────────────────────────────────
-
-class _BookTopBar extends StatelessWidget {
-  const _BookTopBar({
-    required this.title,
-    required this.currentPage,
-    required this.totalPages,
-    required this.onClose,
-  });
-
-  final String title;
-  final int currentPage;
-  final int totalPages;
-  final VoidCallback onClose;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-      child: Row(
-        children: [
-          IconButton(
-            onPressed: onClose,
-            icon: const Icon(Icons.close_rounded, color: Colors.white),
-            tooltip: 'වසන්න',
-          ),
-          const SizedBox(width: 8),
-          Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    color: Colors.white,
-                    fontWeight: FontWeight.w800,
-                  ),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              '${currentPage + 1} / $totalPages',
-              style: const TextStyle(color: Colors.white, fontSize: 13),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 // ─── Page widgets ─────────────────────────────────────────────────────────────
