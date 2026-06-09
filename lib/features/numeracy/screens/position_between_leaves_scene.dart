@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/game_sounds.dart';
@@ -80,9 +81,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   }
 
   void _goToLevelList() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const PositionDirectionLevelListScreen()),
-    );
+    Navigator.of(context).pop(true);
   }
 
   @override
@@ -98,6 +97,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
             errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[200]),
           ),
           Container(color: Colors.white.withOpacity(0.3)),
+
           SafeArea(
             child: Column(
               children: [

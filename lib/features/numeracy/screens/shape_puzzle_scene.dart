@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
 import '../widgets/background_music.dart';
@@ -112,6 +113,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
               ),
             ),
           ),
+
           SafeArea(
             child: OrientationBuilder(
               builder: (ctx, orientation) => orientation == Orientation.portrait
@@ -309,9 +311,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           child: ScaleTransition(
             scale: _successAnim,
             child: SharedNextButton(
-              onPressed: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
-              ),
+              onPressed: () => Navigator.of(context).pop(true),
             ),
           ),
         ),

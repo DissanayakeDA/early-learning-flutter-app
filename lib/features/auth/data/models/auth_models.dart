@@ -5,6 +5,7 @@ class ChildProfile {
     required this.id,
     required this.name,
     this.nickname,
+    required this.gender,
     this.age,
     required this.gradeLevel,
     required this.preferredLanguage,
@@ -13,6 +14,7 @@ class ChildProfile {
   final String id;
   final String name;
   final String? nickname;
+  final String gender;
   final int? age;
   final String gradeLevel;
   final String preferredLanguage;
@@ -22,6 +24,7 @@ class ChildProfile {
       id: json['id'] as String,
       name: json['name'] as String,
       nickname: json['nickname'] as String?,
+      gender: json['gender'] as String? ?? 'MALE',
       age: json['age'] as int?,
       gradeLevel: json['gradeLevel'] as String? ?? 'NURSERY',
       preferredLanguage: json['preferredLanguage'] as String? ?? 'si-LK',

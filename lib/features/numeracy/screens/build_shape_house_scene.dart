@@ -9,7 +9,7 @@ import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
-import 'shape_puzzle_scene.dart';
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // House geometry – everything expressed as fractions of houseW (W).
@@ -445,14 +445,14 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           );
   }
 
-  void _goToShapePuzzle() {
+  void _onComplete() {
     if (!_celebrating) {
       setState(() => _celebrating = true);
       _celebrationCtrl.forward(from: 0);
     }
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const ShapePuzzleScene()),
-    );
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) Navigator.of(context).pop(true);
+    });
   }
 
   // ── Success overlay ────────────────────────────────────────────────────────
@@ -487,7 +487,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           right: 24,
           child: ScaleTransition(
             scale: _successAnim,
-            child: SharedNextButton(onPressed: _goToShapePuzzle),
+            child: SharedNextButton(onPressed: _onComplete),
           ),
         ),
       ],

@@ -29,6 +29,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _childNickname = TextEditingController();
   final _childAge = TextEditingController();
 
+  // 'MALE' | 'FEMALE' — required, selected via the gender chips below.
+  String? _gender;
   bool _loading = false;
   bool _obscure = true;
 
@@ -47,6 +49,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
+    // Gender isn't a form field, so validate it separately.
+    if (_gender == null) {
+      _showError('දරුවාගේ ස්ත්‍රී/පුරුෂ භාවය තෝරන්න (Please select the child\'s gender)');
+      return;
+    }
 
     setState(() => _loading = true);
     try {
@@ -58,6 +65,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _password.text,
         childName: _childName.text,
         childNickname: _childNickname.text,
+        childGender: _gender!,
         childAge: ageText.isEmpty ? null : int.tryParse(ageText),
         gradeLevel: 'NURSERY',
       );
@@ -194,6 +202,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       textInputAction: TextInputAction.next,
                     ),
                     const SizedBox(height: 14),
+                    _GenderSelector(
+                      value: _gender,
+                      onChanged: (g) => setState(() => _gender = g),
+                    ),
+                    const SizedBox(height: 14),
                     KidTextField(
                       controller: _childAge,
                       label: 'Age (optional)',
@@ -277,6 +290,108 @@ class _SectionLabel extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Two big, kid-friendly toggle cards for choosing the child's gender.
+/// [value] is 'MALE' | 'FEMALE' | null (nothing selected yet).
+class _GenderSelector extends StatelessWidget {
+  const _GenderSelector({required this.value, required this.onChanged});
+
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            'Gender / ස්ත්‍රී–පුරුෂ භාවය',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Colors.black.withValues(alpha: 0.55),
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: _GenderOption(
+                emoji: '👦',
+                label: 'Boy  •  පිරිමි',
+                selected: value == 'MALE',
+                onTap: () => onChanged('MALE'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _GenderOption(
+                emoji: '👧',
+                label: 'Girl  •  ගැහැණු',
+                selected: value == 'FEMALE',
+                onTap: () => onChanged('FEMALE'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _GenderOption extends StatelessWidget {
+  const _GenderOption({
+    required this.emoji,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String emoji;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFD8F5EC) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected
+                ? const Color(0xFF0D8B6F)
+                : const Color(0xFF0D8B6F).withValues(alpha: 0.2),
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 30)),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: selected
+                    ? const Color(0xFF0D5C49)
+                    : Colors.black.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

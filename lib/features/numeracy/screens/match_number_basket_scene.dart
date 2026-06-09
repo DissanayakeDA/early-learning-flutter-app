@@ -2,6 +2,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/game_sounds.dart';
@@ -91,6 +92,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
             errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
           ),
           Container(color: Colors.black.withOpacity(0.1)),
+
           SafeArea(
             child: OrientationBuilder(
               builder: (context, orientation) {
@@ -146,7 +148,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
               ),
             ),
         ],

@@ -171,10 +171,12 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () {
-                  Navigator.of(context).pushReplacement(
+                child: SharedNextButton(onPressed: () async {
+                  final result = await Navigator.of(context).push<bool>(
                     MaterialPageRoute(builder: (_) => const SortByShapeScene()),
                   );
+                  if (!context.mounted) return;
+                  Navigator.of(context).pop(result);
                 }),
               ),
             ),

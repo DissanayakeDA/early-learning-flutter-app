@@ -76,10 +76,12 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
     }
   }
 
-  void _goToNextSubLevel() {
-    Navigator.of(context).pushReplacement(
+  Future<void> _goToNextSubLevel() async {
+    final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const PatternFixScene()),
     );
+    if (!context.mounted) return;
+    Navigator.of(context).pop(result);
   }
 
   @override

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/game_sounds.dart';
@@ -112,9 +113,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   }
 
   void _goToLevelList() {
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const PatternPathLevelListScreen()),
-    );
+    Navigator.of(context).pop(true);
   }
 
   @override
@@ -129,6 +128,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
             errorBuilder: (_, __, ___) => Container(color: Colors.orange[100]),
           ),
           Container(color: Colors.black.withOpacity(0.15)),
+
           SafeArea(
             child: Column(
               children: [
@@ -199,7 +199,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
               border: slotContent != null 
                   ? null 
                   : Border.all(color: isHovering ? Colors.orange : Colors.grey, width: 2, style: BorderStyle.solid),
-              borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12),
             ),
             child: Stack(
               alignment: Alignment.center,
@@ -212,7 +212,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
                 
                 if (_showSparkle && slotContent != null)
                   AnimatedBuilder(
-                    animation: _sparkleCtrl,
+                      animation: _sparkleCtrl,
                     builder: (context, child) {
                       return Positioned(
                         top: -20 * (1 - _sparkleCtrl.value),

@@ -61,6 +61,7 @@ class AuthService {
     required String password,
     required String childName,
     String? childNickname,
+    required String childGender,
     int? childAge,
     String gradeLevel = 'NURSERY',
   }) async {
@@ -73,6 +74,7 @@ class AuthService {
         'name': childName.trim(),
         if (childNickname != null && childNickname.trim().isNotEmpty)
           'nickname': childNickname.trim(),
+        'gender': childGender,
         if (childAge != null) 'age': childAge,
         'gradeLevel': gradeLevel,
       },

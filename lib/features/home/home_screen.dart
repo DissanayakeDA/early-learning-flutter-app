@@ -10,6 +10,7 @@ import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
+import '../sel/screens/feelings_home_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 
@@ -164,6 +165,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             activityRuntimeType:
                                 ActivityRuntimeType.healthyMeQuest,
                           ),
+                          landscape: true,
+                        ),
+                        onFeelings: () => _open(
+                          const FeelingsHomeScreen(),
                           landscape: true,
                         ),
                       ),
@@ -490,12 +495,14 @@ class _ActivityGrid extends StatelessWidget {
     required this.onLetters,
     required this.onMaths,
     required this.onHealthyHabits,
+    required this.onFeelings,
   });
 
   final VoidCallback onStories;
   final VoidCallback onLetters;
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
+  final VoidCallback onFeelings;
 
   @override
   Widget build(BuildContext context) {
@@ -537,14 +544,13 @@ class _ActivityGrid extends StatelessWidget {
         onTap: onHealthyHabits,
       ),
       _ActivityTile(
-        emoji: '🎵',
-        title: 'ගී',
-        subtitle: 'ඉක්මනින්',
+        emoji: '🤗',
+        title: 'මගේ හිත',
+        subtitle: 'සහ යාළුවෝ',
         colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
         phase: 2.0,
         delayMs: 480,
-        comingSoon: true,
-        onTap: () => _soon(context, 'ගී ඉක්මනින්!'),
+        onTap: onFeelings,
       ),
     ];
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
+
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/game_sounds.dart';
@@ -79,10 +80,12 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
     }
   }
 
-  void _goToNextSubLevel() {
-    Navigator.of(context).pushReplacement(
+  Future<void> _goToNextSubLevel() async {
+    final result = await Navigator.of(context).push<bool>(
       MaterialPageRoute(builder: (_) => const PatternCreateScene()),
     );
+    if (!context.mounted) return;
+    Navigator.of(context).pop(result);
   }
 
   @override
@@ -97,6 +100,7 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
             errorBuilder: (_, __, ___) => Container(color: Colors.lightBlue[100]),
           ),
           Container(color: Colors.black.withOpacity(0.15)),
+
           SafeArea(
             child: Column(
               children: [

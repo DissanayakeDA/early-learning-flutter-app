@@ -72,7 +72,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop();
+      if (mounted) Navigator.of(context).pop(true);
     });
   }
 
