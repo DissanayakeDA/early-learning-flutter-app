@@ -44,9 +44,9 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
       _itemIcon = Icons.person_rounded;
       _nextMissionType = 'sorting_game';
     } else if (widget.mission.themeId == 'THEME_MARKET') {
-      _actualCount = 3;
+      _actualCount = 4;
       _totalOptions = 5;
-      _instruction = "පොළේ පළතුරු ගණන් කරමු.";
+      _instruction = "පොළේ පළතුරු වර්ග ගණන් කරමු";
       _itemIcon = Icons.shopping_basket_rounded;
       _nextMissionType = 'sorting_game';
     } else if (widget.mission.themeId == 'THEME_VILLAGE') {
@@ -237,7 +237,7 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(20, 30, 20, 30),
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                     decoration: BoxDecoration(
                       color: (isSchool || isVillage) ? Colors.black.withOpacity(0.75) : (isMarket ? const Color(0xFFFFF3E0).withOpacity(0.95) : Colors.white.withOpacity(0.85)),
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
@@ -258,7 +258,7 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 300),
                                 curve: Curves.easeOutBack,
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(12),
                                 decoration: isSelected 
                                   ? BoxDecoration(
                                       gradient: isVillage ? LinearGradient(
@@ -319,7 +319,7 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                           }),
                         ),
                         
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 16),
                         
                         GestureDetector(
                           onTap: _checkAnswer,

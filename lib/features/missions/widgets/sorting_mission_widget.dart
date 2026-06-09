@@ -247,7 +247,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.deepOrange.shade900.withOpacity(0.6), Colors.amber.shade900.withOpacity(0.5), Colors.black.withOpacity(0.4)],
+                  colors: [Colors.orange.withOpacity(0.25), Colors.amberAccent.withOpacity(0.15)],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
@@ -264,20 +264,20 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                 decoration: BoxDecoration(
                   color: isVillage ? Colors.green.shade900.withOpacity(0.85)
                       : isSchool ? Colors.purple.shade800.withOpacity(0.8)
-                      : isMarket ? Colors.orange.shade900.withOpacity(0.8)
+                      : isMarket ? const Color(0xFFE0F2F1).withOpacity(0.95)
                       : Colors.white.withOpacity(0.85),
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
-                    BoxShadow(color: isMarket ? Colors.orangeAccent.withOpacity(0.8) : Colors.purpleAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
+                    BoxShadow(color: isMarket ? Colors.tealAccent.withOpacity(0.8) : Colors.purpleAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
                   ],
-                  border: Border.all(color: isMarket ? Colors.orangeAccent.shade100 : Colors.purpleAccent.shade100, width: 3),
+                  border: Border.all(color: isMarket ? Colors.tealAccent.shade400 : Colors.purpleAccent.shade100, width: 3),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: Colors.purple.shade100, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: isMarket ? Colors.teal.shade100 : Colors.purple.shade100, shape: BoxShape.circle),
                       child: const DragAndDropIcon(),
                     ),
                     const SizedBox(width: 12),
@@ -287,7 +287,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                         style: TextStyle(
                           fontSize: 22, 
                           fontWeight: FontWeight.w900, 
-                          color: isVillage ? Colors.greenAccent : (isSchool ? Colors.white : Colors.deepPurple),
+                          color: isVillage ? Colors.greenAccent : (isSchool ? Colors.white : (isMarket ? Colors.teal.shade900 : Colors.deepPurple)),
                         ),
                         textAlign: TextAlign.center,
                       ),
