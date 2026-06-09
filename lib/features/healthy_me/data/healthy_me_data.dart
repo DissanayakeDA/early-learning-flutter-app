@@ -1015,8 +1015,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපේ නියපොතු අතර විෂබීජ රැඳීම වැළැක්වීමට අප කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'නියපොතු නොකපා දිගටම වර්ධනය වීමට හැරීම 💅', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, දිගු නියපොතුවල රැඳෙන කුණු ආහාර සමඟ බඩට යා හැක.'},
-                {'text': 'සතිපතා නියපොතු කපා පිරිසිදුව තබාගැනීම ✂️', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! නියපොතු කොටට කපා පිරිසිදුව තැබීම සෞඛ්‍යාරක්ෂිතයි.'}
+                {'text': 'නියපොතු නොකපා දිගටම වර්ධනය වීමට හැරීම 💅', 'imagePath': 'assets/images/item_dirty_nails.png', 'isCorrect': false, 'feedback': 'නැහැ, දිගු නියපොතුවල රැඳෙන කුණු ආහාර සමඟ බඩට යා හැක.'},
+                {'text': 'සතිපතා නියපොතු කපා පිරිසිදුව තබාගැනීම ✂️', 'imagePath': 'assets/images/item_clean_nails.png', 'isCorrect': true, 'feedback': 'නියමයි! නියපොතු කොටට කපා පිරිසිදුව තැබීම සෞඛ්‍යාරක්ෂිතයි.'}
               ]
             }
           ]
@@ -1038,8 +1038,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'නියපොතු හැපීම හෝ කටින් නියපොතු කඩා දැමීම සුදුසු ක්‍රියාවක්ද?',
               'choices': [
-                {'text': 'නැත, නියපොතුවල ඇති විෂබීජ බඩට ගොස් ලෙඩ විය හැක 🚫', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! නියපොතු හැපීමෙන් දත්වලට මෙන්ම බඩටද හානි සිදුවේ.'},
-                {'text': 'ඔව්, එය පහසු ක්‍රමයකි 🐼', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, එය ඉතා අපිරිසිදු සහ සෞඛ්‍යයට අහිතකර පුරුද්දකි.'}
+                {'text': 'නැත, නියපොතුවල ඇති විෂබීජ බඩට ගොස් ලෙඩ විය හැක 🚫', 'imagePath': 'assets/images/panda_refusing_bite.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! නියපොතු හැපීමෙන් දත්වලට මෙන්ම බඩටද හානි සිදුවේ.'},
+                {'text': 'ඔව්, එය පහසු ක්‍රමයකි 🐼', 'imagePath': 'assets/images/panda_biting_nails.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, එය ඉතා අපිරිසිදු සහ සෞඛ්‍යයට අහිතකර පුරුද්දකි.'}
               ]
             }
           ]
