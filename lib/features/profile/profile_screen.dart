@@ -182,9 +182,13 @@ class _ChildCard extends StatelessWidget {
 
   final ChildProfile child;
 
+  String _genderLabel(String gender) =>
+      gender == 'FEMALE' ? 'ගැහැණු' : 'පිරිමි';
+
   @override
   Widget build(BuildContext context) {
     final subtitle = <String>[
+      _genderLabel(child.gender),
       if (child.age != null) '${child.age} අවුරුදු',
       child.gradeLevel,
     ].join(' · ');
