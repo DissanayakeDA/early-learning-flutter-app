@@ -173,6 +173,7 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
   Widget build(BuildContext context) {
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     return Container(
       decoration: BoxDecoration(
         gradient: isVillage ? LinearGradient(
@@ -183,8 +184,12 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
           colors: [Colors.purple.shade900, Colors.pink.shade900],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
+        ) : isMarket ? LinearGradient(
+          colors: [Colors.deepOrange.shade900, Colors.amber.shade900],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
         ) : null,
-        color: (!isSchool && !isVillage) ? const Color(0xFFF3E5F5) : null,
+        color: (!isSchool && !isVillage && !isMarket) ? const Color(0xFFF3E5F5) : null,
       ),
       child: Column(
         children: [
@@ -193,25 +198,25 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
             margin: const EdgeInsets.only(top: 8, left: 24, right: 24, bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             decoration: BoxDecoration(
-              color: (isSchool || isVillage) ? Colors.white.withOpacity(0.1) : Colors.white,
+              color: (isSchool || isVillage || isMarket) ? Colors.white.withOpacity(0.1) : Colors.white,
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
-                BoxShadow(color: isVillage ? Colors.tealAccent.withOpacity(0.4) : (isSchool ? Colors.pinkAccent.withOpacity(0.4) : Colors.black12), blurRadius: 10, offset: const Offset(0, 4))
+                BoxShadow(color: isVillage ? Colors.tealAccent.withOpacity(0.4) : (isSchool ? Colors.pinkAccent.withOpacity(0.4) : (isMarket ? Colors.orangeAccent.withOpacity(0.4) : Colors.black12)), blurRadius: 10, offset: const Offset(0, 4))
               ],
-              border: Border.all(color: isVillage ? Colors.greenAccent : (isSchool ? Colors.pinkAccent : Colors.purple.shade300), width: 3),
+              border: Border.all(color: isVillage ? Colors.greenAccent : (isSchool ? Colors.pinkAccent : (isMarket ? Colors.orangeAccent : Colors.purple.shade300)), width: 3),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.brush_rounded, color: isVillage ? Colors.greenAccent : (isSchool ? Colors.pinkAccent : Colors.purple), size: 28),
+                Icon(Icons.brush_rounded, color: isVillage ? Colors.greenAccent : (isSchool ? Colors.pinkAccent : (isMarket ? Colors.orangeAccent : Colors.purple)), size: 28),
                 const SizedBox(width: 12),
                 Flexible(
                   child: Text(
-                    isVillage ? "ඔයාගේ ලස්සන ගම අදින්න." : (isSchool ? "ඔයාගේ ලස්සන පාසල් බෑගය අදින්න." : "ඔයාගේ ලස්සන ගේදර අදින්න."),
+                    isVillage ? "ඔයාගේ ලස්සන ගම අදින්න." : (isSchool ? "ඔයාගේ ලස්සන පාසල් බෑගය අදින්න." : (isMarket ? "ලස්සන පළතුරු කූඩයක් පාට කරමු." : "ඔයාගේ ලස්සන ගේදර අදින්න.")),
                     style: TextStyle(
                       fontSize: 20, 
                       fontWeight: FontWeight.w900, 
-                      color: (isSchool || isVillage) ? Colors.white : Colors.purpleAccent,
+                      color: (isSchool || isVillage || isMarket) ? Colors.white : Colors.purpleAccent,
                     ),
                     textAlign: TextAlign.center,
                   ),
@@ -234,13 +239,22 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                 borderRadius: BorderRadius.circular(22),
                 child: Stack(
                   children: [
-                    // Hint outline of a house or bag
+                    // Hint outline of a house, bag or fruit basket
                     Center(
-                      child: Icon(
-                        isVillage ? Icons.cottage_rounded : (isSchool ? Icons.backpack_outlined : Icons.home_outlined), 
-                        size: 250, 
-                        color: Colors.grey.shade100,
-                      ),
+                      child: isMarket
+                          ? Image.asset(
+                              'assets/images/market_drawing_outline.png',
+                              width: 250,
+                              height: 250,
+                              fit: BoxFit.contain,
+                              color: Colors.grey.shade200,
+                              colorBlendMode: BlendMode.modulate,
+                            )
+                          : Icon(
+                              isVillage ? Icons.cottage_rounded : (isSchool ? Icons.backpack_outlined : Icons.home_outlined), 
+                              size: 250, 
+                              color: Colors.grey.shade100,
+                            ),
                     ),
                     
                     // Canvas strictly clipped to bounds

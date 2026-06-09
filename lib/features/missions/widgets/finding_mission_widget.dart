@@ -38,7 +38,7 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
   @override
   void initState() {
     super.initState();
-    if (widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET') {
+    if (widget.mission.themeId == 'THEME_SCHOOL') {
       _instruction = "හැංගිලා තියෙන දේවල් හොයමු.";
       _backgroundImage = 'assets/images/finding_classroom.png';
       _items = [
@@ -60,6 +60,17 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
         HiddenItem(id: 'crane', icon: Icons.flutter_dash_rounded, name: 'කොකා', position: const Offset(0.72, 0.82)),
         HiddenItem(id: 'duck', icon: Icons.pool_rounded, name: 'තාරාවා', position: const Offset(0.80, 0.40)),
         HiddenItem(id: 'bucket', icon: Icons.delete_outline_rounded, name: 'බාල්දිය', position: const Offset(0.50, 0.70)),
+      ];
+    } else if (widget.mission.themeId == 'THEME_MARKET') {
+      _instruction = "පොළේ හැංගිලා තියෙන දේවල් හොයාගන්න.";
+      _backgroundImage = 'assets/images/market_finding_bg.png';
+      _items = [
+        HiddenItem(id: 'mango', icon: Icons.spa_rounded, name: 'අඹ', position: const Offset(0.20, 0.40)),
+        HiddenItem(id: 'pumpkin', icon: Icons.circle_rounded, name: 'වට්ටක්කා', position: const Offset(0.75, 0.45)),
+        HiddenItem(id: 'fish', icon: Icons.set_meal_rounded, name: 'මාළු', position: const Offset(0.15, 0.70)),
+        HiddenItem(id: 'flower', icon: Icons.local_florist_rounded, name: 'මල', position: const Offset(0.82, 0.75)),
+        HiddenItem(id: 'basket', icon: Icons.shopping_basket_rounded, name: 'කූඩය', position: const Offset(0.48, 0.65)),
+        HiddenItem(id: 'money', icon: Icons.monetization_on_rounded, name: 'සල්ලි', position: const Offset(0.32, 0.82)),
       ];
     } else {
       _instruction = "හැංගිලා තියෙන දේවල් හොයමු.";
@@ -110,8 +121,9 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isSchool = widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET';
+    final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
@@ -128,17 +140,17 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
               decoration: BoxDecoration(
-                color: isVillage ? Colors.green.shade900.withOpacity(0.85) : (isSchool ? Colors.indigo.shade900.withOpacity(0.85) : Colors.white.withOpacity(0.95)),
+                color: isVillage ? Colors.green.shade900.withOpacity(0.85) : (isSchool ? Colors.indigo.shade900.withOpacity(0.85) : (isMarket ? Colors.orange.shade900.withOpacity(0.85) : Colors.white.withOpacity(0.95))),
                 borderRadius: BorderRadius.circular(30),
                 boxShadow: [
-                  BoxShadow(color: isVillage ? Colors.tealAccent.withOpacity(0.6) : (isSchool ? Colors.cyanAccent.withOpacity(0.6) : Colors.pinkAccent.withOpacity(0.6)), blurRadius: 20, offset: const Offset(0, 8))
+                  BoxShadow(color: isVillage ? Colors.tealAccent.withOpacity(0.6) : (isSchool ? Colors.cyanAccent.withOpacity(0.6) : (isMarket ? Colors.orangeAccent.withOpacity(0.6) : Colors.pinkAccent.withOpacity(0.6))), blurRadius: 20, offset: const Offset(0, 8))
                 ],
-                border: Border.all(color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : Colors.pinkAccent.shade100), width: 4),
+                border: Border.all(color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : (isMarket ? Colors.orangeAccent : Colors.pinkAccent.shade100)), width: 4),
               ),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(Icons.search_rounded, color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : Colors.pinkAccent), size: 32),
+                  Icon(Icons.search_rounded, color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : (isMarket ? Colors.orangeAccent : Colors.pinkAccent)), size: 32),
                   const SizedBox(width: 12),
                   Flexible(
                     child: Text(
@@ -146,7 +158,7 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                       style: TextStyle(
                         fontSize: 22, 
                         fontWeight: FontWeight.w900, 
-                        color: (isSchool || isVillage) ? Colors.white : Colors.pink,
+                        color: (isSchool || isVillage || isMarket) ? Colors.white : Colors.pink,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -176,23 +188,23 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                           child: Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: isSchool ? Colors.black.withOpacity(0.6) : Colors.white.withOpacity(0.9),
+                              color: (isSchool || isMarket) ? Colors.black.withOpacity(0.6) : Colors.white.withOpacity(0.9),
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: isSchool ? Colors.cyanAccent.withOpacity(0.8) : Colors.pinkAccent.withOpacity(0.8),
+                                  color: isSchool ? Colors.cyanAccent.withOpacity(0.8) : (isMarket ? Colors.orangeAccent.withOpacity(0.8) : Colors.pinkAccent.withOpacity(0.8)),
                                   blurRadius: 15,
                                   spreadRadius: 2,
                                 )
                               ],
-                              border: Border.all(color: isSchool ? Colors.cyanAccent : Colors.pinkAccent, width: 2),
+                              border: Border.all(color: isSchool ? Colors.cyanAccent : (isMarket ? Colors.orangeAccent : Colors.pinkAccent), width: 2),
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 Icon(
                                   item.icon,
-                                  color: isSchool ? Colors.cyanAccent : Colors.pink,
+                                  color: isSchool ? Colors.cyanAccent : (isMarket ? Colors.orangeAccent : Colors.pink),
                                   size: 30,
                                 ),
                                 const SizedBox(height: 2),
@@ -201,7 +213,7 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: isSchool ? Colors.white : Colors.pinkAccent,
+                                    color: (isSchool || isMarket) ? Colors.white : Colors.pinkAccent,
                                   ),
                                 ),
                               ],

@@ -18,5 +18,8 @@ class AppLocalizationsId extends AppLocalizations {
   String get myVillage => 'Desaku';
 
   @override
+  String get mySchool => 'Sekolahku';
+
+  @override
   String get theMarket => 'Pasar';
 }

@@ -31,6 +31,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
     super.initState();
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     if (isSchool) {
       _items = {
         'pencil': 'pencilcase',
@@ -62,6 +63,41 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         'board': 'assets/images/blackboard_real.png',
         'desk': 'assets/images/empty_desk_with_books.png',
       };
+    } else if (isMarket) {
+      _items = {
+        'apple': 'fruit_basket',
+        'banana': 'fruit_basket',
+        'mango': 'fruit_basket',
+        'carrot': 'veg_basket',
+        'pumpkin': 'veg_basket',
+        'cabbage': 'veg_basket',
+      };
+      _itemEmojis = {
+        'apple': '🍎',
+        'banana': '🍌',
+        'mango': '🥭',
+        'carrot': '🥕',
+        'pumpkin': '🎃',
+        'cabbage': '🥬',
+      };
+      _itemImages = {
+        'apple': 'assets/images/fruit_apple.png',
+        'banana': 'assets/images/fruit_banana.png',
+        'mango': 'assets/images/fruit_mango.png',
+        'carrot': 'assets/images/veg_carrot.png',
+        'pumpkin': 'assets/images/veg_pumpkin.png',
+        'cabbage': 'assets/images/veg_cabbage.png',
+      };
+      _targetLabels = {
+        'fruit_basket': 'පළතුරු කූඩය',
+        'veg_basket': 'එළවළු කූඩය',
+      };
+      _targetImages = {
+        'fruit_basket': 'assets/images/target_fruit_basket.png',
+        'veg_basket': 'assets/images/target_veg_basket.png',
+      };
+      _targetIcons = {};
+      _instruction = "පළතුරු සහ එළවළු වෙන් කරමු.";
     } else if (isVillage) {
       _items = {
         'cow': 'animals',
@@ -144,11 +180,11 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
             builder: (_) => FeedbackPopup(
               isSuccess: true,
               onAction: () {
-                // Route to next game (Listening Mission)
+                // Route to next game (Listening Mission, or skip to Finding for Market)
                 final nextMission = MissionModel()
                   ..missionId = 'M_DEMO_003'
                   ..themeId = widget.mission.themeId
-                  ..activityType = 'listening_game';
+                  ..activityType = widget.mission.themeId == 'THEME_MARKET' ? 'finding_game' : 'listening_game';
                   
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(builder: (_) => MissionScreen(mission: nextMission)),
@@ -174,11 +210,13 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
   Widget build(BuildContext context) {
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
           image: AssetImage(isVillage ? 'assets/images/village_finding_bg.png'
               : isSchool ? 'assets/images/adventure_map_bg.png'
+              : isMarket ? 'assets/images/market_counting_bg.png'
               : 'assets/images/sorting_bg_purple.png'),
           fit: BoxFit.cover,
         ),
@@ -205,6 +243,16 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                 ),
               ),
             )
+          else if (isMarket)
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.deepOrange.shade900.withOpacity(0.6), Colors.amber.shade900.withOpacity(0.5), Colors.black.withOpacity(0.4)],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                ),
+              ),
+            )
           else
             Container(color: Colors.black.withOpacity(0.3)),
           
@@ -216,12 +264,13 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                 decoration: BoxDecoration(
                   color: isVillage ? Colors.green.shade900.withOpacity(0.85)
                       : isSchool ? Colors.purple.shade800.withOpacity(0.8)
+                      : isMarket ? Colors.orange.shade900.withOpacity(0.8)
                       : Colors.white.withOpacity(0.85),
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
-                    BoxShadow(color: Colors.purpleAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
+                    BoxShadow(color: isMarket ? Colors.orangeAccent.withOpacity(0.8) : Colors.purpleAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
                   ],
-                  border: Border.all(color: Colors.purpleAccent.shade100, width: 3),
+                  border: Border.all(color: isMarket ? Colors.orangeAccent.shade100 : Colors.purpleAccent.shade100, width: 3),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
