@@ -331,8 +331,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපිට අසනීප වුණාම ඖෂධ ලබාගත යුත්තේ කාගෙන්ද?',
               'choices': [
-                {'text': 'තනියම සොයාගෙන බොනවා 💊', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, තනියම බෙහෙත් බීම ඉතා භයානකයි, ලෙඩේ වැඩි වෙන්න පුළුවන්.'},
-                {'text': 'අම්මා, තාත්තා හෝ වෛද්‍යවරයාගෙන් 👩‍⚕️', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නිවැරදියි! වැඩිහිටියන් දෙන බෙහෙත් පමණක් නිවැරදි මාත්‍රාවෙන් ගත යුතුයි.'}
+                {'text': 'තනියම සොයාගෙන බොනවා 💊', 'imagePath': 'assets/images/bear_taking_medicine.png', 'isCorrect': false, 'feedback': 'නැහැ, තනියම බෙහෙත් බීම ඉතා භයානකයි, ලෙඩේ වැඩි වෙන්න පුළුවන්.'},
+                {'text': 'අම්මා, තාත්තා හෝ වෛද්‍යවරයාගෙන් 👩‍⚕️', 'imagePath': 'assets/images/bear_parents_medicine.png', 'isCorrect': true, 'feedback': 'නිවැරදියි! වැඩිහිටියන් දෙන බෙහෙත් පමණක් නිවැරදි මාත්‍රාවෙන් ගත යුතුයි.'}
               ]
             }
           ]
@@ -354,8 +354,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'වැඩිහිටියන්ගේ අවසරයකින් තොරව තනිවම ඖෂධ හෝ පැණිරස සිරප් බීම සුදුසුද?',
               'choices': [
-                {'text': 'නැත, එය ඉතා අනතුරුදායක විය හැක 🚫', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'ඉතාමත් නිවැරදියි! වැරදි මාත්‍රාවක් ශරීරගත වීමෙන් අනතුරු විය හැකි බැවින් තනිවම බෙහෙත් නොබිය යුතුය.'},
-                {'text': 'ඔව්, පැණිරස නිසා තනිවම බීව යුතුය 🧴', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ! වැඩිහිටියන් නොමැතිව කිසිම බෙහෙතක් අල්ලන්නවත් හොඳ නැත.'}
+                {'text': 'නැත, එය ඉතා අනතුරුදායක විය හැක 🚫', 'imagePath': 'assets/images/deer_safe_medicine.png', 'isCorrect': true, 'feedback': 'ඉතාමත් නිවැරදියි! වැරදි මාත්‍රාවක් ශරීරගත වීමෙන් අනතුරු විය හැකි බැවින් තනිවම බෙහෙත් නොබිය යුතුය.'},
+                {'text': 'ඔව්, පැණිරස නිසා තනිවම බීව යුතුය 🧴', 'imagePath': 'assets/images/deer_drinking_syrup.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ! වැඩිහිටියන් නොමැතිව කිසිම බෙහෙතක් අල්ලන්නවත් හොඳ නැත.'}
               ]
             }
           ]
@@ -388,8 +388,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපේ අත් තෙත වෙලාවට විදුලි උපකරණ හෝ ස්විච් ස්පර්ශ කිරීම සුදුසුද?',
               'choices': [
-                {'text': 'නැත, අත් හොඳින් වියලා ගත යුතුයි 🚫', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! තෙත වතුරෙන් විදුලිය ගමන් කරන නිසා හැමවිටම අත් වියලිව තියෙන්න ඕනේ.'},
-                {'text': 'ඔව්, කමක් නැත 🔌', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ! තෙත අතින් ඇල්ලුවොත් කරන්ට් එක වැදී අනතුරක් විය හැක.'}
+                {'text': 'නැත, අත් හොඳින් වියලා ගත යුතුයි 🚫', 'imagePath': 'assets/images/cat_drying_hands.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! තෙත වතුරෙන් විදුලිය ගමන් කරන නිසා හැමවිටම අත් වියලිව තියෙන්න ඕනේ.'},
+                {'text': 'ඔව්, කමක් නැත 🔌', 'imagePath': 'assets/images/cat_touching_plug.png', 'isCorrect': false, 'feedback': 'අපොයි නැහැ! තෙත අතින් ඇල්ලුවොත් කරන්ට් එක වැදී අනතුරක් විය හැක.'}
               ]
             }
           ]
@@ -411,8 +411,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'මඟ තොටේදී හෝ නිවසේදී කැඩී වැටී ඇති විදුලි කම්බි දුටුවහොත් අප කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'ළඟට ගොස් අතින් ඇද බැලීම හෝ සෙල්ලම් කිරීම 🔌', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'අතිශයින්ම අනතුරුදායකයි! දරුණු විදුලි සැර වැදීමක් (electric shock) සිදුවිය හැක.'},
-                {'text': 'කිසිවිටක ළඟට නොගොස් වහාම වැඩිහිටියෙකුට පැවසීම 🗣️', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! විදුලි කම්බි අසලට නොගොස් වහාම වැඩිහිටියන් දැනුවත් කළ යුතුය.'}
+                {'text': 'ළඟට ගොස් අතින් ඇද බැලීම හෝ සෙල්ලම් කිරීම 🔌', 'imagePath': 'assets/images/bird_playing_wire.png', 'isCorrect': false, 'feedback': 'අතිශයින්ම අනතුරුදායකයි! දරුණු විදුලි සැර වැදීමක් (electric shock) සිදුවිය හැක.'},
+                {'text': 'කිසිවිටක ළඟට නොගොස් වහාම වැඩිහිටියෙකුට පැවසීම 🗣️', 'imagePath': 'assets/images/bird_reporting_danger.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! විදුලි කම්බි අසලට නොගොස් වහාම වැඩිහිටියන් දැනුවත් කළ යුතුය.'}
               ]
             }
           ]
@@ -559,8 +559,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'වත්තේ ඩෙංගු මදුරුවන් බෝවීම සම්පූර්ණයෙන්ම වළක්වන්න අපි කරන්න ඕනේ මොකක්ද?',
               'choices': [
-                {'text': 'වතුර පිරුණු පොල්කටු සහ ටයර් ඒ ආකාරයෙන්ම තබනවා 🦟', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, ඒ වතුරේ මදුරුවන් බිත්තර දමා ඩෙංගු වැනි රෝග බෝවිය හැකියි.'},
-                {'text': 'වතුර පිරෙන බඳුන් ඉවත් කර වත්ත නිතරම වියලිව පිරිසිදුව තබනවා 🧹', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! වතුර එකතු වන දේවල් ඉවත් කිරීමෙන් මදුරුවන් බෝවීම වැළැක්විය හැකියි.'}
+                {'text': 'වතුර පිරුණු පොල්කටු සහ ටයර් ඒ ආකාරයෙන්ම තබනවා 🦟', 'imagePath': 'assets/images/item_stagnant_water.png', 'isCorrect': false, 'feedback': 'නැහැ, ඒ වතුරේ මදුරුවන් බිත්තර දමා ඩෙංගු වැනි රෝග බෝවිය හැකියි.'},
+                {'text': 'වතුර පිරෙන බඳුන් ඉවත් කර වත්ත නිතරම වියලිව පිරිසිදුව තබනවා 🧹', 'imagePath': 'assets/images/item_clean_garden.png', 'isCorrect': true, 'feedback': 'නියමයි! වතුර එකතු වන දේවල් ඉවත් කිරීමෙන් මදුරුවන් බෝවීම වැළැක්විය හැකියි.'}
               ]
             }
           ]
@@ -582,8 +582,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'නිවස ඇතුලත ඇති මල් පෝච්චිවල හෝ බඳුන්වල වතුර එකතු වී තිබෙනු දුටුවහොත් කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'වහාම ඒ වතුර ඉවත් කර වියලිව පිරිසිදුව තැබීම 🧹', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! නිවස තුළ වතුර රැඳෙන ස්ථාන නිතර පිරිසිදු කිරීමෙන් මදුරුවන් බෝවීම සම්පූර්ණයෙන්ම වැළැක්විය හැක.'},
-                {'text': 'ඒවා එලෙසම තිබෙන්නට හැරීම 💧', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, නිවස තුළම මදුරුවන් බෝවී ඩෙංගු උණ වැළඳීමට ඉඩ ඇත.'}
+                {'text': 'වහාම ඒ වතුර ඉවත් කර වියලිව පිරිසිදුව තැබීම 🧹', 'imagePath': 'assets/images/item_clean_flowerpot.png', 'isCorrect': true, 'feedback': 'නියමයි! නිවස තුළ වතුර රැඳෙන ස්ථාන නිතර පිරිසිදු කිරීමෙන් මදුරුවන් බෝවීම සම්පූර්ණයෙන්ම වැළැක්විය හැක.'},
+                {'text': 'ඒවා එලෙසම තිබෙන්නට හැරීම 💧', 'imagePath': 'assets/images/item_dirty_flowerpot.png', 'isCorrect': false, 'feedback': 'නැහැ, නිවස තුළම මදුරුවන් බෝවී ඩෙංගු උණ වැළඳීමට ඉඩ ඇත.'}
               ]
             }
           ]
@@ -616,8 +616,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපි පාරේ අනතුරක් නැතිව ආරක්ෂිතව පාර මාරු වෙන්න භාවිතා කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'වාහන එනකොට පාර මැදින් දුවනවා 🏃', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, වාහන එනකොට පාර මැදින් දිවීම ඉතා භයානකයි.'},
-                {'text': 'කහ ඉරි උඩින් පමණක් පාර මාරු වෙනවා 🦓', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! හැමවිටම කහ ඉරි උඩින් පමණක් පාර මාරු විය යුතුය.'}
+                {'text': 'වාහන එනකොට පාර මැදින් දුවනවා 🏃', 'imagePath': 'assets/images/panda_running_road.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, වාහන එනකොට පාර මැදින් දිවීම ඉතා භයානකයි.'},
+                {'text': 'කහ ඉරි උඩින් පමණක් පාර මාරු වෙනවා 🦓', 'imagePath': 'assets/images/panda_zebra_crossing.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! හැමවිටම කහ ඉරි උඩින් පමණක් පාර මාරු විය යුතුය.'}
               ]
             }
           ]
@@ -639,8 +639,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'මඟීන්ට පාර පැනීම සඳහා සංඥා කුළුණේ දැල්විය යුතු නිවැරදි වර්ණය කුමක්ද?',
               'choices': [
-                {'text': 'පයින් යන අයට කොළ පැහැති සංඥාව වැටීම 🟢', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! කොළ එළිය වැටුණු පසු ආරක්ෂිතව දෙපස බලා පාර පැනිය යුතුය.'},
-                {'text': 'පයින් යන අයට රතු පැහැති සංඥාව වැටීම 🔴', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, රතු එළිය වැටී ඇති විට කිසිවිටක පාර පැනීම නොකළ යුතුය.'}
+                {'text': 'පයින් යන අයට කොළ පැහැති සංඥාව වැටීම 🟢', 'imagePath': 'assets/images/rabbit_green_light.png', 'isCorrect': true, 'feedback': 'නියමයි! කොළ එළිය වැටුණු පසු ආරක්ෂිතව දෙපස බලා පාර පැනිය යුතුය.'},
+                {'text': 'පයින් යන අයට රතු පැහැති සංඥාව වැටීම 🔴', 'imagePath': 'assets/images/rabbit_red_light.png', 'isCorrect': false, 'feedback': 'නැහැ පැටියෝ, රතු එළිය වැටී ඇති විට කිසිවිටක පාර පැනීම නොකළ යුතුය.'}
               ]
             }
           ]
@@ -787,8 +787,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපේ මොළය සහ ශරීරය නීරෝගීව තබාගැනීමට අප දිනපතා කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'රෑ බෝවන තෙක් අවදි වී සිට පරක්කු වී නිදාගැනීම 🦉', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, නිදි වැරීම නිසා මතක ශක්තිය අඩුවී ඇඟ විඩාවට පත්වේ.'},
-                {'text': 'රාත්‍රී කාලයේ වේලාසනින් නින්දට ගොස් ප්‍රමාණවත් නින්දක් ලැබීම 💤', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! වේලාසනින් නිදාගැනීමෙන් පසුදින උදේ සතුටින් අවදි විය හැක.'}
+                {'text': 'රෑ බෝවන තෙක් අවදි වී සිට පරක්කු වී නිදාගැනීම 🦉', 'imagePath': 'assets/images/owl_tired_sleepy.png', 'isCorrect': false, 'feedback': 'නැහැ, නිදි වැරීම නිසා මතක ශක්තිය අඩුවී ඇඟ විඩාවට පත්වේ.'},
+                {'text': 'රාත්‍රී කාලයේ වේලාසනින් නින්දට ගොස් ප්‍රමාණවත් නින්දක් ලැබීම 💤', 'imagePath': 'assets/images/owl_sleeping_cozy.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! වේලාසනින් නිදාගැනීමෙන් පසුදින උදේ සතුටින් අවදි විය හැක.'}
               ]
             }
           ]
@@ -810,8 +810,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'සුව නින්දක් ලබාගැනීම සඳහා රාත්‍රී නින්දට පෙර අප කළ යුත්තේ කුමක්ද?',
               'choices': [
-                {'text': 'ජංගම දුරකථන සහ ටැබ් භාවිතය නතර කර නිදාගැනීම 💤', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! නින්දට පෙර තිර (screens) භාවිතය නැවැත්වීමෙන් මොළයට විවේකයක් ලැබේ.'},
-                {'text': 'ඇඳ මත සිට සින්දු ඇසීම හෝ ක්‍රීඩා කිරීම 📱', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, නින්දට පෙර තිර දෙස බැලීමෙන් නින්දට බාධා ඇතිවේ.'}
+                {'text': 'ජංගම දුරකථන සහ ටැබ් භාවිතය නතර කර නිදාගැනීම 💤', 'imagePath': 'assets/images/bear_sleeping_peacefully.png', 'isCorrect': true, 'feedback': 'හරියටම හරි! නින්දට පෙර තිර (screens) භාවිතය නැවැත්වීමෙන් මොළයට විවේකයක් ලැබේ.'},
+                {'text': 'ඇඳ මත සිට සින්දු ඇසීම හෝ ක්‍රීඩා කිරීම 📱', 'imagePath': 'assets/images/bear_screen_bed.png', 'isCorrect': false, 'feedback': 'නැහැ, නින්දට පෙර තිර දෙස බැලීමෙන් නින්දට බාධා ඇතිවේ.'}
               ]
             }
           ]
@@ -844,8 +844,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'සෙල්ලම් කරලා මහන්සි වී තිබහ දැනුණු විට අප පානය කළ යුතු හොඳම පානය කුමක්ද?',
               'choices': [
-                {'text': 'කෘත්‍රිම පැණි බීම සහ සෝඩා වර්ග 🥤', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, ඒවායේ අඩංගු අහිතකර රසායනික ද්‍රව්‍ය සිරුරට අහිතකරයි.'},
-                {'text': 'පිරිසිදු සහ නීරෝගී වතුර 🥛', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! පිරිසිදු ජලය අපගේ ශරීරය නිරෝගීව හා ප්‍රබෝධමත්ව තබයි.'}
+                {'text': 'කෘත්‍රිම පැණි බීම සහ සෝඩා වර්ග 🥤', 'imagePath': 'assets/images/deer_unhealthy_drink.png', 'isCorrect': false, 'feedback': 'නැහැ, ඒවායේ අඩංගු අහිතකර රසායනික ද්‍රව්‍ය සිරුරට අහිතකරයි.'},
+                {'text': 'පිරිසිදු සහ නීරෝගී වතුර 🥛', 'imagePath': 'assets/images/deer_drinking_water.png', 'isCorrect': true, 'feedback': 'නියමයි! පිරිසිදු ජලය අපගේ ශරීරය නිරෝගීව හා ප්‍රබෝධමත්ව තබයි.'}
               ]
             }
           ]
@@ -867,8 +867,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපේ ශරීරය නීරෝගීව තබාගැනීමට දිනකට අවම වශයෙන් වතුර වීදුරු කීයක්වත් පානය කළ යුතුද?',
               'choices': [
-                {'text': 'වතුර වීදුරු 6ක් හෝ 8ක් පමණ 🥛', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! සිරුර ප්‍රබෝධමත්ව තබා ගැනීමට ප්‍රමාණවත් වතුර ප්‍රමාණයක් පානය කිරීම අත්‍යවශ්‍ය වේ.'},
-                {'text': 'එක වතුර වීදුරුවක්වත් නොබී සිටීම 🚫', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, වතුර නොබී සිටීමෙන් සිරුර වියලි වී ලෙඩ රෝග සාදයි.'}
+                {'text': 'වතුර වීදුරු 6ක් හෝ 8ක් පමණ 🥛', 'imagePath': 'assets/images/camel_drinking_water.png', 'isCorrect': true, 'feedback': 'නියමයි! සිරුර ප්‍රබෝධමත්ව තබා ගැනීමට ප්‍රමාණවත් වතුර ප්‍රමාණයක් පානය කිරීම අත්‍යවශ්‍ය වේ.'},
+                {'text': 'එක වතුර වීදුරුවක්වත් නොබී සිටීම 🚫', 'imagePath': 'assets/images/camel_dehydrated.png', 'isCorrect': false, 'feedback': 'නැහැ, වතුර නොබී සිටීමෙන් සිරුර වියලි වී ලෙඩ රෝග සාදයි.'}
               ]
             }
           ]
@@ -981,8 +981,8 @@ final List<HealthModule> healthyMeModules = [
               'emoji': '❓',
               'text': 'අපේ ඇස් පෙනීම සුරක්ෂිත කරගැනීම සඳහා පොත් කියවිය යුත්තේ කෙසේද?',
               'choices': [
-                {'text': 'ප්‍රමාණවත් ආලෝකයක් ඇති ස්ථානයක පමණක් කියවීම 💡', 'imagePath': 'assets/images/bunny_happy_face.png', 'isCorrect': true, 'feedback': 'නියමයි! හොඳ ආලෝකයක් ඇති තැනක කියවීමෙන් ඇස් ආරක්ෂා වේ.'},
-                {'text': 'රූපවාහිනිය ළඟටම වී හෝ අඳුරේ පොත් කියවීම 📺', 'imagePath': 'assets/images/bunny_sad_face.png', 'isCorrect': false, 'feedback': 'නැහැ, එයින් ඇස්වලට දැඩි තෙරපුමක් සහ හානියක් සිදුවේ.'}
+                {'text': 'ප්‍රමාණවත් ආලෝකයක් ඇති ස්ථානයක පමණක් කියවීම 💡', 'imagePath': 'assets/images/cat_reading_lamp.png', 'isCorrect': true, 'feedback': 'නියමයි! හොඳ ආලෝකයක් ඇති තැනක කියවීමෙන් ඇස් ආරක්ෂා වේ.'},
+                {'text': 'රූපවාහිනිය ළඟටම වී හෝ අඳුරේ පොත් කියවීම 📺', 'imagePath': 'assets/images/cat_watching_tv.png', 'isCorrect': false, 'feedback': 'නැහැ, එයින් ඇස්වලට දැඩි තෙරපුමක් සහ හානියක් සිදුවේ.'}
               ]
             }
           ]
