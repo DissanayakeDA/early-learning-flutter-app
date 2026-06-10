@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
-import 'features/theme_map/screens/theme_map_screen.dart';
+import 'features/auth/presentation/screens/auth_gate.dart';
 import 'core/services/storage_service.dart';
 import 'core/config/api_config.dart';
 
@@ -58,7 +58,7 @@ class EarlyLearningApp extends StatelessWidget {
       ],
       // Set to Sinhala for demonstration
       locale: const Locale('si'),
-      home: const ThemeMapScreen(),
+      home: const AuthGate(),
     );
   }
 }

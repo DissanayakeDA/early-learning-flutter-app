@@ -7,6 +7,7 @@ import '../auth/presentation/widgets/auth_card.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../auth/presentation/widgets/kid_button.dart';
 import '../auth/presentation/widgets/kid_text_field.dart';
+import '../institutes/institute_picker.dart';
 
 /// Adds another child profile to the signed-in parent. Mirrors the child half
 /// of the registration form, but talks to `POST /children`. Pops with the newly
@@ -28,9 +29,12 @@ class _AddChildScreenState extends State<AddChildScreen> {
   final _name = TextEditingController();
   final _nickname = TextEditingController();
   final _age = TextEditingController();
+  final _studentId = TextEditingController();
 
   // 'MALE' | 'FEMALE' — required, selected via the gender chips below.
   String? _gender;
+  // Optional institute the child is linked to (null = none).
+  String? _instituteId;
   bool _loading = false;
 
   @override
@@ -38,6 +42,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
     _name.dispose();
     _nickname.dispose();
     _age.dispose();
+    _studentId.dispose();
     super.dispose();
   }
 
@@ -59,6 +64,8 @@ class _AddChildScreenState extends State<AddChildScreen> {
         gender: _gender!,
         age: ageText.isEmpty ? null : int.tryParse(ageText),
         gradeLevel: 'NURSERY',
+        instituteId: _instituteId,
+        studentId: _instituteId == null ? null : _studentId.text,
       );
       if (!mounted) return;
       Navigator.of(context).pop(child);
@@ -157,6 +164,29 @@ class _AddChildScreenState extends State<AddChildScreen> {
                     return null;
                   },
                 ),
+                const SizedBox(height: 14),
+                InstitutePicker(
+                  authService: _authService,
+                  selectedId: _instituteId,
+                  label: 'Institute  •  ආයතනය',
+                  onChanged: (id) => setState(() => _instituteId = id),
+                ),
+                // Shown only when an institute is chosen: the parent must enter
+                // the student ID the institute issued so the backend can verify
+                // the child against the teacher's uploaded roster.
+                if (_instituteId != null) ...[
+                  const SizedBox(height: 14),
+                  KidTextField(
+                    controller: _studentId,
+                    label: 'Student ID  •  සිසු අංකය',
+                    icon: Icons.badge_rounded,
+                    textInputAction: TextInputAction.done,
+                    onFieldSubmitted: (_) => _submit(),
+                    validator: (v) => (v == null || v.trim().isEmpty)
+                        ? 'ආයතනය ලබා දුන් සිසු අංකය ඇතුළත් කරන්න'
+                        : null,
+                  ),
+                ],
                 const SizedBox(height: 26),
                 KidButton(
                   label: 'දරුවා එක් කරන්න  •  Add',
