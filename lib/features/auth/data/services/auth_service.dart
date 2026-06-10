@@ -106,6 +106,8 @@ class AuthService {
     required String childGender,
     int? childAge,
     String gradeLevel = 'NURSERY',
+    String? instituteId,
+    String? studentId,
   }) async {
     final body = <String, dynamic>{
       'parentName': parentName.trim(),
@@ -119,6 +121,10 @@ class AuthService {
         'gender': childGender,
         if (childAge != null) 'age': childAge,
         'gradeLevel': gradeLevel,
+        if (instituteId != null) 'instituteId': instituteId,
+        // Only sent when linking an institute — proves the child is enrolled.
+        if (instituteId != null && studentId != null && studentId.trim().isNotEmpty)
+          'studentId': studentId.trim(),
       },
     };
     final json = await _post('/auth/register-parent', body);
@@ -179,12 +185,17 @@ class AuthService {
   }
 
   /// POST /children — add another child to the signed-in parent.
+  ///
+  /// When [instituteId] is set, [studentId] is required: the backend verifies it
+  /// against the institute's uploaded roster and rejects unknown IDs.
   Future<ChildProfile> addChild({
     required String name,
     String? nickname,
     required String gender,
     int? age,
     String gradeLevel = 'NURSERY',
+    String? instituteId,
+    String? studentId,
   }) async {
     final body = <String, dynamic>{
       'name': name.trim(),
@@ -193,6 +204,9 @@ class AuthService {
       'gender': gender,
       if (age != null) 'age': age,
       'gradeLevel': gradeLevel,
+      if (instituteId != null) 'instituteId': instituteId,
+      if (instituteId != null && studentId != null && studentId.trim().isNotEmpty)
+        'studentId': studentId.trim(),
     };
     final json = await _send('POST', '/children', body: body);
     return ChildProfile.fromJson(json['child'] as Map<String, dynamic>);
@@ -215,6 +229,119 @@ class AuthService {
     if (await readActiveChildId() == childId) {
       await _saveActiveChildId(null);
     }
+  }
+
+  // ── Institutes ───────────────────────────────────────────────────────────
+
+  /// GET /institutes — list institutes a parent can link a child to.
+  Future<List<Institute>> listInstitutes() async {
+    final json = await _send('GET', '/institutes');
+    final raw = json['institutes'] as List<dynamic>? ?? const [];
+    return raw
+        .map((e) => Institute.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// POST /institutes — super admin onboards an institute.
+  Future<Institute> createInstitute(String name) async {
+    final json = await _send('POST', '/institutes', body: {'name': name.trim()});
+    return Institute.fromJson(json['institute'] as Map<String, dynamic>);
+  }
+
+  // ── Teachers (super admin) ───────────────────────────────────────────────
+
+  /// POST /teachers — super admin onboards a teacher.
+  Future<Teacher> createTeacher({
+    required String name,
+    required String email,
+    required String phone,
+    required int maxChildren,
+    required String password,
+    required String instituteId,
+  }) async {
+    final json = await _send('POST', '/teachers', body: {
+      'name': name.trim(),
+      'email': email.trim(),
+      'phone': phone.trim(),
+      'maxChildren': maxChildren,
+      'password': password,
+      'instituteId': instituteId,
+    });
+    return Teacher.fromJson(json['teacher'] as Map<String, dynamic>);
+  }
+
+  /// GET /teachers — super admin lists all teachers.
+  Future<List<Teacher>> listTeachers() async {
+    final json = await _send('GET', '/teachers');
+    final raw = json['teachers'] as List<dynamic>? ?? const [];
+    return raw.map((e) => Teacher.fromJson(e as Map<String, dynamic>)).toList();
+  }
+
+  // ── Teacher (self) ───────────────────────────────────────────────────────
+
+  /// GET /teachers/me — the signed-in teacher's profile.
+  Future<Teacher> teacherMe() async {
+    final json = await _send('GET', '/teachers/me');
+    return Teacher.fromJson(json['teacher'] as Map<String, dynamic>);
+  }
+
+  /// PATCH /teachers/me — teacher updates the number of children they manage.
+  Future<Teacher> updateTeacherChildren(int maxChildren) async {
+    final json = await _send('PATCH', '/teachers/me',
+        body: {'maxChildren': maxChildren});
+    return Teacher.fromJson(json['teacher'] as Map<String, dynamic>);
+  }
+
+  // ── Student roster (teacher) ─────────────────────────────────────────────
+
+  /// POST /students/upload — teacher uploads the enrolment spreadsheet
+  /// (`.xlsx`/`.csv`) for their institute, replacing the existing roster.
+  /// Returns the number of students imported.
+  Future<int> uploadStudentRoster({
+    required List<int> bytes,
+    required String filename,
+  }) async {
+    final headers = await _authHeaders();
+    final uri = Uri.parse('${ApiConfig.baseUrl}/students/upload');
+    final request = http.MultipartRequest('POST', uri)
+      // Keep the bearer token; let http set the multipart Content-Type itself.
+      ..headers['Authorization'] = headers['Authorization'] ?? ''
+      ..files.add(
+        http.MultipartFile.fromBytes('file', bytes, filename: filename),
+      );
+
+    final http.Response response;
+    try {
+      final streamed = await _client.send(request).timeout(ApiConfig.timeout);
+      response = await http.Response.fromStream(streamed);
+    } on TimeoutException {
+      throw const AuthException(
+        'සේවාදායකය ප්‍රතිචාර නොදැක්වීය. (Server timed out — is it running?)',
+      );
+    } catch (_) {
+      throw const AuthException(
+        'සම්බන්ධ විය නොහැක. ඔබගේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.\n'
+        '(Could not reach the server.)',
+      );
+    }
+
+    final decoded = response.body.isNotEmpty
+        ? jsonDecode(response.body) as Map<String, dynamic>
+        : <String, dynamic>{};
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return (decoded['count'] as num?)?.toInt() ?? 0;
+    }
+    throw AuthException(_extractMessage(decoded, response.statusCode));
+  }
+
+  /// GET /students — teacher lists the current roster for their institute.
+  Future<List<RosterStudent>> listStudents() async {
+    final json = await _send('GET', '/students');
+    final raw = json['students'] as List<dynamic>? ?? const [];
+    return raw
+        .map((e) => RosterStudent.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   // ── Internals ────────────────────────────────────────────────────────────

@@ -12,6 +12,7 @@ import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
+import '../theme_map/screens/theme_map_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 
@@ -171,7 +172,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   _Header(childName: _childName),
                   const SizedBox(height: 16),
                   Expanded(
-                    child: Center(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
                       child: _ActivityGrid(
                         onStories: () =>
                             _open(const StoryLibraryScreen(), landscape: true),
@@ -193,6 +195,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
+                          landscape: true,
+                        ),
+                        onAdventure: () => _open(
+                          const ThemeMapScreen(),
+                          landscape: false,
+                        ),
+                        onLittleExplorer: () => _open(
+                          const LittleExplorerMapScreen(),
                           landscape: true,
                         ),
                       ),
@@ -520,6 +530,8 @@ class _ActivityGrid extends StatelessWidget {
     required this.onMaths,
     required this.onHealthyHabits,
     required this.onFeelings,
+    required this.onAdventure,
+    required this.onLittleExplorer,
   });
 
   final VoidCallback onStories;
@@ -527,6 +539,8 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
   final VoidCallback onFeelings;
+  final VoidCallback onAdventure;
+  final VoidCallback onLittleExplorer;
 
   @override
   Widget build(BuildContext context) {
@@ -575,6 +589,24 @@ class _ActivityGrid extends StatelessWidget {
         phase: 2.0,
         delayMs: 480,
         onTap: onFeelings,
+      ),
+      _ActivityTile(
+        emoji: '🗺️',
+        title: 'වික්‍රමය',
+        subtitle: 'ලෝකය',
+        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+        phase: 2.5,
+        delayMs: 600,
+        onTap: onAdventure,
+      ),
+      _ActivityTile(
+        emoji: '🔎',
+        title: 'පුංචි ගවේෂකයා',
+        subtitle: 'පරිසරය සහ STEAM',
+        colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
+        phase: 3.0,
+        delayMs: 720,
+        onTap: onLittleExplorer,
       ),
     ];
 
