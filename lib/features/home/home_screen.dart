@@ -201,6 +201,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onAdventure: () => _open(
                           const ThemeMapScreen(),
                           landscape: false,
+                        ),
                         onLittleExplorer: () => _open(
                           const LittleExplorerMapScreen(),
                           landscape: true,
@@ -599,12 +600,14 @@ class _ActivityGrid extends StatelessWidget {
         phase: 2.5,
         delayMs: 600,
         onTap: onAdventure,
+      ),
+      _ActivityTile(
         emoji: '🔎',
         title: 'පුංචි ගවේෂකයා',
         subtitle: 'පරිසරය සහ STEAM',
         colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
-        phase: 2.5,
-        delayMs: 600,
+        phase: 3.0,
+        delayMs: 720,
         onTap: onLittleExplorer,
       ),
     ];
