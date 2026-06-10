@@ -74,7 +74,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     setState(() => _loading = true);
     try {
       final user = await _authService.me();
-      final childId = user?.children.isNotEmpty == true ? user!.children.first.id : null;
+      final childId = await _authService.activeChildId(user);
       if (childId == null) {
         setState(() {
           _childId = null;

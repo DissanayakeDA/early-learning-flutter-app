@@ -98,15 +98,8 @@ class _AuthGateState extends State<AuthGate> {
       return const Scaffold(backgroundColor: Color(0xFFFFF3D6));
     }
 
-    return HomeScreen(childName: _greetingName(_user!));
-  }
-
-  /// The name to greet on the home screen: the first child's nickname if set,
-  /// otherwise their name. Empty when the account has no child profiles.
-  String _greetingName(AuthUser user) {
-    if (user.children.isEmpty) return '';
-    final child = user.children.first;
-    final nickname = child.nickname?.trim() ?? '';
-    return nickname.isNotEmpty ? nickname : child.name.trim();
+    // The home screen resolves the active child's greeting itself, so it stays
+    // correct after the parent switches children.
+    return const HomeScreen();
   }
 }

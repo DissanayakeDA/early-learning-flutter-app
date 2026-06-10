@@ -14,10 +14,19 @@ class AuthService {
   final http.Client _client;
 
   static const _tokenKey = 'auth.accessToken';
+  static const _activeChildKey = 'auth.activeChildId';
 
   Map<String, String> get _jsonHeaders => const {
         'Content-Type': 'application/json',
       };
+
+  Future<Map<String, String>> _authHeaders() async {
+    final token = await readToken();
+    return {
+      ..._jsonHeaders,
+      if (token != null) 'Authorization': 'Bearer $token',
+    };
+  }
 
   // ── Session persistence ──────────────────────────────────────────────────
 
@@ -31,9 +40,27 @@ class AuthService {
     await prefs.setString(_tokenKey, token);
   }
 
+  /// The child profile the app is currently acting for. Persisted locally so a
+  /// parent's choice survives app restarts; resolved against the live account
+  /// via [activeChildId] in case the stored child was removed.
+  Future<String?> readActiveChildId() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString(_activeChildKey);
+  }
+
+  Future<void> _saveActiveChildId(String? childId) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (childId == null) {
+      await prefs.remove(_activeChildKey);
+    } else {
+      await prefs.setString(_activeChildKey, childId);
+    }
+  }
+
   Future<void> logout() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_tokenKey);
+    await prefs.remove(_activeChildKey);
   }
 
   // ── Endpoints ────────────────────────────────────────────────────────────
@@ -47,7 +74,22 @@ class AuthService {
     final json = await _post('/auth/login', body);
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _seedActiveChild(result.user);
     return result;
+  }
+
+  /// Point the active child at the account's first profile on a fresh sign-in,
+  /// unless a previously chosen child still belongs to the account.
+  Future<void> _seedActiveChild(AuthUser user) async {
+    if (user.children.isEmpty) {
+      await _saveActiveChildId(null);
+      return;
+    }
+    final stored = await readActiveChildId();
+    final keep = stored != null && user.children.any((c) => c.id == stored);
+    if (!keep) {
+      await _saveActiveChildId(user.children.first.id);
+    }
   }
 
   /// POST /auth/register-parent
@@ -82,6 +124,7 @@ class AuthService {
     final json = await _post('/auth/register-parent', body);
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _seedActiveChild(result.user);
     return result;
   }
 
@@ -108,7 +151,111 @@ class AuthService {
     return null;
   }
 
+  // ── Children (multi-child management) ────────────────────────────────────
+
+  /// The id of the child the app should currently act for: the stored choice
+  /// if it still belongs to the account, otherwise the account's first child.
+  /// Returns null when the account has no children. Pass [user] to avoid an
+  /// extra `/auth/me` round-trip when the caller already has it.
+  Future<String?> activeChildId([AuthUser? user]) async {
+    user ??= await me();
+    if (user == null || user.children.isEmpty) return null;
+    final stored = await readActiveChildId();
+    if (stored != null && user.children.any((c) => c.id == stored)) {
+      return stored;
+    }
+    return user.children.first.id;
+  }
+
+  /// The resolved active [ChildProfile], or null when there are no children.
+  Future<ChildProfile?> activeChild([AuthUser? user]) async {
+    user ??= await me();
+    if (user == null || user.children.isEmpty) return null;
+    final id = await activeChildId(user);
+    return user.children.firstWhere(
+      (c) => c.id == id,
+      orElse: () => user!.children.first,
+    );
+  }
+
+  /// POST /children — add another child to the signed-in parent.
+  Future<ChildProfile> addChild({
+    required String name,
+    String? nickname,
+    required String gender,
+    int? age,
+    String gradeLevel = 'NURSERY',
+  }) async {
+    final body = <String, dynamic>{
+      'name': name.trim(),
+      if (nickname != null && nickname.trim().isNotEmpty)
+        'nickname': nickname.trim(),
+      'gender': gender,
+      if (age != null) 'age': age,
+      'gradeLevel': gradeLevel,
+    };
+    final json = await _send('POST', '/children', body: body);
+    return ChildProfile.fromJson(json['child'] as Map<String, dynamic>);
+  }
+
+  /// POST /children/:id/switch — make [childId] the active child. The backend
+  /// mints a fresh token scoped to it, which we persist along with the choice.
+  Future<ChildProfile> switchChild(String childId) async {
+    final json = await _send('POST', '/children/$childId/switch');
+    final token = json['accessToken'] as String?;
+    if (token != null) await _saveToken(token);
+    await _saveActiveChildId(childId);
+    return ChildProfile.fromJson(json['activeChild'] as Map<String, dynamic>);
+  }
+
+  /// DELETE /children/:id — remove a child. Clears the active choice when the
+  /// removed child was the active one so it falls back to the first remaining.
+  Future<void> deleteChild(String childId) async {
+    await _send('DELETE', '/children/$childId');
+    if (await readActiveChildId() == childId) {
+      await _saveActiveChildId(null);
+    }
+  }
+
   // ── Internals ────────────────────────────────────────────────────────────
+
+  /// Authenticated request helper for the children endpoints. Mirrors [_post]'s
+  /// error handling so callers get friendly [AuthException]s.
+  Future<Map<String, dynamic>> _send(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
+  }) async {
+    final headers = await _authHeaders();
+    final uri = Uri.parse('${ApiConfig.baseUrl}$path');
+    final encoded = body == null ? null : jsonEncode(body);
+
+    final http.Response response;
+    try {
+      final request = http.Request(method, uri)..headers.addAll(headers);
+      if (encoded != null) request.body = encoded;
+      final streamed = await _client.send(request).timeout(ApiConfig.timeout);
+      response = await http.Response.fromStream(streamed);
+    } on TimeoutException {
+      throw const AuthException(
+        'සේවාදායකය ප්‍රතිචාර නොදැක්වීය. (Server timed out — is it running?)',
+      );
+    } catch (_) {
+      throw const AuthException(
+        'සම්බන්ධ විය නොහැක. ඔබගේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.\n'
+        '(Could not reach the server.)',
+      );
+    }
+
+    final decoded = response.body.isNotEmpty
+        ? jsonDecode(response.body) as Map<String, dynamic>
+        : <String, dynamic>{};
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return decoded;
+    }
+    throw AuthException(_extractMessage(decoded, response.statusCode));
+  }
 
   Future<Map<String, dynamic>> _post(
     String path,
