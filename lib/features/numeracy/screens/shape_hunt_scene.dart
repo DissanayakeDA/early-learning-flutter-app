@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 
+
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/reward_popup.dart';
 import '../widgets/tappable_shape_object.dart';
@@ -45,6 +48,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = ShapeHuntAttempt(
       activityId: 'NUM_45_SHAPE_HUNT_001',
       ageBand: '4-5',
@@ -55,14 +59,21 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
     );
   }
 
+  @override
+  void dispose() {
+    BackgroundMusic.stop();
+    super.dispose();
+  }
+
   void _onObjectTapped(_HuntObject obj) {
     if (_completed || _selected.contains(obj.id)) return;
 
     if (obj.isCircle) {
       _attempt.recordTap(true);
+      GameSounds.correct();
       setState(() {
         _selected.add(obj.id);
-        _subtitle = 'හොඳයි! දිගටම හොයමු. 👍';
+        _subtitle = 'හොඳයි! දිගටම හොයමු.';
       });
       if (_selected.length == _kTargetCount) {
         setState(() {
@@ -74,6 +85,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
       }
     } else {
       _attempt.recordTap(false);
+      GameSounds.wrong();
       setState(() {
         _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
       });
@@ -90,7 +102,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
         subtitle: 'හරිම හොඳයි! ඔයා රවුම් තුනම හොයාගත්තා.',
         buttonText: 'අවසන් කරමු',
         onPressed: () {
-          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
           );
@@ -106,15 +118,16 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
         fit: StackFit.expand,
         children: [
           Image.asset(
-            'assets/images/math-func/picnic-background.png',
+            'assets/images/math-func/picnic-background.svg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => Image.asset(
-              'assets/images/math-func/picnic-background.jpg',
+              'assets/images/math-func/picnic-background.svg',
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(color: Colors.orange[100]),
             ),
           ),
           Container(color: Colors.black.withOpacity(0.12)),
+
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {

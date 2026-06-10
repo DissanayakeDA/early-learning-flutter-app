@@ -2,7 +2,10 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
+
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
@@ -30,6 +33,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = MatchNumberAttempt(
       activityId: 'NUM_45_MATCH_NUMBER_BASKET_001',
       previousActivityId: 'NUM_45_COUNT_MANGO_001',
@@ -51,6 +55,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
   @override
   void dispose() {
     _successCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -60,15 +65,17 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
     _attempt.recordDrop(basketCount);
 
     if (basketCount == _targetNumber) {
+      GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා. 🎉';
+        _subtitle = 'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
     } else {
+      GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න. 🤔';
+        _subtitle = 'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.';
       });
     }
   }
@@ -85,6 +92,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
             errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
           ),
           Container(color: Colors.black.withOpacity(0.1)),
+
           SafeArea(
             child: OrientationBuilder(
               builder: (context, orientation) {
@@ -140,7 +148,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
               ),
             ),
         ],

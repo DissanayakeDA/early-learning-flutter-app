@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const BouncingMascot(emoji: '🦊'),
+                const BouncingMascot(emoji: '🐰'),
                 const SizedBox(height: 16),
                 const Text(
                   'සාදරයෙන් පිළිගනිමු!',

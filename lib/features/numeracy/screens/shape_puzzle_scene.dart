@@ -1,13 +1,16 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
+
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
+import '../widgets/background_music.dart';
 import '../widgets/draggable_shape_piece.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shape_drop_outline.dart';
 import '../widgets/shared_next_button.dart';
+import 'shape_house_level_list_screen.dart';
 
 class ShapePuzzleScene extends StatefulWidget {
   const ShapePuzzleScene({super.key});
@@ -34,6 +37,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_PUZZLE_001',
       ageBand: '3-4',
@@ -60,14 +64,16 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onShapeMatched(ShapeType type) {
     _attempt.shapesPlaced++;
+    GameSounds.correct();
     setState(() {
       _matched.add(type);
-      _subtitle = 'හොඳයි! දිගටම ගැළෙමු! 👍';
+      _subtitle = 'හොඳයි! දිගටම ගැළෙමු!';
     });
     if (_matched.length == ShapeType.values.length) {
       _attempt.recordCompletion();
@@ -75,7 +81,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා. 🎉';
+          _subtitle = 'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා.';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -86,8 +92,9 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   void _onWrongDrop() {
     if (_completed) return;
     _attempt.wrongDrops++;
+    GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු. 🤔';
+      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.';
     });
   }
 
@@ -97,20 +104,16 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          GameAsset(
-            'assets/images/math-func/bird-garden.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFB39DDB), Color(0xFF80DEEA)],
-                ),
+          Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFFFFF3E0), Color(0xFFE1F5FE)],
               ),
             ),
           ),
-          Container(color: const Color(0xFF673AB7).withOpacity(0.12)),
+
           SafeArea(
             child: OrientationBuilder(
               builder: (ctx, orientation) => orientation == Orientation.portrait
@@ -145,17 +148,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
             MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
             const SizedBox(height: gap),
             Expanded(
-              child: Center(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.4),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white, width: 3),
-                  ),
-                  child: _buildOutlinesGrid(clampedCell),
-                ),
-              ),
+              child: Center(child: _buildOutlinesGrid(clampedCell)),
             ),
             const SizedBox(height: gap),
             SizedBox(height: piecesH, child: _buildPiecesRow()),
@@ -182,15 +175,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white, width: 3),
-                ),
-                child: _buildOutlinesGrid(cellSize),
-              ),
+              _buildOutlinesGrid(cellSize),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(
@@ -325,7 +310,9 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           right: 24,
           child: ScaleTransition(
             scale: _successAnim,
-            child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+            child: SharedNextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
           ),
         ),
       ],

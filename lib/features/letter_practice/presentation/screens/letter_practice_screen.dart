@@ -65,10 +65,13 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
 
   @override
   void dispose() {
-    // Restore the app-wide landscape orientation used by the rest of the app.
+    // Letter writing is only entered from the portrait home screen, so keep
+    // portrait on exit rather than forcing the app-wide landscape default.
+    // Restoring landscape here would race the home screen's portrait
+    // re-assertion and leave the home page sideways.
     SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     super.dispose();
   }

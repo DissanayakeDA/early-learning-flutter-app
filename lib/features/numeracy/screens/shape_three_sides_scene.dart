@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 
@@ -53,6 +55,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = ShapeThreeSidesAttempt(
       activityId: 'NUM_45_SHAPE_THREE_SIDES_001',
       ageBand: '4-5',
@@ -67,6 +70,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   @override
   void dispose() {
     _successCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -76,11 +80,12 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     final obj = _objects[index];
     if (obj.isTarget) {
       _attempt.recordTap(true);
+      GameSounds.correct();
       setState(() {
         _foundIndexes.add(index);
         if (_foundIndexes.length >= 3) {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා! 🎉';
+          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා!';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         } else {
           _subtitle = 'සුපිරි! තවත් රවුම් හැඩයක් හොයමු.';
@@ -89,8 +94,9 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       if (_completed) _successCtrl.forward(from: 0);
     } else {
       _attempt.recordTap(false);
+      GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු. 🤔';
+        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
       });
     }
   }
@@ -189,7 +195,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
               ),
             ),
           if (_completed) _buildSuccessOverlay(),
