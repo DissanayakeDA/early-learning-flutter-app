@@ -244,10 +244,10 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                       child: isMarket
                           ? Image.asset(
                               'assets/images/market_drawing_outline.png',
-                              width: 250,
-                              height: 250,
+                              width: double.infinity,
+                              height: double.infinity,
                               fit: BoxFit.contain,
-                              color: Colors.grey.shade200,
+                              color: Colors.grey.shade100,
                               colorBlendMode: BlendMode.modulate,
                             )
                           : Icon(

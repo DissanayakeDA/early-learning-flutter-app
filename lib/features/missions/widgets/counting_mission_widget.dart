@@ -44,8 +44,8 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
       _itemIcon = Icons.person_rounded;
       _nextMissionType = 'sorting_game';
     } else if (widget.mission.themeId == 'THEME_MARKET') {
-      _actualCount = 4;
-      _totalOptions = 5;
+      _actualCount = 5;
+      _totalOptions = 6;
       _instruction = "පොළේ පළතුරු වර්ග ගණන් කරමු";
       _itemIcon = Icons.shopping_basket_rounded;
       _nextMissionType = 'sorting_game';
