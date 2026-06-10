@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
@@ -12,6 +13,7 @@ import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
+import '../theme_map/screens/theme_map_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 
@@ -20,25 +22,45 @@ import '../../shared/models/activity_runtime_type.dart';
 /// illustrated background, a bouncing mascot and big, colourful activity tiles
 /// that gently float and squish when tapped.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.childName = ''});
+  const HomeScreen({super.key, this.childName = '', this.authService});
 
-  /// The signed-in child's name, shown in the mascot's greeting bubble.
-  /// Empty when unknown, in which case no name is shown.
+  /// The signed-in child's name, used as the initial greeting before the active
+  /// child is resolved. Empty when unknown, in which case no name is shown.
   final String childName;
+
+  /// Injectable for tests; defaults to a fresh [AuthService] in app usage.
+  final AuthService? authService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  late final AuthService _authService = widget.authService ?? AuthService();
+
   /// Whether the top-corner menu is expanded to show Profile / Settings.
   bool _menuOpen = false;
+
+  /// The active child's greeting name. Seeded from the widget, then refreshed
+  /// from the active child so switching accounts updates the greeting.
+  late String _childName = widget.childName;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setPortrait();
+    _loadGreeting();
+  }
+
+  /// Resolves the active child's name (nickname preferred) for the greeting.
+  Future<void> _loadGreeting() async {
+    final child = await _authService.activeChild();
+    if (!mounted || child == null) return;
+    final nickname = child.nickname?.trim() ?? '';
+    setState(() {
+      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+    });
   }
 
   @override
@@ -103,9 +125,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// Closes the menu, then opens [screen] (both destinations stay portrait).
-  void _openFromMenu(Widget screen) {
+  /// The active child may change while in the Profile screen, so refresh the
+  /// greeting once we return.
+  Future<void> _openFromMenu(Widget screen) async {
     setState(() => _menuOpen = false);
-    _open(screen, landscape: false);
+    await _open(screen, landscape: false);
+    await _loadGreeting();
   }
 
   @override
@@ -145,10 +170,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Column(
                 children: [
                   const SizedBox(height: 8),
-                  _Header(childName: widget.childName),
+                  _Header(childName: _childName),
                   const SizedBox(height: 16),
                   Expanded(
-                    child: Center(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
                       child: _ActivityGrid(
                         onStories: () =>
                             _open(const StoryLibraryScreen(), landscape: true),
@@ -171,6 +197,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
                           landscape: true,
+                        ),
+                        onAdventure: () => _open(
+                          const ThemeMapScreen(),
+                          landscape: false,
                         ),
                         onLittleExplorer: () => _open(
                           const LittleExplorerMapScreen(),
@@ -502,6 +532,7 @@ class _ActivityGrid extends StatelessWidget {
     required this.onMaths,
     required this.onHealthyHabits,
     required this.onFeelings,
+    required this.onAdventure,
     required this.onLittleExplorer,
   });
 
@@ -510,6 +541,7 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
   final VoidCallback onFeelings;
+  final VoidCallback onAdventure;
   final VoidCallback onLittleExplorer;
 
   @override
@@ -561,12 +593,21 @@ class _ActivityGrid extends StatelessWidget {
         onTap: onFeelings,
       ),
       _ActivityTile(
+        emoji: '🗺️',
+        title: 'වික්‍රමය',
+        subtitle: 'ලෝකය',
+        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+        phase: 2.5,
+        delayMs: 600,
+        onTap: onAdventure,
+      ),
+      _ActivityTile(
         emoji: '🔎',
         title: 'පුංචි ගවේෂකයා',
         subtitle: 'පරිසරය සහ STEAM',
         colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
-        phase: 2.5,
-        delayMs: 600,
+        phase: 3.0,
+        delayMs: 720,
         onTap: onLittleExplorer,
       ),
     ];
