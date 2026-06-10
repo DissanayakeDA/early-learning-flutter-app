@@ -63,7 +63,7 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Exploration of Natural Environment',
         evidenceTypes: ['observation', 'concept_check'],
         requiresAdult: false,
-        videoPath: 'assets/videos/flower_scene.mp4',
+        videoPath: 'assets/videos/watering_plant.mp4',
         data: {
           'videoQuestions': [
             {
@@ -92,6 +92,49 @@ final List<ExplorerZone> littleExplorerZones = [
             {'name': 'පස්', 'emoji': '🟫', 'category': 'needs'},
             {'name': 'ප්ලාස්ටික්', 'emoji': '🥤', 'category': 'not_needs'},
             {'name': 'දුම්', 'emoji': '💨', 'category': 'not_needs'},
+          ],
+        },
+      ),
+      ExplorerActivity(
+        id: 'wild_or_domestic',
+        title: 'වල් සතෙක්ද? ගෙදර සතෙක්ද?',
+        description: 'වීඩියෝවේ දකින සතුන් වල් සතුන්ද ගෙදර සතුන්ද කියා වර්ග කරමු.',
+        type: ExplorerActivityType.sorting,
+        prompt: 'සතුන් බලමු. ඒවා වල් සතුන්ද? ගෙදර ඉන්න සතුන්ද?',
+        learningArea: 'Environmental Exploration',
+        subArea: 'Exploration of Natural Environment',
+        evidenceTypes: ['observation', 'classification'],
+        requiresAdult: false,
+        videoPath: 'assets/videos/animal_scene.mp4',
+        data: {
+          'videoQuestions': [
+            {
+              'question': 'වීඩියෝවේ සතුන් ඉන්නේ...',
+              'options': [
+                {'label': 'ස්වභාවික පරිසරයේ', 'emoji': '🌳', 'correct': true},
+                {'label': 'කඩයක', 'emoji': '🏪', 'correct': false},
+              ],
+            },
+            {
+              'question': 'සිංහයා වාසය කරන්නේ...',
+              'options': [
+                {'label': 'වනාන්තරයේ', 'emoji': '🌲', 'correct': true},
+                {'label': 'ගෙදර', 'emoji': '🏠', 'correct': false},
+              ],
+            },
+          ],
+          'instruction': 'සතුන් නිවැරදි පැත්තට ඇද දමන්න.',
+          'categories': [
+            {'id': 'wild', 'name': 'වල් සතුන්', 'icon': '🦁'},
+            {'id': 'domestic', 'name': 'ගෙදර සතුන්', 'icon': '🐕'},
+          ],
+          'items': [
+            {'name': 'සිංහයා', 'emoji': '🦁', 'category': 'wild'},
+            {'name': 'වඳුරා', 'emoji': '🐒', 'category': 'wild'},
+            {'name': 'අලියා', 'emoji': '🐘', 'category': 'wild'},
+            {'name': 'බල්ලා', 'emoji': '🐕', 'category': 'domestic'},
+            {'name': 'පූසා', 'emoji': '🐈', 'category': 'domestic'},
+            {'name': 'කුකුළා', 'emoji': '🐓', 'category': 'domestic'},
           ],
         },
       ),
@@ -271,7 +314,24 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Exploration of Natural Environment',
         evidenceTypes: ['classification', 'observation'],
         requiresAdult: false,
+        videoPath: 'assets/videos/day_night.mp4',
         data: {
+          'videoQuestions': [
+            {
+              'question': 'හිරු පායලා තියෙන්නේ...',
+              'options': [
+                {'label': 'දවල්ට', 'emoji': '☀️', 'correct': true},
+                {'label': 'රෑට', 'emoji': '🌙', 'correct': false},
+              ],
+            },
+            {
+              'question': 'අපි නිදාගන්නේ...',
+              'options': [
+                {'label': 'රෑට', 'emoji': '🌙', 'correct': true},
+                {'label': 'දවල්ට', 'emoji': '☀️', 'correct': false},
+              ],
+            },
+          ],
           'instruction': 'දේවල් දවල්/රෑ පැත්තට ඇද දමන්න.',
           'categories': [
             {'id': 'day', 'name': 'දවල්', 'icon': '☀️'},
@@ -367,7 +427,24 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Community Awareness and Eco-Friendly Practices',
         evidenceTypes: ['matching', 'oral_language'],
         requiresAdult: false,
+        videoPath: 'assets/videos/doctor_community.mp4',
         data: {
+          'videoQuestions': [
+            {
+              'question': 'වෛද්‍යවරයා වැඩ කරන්නේ...',
+              'options': [
+                {'label': 'රෝහලේ', 'emoji': '🏥', 'correct': true},
+                {'label': 'කුඹුරේ', 'emoji': '🌾', 'correct': false},
+              ],
+            },
+            {
+              'question': 'අසනීප වුණාම අපි යන්නේ...',
+              'options': [
+                {'label': 'වෛද්‍යවරයා ළඟට', 'emoji': '👩‍⚕️', 'correct': true},
+                {'label': 'බස් නැවතුමට', 'emoji': '🚌', 'correct': false},
+              ],
+            },
+          ],
           'pairs': [
             {
               'helper': 'වෛද්‍යවරයා',
@@ -417,7 +494,24 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Community Awareness and Eco-Friendly Practices',
         evidenceTypes: ['eco_action', 'parent_confirmation', 'teacher_note'],
         requiresAdult: true,
+        videoPath: 'assets/videos/mosquito_scene.mp4',
         data: {
+          'videoQuestions': [
+            {
+              'question': 'මදුරුවන් බෝ වෙන්නේ...',
+              'options': [
+                {'label': 'නැවතුණු වතුරේ', 'emoji': '🪣', 'correct': true},
+                {'label': 'වියළි පස්වල', 'emoji': '🟫', 'correct': false},
+              ],
+            },
+            {
+              'question': 'මදුරුවන්ගෙන් බේරෙන්න අපි...',
+              'options': [
+                {'label': 'වතුර ඉවත් කරමු', 'emoji': '🚮', 'correct': true},
+                {'label': 'වතුර තියාගමු', 'emoji': '🪣', 'correct': false},
+              ],
+            },
+          ],
           'mission': 'වතුර නැවතී තිබෙන තැන් තෝරන්න.',
           'choices': [
             {'label': 'පොල් කටුව', 'emoji': '🥥', 'safe': false},
@@ -426,6 +520,44 @@ final List<ExplorerZone> littleExplorerZones = [
             {'label': 'පිරිසිදු කුණු බක්කිය', 'emoji': '🗑️', 'safe': true},
           ],
           'promise': 'මම පරිසරය පිරිසිදුව තබාගන්නම්.',
+        },
+      ),
+      ExplorerActivity(
+        id: 'clean_habits',
+        title: 'පිරිසිදු පුරුදු',
+        description: 'වීඩියෝව බලලා, ජර්ම් පැතිරෙන පුරුදු තෝරමු.',
+        type: ExplorerActivityType.ecoMission,
+        prompt: 'හොඳ පිරිසිදුකම් පුරුදු මොනවාද? නරක පුරුදු මොනවාද?',
+        learningArea: 'Environmental Exploration',
+        subArea: 'Community Awareness and Eco-Friendly Practices',
+        evidenceTypes: ['eco_action', 'parent_confirmation', 'observation'],
+        requiresAdult: true,
+        videoPath: 'assets/videos/cleaning_scene.mp4',
+        data: {
+          'videoQuestions': [
+            {
+              'question': 'කෑමට කලින් අත් සෝදන එක...',
+              'options': [
+                {'label': 'හොඳ පුරුද්දක්', 'emoji': '🧼', 'correct': true},
+                {'label': 'වැදගත් නෑ', 'emoji': '🚫', 'correct': false},
+              ],
+            },
+            {
+              'question': 'කුණු එහෙට මෙහෙට දැමීම...',
+              'options': [
+                {'label': 'නරක පුරුද්දක්', 'emoji': '🚮', 'correct': true},
+                {'label': 'හොඳයි', 'emoji': '👍', 'correct': false},
+              ],
+            },
+          ],
+          'mission': 'ජර්ම් පැතිරෙන නරක පුරුදු තෝරන්න.',
+          'choices': [
+            {'label': 'අත් සෝදීම', 'emoji': '🧼', 'safe': true},
+            {'label': 'අත් නොසෝදා කෑම', 'emoji': '🍽️', 'safe': false},
+            {'label': 'කුණු බක්කියට දැමීම', 'emoji': '🗑️', 'safe': true},
+            {'label': 'කුණු එහෙට මෙහෙට දැමීම', 'emoji': '🚮', 'safe': false},
+          ],
+          'promise': 'මම සෑම විටම අත් සෝදා පිරිසිදුව ඉන්නම්.',
         },
       ),
     ],
@@ -448,7 +580,24 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Inquiring Mind',
         evidenceTypes: ['photo_evidence', 'measurement', 'teacher_observation'],
         requiresAdult: true,
+        videoPath: 'assets/videos/build_bridge.mp4',
         data: {
+          'videoQuestions': [
+            {
+              'question': 'පාලමක් ශක්තිමත් වෙන්නේ...',
+              'options': [
+                {'label': 'හොඳට හදුවොත්', 'emoji': '🛠️', 'correct': true},
+                {'label': 'ඉක්මනින් හැදුවොත්', 'emoji': '⏱️', 'correct': false},
+              ],
+            },
+            {
+              'question': 'පාලම වැටුණොත් අපි...',
+              'options': [
+                {'label': 'නැවත හදමු', 'emoji': '🔁', 'correct': true},
+                {'label': 'නවත්වමු', 'emoji': '🚫', 'correct': false},
+              ],
+            },
+          ],
           'materials': [
             'බ්ලොක්',
             'අයිස්ක්‍රීම් කූරු',
@@ -467,3 +616,11 @@ final List<ExplorerZone> littleExplorerZones = [
     ],
   ),
 ];
+
+/// Total stars earned across all Little Explorer zones — one star per
+/// completed activity. Shown in the stars badge on Little Explorer screens.
+int get totalExplorerStars => littleExplorerZones.fold<int>(
+      0,
+      (sum, zone) =>
+          sum + zone.activities.where((activity) => activity.isCompleted).length,
+    );

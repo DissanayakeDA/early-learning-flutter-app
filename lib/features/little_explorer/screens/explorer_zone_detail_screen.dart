@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 
+import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../models/explorer_zone.dart';
+import '../widgets/explorer_background.dart';
+import '../widgets/explorer_stars_badge.dart';
+import '../widgets/explorer_title_bar.dart';
 import 'explorer_activity_player_screen.dart';
 
 class ExplorerZoneDetailScreen extends StatefulWidget {
@@ -22,33 +26,49 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: const Color(0xFFF4FBF7),
       appBar: AppBar(
-        title: Text(
-          widget.zone.title,
-          style: const TextStyle(fontWeight: FontWeight.w900),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        leading: ExplorerBackButton(color: color),
+        title: ExplorerTitlePill(
+          text: widget.zone.title,
+          color: color,
+          decoration: widget.zone.icon,
         ),
-        backgroundColor: color,
-        foregroundColor: Colors.white,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(child: ExplorerStarsBadge(stars: totalExplorerStars)),
+          ),
+        ],
       ),
-      body: SafeArea(
-        child: isLandscape
-            ? Row(
-                children: [
-                  SizedBox(width: 320, child: _ZoneHero(zone: widget.zone)),
-                  Expanded(
-                      child:
-                          _ActivityList(zone: widget.zone, onDone: _refresh)),
-                ],
-              )
-            : Column(
-                children: [
-                  _ZoneHero(zone: widget.zone),
-                  Expanded(
-                      child:
-                          _ActivityList(zone: widget.zone, onDone: _refresh)),
-                ],
-              ),
+      body: ExplorerBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(top: kToolbarHeight),
+            child: isLandscape
+                ? Row(
+                    children: [
+                      SizedBox(
+                          width: 320, child: _ZoneHero(zone: widget.zone)),
+                      Expanded(
+                          child: _ActivityList(
+                              zone: widget.zone, onDone: _refresh)),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      _ZoneHero(zone: widget.zone),
+                      Expanded(
+                          child: _ActivityList(
+                              zone: widget.zone, onDone: _refresh)),
+                    ],
+                  ),
+          ),
+        ),
       ),
     );
   }
@@ -66,61 +86,71 @@ class _ZoneHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = Color(zone.color);
-    return Container(
-      margin: const EdgeInsets.all(16),
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color, _darken(color, 0.15)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.28),
-            blurRadius: 14,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(zone.icon, style: const TextStyle(fontSize: 62)),
-          const SizedBox(height: 10),
-          Text(
-            zone.title,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 23,
-              fontWeight: FontWeight.w900,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final compact = constraints.maxHeight < 360;
+        return Container(
+          margin: const EdgeInsets.all(16),
+          padding: EdgeInsets.all(compact ? 14 : 20),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [color, _darken(color, 0.15)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
             ),
+            borderRadius: BorderRadius.circular(26),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.28),
+                blurRadius: 14,
+                offset: const Offset(0, 8),
+              ),
+            ],
           ),
-          const SizedBox(height: 7),
-          Text(
-            zone.description,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 14,
-              height: 1.35,
-              fontWeight: FontWeight.w600,
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Text(zone.icon,
+                  style: TextStyle(fontSize: compact ? 40 : 62)),
+              SizedBox(height: compact ? 6 : 10),
+              Text(
+                zone.title,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: compact ? 18 : 23,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              SizedBox(height: compact ? 4 : 7),
+              Text(
+                zone.description,
+                textAlign: TextAlign.center,
+                maxLines: compact ? 2 : 3,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: compact ? 12 : 14,
+                  height: 1.35,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: compact ? 10 : 16),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(8),
+                child: LinearProgressIndicator(
+                  value: zone.progress,
+                  minHeight: compact ? 8 : 10,
+                  backgroundColor: Colors.black.withValues(alpha: 0.16),
+                  valueColor:
+                      const AlwaysStoppedAnimation<Color>(Colors.white),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 16),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: LinearProgressIndicator(
-              value: zone.progress,
-              minHeight: 10,
-              backgroundColor: Colors.black.withValues(alpha: 0.16),
-              valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
@@ -141,6 +171,8 @@ class _ActivityList extends StatelessWidget {
         return _ActivityCard(
           activity: activity,
           zoneColor: Color(zone.color),
+          activityIndex: index,
+          totalActivities: zone.activities.length,
           onDone: onDone,
         );
       },
@@ -152,11 +184,15 @@ class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
     required this.activity,
     required this.zoneColor,
+    required this.activityIndex,
+    required this.totalActivities,
     required this.onDone,
   });
 
   final ExplorerActivity activity;
   final Color zoneColor;
+  final int activityIndex;
+  final int totalActivities;
   final VoidCallback onDone;
 
   @override
@@ -173,6 +209,8 @@ class _ActivityCard extends StatelessWidget {
               builder: (_) => ExplorerActivityPlayerScreen(
                 activity: activity,
                 color: zoneColor,
+                activityIndex: activityIndex,
+                totalActivities: totalActivities,
               ),
             ),
           );

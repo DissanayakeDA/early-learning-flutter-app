@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../data/little_explorer_data.dart';
 import '../models/explorer_zone.dart';
+import '../widgets/explorer_background.dart';
+import '../widgets/explorer_stars_badge.dart';
+import '../widgets/explorer_title_bar.dart';
 import 'explorer_zone_detail_screen.dart';
 
 class LittleExplorerMapScreen extends StatefulWidget {
@@ -30,42 +33,59 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen> {
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: const Color(0xFFEAF7EF),
       appBar: AppBar(
-        title: const Text(
-          'පුංචි ගවේෂකයා',
-          style: TextStyle(fontWeight: FontWeight.w900),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        leading: const ExplorerBackButton(color: Color(0xFF1B7F5A)),
+        title: const ExplorerTitlePill(
+          text: 'පුංචි ගවේෂකයා',
+          color: Color(0xFF1B7F5A),
+          decoration: '🍃',
         ),
-        backgroundColor: const Color(0xFF1B7F5A),
-        foregroundColor: Colors.white,
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 12),
+            child: Center(child: ExplorerStarsBadge(stars: totalExplorerStars)),
+          ),
+        ],
       ),
-      body: SafeArea(
-        child: isLandscape
-            ? Row(
-                children: [
-                  SizedBox(
-                    width: 330,
-                    child: _ExplorerHeader(
-                      completed: completed,
-                      total: total,
-                      progress: progress,
-                    ),
+      body: ExplorerBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(top: kToolbarHeight),
+            child: isLandscape
+                ? Row(
+                    children: [
+                      SizedBox(
+                        width: 330,
+                        child: _ExplorerHeader(
+                          completed: completed,
+                          total: total,
+                          progress: progress,
+                        ),
+                      ),
+                      Expanded(
+                          child:
+                              _ZoneGrid(zones: _zones, onChanged: _refresh)),
+                    ],
+                  )
+                : Column(
+                    children: [
+                      _ExplorerHeader(
+                        completed: completed,
+                        total: total,
+                        progress: progress,
+                      ),
+                      Expanded(
+                          child:
+                              _ZoneGrid(zones: _zones, onChanged: _refresh)),
+                    ],
                   ),
-                  Expanded(
-                      child: _ZoneGrid(zones: _zones, onChanged: _refresh)),
-                ],
-              )
-            : Column(
-                children: [
-                  _ExplorerHeader(
-                    completed: completed,
-                    total: total,
-                    progress: progress,
-                  ),
-                  Expanded(
-                      child: _ZoneGrid(zones: _zones, onChanged: _refresh)),
-                ],
-              ),
+          ),
+        ),
       ),
     );
   }
@@ -106,11 +126,32 @@ class _ExplorerHeader extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Row(
+          Row(
             children: [
-              Text('🔎', style: TextStyle(fontSize: 48)),
-              SizedBox(width: 12),
-              Expanded(
+              SizedBox(
+                width: 58,
+                height: 58,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Image.asset(
+                      'assets/images/bunny_happy_face.png',
+                      width: 58,
+                      height: 58,
+                      fit: BoxFit.contain,
+                      errorBuilder: (_, __, ___) =>
+                          const Text('🐰', style: TextStyle(fontSize: 48)),
+                    ),
+                    const Positioned(
+                      right: -4,
+                      bottom: -4,
+                      child: Text('🔎', style: TextStyle(fontSize: 22)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
                 child: Text(
                   'අපි අද වටපිටාව නිරීක්ෂණය කරමු.',
                   style: TextStyle(
