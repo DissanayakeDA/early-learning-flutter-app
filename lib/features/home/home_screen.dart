@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
@@ -19,25 +20,45 @@ import '../../shared/models/activity_runtime_type.dart';
 /// illustrated background, a bouncing mascot and big, colourful activity tiles
 /// that gently float and squish when tapped.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.childName = ''});
+  const HomeScreen({super.key, this.childName = '', this.authService});
 
-  /// The signed-in child's name, shown in the mascot's greeting bubble.
-  /// Empty when unknown, in which case no name is shown.
+  /// The signed-in child's name, used as the initial greeting before the active
+  /// child is resolved. Empty when unknown, in which case no name is shown.
   final String childName;
+
+  /// Injectable for tests; defaults to a fresh [AuthService] in app usage.
+  final AuthService? authService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  late final AuthService _authService = widget.authService ?? AuthService();
+
   /// Whether the top-corner menu is expanded to show Profile / Settings.
   bool _menuOpen = false;
+
+  /// The active child's greeting name. Seeded from the widget, then refreshed
+  /// from the active child so switching accounts updates the greeting.
+  late String _childName = widget.childName;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setPortrait();
+    _loadGreeting();
+  }
+
+  /// Resolves the active child's name (nickname preferred) for the greeting.
+  Future<void> _loadGreeting() async {
+    final child = await _authService.activeChild();
+    if (!mounted || child == null) return;
+    final nickname = child.nickname?.trim() ?? '';
+    setState(() {
+      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+    });
   }
 
   @override
@@ -102,9 +123,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// Closes the menu, then opens [screen] (both destinations stay portrait).
-  void _openFromMenu(Widget screen) {
+  /// The active child may change while in the Profile screen, so refresh the
+  /// greeting once we return.
+  Future<void> _openFromMenu(Widget screen) async {
     setState(() => _menuOpen = false);
-    _open(screen, landscape: false);
+    await _open(screen, landscape: false);
+    await _loadGreeting();
   }
 
   @override
@@ -144,7 +168,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Column(
                 children: [
                   const SizedBox(height: 8),
-                  _Header(childName: widget.childName),
+                  _Header(childName: _childName),
                   const SizedBox(height: 16),
                   Expanded(
                     child: Center(
