@@ -1,208 +1,347 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/services/auth_service.dart';
+import '../auth/presentation/widgets/bouncing_mascot.dart';
+import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../little_explorer/screens/little_explorer_map_screen.dart';
+import '../numeracy/screens/numeracy_age_selection_screen.dart';
+import '../profile/profile_screen.dart';
+import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
+import '../sel/screens/feelings_home_screen.dart';
+import '../../app/router/activity_router_screen.dart';
+import '../../shared/models/activity_runtime_type.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+/// The child's launch pad. Unlike the rest of the app (which is landscape), the
+/// home screen is portrait so it reads like a friendly storybook cover: a full
+/// illustrated background, a bouncing mascot and big, colourful activity tiles
+/// that gently float and squish when tapped.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, this.childName = '', this.authService});
+
+  /// The signed-in child's name, used as the initial greeting before the active
+  /// child is resolved. Empty when unknown, in which case no name is shown.
+  final String childName;
+
+  /// Injectable for tests; defaults to a fresh [AuthService] in app usage.
+  final AuthService? authService;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  late final AuthService _authService = widget.authService ?? AuthService();
+
+  /// Whether the top-corner menu is expanded to show Profile / Settings.
+  bool _menuOpen = false;
+
+  /// The active child's greeting name. Seeded from the widget, then refreshed
+  /// from the active child so switching accounts updates the greeting.
+  late String _childName = widget.childName;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _setPortrait();
+    _loadGreeting();
+  }
+
+  /// Resolves the active child's name (nickname preferred) for the greeting.
+  Future<void> _loadGreeting() async {
+    final child = await _authService.activeChild();
+    if (!mounted || child == null) return;
+    final nickname = child.nickname?.trim() ?? '';
+    setState(() {
+      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Re-assert portrait when the app comes back to the foreground.
+    if (state == AppLifecycleState.resumed) _setPortrait();
+  }
+
+  void _setPortrait() {
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  }
+
+  void _setLandscape() {
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  /// Opens [screen]. Stories are designed for landscape, so we flip there and
+  /// back; everything returns to portrait once we're home again.
+  Future<void> _open(Widget screen, {required bool landscape}) async {
+    if (landscape) _setLandscape();
+    await Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => screen,
+        transitionsBuilder: (_, anim, __, child) {
+          final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween(begin: 0.96, end: 1.0).animate(curved),
+              child: child,
+            ),
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 320),
+      ),
+    );
+    if (!mounted) return;
+    // The popped screen may restore landscape in its own dispose(), which runs
+    // around the same time this future resolves. Re-assert portrait on the next
+    // frame so we always win the race back home.
+    _setPortrait();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _setPortrait();
+    });
+  }
+
+  void _toggleMenu() {
+    HapticFeedback.selectionClick();
+    setState(() => _menuOpen = !_menuOpen);
+  }
+
+  /// Closes the menu, then opens [screen] (both destinations stay portrait).
+  /// The active child may change while in the Profile screen, so refresh the
+  /// greeting once we return.
+  Future<void> _openFromMenu(Widget screen) async {
+    setState(() => _menuOpen = false);
+    await _open(screen, landscape: false);
+    await _loadGreeting();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F4EA),
-      body: SafeArea(
-        child: Row(
-          children: [
-            // ── Left: branding ───────────────────────────────────────────
-            Expanded(
-              flex: 38,
-              child: _Branding(),
-            ),
+      backgroundColor: const Color(0xFFFFF3D6),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // ── Illustrated background ──────────────────────────────────────
+          SvgPicture.asset(
+            'assets/images/home-bg.svg',
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+          ),
 
-            // Divider
-            Container(
-              width: 1,
-              margin: const EdgeInsets.symmetric(vertical: 32),
-              color: Colors.black.withValues(alpha: 0.07),
+          // Soft scrim so the tiles and text stay readable over the artwork.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.05),
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.28),
+                ],
+                stops: const [0.0, 0.45, 1.0],
+              ),
             ),
+          ),
 
-            // ── Right: feature cards ─────────────────────────────────────
-            Expanded(
-              flex: 62,
-              child: _FeatureArea(),
+          // ── Foreground content ──────────────────────────────────────────
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Column(
+                children: [
+                  const SizedBox(height: 8),
+                  _Header(childName: _childName),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: Center(
+                      child: _ActivityGrid(
+                        onStories: () =>
+                            _open(const StoryLibraryScreen(), landscape: true),
+                        onLetters: () => _open(
+                          const LetterPracticeScreen(
+                              initialLetterId: 'a_ayanna'),
+                          landscape: false,
+                        ),
+                        onMaths: () => _open(
+                          const NumeracyAgeSelectionScreen(),
+                          landscape: true,
+                        ),
+                        onHealthyHabits: () => _open(
+                          const ActivityRouterScreen(
+                            activityRuntimeType:
+                                ActivityRuntimeType.healthyMeQuest,
+                          ),
+                          landscape: true,
+                        ),
+                        onFeelings: () => _open(
+                          const FeelingsHomeScreen(),
+                          landscape: true,
+                        ),
+                        onLittleExplorer: () => _open(
+                          const LittleExplorerMapScreen(),
+                          landscape: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ],
-        ),
+          ),
+
+          // ── Top-corner menu (profile + settings) ────────────────────────
+          // A transparent scrim closes the menu when tapping anywhere else.
+          if (_menuOpen)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleMenu,
+              ),
+            ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: _CornerMenu(
+                  open: _menuOpen,
+                  onToggle: _toggleMenu,
+                  onProfile: () => _openFromMenu(const ProfileScreen()),
+                  onSettings: () => _openFromMenu(const SettingsScreen()),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
 }
 
-// ─── Branding panel ───────────────────────────────────────────────────────────
+// ─── Top-corner toggle menu ─────────────────────────────────────────────────────
 
-class _Branding extends StatelessWidget {
+/// A single round toggle button that expands to reveal Profile and Settings
+/// actions. The button rotates between a menu and close icon so it reads as one
+/// thing that opens and shuts.
+class _CornerMenu extends StatelessWidget {
+  const _CornerMenu({
+    required this.open,
+    required this.onToggle,
+    required this.onProfile,
+    required this.onSettings,
+  });
+
+  final bool open;
+  final VoidCallback onToggle;
+  final VoidCallback onProfile;
+  final VoidCallback onSettings;
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // App icon
-          Container(
-            width: 72,
-            height: 72,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The toggle itself.
+        GestureDetector(
+          onTap: onToggle,
+          child: Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0D8B6F), Color(0xFF059669)],
-              ),
-              borderRadius: BorderRadius.circular(20),
+              color: Colors.white.withValues(alpha: 0.92),
+              shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: const Color(0xFF0D8B6F).withValues(alpha: 0.35),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.school_rounded,
-              size: 40,
-              color: Colors.white,
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, anim) => RotationTransition(
+                turns: Tween(begin: 0.75, end: 1.0).animate(anim),
+                child: FadeTransition(opacity: anim, child: child),
+              ),
+              child: Icon(
+                open ? Icons.close_rounded : Icons.menu_rounded,
+                key: ValueKey(open),
+                color: const Color(0xFF0D5C49),
+                size: 26,
+              ),
             ),
           ),
-          const SizedBox(height: 20),
+        ),
 
-          // App name
-          const Text(
-            'Early\nLearning',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A1A1A),
-              height: 1.15,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Tagline
-          Text(
-            'Sinhala · Age 2 – 5',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[500],
-              letterSpacing: 0.3,
-            ),
-          ),
-          const SizedBox(height: 24),
-
-          // Decorative dots
-          Row(
-            children: [
-              for (final c in [
-                const Color(0xFF0D8B6F),
-                const Color(0xFFFFB300),
-                const Color(0xFFE53935),
-                const Color(0xFF1565C0),
-              ])
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: c,
-                    shape: BoxShape.circle,
+        // The expanding actions. AnimatedSize gives a smooth open/close.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          alignment: Alignment.topRight,
+          child: open
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _MenuAction(
+                        icon: Icons.person_rounded,
+                        label: 'ගිණුම',
+                        colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
+                        onTap: onProfile,
+                      ),
+                      const SizedBox(height: 10),
+                      _MenuAction(
+                        icon: Icons.settings_rounded,
+                        label: 'සැකසුම්',
+                        colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+                        onTap: onSettings,
+                      ),
+                    ],
                   ),
-                ),
-            ],
-          ),
-        ],
-      ),
+                )
+              : const SizedBox(width: 0, height: 0),
+        ),
+      ],
     );
   }
 }
 
-// ─── Feature area ─────────────────────────────────────────────────────────────
-
-class _FeatureArea extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Main: කතා පොත
-          _FeatureCard(
-            imagePath: 'assets/icons/story.jpg',
-            sinhala: 'කතා පොත',
-            subtitle: 'Sinhala stories for little learners',
-            color: const Color(0xFF0D8B6F),
-            onTap: () => Navigator.of(context).push(
-              PageRouteBuilder(
-                pageBuilder: (_, __, ___) => const StoryLibraryScreen(),
-                transitionsBuilder: (_, anim, __, child) => FadeTransition(
-                  opacity: anim,
-                  child: child,
-                ),
-                transitionDuration: const Duration(milliseconds: 280),
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // Placeholder row for future features
-          const Row(
-            children: [
-              Expanded(
-                child: _PlaceholderCard(
-                  icon: Icons.music_note_rounded,
-                  label: 'ගී',
-                  color: Color(0xFFE65100),
-                ),
-              ),
-              SizedBox(width: 14),
-              Expanded(
-                child: _PlaceholderCard(
-                  icon: Icons.brush_rounded,
-                  label: 'ක්‍රියා',
-                  color: Color(0xFF1565C0),
-                ),
-              ),
-              SizedBox(width: 14),
-              Expanded(
-                child: _PlaceholderCard(
-                  icon: Icons.calculate_rounded,
-                  label: 'ගණිත',
-                  color: Color(0xFF6A1B9A),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ─── Feature card ─────────────────────────────────────────────────────────────
-
-class _FeatureCard extends StatelessWidget {
-  const _FeatureCard({
-    required this.imagePath,
-    required this.sinhala,
-    required this.subtitle,
-    required this.color,
+/// A labelled pill used inside the expanded [_CornerMenu].
+class _MenuAction extends StatelessWidget {
+  const _MenuAction({
+    required this.icon,
+    required this.label,
+    required this.colors,
     required this.onTap,
   });
 
-  final String imagePath;
-  final String sinhala;
-  final String subtitle;
-  final Color color;
+  final IconData icon;
+  final String label;
+  final List<Color> colors;
   final VoidCallback onTap;
 
   @override
@@ -210,145 +349,419 @@ class _FeatureCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 106,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [color, Color.lerp(color, Colors.black, 0.18)!],
-          ),
-          borderRadius: BorderRadius.circular(24),
+          gradient: LinearGradient(colors: colors),
+          borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: color.withValues(alpha: 0.45),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+              color: colors.last.withValues(alpha: 0.4),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Row(
-            children: [
-              // Image — fills left side edge-to-edge
-              SizedBox(
-                width: 140,
-                child: Image.asset(
-                  imagePath,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    child: const Icon(Icons.menu_book_rounded,
-                        size: 40, color: Colors.white),
-                  ),
-                ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
               ),
-
-              // Text + arrow
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 22, vertical: 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              sinhala,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                height: 1.1,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.80),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// ─── Placeholder card ─────────────────────────────────────────────────────────
+// ─── Header (mascot + title) ───────────────────────────────────────────────────
 
-class _PlaceholderCard extends StatelessWidget {
-  const _PlaceholderCard({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
+class _Header extends StatelessWidget {
+  const _Header({required this.childName});
 
-  final IconData icon;
-  final String label;
-  final Color color;
+  final String childName;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withValues(alpha: 0.20),
-          width: 1.5,
-        ),
+    final name = childName.trim();
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutBack,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child:
+            Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
       ),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: color.withValues(alpha: 0.5), size: 26),
-          const SizedBox(height: 6),
+          // Bunny mascot with a little speech bubble greeting the child.
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const BouncingMascot(emoji: '🐰', size: 58),
+              if (name.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  child: _SpeechBubble(text: 'හායි, $name!'),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 14),
+          // Playful title with a soft shadow so it pops off the artwork.
           Text(
-            label,
+            'ආයුබෝවන්!',
+            textAlign: TextAlign.center,
             style: TextStyle(
-              color: color.withValues(alpha: 0.55),
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
+              fontSize: 34,
+              fontWeight: FontWeight.w900,
+              color: const Color(0xFF0D5C49),
+              height: 1.1,
+              shadows: [
+                Shadow(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           Text(
-            'soon',
+            'අද අපි මොනවද ඉගෙන ගන්නේ..??',
+            textAlign: TextAlign.center,
             style: TextStyle(
-              color: color.withValues(alpha: 0.35),
-              fontSize: 10,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF1A6B57).withValues(alpha: 0.9),
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Speech bubble ─────────────────────────────────────────────────────────────
+
+/// A small rounded chat bubble with a tail pointing left toward the mascot.
+class _SpeechBubble extends StatelessWidget {
+  const _SpeechBubble({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Tail pointing back toward the bunny.
+        CustomPaint(
+          size: const Size(9, 16),
+          painter: _BubbleTailPainter(),
+        ),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.12),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0D5C49),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Draws the little triangular tail on the left edge of [_SpeechBubble].
+class _BubbleTailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white;
+    final path = Path()
+      ..moveTo(size.width, size.height * 0.2)
+      ..lineTo(0, size.height * 0.5)
+      ..lineTo(size.width, size.height * 0.8)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ─── Activity grid ─────────────────────────────────────────────────────────────
+
+class _ActivityGrid extends StatelessWidget {
+  const _ActivityGrid({
+    required this.onStories,
+    required this.onLetters,
+    required this.onMaths,
+    required this.onHealthyHabits,
+    required this.onFeelings,
+    required this.onLittleExplorer,
+  });
+
+  final VoidCallback onStories;
+  final VoidCallback onLetters;
+  final VoidCallback onMaths;
+  final VoidCallback onHealthyHabits;
+  final VoidCallback onFeelings;
+  final VoidCallback onLittleExplorer;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = <Widget>[
+      _ActivityTile(
+        emoji: '📖',
+        title: 'කතා පොත',
+        subtitle: 'කතන්දර',
+        colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
+        phase: 0.0,
+        delayMs: 0,
+        onTap: onStories,
+      ),
+      _ActivityTile(
+        emoji: '✏️',
+        title: 'අකුරු',
+        subtitle: 'ලියමු',
+        colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+        phase: 0.5,
+        delayMs: 120,
+        onTap: onLetters,
+      ),
+      _ActivityTile(
+        emoji: '🔢',
+        title: 'ගණිත',
+        subtitle: 'ගණන්',
+        colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
+        phase: 1.0,
+        delayMs: 240,
+        onTap: onMaths,
+      ),
+      _ActivityTile(
+        emoji: '🥗',
+        title: 'සුවැති දිවිය',
+        subtitle: 'සෙල්ලම්',
+        colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
+        phase: 1.5,
+        delayMs: 360,
+        onTap: onHealthyHabits,
+      ),
+      _ActivityTile(
+        emoji: '🤗',
+        title: 'මගේ හිත',
+        subtitle: 'සහ යාළුවෝ',
+        colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
+        phase: 2.0,
+        delayMs: 480,
+        onTap: onFeelings,
+      ),
+      _ActivityTile(
+        emoji: '🔎',
+        title: 'පුංචි ගවේෂකයා',
+        subtitle: 'පරිසරය සහ STEAM',
+        colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
+        phase: 2.5,
+        delayMs: 600,
+        onTap: onLittleExplorer,
+      ),
+    ];
+
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      mainAxisSpacing: 16,
+      crossAxisSpacing: 16,
+      childAspectRatio: 0.92,
+      children: tiles,
+    );
+  }
+}
+
+// ─── Activity tile ─────────────────────────────────────────────────────────────
+
+/// A chunky, colourful tile that floats gently forever, scales in on first
+/// appearance and squishes when a small finger presses it.
+class _ActivityTile extends StatefulWidget {
+  const _ActivityTile({
+    required this.emoji,
+    required this.title,
+    required this.subtitle,
+    required this.colors,
+    required this.phase,
+    required this.delayMs,
+    required this.onTap,
+  });
+
+  final String emoji;
+  final String title;
+  final String subtitle;
+  final List<Color> colors;
+
+  /// Phase offset (in radians-ish units) so tiles don't all bob in unison.
+  final double phase;
+
+  /// Entrance stagger so tiles pop in one after another.
+  final int delayMs;
+
+  final VoidCallback onTap;
+
+  @override
+  State<_ActivityTile> createState() => _ActivityTileState();
+}
+
+class _ActivityTileState extends State<_ActivityTile>
+    with TickerProviderStateMixin {
+  late final AnimationController _float = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )..repeat(reverse: true);
+
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+
+  bool _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: widget.delayMs), () {
+      if (mounted) _enter.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final enter = CurvedAnimation(parent: _enter, curve: Curves.easeOutBack);
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([_float, _enter]),
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_float.value);
+        final dy = math.sin((t + widget.phase) * math.pi * 2) * 4;
+        final scale = (_pressed ? 0.93 : 1.0) * enter.value.clamp(0.0, 1.0);
+        return Opacity(
+          opacity: _enter.value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, dy),
+            child: Transform.scale(scale: scale, child: child),
+          ),
+        );
+      },
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: widget.colors,
+            ),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.6), width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: widget.colors.last.withValues(alpha: 0.45),
+                blurRadius: 18,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Emoji inside a soft white badge.
+                    Container(
+                      width: 56,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(widget.emoji,
+                          style: const TextStyle(fontSize: 30)),
+                    ),
+                    const SizedBox(height: 10),
+                    // Title kept to a single line so a long word never pushes
+                    // the tile's content past its bounds.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        widget.title,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
+                          height: 1.05,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

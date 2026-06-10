@@ -1,0 +1,348 @@
+import 'dart:math';
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
+
+import '../models/activity_attempt.dart';
+import '../widgets/answer_button.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
+import '../widgets/mascot_guide.dart';
+import '../widgets/shared_next_button.dart';
+import '../widgets/tap_count_bubble.dart';
+import '../widgets/tap_hint_arrow.dart';
+import '../widgets/game_motion.dart';
+
+class FlowerCountScene extends StatefulWidget {
+  const FlowerCountScene({super.key});
+
+  @override
+  State<FlowerCountScene> createState() => _FlowerCountSceneState();
+}
+
+class _FlowerCountSceneState extends State<FlowerCountScene>
+    with TickerProviderStateMixin {
+  static const int _flowerCount = 3;
+  static const int _correctAnswer = 3;
+
+  final List<bool> _isAwake = List.filled(_flowerCount, false);
+  final List<bool> _showSparkle = List.filled(_flowerCount, false);
+  final List<int?> _countBubble = List.filled(_flowerCount, null);
+  int _tapCount = 0;
+
+  late final List<AnimationController> _bounceControllers;
+  late final List<Animation<double>> _bounceAnims;
+  late final AnimationController _successController;
+  late final Animation<double> _successAnim;
+  late final AnimationController _celebrationCtrl;
+
+  late final ActivityAttempt _attempt;
+
+  bool _answered = false;
+  bool _correct = false;
+  bool _celebrating = false;
+  String _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
+  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+
+  @override
+  void initState() {
+    super.initState();
+    BackgroundMusic.start();
+
+    _attempt = ActivityAttempt(
+      activityId: 'NUM_COUNT_FLOWER_001',
+      ageBand: '3-4',
+      concept: 'counting',
+      correctAnswer: _correctAnswer,
+    );
+
+    _bounceControllers = List.generate(
+      _flowerCount,
+      (_) => AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 350),
+      ),
+    );
+
+    _bounceAnims = _bounceControllers.map((c) {
+      return TweenSequence<double>([
+        TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.35), weight: 1),
+        TweenSequenceItem(tween: Tween(begin: 1.35, end: 0.9), weight: 1),
+        TweenSequenceItem(tween: Tween(begin: 0.9, end: 1.0), weight: 1),
+      ]).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut));
+    }).toList();
+
+    _successController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+
+    _successAnim = CurvedAnimation(
+      parent: _successController,
+      curve: Curves.elasticOut,
+    );
+
+    _celebrationCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+  }
+
+  @override
+  void dispose() {
+    for (final c in _bounceControllers) {
+      c.dispose();
+    }
+    _successController.dispose();
+    _celebrationCtrl.dispose();
+    BackgroundMusic.stop();
+    super.dispose();
+  }
+
+  void _onNextPressed() {
+    if (_celebrating) return;
+    setState(() => _celebrating = true);
+    _celebrationCtrl.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) Navigator.of(context).pop(true);
+    });
+  }
+
+  void _tapFlower(int index) {
+    if (_answered && _correct) return;
+    if (_isAwake[index]) return; // already counted
+    _tapCount++;
+    GameSounds.tap();
+    setState(() {
+      _isAwake[index] = true;
+      _showSparkle[index] = true;
+      _countBubble[index] = _tapCount;
+      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
+    });
+    _bounceControllers[index].forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _showSparkle[index] = false);
+    });
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) setState(() => _countBubble[index] = null);
+    });
+  }
+
+  void _onAnswer(int answer) {
+    if (_answered && _correct) return;
+    _attempt.recordAnswer(answer);
+
+    if (answer == _correctAnswer) {
+      GameSounds.correct();
+      setState(() {
+        _answered = true;
+        _correct = true;
+        _subtitle = 'හරිම හොඳයි! මල් තුනයි!';
+        _mascotAsset = 'assets/images/math-func/bunny-smile.png';
+      });
+      _successController.forward(from: 0);
+    } else {
+      GameSounds.wrong();
+      setState(() {
+        _subtitle = 'තව වරක් උත්සාහ කරමු. මල් ගණන් කරමු!';
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          GameAsset(
+            'assets/images/math-func/flower-garden.svg',
+            fit: BoxFit.cover,
+          ),
+          Container(color: Colors.black.withOpacity(0.18)),
+          SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 16),
+                MascotGuide(
+                  text: _subtitle,
+                  imageAsset: _mascotAsset,
+                ),
+                const Spacer(),
+                _buildFlowerRow(),
+                const Spacer(),
+                if (!(_answered && _correct)) _buildAnswerButtons(),
+                const SizedBox(height: 28),
+              ],
+            ),
+          ),
+          if (_celebrating) _buildSuccessOverlay(),
+          if (_answered && _correct)
+            Positioned(
+              bottom: 24,
+              right: 24,
+              child: ScaleTransition(
+                scale: _successAnim,
+                child: SharedNextButton(onPressed: _onNextPressed),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFlowerRow() {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(_flowerCount, (i) {
+        return GestureDetector(
+          onTap: () => _tapFlower(i),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: AnimatedBuilder(
+              animation: _bounceAnims[i],
+              builder: (context, child) => Transform.scale(
+                scale: _bounceAnims[i].value,
+                child: child,
+              ),
+              child: Stack(
+                alignment: Alignment.topCenter,
+                clipBehavior: Clip.none,
+                children: [
+                  HoverFloat(
+                    delay: Duration(milliseconds: i * 220),
+                    amplitude: _isAwake[i] ? 0 : 5,
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 200),
+                      child: Image.asset(
+                        _isAwake[i]
+                            ? 'assets/images/math-func/flower-awake.jpg'
+                            : 'assets/images/math-func/flower-sleep.png',
+                        key: ValueKey(_isAwake[i]),
+                        width: 96,
+                        height: 96,
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ),
+                  if (i == 0 && _tapCount == 0)
+                    Positioned(
+                      top: -54,
+                      child: TapHintArrow(visible: _tapCount == 0),
+                    ),
+                  if (_showSparkle[i])
+                    Positioned(top: 0, right: 6, child: _SparkleOverlay()),
+                  if (_countBubble[i] != null)
+                    Positioned(
+                      top: -34,
+                      child: TapCountBubble(
+                          key: ValueKey('bubble-$i-${_countBubble[i]}'),
+                          count: _countBubble[i]!),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildAnswerButtons() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 28),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [1, 2, 3]
+            .map((n) => AnswerButton(number: n, onTap: () => _onAnswer(n)))
+            .toList(),
+      ),
+    );
+  }
+
+  Widget _buildSuccessOverlay() {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _celebrationCtrl,
+        builder: (context, _) {
+          final t = _celebrationCtrl.value;
+          return Opacity(
+            opacity: (t < 0.6 ? t / 0.6 : (1 - t) / 0.4).clamp(0.0, 1.0),
+            child: Stack(
+              children: const [
+                _StarParticle(top: 0.15, left: 0.1, emoji: '⭐'),
+                _StarParticle(top: 0.12, left: 0.8, emoji: '🌟'),
+                _StarParticle(top: 0.25, left: 0.5, emoji: '✨'),
+                _StarParticle(top: 0.35, left: 0.2, emoji: '⭐'),
+                _StarParticle(top: 0.3, left: 0.75, emoji: '🌟'),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SparkleOverlay extends StatefulWidget {
+  @override
+  State<_SparkleOverlay> createState() => _SparkleOverlayState();
+}
+
+class _SparkleOverlayState extends State<_SparkleOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+  late final Animation<double> _anim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
+    _anim = CurvedAnimation(parent: _ctrl, curve: Curves.easeOut);
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _anim,
+      builder: (context, _) => Opacity(
+        opacity: (1 - _anim.value).clamp(0.0, 1.0),
+        child: Transform.translate(
+          offset: Offset(0, -20 * _anim.value),
+          child: const Text('✨', style: TextStyle(fontSize: 24)),
+        ),
+      ),
+    );
+  }
+}
+
+class _StarParticle extends StatelessWidget {
+  const _StarParticle({
+    required this.top,
+    required this.left,
+    required this.emoji,
+  });
+
+  final double top;
+  final double left;
+  final String emoji;
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    return Positioned(
+      top: size.height * top,
+      left: size.width * left,
+      child: Text(emoji, style: const TextStyle(fontSize: 48)),
+    );
+  }
+}
