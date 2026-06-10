@@ -39,7 +39,6 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
-    - assets/images/background/
     - assets/images/login-signup/
     - assets/images/math-func/
     - assets/images/story_01/
@@ -56,4 +55,3 @@ flutter:
     - assets/fonts/
     - assets/placeholders/
     - assets/letters/sinhala_letters.json
-    - assets/videos/

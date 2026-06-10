@@ -7,7 +7,6 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
-import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
@@ -194,10 +193,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
-                          landscape: true,
-                        ),
-                        onLittleExplorer: () => _open(
-                          const LittleExplorerMapScreen(),
                           landscape: true,
                         ),
                       ),
@@ -397,8 +392,7 @@ class _Header extends StatelessWidget {
       curve: Curves.easeOutBack,
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),
-        child:
-            Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
+        child: Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
       ),
       child: Column(
         children: [
@@ -526,7 +520,6 @@ class _ActivityGrid extends StatelessWidget {
     required this.onMaths,
     required this.onHealthyHabits,
     required this.onFeelings,
-    required this.onLittleExplorer,
   });
 
   final VoidCallback onStories;
@@ -534,7 +527,6 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
   final VoidCallback onFeelings;
-  final VoidCallback onLittleExplorer;
 
   @override
   Widget build(BuildContext context) {
@@ -584,15 +576,6 @@ class _ActivityGrid extends StatelessWidget {
         delayMs: 480,
         onTap: onFeelings,
       ),
-      _ActivityTile(
-        emoji: '🔎',
-        title: 'පුංචි ගවේෂකයා',
-        subtitle: 'පරිසරය සහ STEAM',
-        colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
-        phase: 2.5,
-        delayMs: 600,
-        onTap: onLittleExplorer,
-      ),
     ];
 
     return GridView.count(
@@ -604,6 +587,29 @@ class _ActivityGrid extends StatelessWidget {
       childAspectRatio: 0.92,
       children: tiles,
     );
+  }
+
+  void _soon(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF0D5C49),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          content: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
   }
 }
 
@@ -620,6 +626,7 @@ class _ActivityTile extends StatefulWidget {
     required this.phase,
     required this.delayMs,
     required this.onTap,
+    this.comingSoon = false,
   });
 
   final String emoji;
@@ -634,6 +641,7 @@ class _ActivityTile extends StatefulWidget {
   final int delayMs;
 
   final VoidCallback onTap;
+  final bool comingSoon;
 
   @override
   State<_ActivityTile> createState() => _ActivityTileState();
@@ -699,8 +707,7 @@ class _ActivityTileState extends State<_ActivityTile>
               colors: widget.colors,
             ),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(
-                color: Colors.white.withValues(alpha: 0.6), width: 3),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 3),
             boxShadow: [
               BoxShadow(
                 color: widget.colors.last.withValues(alpha: 0.45),
@@ -711,6 +718,21 @@ class _ActivityTileState extends State<_ActivityTile>
           ),
           child: Stack(
             children: [
+              if (widget.comingSoon)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.lock_rounded,
+                        size: 14, color: Colors.white),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
