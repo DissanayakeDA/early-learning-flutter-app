@@ -7,34 +7,34 @@ const story01 = StoryModel(
   coverImagePath: 'assets/images/story_01/cover.jpg',
   scriptPages: [
     StoryScriptPage(
-      text: 'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා.'
+      text: 'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා.\n'
           'ඊට පස්සේ බිනුට බඩගිනි වුණා.',
       imagePath: 'assets/images/story_01/page_01.jpg',
       audioPath: 'assets/audio/story_01/page_01.mp3',
     ),
     StoryScriptPage(
-      text: '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n'
-          'අම්මා ආදරෙන් හිනාවුණා.'
-          '"හරි මගේ පැටියෝ. ඒත් කෑමට කලින් අපි මොනවා කරන්න ඕනේද?"\n'
-          'බිනු ටිකක් හිතුවා.'
+      text: '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n\n'
+          'අම්මා ආදරෙන් හිනාවුණා.\n'
+          '"හරි මගේ පැටියෝ. ඒත් කෑමට කලින් අපි මොනවා කරන්න ඕනේද?"\n\n'
+          'බිනු ටිකක් හිතුවා.\n'
           '"අත් සෝදන්න ඕනේද අම්මා?"',
       imagePath: 'assets/images/story_01/page_02.jpg',
       audioPath: 'assets/audio/story_01/page_02.mp3',
     ),
     StoryScriptPage(
-      text: '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්,'
-          'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n'
-          'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.'
-          'අම්මා වතුර දාලා, සබන් දුන්නා.'
+      text: '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්,\n'
+          'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n\n'
+          'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.\n'
+          'අම්මා වතුර දාලා, සබන් දුන්නා.\n\n'
           'බිනු සබන් ගාලා අත් දෙක හොඳට සෝදුවා.',
       imagePath: 'assets/images/story_01/page_03.jpg',
       audioPath: 'assets/audio/story_01/page_03.mp3',
     ),
     StoryScriptPage(
-      text: '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n'
-          '"හොඳ දරුවෙක්! පිරිසිදු අත්වලින් කෑම කන එක'
-          'අපේ සෞඛ්‍යයට හොඳයි," අම්මා කිව්වා.\n'
-          'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා.'
+      text: '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n\n'
+          '"හොඳ දරුවෙක්! පිරිසිදු අත්වලින් කෑම කන එක\n'
+          'අපේ සෞඛ්‍යයට හොඳයි," අම්මා කිව්වා.\n\n'
+          'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා.\n'
           '"කෑමට කලින් හැමදාම අත් සෝදන්න ඕනේ!"',
       imagePath: 'assets/images/story_01/page_04.jpg',
       audioPath: 'assets/audio/story_01/page_04.mp3',
@@ -113,30 +113,30 @@ const story02 = StoryModel(
       audioPath: 'assets/audio/story_02/page_04.mp3',
     ),
     StoryScriptPage(
-      text:'ඇය කෙසෙල් ගොඩක් ද දැක්කා.',
+      text:'ඇය කෙසෙල් ගොඩක් ද දැක්කා.\n\n',
       imagePath: 'assets/images/story_02/page_03.jpg',
       audioPath: 'assets/audio/story_02/page_03.mp3',
     ),
     StoryScriptPage(
-      text:'"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
-          'අම්මා සිනාසී කිව්වා,'
+      text:'"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n\n'
+          'අම්මා සිනාසී කිව්වා,\n'
           '"ඔව් නෙතු. අපි පලතුරු කූඩයට දාමු."',
       imagePath: 'assets/images/story_02/page_05.jpg',
       audioPath: 'assets/audio/story_02/page_05.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු අඹ තුනක් අරගෙන කූඩයට දැම්මා.\n'
-          'වෙළෙන්දා සිනාසී කිව්වා,'
-          '"ස්තුතියි පුංචි දුව."\n'
-          'නෙතුත් සිනාසී කිව්වා,'
+          'වෙළෙන්දා සිනාසී කිව්වා,\n'
+          '"ස්තුතියි පුංචි දුව."\n\n'
+          'නෙතුත් සිනාසී කිව්වා,\n'
           '"ස්තුතියි."',
       imagePath: 'assets/images/story_02/page_06.jpg',
       audioPath: 'assets/audio/story_02/page_06.mp3',
     ),
     StoryScriptPage(
       text: 'අම්මා කිව්වා,\n'
-          '"හොඳයි නෙතු. ඔයා හොඳට පලතුරු හඳුනාගත්තා."\n'
-          'නෙතු සතුටින් කූඩය අරගෙන'
+          '"හොඳයි නෙතු. ඔයා හොඳට පලතුරු හඳුනාගත්තා."\n\n'
+          'නෙතු සතුටින් කූඩය අරගෙන\n'
           'අම්මා එක්ක ගෙදර ගියා.',
       imagePath: 'assets/images/story_02/page_07.jpg',
       audioPath: 'assets/audio/story_02/page_07.mp3',
@@ -219,8 +219,8 @@ const story03 = StoryModel(
       audioPath: 'assets/audio/story_03/page_04.mp3',
     ),
     StoryScriptPage(
-      text: 'බිනු පසුපසට ගියා.\n'
-          'ඔහු කිව්වා,'
+      text: 'බිනු පසුපසට ගියා.\n\n'
+          'ඔහු කිව්වා,\n'
           '"මම වැඩිහිටියෙකුට කියනවා."',
       imagePath: 'assets/images/story_03/page_05.jpg',
       audioPath: 'assets/audio/story_03/page_05.mp3',
@@ -296,19 +296,19 @@ const story04 = StoryModel(
       audioPath: 'assets/audio/story_04/page_03.mp3',
     ),
     StoryScriptPage(
-      text:'කවි ඇහුවා,'
+      text:'කවි ඇහුවා,\n'
           '"ඔයා දුකින්ද?"',
       imagePath: 'assets/images/story_04/page_04.jpg',
       audioPath: 'assets/audio/story_04/page_04.mp3',
     ),
     StoryScriptPage(
-      text: 'රවි කිව්වා,'
+      text: 'රවි කිව්වා,\n'
           '"මගේ සෙල්ලම් බෝලය නැතිවුණා."',
       imagePath: 'assets/images/story_04/page_05.jpg',
       audioPath: 'assets/audio/story_04/page_05.mp3',
     ),
     StoryScriptPage(
-      text: 'කවි කිව්වා,'
+      text: 'කවි කිව්වා,\n'
           '"අපි එකට සොයමු."',
       imagePath: 'assets/images/story_04/page_06.jpg',
       audioPath: 'assets/audio/story_04/page_06.mp3',
@@ -319,7 +319,7 @@ const story04 = StoryModel(
       audioPath: 'assets/audio/story_04/page_07.mp3',
     ),
     StoryScriptPage(
-      text:'රවි සතුටු වුණා.'
+      text:'රවි සතුටු වුණා.\n'
           'කවි හොඳ මිතුරෙක් වුණා.',
       imagePath: 'assets/images/story_04/page_08.jpg',
       audioPath: 'assets/audio/story_04/page_08.mp3',
@@ -381,7 +381,7 @@ const story05 = StoryModel(
   coverImagePath: 'assets/images/story_05/cover.jpg',
   scriptPages: [
     StoryScriptPage(
-      text: 'අද උදේ අහස අඳුරු වුණා.'
+      text: 'අද උදේ අහස අඳුරු වුණා.\n'
           'පුංචි වැස්සක් වැටුණා.',
       imagePath: 'assets/images/story_05/page_01.jpg',
       audioPath: 'assets/audio/story_05/page_01.mp3',
@@ -392,13 +392,13 @@ const story05 = StoryModel(
       audioPath: 'assets/audio/story_05/page_01.mp3',
     ),
     StoryScriptPage(
-      text:'ඇය කිව්වා,'
+      text:'ඇය කිව්වා,\n'
           '"අම්මා, වැස්ස වැටෙනවා."',
       imagePath: 'assets/images/story_05/page_02.jpg',
       audioPath: 'assets/audio/story_05/page_02.mp3',
     ),
     StoryScriptPage(
-      text: 'අම්මා කිව්වා,'
+      text: 'අම්මා කිව්වා,\n'
           '"වැස්සට අපි කුඩයක් ගන්නවා."',
       imagePath: 'assets/images/story_05/page_03.jpg',
       audioPath: 'assets/audio/story_05/page_03.mp3',
@@ -475,7 +475,7 @@ const story06 = StoryModel(
   coverImagePath: 'assets/images/story_06/cover.jpg',
   scriptPages: [
     StoryScriptPage(
-      text: 'සනු අද පළමු වතාවට පාසලට ආවා.'
+      text: 'සනු අද පළමු වතාවට පාසලට ආවා.\n'
           'එයාට ටිකක් බය හිතුණා.',
       imagePath: 'assets/images/story_06/page_01.jpg',
       audioPath: 'assets/audio/story_06/page_01.mp3',
@@ -488,7 +488,7 @@ const story06 = StoryModel(
       audioPath: 'assets/audio/story_06/page_02.mp3',
     ),
     StoryScriptPage(
-      text: 'පාසලේ ළමයි ගීයක් ගැයුවා.'
+      text: 'පාසලේ ළමයි ගීයක් ගැයුවා.\n\n'
           'සනුත් අත් තට්ටු කළා.',
       imagePath: 'assets/images/story_06/page_03.jpg',
       audioPath: 'assets/audio/story_06/page_03.mp3',
@@ -499,7 +499,7 @@ const story06 = StoryModel(
       audioPath: 'assets/audio/story_06/page_04.mp3',
     ),
     StoryScriptPage(
-      text: 'දවස අවසානයේ සනු කිව්වා,'
+      text: 'දවස අවසානයේ සනු කිව්වා,\n'
           '"මට පාසලට එන්න කැමතියි."',
       imagePath: 'assets/images/story_06/page_06.jpg',
       audioPath: 'assets/audio/story_06/page_06.mp3',
