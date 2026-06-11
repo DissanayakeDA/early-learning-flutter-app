@@ -1,5 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/services/auth_service.dart';
+import '../auth/presentation/widgets/bouncing_mascot.dart';
+import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../numeracy/screens/numeracy_age_selection_screen.dart';
+import '../profile/profile_screen.dart';
+import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
 import '../theme_map/screens/theme_map_screen.dart';
@@ -381,8 +389,15 @@ class _MenuAction extends StatelessWidget {
 class _Branding extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
+    final name = childName.trim();
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 600),
+      curve: Curves.easeOutBack,
+      builder: (context, t, child) => Opacity(
+        opacity: t.clamp(0.0, 1.0),
+        child: Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
+      ),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -624,17 +639,43 @@ class _ActivityGrid extends StatelessWidget {
       children: tiles,
     );
   }
+
+  void _soon(BuildContext context, String message) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: const Color(0xFF0D5C49),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+          content: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+  }
 }
 
-// ─── Feature card ─────────────────────────────────────────────────────────────
+// ─── Activity tile ─────────────────────────────────────────────────────────────
 
-class _FeatureCard extends StatelessWidget {
-  const _FeatureCard({
-    required this.imagePath,
-    required this.sinhala,
+/// A chunky, colourful tile that floats gently forever, scales in on first
+/// appearance and squishes when a small finger presses it.
+class _ActivityTile extends StatefulWidget {
+  const _ActivityTile({
+    required this.emoji,
+    required this.title,
     required this.subtitle,
     required this.color,
     required this.onTap,
+    this.comingSoon = false,
   });
 
   final String imagePath;
@@ -642,88 +683,125 @@ class _FeatureCard extends StatelessWidget {
   final String subtitle;
   final Color color;
   final VoidCallback onTap;
+  final bool comingSoon;
+
+  @override
+  State<_ActivityTile> createState() => _ActivityTileState();
+}
+
+class _ActivityTileState extends State<_ActivityTile>
+    with TickerProviderStateMixin {
+  late final AnimationController _float = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )..repeat(reverse: true);
+
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+
+  bool _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: widget.delayMs), () {
+      if (mounted) _enter.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    _enter.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 106,
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [color, Color.lerp(color, Colors.black, 0.18)!],
+    final enter = CurvedAnimation(parent: _enter, curve: Curves.easeOutBack);
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([_float, _enter]),
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_float.value);
+        final dy = math.sin((t + widget.phase) * math.pi * 2) * 4;
+        final scale = (_pressed ? 0.93 : 1.0) * enter.value.clamp(0.0, 1.0);
+        return Opacity(
+          opacity: _enter.value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, dy),
+            child: Transform.scale(scale: scale, child: child),
           ),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.45),
-              blurRadius: 24,
-              offset: const Offset(0, 10),
+        );
+      },
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: widget.colors,
             ),
-          ],
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Row(
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: widget.colors.last.withValues(alpha: 0.45),
+                blurRadius: 18,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Stack(
             children: [
-              // Image — fills left side edge-to-edge
-              SizedBox(
-                width: 140,
-                child: Image.asset(
-                  imagePath,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => Container(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    child: const Icon(Icons.menu_book_rounded,
-                        size: 40, color: Colors.white),
+              if (widget.comingSoon)
+                Positioned(
+                  top: 10,
+                  right: 10,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.25),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(Icons.lock_rounded,
+                        size: 14, color: Colors.white),
                   ),
                 ),
-              ),
-
-              // Text + arrow
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 22, vertical: 16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              sinhala,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 26,
-                                fontWeight: FontWeight.w900,
-                                height: 1.1,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.80),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    // Emoji inside a soft white badge.
+                    Container(
+                      width: 56,
+                      height: 56,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        shape: BoxShape.circle,
                       ),
-                      Container(
-                        width: 40,
-                        height: 40,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.arrow_forward_ios_rounded,
+                      child: Text(widget.emoji,
+                          style: const TextStyle(fontSize: 30)),
+                    ),
+                    const SizedBox(height: 10),
+                    // Title kept to a single line so a long word never pushes
+                    // the tile's content past its bounds.
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        widget.title,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: const TextStyle(
                           color: Colors.white,
                           size: 18,
                         ),

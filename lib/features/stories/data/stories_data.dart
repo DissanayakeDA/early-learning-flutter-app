@@ -13,9 +13,9 @@ const story01 = StoryModel(
       audioPath: 'assets/audio/story_01/page_01.mp3',
     ),
     StoryScriptPage(
-      text: '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n\n'
+      text: '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n'
           'අම්මා ආදරෙන් හිනාවුණා.\n'
-          '"හරි මගේ පැටියෝ. ඒත් කෑමට කලින් අපි මොනවා කරන්න ඕනේද?"\n\n'
+          '"හරි මගේ පැටියෝ. ඒත් කෑමට කලින් අපි මොනවා කරන්න ඕනේද?"\n'
           'බිනු ටිකක් හිතුවා.\n'
           '"අත් සෝදන්න ඕනේද අම්මා?"',
       imagePath: 'assets/images/story_01/page_02.jpg',
@@ -23,17 +23,17 @@ const story01 = StoryModel(
     ),
     StoryScriptPage(
       text: '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්,\n'
-          'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n\n'
+          'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n'
           'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.\n'
-          'අම්මා වතුර දාලා, සබන් දුන්නා.\n\n'
+          'අම්මා වතුර දාලා, සබන් දුන්නා.\n'
           'බිනු සබන් ගාලා අත් දෙක හොඳට සෝදුවා.',
       imagePath: 'assets/images/story_01/page_03.jpg',
       audioPath: 'assets/audio/story_01/page_03.mp3',
     ),
     StoryScriptPage(
-      text: '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n\n'
+      text: '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n'
           '"හොඳ දරුවෙක්! පිරිසිදු අත්වලින් කෑම කන එක\n'
-          'අපේ සෞඛ්‍යයට හොඳයි," අම්මා කිව්වා.\n\n'
+          'අපේ සෞඛ්‍යයට හොඳයි," අම්මා කිව්වා.\n'
           'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා.\n'
           '"කෑමට කලින් හැමදාම අත් සෝදන්න ඕනේ!"',
       imagePath: 'assets/images/story_01/page_04.jpg',
@@ -118,7 +118,7 @@ const story02 = StoryModel(
       audioPath: 'assets/audio/story_02/page_03.mp3',
     ),
     StoryScriptPage(
-      text:'"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n\n'
+      text:'"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
           'අම්මා සිනාසී කිව්වා,\n'
           '"ඔව් නෙතු. අපි පලතුරු කූඩයට දාමු."',
       imagePath: 'assets/images/story_02/page_05.jpg',
@@ -127,15 +127,15 @@ const story02 = StoryModel(
     StoryScriptPage(
       text: 'නෙතු අඹ තුනක් අරගෙන කූඩයට දැම්මා.\n'
           'වෙළෙන්දා සිනාසී කිව්වා,\n'
-          '"ස්තුතියි පුංචි දුව."\n\n'
-          'නෙතුත් සිනාසී කිව්වා,\n'
+          '"ස්තුතියි පුංචි දුව."\n'
+          'නෙතුත් සිනාසී කිව්වා,'
           '"ස්තුතියි."',
       imagePath: 'assets/images/story_02/page_06.jpg',
       audioPath: 'assets/audio/story_02/page_06.mp3',
     ),
     StoryScriptPage(
       text: 'අම්මා කිව්වා,\n'
-          '"හොඳයි නෙතු. ඔයා හොඳට පලතුරු හඳුනාගත්තා."\n\n'
+          '"හොඳයි නෙතු. ඔයා හොඳට පලතුරු හඳුනාගත්තා."\n'
           'නෙතු සතුටින් කූඩය අරගෙන\n'
           'අම්මා එක්ක ගෙදර ගියා.',
       imagePath: 'assets/images/story_02/page_07.jpg',
@@ -219,7 +219,7 @@ const story03 = StoryModel(
       audioPath: 'assets/audio/story_03/page_04.mp3',
     ),
     StoryScriptPage(
-      text: 'බිනු පසුපසට ගියා.\n\n'
+      text: 'බිනු පසුපසට ගියා.\n'
           'ඔහු කිව්වා,\n'
           '"මම වැඩිහිටියෙකුට කියනවා."',
       imagePath: 'assets/images/story_03/page_05.jpg',
