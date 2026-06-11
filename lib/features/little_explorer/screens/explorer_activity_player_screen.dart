@@ -1022,6 +1022,215 @@ class _ChoiceRow extends StatelessWidget {
   }
 }
 
+/// Shown before a drag-and-drop sorting activity starts. Plays a looping
+/// animation of one example item being dragged into its matching zone so
+/// kids understand what they need to do before they try it themselves.
+class _DragDropPracticeDemo extends StatefulWidget {
+  const _DragDropPracticeDemo({
+    required this.color,
+    required this.item,
+    required this.category,
+    required this.onContinue,
+  });
+
+  final Color color;
+  final Map<String, dynamic> item;
+  final Map<String, dynamic> category;
+  final VoidCallback onContinue;
+
+  @override
+  State<_DragDropPracticeDemo> createState() => _DragDropPracticeDemoState();
+}
+
+class _DragDropPracticeDemoState extends State<_DragDropPracticeDemo>
+    with SingleTickerProviderStateMixin {
+  static const _start = Alignment(-0.65, 0.4);
+  static const _end = Alignment(0.65, -0.35);
+
+  late final AnimationController _controller;
+  late final Animation<Alignment> _itemAlign;
+  late final Animation<double> _scale;
+  late final Animation<double> _zoneHighlight;
+  bool _disposed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    );
+    _itemAlign = AlignmentTween(begin: _start, end: _end).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: const Interval(0.0, 0.75, curve: Curves.easeInOut),
+      ),
+    );
+    _scale = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.85), weight: 75),
+      TweenSequenceItem(tween: Tween(begin: 0.85, end: 1.0), weight: 25),
+    ]).animate(_controller);
+    _zoneHighlight = CurvedAnimation(
+      parent: _controller,
+      curve: const Interval(0.7, 1.0, curve: Curves.easeOut),
+    );
+    _loop();
+  }
+
+  Future<void> _loop() async {
+    while (!_disposed) {
+      await _controller.forward(from: 0);
+      if (_disposed) return;
+      await Future.delayed(const Duration(milliseconds: 700));
+      if (_disposed) return;
+      await _controller.reverse();
+      if (_disposed) return;
+      await Future.delayed(const Duration(milliseconds: 400));
+    }
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(
+              color: widget.color.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(
+                  color: widget.color.withValues(alpha: 0.30), width: 2),
+            ),
+            child: const Text(
+              'මෙන්න මේ විදිහට ඇඟිල්ලෙන් අල්ලගෙන, ඇදගෙන, හරි තැනට දාන්න! 👆',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                  fontSize: 16, fontWeight: FontWeight.w900, height: 1.3),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Expanded(
+            child: AnimatedBuilder(
+              animation: _controller,
+              builder: (context, child) {
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Align(
+                      alignment: _end,
+                      child: Container(
+                        width: 110,
+                        height: 110,
+                        decoration: BoxDecoration(
+                          color: Color.lerp(
+                            Colors.white,
+                            widget.color.withValues(alpha: 0.20),
+                            _zoneHighlight.value,
+                          ),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: widget.color, width: 3),
+                        ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(widget.category['icon'],
+                                style: const TextStyle(fontSize: 32)),
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.category['name'],
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: widget.color,
+                                fontWeight: FontWeight.w900,
+                                fontSize: 12,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    Align(
+                      alignment: _itemAlign.value,
+                      child: Transform.scale(
+                        scale: _scale.value,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.center,
+                          children: [
+                            Container(
+                              width: 100,
+                              height: 100,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(20),
+                                border: Border.all(
+                                  color: widget.color.withValues(alpha: 0.25),
+                                  width: 2,
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.10),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(widget.item['emoji'],
+                                      style: const TextStyle(fontSize: 36)),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    widget.item['name'],
+                                    textAlign: TextAlign.center,
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            Positioned(
+                              right: -10,
+                              bottom: -10,
+                              child: Icon(Icons.touch_app_rounded,
+                                  color: widget.color, size: 34),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+          const SizedBox(height: 16),
+          _PrimaryButton(
+            color: widget.color,
+            label: 'තේරුණා! දැන් මං කරන්නම් 🚀',
+            enabled: true,
+            onTap: widget.onContinue,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SortingActivity extends StatefulWidget {
   const _SortingActivity({
     required this.data,
@@ -1044,9 +1253,24 @@ class _SortingActivityState extends State<_SortingActivity> {
       List<Map<String, dynamic>>.from(widget.data['categories']);
   final Set<int> _sorted = {};
   String? _feedback;
+  bool _showingPractice = true;
 
   @override
   Widget build(BuildContext context) {
+    if (_showingPractice) {
+      final demoItem = _items.first;
+      final demoCategory = _categories.firstWhere(
+        (category) => category['id'] == demoItem['category'],
+        orElse: () => _categories.first,
+      );
+      return _DragDropPracticeDemo(
+        color: widget.color,
+        item: demoItem,
+        category: demoCategory,
+        onContinue: () => setState(() => _showingPractice = false),
+      );
+    }
+
     final currentIndex =
         List<int>.generate(_items.length, (index) => index).firstWhere(
       (index) => !_sorted.contains(index),
@@ -1347,7 +1571,10 @@ class _CommunityMatchState extends State<_CommunityMatch> {
   }
 }
 
-class _SteamChallenge extends StatelessWidget {
+/// A STEAM challenge walks the kid through it one screen at a time —
+/// materials as icon cards, then one big-icon step at a time, then a
+/// "share" card — so there's never a wall of text to read.
+class _SteamChallenge extends StatefulWidget {
   const _SteamChallenge({
     required this.data,
     required this.color,
@@ -1359,37 +1586,237 @@ class _SteamChallenge extends StatelessWidget {
   final VoidCallback onCompleted;
 
   @override
+  State<_SteamChallenge> createState() => _SteamChallengeState();
+}
+
+class _SteamChallengeState extends State<_SteamChallenge> {
+  int _page = 0;
+
+  @override
   Widget build(BuildContext context) {
-    final materials = List<String>.from(data['materials']);
-    final steps = List<String>.from(data['steps']);
-    return ListView(
+    final materials =
+        List<Map<String, dynamic>>.from(widget.data['materials']);
+    final steps = List<Map<String, dynamic>>.from(widget.data['steps']);
+    final share = Map<String, dynamic>.from(widget.data['share']);
+    final lastPage = steps.length + 1; // 0 = materials, last = share
+
+    Widget body;
+    if (_page == 0) {
+      body = _MaterialsPage(materials: materials, color: widget.color);
+    } else if (_page <= steps.length) {
+      body = _StepPage(
+        step: steps[_page - 1],
+        index: _page,
+        total: steps.length,
+        color: widget.color,
+      );
+    } else {
+      body = _SharePage(share: share, color: widget.color);
+    }
+
+    return Padding(
       padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          Expanded(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 240),
+              child: KeyedSubtree(key: ValueKey(_page), child: body),
+            ),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(lastPage + 1, (i) {
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: i == _page ? 20 : 9,
+                height: 9,
+                decoration: BoxDecoration(
+                  color:
+                      i <= _page ? widget.color : Colors.grey.shade300,
+                  borderRadius: BorderRadius.circular(6),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 14),
+          _PrimaryButton(
+            color: widget.color,
+            label: _page == lastPage ? 'අභියෝගය සම්පූර්ණයි' : 'ඊළඟ',
+            enabled: true,
+            onTap: () {
+              if (_page == lastPage) {
+                widget.onCompleted();
+              } else {
+                setState(() => _page++);
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "What you need" — a row of big icon cards, one per material.
+class _MaterialsPage extends StatelessWidget {
+  const _MaterialsPage({required this.materials, required this.color});
+
+  final List<Map<String, dynamic>> materials;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        _SectionCard(
-          title: 'අවශ්‍ය දේ',
-          icon: '🧰',
-          children: materials.map((item) => '• $item').toList(),
+        const Text('🧰', style: TextStyle(fontSize: 48)),
+        const SizedBox(height: 8),
+        const Text(
+          'අවශ්‍ය දේ',
+          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
         ),
-        const SizedBox(height: 14),
-        _SectionCard(
-          title: 'Ask - Imagine - Make - Observe - Improve',
-          icon: '🧪',
-          children: steps,
-        ),
-        const SizedBox(height: 14),
-        _SectionCard(
-          title: 'Share',
-          icon: '🎤',
-          children: [data['share']],
-        ),
-        const SizedBox(height: 18),
-        _PrimaryButton(
-          color: color,
-          label: 'අභියෝගය සම්පූර්ණයි',
-          enabled: true,
-          onTap: onCompleted,
+        const SizedBox(height: 20),
+        Wrap(
+          spacing: 14,
+          runSpacing: 14,
+          alignment: WrapAlignment.center,
+          children: materials.map((item) {
+            return Container(
+              width: 110,
+              padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: color.withValues(alpha: 0.22), width: 2),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 10,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(item['emoji'], style: const TextStyle(fontSize: 40)),
+                  const SizedBox(height: 8),
+                  Text(
+                    item['label'],
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+                  ),
+                ],
+              ),
+            );
+          }).toList(),
         ),
       ],
+    );
+  }
+}
+
+/// One STEAM step at a time: a big emoji, a step counter pill and a
+/// short instruction (a few words, not a sentence).
+class _StepPage extends StatelessWidget {
+  const _StepPage({
+    required this.step,
+    required this.index,
+    required this.total,
+    required this.color,
+  });
+
+  final Map<String, dynamic> step;
+  final int index;
+  final int total;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 360),
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                'පියවර $index/$total',
+                style: TextStyle(color: color, fontWeight: FontWeight.w900, fontSize: 13),
+              ),
+            ),
+            const SizedBox(height: 18),
+            Text(step['emoji'], style: const TextStyle(fontSize: 72)),
+            const SizedBox(height: 18),
+            Text(
+              step['text'],
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.3),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Final "tell someone about it" card.
+class _SharePage extends StatelessWidget {
+  const _SharePage({required this.share, required this.color});
+
+  final Map<String, dynamic> share;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 360),
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(share['emoji'], style: const TextStyle(fontSize: 72)),
+            const SizedBox(height: 18),
+            Text(
+              share['text'],
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.3),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1469,52 +1896,6 @@ class _EcoMissionState extends State<_EcoMission> {
             label: 'පරිසර මෙහෙයුම සුරකින්න',
             enabled: _selectedUnsafe.containsAll(unsafeLabels),
             onTap: widget.onCompleted,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.icon,
-    required this.children,
-  });
-
-  final String title;
-  final String icon;
-  final List<String> children;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$icon $title',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 12),
-          ...children.map(
-            (child) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                child,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.35,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
           ),
         ],
       ),
