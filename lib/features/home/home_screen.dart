@@ -1,34 +1,373 @@
 import 'package:flutter/material.dart';
 
 import '../stories/screens/story_library_screen.dart';
+import '../sel/screens/feelings_home_screen.dart';
+import '../theme_map/screens/theme_map_screen.dart';
+import '../../app/router/activity_router_screen.dart';
+import '../../shared/models/activity_runtime_type.dart';
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+/// The child's launch pad. Unlike the rest of the app (which is landscape), the
+/// home screen is portrait so it reads like a friendly storybook cover: a full
+/// illustrated background, a bouncing mascot and big, colourful activity tiles
+/// that gently float and squish when tapped.
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, this.childName = '', this.authService});
+
+  /// The signed-in child's name, used as the initial greeting before the active
+  /// child is resolved. Empty when unknown, in which case no name is shown.
+  final String childName;
+
+  /// Injectable for tests; defaults to a fresh [AuthService] in app usage.
+  final AuthService? authService;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  late final AuthService _authService = widget.authService ?? AuthService();
+
+  /// Whether the top-corner menu is expanded to show Profile / Settings.
+  bool _menuOpen = false;
+
+  /// The active child's greeting name. Seeded from the widget, then refreshed
+  /// from the active child so switching accounts updates the greeting.
+  late String _childName = widget.childName;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _setPortrait();
+    _loadGreeting();
+  }
+
+  /// Resolves the active child's name (nickname preferred) for the greeting.
+  Future<void> _loadGreeting() async {
+    final child = await _authService.activeChild();
+    if (!mounted || child == null) return;
+    final nickname = child.nickname?.trim() ?? '';
+    setState(() {
+      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Re-assert portrait when the app comes back to the foreground.
+    if (state == AppLifecycleState.resumed) _setPortrait();
+  }
+
+  void _setPortrait() {
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  }
+
+  void _setLandscape() {
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  /// Opens [screen]. Stories are designed for landscape, so we flip there and
+  /// back; everything returns to portrait once we're home again.
+  Future<void> _open(Widget screen, {required bool landscape}) async {
+    if (landscape) _setLandscape();
+    await Navigator.of(context).push(
+      PageRouteBuilder(
+        pageBuilder: (_, __, ___) => screen,
+        transitionsBuilder: (_, anim, __, child) {
+          final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
+          return FadeTransition(
+            opacity: curved,
+            child: ScaleTransition(
+              scale: Tween(begin: 0.96, end: 1.0).animate(curved),
+              child: child,
+            ),
+          );
+        },
+        transitionDuration: const Duration(milliseconds: 320),
+      ),
+    );
+    if (!mounted) return;
+    // The popped screen may restore landscape in its own dispose(), which runs
+    // around the same time this future resolves. Re-assert portrait on the next
+    // frame so we always win the race back home.
+    _setPortrait();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _setPortrait();
+    });
+  }
+
+  void _toggleMenu() {
+    HapticFeedback.selectionClick();
+    setState(() => _menuOpen = !_menuOpen);
+  }
+
+  /// Closes the menu, then opens [screen] (both destinations stay portrait).
+  /// The active child may change while in the Profile screen, so refresh the
+  /// greeting once we return.
+  Future<void> _openFromMenu(Widget screen) async {
+    setState(() => _menuOpen = false);
+    await _open(screen, landscape: false);
+    await _loadGreeting();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F4EA),
-      body: SafeArea(
+      backgroundColor: const Color(0xFFFFF3D6),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // ── Illustrated background ──────────────────────────────────────
+          SvgPicture.asset(
+            'assets/images/home-bg.svg',
+            fit: BoxFit.cover,
+            alignment: Alignment.topCenter,
+          ),
+
+          // Soft scrim so the tiles and text stay readable over the artwork.
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.black.withValues(alpha: 0.05),
+                  Colors.transparent,
+                  Colors.black.withValues(alpha: 0.28),
+                ],
+                stops: const [0.0, 0.45, 1.0],
+              ),
+            ),
+          ),
+
+          // ── Foreground content ──────────────────────────────────────────
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+              child: Column(
+                children: [
+                  const SizedBox(height: 8),
+                  _Header(childName: _childName),
+                  const SizedBox(height: 16),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
+                      child: _ActivityGrid(
+                        onStories: () =>
+                            _open(const StoryLibraryScreen(), landscape: true),
+                        onLetters: () => _open(
+                          const LetterPracticeScreen(
+                              initialLetterId: 'a_ayanna'),
+                          landscape: false,
+                        ),
+                        onMaths: () => _open(
+                          const NumeracyAgeSelectionScreen(),
+                          landscape: true,
+                        ),
+                        onHealthyHabits: () => _open(
+                          const ActivityRouterScreen(
+                            activityRuntimeType:
+                                ActivityRuntimeType.healthyMeQuest,
+                          ),
+                          landscape: true,
+                        ),
+                        onFeelings: () => _open(
+                          const FeelingsHomeScreen(),
+                          landscape: true,
+                        ),
+                        onAdventure: () => _open(
+                          const ThemeMapScreen(),
+                          landscape: false,
+                        ),
+                        onLittleExplorer: () => _open(
+                          const LittleExplorerMapScreen(),
+                          landscape: true,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+
+          // ── Top-corner menu (profile + settings) ────────────────────────
+          // A transparent scrim closes the menu when tapping anywhere else.
+          if (_menuOpen)
+            Positioned.fill(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: _toggleMenu,
+              ),
+            ),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 12, 0),
+              child: Align(
+                alignment: Alignment.topRight,
+                child: _CornerMenu(
+                  open: _menuOpen,
+                  onToggle: _toggleMenu,
+                  onProfile: () => _openFromMenu(const ProfileScreen()),
+                  onSettings: () => _openFromMenu(const SettingsScreen()),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Top-corner toggle menu ─────────────────────────────────────────────────────
+
+/// A single round toggle button that expands to reveal Profile and Settings
+/// actions. The button rotates between a menu and close icon so it reads as one
+/// thing that opens and shuts.
+class _CornerMenu extends StatelessWidget {
+  const _CornerMenu({
+    required this.open,
+    required this.onToggle,
+    required this.onProfile,
+    required this.onSettings,
+  });
+
+  final bool open;
+  final VoidCallback onToggle;
+  final VoidCallback onProfile;
+  final VoidCallback onSettings;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.end,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // The toggle itself.
+        GestureDetector(
+          onTap: onToggle,
+          child: Container(
+            width: 48,
+            height: 48,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.92),
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 200),
+              transitionBuilder: (child, anim) => RotationTransition(
+                turns: Tween(begin: 0.75, end: 1.0).animate(anim),
+                child: FadeTransition(opacity: anim, child: child),
+              ),
+              child: Icon(
+                open ? Icons.close_rounded : Icons.menu_rounded,
+                key: ValueKey(open),
+                color: const Color(0xFF0D5C49),
+                size: 26,
+              ),
+            ),
+          ),
+        ),
+
+        // The expanding actions. AnimatedSize gives a smooth open/close.
+        AnimatedSize(
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+          alignment: Alignment.topRight,
+          child: open
+              ? Padding(
+                  padding: const EdgeInsets.only(top: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _MenuAction(
+                        icon: Icons.person_rounded,
+                        label: 'ගිණුම',
+                        colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
+                        onTap: onProfile,
+                      ),
+                      const SizedBox(height: 10),
+                      _MenuAction(
+                        icon: Icons.settings_rounded,
+                        label: 'සැකසුම්',
+                        colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+                        onTap: onSettings,
+                      ),
+                    ],
+                  ),
+                )
+              : const SizedBox(width: 0, height: 0),
+        ),
+      ],
+    );
+  }
+}
+
+/// A labelled pill used inside the expanded [_CornerMenu].
+class _MenuAction extends StatelessWidget {
+  const _MenuAction({
+    required this.icon,
+    required this.label,
+    required this.colors,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final List<Color> colors;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(colors: colors),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: colors.last.withValues(alpha: 0.4),
+              blurRadius: 12,
+              offset: const Offset(0, 6),
+            ),
+          ],
+        ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // ── Left: branding ───────────────────────────────────────────
-            Expanded(
-              flex: 38,
-              child: _Branding(),
-            ),
-
-            // Divider
-            Container(
-              width: 1,
-              margin: const EdgeInsets.symmetric(vertical: 32),
-              color: Colors.black.withValues(alpha: 0.07),
-            ),
-
-            // ── Right: feature cards ─────────────────────────────────────
-            Expanded(
-              flex: 62,
-              child: _FeatureArea(),
+            Icon(icon, color: Colors.white, size: 20),
+            const SizedBox(width: 8),
+            Text(
+              label,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+              ),
             ),
           ],
         ),
@@ -130,60 +469,159 @@ class _Branding extends StatelessWidget {
 class _FeatureArea extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 24),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          // Main: කතා පොත
-          _FeatureCard(
-            imagePath: 'assets/icons/story.jpg',
-            sinhala: 'කතා පොත',
-            subtitle: 'Sinhala stories for little learners',
-            color: const Color(0xFF0D8B6F),
-            onTap: () => Navigator.of(context).push(
-              PageRouteBuilder(
-                pageBuilder: (_, __, ___) => const StoryLibraryScreen(),
-                transitionsBuilder: (_, anim, __, child) => FadeTransition(
-                  opacity: anim,
-                  child: child,
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // Tail pointing back toward the bunny.
+        CustomPaint(
+          size: const Size(9, 16),
+          painter: _BubbleTailPainter(),
+        ),
+        Flexible(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.12),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
                 ),
-                transitionDuration: const Duration(milliseconds: 280),
+              ],
+            ),
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w800,
+                color: Color(0xFF0D5C49),
               ),
             ),
           ),
-          const SizedBox(height: 14),
+        ),
+      ],
+    );
+  }
+}
 
-          // Placeholder row for future features
-          const Row(
-            children: [
-              Expanded(
-                child: _PlaceholderCard(
-                  icon: Icons.music_note_rounded,
-                  label: 'ගී',
-                  color: Color(0xFFE65100),
-                ),
-              ),
-              SizedBox(width: 14),
-              Expanded(
-                child: _PlaceholderCard(
-                  icon: Icons.brush_rounded,
-                  label: 'ක්‍රියා',
-                  color: Color(0xFF1565C0),
-                ),
-              ),
-              SizedBox(width: 14),
-              Expanded(
-                child: _PlaceholderCard(
-                  icon: Icons.calculate_rounded,
-                  label: 'ගණිත',
-                  color: Color(0xFF6A1B9A),
-                ),
-              ),
-            ],
-          ),
-        ],
+/// Draws the little triangular tail on the left edge of [_SpeechBubble].
+class _BubbleTailPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = Colors.white;
+    final path = Path()
+      ..moveTo(size.width, size.height * 0.2)
+      ..lineTo(0, size.height * 0.5)
+      ..lineTo(size.width, size.height * 0.8)
+      ..close();
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ─── Activity grid ─────────────────────────────────────────────────────────────
+
+class _ActivityGrid extends StatelessWidget {
+  const _ActivityGrid({
+    required this.onStories,
+    required this.onLetters,
+    required this.onMaths,
+    required this.onHealthyHabits,
+    required this.onFeelings,
+    required this.onAdventure,
+    required this.onLittleExplorer,
+  });
+
+  final VoidCallback onStories;
+  final VoidCallback onLetters;
+  final VoidCallback onMaths;
+  final VoidCallback onHealthyHabits;
+  final VoidCallback onFeelings;
+  final VoidCallback onAdventure;
+  final VoidCallback onLittleExplorer;
+
+  @override
+  Widget build(BuildContext context) {
+    final tiles = <Widget>[
+      _ActivityTile(
+        emoji: '📖',
+        title: 'කතා පොත',
+        subtitle: 'කතන්දර',
+        colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
+        phase: 0.0,
+        delayMs: 0,
+        onTap: onStories,
       ),
+      _ActivityTile(
+        emoji: '✏️',
+        title: 'අකුරු',
+        subtitle: 'ලියමු',
+        colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+        phase: 0.5,
+        delayMs: 120,
+        onTap: onLetters,
+      ),
+      _ActivityTile(
+        emoji: '🔢',
+        title: 'ගණිත',
+        subtitle: 'ගණන්',
+        colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
+        phase: 1.0,
+        delayMs: 240,
+        onTap: onMaths,
+      ),
+      _ActivityTile(
+        emoji: '🥗',
+        title: 'සුවැති දිවිය',
+        subtitle: 'සෙල්ලම්',
+        colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
+        phase: 1.5,
+        delayMs: 360,
+        onTap: onHealthyHabits,
+      ),
+      _ActivityTile(
+        emoji: '🤗',
+        title: 'මගේ හිත',
+        subtitle: 'සහ යාළුවෝ',
+        colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
+        phase: 2.0,
+        delayMs: 480,
+        onTap: onFeelings,
+      ),
+      _ActivityTile(
+        emoji: '🗺️',
+        title: 'වික්‍රමය',
+        subtitle: 'ලෝකය',
+        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+        phase: 2.5,
+        delayMs: 600,
+        onTap: onAdventure,
+      ),
+      _ActivityTile(
+        emoji: '🔎',
+        title: 'පුංචි ගවේෂකයා',
+        subtitle: 'පරිසරය සහ STEAM',
+        colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
+        phase: 3.0,
+        delayMs: 720,
+        onTap: onLittleExplorer,
+      ),
+    ];
+
+    return GridView.count(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      crossAxisCount: 2,
+      mainAxisSpacing: 16,
+      crossAxisSpacing: 16,
+      childAspectRatio: 0.92,
+      children: tiles,
     );
   }
 }
