@@ -107,7 +107,8 @@ class LetterTracingPainter extends CustomPainter {
       ..strokeJoin = StrokeJoin.round;
 
     if (errorPoints.length == 1) {
-      canvas.drawCircle(errorPoints.first, 5, paint..style = PaintingStyle.fill);
+      canvas.drawCircle(
+          errorPoints.first, 5, paint..style = PaintingStyle.fill);
       return;
     }
 

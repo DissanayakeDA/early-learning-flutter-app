@@ -12,10 +12,12 @@ class PositionBetweenLeavesScene extends StatefulWidget {
   const PositionBetweenLeavesScene({super.key});
 
   @override
-  State<PositionBetweenLeavesScene> createState() => _PositionBetweenLeavesSceneState();
+  State<PositionBetweenLeavesScene> createState() =>
+      _PositionBetweenLeavesSceneState();
 }
 
-class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene> with TickerProviderStateMixin {
+class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
+    with TickerProviderStateMixin {
   late final PositionAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -26,7 +28,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
   bool _showSparkle = false;
 
-  final String _flowerPath = 'assets/images/math-func/flower-awake.jpg'; // or .png
+  final String _flowerPath =
+      'assets/images/math-func/flower-awake.jpg'; // or .png
   final String _leafPath = 'assets/images/math-func/leafy.png';
 
   @override
@@ -40,9 +43,12 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
       concept: 'spatial_awareness',
       targetPosition: 'between',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -64,7 +70,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     });
     _sparkleCtrl.forward(from: 0);
     _successCtrl.forward(from: 0);
-    
+
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _showSparkle = false);
     });
@@ -81,7 +87,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
 
   void _goToLevelList() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => const PositionDirectionLevelListScreen()),
+      MaterialPageRoute(
+          builder: (_) => const PositionDirectionLevelListScreen()),
     );
   }
 
@@ -95,7 +102,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
           Image.asset(
             'assets/images/math-func/bird-garden.svg',
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[200]),
+            errorBuilder: (_, __, ___) =>
+                Container(color: Colors.lightGreen[200]),
           ),
           Container(color: Colors.white.withOpacity(0.3)),
           SafeArea(
@@ -103,7 +111,6 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
               children: [
                 const SizedBox(height: 20),
                 MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -113,7 +120,12 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 500),
                         decoration: BoxDecoration(
-                          boxShadow: _completed ? [const BoxShadow(color: Colors.greenAccent, blurRadius: 20)] : [],
+                          boxShadow: _completed
+                              ? [
+                                  const BoxShadow(
+                                      color: Colors.greenAccent, blurRadius: 20)
+                                ]
+                              : [],
                           borderRadius: BorderRadius.circular(50),
                         ),
                         child: _buildLeafImage(),
@@ -128,10 +140,19 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                             height: 120,
                             margin: const EdgeInsets.symmetric(horizontal: 8),
                             decoration: BoxDecoration(
-                              color: _completed ? Colors.transparent : (isHovering ? Colors.pink.withOpacity(0.2) : Colors.transparent),
+                              color: _completed
+                                  ? Colors.transparent
+                                  : (isHovering
+                                      ? Colors.pink.withOpacity(0.2)
+                                      : Colors.transparent),
                               border: _completed
                                   ? null
-                                  : Border.all(color: isHovering ? Colors.pink : Colors.pink.withOpacity(0.3), width: 4, style: BorderStyle.solid),
+                                  : Border.all(
+                                      color: isHovering
+                                          ? Colors.pink
+                                          : Colors.pink.withOpacity(0.3),
+                                      width: 4,
+                                      style: BorderStyle.solid),
                               borderRadius: BorderRadius.circular(60),
                             ),
                             child: Stack(
@@ -141,8 +162,11 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                 if (_completed)
                                   _buildFlowerImage()
                                 else if (!isHovering)
-                                  const Text('අතර', style: TextStyle(fontSize: 24, color: Colors.black38, fontWeight: FontWeight.bold)),
-
+                                  const Text('අතර',
+                                      style: TextStyle(
+                                          fontSize: 24,
+                                          color: Colors.black38,
+                                          fontWeight: FontWeight.bold)),
                                 if (_showSparkle)
                                   AnimatedBuilder(
                                     animation: _sparkleCtrl,
@@ -151,7 +175,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                         top: -20 * (1 - _sparkleCtrl.value),
                                         child: Opacity(
                                           opacity: 1 - _sparkleCtrl.value,
-                                          child: const Icon(Icons.star_rounded, color: Colors.amber, size: 60),
+                                          child: const Icon(Icons.star_rounded,
+                                              color: Colors.amber, size: 60),
                                         ),
                                       );
                                     },
@@ -161,14 +186,20 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                           );
                         },
                         onWillAcceptWithDetails: (details) => !_completed,
-                        onAcceptWithDetails: (details) => _onAccept(details.data),
+                        onAcceptWithDetails: (details) =>
+                            _onAccept(details.data),
                       ),
 
                       // Right Leaf
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 500),
                         decoration: BoxDecoration(
-                          boxShadow: _completed ? [const BoxShadow(color: Colors.greenAccent, blurRadius: 20)] : [],
+                          boxShadow: _completed
+                              ? [
+                                  const BoxShadow(
+                                      color: Colors.greenAccent, blurRadius: 20)
+                                ]
+                              : [],
                           borderRadius: BorderRadius.circular(50),
                         ),
                         child: Transform.scale(
@@ -189,7 +220,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
               ],
             ),
           ),
-          
+
           if (_completed)
             Positioned(
               bottom: 24,
@@ -223,14 +254,15 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
       height: 100,
       fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) {
-        return const Icon(Icons.local_florist, size: 100, color: Colors.pinkAccent);
+        return const Icon(Icons.local_florist,
+            size: 100, color: Colors.pinkAccent);
       },
     );
   }
 
   Widget _buildDraggableFlower() {
     final image = _buildFlowerImage();
-    
+
     final card = Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

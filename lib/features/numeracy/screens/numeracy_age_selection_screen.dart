@@ -35,7 +35,8 @@ class NumeracyAgeSelectionScreen extends StatelessWidget {
                         color: const Color(0xFF8E24AA),
                         icon: Icons.child_care_rounded,
                         onTap: () => Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (_) => const NumeracyLevelListScreen()),
+                          MaterialPageRoute(
+                              builder: (_) => const NumeracyLevelListScreen()),
                         ),
                       ),
                       _buildAgeCard(
@@ -45,7 +46,8 @@ class NumeracyAgeSelectionScreen extends StatelessWidget {
                         color: const Color(0xFF6A1B9A),
                         icon: Icons.emoji_events_rounded,
                         onTap: () => Navigator.of(context).pushReplacement(
-                          MaterialPageRoute(builder: (_) => const Age45ZoneListScreen()),
+                          MaterialPageRoute(
+                              builder: (_) => const Age45ZoneListScreen()),
                         ),
                       ),
                     ];
@@ -108,7 +110,10 @@ class NumeracyAgeSelectionScreen extends StatelessWidget {
             color: color,
             borderRadius: BorderRadius.circular(28),
             boxShadow: [
-              BoxShadow(color: color.withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 8)),
+              BoxShadow(
+                  color: color.withOpacity(0.4),
+                  blurRadius: 16,
+                  offset: const Offset(0, 8)),
             ],
           ),
           child: Column(

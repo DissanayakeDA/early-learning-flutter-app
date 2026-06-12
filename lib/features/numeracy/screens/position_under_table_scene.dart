@@ -12,10 +12,12 @@ class PositionUnderTableScene extends StatefulWidget {
   const PositionUnderTableScene({super.key});
 
   @override
-  State<PositionUnderTableScene> createState() => _PositionUnderTableSceneState();
+  State<PositionUnderTableScene> createState() =>
+      _PositionUnderTableSceneState();
 }
 
-class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with TickerProviderStateMixin {
+class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
+    with TickerProviderStateMixin {
   late final PositionAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -26,7 +28,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
   bool _showSparkle = false;
 
-  final String _catPath = 'assets/images/math-func/cat.jpg'; // Or bunny if missing
+  final String _catPath =
+      'assets/images/math-func/cat.jpg'; // Or bunny if missing
 
   @override
   void initState() {
@@ -39,9 +42,12 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
       concept: 'spatial_awareness',
       targetPosition: 'under',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -63,7 +69,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
     });
     _sparkleCtrl.forward(from: 0);
     _successCtrl.forward(from: 0);
-    
+
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _showSparkle = false);
     });
@@ -94,7 +100,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
           Image.asset(
             'assets/images/math-func/picnic-background.svg',
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[200]),
+            errorBuilder: (_, __, ___) =>
+                Container(color: Colors.lightGreen[200]),
           ),
           Container(color: Colors.white.withOpacity(0.3)),
           SafeArea(
@@ -102,7 +109,6 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
               children: [
                 const SizedBox(height: 20),
                 MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                
                 Expanded(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
@@ -122,16 +128,28 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
                                 decoration: BoxDecoration(
                                   color: Colors.brown[600],
                                   borderRadius: BorderRadius.circular(8),
-                                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 5))],
+                                  boxShadow: const [
+                                    BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 10,
+                                        offset: Offset(0, 5))
+                                  ],
                                 ),
                                 child: Column(
                                   mainAxisAlignment: MainAxisAlignment.end,
                                   children: [
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Container(width: 20, height: 80, color: Colors.brown[800]),
-                                        Container(width: 20, height: 80, color: Colors.brown[800]),
+                                        Container(
+                                            width: 20,
+                                            height: 80,
+                                            color: Colors.brown[800]),
+                                        Container(
+                                            width: 20,
+                                            height: 80,
+                                            color: Colors.brown[800]),
                                       ],
                                     ),
                                   ],
@@ -139,17 +157,29 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
                               ),
                               // Drop Target (directly under the table)
                               DragTarget<String>(
-                                builder: (context, candidateData, rejectedData) {
-                                  final bool isHovering = candidateData.isNotEmpty;
+                                builder:
+                                    (context, candidateData, rejectedData) {
+                                  final bool isHovering =
+                                      candidateData.isNotEmpty;
                                   return Container(
                                     width: 140,
                                     height: 90,
                                     margin: const EdgeInsets.only(top: 4),
                                     decoration: BoxDecoration(
-                                      color: _completed ? Colors.transparent : (isHovering ? Colors.blue.withOpacity(0.3) : Colors.transparent),
+                                      color: _completed
+                                          ? Colors.transparent
+                                          : (isHovering
+                                              ? Colors.blue.withOpacity(0.3)
+                                              : Colors.transparent),
                                       border: _completed
                                           ? null
-                                          : Border.all(color: isHovering ? Colors.blue : Colors.blue.withOpacity(0.3), width: 4, style: BorderStyle.solid),
+                                          : Border.all(
+                                              color: isHovering
+                                                  ? Colors.blue
+                                                  : Colors.blue
+                                                      .withOpacity(0.3),
+                                              width: 4,
+                                              style: BorderStyle.solid),
                                       borderRadius: BorderRadius.circular(16),
                                     ),
                                     child: Stack(
@@ -159,17 +189,25 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
                                         if (_completed)
                                           _buildCatImage()
                                         else if (!isHovering)
-                                          const Text('යට', style: TextStyle(fontSize: 24, color: Colors.black38, fontWeight: FontWeight.bold)),
-
+                                          const Text('යට',
+                                              style: TextStyle(
+                                                  fontSize: 24,
+                                                  color: Colors.black38,
+                                                  fontWeight: FontWeight.bold)),
                                         if (_showSparkle)
                                           AnimatedBuilder(
                                             animation: _sparkleCtrl,
                                             builder: (context, child) {
                                               return Positioned(
-                                                top: -20 * (1 - _sparkleCtrl.value),
+                                                top: -20 *
+                                                    (1 - _sparkleCtrl.value),
                                                 child: Opacity(
-                                                  opacity: 1 - _sparkleCtrl.value,
-                                                  child: const Icon(Icons.star_rounded, color: Colors.amber, size: 60),
+                                                  opacity:
+                                                      1 - _sparkleCtrl.value,
+                                                  child: const Icon(
+                                                      Icons.star_rounded,
+                                                      color: Colors.amber,
+                                                      size: 60),
                                                 ),
                                               );
                                             },
@@ -178,8 +216,10 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
                                     ),
                                   );
                                 },
-                                onWillAcceptWithDetails: (details) => !_completed,
-                                onAcceptWithDetails: (details) => _onAccept(details.data),
+                                onWillAcceptWithDetails: (details) =>
+                                    !_completed,
+                                onAcceptWithDetails: (details) =>
+                                    _onAccept(details.data),
                               ),
                             ],
                           ),
@@ -199,7 +239,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
               ],
             ),
           ),
-          
+
           if (_completed)
             Positioned(
               bottom: 24,

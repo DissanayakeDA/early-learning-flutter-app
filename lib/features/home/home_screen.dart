@@ -12,6 +12,7 @@ import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
+import '../themes/presentation/screens/theme_list_screen.dart';
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
 /// home screen is portrait so it reads like a friendly storybook cover: a full
@@ -67,10 +68,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Opens [screen]. Stories are designed for landscape, so we flip there and
   /// back; everything returns to portrait once we're home again.
-  Future<void> _open(Widget screen, {required bool landscape}) async {
+  Future<void> _open(Widget screen, {required bool landscape, String? routeName}) async {
     if (landscape) _setLandscape();
     await Navigator.of(context).push(
       PageRouteBuilder(
+        settings: routeName != null ? RouteSettings(name: routeName) : null,
         pageBuilder: (_, __, ___) => screen,
         transitionsBuilder: (_, anim, __, child) {
           final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
@@ -165,6 +167,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                                 ActivityRuntimeType.healthyMeQuest,
                           ),
                           landscape: true,
+                        ),
+                        onThemes: () => _open(
+                          const ThemeListScreen(),
+                          landscape: true,
+                          routeName: '/themes',
                         ),
                       ),
                     ),
@@ -363,7 +370,8 @@ class _Header extends StatelessWidget {
       curve: Curves.easeOutBack,
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),
-        child: Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
+        child:
+            Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
       ),
       child: Column(
         children: [
@@ -490,12 +498,14 @@ class _ActivityGrid extends StatelessWidget {
     required this.onLetters,
     required this.onMaths,
     required this.onHealthyHabits,
+    required this.onThemes,
   });
 
   final VoidCallback onStories;
   final VoidCallback onLetters;
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
+  final VoidCallback onThemes;
 
   @override
   Widget build(BuildContext context) {
@@ -537,14 +547,16 @@ class _ActivityGrid extends StatelessWidget {
         onTap: onHealthyHabits,
       ),
       _ActivityTile(
-        emoji: '🎵',
-        title: 'ගී',
-        subtitle: 'ඉක්මනින්',
-        colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
+        emoji: '🎇',
+        title: 'තේමා',
+        subtitle: 'සංස්කෘතිය',
+        colors: const [
+          Color(0xFFF06292),
+          Color(0xFFD81B60)
+        ], // Soft pink instead of harsh red
         phase: 2.0,
         delayMs: 480,
-        comingSoon: true,
-        onTap: () => _soon(context, 'ගී ඉක්මනින්!'),
+        onTap: onThemes,
       ),
     ];
 
@@ -677,7 +689,8 @@ class _ActivityTileState extends State<_ActivityTile>
               colors: widget.colors,
             ),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 3),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.6), width: 3),
             boxShadow: [
               BoxShadow(
                 color: widget.colors.last.withValues(alpha: 0.45),

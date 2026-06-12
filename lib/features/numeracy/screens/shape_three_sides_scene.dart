@@ -24,14 +24,46 @@ class _SceneObject {
 }
 
 const List<_SceneObject> _objects = [
-  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.08, top: 0.10),
-  _SceneObject(asset: 'assets/images/math-func/flower.png', isTarget: false, left: 0.42, top: 0.04),
-  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.80, top: 0.14),
-  _SceneObject(asset: 'assets/images/math-func/triangle1.png', isTarget: false, left: 0.30, top: 0.36),
-  _SceneObject(asset: 'assets/images/math-func/square1.png', isTarget: false, left: 0.62, top: 0.40),
-  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.16, top: 0.62),
-  _SceneObject(asset: 'assets/images/math-func/leaf.jpg', isTarget: false, left: 0.48, top: 0.68),
-  _SceneObject(asset: 'assets/images/math-func/square1.png', isTarget: false, left: 0.78, top: 0.60),
+  _SceneObject(
+      asset: 'assets/images/math-func/round1.png',
+      isTarget: true,
+      left: 0.08,
+      top: 0.10),
+  _SceneObject(
+      asset: 'assets/images/math-func/flower.png',
+      isTarget: false,
+      left: 0.42,
+      top: 0.04),
+  _SceneObject(
+      asset: 'assets/images/math-func/round1.png',
+      isTarget: true,
+      left: 0.80,
+      top: 0.14),
+  _SceneObject(
+      asset: 'assets/images/math-func/triangle1.png',
+      isTarget: false,
+      left: 0.30,
+      top: 0.36),
+  _SceneObject(
+      asset: 'assets/images/math-func/square1.png',
+      isTarget: false,
+      left: 0.62,
+      top: 0.40),
+  _SceneObject(
+      asset: 'assets/images/math-func/round1.png',
+      isTarget: true,
+      left: 0.16,
+      top: 0.62),
+  _SceneObject(
+      asset: 'assets/images/math-func/leaf.jpg',
+      isTarget: false,
+      left: 0.48,
+      top: 0.68),
+  _SceneObject(
+      asset: 'assets/images/math-func/square1.png',
+      isTarget: false,
+      left: 0.78,
+      top: 0.60),
 ];
 
 class ShapeThreeSidesScene extends StatefulWidget {
@@ -63,8 +95,10 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       concept: 'shape_properties',
       correctAnswer: 'round',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
   }
 
   @override
@@ -111,9 +145,10 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
             'assets/images/math-func/shape-house.svg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
-            'assets/images/math-func/shape-house.svg',
+              'assets/images/math-func/shape-house.svg',
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: Colors.lightBlue[100]),
+              errorBuilder: (_, __, ___) =>
+                  Container(color: Colors.lightBlue[100]),
             ),
           ),
           Container(color: Colors.black.withOpacity(0.16)),
@@ -129,7 +164,8 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                     const SizedBox(height: 10),
                     SizedBox(
                       height: mascotH,
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      child: MascotGuide(
+                          text: _subtitle, imageAsset: _mascotAsset),
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -139,7 +175,9 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
-                        shadows: const [Shadow(color: Colors.black54, blurRadius: 6)],
+                        shadows: const [
+                          Shadow(color: Colors.black54, blurRadius: 6)
+                        ],
                       ),
                     ),
                     const SizedBox(height: 12),
@@ -148,7 +186,8 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                         builder: (context, areaConstraints) {
                           final double areaW = areaConstraints.maxWidth;
                           final double areaH = areaConstraints.maxHeight;
-                          final double tileSize = (areaW * 0.16).clamp(64.0, 110.0);
+                          final double tileSize =
+                              (areaW * 0.16).clamp(64.0, 110.0);
 
                           return ClipRRect(
                             borderRadius: BorderRadius.circular(32),
@@ -160,10 +199,13 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                                 decoration: BoxDecoration(
                                   color: Colors.white.withOpacity(0.18),
                                   borderRadius: BorderRadius.circular(32),
-                                  border: Border.all(color: Colors.white.withOpacity(0.5), width: 2),
+                                  border: Border.all(
+                                      color: Colors.white.withOpacity(0.5),
+                                      width: 2),
                                 ),
                                 child: Stack(
-                                  children: List.generate(_objects.length, (index) {
+                                  children:
+                                      List.generate(_objects.length, (index) {
                                     final obj = _objects[index];
                                     return Positioned(
                                       left: obj.left * (areaW - tileSize),
@@ -195,7 +237,8 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(
+                    onPressed: () => Navigator.of(context).pop()),
               ),
             ),
           if (_completed) _buildSuccessOverlay(),
@@ -253,10 +296,16 @@ class _SceneObjectTile extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             boxShadow: found
-                ? [BoxShadow(color: Colors.amber.withOpacity(0.7), blurRadius: 18, spreadRadius: 4)]
+                ? [
+                    BoxShadow(
+                        color: Colors.amber.withOpacity(0.7),
+                        blurRadius: 18,
+                        spreadRadius: 4)
+                  ]
                 : const [],
           ),
-          child: Image.asset(asset, width: size, height: size, fit: BoxFit.contain),
+          child: Image.asset(asset,
+              width: size, height: size, fit: BoxFit.contain),
         ),
       ),
     );

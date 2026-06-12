@@ -58,8 +58,7 @@ class _GalleryHeader extends StatelessWidget {
             ),
             const Spacer(),
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xFF0D8B6F).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
@@ -173,8 +172,8 @@ class _StoryCoverCard extends StatelessWidget {
                 top: 10,
                 left: 10,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(10),
@@ -218,7 +217,8 @@ class _StoryCoverCard extends StatelessWidget {
         ),
       ),
       child: const Center(
-        child: Icon(Icons.menu_book_rounded, size: 48, color: Color(0xFF00695C)),
+        child:
+            Icon(Icons.menu_book_rounded, size: 48, color: Color(0xFF00695C)),
       ),
     );
   }

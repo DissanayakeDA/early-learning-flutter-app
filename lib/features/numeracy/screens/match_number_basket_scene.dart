@@ -16,10 +16,11 @@ class MatchNumberBasketScene extends StatefulWidget {
   State<MatchNumberBasketScene> createState() => _MatchNumberBasketSceneState();
 }
 
-class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with TickerProviderStateMixin {
+class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
+    with TickerProviderStateMixin {
   final int _targetNumber = 5;
   final List<int> _basketCounts = [3, 5, 7];
-  
+
   String _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
   bool _completed = false;
@@ -48,7 +49,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
   }
 
   @override
@@ -60,21 +62,23 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
 
   void _onBasketAccept(int basketCount) {
     if (_completed) return;
-    
+
     _attempt.recordDrop(basketCount);
 
     if (basketCount == _targetNumber) {
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා.';
+        _subtitle =
+            'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
     } else {
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.';
+        _subtitle =
+            'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.';
       });
     }
   }
@@ -88,7 +92,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
           GameAsset(
             'assets/images/math-func/bird-garden.svg',
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
+            errorBuilder: (_, __, ___) =>
+                Container(color: Colors.lightGreen[100]),
           ),
           Container(color: Colors.black.withOpacity(0.1)),
           SafeArea(
@@ -112,17 +117,21 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
                         child: Center(
                           child: Draggable<int>(
                             data: _targetNumber,
-                            feedback: DragLiftFeedback(child: _buildNumberCard(isDragging: true)),
+                            feedback: DragLiftFeedback(
+                                child: _buildNumberCard(isDragging: true)),
                             childWhenDragging: Opacity(
                               opacity: 0.3,
                               child: _buildNumberCard(),
                             ),
-                            child: HoverFloat(amplitude: 4, child: _buildNumberCard()),
+                            child: HoverFloat(
+                                amplitude: 4, child: _buildNumberCard()),
                           ),
                         ),
                       ),
-                    if (_completed) const SizedBox(height: 140), // Placeholder to keep layout stable
-                    
+                    if (_completed)
+                      const SizedBox(
+                          height: 140), // Placeholder to keep layout stable
+
                     const SizedBox(height: 40),
                     // Baskets area
                     Expanded(
@@ -146,7 +155,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(
+                    onPressed: () => Navigator.of(context).pop()),
               ),
             ),
         ],
@@ -223,7 +233,8 @@ class _AnimatedBasket extends StatefulWidget {
   State<_AnimatedBasket> createState() => _AnimatedBasketState();
 }
 
-class _AnimatedBasketState extends State<_AnimatedBasket> with SingleTickerProviderStateMixin {
+class _AnimatedBasketState extends State<_AnimatedBasket>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _bounceCtrl;
   late final Animation<double> _bounceAnim;
 
@@ -274,7 +285,9 @@ class _AnimatedBasketState extends State<_AnimatedBasket> with SingleTickerProvi
             width: 140,
             height: 120,
             decoration: BoxDecoration(
-              color: widget.isHovering ? Colors.yellow.withOpacity(0.3) : Colors.transparent,
+              color: widget.isHovering
+                  ? Colors.yellow.withOpacity(0.3)
+                  : Colors.transparent,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Stack(
@@ -288,9 +301,12 @@ class _AnimatedBasketState extends State<_AnimatedBasket> with SingleTickerProvi
                   height: 100,
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => Container(
-                    width: 140, height: 80, color: Colors.orange[200],
+                    width: 140,
+                    height: 80,
+                    color: Colors.orange[200],
                     alignment: Alignment.center,
-                    child: const Text('Basket', style: TextStyle(color: Colors.brown)),
+                    child: const Text('Basket',
+                        style: TextStyle(color: Colors.brown)),
                   ),
                 ),
                 // Bananas stacked inside/above basket
@@ -304,7 +320,8 @@ class _AnimatedBasketState extends State<_AnimatedBasket> with SingleTickerProvi
                         'assets/images/math-func/banana.png',
                         width: 40,
                         height: 40,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.yellow),
+                        errorBuilder: (_, __, ___) =>
+                            const Icon(Icons.star, color: Colors.yellow),
                       );
                     }),
                   ),

@@ -15,7 +15,8 @@ class MascotGuide extends StatefulWidget {
   State<MascotGuide> createState() => _MascotGuideState();
 }
 
-class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStateMixin {
+class _MascotGuideState extends State<MascotGuide>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _floatController;
   late final Animation<double> _floatAnim;
 
@@ -73,7 +74,8 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
                     child: BackdropFilter(
                       filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
                         decoration: BoxDecoration(
                           color: Colors.white.withOpacity(0.4),
                           borderRadius: const BorderRadius.only(
@@ -82,7 +84,8 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
                             bottomRight: Radius.circular(18),
                             bottomLeft: Radius.circular(18),
                           ),
-                          border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+                          border: Border.all(
+                              color: Colors.white.withOpacity(0.6), width: 1.5),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withOpacity(0.05),

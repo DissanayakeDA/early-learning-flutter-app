@@ -19,7 +19,8 @@ class CountMangoScene extends StatefulWidget {
   State<CountMangoScene> createState() => _CountMangoSceneState();
 }
 
-class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderStateMixin {
+class _CountMangoSceneState extends State<CountMangoScene>
+    with TickerProviderStateMixin {
   final int _correctCount = 7;
   String _subtitle = 'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?';
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
@@ -49,7 +50,8 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
   }
 
   @override
@@ -77,7 +79,7 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
 
   void _onAnswerSelected(int answer) {
     if (_completed) return;
-    
+
     _attempt.recordAnswer(answer);
 
     if (answer == _correctCount) {
@@ -105,7 +107,8 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
           GameAsset(
             'assets/images/math-func/bird-garden.svg',
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
+            errorBuilder: (_, __, ___) =>
+                Container(color: Colors.lightGreen[100]),
           ),
           Container(color: Colors.black.withOpacity(0.1)),
           SafeArea(
@@ -144,7 +147,8 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
                 child: SharedNextButton(
                   onPressed: () {
                     Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
+                      MaterialPageRoute(
+                          builder: (_) => const MatchNumberBasketScene()),
                     );
                   },
                 ),
@@ -208,8 +212,6 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
       ),
     );
   }
-
-
 }
 
 class _InteractiveMango extends StatefulWidget {
@@ -229,7 +231,8 @@ class _InteractiveMango extends StatefulWidget {
   State<_InteractiveMango> createState() => _InteractiveMangoState();
 }
 
-class _InteractiveMangoState extends State<_InteractiveMango> with SingleTickerProviderStateMixin {
+class _InteractiveMangoState extends State<_InteractiveMango>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _bounceCtrl;
   late final Animation<double> _bounceAnim;
 

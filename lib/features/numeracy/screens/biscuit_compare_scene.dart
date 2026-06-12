@@ -30,7 +30,8 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       activityId: 'NUM_MORE_BISCUITS_001',
       ageBand: '3-4',
       concept: 'more_less_comparison',
-      correctAnswer: 4, // Let's use the count as the answer, or right_plate. Let's stick to int 4 for simplicity.
+      correctAnswer:
+          4, // Let's use the count as the answer, or right_plate. Let's stick to int 4 for simplicity.
     );
   }
 
@@ -42,7 +43,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
 
   void _onPlateTap(int count) {
     if (_answered && _correct) return;
-    
+
     _attempt.recordAnswer(count);
 
     if (count == 4) {
@@ -73,7 +74,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
             fit: BoxFit.cover,
           ),
           Container(color: Colors.black.withOpacity(0.1)),
-          
+
           SafeArea(
             child: Column(
               children: [
@@ -103,7 +104,8 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                   child: Padding(
                     padding: const EdgeInsets.all(16.0),
                     child: IconButton(
-                      icon: const Icon(Icons.arrow_back, color: Colors.white, size: 32),
+                      icon: const Icon(Icons.arrow_back,
+                          color: Colors.white, size: 32),
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),
@@ -116,7 +118,8 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
             Positioned(
               bottom: 24,
               right: 24,
-              child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+              child: SharedNextButton(
+                  onPressed: () => Navigator.of(context).pop()),
             ),
         ],
       ),

@@ -18,7 +18,8 @@ class TapHintArrow extends StatefulWidget {
   State<TapHintArrow> createState() => _TapHintArrowState();
 }
 
-class _TapHintArrowState extends State<TapHintArrow> with SingleTickerProviderStateMixin {
+class _TapHintArrowState extends State<TapHintArrow>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
   late final Animation<double> _bob;
   late final Animation<double> _fade;
@@ -60,7 +61,8 @@ class _TapHintArrowState extends State<TapHintArrow> with SingleTickerProviderSt
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(Icons.touch_app_rounded, color: widget.color, size: 28),
-              Icon(Icons.keyboard_double_arrow_down_rounded, color: widget.color, size: 26),
+              Icon(Icons.keyboard_double_arrow_down_rounded,
+                  color: widget.color, size: 26),
             ],
           ),
         ),

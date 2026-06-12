@@ -37,7 +37,9 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            shadows: [Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
+            shadows: [
+              Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
+            ],
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -82,7 +84,8 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
                       ...List.generate(zoneCount, (index) {
                         final i = index;
                         final double y = totalHeight - 130 - (i * zoneHeight);
-                        final double x = width / 2 + sin(i * 1.1) * (width * 0.3);
+                        final double x =
+                            width / 2 + sin(i * 1.1) * (width * 0.3);
                         final bool labelOnRight = cos(i * 1.1) >= 0;
 
                         return Positioned(
@@ -145,7 +148,8 @@ class _PathPainter extends CustomPainter {
   final double zoneHeight;
   final double width;
 
-  _PathPainter({required this.zoneCount, required this.zoneHeight, required this.width});
+  _PathPainter(
+      {required this.zoneCount, required this.zoneHeight, required this.width});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -196,7 +200,8 @@ class _ZoneNode extends StatefulWidget {
   State<_ZoneNode> createState() => _ZoneNodeState();
 }
 
-class _ZoneNodeState extends State<_ZoneNode> with SingleTickerProviderStateMixin {
+class _ZoneNodeState extends State<_ZoneNode>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animCtrl;
 
   static const List<Color> _zoneColors = [
@@ -255,8 +260,11 @@ class _ZoneNodeState extends State<_ZoneNode> with SingleTickerProviderStateMixi
           style: TextStyle(
             fontSize: 32,
             fontWeight: FontWeight.w900,
-            color: widget.isLocked ? Colors.white.withOpacity(0.85) : Colors.white,
-            shadows: const [Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
+            color:
+                widget.isLocked ? Colors.white.withOpacity(0.85) : Colors.white,
+            shadows: const [
+              Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
+            ],
           ),
         ),
       ),
@@ -269,7 +277,10 @@ class _ZoneNodeState extends State<_ZoneNode> with SingleTickerProviderStateMixi
         color: Colors.white.withOpacity(0.92),
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(color: Colors.black.withOpacity(0.15), blurRadius: 8, offset: const Offset(0, 4)),
+          BoxShadow(
+              color: Colors.black.withOpacity(0.15),
+              blurRadius: 8,
+              offset: const Offset(0, 4)),
         ],
       ),
       child: Text(
@@ -289,7 +300,8 @@ class _ZoneNodeState extends State<_ZoneNode> with SingleTickerProviderStateMixi
       children: [
         node,
         if (widget.isLocked)
-          Icon(Icons.lock_rounded, color: Colors.white.withOpacity(0.9), size: 34)
+          Icon(Icons.lock_rounded,
+              color: Colors.white.withOpacity(0.9), size: 34)
         else
           Positioned(
             top: -22,
@@ -335,7 +347,8 @@ class _GiftBox extends StatefulWidget {
   State<_GiftBox> createState() => _GiftBoxState();
 }
 
-class _GiftBoxState extends State<_GiftBox> with SingleTickerProviderStateMixin {
+class _GiftBoxState extends State<_GiftBox>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animCtrl;
 
   @override

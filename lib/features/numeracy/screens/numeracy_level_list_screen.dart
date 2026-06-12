@@ -13,7 +13,8 @@ class NumeracyLevelListScreen extends StatefulWidget {
   const NumeracyLevelListScreen({super.key});
 
   @override
-  State<NumeracyLevelListScreen> createState() => _NumeracyLevelListScreenState();
+  State<NumeracyLevelListScreen> createState() =>
+      _NumeracyLevelListScreenState();
 }
 
 class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
@@ -48,7 +49,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
           // Background Image
           Positioned.fill(
             child: GameAsset(
-            'assets/images/math-func/list-background.svg',
+              'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),
@@ -56,8 +57,9 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
           LayoutBuilder(
             builder: (context, constraints) {
               final double width = constraints.maxWidth;
-              final double totalHeight = (levelCount * levelHeight) + 200; // Extra padding
-              
+              final double totalHeight =
+                  (levelCount * levelHeight) + 200; // Extra padding
+
               return SingleChildScrollView(
                 reverse: true, // Start from bottom
                 physics: const BouncingScrollPhysics(),
@@ -80,7 +82,8 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
                       ...List.generate(levelCount, (index) {
                         final i = index; // 0 is Level 1
                         final double y = totalHeight - 120 - (i * levelHeight);
-                        final double x = width / 2 + sin(i * 1.1) * (width * 0.3);
+                        final double x =
+                            width / 2 + sin(i * 1.1) * (width * 0.3);
 
                         return Positioned(
                           left: x - 40,
@@ -91,7 +94,8 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
                             onTap: i == 0
                                 ? () => Navigator.of(context).push(
                                       MaterialPageRoute(
-                                        builder: (_) => const FlowerCountScene(),
+                                        builder: (_) =>
+                                            const FlowerCountScene(),
                                       ),
                                     )
                                 : i == 1
@@ -116,22 +120,27 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
                                                   ),
                                                 )
                                             : i == 4
-                                                ? () => Navigator.of(context).push(
+                                                ? () =>
+                                                    Navigator.of(context).push(
                                                       MaterialPageRoute(
-                                                        builder: (_) => const BigSmallSortScene(),
+                                                        builder: (_) =>
+                                                            const BigSmallSortScene(),
                                                       ),
                                                     )
                                                 : i == 5
-                                                    ? () => Navigator.of(context).push(
+                                                    ? () =>
+                                                        Navigator.of(context)
+                                                            .push(
                                                           MaterialPageRoute(
-                                                            builder: (_) => const BuildShapeHouseScene(),
+                                                            builder: (_) =>
+                                                                const BuildShapeHouseScene(),
                                                           ),
                                                         )
                                                     : null,
                           ),
                         );
                       }),
-                      
+
                       // Extra decor
                       Positioned(
                         left: width / 2 + sin(7 * 1.1) * (width * 0.3) - 60,
@@ -155,7 +164,10 @@ class _PathPainter extends CustomPainter {
   final double levelHeight;
   final double width;
 
-  _PathPainter({required this.levelCount, required this.levelHeight, required this.width});
+  _PathPainter(
+      {required this.levelCount,
+      required this.levelHeight,
+      required this.width});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -180,7 +192,7 @@ class _PathPainter extends CustomPainter {
         path.cubicTo(prevX, controlY, x, controlY, x, y);
       }
     }
-    
+
     // Draw thick white path
     canvas.drawPath(path, borderPaint);
   }
@@ -200,7 +212,8 @@ class _LevelNode extends StatefulWidget {
   State<_LevelNode> createState() => _LevelNodeState();
 }
 
-class _LevelNodeState extends State<_LevelNode> with SingleTickerProviderStateMixin {
+class _LevelNodeState extends State<_LevelNode>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animCtrl;
 
   @override
@@ -227,7 +240,9 @@ class _LevelNodeState extends State<_LevelNode> with SingleTickerProviderStateMi
         height: 80,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: widget.isLocked ? const Color(0xFFBCA6E8) : const Color(0xFF7551C7),
+          color: widget.isLocked
+              ? const Color(0xFFBCA6E8)
+              : const Color(0xFF7551C7),
           border: Border.all(color: Colors.white, width: 4),
           boxShadow: [
             BoxShadow(
@@ -243,7 +258,8 @@ class _LevelNodeState extends State<_LevelNode> with SingleTickerProviderStateMi
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
-            color: widget.isLocked ? Colors.white.withOpacity(0.8) : Colors.white,
+            color:
+                widget.isLocked ? Colors.white.withOpacity(0.8) : Colors.white,
           ),
         ),
       ),
@@ -262,12 +278,15 @@ class _LevelNodeState extends State<_LevelNode> with SingleTickerProviderStateMi
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.star, color: Colors.black.withOpacity(0.2), size: 18),
+                Icon(Icons.star,
+                    color: Colors.black.withOpacity(0.2), size: 18),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Icon(Icons.star, color: Colors.black.withOpacity(0.2), size: 22),
+                  child: Icon(Icons.star,
+                      color: Colors.black.withOpacity(0.2), size: 22),
                 ),
-                Icon(Icons.star, color: Colors.black.withOpacity(0.2), size: 18),
+                Icon(Icons.star,
+                    color: Colors.black.withOpacity(0.2), size: 18),
               ],
             ),
           ),
@@ -317,7 +336,10 @@ class _LevelNodeState extends State<_LevelNode> with SingleTickerProviderStateMi
                 color: Colors.white,
                 border: Border.all(color: const Color(0xFF7551C7), width: 2),
                 boxShadow: [
-                  BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
+                  BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 4,
+                      offset: Offset(0, 2)),
                 ],
               ),
               child: ClipOval(
@@ -341,7 +363,8 @@ class _GiftBox extends StatefulWidget {
   State<_GiftBox> createState() => _GiftBoxState();
 }
 
-class _GiftBoxState extends State<_GiftBox> with SingleTickerProviderStateMixin {
+class _GiftBoxState extends State<_GiftBox>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animCtrl;
 
   @override

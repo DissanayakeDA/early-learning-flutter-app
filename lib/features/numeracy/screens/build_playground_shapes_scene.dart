@@ -29,7 +29,8 @@ class BuildPlaygroundShapesScene extends StatefulWidget {
   const BuildPlaygroundShapesScene({super.key});
 
   @override
-  State<BuildPlaygroundShapesScene> createState() => _BuildPlaygroundShapesSceneState();
+  State<BuildPlaygroundShapesScene> createState() =>
+      _BuildPlaygroundShapesSceneState();
 }
 
 class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
@@ -58,10 +59,14 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
       concept: 'shape_matching',
       shapesTotal: ShapeType.values.length,
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _entranceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
-    _entranceSlide = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _entranceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 500));
+    _entranceSlide =
+        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
     );
     _entranceFade = Tween<double>(begin: 0, end: 1).animate(
@@ -125,7 +130,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
             'assets/images/math-func/flower-garden.svg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
-            'assets/images/math-func/flower-garden.svg',
+              'assets/images/math-func/flower-garden.svg',
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => Container(color: Colors.green[100]),
             ),
@@ -137,7 +142,8 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                 final double h = constraints.maxHeight;
                 final double mascotH = (h * 0.16).clamp(72.0, 110.0);
                 final double piecesH = (h * 0.16).clamp(70.0, 100.0);
-                final double outlineSize = (constraints.maxWidth * 0.21).clamp(78.0, 118.0);
+                final double outlineSize =
+                    (constraints.maxWidth * 0.21).clamp(78.0, 118.0);
 
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -145,7 +151,8 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                     const SizedBox(height: 10),
                     SizedBox(
                       height: mascotH,
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      child: MascotGuide(
+                          text: _subtitle, imageAsset: _mascotAsset),
                     ),
                     const SizedBox(height: 12),
                     Expanded(
@@ -171,7 +178,10 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                                     fontSize: 13,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
-                                    shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+                                    shadows: [
+                                      Shadow(
+                                          color: Colors.black54, blurRadius: 4)
+                                    ],
                                   ),
                                 ),
                               ],
@@ -190,12 +200,15 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                             child: FadeTransition(
                               opacity: _entranceFade,
                               child: Container(
-                                margin: const EdgeInsets.symmetric(horizontal: 16),
-                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                margin:
+                                    const EdgeInsets.symmetric(horizontal: 16),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 8),
                                 decoration: BoxDecoration(
                                   color: Colors.white.withOpacity(0.85),
                                   borderRadius: BorderRadius.circular(24),
-                                  border: Border.all(color: Colors.white, width: 3),
+                                  border:
+                                      Border.all(color: Colors.white, width: 3),
                                 ),
                                 child: Wrap(
                                   alignment: WrapAlignment.center,

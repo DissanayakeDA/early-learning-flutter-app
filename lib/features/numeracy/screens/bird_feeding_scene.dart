@@ -151,11 +151,13 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   Widget _buildBranchWithBirds() {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: List.generate(_count, (i) => BirdTarget(
-        birdIndex: i,
-        isFed: _birdFed[i],
-        onFed: _onBirdFed,
-      )),
+      children: List.generate(
+          _count,
+          (i) => BirdTarget(
+                birdIndex: i,
+                isFed: _birdFed[i],
+                onFed: _onBirdFed,
+              )),
     );
   }
 

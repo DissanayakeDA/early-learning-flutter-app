@@ -16,7 +16,8 @@ class BiscuitPlate extends StatefulWidget {
   State<BiscuitPlate> createState() => _BiscuitPlateState();
 }
 
-class _BiscuitPlateState extends State<BiscuitPlate> with SingleTickerProviderStateMixin {
+class _BiscuitPlateState extends State<BiscuitPlate>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _bounceController;
   late final Animation<double> _bounceAnim;
 
@@ -32,7 +33,8 @@ class _BiscuitPlateState extends State<BiscuitPlate> with SingleTickerProviderSt
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.15), weight: 1),
       TweenSequenceItem(tween: Tween(begin: 1.15, end: 0.95), weight: 1),
       TweenSequenceItem(tween: Tween(begin: 0.95, end: 1.0), weight: 1),
-    ]).animate(CurvedAnimation(parent: _bounceController, curve: Curves.easeInOut));
+    ]).animate(
+        CurvedAnimation(parent: _bounceController, curve: Curves.easeInOut));
   }
 
   @override
@@ -57,31 +59,31 @@ class _BiscuitPlateState extends State<BiscuitPlate> with SingleTickerProviderSt
           child: child,
         ),
         child: HoverFloat(
-        amplitude: 4,
-        child: Container(
-          width: 140,
-          height: 140,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: Colors.white.withOpacity(0.9),
-            border: Border.all(color: Colors.grey.shade300, width: 4),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.2),
-                blurRadius: 10,
-                offset: const Offset(0, 5),
+          amplitude: 4,
+          child: Container(
+            width: 140,
+            height: 140,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.white.withOpacity(0.9),
+              border: Border.all(color: Colors.grey.shade300, width: 4),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Center(
+              child: Image.asset(
+                'assets/images/math-func/${widget.biscuitCount}biscuits.jpg',
+                width: 120,
+                height: 120,
+                fit: BoxFit.contain,
               ),
-            ],
-          ),
-          child: Center(
-            child: Image.asset(
-              'assets/images/math-func/${widget.biscuitCount}biscuits.jpg',
-              width: 120,
-              height: 120,
-              fit: BoxFit.contain,
             ),
           ),
-        ),
         ),
       ),
     );

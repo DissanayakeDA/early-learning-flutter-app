@@ -194,7 +194,8 @@ class _ChildCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFF12B886).withValues(alpha: 0.25), width: 2),
+        border: Border.all(
+            color: const Color(0xFF12B886).withValues(alpha: 0.25), width: 2),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),
@@ -212,7 +213,9 @@ class _ChildCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  child.nickname?.isNotEmpty == true ? child.nickname! : child.name,
+                  child.nickname?.isNotEmpty == true
+                      ? child.nickname!
+                      : child.name,
                   style: const TextStyle(
                     color: Color(0xFF0D5C49),
                     fontSize: 18,

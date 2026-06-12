@@ -16,7 +16,8 @@ class PatternCreateScene extends StatefulWidget {
   State<PatternCreateScene> createState() => _PatternCreateSceneState();
 }
 
-class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProviderStateMixin {
+class _PatternCreateSceneState extends State<PatternCreateScene>
+    with TickerProviderStateMixin {
   late final PatternCreateAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -43,9 +44,12 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
       zone: 'pattern_path',
       concept: 'pattern_create',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -66,7 +70,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
 
     _checkPattern();
   }
-  
+
   void _removeSlot(int index) {
     if (_completed) return;
     setState(() {
@@ -78,8 +82,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
     // If all 4 slots are filled
     if (_slots.every((slot) => slot != null)) {
       // Check if it's an AB pattern
-      bool isAB1 = _slots[0] == _mangoPath && _slots[1] == _bananaPath && _slots[2] == _mangoPath && _slots[3] == _bananaPath;
-      bool isAB2 = _slots[0] == _bananaPath && _slots[1] == _mangoPath && _slots[2] == _bananaPath && _slots[3] == _mangoPath;
+      bool isAB1 = _slots[0] == _mangoPath &&
+          _slots[1] == _bananaPath &&
+          _slots[2] == _mangoPath &&
+          _slots[3] == _bananaPath;
+      bool isAB2 = _slots[0] == _bananaPath &&
+          _slots[1] == _mangoPath &&
+          _slots[2] == _bananaPath &&
+          _slots[3] == _mangoPath;
 
       if (isAB1 || isAB2) {
         _attempt.recordCompletion(_mistakes);
@@ -135,11 +145,12 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
                 const SizedBox(height: 20),
                 MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                 const Spacer(flex: 2),
-                
+
                 // Slots Area
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.85),
                     borderRadius: BorderRadius.circular(24),
@@ -147,12 +158,13 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(4, (index) => _buildDropSlot(index)),
+                    children:
+                        List.generate(4, (index) => _buildDropSlot(index)),
                   ),
                 ),
-                
+
                 const Spacer(flex: 1),
-                
+
                 // Draggable Options Area
                 if (!_completed)
                   Row(
@@ -163,12 +175,11 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
                       _buildDraggableSource(_bananaPath),
                     ],
                   ),
-                  
+
                 const Spacer(flex: 2),
               ],
             ),
           ),
-          
           if (_completed)
             Positioned(
               bottom: 24,
@@ -190,15 +201,21 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
       builder: (context, candidateData, rejectedData) {
         final bool isHovering = candidateData.isNotEmpty;
         return GestureDetector(
-          onTap: () => _removeSlot(index), // Tap to remove if they made a mistake
+          onTap: () =>
+              _removeSlot(index), // Tap to remove if they made a mistake
           child: Container(
             width: 70,
             height: 70,
             decoration: BoxDecoration(
-              color: slotContent != null ? Colors.transparent : (isHovering ? Colors.orange[100] : Colors.grey[200]),
-              border: slotContent != null 
-                  ? null 
-                  : Border.all(color: isHovering ? Colors.orange : Colors.grey, width: 2, style: BorderStyle.solid),
+              color: slotContent != null
+                  ? Colors.transparent
+                  : (isHovering ? Colors.orange[100] : Colors.grey[200]),
+              border: slotContent != null
+                  ? null
+                  : Border.all(
+                      color: isHovering ? Colors.orange : Colors.grey,
+                      width: 2,
+                      style: BorderStyle.solid),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Stack(
@@ -206,10 +223,11 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
               clipBehavior: Clip.none,
               children: [
                 if (slotContent != null)
-                  Image.asset(slotContent, width: 60, height: 60, fit: BoxFit.contain)
+                  Image.asset(slotContent,
+                      width: 60, height: 60, fit: BoxFit.contain)
                 else if (!isHovering)
-                  const Text('+', style: TextStyle(fontSize: 32, color: Colors.black38)),
-                
+                  const Text('+',
+                      style: TextStyle(fontSize: 32, color: Colors.black38)),
                 if (_showSparkle && slotContent != null)
                   AnimatedBuilder(
                     animation: _sparkleCtrl,
@@ -218,7 +236,8 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
                         top: -20 * (1 - _sparkleCtrl.value),
                         child: Opacity(
                           opacity: 1 - _sparkleCtrl.value,
-                          child: const Icon(Icons.star_rounded, color: Colors.amber, size: 40),
+                          child: const Icon(Icons.star_rounded,
+                              color: Colors.amber, size: 40),
                         ),
                       );
                     },
@@ -240,7 +259,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
       height: 70,
       fit: BoxFit.contain,
     );
-    
+
     final card = Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

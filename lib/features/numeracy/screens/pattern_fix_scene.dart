@@ -16,7 +16,8 @@ class PatternFixScene extends StatefulWidget {
   State<PatternFixScene> createState() => _PatternFixSceneState();
 }
 
-class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderStateMixin {
+class _PatternFixSceneState extends State<PatternFixScene>
+    with TickerProviderStateMixin {
   late final PatternFixAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -41,9 +42,12 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
       zone: 'pattern_path',
       concept: 'pattern_fix',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -94,7 +98,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
           GameAsset(
             'assets/images/math-func/flower-garden.svg', // Or .jpg
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightBlue[100]),
+            errorBuilder: (_, __, ___) =>
+                Container(color: Colors.lightBlue[100]),
           ),
           Container(color: Colors.black.withOpacity(0.15)),
           SafeArea(
@@ -103,11 +108,12 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                 const SizedBox(height: 20),
                 MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                 const Spacer(flex: 2),
-                
+
                 // Pattern Area
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.85),
                     borderRadius: BorderRadius.circular(24),
@@ -125,9 +131,9 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                     ],
                   ),
                 ),
-                
+
                 const Spacer(flex: 1),
-                
+
                 // Draggable Options Area
                 if (!_completed)
                   Row(
@@ -140,12 +146,11 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                       _buildDraggableOption(_circlePath),
                     ],
                   ),
-                  
+
                 const Spacer(flex: 2),
               ],
             ),
           ),
-          
           if (_completed)
             Positioned(
               bottom: 24,
@@ -177,10 +182,15 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
           width: 54,
           height: 54,
           decoration: BoxDecoration(
-            color: _completed ? Colors.transparent : (isHovering ? Colors.blue[100] : Colors.grey[200]),
-            border: _completed 
-                ? null 
-                : Border.all(color: isHovering ? Colors.blue : Colors.grey, width: 2, style: BorderStyle.solid),
+            color: _completed
+                ? Colors.transparent
+                : (isHovering ? Colors.blue[100] : Colors.grey[200]),
+            border: _completed
+                ? null
+                : Border.all(
+                    color: isHovering ? Colors.blue : Colors.grey,
+                    width: 2,
+                    style: BorderStyle.solid),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Stack(
@@ -190,8 +200,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
               if (_completed)
                 _buildPatternItem(_squarePath)
               else if (!isHovering)
-                const Text('?', style: TextStyle(fontSize: 24, color: Colors.black54)),
-              
+                const Text('?',
+                    style: TextStyle(fontSize: 24, color: Colors.black54)),
               if (_showSparkle)
                 AnimatedBuilder(
                   animation: _sparkleCtrl,
@@ -200,7 +210,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                       top: -20 * (1 - _sparkleCtrl.value),
                       child: Opacity(
                         opacity: 1 - _sparkleCtrl.value,
-                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 40),
+                        child: const Icon(Icons.star_rounded,
+                            color: Colors.amber, size: 40),
                       ),
                     );
                   },
@@ -221,7 +232,7 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
       height: 70,
       fit: BoxFit.contain,
     );
-    
+
     final card = Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(

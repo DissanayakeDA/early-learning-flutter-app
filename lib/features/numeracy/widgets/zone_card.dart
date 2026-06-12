@@ -41,7 +41,8 @@ class ZoneCard extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFE1BEE7), // Soft purple background for icon
+                color:
+                    const Color(0xFFE1BEE7), // Soft purple background for icon
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Padding(

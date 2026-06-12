@@ -85,8 +85,7 @@ const story01 = StoryModel(
     'අම්මා බිනුව සින්ක් එක ළඟට අරගෙන ගොස් සබන් දෙන දර්ශනයක්.',
     'බිනු පිරිසිදු අත්වලින් කෑම කන සතුටු දර්ශනයක්.',
   ],
-  parentActivity:
-      'අද කෑමට කලින් දරුවා සමඟ අත් සෝදන පුංචි ගීතයක් කියන්න.\n'
+  parentActivity: 'අද කෑමට කලින් දරුවා සමඟ අත් සෝදන පුංචි ගීතයක් කියන්න.\n'
       'උදාහරණය: "අත් සෝදමු, සබන් ගාමු, පිරිසිදු වෙමු."\n'
       'ඊට පස්සේ දරුවාට අත් සෝදන පියවර කියන්න දෙන්න.',
 );
@@ -113,12 +112,12 @@ const story02 = StoryModel(
       audioPath: 'assets/audio/story_02/page_04.mp3',
     ),
     StoryScriptPage(
-      text:'ඇය කෙසෙල් ගොඩක් ද දැක්කා.',
+      text: 'ඇය කෙසෙල් ගොඩක් ද දැක්කා.',
       imagePath: 'assets/images/story_02/page_03.jpg',
       audioPath: 'assets/audio/story_02/page_03.mp3',
     ),
     StoryScriptPage(
-      text:'"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
+      text: '"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
           'අම්මා සිනාසී කිව්වා,\n'
           '"ඔව් නෙතු. අපි පලතුරු කූඩයට දාමු."',
       imagePath: 'assets/images/story_02/page_05.jpg',
@@ -202,7 +201,7 @@ const story03 = StoryModel(
       audioPath: 'assets/audio/story_03/page_01.mp3',
     ),
     StoryScriptPage(
-      text:'ඔහු විදුලි පේනුවක් දැක්කා.',
+      text: 'ඔහු විදුලි පේනුවක් දැක්කා.',
       imagePath: 'assets/images/story_03/page_02.jpg',
       audioPath: 'assets/audio/story_03/page_02.mp3',
     ),
@@ -212,7 +211,7 @@ const story03 = StoryModel(
       audioPath: 'assets/audio/story_03/page_03.mp3',
     ),
     StoryScriptPage(
-      text:'සීයා කිව්වා,\n'
+      text: 'සීයා කිව්වා,\n'
           '"බිනු, විදුලි පේනු අල්ලන්න එපා.'
           'ඒක අනතුරුදායකයි."',
       imagePath: 'assets/images/story_03/page_04.jpg',
@@ -268,8 +267,7 @@ const story03 = StoryModel(
     'සීයා මෘදුව බිනුව නවත්වන දර්ශනයක්.',
     'බිනු පසුපසට ගොස් ආරක්ෂිතව සිටින දර්ශනයක්.',
   ],
-  parentActivity:
-      'ගෙදර ඇති ආරක්ෂිත සහ අනතුරුදායක දේවල් දරුවාට පෙන්වන්න.\n'
+  parentActivity: 'ගෙදර ඇති ආරක්ෂිත සහ අනතුරුදායක දේවල් දරුවාට පෙන්වන්න.\n'
       'විදුලි පේනු, කත්තරිය, ගිනිකූරු වැනි දේවල් ළඟ නොයන්නේ ඇයිද කියා කතා කරන්න.\n'
       '"අනතුරක් නම් කාට කියන්නද?" කියා දරුවාගෙන් අහන්න.',
 );
@@ -296,7 +294,7 @@ const story04 = StoryModel(
       audioPath: 'assets/audio/story_04/page_03.mp3',
     ),
     StoryScriptPage(
-      text:'කවි ඇහුවා,\n'
+      text: 'කවි ඇහුවා,\n'
           '"ඔයා දුකින්ද?"',
       imagePath: 'assets/images/story_04/page_04.jpg',
       audioPath: 'assets/audio/story_04/page_04.mp3',
@@ -319,7 +317,7 @@ const story04 = StoryModel(
       audioPath: 'assets/audio/story_04/page_07.mp3',
     ),
     StoryScriptPage(
-      text:'රවි සතුටු වුණා.\n'
+      text: 'රවි සතුටු වුණා.\n'
           'කවි හොඳ මිතුරෙක් වුණා.',
       imagePath: 'assets/images/story_04/page_08.jpg',
       audioPath: 'assets/audio/story_04/page_08.mp3',
@@ -368,8 +366,7 @@ const story04 = StoryModel(
     'දෙදෙනා එකට බෝලය සොයන දර්ශනයක්.',
     'රවි සතුටින් හිනාවෙන දර්ශනයක්.',
   ],
-  parentActivity:
-      'දරුවා සමඟ හැඟීම් ගැන කතා කරන්න.\n'
+  parentActivity: 'දරුවා සමඟ හැඟීම් ගැන කතා කරන්න.\n'
       '"ඔයා දුකින් ඉන්නකොට කාට කියනවාද?" කියා අහන්න.\n'
       'දරුවාගේ මිතුරෙකු ගැන කතා කර, "ඔයාගේ යාළුවා දුකින් ඉන්නකොට ඔයා මොනවා කරනවාද?" යැයි විමසන්න.',
 );
@@ -392,7 +389,7 @@ const story05 = StoryModel(
       audioPath: 'assets/audio/story_05/page_01.mp3',
     ),
     StoryScriptPage(
-      text:'ඇය කිව්වා,\n'
+      text: 'ඇය කිව්වා,\n'
           '"අම්මා, වැස්ස වැටෙනවා."',
       imagePath: 'assets/images/story_05/page_02.jpg',
       audioPath: 'assets/audio/story_05/page_02.mp3',
@@ -414,7 +411,7 @@ const story05 = StoryModel(
       audioPath: 'assets/audio/story_05/page_05.mp3',
     ),
     StoryScriptPage(
-      text:'නෙතු වැස්ස හඬ අහලා සතුටු වුණා.',
+      text: 'නෙතු වැස්ස හඬ අහලා සතුටු වුණා.',
       imagePath: 'assets/images/story_05/page_06.jpg',
       audioPath: 'assets/audio/story_05/page_06.mp3',
     ),
@@ -494,7 +491,7 @@ const story06 = StoryModel(
       audioPath: 'assets/audio/story_06/page_03.mp3',
     ),
     StoryScriptPage(
-      text:'සනුත් අත් තට්ටු කළා.',
+      text: 'සනුත් අත් තට්ටු කළා.',
       imagePath: 'assets/images/story_06/page_04.jpg',
       audioPath: 'assets/audio/story_06/page_04.mp3',
     ),
@@ -548,8 +545,7 @@ const story06 = StoryModel(
     'ළමයි ගීයක් ගයද්දී සනු සතුටින් අත් තට්ටු කරන දර්ශනයක්.',
     'සනු සතුටින් ගෙදර යන දර්ශනයක්.',
   ],
-  parentActivity:
-      'දරුවා සමඟ පාසල ගැන කතා කරන්න.\n'
+  parentActivity: 'දරුවා සමඟ පාසල ගැන කතා කරන්න.\n'
       '"ඔයාගේ ගුරුවරියගේ නම මොකද?" "ඔයාගේ යාළුවෝ කවුද?" කියා අහන්න.\n'
       'පාසලේ ළමයෙකුගේ දෙස, ගුරුවරිය, පාසල යන පින්තූර ඇඟිල්ලෙන් පෙන්නන්නට කියන්න.',
 );

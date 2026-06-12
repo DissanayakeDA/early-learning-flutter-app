@@ -15,7 +15,8 @@ class PatternContinueScene extends StatefulWidget {
   State<PatternContinueScene> createState() => _PatternContinueSceneState();
 }
 
-class _PatternContinueSceneState extends State<PatternContinueScene> with TickerProviderStateMixin {
+class _PatternContinueSceneState extends State<PatternContinueScene>
+    with TickerProviderStateMixin {
   late final PatternContinueAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -28,7 +29,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
   // AB pattern: leaf, flower, leaf, flower, leaf.
   final String _leafPath = 'assets/images/math-func/leafy.png';
   final String _flowerPath = 'assets/images/math-func/flower-awake.jpg';
-  final String _starPath = 'assets/images/math-func/seed.jpg'; // Using seed as the "star/other" option
+  final String _starPath =
+      'assets/images/math-func/seed.jpg'; // Using seed as the "star/other" option
 
   @override
   void initState() {
@@ -40,10 +42,13 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
       zone: 'pattern_path',
       concept: 'pattern_continue',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    
-    _bounceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    _bounceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 600));
   }
 
   @override
@@ -56,7 +61,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
 
   void _onOptionSelected(String optionPath) {
     if (_completed) return;
-    
+
     if (optionPath == _leafPath) {
       _attempt.recordAction(true);
       GameSounds.correct();
@@ -91,7 +96,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
           GameAsset(
             'assets/images/math-func/flower-garden.svg', // Or .jpg
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
+            errorBuilder: (_, __, ___) =>
+                Container(color: Colors.lightGreen[100]),
           ),
           Container(color: Colors.black.withOpacity(0.15)),
           SafeArea(
@@ -100,11 +106,12 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
                 const SizedBox(height: 20),
                 MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                 const Spacer(flex: 2),
-                
+
                 // Pattern Area
                 Container(
                   margin: const EdgeInsets.symmetric(horizontal: 24),
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                  padding:
+                      const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.85),
                     borderRadius: BorderRadius.circular(24),
@@ -132,9 +139,9 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
                     ],
                   ),
                 ),
-                
+
                 const Spacer(flex: 1),
-                
+
                 // Options Area
                 if (!_completed)
                   Row(
@@ -147,12 +154,11 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
                       _buildOption(_starPath),
                     ],
                   ),
-                  
+
                 const Spacer(flex: 2),
               ],
             ),
           ),
-          
           if (_completed)
             Positioned(
               bottom: 24,
@@ -183,10 +189,15 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
       decoration: BoxDecoration(
         color: Colors.grey[300],
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.grey, width: 2, style: BorderStyle.solid),
+        border:
+            Border.all(color: Colors.grey, width: 2, style: BorderStyle.solid),
       ),
       child: const Center(
-        child: Text('?', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.black54)),
+        child: Text('?',
+            style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54)),
       ),
     );
   }
@@ -203,7 +214,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
           borderRadius: BorderRadius.circular(16),
           border: Border.all(color: Colors.brown.withOpacity(0.5), width: 3),
           boxShadow: const [
-            BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
+            BoxShadow(
+                color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
           ],
         ),
         child: Image.asset(

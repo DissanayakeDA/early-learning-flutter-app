@@ -70,7 +70,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       duration: const Duration(milliseconds: 400),
     );
     _correctPulseAnim = Tween<double>(begin: 1.0, end: 1.12).animate(
-      CurvedAnimation(parent: _correctPulseController, curve: Curves.elasticOut),
+      CurvedAnimation(
+          parent: _correctPulseController, curve: Curves.elasticOut),
     );
   }
 
@@ -140,7 +141,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final totalSteps = (estimatedSeconds * 1000) / intervalMs;
     final increment = 1.0 / totalSteps;
 
-    _audioTimer = Timer.periodic(const Duration(milliseconds: intervalMs), (timer) {
+    _audioTimer =
+        Timer.periodic(const Duration(milliseconds: intervalMs), (timer) {
       setState(() {
         if (_audioProgress < 1.0) {
           _audioProgress += increment;
@@ -229,7 +231,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
                         color: const Color(0xFF0D8B6F),
-                        fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
+                        fontFamily:
+                            Theme.of(context).textTheme.bodyLarge?.fontFamily,
                       ),
                     ),
                   ],
@@ -242,7 +245,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                     fontWeight: FontWeight.bold,
                     color: const Color(0xFF5D4037),
                     height: 1.4,
-                    fontFamily: Theme.of(context).textTheme.bodyLarge?.fontFamily,
+                    fontFamily:
+                        Theme.of(context).textTheme.bodyLarge?.fontFamily,
                   ),
                   textAlign: TextAlign.center,
                 ),
@@ -266,10 +270,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                               colors: [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
                             ),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFF80CBC4), width: 2.5),
+                            border: Border.all(
+                                color: const Color(0xFF80CBC4), width: 2.5),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFF80CBC4).withValues(alpha: 0.15),
+                                color: const Color(0xFF80CBC4)
+                                    .withValues(alpha: 0.15),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -318,10 +324,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                               colors: [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
                             ),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0xFFFFB74D), width: 2.5),
+                            border: Border.all(
+                                color: const Color(0xFFFFB74D), width: 2.5),
                             boxShadow: [
                               BoxShadow(
-                                color: const Color(0xFFFFB74D).withValues(alpha: 0.15),
+                                color: const Color(0xFFFFB74D)
+                                    .withValues(alpha: 0.15),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
                               ),
@@ -488,17 +496,20 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     // Image content
     Widget imageWidget = imagePath != null
         ? Image.asset(imagePath, fit: BoxFit.contain)
-        : Text(label, style: const TextStyle(fontSize: 52), textAlign: TextAlign.center);
+        : Text(label,
+            style: const TextStyle(fontSize: 52), textAlign: TextAlign.center);
 
     // Animation
     Widget animatedImage;
     if ((isSelected && isCorrect) || isCorrectReveal) {
-      animatedImage = ScaleTransition(scale: _correctPulseAnim, child: imageWidget);
+      animatedImage =
+          ScaleTransition(scale: _correctPulseAnim, child: imageWidget);
     } else if (!isSelected && !isCorrectReveal) {
       animatedImage = AnimatedBuilder(
         animation: _bounceAnim,
         builder: (ctx, child) => Transform.translate(
-          offset: Offset(0, index.isEven ? _bounceAnim.value : -_bounceAnim.value),
+          offset:
+              Offset(0, index.isEven ? _bounceAnim.value : -_bounceAnim.value),
           child: child,
         ),
         child: imageWidget,
@@ -619,7 +630,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         : [];
     final canGoNext = !hasChoices || (_isCorrectChoice == true);
 
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     // Animated Illustration
     final illustrationContainer = Container(
@@ -665,7 +677,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
               radius: 20,
               backgroundColor: const Color(0xFF0D8B6F),
               child: Icon(
-                _isPlayingAudio ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                _isPlayingAudio
+                    ? Icons.pause_rounded
+                    : Icons.play_arrow_rounded,
                 color: Colors.white,
                 size: 26,
               ),
@@ -731,8 +745,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     );
 
     final hasImageChoices =
-        choices.isNotEmpty &&
-        choices.every((c) => c['imagePath'] != null);
+        choices.isNotEmpty && choices.every((c) => c['imagePath'] != null);
 
     // Choices Widget
     final choicesWidget = hasImageChoices
@@ -972,8 +985,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   disabledBackgroundColor: Colors.grey.shade200,
                   disabledForegroundColor: Colors.grey.shade400,
                   elevation: 2,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: BorderSide(
@@ -993,15 +1006,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   ],
                 ),
               ),
-
               Container(
-                padding: const EdgeInsets.symmetric(
-                    horizontal: 16, vertical: 8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
                   color: const Color(0xFFE0F2F1),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                      color: const Color(0xFFB2DFDB), width: 1.5),
+                  border:
+                      Border.all(color: const Color(0xFFB2DFDB), width: 1.5),
                 ),
                 child: Text(
                   'පිටුව ${_currentPageIndex + 1} / ${pages.length}',
@@ -1012,7 +1024,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   ),
                 ),
               ),
-
               ElevatedButton(
                 onPressed: canGoNext
                     ? () {
@@ -1029,8 +1040,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   disabledBackgroundColor: Colors.grey.shade300,
                   disabledForegroundColor: Colors.grey.shade500,
                   elevation: 4,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
@@ -1039,8 +1050,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   children: [
                     Text(
                       isLastPage ? 'අවසන්' : 'මීළඟ පිටුව',
-                      style:
-                          const TextStyle(fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(width: 4),
                     Icon(

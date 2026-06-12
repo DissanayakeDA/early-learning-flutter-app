@@ -55,8 +55,9 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     _entranceFade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeIn),
     );
-    Future.delayed(const Duration(milliseconds: 200),
-        () { if (mounted) _entranceCtrl.forward(); });
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   @override
@@ -180,7 +181,8 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Flexible(
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      child: MascotGuide(
+                          text: _subtitle, imageAsset: _mascotAsset),
                     ),
                     const SizedBox(height: 10),
                     _buildPiecesRow(wrap: true),
@@ -310,7 +312,8 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
             scale: _successAnim,
             child: SharedNextButton(
               onPressed: () => Navigator.of(context).pushReplacement(
-                MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
+                MaterialPageRoute(
+                    builder: (_) => const ShapeHouseLevelListScreen()),
               ),
             ),
           ),

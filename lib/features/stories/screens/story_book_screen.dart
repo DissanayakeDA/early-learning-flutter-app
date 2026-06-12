@@ -61,7 +61,11 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       _audioFinished = false;
     });
     _audioTimer = Timer(duration, () {
-      if (mounted) setState(() { _audioPlaying = false; _audioFinished = true; });
+      if (mounted)
+        setState(() {
+          _audioPlaying = false;
+          _audioFinished = true;
+        });
     });
   }
 
@@ -224,7 +228,6 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                 ),
               ),
             ),
-
           ],
         ),
       ),
@@ -369,9 +372,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  _audioPlaying
-                                      ? 'නතර කරන්න'
-                                      : 'සවන් දෙමු',
+                                  _audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
@@ -523,7 +524,15 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
 
 // ─── Page type model ──────────────────────────────────────────────────────────
 
-enum _PageType { cover, story, vocabulary, vocabWord, question, speakAfterMe, parentActivity }
+enum _PageType {
+  cover,
+  story,
+  vocabulary,
+  vocabWord,
+  question,
+  speakAfterMe,
+  parentActivity
+}
 
 class _BookPage {
   const _BookPage({required this.type, this.index = 0});
@@ -625,7 +634,8 @@ class _CoverLeftPage extends StatelessWidget {
         ),
       ),
       child: const Center(
-        child: Icon(Icons.menu_book_rounded, size: 100, color: Color(0xFF00695C)),
+        child:
+            Icon(Icons.menu_book_rounded, size: 100, color: Color(0xFF00695C)),
       ),
     );
   }
@@ -648,13 +658,21 @@ class _CoverRightPage extends StatelessWidget {
       child: Stack(
         children: [
           // Decorative background circles
-          const Positioned(top: -24, right: -24,
+          const Positioned(
+              top: -24,
+              right: -24,
               child: _BgCircle(80, Color(0xFFFFEB3B), 0.28)),
-          const Positioned(bottom: -18, left: -18,
+          const Positioned(
+              bottom: -18,
+              left: -18,
               child: _BgCircle(64, Color(0xFF0D8B6F), 0.16)),
-          const Positioned(top: 44, left: -14,
+          const Positioned(
+              top: 44,
+              left: -14,
               child: _BgCircle(38, Color(0xFFFF7043), 0.20)),
-          const Positioned(bottom: 44, right: 24,
+          const Positioned(
+              bottom: 44,
+              right: 24,
               child: _BgCircle(22, Color(0xFF1565C0), 0.18)),
 
           // Content
@@ -666,7 +684,8 @@ class _CoverRightPage extends StatelessWidget {
               children: [
                 // Theme chip
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
                     color: const Color(0xFF0D8B6F),
                     borderRadius: BorderRadius.circular(20),
@@ -962,8 +981,8 @@ class _StoryTextPage extends StatelessWidget {
               GestureDetector(
                 onTap: onPlay,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
                     color: audioPlaying
                         ? const Color(0xFFFF8F00)
@@ -1048,14 +1067,16 @@ class _SectionIconPage extends StatelessWidget {
       child: Stack(
         children: [
           // Background decoration circles
-          const Positioned(top: -32, right: -32,
-              child: _BgCircle(130, Colors.white, 0.10)),
-          const Positioned(bottom: -22, left: -22,
+          const Positioned(
+              top: -32, right: -32, child: _BgCircle(130, Colors.white, 0.10)),
+          const Positioned(
+              bottom: -22,
+              left: -22,
               child: _BgCircle(100, Colors.white, 0.08)),
-          const Positioned(top: 22, left: 16,
-              child: _BgCircle(32, Colors.white, 0.13)),
-          const Positioned(bottom: 28, right: 28,
-              child: _BgCircle(20, Colors.white, 0.16)),
+          const Positioned(
+              top: 22, left: 16, child: _BgCircle(32, Colors.white, 0.13)),
+          const Positioned(
+              bottom: 28, right: 28, child: _BgCircle(20, Colors.white, 0.16)),
 
           // Content
           Center(
@@ -1104,8 +1125,8 @@ class _SectionIconPage extends StatelessWidget {
 
                 // Subtitle pill
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 7),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.20),
                     borderRadius: BorderRadius.circular(24),
@@ -1148,16 +1169,20 @@ class _VocabIntroPage extends StatelessWidget {
       child: Stack(
         children: [
           // Decorative letter bubbles
-          const Positioned(top: 12, right: 14,
-              child: _LetterBubble('A', Color(0xFF1565C0))),
-          const Positioned(top: 52, right: 60,
-              child: _LetterBubble('ක', Color(0xFF0D8B6F))),
-          const Positioned(bottom: 16, right: 18,
+          const Positioned(
+              top: 12, right: 14, child: _LetterBubble('A', Color(0xFF1565C0))),
+          const Positioned(
+              top: 52, right: 60, child: _LetterBubble('ක', Color(0xFF0D8B6F))),
+          const Positioned(
+              bottom: 16,
+              right: 18,
               child: _LetterBubble('B', Color(0xFFE65100))),
-          const Positioned(bottom: 52, left: 14,
+          const Positioned(
+              bottom: 52,
+              left: 14,
               child: _LetterBubble('ම', Color(0xFF6A1B9A))),
-          const Positioned(top: 16, left: 48,
-              child: _LetterBubble('C', Color(0xFF00838F))),
+          const Positioned(
+              top: 16, left: 48, child: _LetterBubble('C', Color(0xFF00838F))),
 
           // Main content
           Center(
@@ -1166,8 +1191,8 @@ class _VocabIntroPage extends StatelessWidget {
               children: [
                 // Count badge
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 24, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                   decoration: BoxDecoration(
                     color: const Color(0xFF1565C0),
                     borderRadius: BorderRadius.circular(24),
@@ -1201,8 +1226,8 @@ class _VocabIntroPage extends StatelessWidget {
                 const SizedBox(height: 12),
 
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 18, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.70),
                     borderRadius: BorderRadius.circular(14),
@@ -1264,8 +1289,7 @@ class _VocabWordImagePage extends StatelessWidget {
             top: 10,
             left: 10,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
                 color: const Color(0xFF1565C0).withValues(alpha: 0.90),
                 borderRadius: BorderRadius.circular(20),
@@ -1287,8 +1311,7 @@ class _VocabWordImagePage extends StatelessWidget {
             right: 10,
             bottom: 10,
             child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
               decoration: BoxDecoration(
                 color: const Color(0xFF1565C0),
                 borderRadius: BorderRadius.circular(18),
@@ -1346,18 +1369,15 @@ class _VocabWordTextPage extends StatelessWidget {
       child: Stack(
         children: [
           const Positioned(
-              top: -28, right: -28,
-              child: _BgCircle(110, Colors.white, 0.08)),
+              top: -28, right: -28, child: _BgCircle(110, Colors.white, 0.08)),
           const Positioned(
-              bottom: -32, left: -32,
+              bottom: -32,
+              left: -32,
               child: _BgCircle(130, Colors.white, 0.06)),
           const Positioned(
-              top: 30, left: 12,
-              child: _BgCircle(28, Colors.white, 0.12)),
+              top: 30, left: 12, child: _BgCircle(28, Colors.white, 0.12)),
           const Positioned(
-              bottom: 36, right: 18,
-              child: _BgCircle(20, Colors.white, 0.10)),
-
+              bottom: 36, right: 18, child: _BgCircle(20, Colors.white, 0.10)),
           Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
@@ -1366,8 +1386,8 @@ class _VocabWordTextPage extends StatelessWidget {
                 children: [
                   // "say it" prompt
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     decoration: BoxDecoration(
                       color: Colors.white.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(20),
@@ -1530,8 +1550,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                     child: Text(
                       'චිත්‍රය දෙස බලලා ඔයාගේ පිළිතුර කියන්න!',
                       style: TextStyle(
-                          color: Colors.grey[700],
-                          fontWeight: FontWeight.w600),
+                          color: Colors.grey[700], fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -1701,7 +1720,6 @@ class _ParentActivityPage extends StatelessWidget {
               bottom: -24,
               left: -24,
               child: _BgCircle(110, Color(0xFFFF8F00), 0.07)),
-
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
             child: Column(
@@ -1785,14 +1803,13 @@ class _ParentActivityPage extends StatelessWidget {
 
                 // ── Completion badge ───────────────────────────────
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF8F00).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                        color:
-                            const Color(0xFFFF8F00).withValues(alpha: 0.30)),
+                        color: const Color(0xFFFF8F00).withValues(alpha: 0.30)),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,

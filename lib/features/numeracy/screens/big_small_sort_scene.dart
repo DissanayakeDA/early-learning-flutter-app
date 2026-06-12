@@ -181,7 +181,9 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
                     SizedBox(height: topPad),
                     MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                     SizedBox(height: gap1),
-                    Expanded(child: _buildBasketRow(120)), // 120 is just a fallback height parameter, the basket row itself uses layoutbuilder inside anyway or expands
+                    Expanded(
+                        child: _buildBasketRow(
+                            120)), // 120 is just a fallback height parameter, the basket row itself uses layoutbuilder inside anyway or expands
                     SizedBox(height: gap2),
                     if (!_completed)
                       SizedBox(height: itemsH, child: _buildItemsArea()),

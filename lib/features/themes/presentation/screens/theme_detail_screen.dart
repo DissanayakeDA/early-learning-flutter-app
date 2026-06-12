@@ -1,0 +1,521 @@
+import 'package:flutter/material.dart';
+import '../../models/theme_module.dart';
+import '../../models/theme_activity.dart';
+import 'theme_story_screen.dart';
+import 'theme_game_screen.dart';
+import 'avurudu_node_painters.dart';
+import 'games/avurudu_moon_game.dart';
+import 'games/avurudu_dawn_game.dart';
+import 'games/avurudu_temple_game.dart';
+import 'games/avurudu_hearth_game.dart';
+import 'games/avurudu_sweets_game.dart';
+import 'games/avurudu_work_game.dart';
+import 'games/avurudu_plant_game.dart';
+import 'games/avurudu_work_bag_game.dart';
+import 'games/avurudu_elders_game.dart';
+import 'games/avurudu_koha_game.dart';
+import 'games/avurudu_prep_game.dart';
+
+class ThemeDetailScreen extends StatefulWidget {
+  final ThemeModule module;
+
+  const ThemeDetailScreen({super.key, required this.module});
+
+  @override
+  State<ThemeDetailScreen> createState() => _ThemeDetailScreenState();
+}
+
+class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
+  @override
+  Widget build(BuildContext context) {
+    int completedCount =
+        widget.module.activities.where((a) => a.isCompleted).length;
+    double progress = widget.module.activities.isEmpty
+        ? 0
+        : completedCount / widget.module.activities.length;
+
+    return Scaffold(
+      backgroundColor: Colors.green[50],
+      appBar: AppBar(
+        title: Text(widget.module.sinhalaTitle,
+            style: const TextStyle(fontWeight: FontWeight.bold)),
+        backgroundColor: Colors.green[400],
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Stack(
+        children: [
+          // Background image
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/avurudu_map_bg.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return Container(color: const Color(0xFFE8F5E9));
+              },
+            ),
+          ),
+          // Dark overlay for readability
+          Positioned.fill(
+            child: Container(color: Colors.black.withValues(alpha: 0.15)),
+          ),
+
+          // Activity nodes on the map
+          ListView.builder(
+            padding: const EdgeInsets.fromLTRB(16.0, 90.0, 16.0, 40.0),
+            itemCount: widget.module.activities.length,
+            itemBuilder: (context, index) {
+              final activity = widget.module.activities[index];
+              final isLeft = index % 2 == 0;
+
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Align(
+                    alignment:
+                        isLeft ? Alignment.centerLeft : Alignment.centerRight,
+                    child: Padding(
+                      padding: EdgeInsets.only(
+                        left: isLeft ? 16.0 : 0.0,
+                        right: !isLeft ? 16.0 : 0.0,
+                      ),
+                      child: GestureDetector(
+                        onTap: () => _navigateToGame(context, activity),
+                        child: SizedBox(
+                          width: 140,
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Container(
+                                width: 140,
+                                height: 140,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 10,
+                                        offset: Offset(0, 5))
+                                  ],
+                                ),
+                                clipBehavior: Clip.hardEdge,
+                                child: Stack(
+                                  children: [
+                                    Positioned.fill(
+                                      child: activity.id.startsWith('avurudu_')
+                                          ? AvuruduNodeIcon(
+                                              activityId: activity.id)
+                                          : Image.asset(
+                                              _getImagePathForActivity(
+                                                  activity.id),
+                                              fit: BoxFit.cover,
+                                              width: 140,
+                                              height: 140,
+                                              errorBuilder: (context, error,
+                                                      stackTrace) =>
+                                                  Center(
+                                                child: Text(
+                                                  _getEmojiForActivity(
+                                                      activity.id),
+                                                  style: const TextStyle(
+                                                      fontSize: 60),
+                                                ),
+                                              ),
+                                            ),
+                                    ),
+                                    // Number sequence badge
+                                    Positioned(
+                                      top: 8,
+                                      left: 8,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 5),
+                                        decoration: BoxDecoration(
+                                          color: Colors.orange.shade700,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Colors.black26,
+                                              blurRadius: 4,
+                                              offset: Offset(0, 2),
+                                            )
+                                          ],
+                                        ),
+                                        child: Text(
+                                          '${index + 1}',
+                                          style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 13,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    if (activity.isCompleted)
+                                      Positioned(
+                                        top: 8,
+                                        right: 8,
+                                        child: Container(
+                                          padding: const EdgeInsets.all(4),
+                                          decoration: const BoxDecoration(
+                                            color: Colors.green,
+                                            shape: BoxShape.circle,
+                                          ),
+                                          child: const Icon(
+                                            Icons.check,
+                                            color: Colors.white,
+                                            size: 20,
+                                          ),
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.85),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  activity.title,
+                                  style: const TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.bold,
+                                    color: Colors.black87,
+                                  ),
+                                  textAlign: TextAlign.center,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (index < widget.module.activities.length - 1)
+                    MapPathConnector(fromLeftToRight: isLeft),
+                ],
+              );
+            },
+          ),
+
+          // Top progress overlay
+          Positioned(
+            top: 10,
+            left: 20,
+            right: 20,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.92),
+                borderRadius: BorderRadius.circular(20),
+                boxShadow: const [
+                  BoxShadow(
+                      color: Colors.black12,
+                      blurRadius: 8,
+                      offset: Offset(0, 4))
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        'අවසන් කළ චාරිත්‍ර',
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.green[800],
+                        ),
+                      ),
+                      Text(
+                        '$completedCount / ${widget.module.activities.length}',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.green[950],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 10,
+                      backgroundColor: Colors.grey[300],
+                      valueColor:
+                          AlwaysStoppedAnimation<Color>(Colors.green[600]!),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getEmojiForActivity(String id) {
+    switch (id) {
+      case 'avurudu_koha':
+        return '🐦';
+      case 'avurudu_prep':
+        return '🧹';
+      case 'avurudu_moon':
+        return '🌙';
+      case 'avurudu_dawn':
+        return '🥛';
+      case 'avurudu_temple':
+        return '🌸';
+      case 'avurudu_hearth':
+        return '🔥';
+      case 'avurudu_sweets':
+        return '🥨';
+      case 'avurudu_table':
+        return '🍚';
+      case 'avurudu_elders':
+        return '🙏';
+      case 'avurudu_work':
+        return '💼';
+      case 'avurudu_plant':
+        return '🌱';
+      default:
+        return '⭐';
+    }
+  }
+
+  String _getImagePathForActivity(String id) {
+    if (id.startsWith('avurudu_')) {
+      return '';
+    }
+    switch (id) {
+      case 'avurudu_koha':
+        return 'assets/images/avurudu_koha.png';
+      case 'avurudu_prep':
+        return 'assets/images/avurudu_prep.png';
+      case 'avurudu_moon':
+        return 'assets/images/avurudu_moon.jpg';
+      case 'avurudu_dawn':
+        return 'assets/images/avurudu_dawn.jpg';
+      case 'avurudu_temple':
+        return 'assets/images/avurudu_temple.png';
+      case 'avurudu_hearth':
+        return 'assets/images/avurudu_hearth.png';
+      case 'avurudu_sweets':
+        return 'assets/images/sweets.png';
+      case 'avurudu_table':
+        return 'assets/images/avurudu_table.jpg';
+      case 'avurudu_elders':
+        return 'assets/images/avurudu_elders.jpg';
+      case 'avurudu_work':
+        return 'assets/images/avurudu_work.png';
+      case 'avurudu_plant':
+        return 'assets/images/avurudu_plant.png';
+      default:
+        return 'assets/images/avurudu_moon.jpg';
+    }
+  }
+
+  void _navigateToGame(BuildContext context, ThemeActivity activity) {
+    if (activity.gameType == ThemeGameType.storybook) {
+      Navigator.push(
+              context,
+              PageCurlRoute(
+                  builder: (_) => ThemeStoryScreen(activity: activity)))
+          .then((_) => setState(() {}));
+    } else if (activity.gameType == ThemeGameType.custom) {
+      Widget customGame;
+      switch (activity.id) {
+        case 'avurudu_koha':
+          customGame =
+              AvuruduKohaGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_prep':
+          customGame =
+              AvuruduPrepGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_moon':
+          customGame =
+              AvuruduMoonGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_dawn':
+          customGame =
+              AvuruduDawnGame(activity: activity, module: widget.module);
+          break;
+
+        case 'avurudu_temple':
+          customGame =
+              AvuruduTempleGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_hearth':
+          customGame =
+              AvuruduHearthGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_sweets':
+          customGame =
+              AvuruduSweetsGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_table':
+          customGame =
+              AvuruduWorkGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_work':
+          customGame =
+              AvuruduWorkBagGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_elders':
+          customGame =
+              AvuruduEldersGame(activity: activity, module: widget.module);
+          break;
+        case 'avurudu_plant':
+          customGame =
+              AvuruduPlantGame(activity: activity, module: widget.module);
+          break;
+        default:
+          customGame = ThemeGameScreen(activity: activity);
+      }
+      Navigator.push(context, PageCurlRoute(builder: (_) => customGame))
+          .then((_) => setState(() {}));
+    } else {
+      Navigator.push(
+              context,
+              PageCurlRoute(
+                  builder: (_) => ThemeGameScreen(activity: activity)))
+          .then((_) => setState(() {}));
+    }
+  }
+}
+
+// ── Scale & Fade transition ──────────────────────────────────────────
+/// A custom [PageRoute] that uses a smooth scale and fade transition
+/// for navigating between screens.
+class PageCurlRoute<T> extends PageRouteBuilder<T> {
+  final WidgetBuilder builder;
+
+  PageCurlRoute({required this.builder})
+      : super(
+          pageBuilder: (context, animation, secondaryAnimation) =>
+              builder(context),
+          transitionDuration: const Duration(milliseconds: 350),
+          reverseTransitionDuration: const Duration(milliseconds: 250),
+          transitionsBuilder: (context, animation, secondaryAnimation, child) {
+            final curved = CurvedAnimation(
+              parent: animation,
+              curve: Curves.easeOutCubic,
+              reverseCurve: Curves.easeInCubic,
+            );
+            return FadeTransition(
+              opacity: curved,
+              child: ScaleTransition(
+                scale: Tween<double>(begin: 0.95, end: 1.0).animate(curved),
+                child: child,
+              ),
+            );
+          },
+        );
+}
+
+class MapPathConnector extends StatelessWidget {
+  final bool fromLeftToRight;
+
+  const MapPathConnector({super.key, required this.fromLeftToRight});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 70,
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 50),
+      child: CustomPaint(
+        painter: PathPainter(fromLeftToRight: fromLeftToRight),
+      ),
+    );
+  }
+}
+
+class PathPainter extends CustomPainter {
+  final bool fromLeftToRight;
+
+  PathPainter({required this.fromLeftToRight});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.65)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+
+    final path = Path();
+    if (fromLeftToRight) {
+      path.moveTo(size.width * 0.15, 0);
+      path.cubicTo(
+        size.width * 0.15,
+        size.height * 0.5,
+        size.width * 0.85,
+        size.height * 0.5,
+        size.width * 0.85,
+        size.height,
+      );
+    } else {
+      path.moveTo(size.width * 0.85, 0);
+      path.cubicTo(
+        size.width * 0.85,
+        size.height * 0.5,
+        size.width * 0.15,
+        size.height * 0.5,
+        size.width * 0.15,
+        size.height,
+      );
+    }
+
+    // Draw dashed path
+    const dashWidth = 8.0;
+    const dashSpace = 6.0;
+    double distance = 0.0;
+    final pathMetrics = path.computeMetrics();
+    for (final pdf in pathMetrics) {
+      while (distance < pdf.length) {
+        canvas.drawPath(
+          pdf.extractPath(distance, distance + dashWidth),
+          paint,
+        );
+        distance += dashWidth + dashSpace;
+      }
+    }
+
+    // Draw arrowhead at the end
+    final arrowPaint = Paint()
+      ..color = Colors.orange.shade600
+      ..style = PaintingStyle.fill;
+
+    if (fromLeftToRight) {
+      final arrowPath = Path()
+        ..moveTo(size.width * 0.85, size.height)
+        ..lineTo(size.width * 0.80, size.height - 12)
+        ..lineTo(size.width * 0.90, size.height - 12)
+        ..close();
+      canvas.drawPath(arrowPath, arrowPaint);
+    } else {
+      final arrowPath = Path()
+        ..moveTo(size.width * 0.15, size.height)
+        ..lineTo(size.width * 0.10, size.height - 12)
+        ..lineTo(size.width * 0.20, size.height - 12)
+        ..close();
+      canvas.drawPath(arrowPath, arrowPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}

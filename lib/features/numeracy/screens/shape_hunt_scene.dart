@@ -9,7 +9,12 @@ import '../widgets/tappable_shape_object.dart';
 import 'shape_house_level_list_screen.dart';
 
 class _HuntObject {
-  const _HuntObject({required this.id, required this.emoji, required this.isCircle, required this.top, required this.left});
+  const _HuntObject(
+      {required this.id,
+      required this.emoji,
+      required this.isCircle,
+      required this.top,
+      required this.left});
   final String id;
   final String emoji;
   final bool isCircle;
@@ -21,7 +26,8 @@ const List<_HuntObject> _objects = [
   _HuntObject(id: 'ball', emoji: '⚽', isCircle: true, top: 0.10, left: 0.12),
   _HuntObject(id: 'clock', emoji: '🕐', isCircle: true, top: 0.10, left: 0.62),
   _HuntObject(id: 'plate', emoji: '🍽️', isCircle: true, top: 0.42, left: 0.36),
-  _HuntObject(id: 'window', emoji: '🪟', isCircle: false, top: 0.42, left: 0.08),
+  _HuntObject(
+      id: 'window', emoji: '🪟', isCircle: false, top: 0.42, left: 0.08),
   _HuntObject(id: 'door', emoji: '🚪', isCircle: false, top: 0.62, left: 0.66),
   _HuntObject(id: 'flag', emoji: '🚩', isCircle: false, top: 0.66, left: 0.40),
   _HuntObject(id: 'book', emoji: '📕', isCircle: false, top: 0.20, left: 0.40),
@@ -103,7 +109,8 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
         onPressed: () {
           Navigator.of(context).pop();
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
+            MaterialPageRoute(
+                builder: (_) => const ShapeHouseLevelListScreen()),
           );
         },
       );
@@ -122,21 +129,24 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
             errorBuilder: (_, __, ___) => Image.asset(
               'assets/images/math-func/picnic-background.svg',
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: Colors.orange[100]),
+              errorBuilder: (_, __, ___) =>
+                  Container(color: Colors.orange[100]),
             ),
           ),
           Container(color: Colors.black.withOpacity(0.12)),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
-                final double mascotH = (constraints.maxHeight * 0.16).clamp(72.0, 110.0);
+                final double mascotH =
+                    (constraints.maxHeight * 0.16).clamp(72.0, 110.0);
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     const SizedBox(height: 10),
                     SizedBox(
                       height: mascotH,
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      child: MascotGuide(
+                          text: _subtitle, imageAsset: _mascotAsset),
                     ),
                     Expanded(
                       child: LayoutBuilder(

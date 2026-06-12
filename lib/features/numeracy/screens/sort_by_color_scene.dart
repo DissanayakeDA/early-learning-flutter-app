@@ -11,12 +11,30 @@ import '../widgets/shared_next_button.dart';
 import 'sort_by_shape_scene.dart';
 
 const List<SortItem> _allItems = [
-  SortItem(id: 'red1', imagePath: 'assets/images/math-func/redf1.jpg', category: SortCategory.colorRed),
-  SortItem(id: 'red2', imagePath: 'assets/images/math-func/redf2.jpg', category: SortCategory.colorRed),
-  SortItem(id: 'yellow1', imagePath: 'assets/images/math-func/yellowf1.jpg', category: SortCategory.colorYellow),
-  SortItem(id: 'yellow2', imagePath: 'assets/images/math-func/yellowf2.jpg', category: SortCategory.colorYellow),
-  SortItem(id: 'green1', imagePath: 'assets/images/math-func/greenf1.jpg', category: SortCategory.colorGreen),
-  SortItem(id: 'green2', imagePath: 'assets/images/math-func/greenf2.jpg', category: SortCategory.colorGreen),
+  SortItem(
+      id: 'red1',
+      imagePath: 'assets/images/math-func/redf1.jpg',
+      category: SortCategory.colorRed),
+  SortItem(
+      id: 'red2',
+      imagePath: 'assets/images/math-func/redf2.jpg',
+      category: SortCategory.colorRed),
+  SortItem(
+      id: 'yellow1',
+      imagePath: 'assets/images/math-func/yellowf1.jpg',
+      category: SortCategory.colorYellow),
+  SortItem(
+      id: 'yellow2',
+      imagePath: 'assets/images/math-func/yellowf2.jpg',
+      category: SortCategory.colorYellow),
+  SortItem(
+      id: 'green1',
+      imagePath: 'assets/images/math-func/greenf1.jpg',
+      category: SortCategory.colorGreen),
+  SortItem(
+      id: 'green2',
+      imagePath: 'assets/images/math-func/greenf2.jpg',
+      category: SortCategory.colorGreen),
 ];
 
 class SortByColorScene extends StatefulWidget {
@@ -26,10 +44,11 @@ class SortByColorScene extends StatefulWidget {
   State<SortByColorScene> createState() => _SortByColorSceneState();
 }
 
-class _SortByColorSceneState extends State<SortByColorScene> with TickerProviderStateMixin {
+class _SortByColorSceneState extends State<SortByColorScene>
+    with TickerProviderStateMixin {
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
-  
+
   final List<SortItem> _redBasket = [];
   final List<SortItem> _yellowBasket = [];
   final List<SortItem> _greenBasket = [];
@@ -56,11 +75,15 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
       concept: 'color_sorting',
       itemsTotal: _allItems.length,
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
-    _entranceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
-    _entranceSlide = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+    _entranceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 450));
+    _entranceSlide =
+        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
     );
     _entranceFade = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -81,7 +104,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
 
   void _onCorrectDrop(SortItem item) {
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
-    
+
     _attempt.recordDrop(true);
     GameSounds.correct();
 
@@ -133,7 +156,11 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
           GameAsset(
             'assets/images/math-func/market.svg', // Or market.jpg
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Image.asset('assets/images/math-func/market.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: Colors.blue[100])),
+            errorBuilder: (_, __, ___) => Image.asset(
+                'assets/images/math-func/market.jpg',
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    Container(color: Colors.blue[100])),
           ),
           Container(color: Colors.black.withOpacity(0.16)),
           SafeArea(
@@ -216,7 +243,8 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
   }
 
   Widget _buildDraggableItemsBox() {
-    final availableItems = _allItems.where((item) => !_sortedIds.contains(item.id)).toList();
+    final availableItems =
+        _allItems.where((item) => !_sortedIds.contains(item.id)).toList();
     if (availableItems.isEmpty) return const SizedBox.shrink();
 
     return ClipRect(
@@ -232,7 +260,10 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
               borderRadius: BorderRadius.circular(24),
               border: Border.all(color: Colors.white, width: 3),
               boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, -4)),
+                BoxShadow(
+                    color: Colors.black.withOpacity(0.1),
+                    blurRadius: 10,
+                    offset: const Offset(0, -4)),
               ],
             ),
             child: Wrap(
@@ -255,7 +286,6 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
       ),
     );
   }
-
 }
 
 class _ColorSortingBasket extends StatefulWidget {
@@ -275,14 +305,16 @@ class _ColorSortingBasket extends StatefulWidget {
   State<_ColorSortingBasket> createState() => _ColorSortingBasketState();
 }
 
-class _ColorSortingBasketState extends State<_ColorSortingBasket> with SingleTickerProviderStateMixin {
+class _ColorSortingBasketState extends State<_ColorSortingBasket>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _sparkleCtrl;
   bool _showSparkle = false;
 
   @override
   void initState() {
     super.initState();
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -302,14 +334,15 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket> with SingleTic
   @override
   Widget build(BuildContext context) {
     return DragTarget<SortItem>(
-      onWillAcceptWithDetails: (details) => details.data.category == widget.category,
+      onWillAcceptWithDetails: (details) =>
+          details.data.category == widget.category,
       onAcceptWithDetails: (details) {
         widget.onCorrectDrop(details.data);
         _triggerSparkle();
       },
       builder: (context, candidateData, _) {
         final bool isHovering = candidateData.isNotEmpty;
-        
+
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -321,7 +354,12 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket> with SingleTic
               width: isHovering ? 6 : 4,
             ),
             boxShadow: isHovering
-                ? [BoxShadow(color: widget.color.withOpacity(0.5), blurRadius: 20, spreadRadius: 5)]
+                ? [
+                    BoxShadow(
+                        color: widget.color.withOpacity(0.5),
+                        blurRadius: 20,
+                        spreadRadius: 5)
+                  ]
                 : [],
           ),
           child: Stack(
@@ -350,7 +388,8 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket> with SingleTic
                         item.imagePath,
                         width: 48,
                         height: 48,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.grey),
+                        errorBuilder: (_, __, ___) =>
+                            const Icon(Icons.star, color: Colors.grey),
                       );
                     }).toList(),
                   ),
@@ -363,7 +402,8 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket> with SingleTic
                       top: 10 + 20 * (1 - _sparkleCtrl.value),
                       child: Opacity(
                         opacity: 1 - _sparkleCtrl.value,
-                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 48),
+                        child: const Icon(Icons.star_rounded,
+                            color: Colors.amber, size: 48),
                       ),
                     );
                   },

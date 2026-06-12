@@ -12,14 +12,38 @@ import '../widgets/shared_next_button.dart';
 import '../widgets/sorting_basket.dart';
 
 const List<SortItem> _allItems = [
-  SortItem(id: 'apple', imagePath: 'assets/images/math-func/apple.png', category: SortCategory.fruit),
-  SortItem(id: 'banana', imagePath: 'assets/images/math-func/banana.png', category: SortCategory.fruit),
-  SortItem(id: 'mango', imagePath: 'assets/images/math-func/mango.png', category: SortCategory.fruit),
-  SortItem(id: 'carrot', imagePath: 'assets/images/math-func/carrot.png', category: SortCategory.vegetable),
-  SortItem(id: 'tomato', imagePath: 'assets/images/math-func/tomato.png', category: SortCategory.vegetable),
-  SortItem(id: 'eggplant', imagePath: 'assets/images/math-func/eggplant.png', category: SortCategory.vegetable),
-  SortItem(id: 'leafy', imagePath: 'assets/images/math-func/leafy.png', category: SortCategory.vegetable),
-  SortItem(id: 'pumpkin', imagePath: 'assets/images/math-func/pumpkin.png', category: SortCategory.vegetable),
+  SortItem(
+      id: 'apple',
+      imagePath: 'assets/images/math-func/apple.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'banana',
+      imagePath: 'assets/images/math-func/banana.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'mango',
+      imagePath: 'assets/images/math-func/mango.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'carrot',
+      imagePath: 'assets/images/math-func/carrot.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'tomato',
+      imagePath: 'assets/images/math-func/tomato.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'eggplant',
+      imagePath: 'assets/images/math-func/eggplant.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'leafy',
+      imagePath: 'assets/images/math-func/leafy.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'pumpkin',
+      imagePath: 'assets/images/math-func/pumpkin.png',
+      category: SortCategory.vegetable),
 ];
 
 class FruitVegetableSortScene extends StatefulWidget {
@@ -149,8 +173,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          GameAsset(
-            'assets/images/math-func/market.svg', fit: BoxFit.cover),
+          GameAsset('assets/images/math-func/market.svg', fit: BoxFit.cover),
           Container(color: Colors.black.withOpacity(0.16)),
           SafeArea(
             child: LayoutBuilder(
