@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import '../models/story_model.dart';
@@ -61,7 +62,12 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       _audioFinished = false;
     });
     _audioTimer = Timer(duration, () {
-      if (mounted) setState(() { _audioPlaying = false; _audioFinished = true; });
+      if (mounted) {
+        setState(() {
+          _audioPlaying = false;
+          _audioFinished = true;
+        });
+      }
     });
   }
 
@@ -103,170 +109,277 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     final isLast = _currentPage == _pages.length - 1;
 
     return Scaffold(
-      backgroundColor: const Color(0xFF2C1810),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-          child: Stack(
-            children: [
-              // ── Animated page spread ──────────────────────────────
-              Positioned.fill(
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 380),
-                  transitionBuilder: (child, animation) {
-                    final isIncoming =
-                        (child.key as ValueKey<int>).value == _currentPage;
-                    final Offset begin;
-                    if (_goingForward) {
-                      begin = isIncoming
-                          ? const Offset(1.0, 0)
-                          : const Offset(-1.0, 0);
-                    } else {
-                      begin = isIncoming
-                          ? const Offset(-1.0, 0)
-                          : const Offset(1.0, 0);
-                    }
-                    return SlideTransition(
-                      position: Tween<Offset>(
-                        begin: begin,
-                        end: Offset.zero,
-                      ).animate(CurvedAnimation(
-                        parent: animation,
-                        curve: Curves.easeInOut,
-                      )),
-                      child: FadeTransition(
-                        opacity: Tween<double>(begin: 0.6, end: 1.0)
-                            .animate(animation),
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: KeyedSubtree(
-                    key: ValueKey(_currentPage),
-                    child: _buildBookSpread(context, page),
-                  ),
-                ),
-              ),
+      backgroundColor: const Color(0xFFFFF8E1),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          // ── Cute illustrated background ─────────────────────────
+          Image.asset(
+            'assets/images/background/bg_01.jpg',
+            fit: BoxFit.cover,
+          ),
+          Container(color: Colors.white.withValues(alpha: 0.35)),
+          SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+              child: Stack(
+                children: [
+                  // ── Animated page spread (book-style page turn) ───────
+                  Positioned.fill(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 750),
+                      // Both the outgoing and incoming pages swing around a
+                      // shared vertical hinge, just like a real storybook
+                      // page being turned in 3D.
+                      layoutBuilder: (currentChild, previousChildren) {
+                        return Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            ...previousChildren,
+                            if (currentChild != null) currentChild,
+                          ],
+                        );
+                      },
+                      transitionBuilder: (child, animation) {
+                        final isIncoming =
+                            (child.key as ValueKey<int>).value == _currentPage;
 
-              // ── Left tap zone ─────────────────────────────────────
-              Positioned(
-                left: 0,
-                top: 0,
-                bottom: 0,
-                width: 64,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: _handleTapLeft,
-                  child: AnimatedOpacity(
-                    opacity: _currentPage > 0 ? 1.0 : 0.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Center(
+                        // Forward turns flip toward the left (hinge on the
+                        // left edge); backward turns flip toward the right.
+                        final pivot = _goingForward
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight;
+
+                        return AnimatedBuilder(
+                          animation: animation,
+                          child: child,
+                          builder: (context, builtChild) {
+                            final value = animation.value;
+                            double angle;
+                            if (isIncoming) {
+                              // Swings in from edge-on (hidden behind the
+                              // hinge) to flat and facing the viewer.
+                              final start =
+                                  _goingForward ? math.pi / 2 : -math.pi / 2;
+                              angle = start * (1 - value);
+                            } else {
+                              // Swings away from flat, folding edge-on
+                              // behind the hinge.
+                              final end =
+                                  _goingForward ? -math.pi / 2 : math.pi / 2;
+                              angle = end * (1 - value);
+                            }
+                            // Avoid an exactly edge-on (degenerate) matrix.
+                            angle = angle.clamp(
+                              -math.pi / 2 + 0.001,
+                              math.pi / 2 - 0.001,
+                            );
+
+                            final transform = Matrix4.identity()
+                              ..setEntry(3, 2, 0.0015)
+                              ..rotateY(angle);
+
+                            // Soft shadow on the folding edge, deepening the
+                            // further the page rotates from flat.
+                            final shadowOpacity =
+                                (angle.abs() / (math.pi / 2)).clamp(0.0, 1.0) *
+                                    0.45;
+                            final freeEdge = pivot == Alignment.centerLeft
+                                ? Alignment.centerRight
+                                : Alignment.centerLeft;
+
+                            return Transform(
+                              alignment: pivot,
+                              transform: transform,
+                              child: Stack(
+                                fit: StackFit.expand,
+                                children: [
+                                  builtChild!,
+                                  IgnorePointer(
+                                    child: DecoratedBox(
+                                      decoration: BoxDecoration(
+                                        borderRadius:
+                                            BorderRadius.circular(24),
+                                        gradient: LinearGradient(
+                                          begin: freeEdge,
+                                          end: pivot,
+                                          stops: const [0.0, 0.65],
+                                          colors: [
+                                            Colors.black.withValues(
+                                                alpha: shadowOpacity),
+                                            Colors.transparent,
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        );
+                      },
+                      child: KeyedSubtree(
+                        key: ValueKey(_currentPage),
+                        child: _buildBookSpread(context, page),
+                      ),
+                    ),
+                  ),
+
+                  // ── Left tap zone ─────────────────────────────────────
+                  Positioned(
+                    left: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 64,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: _handleTapLeft,
+                      child: AnimatedOpacity(
+                        opacity: _currentPage > 0 ? 1.0 : 0.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Center(
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.15),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.chevron_left_rounded,
+                              color: Color(0xFF0D8B6F),
+                              size: 28,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // ── Right tap zone ────────────────────────────────────
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    bottom: 0,
+                    width: 64,
+                    child: GestureDetector(
+                      behavior: HitTestBehavior.translucent,
+                      onTap: _handleTapRight,
+                      child: AnimatedOpacity(
+                        opacity: isLast ? 0.0 : 1.0,
+                        duration: const Duration(milliseconds: 200),
+                        child: Center(
+                          child: Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.15),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: Icon(
+                              isStory && !_audioFinished
+                                  ? Icons.volume_up_rounded
+                                  : Icons.chevron_right_rounded,
+                              color: isStory && !_audioFinished
+                                  ? const Color(0xFFFF8F00)
+                                  : const Color(0xFF0D8B6F),
+                              size: 26,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // ── Floating close button (top-right) ─────────────────
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: GestureDetector(
+                      onTap: () => Navigator.of(context).pop(),
                       child: Container(
-                        width: 32,
-                        height: 56,
+                        width: 38,
+                        height: 38,
                         decoration: BoxDecoration(
-                          color: Colors.black38,
-                          borderRadius: BorderRadius.circular(8),
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                              color: const Color(0xFFFFCCBC), width: 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
                         ),
                         child: const Icon(
-                          Icons.chevron_left_rounded,
-                          color: Colors.white70,
-                          size: 28,
+                          Icons.close_rounded,
+                          color: Color(0xFFFF7043),
+                          size: 22,
                         ),
                       ),
                     ),
                   ),
-                ),
-              ),
 
-              // ── Right tap zone ────────────────────────────────────
-              Positioned(
-                right: 0,
-                top: 0,
-                bottom: 0,
-                width: 64,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.translucent,
-                  onTap: _handleTapRight,
-                  child: AnimatedOpacity(
-                    opacity: isLast ? 0.0 : 1.0,
-                    duration: const Duration(milliseconds: 200),
-                    child: Center(
-                      child: Container(
-                        width: 32,
-                        height: 56,
-                        decoration: BoxDecoration(
-                          color: Colors.black38,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Icon(
-                          isStory && !_audioFinished
-                              ? Icons.volume_up_rounded
-                              : Icons.chevron_right_rounded,
-                          color: isStory && !_audioFinished
-                              ? const Color(0xFFFFD54F)
-                              : Colors.white70,
-                          size: 24,
-                        ),
+                  // ── Floating page counter (top-left) ──────────────────
+                  Positioned(
+                    top: 10,
+                    left: 10,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                            color: const Color(0xFFFFD54F), width: 2),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 8,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(Icons.star_rounded,
+                              color: Color(0xFFFFB300), size: 16),
+                          const SizedBox(width: 4),
+                          Text(
+                            '${_currentPage + 1} / ${_pages.length}',
+                            style: const TextStyle(
+                              color: Color(0xFF5D4037),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-                ),
+                ],
               ),
-
-              // ── Floating close button (top-right) ─────────────────
-              Positioned(
-                top: 10,
-                right: 10,
-                child: GestureDetector(
-                  onTap: () => Navigator.of(context).pop(),
-                  child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.55),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Icon(
-                      Icons.close_rounded,
-                      color: Colors.white,
-                      size: 20,
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Floating page counter (top-left) ──────────────────
-              Positioned(
-                top: 10,
-                left: 10,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.50),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Text(
-                    '${_currentPage + 1} / ${_pages.length}',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -277,19 +390,30 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       return _buildStorySpread(page);
     }
 
+    // Vocabulary word pages use a responsive image+word card layout
+    if (page.type == _PageType.vocabWord) {
+      final word = widget.story.vocabulary[page.index];
+      return _VocabWordSpread(
+        word: word,
+        index: page.index,
+        total: widget.story.vocabulary.length,
+      );
+    }
+
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
+            color: Colors.black.withValues(alpha: 0.18),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(20),
         child: Row(
           children: [
             Expanded(child: _buildLeftPage(context, page)),
@@ -297,10 +421,12 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
               width: 6,
               decoration: const BoxDecoration(
                 gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFF8B6914),
-                    Color(0xFFD4A843),
-                    Color(0xFF8B6914),
+                    Color(0xFFFFD54F),
+                    Color(0xFF81D4FA),
+                    Color(0xFFFFD54F),
                   ],
                 ),
               ),
@@ -319,17 +445,18 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.5),
+            color: Colors.black.withValues(alpha: 0.18),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
       ),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(20),
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -409,9 +536,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                                 ),
                                 const SizedBox(width: 6),
                                 Text(
-                                  _audioPlaying
-                                      ? 'නතර කරන්න'
-                                      : 'සවන් දෙමු',
+                                  _audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
                                   style: const TextStyle(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w700,
@@ -493,18 +618,14 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
         return _ImagePage(imagePath: sp.imagePath, pageNumber: page.index + 1);
       case _PageType.vocabulary:
         return const _SectionIconPage(
-          icon: Icons.abc_rounded,
+          icon: Icons.local_florist_rounded,
           label: 'නව වචන',
           subtitle: 'අලුත් වචන ඉගෙනගනිමු',
-          color: Color(0xFF1565C0),
+          color: Color(0xFF43A047),
         );
       case _PageType.vocabWord:
-        final w = widget.story.vocabulary[page.index];
-        return _VocabWordImagePage(
-          word: w,
-          index: page.index,
-          total: widget.story.vocabulary.length,
-        );
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.question:
         final q = widget.story.questions[page.index];
         return _ImagePage(
@@ -546,7 +667,8 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       case _PageType.vocabulary:
         return _VocabIntroPage(count: widget.story.vocabulary.length);
       case _PageType.vocabWord:
-        return _VocabWordTextPage(word: widget.story.vocabulary[page.index]);
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.question:
         return _QuestionPage(
           question: widget.story.questions[page.index],
@@ -563,7 +685,15 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
 
 // ─── Page type model ──────────────────────────────────────────────────────────
 
-enum _PageType { cover, story, vocabulary, vocabWord, question, speakAfterMe, parentActivity }
+enum _PageType {
+  cover,
+  story,
+  vocabulary,
+  vocabWord,
+  question,
+  speakAfterMe,
+  parentActivity
+}
 
 class _BookPage {
   const _BookPage({required this.type, this.index = 0});
@@ -611,7 +741,8 @@ class _CoverLeftPage extends StatelessWidget {
         ),
       ),
       child: const Center(
-        child: Icon(Icons.menu_book_rounded, size: 100, color: Color(0xFF00695C)),
+        child:
+            Icon(Icons.menu_book_rounded, size: 100, color: Color(0xFF00695C)),
       ),
     );
   }
@@ -634,14 +765,53 @@ class _CoverRightPage extends StatelessWidget {
       child: Stack(
         children: [
           // Decorative background circles
-          const Positioned(top: -24, right: -24,
+          const Positioned(
+              top: -24,
+              right: -24,
               child: _BgCircle(80, Color(0xFFFFEB3B), 0.28)),
-          const Positioned(bottom: -18, left: -18,
+          const Positioned(
+              bottom: -18,
+              left: -18,
               child: _BgCircle(64, Color(0xFF0D8B6F), 0.16)),
-          const Positioned(top: 44, left: -14,
+          const Positioned(
+              top: 44,
+              left: -14,
               child: _BgCircle(38, Color(0xFFFF7043), 0.20)),
-          const Positioned(bottom: 44, right: 24,
+          const Positioned(
+              bottom: 44,
+              right: 24,
               child: _BgCircle(22, Color(0xFF1565C0), 0.18)),
+
+          // Flower garland / bunting across the top
+          Positioned(
+            top: 8,
+            left: 16,
+            right: 16,
+            child: SizedBox(
+              height: 22,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(height: 1.5, color: const Color(0xFFD7CCC8)),
+                  const Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      Icon(Icons.local_florist_rounded,
+                          size: 16, color: Color(0xFFFF7043)),
+                      Icon(Icons.local_florist_rounded,
+                          size: 16, color: Color(0xFF42A5F5)),
+                      Icon(Icons.local_florist_rounded,
+                          size: 16, color: Color(0xFFFFCA28)),
+                      Icon(Icons.local_florist_rounded,
+                          size: 16, color: Color(0xFF66BB6A)),
+                      Icon(Icons.local_florist_rounded,
+                          size: 16, color: Color(0xFFAB47BC)),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ),
 
           // Content
           Padding(
@@ -652,7 +822,8 @@ class _CoverRightPage extends StatelessWidget {
               children: [
                 // Theme chip
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(
                     color: const Color(0xFF0D8B6F),
                     borderRadius: BorderRadius.circular(20),
@@ -810,35 +981,6 @@ class _CoverStatBadge extends StatelessWidget {
   }
 }
 
-class _LetterBubble extends StatelessWidget {
-  const _LetterBubble(this.letter, this.color);
-  final String letter;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 36,
-      height: 36,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.15),
-        shape: BoxShape.circle,
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 1.5),
-      ),
-      child: Center(
-        child: Text(
-          letter,
-          style: TextStyle(
-            color: color,
-            fontSize: 15,
-            fontWeight: FontWeight.w900,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _ImagePage extends StatelessWidget {
   const _ImagePage({this.imagePath, this.pageNumber, this.label});
   final String? imagePath;
@@ -948,8 +1090,8 @@ class _StoryTextPage extends StatelessWidget {
               GestureDetector(
                 onTap: onPlay,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   decoration: BoxDecoration(
                     color: audioPlaying
                         ? const Color(0xFFFF8F00)
@@ -1034,14 +1176,16 @@ class _SectionIconPage extends StatelessWidget {
       child: Stack(
         children: [
           // Background decoration circles
-          const Positioned(top: -32, right: -32,
-              child: _BgCircle(130, Colors.white, 0.10)),
-          const Positioned(bottom: -22, left: -22,
+          const Positioned(
+              top: -32, right: -32, child: _BgCircle(130, Colors.white, 0.10)),
+          const Positioned(
+              bottom: -22,
+              left: -22,
               child: _BgCircle(100, Colors.white, 0.08)),
-          const Positioned(top: 22, left: 16,
-              child: _BgCircle(32, Colors.white, 0.13)),
-          const Positioned(bottom: 28, right: 28,
-              child: _BgCircle(20, Colors.white, 0.16)),
+          const Positioned(
+              top: 22, left: 16, child: _BgCircle(32, Colors.white, 0.13)),
+          const Positioned(
+              bottom: 28, right: 28, child: _BgCircle(20, Colors.white, 0.16)),
 
           // Content
           Center(
@@ -1090,8 +1234,8 @@ class _SectionIconPage extends StatelessWidget {
 
                 // Subtitle pill
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 16, vertical: 7),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.20),
                     borderRadius: BorderRadius.circular(24),
@@ -1128,22 +1272,32 @@ class _VocabIntroPage extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topRight,
           end: Alignment.bottomLeft,
-          colors: [Color(0xFFE8EAF6), Color(0xFFEDE7F6)],
+          colors: [Color(0xFFE8F5E9), Color(0xFFFFFDE7)],
         ),
       ),
       child: Stack(
         children: [
-          // Decorative letter bubbles
-          const Positioned(top: 12, right: 14,
-              child: _LetterBubble('A', Color(0xFF1565C0))),
-          const Positioned(top: 52, right: 60,
-              child: _LetterBubble('ක', Color(0xFF0D8B6F))),
-          const Positioned(bottom: 16, right: 18,
-              child: _LetterBubble('B', Color(0xFFE65100))),
-          const Positioned(bottom: 52, left: 14,
-              child: _LetterBubble('ම', Color(0xFF6A1B9A))),
-          const Positioned(top: 16, left: 48,
-              child: _LetterBubble('C', Color(0xFF00838F))),
+          // Decorative garden emojis
+          const Positioned(
+              top: 14,
+              right: 18,
+              child: Text('🌻', style: TextStyle(fontSize: 34))),
+          const Positioned(
+              top: 58,
+              right: 64,
+              child: Text('🦋', style: TextStyle(fontSize: 26))),
+          const Positioned(
+              bottom: 18,
+              right: 22,
+              child: Text('🌼', style: TextStyle(fontSize: 30))),
+          const Positioned(
+              bottom: 56,
+              left: 16,
+              child: Text('🌸', style: TextStyle(fontSize: 28))),
+          const Positioned(
+              top: 18,
+              left: 50,
+              child: Text('🍃', style: TextStyle(fontSize: 26))),
 
           // Main content
           Center(
@@ -1152,14 +1306,14 @@ class _VocabIntroPage extends StatelessWidget {
               children: [
                 // Count badge
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 24, vertical: 14),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF1565C0),
+                    color: const Color(0xFF43A047),
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF1565C0).withValues(alpha: 0.35),
+                        color: const Color(0xFF43A047).withValues(alpha: 0.35),
                         blurRadius: 16,
                         offset: const Offset(0, 6),
                       ),
@@ -1181,25 +1335,25 @@ class _VocabIntroPage extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF1565C0),
+                    color: Color(0xFF2E7D32),
                   ),
                 ),
                 const SizedBox(height: 12),
 
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 18, vertical: 10),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.70),
+                    color: const Color(0xFFFFF8E1),
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(
-                        color: const Color(0xFF1565C0).withValues(alpha: 0.22)),
+                    border:
+                        Border.all(color: const Color(0xFFFFE0B2), width: 1.5),
                   ),
                   child: const Text(
                     'පින්තූරය බලා\nවචනය කියන්න',
                     style: TextStyle(
                       fontSize: 14,
-                      color: Color(0xFF283593),
+                      color: Color(0xFF6D4C41),
                       fontWeight: FontWeight.w700,
                       height: 1.5,
                     ),
@@ -1215,226 +1369,256 @@ class _VocabIntroPage extends StatelessWidget {
   }
 }
 
-class _VocabWordImagePage extends StatelessWidget {
-  const _VocabWordImagePage({
+// ─── Vocabulary word spread: garden-themed image + word card ─────────────────
+
+class _VocabWordSpread extends StatelessWidget {
+  const _VocabWordSpread({
     required this.word,
     required this.index,
     required this.total,
   });
+
   final StoryVocabWord word;
+  final int index;
+  final int total;
+
+  static const _accents = [
+    Color(0xFFFFB300), // sunny yellow
+    Color(0xFFEC407A), // flower pink
+    Color(0xFF42A5F5), // sky blue
+    Color(0xFF66BB6A), // leaf green
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = _accents[index % _accents.length];
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Image.asset(
+              'assets/images/background/bg_01.jpg',
+              fit: BoxFit.cover,
+            ),
+            Container(color: Colors.white.withValues(alpha: 0.55)),
+            Padding(
+              padding: const EdgeInsets.all(14),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final isLandscape =
+                      constraints.maxWidth > constraints.maxHeight;
+                  final imageCard = _VocabImageCard(word: word, accent: accent);
+                  final wordCard = _VocabWordCard(
+                    word: word,
+                    accent: accent,
+                    index: index,
+                    total: total,
+                  );
+
+                  if (isLandscape) {
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Expanded(flex: 5, child: imageCard),
+                        const SizedBox(width: 14),
+                        Expanded(flex: 4, child: wordCard),
+                      ],
+                    );
+                  }
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 5, child: imageCard),
+                      const SizedBox(height: 14),
+                      Expanded(flex: 4, child: wordCard),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _VocabImageCard extends StatelessWidget {
+  const _VocabImageCard({required this.word, required this.accent});
+
+  final StoryVocabWord word;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          height: double.infinity,
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFDF5),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: accent, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: accent.withValues(alpha: 0.25),
+                blurRadius: 14,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
+          child: Center(
+            child: word.imagePath != null
+                ? Image.asset(
+                    word.imagePath!,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => _placeholder(),
+                  )
+                : _placeholder(),
+          ),
+        ),
+        const Positioned(
+            top: -4,
+            right: 14,
+            child: Text('🌸', style: TextStyle(fontSize: 28))),
+        const Positioned(
+            bottom: 6,
+            left: 16,
+            child: Text('🍃', style: TextStyle(fontSize: 24))),
+        Positioned(
+          top: -16,
+          left: -8,
+          child: Image.asset(
+            'assets/images/bunny_happy_face.png',
+            width: 52,
+            height: 52,
+            errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _placeholder() {
+    return const Icon(Icons.image_rounded, size: 64, color: Color(0xFFBDBDBD));
+  }
+}
+
+class _VocabWordCard extends StatelessWidget {
+  const _VocabWordCard({
+    required this.word,
+    required this.accent,
+    required this.index,
+    required this.total,
+  });
+
+  final StoryVocabWord word;
+  final Color accent;
   final int index;
   final int total;
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: const Color(0xFFF8F9FF),
-      child: Stack(
-        children: [
-          // Full illustration — BoxFit.contain so nothing is cropped
-          Positioned.fill(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 44, 16, 72),
-              child: word.imagePath != null
-                  ? Image.asset(
-                      word.imagePath!,
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => _placeholder(),
-                    )
-                  : _placeholder(),
-            ),
-          ),
-
-          // Word number badge — small, top-left, unobtrusive
-          Positioned(
-            top: 10,
-            left: 10,
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1565C0).withValues(alpha: 0.90),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                '${index + 1} / $total',
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 11,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ),
-
-          // Sinhala word banner at the bottom of the image page
-          Positioned(
-            left: 10,
-            right: 10,
-            bottom: 10,
-            child: Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(
-                color: const Color(0xFF1565C0),
-                borderRadius: BorderRadius.circular(18),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF1565C0).withValues(alpha: 0.35),
-                    blurRadius: 12,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Text(
-                word.word,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 26,
-                  fontWeight: FontWeight.w900,
-                  height: 1.1,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
+      width: double.infinity,
+      height: double.infinity,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: accent, width: 3),
+        boxShadow: [
+          BoxShadow(
+            color: accent.withValues(alpha: 0.25),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-    );
-  }
-
-  Widget _placeholder() {
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFFBBDEFB),
-      ),
-      child: const Center(
-        child: Icon(Icons.image_rounded, size: 72, color: Color(0xFF1565C0)),
-      ),
-    );
-  }
-}
-
-class _VocabWordTextPage extends StatelessWidget {
-  const _VocabWordTextPage({required this.word});
-  final StoryVocabWord word;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF1976D2), Color(0xFF0D47A1)],
-        ),
-      ),
-      child: Stack(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Positioned(
-              top: -28, right: -28,
-              child: _BgCircle(110, Colors.white, 0.08)),
-          const Positioned(
-              bottom: -32, left: -32,
-              child: _BgCircle(130, Colors.white, 0.06)),
-          const Positioned(
-              top: 30, left: 12,
-              child: _BgCircle(28, Colors.white, 0.12)),
-          const Positioned(
-              bottom: 36, right: 18,
-              child: _BgCircle(20, Colors.white, 0.10)),
-
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // "say it" prompt
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 6),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.30)),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.volume_up_rounded,
-                            size: 14, color: Colors.white70),
-                        SizedBox(width: 6),
-                        Text(
-                          'නිවැරදිව කියවන්න',
-                          style: TextStyle(
-                            color: Colors.white70,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.16),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.star_rounded, color: accent, size: 16),
+                const SizedBox(width: 6),
+                Text(
+                  'වචනය ${index + 1} / $total',
+                  style: TextStyle(
+                    color: accent,
+                    fontWeight: FontWeight.w800,
+                    fontSize: 12,
                   ),
-                  const SizedBox(height: 18),
-
-                  // Huge Sinhala word
-                  Text(
-                    word.word,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 52,
-                      fontWeight: FontWeight.w900,
-                      height: 1.0,
-                      shadows: [
-                        Shadow(
-                            color: Colors.black26,
-                            blurRadius: 10,
-                            offset: Offset(0, 3)),
-                      ],
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-
-                  if (word.meaning != null) ...[
-                    const SizedBox(height: 16),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.20),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.35),
-                            width: 1.5),
-                      ),
-                      child: Text(
-                        word.meaning!,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.4,
-                        ),
-                      ),
-                    ),
-                  ],
-
-                  const SizedBox(height: 20),
-                  // Star row
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      3,
-                      (_) => const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 4),
-                        child: Icon(Icons.star_rounded,
-                            color: Color(0xFFFFD54F), size: 24),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
+              ],
+            ),
+          ),
+          const Spacer(),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              word.word,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Color(0xFF4E342E),
+                fontSize: 44,
+                fontWeight: FontWeight.w900,
+                height: 1.1,
+              ),
+            ),
+          ),
+          if (word.meaning != null) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0xFFFFE0B2)),
+              ),
+              child: Text(
+                word.meaning!,
+                style: const TextStyle(
+                  color: Color(0xFF8D6E63),
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+          const Spacer(),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              3,
+              (_) => const Padding(
+                padding: EdgeInsets.symmetric(horizontal: 3),
+                child: Icon(Icons.star_rounded,
+                    color: Color(0xFFFFD54F), size: 22),
               ),
             ),
           ),
@@ -1516,8 +1700,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                     child: Text(
                       'චිත්‍රය දෙස බලලා ඔයාගේ පිළිතුර කියන්න!',
                       style: TextStyle(
-                          color: Colors.grey[700],
-                          fontWeight: FontWeight.w600),
+                          color: Colors.grey[700], fontWeight: FontWeight.w600),
                     ),
                   ),
                 ],
@@ -1687,7 +1870,6 @@ class _ParentActivityPage extends StatelessWidget {
               bottom: -24,
               left: -24,
               child: _BgCircle(110, Color(0xFFFF8F00), 0.07)),
-
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
             child: Column(
@@ -1771,14 +1953,13 @@ class _ParentActivityPage extends StatelessWidget {
 
                 // ── Completion badge ───────────────────────────────
                 Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(
                     color: const Color(0xFFFF8F00).withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                        color:
-                            const Color(0xFFFF8F00).withValues(alpha: 0.30)),
+                        color: const Color(0xFFFF8F00).withValues(alpha: 0.30)),
                   ),
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
