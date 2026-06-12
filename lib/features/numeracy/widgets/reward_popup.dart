@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+import 'math_theme.dart';
+
 class RewardPopup extends StatelessWidget {
   const RewardPopup({
     required this.badgeEmoji,
@@ -67,7 +69,7 @@ class RewardPopup extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   badgeName,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4A2F1D)),
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kMathRed),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -80,7 +82,7 @@ class RewardPopup extends StatelessWidget {
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7551C7),
+                      backgroundColor: kMathGreenBottom,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

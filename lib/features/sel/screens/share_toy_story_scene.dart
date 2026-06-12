@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../numeracy/widgets/mascot_guide.dart';
@@ -25,6 +26,10 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _attempt = SelAttempt(
       activityId: 'SEL_SHARE_TOY_001',
       ageBand: '3-5',

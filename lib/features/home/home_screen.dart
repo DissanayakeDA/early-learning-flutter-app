@@ -185,7 +185,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onMaths: () => _open(
                           const NumeracyAgeSelectionScreen(),
-                          landscape: true,
+                          landscape: false,
                         ),
                         onHealthyHabits: () => _open(
                           const ActivityRouterScreen(

@@ -9,6 +9,8 @@ class PhotoAnswerCard extends StatefulWidget {
     this.emojiStyle,
     required this.onTap,
     this.isSelected = false,
+    this.width = 130,
+    this.height = 160,
   });
 
   final String? imageAsset;
@@ -16,6 +18,8 @@ class PhotoAnswerCard extends StatefulWidget {
   final TextStyle? emojiStyle;
   final VoidCallback onTap;
   final bool isSelected;
+  final double width;
+  final double height;
 
   @override
   State<PhotoAnswerCard> createState() => _PhotoAnswerCardState();
@@ -58,8 +62,8 @@ class _PhotoAnswerCardState extends State<PhotoAnswerCard> with SingleTickerProv
         scale: _animCtrl,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          width: 130,
-          height: 160,
+          width: widget.width,
+          height: widget.height,
           decoration: BoxDecoration(
             color: widget.isSelected ? Colors.orange.shade50 : Colors.white,
             borderRadius: BorderRadius.circular(24),

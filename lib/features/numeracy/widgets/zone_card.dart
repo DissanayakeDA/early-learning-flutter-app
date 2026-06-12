@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'game_motion.dart';
+import 'math_theme.dart';
 
 class ZoneCard extends StatelessWidget {
   const ZoneCard({
@@ -23,25 +24,14 @@ class ZoneCard extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.9),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: Colors.white, width: 3),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-          ],
-        ),
+        decoration: mathCardDecoration(radius: 24),
         child: Row(
           children: [
             Container(
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFE1BEE7), // Soft purple background for icon
+                color: kMathPinkSoft,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Padding(
@@ -64,7 +54,7 @@ class ZoneCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 24,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF4A2F1D), // Dark brown
+                      color: kMathRed,
                     ),
                   ),
                   const SizedBox(height: 6),
@@ -73,7 +63,7 @@ class ZoneCard extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF795548), // Lighter brown
+                      color: kMathBrownText,
                     ),
                   ),
                 ],
@@ -82,7 +72,7 @@ class ZoneCard extends StatelessWidget {
             const Icon(
               Icons.chevron_right_rounded,
               size: 40,
-              color: Color(0xFF4A2F1D),
+              color: kMathGreenBottom,
             ),
           ],
         ),

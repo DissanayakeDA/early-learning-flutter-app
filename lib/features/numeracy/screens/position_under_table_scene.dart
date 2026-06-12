@@ -7,6 +7,10 @@ import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
 import 'position_between_leaves_scene.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFCE93D8);
 
 class PositionUnderTableScene extends StatefulWidget {
   const PositionUnderTableScene({super.key});
@@ -23,7 +27,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
 
   bool _completed = false;
   String _subtitle = 'පූසා මේසය යටට දාන්න.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
   final String _catPath = 'assets/images/math-func/cat.jpg'; // Or bunny if missing
@@ -89,129 +93,134 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Background
-          Image.asset(
-            'assets/images/math-func/picnic-background.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[200]),
-          ),
-          Container(color: Colors.white.withOpacity(0.3)),
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 20),
-                MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(width: 12),
-                      // The Table with the drop target nested directly beneath it
-                      Expanded(
-                        flex: 3,
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // The Table
-                              Container(
-                                width: 220,
-                                height: 110,
-                                decoration: BoxDecoration(
-                                  color: Colors.brown[600],
-                                  borderRadius: BorderRadius.circular(8),
-                                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 5))],
-                                ),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg5.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(title: '🐱 යටට දාමු', accentColor: _kThemeColor),
+                  const SizedBox(height: 8),
+                  MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const SizedBox(width: 12),
+                            // The Table with the drop target nested directly beneath it
+                            Expanded(
+                              flex: 3,
+                              child: Center(
                                 child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Container(width: 20, height: 80, color: Colors.brown[800]),
-                                        Container(width: 20, height: 80, color: Colors.brown[800]),
-                                      ],
+                                    // The Table
+                                    Container(
+                                      width: 220,
+                                      height: 110,
+                                      decoration: BoxDecoration(
+                                        color: Colors.brown[600],
+                                        borderRadius: BorderRadius.circular(8),
+                                        boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 5))],
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment: MainAxisAlignment.end,
+                                        children: [
+                                          Row(
+                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            children: [
+                                              Container(width: 20, height: 80, color: Colors.brown[800]),
+                                              Container(width: 20, height: 80, color: Colors.brown[800]),
+                                            ],
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    // Drop Target (directly under the table)
+                                    DragTarget<String>(
+                                      builder: (context, candidateData, rejectedData) {
+                                        final bool isHovering = candidateData.isNotEmpty;
+                                        return Container(
+                                          width: 140,
+                                          height: 90,
+                                          margin: const EdgeInsets.only(top: 4),
+                                          decoration: BoxDecoration(
+                                            color: _completed ? Colors.transparent : (isHovering ? Colors.blue.withOpacity(0.3) : Colors.transparent),
+                                            border: _completed
+                                                ? null
+                                                : Border.all(color: isHovering ? Colors.blue : Colors.blue.withOpacity(0.3), width: 4, style: BorderStyle.solid),
+                                            borderRadius: BorderRadius.circular(16),
+                                          ),
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              if (_completed)
+                                                _buildCatImage()
+                                              else if (!isHovering)
+                                                const Text('යට', style: TextStyle(fontSize: 24, color: Colors.black38, fontWeight: FontWeight.bold)),
+
+                                              if (_showSparkle)
+                                                AnimatedBuilder(
+                                                  animation: _sparkleCtrl,
+                                                  builder: (context, child) {
+                                                    return Positioned(
+                                                      top: -20 * (1 - _sparkleCtrl.value),
+                                                      child: Opacity(
+                                                        opacity: 1 - _sparkleCtrl.value,
+                                                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 60),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                      onWillAcceptWithDetails: (details) => !_completed,
+                                      onAcceptWithDetails: (details) => _onAccept(details.data),
                                     ),
                                   ],
                                 ),
                               ),
-                              // Drop Target (directly under the table)
-                              DragTarget<String>(
-                                builder: (context, candidateData, rejectedData) {
-                                  final bool isHovering = candidateData.isNotEmpty;
-                                  return Container(
-                                    width: 140,
-                                    height: 90,
-                                    margin: const EdgeInsets.only(top: 4),
-                                    decoration: BoxDecoration(
-                                      color: _completed ? Colors.transparent : (isHovering ? Colors.blue.withOpacity(0.3) : Colors.transparent),
-                                      border: _completed
-                                          ? null
-                                          : Border.all(color: isHovering ? Colors.blue : Colors.blue.withOpacity(0.3), width: 4, style: BorderStyle.solid),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        if (_completed)
-                                          _buildCatImage()
-                                        else if (!isHovering)
-                                          const Text('යට', style: TextStyle(fontSize: 24, color: Colors.black38, fontWeight: FontWeight.bold)),
+                            ),
 
-                                        if (_showSparkle)
-                                          AnimatedBuilder(
-                                            animation: _sparkleCtrl,
-                                            builder: (context, child) {
-                                              return Positioned(
-                                                top: -20 * (1 - _sparkleCtrl.value),
-                                                child: Opacity(
-                                                  opacity: 1 - _sparkleCtrl.value,
-                                                  child: const Icon(Icons.star_rounded, color: Colors.amber, size: 60),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                                onWillAcceptWithDetails: (details) => !_completed,
-                                onAcceptWithDetails: (details) => _onAccept(details.data),
+                            // Draggable Cat on the other side
+                            if (!_completed)
+                              Expanded(
+                                flex: 2,
+                                child: Center(child: _buildDraggableCat()),
                               ),
-                            ],
-                          ),
+                            const SizedBox(width: 12),
+                          ],
                         ),
                       ),
-
-                      // Draggable Cat on the other side
-                      if (!_completed)
-                        Expanded(
-                          flex: 2,
-                          child: Center(child: _buildDraggableCat()),
-                        ),
-                      const SizedBox(width: 12),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _goToNextSubLevel),
+                ],
               ),
             ),
-        ],
+
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: _goToNextSubLevel),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -240,14 +249,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
     final image = _buildCatImage();
     final card = Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.orange.withOpacity(0.5), width: 3),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
-        ],
-      ),
+      decoration: mathOptionCardDecoration(Colors.orange),
       child: image,
     );
 
