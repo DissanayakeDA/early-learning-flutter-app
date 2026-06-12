@@ -1,0 +1,324 @@
+import 'dart:ui';
+import 'package:flutter/material.dart';
+import '../widgets/game_background.dart';
+
+import '../models/activity_attempt.dart';
+import '../models/sort_item.dart';
+import '../widgets/background_music.dart';
+import '../widgets/draggable_sort_item.dart';
+import '../widgets/game_sounds.dart';
+import '../widgets/mascot_guide.dart';
+import '../widgets/shared_next_button.dart';
+import '../widgets/sorting_basket.dart';
+
+const List<SortItem> _allItems = [
+  SortItem(id: 'apple', imagePath: 'assets/images/math-func/apple.png', category: SortCategory.fruit),
+  SortItem(id: 'banana', imagePath: 'assets/images/math-func/banana.png', category: SortCategory.fruit),
+  SortItem(id: 'mango', imagePath: 'assets/images/math-func/mango.png', category: SortCategory.fruit),
+  SortItem(id: 'carrot', imagePath: 'assets/images/math-func/carrot.png', category: SortCategory.vegetable),
+  SortItem(id: 'tomato', imagePath: 'assets/images/math-func/tomato.png', category: SortCategory.vegetable),
+  SortItem(id: 'eggplant', imagePath: 'assets/images/math-func/eggplant.png', category: SortCategory.vegetable),
+  SortItem(id: 'leafy', imagePath: 'assets/images/math-func/leafy.png', category: SortCategory.vegetable),
+  SortItem(id: 'pumpkin', imagePath: 'assets/images/math-func/pumpkin.png', category: SortCategory.vegetable),
+];
+
+class FruitVegetableSortScene extends StatefulWidget {
+  const FruitVegetableSortScene({super.key});
+
+  @override
+  State<FruitVegetableSortScene> createState() =>
+      _FruitVegetableSortSceneState();
+}
+
+class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
+    with TickerProviderStateMixin {
+  final Set<String> _sortedIds = {};
+  final Set<String> _removingIds = {};
+  final List<SortItem> _fruitBasket = [];
+  final List<SortItem> _vegBasket = [];
+
+  late final SortingAttempt _attempt;
+  late final AnimationController _successCtrl;
+  late final Animation<double> _successAnim;
+  late final AnimationController _entranceCtrl;
+  late final Animation<Offset> _entranceSlide;
+  late final Animation<double> _entranceFade;
+  late final AnimationController _celebrationCtrl;
+
+  bool _completed = false;
+  bool _celebrating = false;
+  String _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
+  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+
+  @override
+  void initState() {
+    super.initState();
+    BackgroundMusic.start();
+    _attempt = SortingAttempt(
+      activityId: 'NUM_SORT_FRUIT_VEG_001',
+      ageBand: '3-4',
+      concept: 'sorting_classification',
+      itemsTotal: _allItems.length,
+    );
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    // Items slide in from BELOW their own height (Offset(0,1) = 1× own height below)
+    // ClipRect in build() hides them until they slide into view
+    _entranceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 450));
+    _entranceSlide =
+        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+      CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
+    );
+    _entranceFade = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeIn),
+    );
+    _celebrationCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _successCtrl.dispose();
+    _entranceCtrl.dispose();
+    _celebrationCtrl.dispose();
+    BackgroundMusic.stop();
+    super.dispose();
+  }
+
+  void _onNextPressed() {
+    if (_celebrating) return;
+    setState(() => _celebrating = true);
+    _celebrationCtrl.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) Navigator.of(context).pop(true);
+    });
+  }
+
+  void _onCorrectDrop(SortItem item) {
+    if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
+    _attempt.correctDrops++;
+    GameSounds.correct();
+    if (item.category == SortCategory.fruit) {
+      _fruitBasket.add(item);
+    } else {
+      _vegBasket.add(item);
+    }
+    setState(() {
+      _removingIds.add(item.id);
+      _subtitle = 'හොඳයි! දිගටම කරමු.';
+    });
+    Future.delayed(const Duration(milliseconds: 320), () {
+      if (!mounted) return;
+      setState(() {
+        _removingIds.remove(item.id);
+        _sortedIds.add(item.id);
+      });
+      if (_sortedIds.length == _allItems.length) {
+        _attempt.recordCompletion();
+        setState(() {
+          _completed = true;
+          _subtitle = 'හරිම හොඳයි! පලතුරු සහ එළවළු හරි ලෙස වෙන් කළා.';
+          _mascotAsset = 'assets/images/math-func/bunny-smile.png';
+        });
+        _successCtrl.forward(from: 0);
+      }
+    });
+  }
+
+  void _onDragCanceled() {
+    if (_completed) return;
+    _attempt.wrongDrops++;
+    GameSounds.wrong();
+    setState(() {
+      _subtitle = 'තව වරක් උත්සාහ කරමු. මේක යන්නේ වෙන කූඩයට.';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          GameAsset(
+            'assets/images/math-func/market.svg', fit: BoxFit.cover),
+          Container(color: Colors.black.withOpacity(0.16)),
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Proportional heights so portrait AND landscape both fit exactly
+                final double h = constraints.maxHeight;
+                final double itemsH = (h * 0.26).clamp(84.0, 160.0);
+                const double topPad = 10;
+                const double gap1 = 8;
+                const double gap2 = 10;
+                const double botPad = 10;
+
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(height: topPad),
+                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                    SizedBox(height: gap1),
+                    Expanded(child: _buildBasketRow()),
+                    SizedBox(height: gap2),
+                    if (!_completed)
+                      SizedBox(height: itemsH, child: _buildItemsArea()),
+                    SizedBox(height: botPad),
+                  ],
+                );
+              },
+            ),
+          ),
+          if (_celebrating) _buildSuccessOverlay(),
+          if (_completed)
+            Positioned(
+              bottom: 24,
+              right: 24,
+              child: ScaleTransition(
+                scale: _successAnim,
+                child: SharedNextButton(onPressed: _onNextPressed),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildBasketRow() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: SortingBasket(
+              category: SortCategory.fruit,
+              imageAsset: 'assets/images/math-func/fruit-basket.jpg',
+              droppedItems: _fruitBasket,
+              onCorrectDrop: _onCorrectDrop,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: SortingBasket(
+              category: SortCategory.vegetable,
+              imageAsset: 'assets/images/math-func/veg-basket.jpg',
+              droppedItems: _vegBasket,
+              onCorrectDrop: _onCorrectDrop,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildItemsArea() {
+    return LayoutBuilder(
+      builder: (ctx, constraints) {
+        final double availW = constraints.maxWidth - 24; // horizontal padding
+        final double availH = constraints.maxHeight;
+        // In landscape the area is short and wide → 1 row of 8.
+        // In portrait it's tall enough for 2 rows of 4.
+        final bool oneRow = availH < availW * 0.35;
+        final int cols = oneRow ? 8 : 4;
+        final int rows = oneRow ? 1 : 2;
+        final double cellW = (availW - (cols - 1) * 6) / cols;
+        final double cellH = (availH - (rows - 1) * 6) / rows;
+        final double imgSz = (cellW.clamp(0, cellH) * 0.88).clamp(24.0, 68.0);
+        final double ratio = (cellW / cellH).clamp(0.4, 3.0);
+
+        return ClipRect(
+          child: SlideTransition(
+            position: _entranceSlide,
+            child: FadeTransition(
+              opacity: _entranceFade,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: GridView.count(
+                  crossAxisCount: cols,
+                  childAspectRatio: ratio,
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  mainAxisSpacing: 6,
+                  crossAxisSpacing: 6,
+                  children: _allItems.map((item) {
+                    final isSorted = _sortedIds.contains(item.id);
+                    final isRemoving = _removingIds.contains(item.id);
+                    return AnimatedOpacity(
+                      duration: const Duration(milliseconds: 260),
+                      opacity: (isSorted || isRemoving) ? 0.0 : 1.0,
+                      child: AnimatedScale(
+                        duration: const Duration(milliseconds: 260),
+                        scale: (isSorted || isRemoving) ? 0.2 : 1.0,
+                        curve: Curves.easeIn,
+                        child: isSorted
+                            ? const SizedBox.shrink()
+                            : DraggableSortItem(
+                                key: ValueKey(item.id),
+                                item: item,
+                                size: imgSz,
+                                onDragCanceled: _onDragCanceled,
+                              ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildSuccessOverlay() {
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _celebrationCtrl,
+        builder: (context, _) {
+          final t = _celebrationCtrl.value;
+          final opacity =
+              (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
+          return Opacity(
+            opacity: opacity,
+            child: const Stack(children: [
+              _StarParticle(top: 0.12, left: 0.06, emoji: '⭐'),
+              _StarParticle(top: 0.08, left: 0.76, emoji: '🌟'),
+              _StarParticle(top: 0.20, left: 0.46, emoji: '✨'),
+              _StarParticle(top: 0.30, left: 0.16, emoji: '⭐'),
+              _StarParticle(top: 0.26, left: 0.70, emoji: '🌟'),
+              _StarParticle(top: 0.36, left: 0.58, emoji: '⭐'),
+            ]),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _StarParticle extends StatelessWidget {
+  const _StarParticle(
+      {required this.top, required this.left, required this.emoji});
+  final double top;
+  final double left;
+  final String emoji;
+
+  @override
+  Widget build(BuildContext context) {
+    final s = MediaQuery.of(context).size;
+    return Positioned(
+      top: s.height * top,
+      left: s.width * left,
+      child: Text(emoji, style: const TextStyle(fontSize: 48)),
+    );
+  }
+}

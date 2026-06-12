@@ -1,0 +1,174 @@
+import 'package:flutter/material.dart';
+
+
+import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
+import '../widgets/mascot_guide.dart';
+import '../widgets/reward_popup.dart';
+import '../widgets/tappable_shape_object.dart';
+import 'shape_house_level_list_screen.dart';
+
+class _HuntObject {
+  const _HuntObject({required this.id, required this.emoji, required this.isCircle, required this.top, required this.left});
+  final String id;
+  final String emoji;
+  final bool isCircle;
+  final double top;
+  final double left;
+}
+
+const List<_HuntObject> _objects = [
+  _HuntObject(id: 'ball', emoji: '⚽', isCircle: true, top: 0.10, left: 0.12),
+  _HuntObject(id: 'clock', emoji: '🕐', isCircle: true, top: 0.10, left: 0.62),
+  _HuntObject(id: 'plate', emoji: '🍽️', isCircle: true, top: 0.42, left: 0.36),
+  _HuntObject(id: 'window', emoji: '🪟', isCircle: false, top: 0.42, left: 0.08),
+  _HuntObject(id: 'door', emoji: '🚪', isCircle: false, top: 0.62, left: 0.66),
+  _HuntObject(id: 'flag', emoji: '🚩', isCircle: false, top: 0.66, left: 0.40),
+  _HuntObject(id: 'book', emoji: '📕', isCircle: false, top: 0.20, left: 0.40),
+];
+
+const int _kTargetCount = 3;
+
+class ShapeHuntScene extends StatefulWidget {
+  const ShapeHuntScene({super.key});
+
+  @override
+  State<ShapeHuntScene> createState() => _ShapeHuntSceneState();
+}
+
+class _ShapeHuntSceneState extends State<ShapeHuntScene> {
+  final Set<String> _selected = {};
+  late final ShapeHuntAttempt _attempt;
+
+  bool _completed = false;
+  String _subtitle = 'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.';
+  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+
+  @override
+  void initState() {
+    super.initState();
+    BackgroundMusic.start();
+    _attempt = ShapeHuntAttempt(
+      activityId: 'NUM_45_SHAPE_HUNT_001',
+      ageBand: '4-5',
+      zone: 'shape_house_plus',
+      concept: 'shape_identification',
+      targetShape: 'circle',
+      targetCount: _kTargetCount,
+    );
+  }
+
+  @override
+  void dispose() {
+    BackgroundMusic.stop();
+    super.dispose();
+  }
+
+  void _onObjectTapped(_HuntObject obj) {
+    if (_completed || _selected.contains(obj.id)) return;
+
+    if (obj.isCircle) {
+      _attempt.recordTap(true);
+      GameSounds.correct();
+      setState(() {
+        _selected.add(obj.id);
+        _subtitle = 'හොඳයි! දිගටම හොයමු.';
+      });
+      if (_selected.length == _kTargetCount) {
+        setState(() {
+          _completed = true;
+          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් තුනම හොයාගත්තා.';
+          _mascotAsset = 'assets/images/math-func/bunny-smile.png';
+        });
+        _showRewardPopup();
+      }
+    } else {
+      _attempt.recordTap(false);
+      GameSounds.wrong();
+      setState(() {
+        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
+      });
+    }
+  }
+
+  void _showRewardPopup() {
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (!mounted) return;
+      RewardPopup.show(
+        context,
+        badgeEmoji: '🏅',
+        badgeName: 'Shape Finder',
+        subtitle: 'හරිම හොඳයි! ඔයා රවුම් තුනම හොයාගත්තා.',
+        buttonText: 'අවසන් කරමු',
+        onPressed: () {
+          Navigator.of(context).pop(true);
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
+          );
+        },
+      );
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/math-func/picnic-background.svg',
+            fit: BoxFit.cover,
+            errorBuilder: (_, __, ___) => Image.asset(
+              'assets/images/math-func/picnic-background.svg',
+              fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => Container(color: Colors.orange[100]),
+            ),
+          ),
+          Container(color: Colors.black.withOpacity(0.12)),
+
+          SafeArea(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final double mascotH = (constraints.maxHeight * 0.16).clamp(72.0, 110.0);
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const SizedBox(height: 10),
+                    SizedBox(
+                      height: mascotH,
+                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                    ),
+                    Expanded(
+                      child: LayoutBuilder(
+                        builder: (context, sceneConstraints) {
+                          final double w = sceneConstraints.maxWidth;
+                          final double h = sceneConstraints.maxHeight;
+                          return Stack(
+                            children: _objects.map((obj) {
+                              return Positioned(
+                                top: h * obj.top,
+                                left: w * obj.left,
+                                child: TappableShapeObject(
+                                  emoji: obj.emoji,
+                                  isCircle: obj.isCircle,
+                                  isSelected: _selected.contains(obj.id),
+                                  onTap: () => _onObjectTapped(obj),
+                                ),
+                              );
+                            }).toList(),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

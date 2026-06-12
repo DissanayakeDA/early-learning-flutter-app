@@ -6,4 +6,5 @@ enum ActivityRuntimeType {
   parentTask,
   teacherObservation,
   unityModule,
+  healthyMeQuest,
 }

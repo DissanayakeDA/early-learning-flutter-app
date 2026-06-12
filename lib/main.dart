@@ -12,13 +12,11 @@ final storageServiceProvider = Provider<StorageService>((ref) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Optional dev override. Pass `--dart-define=API_BASE_URL=http://<host>:3000/api`
-  // when you need a specific machine/IP; otherwise ApiConfig falls back to the
-  // automatic desktop/emulator host selection.
-  const apiBaseUrl = String.fromEnvironment('API_BASE_URL');
-  if (apiBaseUrl.isNotEmpty) {
-    ApiConfig.overrideBaseUrl = apiBaseUrl;
-  }
+  // Dev backend address. A physical phone can't use `localhost` or the emulator
+  // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
+  // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
+  // back to the automatic emulator/desktop defaults.
+  ApiConfig.overrideBaseUrl = 'http://192.168.8.187:3000/api';
   
   final storage = StorageService();
   await storage.init();

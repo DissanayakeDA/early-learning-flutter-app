@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -5,6 +7,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
@@ -384,9 +387,13 @@ class _MenuAction extends StatelessWidget {
   }
 }
 
-// ─── Branding panel ───────────────────────────────────────────────────────────
+// ─── Header (mascot + title) ───────────────────────────────────────────────────
 
-class _Branding extends StatelessWidget {
+class _Header extends StatelessWidget {
+  const _Header({required this.childName});
+
+  final String childName;
+
   @override
   Widget build(BuildContext context) {
     final name = childName.trim();
@@ -396,82 +403,53 @@ class _Branding extends StatelessWidget {
       curve: Curves.easeOutBack,
       builder: (context, t, child) => Opacity(
         opacity: t.clamp(0.0, 1.0),
-        child: Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
+        child:
+            Transform.translate(offset: Offset(0, (1 - t) * -24), child: child),
       ),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // App icon
-          Container(
-            width: 72,
-            height: 72,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0D8B6F), Color(0xFF059669)],
-              ),
-              borderRadius: BorderRadius.circular(20),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF0D8B6F).withValues(alpha: 0.35),
-                  blurRadius: 20,
-                  offset: const Offset(0, 8),
+          // Bunny mascot with a little speech bubble greeting the child.
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const BouncingMascot(emoji: '🐰', size: 58),
+              if (name.isNotEmpty) ...[
+                const SizedBox(width: 6),
+                Flexible(
+                  child: _SpeechBubble(text: 'හායි, $name!'),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 14),
+          // Playful title with a soft shadow so it pops off the artwork.
+          Text(
+            'ආයුබෝවන්!',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 34,
+              fontWeight: FontWeight.w900,
+              color: const Color(0xFF0D5C49),
+              height: 1.1,
+              shadows: [
+                Shadow(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
                 ),
               ],
             ),
-            child: const Icon(
-              Icons.school_rounded,
-              size: 40,
-              color: Colors.white,
-            ),
           ),
-          const SizedBox(height: 20),
-
-          // App name
-          const Text(
-            'Early\nLearning',
-            style: TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF1A1A1A),
-              height: 1.15,
-            ),
-          ),
-          const SizedBox(height: 8),
-
-          // Tagline
+          const SizedBox(height: 4),
           Text(
-            'Sinhala · Age 2 – 5',
+            'අද අපි මොනවද ඉගෙන ගන්නේ..??',
+            textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w500,
-              color: Colors.grey[500],
-              letterSpacing: 0.3,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF1A6B57).withValues(alpha: 0.9),
             ),
-          ),
-          const SizedBox(height: 24),
-
-          // Decorative dots
-          Row(
-            children: [
-              for (final c in [
-                const Color(0xFF0D8B6F),
-                const Color(0xFFFFB300),
-                const Color(0xFFE53935),
-                const Color(0xFF1565C0),
-              ])
-                Container(
-                  margin: const EdgeInsets.only(right: 8),
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: c,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-            ],
           ),
         ],
       ),
@@ -479,9 +457,14 @@ class _Branding extends StatelessWidget {
   }
 }
 
-// ─── Feature area ─────────────────────────────────────────────────────────────
+// ─── Speech bubble ─────────────────────────────────────────────────────────────
 
-class _FeatureArea extends StatelessWidget {
+/// A small rounded chat bubble with a tail pointing left toward the mascot.
+class _SpeechBubble extends StatelessWidget {
+  const _SpeechBubble({required this.text});
+
+  final String text;
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -639,29 +622,6 @@ class _ActivityGrid extends StatelessWidget {
       children: tiles,
     );
   }
-
-  void _soon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF0D5C49),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
-  }
 }
 
 // ─── Activity tile ─────────────────────────────────────────────────────────────
@@ -673,17 +633,24 @@ class _ActivityTile extends StatefulWidget {
     required this.emoji,
     required this.title,
     required this.subtitle,
-    required this.color,
+    required this.colors,
+    required this.phase,
+    required this.delayMs,
     required this.onTap,
-    this.comingSoon = false,
   });
 
-  final String imagePath;
-  final String sinhala;
+  final String emoji;
+  final String title;
   final String subtitle;
-  final Color color;
+  final List<Color> colors;
+
+  /// Phase offset (in radians-ish units) so tiles don't all bob in unison.
+  final double phase;
+
+  /// Entrance stagger so tiles pop in one after another.
+  final int delayMs;
+
   final VoidCallback onTap;
-  final bool comingSoon;
 
   @override
   State<_ActivityTile> createState() => _ActivityTileState();
@@ -749,7 +716,8 @@ class _ActivityTileState extends State<_ActivityTile>
               colors: widget.colors,
             ),
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 3),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.6), width: 3),
             boxShadow: [
               BoxShadow(
                 color: widget.colors.last.withValues(alpha: 0.45),
@@ -760,21 +728,6 @@ class _ActivityTileState extends State<_ActivityTile>
           ),
           child: Stack(
             children: [
-              if (widget.comingSoon)
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.lock_rounded,
-                        size: 14, color: Colors.white),
-                  ),
-                ),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(
@@ -803,68 +756,29 @@ class _ActivityTileState extends State<_ActivityTile>
                         softWrap: false,
                         style: const TextStyle(
                           color: Colors.white,
-                          size: 18,
+                          fontSize: 21,
+                          fontWeight: FontWeight.w900,
+                          height: 1.05,
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      widget.subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-// ─── Placeholder card ─────────────────────────────────────────────────────────
-
-class _PlaceholderCard extends StatelessWidget {
-  const _PlaceholderCard({
-    required this.icon,
-    required this.label,
-    required this.color,
-  });
-
-  final IconData icon;
-  final String label;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: color.withValues(alpha: 0.20),
-          width: 1.5,
-        ),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color.withValues(alpha: 0.5), size: 26),
-          const SizedBox(height: 6),
-          Text(
-            label,
-            style: TextStyle(
-              color: color.withValues(alpha: 0.55),
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            'soon',
-            style: TextStyle(
-              color: color.withValues(alpha: 0.35),
-              fontSize: 10,
-            ),
-          ),
-        ],
       ),
     );
   }
