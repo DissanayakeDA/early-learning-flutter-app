@@ -91,10 +91,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Opens [screen]. Stories are designed for landscape, so we flip there and
   /// back; everything returns to portrait once we're home again.
-  Future<void> _open(Widget screen, {required bool landscape}) async {
+  Future<void> _open(Widget screen, {required bool landscape, String? name}) async {
     if (landscape) _setLandscape();
     await Navigator.of(context).push(
       PageRouteBuilder(
+        settings: name != null ? RouteSettings(name: name) : null,
         pageBuilder: (_, __, ___) => screen,
         transitionsBuilder: (_, anim, __, child) {
           final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
@@ -197,6 +198,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
                           landscape: true,
+                          name: '/feelings-home',
                         ),
                         onAdventure: () => _open(
                           const ThemeMapScreen(),
@@ -586,7 +588,7 @@ class _ActivityGrid extends StatelessWidget {
       _ActivityTile(
         emoji: '🤗',
         title: 'මගේ හිත',
-        subtitle: 'සහ යාළුවෝ',
+        subtitle: '',
         colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
         phase: 2.0,
         delayMs: 480,

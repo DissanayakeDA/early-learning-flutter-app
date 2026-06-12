@@ -41,8 +41,11 @@ class StoryImageCard extends StatelessWidget {
           );
         },
         child: imageAsset.endsWith('.svg')
-            ? SvgPicture.asset(imageAsset, fit: BoxFit.cover) 
-            : Image.asset(imageAsset, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: Colors.grey.shade200)),
+            ? SvgPicture.asset(imageAsset, fit: BoxFit.cover)
+            : Image.asset(imageAsset,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) =>
+                    Container(color: Colors.grey.shade200)),
       ),
     );
   }

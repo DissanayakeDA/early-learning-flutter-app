@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
+import '../widgets/sel_completion.dart';
 
 class ShareToyVideoScene extends StatefulWidget {
   const ShareToyVideoScene({super.key});
@@ -13,7 +14,8 @@ class ShareToyVideoScene extends StatefulWidget {
   State<ShareToyVideoScene> createState() => _ShareToyVideoSceneState();
 }
 
-class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProviderStateMixin {
+class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
+    with TickerProviderStateMixin {
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -24,19 +26,22 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   @override
   void initState() {
     super.initState();
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    _controller = VideoPlayerController.asset('assets/images/math-func/feelings.mp4')
-      ..initialize().then((_) {
-        // Ensure the first frame is shown after the video is initialized
-        setState(() {});
-        _controller.play();
-      });
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
+    _controller =
+        VideoPlayerController.asset('assets/images/math-func/feelings.mp4')
+          ..initialize().then((_) {
+            // Ensure the first frame is shown after the video is initialized
+            setState(() {});
+            _controller.play();
+          });
 
     _controller.addListener(_videoListener);
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration && _controller.value.duration > Duration.zero) {
+    if (_controller.value.position == _controller.value.duration &&
+        _controller.value.duration > Duration.zero) {
       if (!_isVideoCompleted) {
         setState(() {
           _isVideoCompleted = true;
@@ -85,7 +90,11 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   }
 
   void _finish() {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    awardSelHeartPoints(
+      context,
+      activityId: 'share-toy',
+      onBackToHome: () => backToFeelingsHome(context),
+    );
   }
 
   @override
@@ -112,6 +121,27 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
                 child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
+
+          // Back button
+          Positioned(
+            top: 16,
+            left: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: () => backToFeelingsHome(context),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 28),
+                ),
+              ),
+            ),
+          ),
 
           // Question overlay after video ends
           if (_isVideoCompleted)
@@ -146,10 +176,12 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
                                 clipBehavior: Clip.none,
                                 children: [
                                   PhotoAnswerCard(
-                                    imageAsset: 'assets/images/math-func/happy.jpg',
+                                    imageAsset:
+                                        'assets/images/math-func/happy.jpg',
                                     label: 'සතුටුයි',
                                     isSelected: _selectedAnswer == 'happy',
                                     onTap: () => _onAnswerSelected('happy'),
+                                    showLabel: _selectedAnswer == 'happy',
                                   ),
                                   if (_isCorrect)
                                     AnimatedBuilder(
@@ -159,7 +191,10 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
                                           top: -40 * (1 - _sparkleCtrl.value),
                                           child: Opacity(
                                             opacity: 1 - _sparkleCtrl.value,
-                                            child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
+                                            child: const Icon(
+                                                Icons.star_rounded,
+                                                color: Colors.amber,
+                                                size: 80),
                                           ),
                                         );
                                       },
@@ -171,18 +206,22 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
                                 label: 'දුකයි',
                                 isSelected: _selectedAnswer == 'sad',
                                 onTap: () => _onAnswerSelected('sad'),
+                                showLabel: false,
                               ),
                               PhotoAnswerCard(
                                 imageAsset: 'assets/images/math-func/angry.jpg',
                                 label: 'තරහයි',
                                 isSelected: _selectedAnswer == 'angry',
                                 onTap: () => _onAnswerSelected('angry'),
+                                showLabel: false,
                               ),
                               PhotoAnswerCard(
-                                imageAsset: 'assets/images/math-func/scared.jpg',
+                                imageAsset:
+                                    'assets/images/math-func/scared.jpg',
                                 label: 'බයයි',
                                 isSelected: _selectedAnswer == 'scared',
                                 onTap: () => _onAnswerSelected('scared'),
+                                showLabel: false,
                               ),
                             ],
                           ),
@@ -196,16 +235,16 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
 
           // Replay & Next Buttons
           Positioned(
-            bottom: 24,
-            right: 24,
+            bottom: 8,
+            right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: _replay,
                   child: Container(
-                    width: 52,
-                    height: 52,
+                    width: 68,
+                    height: 68,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -213,13 +252,14 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
                     child: const Icon(
                       Icons.replay_rounded,
                       color: Colors.orange,
-                      size: 26,
+                      size: 34,
                     ),
                   ),
                 ),
                 const SizedBox(width: 16),
                 if (_isVideoCompleted && _isCorrect)
                   SharedNextButton(
+                    size: 68,
                     onPressed: _finish,
                   ),
               ],

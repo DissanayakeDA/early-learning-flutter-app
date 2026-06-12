@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../numeracy/widgets/shared_next_button.dart';
+import '../widgets/sel_completion.dart';
 
 class CalmDownVideoScene extends StatefulWidget {
   const CalmDownVideoScene({super.key});
@@ -22,7 +23,8 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
-    _controller = VideoPlayerController.asset('assets/images/math-func/videos/breathing.mp4')
+    _controller = VideoPlayerController.asset(
+        'assets/images/math-func/videos/breathing.mp4')
       ..initialize().then((_) {
         // Ensure the first frame is shown after the video is initialized
         setState(() {});
@@ -33,7 +35,8 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration && _controller.value.duration > Duration.zero) {
+    if (_controller.value.position == _controller.value.duration &&
+        _controller.value.duration > Duration.zero) {
       if (!_isVideoCompleted) {
         _controller.pause();
         setState(() {
@@ -63,7 +66,11 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
   }
 
   void _finish() {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    awardSelHeartPoints(
+      context,
+      activityId: 'calm-down',
+      onBackToHome: () => backToFeelingsHome(context),
+    );
   }
 
   @override
@@ -91,18 +98,39 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
               ),
             ),
 
+          // Back button
+          Positioned(
+            top: 16,
+            left: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: () => backToFeelingsHome(context),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 28),
+                ),
+              ),
+            ),
+          ),
+
           // Replay & Next Buttons
           Positioned(
-            bottom: 24,
-            right: 24,
+            bottom: 8,
+            right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: _replay,
                   child: Container(
-                    width: 52,
-                    height: 52,
+                    width: 68,
+                    height: 68,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -110,13 +138,14 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
                     child: const Icon(
                       Icons.replay_rounded,
                       color: Colors.orange,
-                      size: 26,
+                      size: 34,
                     ),
                   ),
                 ),
                 const SizedBox(width: 16),
                 if (_isVideoCompleted)
                   SharedNextButton(
+                    size: 68,
                     onPressed: _finish,
                   ),
               ],

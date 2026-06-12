@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
+import '../widgets/sel_completion.dart';
 
 class HelpFriendVideoScene extends StatefulWidget {
   const HelpFriendVideoScene({super.key});
@@ -15,7 +16,8 @@ class HelpFriendVideoScene extends StatefulWidget {
   State<HelpFriendVideoScene> createState() => _HelpFriendVideoSceneState();
 }
 
-class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with TickerProviderStateMixin {
+class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
+    with TickerProviderStateMixin {
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -30,25 +32,36 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    _controller = VideoPlayerController.asset('assets/images/math-func/videos/help.mp4')
-      ..initialize().then((_) {
-        // Ensure the first frame is shown after the video is initialized
-        setState(() {});
-        _controller.play();
-      });
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
+    _controller =
+        VideoPlayerController.asset('assets/images/math-func/videos/help.mp4')
+          ..initialize().then((_) {
+            // Ensure the first frame is shown after the video is initialized
+            setState(() {});
+            _controller.play();
+          });
 
     _controller.addListener(_videoListener);
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration && _controller.value.duration > Duration.zero) {
+    final position = _controller.value.position;
+    final duration = _controller.value.duration;
+    if (duration <= Duration.zero) return;
+
+    if (position >= duration) {
       if (!_isVideoCompleted) {
         _controller.pause();
         setState(() {
           _isVideoCompleted = true;
         });
       }
+    } else if (_isVideoCompleted) {
+      // The video has restarted (e.g. after replay) — hide the overlay.
+      setState(() {
+        _isVideoCompleted = false;
+      });
     }
   }
 
@@ -92,7 +105,11 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
   }
 
   void _finish() {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    awardSelHeartPoints(
+      context,
+      activityId: 'help-friend',
+      onBackToHome: () => backToFeelingsHome(context),
+    );
   }
 
   @override
@@ -120,6 +137,27 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
               ),
             ),
 
+          // Back button
+          Positioned(
+            top: 16,
+            left: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: () => backToFeelingsHome(context),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 28),
+                ),
+              ),
+            ),
+          ),
+
           // Question overlay after video ends
           if (_isVideoCompleted)
             Positioned.fill(
@@ -128,77 +166,83 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
                 child: Container(
                   color: Colors.black.withValues(alpha: 0.4),
                   child: SafeArea(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: [
-                          MascotGuide(
-                            text: _guideText,
-                            imageAsset: null,
-                          ),
-                          const SizedBox(width: 16),
-                        ],
-                      ),
-                      const SizedBox(height: 16),
-                      Expanded(
-                        child: Center(
-                          child: Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 24,
-                            runSpacing: 24,
-                            children: [
-                              Stack(
-                                alignment: Alignment.center,
-                                clipBehavior: Clip.none,
-                                children: [
-                                  PhotoAnswerCard(
-                                    imageAsset: 'assets/images/math-func/fell-help.png',
-                                    label: 'උදව් කරනවා',
-                                    isSelected: _selectedAnswer == 'help',
-                                    onTap: () => _onAnswerSelected('help'),
-                                    width: 180,
-                                    height: 220,
-                                  ),
-                                  if (_isCorrect)
-                                    AnimatedBuilder(
-                                      animation: _sparkleCtrl,
-                                      builder: (context, child) {
-                                        return Positioned(
-                                          top: -40 * (1 - _sparkleCtrl.value),
-                                          child: Opacity(
-                                            opacity: 1 - _sparkleCtrl.value,
-                                            child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
-                                          ),
-                                        );
-                                      },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.end,
+                          children: [
+                            MascotGuide(
+                              text: _guideText,
+                              imageAsset: null,
+                            ),
+                            const SizedBox(width: 16),
+                          ],
+                        ),
+                        const SizedBox(height: 16),
+                        Expanded(
+                          child: Center(
+                            child: Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 24,
+                              runSpacing: 24,
+                              children: [
+                                Stack(
+                                  alignment: Alignment.center,
+                                  clipBehavior: Clip.none,
+                                  children: [
+                                    PhotoAnswerCard(
+                                      imageAsset:
+                                          'assets/images/math-func/fell-help.png',
+                                      label: 'උදව් කරනවා',
+                                      isSelected: _selectedAnswer == 'help',
+                                      onTap: () => _onAnswerSelected('help'),
+                                      width: 180,
+                                      height: 220,
                                     ),
-                                ],
-                              ),
-                              PhotoAnswerCard(
-                                imageAsset: 'assets/images/math-func/fell-run.png',
-                                label: 'උදව් නොකර දුවනවා',
-                                isSelected: _selectedAnswer == 'run',
-                                onTap: () => _onAnswerSelected('run'),
-                                width: 180,
-                                height: 220,
-                              ),
-                              PhotoAnswerCard(
-                                imageAsset: 'assets/images/math-func/fell-laugh.png',
-                                label: 'සිනාසෙනවා',
-                                isSelected: _selectedAnswer == 'laugh',
-                                onTap: () => _onAnswerSelected('laugh'),
-                                width: 180,
-                                height: 220,
-                              ),
-                            ],
+                                    if (_isCorrect)
+                                      AnimatedBuilder(
+                                        animation: _sparkleCtrl,
+                                        builder: (context, child) {
+                                          return Positioned(
+                                            top: -40 * (1 - _sparkleCtrl.value),
+                                            child: Opacity(
+                                              opacity: 1 - _sparkleCtrl.value,
+                                              child: const Icon(
+                                                  Icons.star_rounded,
+                                                  color: Colors.amber,
+                                                  size: 80),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                  ],
+                                ),
+                                PhotoAnswerCard(
+                                  imageAsset:
+                                      'assets/images/math-func/fell-run.png',
+                                  label: 'උදව් නොකර දුවනවා',
+                                  isSelected: _selectedAnswer == 'run',
+                                  onTap: () => _onAnswerSelected('run'),
+                                  width: 180,
+                                  height: 220,
+                                ),
+                                PhotoAnswerCard(
+                                  imageAsset:
+                                      'assets/images/math-func/fell-laugh.png',
+                                  label: 'සිනාසෙනවා',
+                                  isSelected: _selectedAnswer == 'laugh',
+                                  onTap: () => _onAnswerSelected('laugh'),
+                                  width: 180,
+                                  height: 220,
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -206,16 +250,16 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
 
           // Replay & Next Buttons
           Positioned(
-            bottom: 24,
-            right: 24,
+            bottom: 8,
+            right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: _replay,
                   child: Container(
-                    width: 52,
-                    height: 52,
+                    width: 68,
+                    height: 68,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -223,13 +267,14 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
                     child: const Icon(
                       Icons.replay_rounded,
                       color: Colors.orange,
-                      size: 26,
+                      size: 34,
                     ),
                   ),
                 ),
                 const SizedBox(width: 16),
                 if (_isVideoCompleted && _isCorrect)
                   SharedNextButton(
+                    size: 68,
                     onPressed: _finish,
                   ),
               ],

@@ -12,7 +12,8 @@ class ShareToyHappyEndingScene extends StatefulWidget {
   final SelAttempt attempt;
 
   @override
-  State<ShareToyHappyEndingScene> createState() => _ShareToyHappyEndingSceneState();
+  State<ShareToyHappyEndingScene> createState() =>
+      _ShareToyHappyEndingSceneState();
 }
 
 class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene> {
@@ -63,7 +64,7 @@ class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene> {
               ),
             ),
           ),
-          
+
           // 2. Dark Scrim at top
           Positioned.fill(
             child: Container(
@@ -100,7 +101,7 @@ class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene> {
               ],
             ),
           ),
-          
+
           // 4. Small finish button
           if (_showReward)
             Positioned(

@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
+import '../widgets/sel_completion.dart';
 
 class SorryVideoScene extends StatefulWidget {
   const SorryVideoScene({super.key});
@@ -15,7 +16,8 @@ class SorryVideoScene extends StatefulWidget {
   State<SorryVideoScene> createState() => _SorryVideoSceneState();
 }
 
-class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderStateMixin {
+class _SorryVideoSceneState extends State<SorryVideoScene>
+    with TickerProviderStateMixin {
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -30,25 +32,36 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    _controller = VideoPlayerController.asset('assets/images/math-func/videos/sorry.mp4')
-      ..initialize().then((_) {
-        // Ensure the first frame is shown after the video is initialized
-        setState(() {});
-        _controller.play();
-      });
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
+    _controller =
+        VideoPlayerController.asset('assets/images/math-func/videos/sorry.mp4')
+          ..initialize().then((_) {
+            // Ensure the first frame is shown after the video is initialized
+            setState(() {});
+            _controller.play();
+          });
 
     _controller.addListener(_videoListener);
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration && _controller.value.duration > Duration.zero) {
+    final position = _controller.value.position;
+    final duration = _controller.value.duration;
+    if (duration <= Duration.zero) return;
+
+    if (position >= duration) {
       if (!_isVideoCompleted) {
         _controller.pause();
         setState(() {
           _isVideoCompleted = true;
         });
       }
+    } else if (_isVideoCompleted) {
+      // The video has restarted (e.g. after replay) — hide the overlay.
+      setState(() {
+        _isVideoCompleted = false;
+      });
     }
   }
 
@@ -92,7 +105,11 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
   }
 
   void _finish() {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    awardSelHeartPoints(
+      context,
+      activityId: 'say-sorry',
+      onBackToHome: () => backToFeelingsHome(context),
+    );
   }
 
   @override
@@ -119,6 +136,27 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
                 child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
+
+          // Back button
+          Positioned(
+            top: 16,
+            left: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: () => backToFeelingsHome(context),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 28),
+                ),
+              ),
+            ),
+          ),
 
           // Question overlay after video ends
           if (_isVideoCompleted)
@@ -155,7 +193,8 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
                                   clipBehavior: Clip.none,
                                   children: [
                                     PhotoAnswerCard(
-                                      imageAsset: 'assets/images/math-func/block-sorry.png',
+                                      imageAsset:
+                                          'assets/images/math-func/block-sorry.png',
                                       label: 'සමාව ඉල්ලනවා',
                                       isSelected: _selectedAnswer == 'sorry',
                                       onTap: () => _onAnswerSelected('sorry'),
@@ -170,7 +209,10 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
                                             top: -40 * (1 - _sparkleCtrl.value),
                                             child: Opacity(
                                               opacity: 1 - _sparkleCtrl.value,
-                                              child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
+                                              child: const Icon(
+                                                  Icons.star_rounded,
+                                                  color: Colors.amber,
+                                                  size: 80),
                                             ),
                                           );
                                         },
@@ -178,7 +220,8 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
                                   ],
                                 ),
                                 PhotoAnswerCard(
-                                  imageAsset: 'assets/images/math-func/block-laugh.png',
+                                  imageAsset:
+                                      'assets/images/math-func/block-laugh.png',
                                   label: 'හිනා වෙනවා',
                                   isSelected: _selectedAnswer == 'laugh',
                                   onTap: () => _onAnswerSelected('laugh'),
@@ -198,16 +241,16 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
 
           // Replay & Next Buttons
           Positioned(
-            bottom: 24,
-            right: 24,
+            bottom: 8,
+            right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: _replay,
                   child: Container(
-                    width: 52,
-                    height: 52,
+                    width: 68,
+                    height: 68,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -215,13 +258,14 @@ class _SorryVideoSceneState extends State<SorryVideoScene> with TickerProviderSt
                     child: const Icon(
                       Icons.replay_rounded,
                       color: Colors.orange,
-                      size: 26,
+                      size: 34,
                     ),
                   ),
                 ),
                 const SizedBox(width: 16),
                 if (_isVideoCompleted && _isCorrect)
                   SharedNextButton(
+                    size: 68,
                     onPressed: _finish,
                   ),
               ],

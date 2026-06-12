@@ -7,6 +7,7 @@ import 'package:video_player/video_player.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
+import '../widgets/sel_completion.dart';
 
 class VideoQuestionAnswer {
   const VideoQuestionAnswer({
@@ -32,6 +33,7 @@ class VideoQuestionScene extends StatefulWidget {
     required this.correctFeedbackText,
     required this.incorrectFeedbackText,
     required this.answers,
+    required this.activityId,
   });
 
   final String videoAsset;
@@ -40,11 +42,15 @@ class VideoQuestionScene extends StatefulWidget {
   final String incorrectFeedbackText;
   final List<VideoQuestionAnswer> answers;
 
+  /// SEL activity id used to record heart-point progress on completion.
+  final String activityId;
+
   @override
   State<VideoQuestionScene> createState() => _VideoQuestionSceneState();
 }
 
-class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProviderStateMixin {
+class _VideoQuestionSceneState extends State<VideoQuestionScene>
+    with TickerProviderStateMixin {
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -60,7 +66,8 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProv
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
     _controller = VideoPlayerController.asset(widget.videoAsset)
       ..initialize().then((_) {
         // Ensure the first frame is shown after the video is initialized
@@ -72,7 +79,8 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProv
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration && _controller.value.duration > Duration.zero) {
+    if (_controller.value.position == _controller.value.duration &&
+        _controller.value.duration > Duration.zero) {
       if (!_isVideoCompleted) {
         _controller.pause();
         setState(() {
@@ -122,7 +130,11 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProv
   }
 
   void _finish() {
-    Navigator.of(context).pop();
+    awardSelHeartPoints(
+      context,
+      activityId: widget.activityId,
+      onBackToHome: () => backToFeelingsHome(context),
+    );
   }
 
   @override
@@ -149,6 +161,27 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProv
                 child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
+
+          // Back button
+          Positioned(
+            top: 16,
+            left: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: () => backToFeelingsHome(context),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 28),
+                ),
+              ),
+            ),
+          ),
 
           // Question overlay after video ends
           if (_isVideoCompleted)
@@ -188,20 +221,26 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProv
                                       PhotoAnswerCard(
                                         imageAsset: answer.imageAsset,
                                         label: answer.label,
-                                        isSelected: _selectedAnswer == answer.key,
+                                        isSelected:
+                                            _selectedAnswer == answer.key,
                                         onTap: () => _onAnswerSelected(answer),
                                         width: 180,
                                         height: 220,
                                       ),
-                                      if (_isCorrect && _selectedAnswer == answer.key)
+                                      if (_isCorrect &&
+                                          _selectedAnswer == answer.key)
                                         AnimatedBuilder(
                                           animation: _sparkleCtrl,
                                           builder: (context, child) {
                                             return Positioned(
-                                              top: -40 * (1 - _sparkleCtrl.value),
+                                              top: -40 *
+                                                  (1 - _sparkleCtrl.value),
                                               child: Opacity(
                                                 opacity: 1 - _sparkleCtrl.value,
-                                                child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
+                                                child: const Icon(
+                                                    Icons.star_rounded,
+                                                    color: Colors.amber,
+                                                    size: 80),
                                               ),
                                             );
                                           },
@@ -221,16 +260,16 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProv
 
           // Replay & Next Buttons
           Positioned(
-            bottom: 24,
-            right: 24,
+            bottom: 8,
+            right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GestureDetector(
                   onTap: _replay,
                   child: Container(
-                    width: 52,
-                    height: 52,
+                    width: 68,
+                    height: 68,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -238,13 +277,14 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene> with TickerProv
                     child: const Icon(
                       Icons.replay_rounded,
                       color: Colors.orange,
-                      size: 26,
+                      size: 34,
                     ),
                   ),
                 ),
                 const SizedBox(width: 16),
                 if (_isVideoCompleted && _isCorrect)
                   SharedNextButton(
+                    size: 68,
                     onPressed: _finish,
                   ),
               ],

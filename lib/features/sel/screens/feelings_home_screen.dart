@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../auth/data/services/auth_service.dart';
+import '../data/services/sel_service.dart';
+import '../models/sel_summary.dart';
+import '../widgets/sel_points_card.dart';
 import 'calm_down_video_scene.dart';
 import 'help_friend_video_scene.dart';
 import 'kind_words_home_scene.dart';
@@ -17,6 +21,9 @@ class FeelingsHomeScreen extends StatefulWidget {
 class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   final PageController _pageController = PageController(viewportFraction: 0.6);
   int _currentPage = 0;
+  final SelService _selService = SelService();
+  final AuthService _authService = AuthService();
+  SelSummary _summary = const SelSummary(childName: '', points: 0);
 
   late final List<_ActivityCardData> _activities = [
     _ActivityCardData(
@@ -63,6 +70,18 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
+    _loadSummary();
+  }
+
+  Future<void> _loadSummary() async {
+    final childId = await _authService.activeChildId();
+    if (childId == null) return;
+    try {
+      final summary = await _selService.fetchSummary(childId);
+      if (mounted) setState(() => _summary = summary);
+    } catch (_) {
+      // Ignore — header simply shows defaults if the request fails.
+    }
   }
 
   @override
@@ -71,10 +90,11 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
     super.dispose();
   }
 
-  void _openActivity(Widget scene) {
-    Navigator.of(context).push(
+  Future<void> _openActivity(Widget scene) async {
+    await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => scene),
     );
+    _loadSummary();
   }
 
   void _goToNextCard() {
@@ -103,16 +123,36 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: 16),
-            const Text(
-              'මගේ හිත සහ යාළුවෝ',
-              style: TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFFE65100),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  const Expanded(child: SizedBox.shrink()),
+                  Expanded(
+                    flex: 2,
+                    child: Center(
+                      child: const Text(
+                        'මගේ හිත',
+                        style: TextStyle(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFE65100),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    flex: 2,
+                    child: Align(
+                      alignment: Alignment.centerRight,
+                      child: SelPointsCard(summary: _summary),
+                    ),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             Expanded(
               child: Row(
                 children: [
@@ -129,7 +169,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
                     child: PageView.builder(
                       controller: _pageController,
                       itemCount: _activities.length,
-                      onPageChanged: (index) => setState(() => _currentPage = index),
+                      onPageChanged: (index) =>
+                          setState(() => _currentPage = index),
                       itemBuilder: (context, index) {
                         final activity = _activities[index];
                         return Center(
@@ -141,7 +182,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
 
                   // Right arrow
                   IconButton(
-                    onPressed: _currentPage < _activities.length - 1 ? _goToNextCard : null,
+                    onPressed: _currentPage < _activities.length - 1
+                        ? _goToNextCard
+                        : null,
                     icon: const Icon(Icons.arrow_forward_ios_rounded),
                     iconSize: 36,
                     color: const Color(0xFFE65100),
@@ -163,7 +206,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
                     width: isActive ? 16 : 10,
                     height: 10,
                     decoration: BoxDecoration(
-                      color: isActive ? const Color(0xFFE65100) : Colors.orange.shade100,
+                      color: isActive
+                          ? const Color(0xFFE65100)
+                          : Colors.orange.shade100,
                       borderRadius: BorderRadius.circular(8),
                     ),
                   );

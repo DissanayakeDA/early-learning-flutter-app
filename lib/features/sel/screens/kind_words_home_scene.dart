@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../auth/data/services/auth_service.dart';
+import '../data/services/sel_service.dart';
+import '../models/sel_summary.dart';
+import '../widgets/sel_points_card.dart';
 import 'video_question_scene.dart';
 
 class KindWordsHomeScene extends StatefulWidget {
@@ -11,6 +15,10 @@ class KindWordsHomeScene extends StatefulWidget {
 }
 
 class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
+  final SelService _selService = SelService();
+  final AuthService _authService = AuthService();
+  SelSummary _summary = const SelSummary(childName: '', points: 0);
+
   @override
   void initState() {
     super.initState();
@@ -18,16 +26,30 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
+    _loadSummary();
   }
 
-  void _openAskScene() {
-    Navigator.of(context).push(
+  Future<void> _loadSummary() async {
+    final childId = await _authService.activeChildId();
+    if (childId == null) return;
+    try {
+      final summary = await _selService.fetchSummary(childId);
+      if (mounted) setState(() => _summary = summary);
+    } catch (_) {
+      // Ignore — header simply shows defaults if the request fails.
+    }
+  }
+
+  Future<void> _openAskScene() async {
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => const VideoQuestionScene(
+          activityId: 'kind-words-ask',
           videoAsset: 'assets/images/math-func/videos/asking.mp4',
           questionText: 'ඔයාට යාළුවෙක්ගේ දෙයක් ඕනේ උනොත් ඔයා මොකද කරන්නේ?',
           correctFeedbackText: 'හරිම හොඳයි! යාළුවාගෙන් අහලා ගන්න එක නියමයි.',
-          incorrectFeedbackText: 'තව වරක් බලමු. ඔයාට යාළුවෙක්ගේ දෙයක් ඕනේ උනොත් ඔයා මොකද කරන්නේ?',
+          incorrectFeedbackText:
+              'තව වරක් බලමු. ඔයාට යාළුවෙක්ගේ දෙයක් ඕනේ උනොත් ඔයා මොකද කරන්නේ?',
           answers: [
             VideoQuestionAnswer(
               key: 'stole',
@@ -45,16 +67,19 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
         ),
       ),
     );
+    _loadSummary();
   }
 
-  void _openThanksScene() {
-    Navigator.of(context).push(
+  Future<void> _openThanksScene() async {
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => const VideoQuestionScene(
+          activityId: 'kind-words-thanks',
           videoAsset: 'assets/images/math-func/videos/thanks.mp4',
           questionText: 'යාළුවෙක් ඔයාට දෙයක් දුන්නොත් මොකද කියන්නේ?',
           correctFeedbackText: 'හරිම හොඳයි! ස්තූතියි කියන එක නියමයි.',
-          incorrectFeedbackText: 'තව වරක් බලමු. යාළුවෙක් ඔයාට දෙයක් දුන්නොත් මොකද කියන්නේ?',
+          incorrectFeedbackText:
+              'තව වරක් බලමු. යාළුවෙක් ඔයාට දෙයක් දුන්නොත් මොකද කියන්නේ?',
           answers: [
             VideoQuestionAnswer(
               key: 'thanks',
@@ -72,6 +97,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
         ),
       ),
     );
+    _loadSummary();
   }
 
   @override
@@ -82,13 +108,31 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const SizedBox(height: 16),
-            const Text(
-              'කරුණාවන්ත වචන',
-              style: TextStyle(
-                fontSize: 36,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFFE65100),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).pop(),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    iconSize: 32,
+                    color: const Color(0xFFE65100),
+                  ),
+                  const Expanded(
+                    child: Center(
+                      child: Text(
+                        'කරුණාවන්ත වචන',
+                        style: TextStyle(
+                          fontSize: 36,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFFE65100),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SelPointsCard(summary: _summary),
+                ],
               ),
             ),
             const SizedBox(height: 24),
