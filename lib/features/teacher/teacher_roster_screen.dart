@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../auth/data/models/auth_models.dart';
@@ -81,6 +84,41 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
     }
   }
 
+  /// Builds the blank roster spreadsheet (CSV) and lets the teacher save it.
+  /// The header row matches the column names the importer looks for, so the
+  /// saved file uploads back without edits to the structure.
+  Future<void> _downloadTemplate() async {
+    const rows = <List<String>>[
+      ['Student Name', 'Student ID', 'Parent Name', 'Parent Phone', 'Email'],
+      ['Nimal Perera', 'STU001', 'Sunil Perera', '0771234567', 'sunil@example.com'],
+      ['Kamala Silva', 'STU002', 'Anoma Silva', '0712345678', 'anoma@example.com'],
+    ];
+    final csv = rows.map((r) => r.map(_csvField).join(',')).join('\r\n');
+    final bytes = Uint8List.fromList(utf8.encode(csv));
+
+    try {
+      final path = await FilePicker.saveFile(
+        dialogTitle: 'Save roster template',
+        fileName: 'student_roster_template.csv',
+        type: FileType.custom,
+        allowedExtensions: const ['csv'],
+        bytes: bytes,
+      );
+      if (path == null) return; // Teacher cancelled the save dialog.
+      _snack('Template saved • fill it in, then upload');
+    } catch (_) {
+      _snack('Could not save the template.', error: true);
+    }
+  }
+
+  /// Quote a CSV field when it contains a comma, quote, or newline.
+  String _csvField(String value) {
+    if (value.contains(RegExp(r'[",\r\n]'))) {
+      return '"${value.replaceAll('"', '""')}"';
+    }
+    return value;
+  }
+
   void _snack(String message, {bool error = false}) {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
@@ -130,6 +168,26 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
               const SizedBox(height: 16),
               _HelpCard(),
               const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _uploading ? null : _downloadTemplate,
+                icon: const Icon(Icons.download_rounded,
+                    color: Color(0xFF0D8B6F)),
+                label: const Text(
+                  'Download template  •  අච්චුව බාගන්න',
+                  style: TextStyle(
+                    color: Color(0xFF0D8B6F),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  side: const BorderSide(color: Color(0xFF0D8B6F), width: 2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
               KidButton(
                 label: 'Upload spreadsheet  •  උඩුගත කරන්න',
                 icon: Icons.upload_file_rounded,
@@ -245,6 +303,7 @@ class _HelpCard extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             'student name, student ID, parent name, parent phone number, email.\n'
+            'Tip: download the template below, fill it in, then upload it. '
             'Re-uploading replaces the whole roster. Parents verify their child '
             'with the student ID you assign here.',
             style: TextStyle(
