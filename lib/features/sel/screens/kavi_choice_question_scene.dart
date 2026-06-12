@@ -13,10 +13,12 @@ class KaviChoiceQuestionScene extends StatefulWidget {
   final SelAttempt attempt;
 
   @override
-  State<KaviChoiceQuestionScene> createState() => _KaviChoiceQuestionSceneState();
+  State<KaviChoiceQuestionScene> createState() =>
+      _KaviChoiceQuestionSceneState();
 }
 
-class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with TickerProviderStateMixin {
+class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
+    with TickerProviderStateMixin {
   String? _selectedAnswer;
   bool _isCorrect = false;
   String _guideText = 'කවි මොකක් කරන්න හොඳද?';
@@ -26,7 +28,8 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   @override
   void initState() {
     super.initState();
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
     _runSequence();
   }
 
@@ -65,7 +68,8 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
         _sparkleCtrl.forward(from: 0);
       } else {
         _guideText = 'තව වරක් හිතමු. යාළුවාට කරුණාවෙන් උදව් කරමු.';
-        widget.attempt.recordChoiceAttempt(answer == 'කාර් එක සඟවන්න' ? 'hide' : 'shout', false);
+        widget.attempt.recordChoiceAttempt(
+            answer == 'කාර් එක සඟවන්න' ? 'hide' : 'shout', false);
       }
     });
   }
@@ -93,7 +97,8 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
               builder: (context, scale, child) {
                 return Transform.scale(
                   scale: scale,
-                  alignment: const Alignment(-0.3, 0.0), // Zoom slightly left towards Kavi
+                  alignment: const Alignment(
+                      -0.3, 0.0), // Zoom slightly left towards Kavi
                   child: child,
                 );
               },
@@ -103,7 +108,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
               ),
             ),
           ),
-          
+
           // 2. Dark Scrim when question appears
           AnimatedOpacity(
             opacity: _phase >= 2 ? 1.0 : 0.0,
@@ -130,7 +135,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 16),
-                
+
                 // Top guide
                 Row(
                   children: [
@@ -146,9 +151,9 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
                     const SizedBox(width: 16),
                   ],
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Perfectly resized center animated image (question2) without border
                 Expanded(
                   flex: 3,
@@ -172,9 +177,9 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Bottom answer cards
                 Expanded(
                   flex: 2,
@@ -198,10 +203,13 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
                             clipBehavior: Clip.none,
                             children: [
                               PhotoAnswerCard(
-                                imageAsset: 'assets/images/math-func/answer2.svg',
+                                imageAsset:
+                                    'assets/images/math-func/answer2.svg',
                                 label: 'සමගියෙන් සෙල්ලම් කරන්න',
-                                isSelected: _selectedAnswer == 'සමගියෙන් සෙල්ලම් කරන්න',
-                                onTap: () => _onAnswerSelected('සමගියෙන් සෙල්ලම් කරන්න'),
+                                isSelected:
+                                    _selectedAnswer == 'සමගියෙන් සෙල්ලම් කරන්න',
+                                onTap: () =>
+                                    _onAnswerSelected('සමගියෙන් සෙල්ලම් කරන්න'),
                               ),
                               if (_isCorrect)
                                 AnimatedBuilder(
@@ -211,7 +219,8 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
                                       top: -40 * (1 - _sparkleCtrl.value),
                                       child: Opacity(
                                         opacity: 1 - _sparkleCtrl.value,
-                                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
+                                        child: const Icon(Icons.star_rounded,
+                                            color: Colors.amber, size: 80),
                                       ),
                                     );
                                   },
@@ -233,7 +242,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
               ],
             ),
           ),
-          
+
           // Next Button
           if (_isCorrect)
             Positioned(

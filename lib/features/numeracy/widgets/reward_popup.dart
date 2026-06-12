@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+import 'math_theme.dart';
+
 class RewardPopup extends StatelessWidget {
   const RewardPopup({
     required this.badgeEmoji,
@@ -8,6 +10,7 @@ class RewardPopup extends StatelessWidget {
     required this.subtitle,
     required this.buttonText,
     required this.onPressed,
+    this.extra,
     super.key,
   });
 
@@ -17,6 +20,10 @@ class RewardPopup extends StatelessWidget {
   final String buttonText;
   final VoidCallback onPressed;
 
+  /// Optional extra widget shown above the action button (e.g. a progress
+  /// indicator).
+  final Widget? extra;
+
   static Future<void> show(
     BuildContext context, {
     required String badgeEmoji,
@@ -24,6 +31,7 @@ class RewardPopup extends StatelessWidget {
     required String subtitle,
     required String buttonText,
     required VoidCallback onPressed,
+    Widget? extra,
   }) {
     return showDialog<void>(
       context: context,
@@ -34,6 +42,7 @@ class RewardPopup extends StatelessWidget {
         subtitle: subtitle,
         buttonText: buttonText,
         onPressed: onPressed,
+        extra: extra,
       ),
     );
   }
@@ -67,7 +76,7 @@ class RewardPopup extends StatelessWidget {
                 const SizedBox(height: 16),
                 Text(
                   badgeName,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: Color(0xFF4A2F1D)),
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kMathRed),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -75,12 +84,16 @@ class RewardPopup extends StatelessWidget {
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 18, height: 1.5),
                 ),
+                if (extra != null) ...[
+                  const SizedBox(height: 16),
+                  extra!,
+                ],
                 const SizedBox(height: 28),
                 SizedBox(
                   width: double.infinity,
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF7551C7),
+                      backgroundColor: kMathGreenBottom,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

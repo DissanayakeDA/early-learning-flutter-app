@@ -1,7 +1,7 @@
 import 'dart:math' as math;
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'game_background.dart';
+import 'math_header_bar.dart';
 
 /// One node on a [BrightStepsLevelMap] road.
 class BrightStepsNodeData {
@@ -143,7 +143,6 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
           ),
           _buildHeader(),
           _buildChildBadge(),
-          _buildPointsBadge(),
         ],
       ),
     );
@@ -227,75 +226,11 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
     );
   }
 
-  Widget _buildPointsBadge() {
-    final points = widget.points;
-    if (points == null) return const SizedBox.shrink();
-    return Positioned(
-      bottom: 24,
-      right: 14,
-      child: _CornerBadge(
-        icon: Icons.star_rounded,
-        iconColor: const Color(0xFFFFD700),
-        label: '$points',
-      ),
-    );
-  }
-
   Widget _buildHeader() => Positioned(
-        top: MediaQuery.of(context).padding.top + 14,
-        left: 20,
-        right: 20,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.65),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 10, offset: const Offset(0, 4)),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF37474F)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFFE53935),
-                        letterSpacing: 1.0,
-                        shadows: [
-                          Shadow(color: Colors.white, blurRadius: 4),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
+        top: MediaQuery.of(context).padding.top + 6,
+        left: 0,
+        right: 0,
+        child: MathHeaderBar(title: widget.title, points: widget.points),
       );
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../numeracy/widgets/mascot_guide.dart';
@@ -14,23 +15,30 @@ class ShareToyStoryScene extends StatefulWidget {
   State<ShareToyStoryScene> createState() => _ShareToyStorySceneState();
 }
 
-class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProviderStateMixin {
+class _ShareToyStorySceneState extends State<ShareToyStoryScene>
+    with TickerProviderStateMixin {
   late final SelAttempt _attempt;
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = 'කවි රතු කාර් එකෙන් සෙල්ලම් කරනවා. අමාලිටත් ඒකෙන් සෙල්ලම් කරන්න ඕනේ.';
+  String _guideText =
+      'කවි රතු කාර් එකෙන් සෙල්ලම් කරනවා. අමාලිටත් ඒකෙන් සෙල්ලම් කරන්න ඕනේ.';
   late final AnimationController _sparkleCtrl;
   int _phase = 0; // 0: scene1, 1: zoom scene1, 2: question1, 3: reveal UI
 
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _attempt = SelAttempt(
       activityId: 'SEL_SHARE_TOY_001',
       ageBand: '3-5',
       concepts: ['emotion_recognition', 'sharing', 'turn_taking'],
     );
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
     _runSequence();
   }
 
@@ -72,7 +80,8 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
         _sparkleCtrl.forward(from: 0);
       } else {
         _guideText = 'තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.';
-        _attempt.recordEmotionAttempt(answer == 'සතුටුයි' ? 'happy' : 'angry', false);
+        _attempt.recordEmotionAttempt(
+            answer == 'සතුටුයි' ? 'happy' : 'angry', false);
       }
     });
   }
@@ -100,7 +109,8 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
               builder: (context, scale, child) {
                 return Transform.scale(
                   scale: scale,
-                  alignment: const Alignment(0.6, 0.0), // Zoom slightly towards Amali
+                  alignment:
+                      const Alignment(0.6, 0.0), // Zoom slightly towards Amali
                   child: child,
                 );
               },
@@ -110,7 +120,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
               ),
             ),
           ),
-          
+
           // 2. Dark Scrim when question appears
           AnimatedOpacity(
             opacity: _phase >= 2 ? 1.0 : 0.0,
@@ -137,7 +147,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 16),
-                
+
                 // Top guide
                 Row(
                   children: [
@@ -154,9 +164,9 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
                     const SizedBox(width: 16),
                   ],
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Perfectly resized center animated image (question1) without border
                 Expanded(
                   flex: 3,
@@ -180,9 +190,9 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Bottom answer cards
                 Expanded(
                   flex: 2,
@@ -219,7 +229,8 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
                                       top: -40 * (1 - _sparkleCtrl.value),
                                       child: Opacity(
                                         opacity: 1 - _sparkleCtrl.value,
-                                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
+                                        child: const Icon(Icons.star_rounded,
+                                            color: Colors.amber, size: 80),
                                       ),
                                     );
                                   },
@@ -241,7 +252,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
               ],
             ),
           ),
-          
+
           // Next Button
           if (_isCorrect)
             Positioned(

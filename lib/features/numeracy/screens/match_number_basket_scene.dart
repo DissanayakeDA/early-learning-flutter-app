@@ -1,7 +1,4 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
-
 
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
@@ -9,6 +6,10 @@ import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFCE93D8);
 
 class MatchNumberBasketScene extends StatefulWidget {
   const MatchNumberBasketScene({super.key});
@@ -22,7 +23,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
   final List<int> _basketCounts = [3, 5, 7];
   
   String _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
 
   late final MatchNumberAttempt _attempt;
@@ -83,75 +84,80 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/bird-garden.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
-          ),
-          Container(color: Colors.black.withOpacity(0.1)),
-
-          SafeArea(
-            child: OrientationBuilder(
-              builder: (context, orientation) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 16),
-                    Flexible(
-                      child: MascotGuide(
-                        text: _subtitle,
-                        imageAsset: _mascotAsset,
-                      ),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg4.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(
+                    title: '🍌 අංකයට ගැලපෙමු',
+                    accentColor: _kThemeColor,
+                  ),
+                  const SizedBox(height: 8),
+                  Flexible(
+                    child: MascotGuide(
+                      text: _subtitle,
+                      imageAsset: _mascotAsset,
                     ),
-                    const SizedBox(height: 24),
-                    // Draggable card area
-                    if (!_completed)
-                      SizedBox(
-                        height: 140,
-                        child: Center(
-                          child: Draggable<int>(
-                            data: _targetNumber,
-                            feedback: DragLiftFeedback(child: _buildNumberCard(isDragging: true)),
-                            childWhenDragging: Opacity(
-                              opacity: 0.3,
-                              child: _buildNumberCard(),
-                            ),
-                            child: HoverFloat(amplitude: 4, child: _buildNumberCard()),
+                  ),
+                  const SizedBox(height: 24),
+                  // Draggable card area
+                  if (!_completed)
+                    SizedBox(
+                      height: 140,
+                      child: Center(
+                        child: Draggable<int>(
+                          data: _targetNumber,
+                          feedback: DragLiftFeedback(child: _buildNumberCard(isDragging: true)),
+                          childWhenDragging: Opacity(
+                            opacity: 0.3,
+                            child: _buildNumberCard(),
                           ),
+                          child: HoverFloat(amplitude: 4, child: _buildNumberCard()),
                         ),
                       ),
-                    if (_completed) const SizedBox(height: 140), // Placeholder to keep layout stable
-                    
-                    const SizedBox(height: 40),
-                    // Baskets area
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: _basketCounts.map((count) {
-                          return _buildBananaBasket(count);
-                        }).toList(),
+                    ),
+                  if (_completed) const SizedBox(height: 140), // Placeholder to keep layout stable
+
+                  const SizedBox(height: 40),
+                  // Baskets area
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: _basketCounts.map((count) {
+                            return _buildBananaBasket(count);
+                          }).toList(),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+                  ),
+                  const SizedBox(height: 24),
+                ],
               ),
             ),
-        ],
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
