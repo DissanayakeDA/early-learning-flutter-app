@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
 import 'pattern_create_scene.dart';
 import '../widgets/math_header_bar.dart';
@@ -19,10 +19,10 @@ class PatternFixScene extends StatefulWidget {
   State<PatternFixScene> createState() => _PatternFixSceneState();
 }
 
-class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderStateMixin {
+class _PatternFixSceneState extends State<PatternFixScene>
+    with TickerProviderStateMixin {
   late final PatternFixAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
@@ -44,9 +44,10 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
       zone: 'pattern_path',
       concept: 'pattern_fix',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -73,6 +74,17 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
       Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted) setState(() => _showSparkle = false);
       });
+      Future.delayed(const Duration(milliseconds: 950), () {
+        if (!mounted) return;
+        CompletionPopup.show(
+          context,
+          onReplay: _onReplay,
+          onNext: () async {
+            Navigator.of(context).pop();
+            await _goToNextSubLevel();
+          },
+        );
+      });
     } else {
       _attempt.recordAction(false);
       GameSounds.wrong();
@@ -80,6 +92,23 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
         _subtitle = 'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු.';
       });
     }
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _completed = false;
+      _showSparkle = false;
+      _attempt.attempts = 0;
+      _attempt.correctActions = 0;
+      _attempt.wrongActions = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _attempt.completedAt = null;
+      _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _sparkleCtrl.reset();
   }
 
   Future<void> _goToNextSubLevel() async {
@@ -103,7 +132,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(title: '🧩 රටාව හරි කරමු', accentColor: _kThemeColor),
+                  MathHeaderBar(
+                      title: '🧩 රටාව හරි කරමු', accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                   const Spacer(flex: 2),
@@ -113,7 +143,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: mathGlassCard(
                       borderColor: _kThemeColor,
-                      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 24, horizontal: 16),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
@@ -136,7 +167,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
-                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 16, horizontal: 12),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -154,16 +186,6 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                 ],
               ),
             ),
-
-            if (_completed)
-              Positioned(
-                bottom: 24,
-                right: 24,
-                child: ScaleTransition(
-                  scale: _successAnim,
-                  child: SharedNextButton(onPressed: _goToNextSubLevel),
-                ),
-              ),
           ],
         ),
       ),
@@ -187,10 +209,15 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
           width: 54,
           height: 54,
           decoration: BoxDecoration(
-            color: _completed ? Colors.transparent : (isHovering ? Colors.blue[100] : Colors.grey[200]),
-            border: _completed 
-                ? null 
-                : Border.all(color: isHovering ? Colors.blue : Colors.grey, width: 2, style: BorderStyle.solid),
+            color: _completed
+                ? Colors.transparent
+                : (isHovering ? Colors.blue[100] : Colors.grey[200]),
+            border: _completed
+                ? null
+                : Border.all(
+                    color: isHovering ? Colors.blue : Colors.grey,
+                    width: 2,
+                    style: BorderStyle.solid),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Stack(
@@ -200,8 +227,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
               if (_completed)
                 _buildPatternItem(_squarePath)
               else if (!isHovering)
-                const Text('?', style: TextStyle(fontSize: 24, color: Colors.black54)),
-              
+                const Text('?',
+                    style: TextStyle(fontSize: 24, color: Colors.black54)),
               if (_showSparkle)
                 AnimatedBuilder(
                   animation: _sparkleCtrl,
@@ -210,7 +237,8 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
                       top: -20 * (1 - _sparkleCtrl.value),
                       child: Opacity(
                         opacity: 1 - _sparkleCtrl.value,
-                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 40),
+                        child: const Icon(Icons.star_rounded,
+                            color: Colors.amber, size: 40),
                       ),
                     );
                   },
@@ -231,10 +259,9 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
       height: 70,
       fit: BoxFit.contain,
     );
-    
-    final card = Container(
+
+    final card = Padding(
       padding: const EdgeInsets.all(12),
-      decoration: mathOptionCardDecoration(kMathBrownText),
       child: image,
     );
 

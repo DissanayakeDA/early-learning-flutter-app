@@ -66,17 +66,26 @@ class RewardPopup extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: const Color(0xFFFFF3CD),
-                    border: Border.all(color: const Color(0xFFFFD700), width: 5),
+                    border:
+                        Border.all(color: const Color(0xFFFFD700), width: 5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0xFFFFD700), blurRadius: 24, spreadRadius: 2),
+                      BoxShadow(
+                          color: Color(0xFFFFD700),
+                          blurRadius: 24,
+                          spreadRadius: 2),
                     ],
                   ),
-                  child: Center(child: Text(badgeEmoji, style: const TextStyle(fontSize: 56))),
+                  child: Center(
+                      child: Text(badgeEmoji,
+                          style: const TextStyle(fontSize: 56))),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   badgeName,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: kMathRed),
+                  style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w900,
+                      color: kMathRed),
                 ),
                 const SizedBox(height: 10),
                 Text(
@@ -96,8 +105,10 @@ class RewardPopup extends StatelessWidget {
                       backgroundColor: kMathGreenBottom,
                       foregroundColor: Colors.white,
                       padding: const EdgeInsets.symmetric(vertical: 14),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                      textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(20)),
+                      textStyle: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     onPressed: onPressed,
                     child: Text(buttonText),

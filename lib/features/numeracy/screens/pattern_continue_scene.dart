@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
 import 'pattern_fix_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -18,10 +18,10 @@ class PatternContinueScene extends StatefulWidget {
   State<PatternContinueScene> createState() => _PatternContinueSceneState();
 }
 
-class _PatternContinueSceneState extends State<PatternContinueScene> with TickerProviderStateMixin {
+class _PatternContinueSceneState extends State<PatternContinueScene>
+    with TickerProviderStateMixin {
   late final PatternContinueAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _bounceCtrl;
 
   bool _completed = false;
@@ -31,7 +31,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
   // AB pattern: leaf, flower, leaf, flower, leaf.
   final String _leafPath = 'assets/images/math-func/leafy.png';
   final String _flowerPath = 'assets/images/math-func/flower-awake.jpg';
-  final String _starPath = 'assets/images/math-func/seed.jpg'; // Using seed as the "star/other" option
+  final String _starPath =
+      'assets/images/math-func/seed.jpg'; // Using seed as the "star/other" option
 
   @override
   void initState() {
@@ -43,10 +44,11 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
       zone: 'pattern_path',
       concept: 'pattern_continue',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    
-    _bounceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+
+    _bounceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 600));
   }
 
   @override
@@ -59,7 +61,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
 
   void _onOptionSelected(String optionPath) {
     if (_completed) return;
-    
+
     if (optionPath == _leafPath) {
       _attempt.recordAction(true);
       GameSounds.correct();
@@ -70,6 +72,17 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
       });
       _successCtrl.forward(from: 0);
       _bounceCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 950), () {
+        if (!mounted) return;
+        CompletionPopup.show(
+          context,
+          onReplay: _onReplay,
+          onNext: () async {
+            Navigator.of(context).pop();
+            await _goToNextSubLevel();
+          },
+        );
+      });
     } else {
       _attempt.recordAction(false);
       GameSounds.wrong();
@@ -77,6 +90,22 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
         _subtitle = 'තව වරක් බලමු. රටාව නැවත බලන්න.';
       });
     }
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _completed = false;
+      _attempt.attempts = 0;
+      _attempt.correctActions = 0;
+      _attempt.wrongActions = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _attempt.completedAt = null;
+      _subtitle = 'රටාව බලලා ඊළඟට එන දේ තෝරන්න.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _bounceCtrl.reset();
   }
 
   Future<void> _goToNextSubLevel() async {
@@ -94,84 +123,78 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
         asset: 'assets/images/math-func/bg4.svg',
         tint: _kThemeColor,
         child: Stack(
-        fit: StackFit.expand,
-        children: [
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 4),
-                MathHeaderBar(title: '🔁 රටාව දිගටම', accentColor: _kThemeColor),
-                const SizedBox(height: 8),
-                MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                const Spacer(flex: 2),
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(
+                      title: '🔁 රටාව දිගටම', accentColor: _kThemeColor),
+                  const SizedBox(height: 8),
+                  MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                  const Spacer(flex: 2),
 
-                // Pattern Area
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 24),
-                  child: mathGlassCard(
-                    borderColor: _kThemeColor,
-                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: [
-                        _buildPatternItem(_leafPath),
-                        _buildPatternItem(_flowerPath),
-                        _buildPatternItem(_leafPath),
-                        _buildPatternItem(_flowerPath),
-                        if (_completed)
-                          AnimatedBuilder(
-                            animation: _bounceCtrl,
-                            builder: (context, child) {
-                              return Transform.translate(
-                                offset: Offset(0, -20 * (1 - _bounceCtrl.value)),
-                                child: _buildPatternItem(_leafPath),
-                              );
-                            },
-                          )
-                        else
-                          _buildEmptySlot(),
-                      ],
-                    ),
-                  ),
-                ),
-
-                const Spacer(flex: 1),
-                
-                // Options Area
-                if (!_completed)
+                  // Pattern Area
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: mathGlassCard(
                       borderColor: _kThemeColor,
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 20, horizontal: 12),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          _buildOption(_leafPath),
-                          const SizedBox(width: 24),
-                          _buildOption(_flowerPath),
-                          const SizedBox(width: 24),
-                          _buildOption(_starPath),
+                          _buildPatternItem(_leafPath),
+                          _buildPatternItem(_flowerPath),
+                          _buildPatternItem(_leafPath),
+                          _buildPatternItem(_flowerPath),
+                          if (_completed)
+                            AnimatedBuilder(
+                              animation: _bounceCtrl,
+                              builder: (context, child) {
+                                return Transform.translate(
+                                  offset:
+                                      Offset(0, -20 * (1 - _bounceCtrl.value)),
+                                  child: _buildPatternItem(_leafPath),
+                                );
+                              },
+                            )
+                          else
+                            _buildEmptySlot(),
                         ],
                       ),
                     ),
                   ),
-                  
-                const Spacer(flex: 2),
-              ],
-            ),
-          ),
-          
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _goToNextSubLevel),
+
+                  const Spacer(flex: 1),
+
+                  // Options Area
+                  if (!_completed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 24),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 16, horizontal: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _buildOption(_leafPath),
+                            const SizedBox(width: 24),
+                            _buildOption(_flowerPath),
+                            const SizedBox(width: 24),
+                            _buildOption(_starPath),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                  const Spacer(flex: 2),
+                ],
               ),
             ),
-        ],
+          ],
         ),
       ),
     );
@@ -193,10 +216,15 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
       decoration: BoxDecoration(
         color: Colors.grey[300],
         shape: BoxShape.circle,
-        border: Border.all(color: Colors.grey, width: 2, style: BorderStyle.solid),
+        border:
+            Border.all(color: Colors.grey, width: 2, style: BorderStyle.solid),
       ),
       child: const Center(
-        child: Text('?', style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.black54)),
+        child: Text('?',
+            style: TextStyle(
+                fontSize: 32,
+                fontWeight: FontWeight.bold,
+                color: Colors.black54)),
       ),
     );
   }
@@ -204,11 +232,9 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
   Widget _buildOption(String assetPath) {
     return GestureDetector(
       onTap: () => _onOptionSelected(assetPath),
-      child: Container(
+      child: SizedBox(
         width: 90,
         height: 90,
-        padding: const EdgeInsets.all(12),
-        decoration: mathOptionCardDecoration(kMathBrownText),
         child: Image.asset(
           assetPath,
           fit: BoxFit.contain,

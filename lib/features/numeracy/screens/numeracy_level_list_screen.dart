@@ -48,7 +48,8 @@ class NumeracyLevelListScreen extends StatefulWidget {
   const NumeracyLevelListScreen({super.key});
 
   @override
-  State<NumeracyLevelListScreen> createState() => _NumeracyLevelListScreenState();
+  State<NumeracyLevelListScreen> createState() =>
+      _NumeracyLevelListScreenState();
 }
 
 class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
@@ -116,9 +117,9 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
     if (_childId != null) {
       try {
         final p = _progress.cast<MathLevelProgress?>().firstWhere(
-          (prog) => prog?.slug == _kLevelSlugs[index],
-          orElse: () => null,
-        );
+              (prog) => prog?.slug == _kLevelSlugs[index],
+              orElse: () => null,
+            );
         final actId = p?.activityId ?? _kLevelSlugs[index];
         await _mathService.completeActivity(_childId!, actId);
       } catch (_) {
@@ -146,7 +147,10 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
             color: Colors.white,
             borderRadius: BorderRadius.circular(28),
             boxShadow: const [
-              BoxShadow(color: Color(0x40000000), blurRadius: 20, offset: Offset(0, 10)),
+              BoxShadow(
+                  color: Color(0x40000000),
+                  blurRadius: 20,
+                  offset: Offset(0, 10)),
             ],
           ),
           child: Column(
@@ -157,12 +161,18 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
               const Text(
                 'ඔබ සියලු ක්‍රීඩා නිම කළා!',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF6A1B9A)),
+                style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFF6A1B9A)),
               ),
               const SizedBox(height: 8),
               Text(
                 'සමුච්චිත ලකුණු: ${_summary?.points ?? 0} ⭐',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFE65100)),
+                style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFFE65100)),
               ),
               const SizedBox(height: 22),
               SizedBox(
@@ -172,7 +182,8 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
                     backgroundColor: const Color(0xFF8E24AA),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18)),
                   ),
                   onPressed: () {
                     Navigator.of(dialogContext).pop();
@@ -181,7 +192,9 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
                   child: const Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text('ඊළඟට', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                      Text('ඊළඟට',
+                          style: TextStyle(
+                              fontSize: 17, fontWeight: FontWeight.w900)),
                       SizedBox(width: 6),
                       Icon(Icons.arrow_forward_rounded),
                     ],
@@ -206,7 +219,11 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
             children: const [
               CircularProgressIndicator(color: Colors.white),
               SizedBox(height: 16),
-              Text('මදක් රැඳී සිටින්න...', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              Text('මදක් රැඳී සිටින්න...',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold)),
             ],
           ),
         ),
@@ -216,17 +233,17 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
     final levels = List.generate(_kLevelSlugs.length, (i) {
       final slug = _kLevelSlugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
-        (prog) => prog?.slug == slug,
-        orElse: () => null,
-      );
+            (prog) => prog?.slug == slug,
+            orElse: () => null,
+          );
 
       bool prevCompleted = false;
       if (i > 0) {
         final prevSlug = _kLevelSlugs[i - 1];
         final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
-          (prog) => prog?.slug == prevSlug,
-          orElse: () => null,
-        );
+              (prog) => prog?.slug == prevSlug,
+              orElse: () => null,
+            );
         prevCompleted = prevP?.completed ?? false;
       }
 

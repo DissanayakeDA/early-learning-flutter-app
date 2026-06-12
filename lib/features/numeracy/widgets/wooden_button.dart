@@ -45,33 +45,33 @@ class _WoodenButtonState extends State<WoodenButton> {
         duration: const Duration(milliseconds: 110),
         curve: Curves.easeOut,
         child: Container(
-        width: width,
-        height: height,
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-        decoration: BoxDecoration(
-          color: kMathCream,
-          borderRadius: BorderRadius.circular(kMathOptionRadius),
-          border: Border.all(color: kMathPinkBorder, width: 4),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x33000000),
-              blurRadius: 8,
-              offset: Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: fontSize,
-              fontWeight: FontWeight.w900,
-              color: kMathBrownText,
-              letterSpacing: 1.0,
+          width: width,
+          height: height,
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+          decoration: BoxDecoration(
+            color: kMathCream,
+            borderRadius: BorderRadius.circular(kMathOptionRadius),
+            border: Border.all(color: kMathPinkBorder, width: 4),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x33000000),
+                blurRadius: 8,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Center(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: fontSize,
+                fontWeight: FontWeight.w900,
+                color: kMathBrownText,
+                letterSpacing: 1.0,
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

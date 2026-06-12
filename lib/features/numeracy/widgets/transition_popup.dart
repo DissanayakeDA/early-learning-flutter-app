@@ -46,7 +46,8 @@ class TransitionPopup extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: kMathRed),
+              style: const TextStyle(
+                  fontSize: 30, fontWeight: FontWeight.w900, color: kMathRed),
             ),
             const SizedBox(height: 12),
             Text(
@@ -62,8 +63,10 @@ class TransitionPopup extends StatelessWidget {
                   backgroundColor: kMathGreenBottom,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-                  textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20)),
+                  textStyle: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold),
                 ),
                 onPressed: onPressed,
                 child: Text(buttonText),

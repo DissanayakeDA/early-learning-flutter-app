@@ -49,7 +49,8 @@ class MathHeaderBar extends StatelessWidget {
                     Container(
                       width: double.infinity,
                       alignment: Alignment.center,
-                      padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 12),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 28, vertical: 12),
                       decoration: mathHeaderPillDecoration(accentColor),
                       child: FittedBox(
                         fit: BoxFit.scaleDown,
@@ -80,7 +81,8 @@ class MathHeaderBar extends StatelessWidget {
                 if (progressLabel != null) ...[
                   const SizedBox(height: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         begin: Alignment.topCenter,
@@ -129,7 +131,8 @@ class _BackButton extends StatelessWidget {
           width: 52,
           height: 52,
           decoration: mathGreenCircleDecoration(),
-          child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 26),
+          child: const Icon(Icons.arrow_back_rounded,
+              color: Colors.white, size: 26),
         ),
       ),
     );
@@ -150,7 +153,8 @@ class _PointsBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: kMathGold, width: 3),
         boxShadow: const [
-          BoxShadow(color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 4)),
+          BoxShadow(
+              color: Color(0x33000000), blurRadius: 8, offset: Offset(0, 4)),
         ],
       ),
       child: Row(

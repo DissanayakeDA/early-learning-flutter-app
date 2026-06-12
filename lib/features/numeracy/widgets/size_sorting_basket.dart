@@ -28,9 +28,10 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
 
   bool get _isBig => widget.category == SizeCategory.big;
 
-  // Natural (unscaled) sizes — bumped up so baskets read clearly for little hands
+  // Natural (unscaled) sizes — the big basket reads noticeably larger than
+  // the small one, and the small basket's card height is kept compact.
   double get _naturalHeight =>
-      _isBig ? (62 + 6 + 128.0) : (44 + 6 + 84.0); // label + gap + basket
+      _isBig ? (62 + 6 + 190.0) : (40 + 6 + 64.0); // label + gap + basket
 
   @override
   void initState() {
@@ -62,8 +63,8 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
     final double maxH = widget.maxHeight ?? naturalH;
     final double scale = (maxH / naturalH).clamp(0.5, 1.0);
 
-    final double basketW = (_isBig ? 164.0 : 106.0) * scale;
-    final double basketH = (_isBig ? 128.0 : 84.0) * scale;
+    final double basketW = (_isBig ? 230.0 : 96.0) * scale;
+    final double basketH = (_isBig ? 190.0 : 64.0) * scale;
     final Color labelColor =
         _isBig ? const Color(0xFFFF6B6B) : const Color(0xFF4ECDC4);
     final double labelSize = (_isBig ? 62.0 : 44.0) * scale;
@@ -145,10 +146,8 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                         child: Stack(
                           clipBehavior: Clip.none,
                           alignment: Alignment.bottomCenter,
-                          children: widget.droppedItems
-                              .asMap()
-                              .entries
-                              .map((entry) {
+                          children:
+                              widget.droppedItems.asMap().entries.map((entry) {
                             final i = entry.key;
                             final item = entry.value;
                             final double xOffset = (i % 2) * 18.0 - 9.0;

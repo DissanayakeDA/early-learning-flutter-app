@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
+import '../../numeracy/widgets/math_header_bar.dart';
 import '../models/sel_summary.dart';
 import '../widgets/sel_points_card.dart';
 import 'calm_down_video_scene.dart';
@@ -119,104 +120,105 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
-      body: SafeArea(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Row(
-                children: [
-                  const Expanded(child: SizedBox.shrink()),
-                  Expanded(
-                    flex: 2,
-                    child: Center(
-                      child: const Text(
-                        'මගේ හිත',
-                        style: TextStyle(
-                          fontSize: 36,
-                          fontWeight: FontWeight.w900,
-                          color: Color(0xFFE65100),
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/background/bg_01.jpg',
+            fit: BoxFit.cover,
+          ),
+          SafeArea(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    Expanded(
+                      child: Center(
+                        child: SizedBox(
+                          width: 260,
+                          child: MathHeaderBar(
+                            title: 'මගේ හිත',
+                            accentColor: const Color(0xFFFF7043),
+                            onBack: () => Navigator.of(context).maybePop(),
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  Expanded(
-                    flex: 2,
-                    child: Align(
-                      alignment: Alignment.centerRight,
+                    Padding(
+                      padding: const EdgeInsets.only(right: 16),
                       child: SelPointsCard(summary: _summary),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: Row(
-                children: [
-                  // Left arrow
-                  IconButton(
-                    onPressed: _currentPage > 0 ? _goToPreviousCard : null,
-                    icon: const Icon(Icons.arrow_back_ios_rounded),
-                    iconSize: 36,
-                    color: const Color(0xFFE65100),
-                  ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: Row(
+                    children: [
+                      // Left arrow
+                      IconButton(
+                        onPressed: _currentPage > 0 ? _goToPreviousCard : null,
+                        icon: const Icon(Icons.arrow_back_ios_rounded),
+                        iconSize: 36,
+                        color: const Color(0xFFE65100),
+                      ),
 
-                  // Vertical activity cards, navigated horizontally
-                  Expanded(
-                    child: PageView.builder(
-                      controller: _pageController,
-                      itemCount: _activities.length,
-                      onPageChanged: (index) =>
-                          setState(() => _currentPage = index),
-                      itemBuilder: (context, index) {
-                        final activity = _activities[index];
-                        return Center(
-                          child: _ActivityCard(data: activity),
-                        );
-                      },
-                    ),
-                  ),
+                      // Vertical activity cards, navigated horizontally
+                      Expanded(
+                        child: PageView.builder(
+                          controller: _pageController,
+                          itemCount: _activities.length,
+                          onPageChanged: (index) =>
+                              setState(() => _currentPage = index),
+                          itemBuilder: (context, index) {
+                            final activity = _activities[index];
+                            return Center(
+                              child: _ActivityCard(data: activity),
+                            );
+                          },
+                        ),
+                      ),
 
-                  // Right arrow
-                  IconButton(
-                    onPressed: _currentPage < _activities.length - 1
-                        ? _goToNextCard
-                        : null,
-                    icon: const Icon(Icons.arrow_forward_ios_rounded),
-                    iconSize: 36,
-                    color: const Color(0xFFE65100),
+                      // Right arrow
+                      IconButton(
+                        onPressed: _currentPage < _activities.length - 1
+                            ? _goToNextCard
+                            : null,
+                        icon: const Icon(Icons.arrow_forward_ios_rounded),
+                        iconSize: 36,
+                        color: const Color(0xFFE65100),
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
 
-            // Page indicator dots
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(_activities.length, (index) {
-                  final isActive = index == _currentPage;
-                  return AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.symmetric(horizontal: 4),
-                    width: isActive ? 16 : 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: isActive
-                          ? const Color(0xFFE65100)
-                          : Colors.orange.shade100,
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  );
-                }),
-              ),
+                // Page indicator dots
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(_activities.length, (index) {
+                      final isActive = index == _currentPage;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        width: isActive ? 16 : 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: isActive
+                              ? const Color(0xFFE65100)
+                              : Colors.orange.shade100,
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

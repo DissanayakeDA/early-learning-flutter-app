@@ -18,7 +18,9 @@ class SortingMarketLevelListScreen extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            shadows: [Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
+            shadows: [
+              Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
+            ],
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -37,7 +39,7 @@ class SortingMarketLevelListScreen extends StatelessWidget {
             'assets/images/math-func/market.svg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
-            'assets/images/math-func/list-background.svg',
+              'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),
@@ -72,7 +74,8 @@ class SortingMarketLevelListScreen extends StatelessWidget {
                         onStart: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              settings: const RouteSettings(name: '/level_list'),
+                              settings:
+                                  const RouteSettings(name: '/level_list'),
                               builder: (_) => const SortByColorScene(),
                             ),
                           );
@@ -80,7 +83,7 @@ class SortingMarketLevelListScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
+
                   // Curved Path Image
                   SizedBox(
                     height: 100,
@@ -88,7 +91,7 @@ class SortingMarketLevelListScreen extends StatelessWidget {
                       painter: _CurvedPathPainter(),
                     ),
                   ),
-                  
+
                   // Level 2: Sort by Shape
                   Align(
                     alignment: Alignment.centerRight,
@@ -123,25 +126,28 @@ class _CurvedPathPainter extends CustomPainter {
       ..strokeWidth = 12
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-      
+
     final path = Path();
     // Simple S-curve connecting left card to right card
     path.moveTo(size.width * 0.2, 0);
     path.cubicTo(
-      size.width * 0.2, size.height * 0.5,
-      size.width * 0.8, size.height * 0.5,
-      size.width * 0.8, size.height,
+      size.width * 0.2,
+      size.height * 0.5,
+      size.width * 0.8,
+      size.height * 0.5,
+      size.width * 0.8,
+      size.height,
     );
-    
+
     // Draw dots
     final dashPaint = Paint()
       ..color = Colors.orangeAccent
       ..strokeWidth = 6
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-      
+
     canvas.drawPath(path, paint);
-    
+
     // Simple dash effect
     const dashWidth = 10.0;
     const dashSpace = 15.0;

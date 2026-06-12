@@ -90,7 +90,8 @@ class _BirdTargetState extends State<BirdTarget>
                   padding: const EdgeInsets.all(10),
                   child: HoverFloat(
                     delay: Duration(milliseconds: widget.birdIndex * 200),
-                    amplitude: widget.isFed ? 0 : 4,
+                    duration: const Duration(milliseconds: 1200),
+                    amplitude: widget.isFed ? 0 : 8,
                     child: Image.asset(
                       'assets/images/math-func/bird.jpg',
                       width: 80,

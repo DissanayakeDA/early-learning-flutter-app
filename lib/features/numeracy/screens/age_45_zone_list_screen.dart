@@ -83,9 +83,11 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
         });
         return;
       }
-      final progress = await _mathService.fetchProgress(childId, track: _kTrack);
+      final progress =
+          await _mathService.fetchProgress(childId, track: _kTrack);
       final summary = await _mathService.fetchSummary(childId);
-      debugPrint('[Age45] childId=$childId progress=${progress.map((p) => '${p.slug}:unlocked=${p.unlocked},completed=${p.completed}').toList()}');
+      debugPrint(
+          '[Age45] childId=$childId progress=${progress.map((p) => '${p.slug}:unlocked=${p.unlocked},completed=${p.completed}').toList()}');
       if (!mounted) return;
       setState(() {
         _childId = childId;
@@ -112,11 +114,12 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
 
     if (_childId != null) {
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
-        (prog) => prog?.slug == _kZoneSlugs[index],
-        orElse: () => null,
-      );
+            (prog) => prog?.slug == _kZoneSlugs[index],
+            orElse: () => null,
+          );
       final actId = p?.activityId ?? _kZoneSlugs[index];
-      debugPrint('[Age45] scene $index (${_kZoneSlugs[index]}) completed, calling completeActivity(childId=$_childId, activityId=$actId)');
+      debugPrint(
+          '[Age45] scene $index (${_kZoneSlugs[index]}) completed, calling completeActivity(childId=$_childId, activityId=$actId)');
       try {
         await _mathService.completeActivity(_childId!, actId);
         debugPrint('[Age45] completeActivity succeeded for $actId');
@@ -139,7 +142,11 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
             children: const [
               CircularProgressIndicator(color: Colors.white),
               SizedBox(height: 16),
-              Text('මදක් රැඳී සිටින්න...', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              Text('මදක් රැඳී සිටින්න...',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold)),
             ],
           ),
         ),
@@ -149,17 +156,17 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     final levels = List.generate(_kZoneSlugs.length, (i) {
       final slug = _kZoneSlugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
-        (prog) => prog?.slug == slug,
-        orElse: () => null,
-      );
+            (prog) => prog?.slug == slug,
+            orElse: () => null,
+          );
 
       bool prevCompleted = false;
       if (i > 0) {
         final prevSlug = _kZoneSlugs[i - 1];
         final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
-          (prog) => prog?.slug == prevSlug,
-          orElse: () => null,
-        );
+              (prog) => prog?.slug == prevSlug,
+              orElse: () => null,
+            );
         prevCompleted = prevP?.completed ?? false;
       }
 

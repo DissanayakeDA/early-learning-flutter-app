@@ -16,7 +16,8 @@ class AnswerFeedbackPopup extends StatefulWidget {
   State<AnswerFeedbackPopup> createState() => _AnswerFeedbackPopupState();
 }
 
-class _AnswerFeedbackPopupState extends State<AnswerFeedbackPopup> with TickerProviderStateMixin {
+class _AnswerFeedbackPopupState extends State<AnswerFeedbackPopup>
+    with TickerProviderStateMixin {
   late final AnimationController _successController;
   late final Animation<double> _successAnim;
 
@@ -74,7 +75,8 @@ class _AnswerFeedbackPopupState extends State<AnswerFeedbackPopup> with TickerPr
               decoration: BoxDecoration(
                 color: Colors.white.withOpacity(0.3),
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
+                border: Border.all(
+                    color: Colors.white.withOpacity(0.6), width: 1.5),
               ),
               child: Material(
                 color: Colors.transparent,

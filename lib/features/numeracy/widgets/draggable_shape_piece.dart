@@ -37,15 +37,15 @@ class DraggableShapePiece extends StatelessWidget {
           : Draggable<ShapeType>(
               data: type,
               onDraggableCanceled: (_, __) => onDragCanceled(),
-              feedback: DragLiftFeedback(scale: 1.22, child: _buildShape(color, size)),
+              feedback: DragLiftFeedback(
+                  scale: 1.22, child: _buildShape(color, size)),
               childWhenDragging: Opacity(opacity: 0.28, child: shape),
               child: HoverFloat(amplitude: 3, child: shape),
             ),
     );
   }
 
-  double get _slotWidth =>
-      type == ShapeType.rectangle ? size * 1.45 : size;
+  double get _slotWidth => type == ShapeType.rectangle ? size * 1.45 : size;
 
   Widget _buildShape(Color color, double sz) {
     switch (type) {
@@ -65,12 +65,16 @@ class DraggableShapePiece extends StatelessWidget {
             shape: BoxShape.circle,
             color: color,
             boxShadow: [
-              BoxShadow(color: color.withOpacity(0.38), blurRadius: 8, offset: const Offset(0, 3)),
+              BoxShadow(
+                  color: color.withOpacity(0.38),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3)),
             ],
           ),
         );
       case ShapeType.rectangle:
-        return _boxShape(color: color, width: sz * 1.45, height: sz * 0.68, radius: 5);
+        return _boxShape(
+            color: color, width: sz * 1.45, height: sz * 0.68, radius: 5);
     }
   }
 
@@ -87,7 +91,10 @@ class DraggableShapePiece extends StatelessWidget {
         color: color,
         borderRadius: BorderRadius.circular(radius),
         boxShadow: [
-          BoxShadow(color: color.withOpacity(0.38), blurRadius: 8, offset: const Offset(0, 3)),
+          BoxShadow(
+              color: color.withOpacity(0.38),
+              blurRadius: 8,
+              offset: const Offset(0, 3)),
         ],
       ),
     );
@@ -113,7 +120,11 @@ class _SolidTrianglePainter extends CustomPainter {
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6)
         ..style = PaintingStyle.fill,
     );
-    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.fill);
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.fill);
   }
 
   @override

@@ -18,7 +18,9 @@ class PatternPathLevelListScreen extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            shadows: [Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
+            shadows: [
+              Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
+            ],
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -37,7 +39,7 @@ class PatternPathLevelListScreen extends StatelessWidget {
             'assets/images/math-func/flower-garden.svg', // Or flower-garden.jpg
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
-            'assets/images/math-func/list-background.svg',
+              'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),
@@ -72,7 +74,8 @@ class PatternPathLevelListScreen extends StatelessWidget {
                         onStart: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              settings: const RouteSettings(name: '/level_list'),
+                              settings:
+                                  const RouteSettings(name: '/level_list'),
                               builder: (_) => const PatternContinueScene(),
                             ),
                           );
@@ -80,12 +83,13 @@ class PatternPathLevelListScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
+
                   SizedBox(
                     height: 80,
-                    child: CustomPaint(painter: _CurvedPathPainter(isLeftToRight: true)),
+                    child: CustomPaint(
+                        painter: _CurvedPathPainter(isLeftToRight: true)),
                   ),
-                  
+
                   // Level 2: Pattern Fix
                   Align(
                     alignment: Alignment.centerRight,
@@ -104,7 +108,8 @@ class PatternPathLevelListScreen extends StatelessWidget {
 
                   SizedBox(
                     height: 80,
-                    child: CustomPaint(painter: _CurvedPathPainter(isLeftToRight: false)),
+                    child: CustomPaint(
+                        painter: _CurvedPathPainter(isLeftToRight: false)),
                   ),
 
                   // Level 3: Pattern Create
@@ -143,33 +148,39 @@ class _CurvedPathPainter extends CustomPainter {
       ..strokeWidth = 10
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-      
+
     final path = Path();
     if (isLeftToRight) {
       path.moveTo(size.width * 0.2, 0);
       path.cubicTo(
-        size.width * 0.2, size.height * 0.5,
-        size.width * 0.8, size.height * 0.5,
-        size.width * 0.8, size.height,
+        size.width * 0.2,
+        size.height * 0.5,
+        size.width * 0.8,
+        size.height * 0.5,
+        size.width * 0.8,
+        size.height,
       );
     } else {
       path.moveTo(size.width * 0.8, 0);
       path.cubicTo(
-        size.width * 0.8, size.height * 0.5,
-        size.width * 0.2, size.height * 0.5,
-        size.width * 0.2, size.height,
+        size.width * 0.8,
+        size.height * 0.5,
+        size.width * 0.2,
+        size.height * 0.5,
+        size.width * 0.2,
+        size.height,
       );
     }
-    
+
     // Draw dots
     final dashPaint = Paint()
       ..color = Colors.pinkAccent
       ..strokeWidth = 6
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-      
+
     canvas.drawPath(path, paint);
-    
+
     const dashWidth = 10.0;
     const dashSpace = 15.0;
     double distance = 0.0;

@@ -3,25 +3,50 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/sorting_basket.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFA5D6A7);
 
 const List<SortItem> _allItems = [
-  SortItem(id: 'apple', imagePath: 'assets/images/math-func/apple.png', category: SortCategory.fruit),
-  SortItem(id: 'banana', imagePath: 'assets/images/math-func/banana.png', category: SortCategory.fruit),
-  SortItem(id: 'mango', imagePath: 'assets/images/math-func/mango.png', category: SortCategory.fruit),
-  SortItem(id: 'carrot', imagePath: 'assets/images/math-func/carrot.png', category: SortCategory.vegetable),
-  SortItem(id: 'tomato', imagePath: 'assets/images/math-func/tomato.png', category: SortCategory.vegetable),
-  SortItem(id: 'eggplant', imagePath: 'assets/images/math-func/eggplant.png', category: SortCategory.vegetable),
-  SortItem(id: 'leafy', imagePath: 'assets/images/math-func/leafy.png', category: SortCategory.vegetable),
-  SortItem(id: 'pumpkin', imagePath: 'assets/images/math-func/pumpkin.png', category: SortCategory.vegetable),
+  SortItem(
+      id: 'apple',
+      imagePath: 'assets/images/math-func/apple.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'banana',
+      imagePath: 'assets/images/math-func/banana.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'mango',
+      imagePath: 'assets/images/math-func/mango.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'carrot',
+      imagePath: 'assets/images/math-func/carrot.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'tomato',
+      imagePath: 'assets/images/math-func/tomato.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'eggplant',
+      imagePath: 'assets/images/math-func/eggplant.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'leafy',
+      imagePath: 'assets/images/math-func/leafy.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'pumpkin',
+      imagePath: 'assets/images/math-func/pumpkin.png',
+      category: SortCategory.vegetable),
 ];
 
 class FruitVegetableSortScene extends StatefulWidget {
@@ -41,7 +66,6 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
 
   late final SortingAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
@@ -64,8 +88,6 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
     // Items slide in from BELOW their own height (Offset(0,1) = 1× own height below)
     // ClipRect in build() hides them until they slide into view
@@ -101,7 +123,37 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      setState(() => _celebrating = false);
+      CompletionPopup.show(
+        context,
+        onReplay: _onReplay,
+        onNext: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
+        },
+      );
+    });
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _sortedIds.clear();
+      _removingIds.clear();
+      _fruitBasket.clear();
+      _vegBasket.clear();
+      _completed = false;
+      _celebrating = false;
+      _attempt.correctDrops = 0;
+      _attempt.wrongDrops = 0;
+      _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
     });
   }
 
@@ -132,6 +184,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        _onNextPressed();
       }
     });
   }
@@ -187,16 +240,16 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                 },
               ),
             ),
-            if (_celebrating) _buildSuccessOverlay(),
-            if (_completed)
+            if (_attempt.correctDrops == 0 && !_completed)
               Positioned(
-                bottom: 24,
-                right: 24,
-                child: ScaleTransition(
-                  scale: _successAnim,
-                  child: SharedNextButton(onPressed: _onNextPressed),
+                bottom: 110,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
                 ),
               ),
+            if (_celebrating) _buildSuccessOverlay(),
           ],
         ),
       ),

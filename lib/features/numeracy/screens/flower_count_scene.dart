@@ -5,10 +5,10 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/answer_button.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/tap_count_bubble.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
@@ -38,7 +38,6 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   late final List<AnimationController> _bounceControllers;
   late final List<Animation<double>> _bounceAnims;
   late final AnimationController _successController;
-  late final Animation<double> _successAnim;
   late final AnimationController _celebrationCtrl;
 
   late final ActivityAttempt _attempt;
@@ -82,11 +81,6 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       duration: const Duration(milliseconds: 900),
     );
 
-    _successAnim = CurvedAnimation(
-      parent: _successController,
-      curve: Curves.elasticOut,
-    );
-
     _celebrationCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -109,8 +103,40 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      setState(() => _celebrating = false);
+      CompletionPopup.show(
+        context,
+        onReplay: _onReplay,
+        onNext: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
+        },
+      );
     });
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      for (var i = 0; i < _flowerCount; i++) {
+        _isAwake[i] = false;
+        _showSparkle[i] = false;
+        _countBubble[i] = null;
+      }
+      _tapCount = 0;
+      _answered = false;
+      _correct = false;
+      _celebrating = false;
+      _attempt.attempts = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successController.reset();
+    for (final c in _bounceControllers) {
+      c.reset();
+    }
   }
 
   void _tapFlower(int index) {
@@ -146,6 +172,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successController.forward(from: 0);
+      _onNextPressed();
     } else {
       GameSounds.wrong();
       setState(() {
@@ -175,6 +202,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                   MascotGuide(
                     text: _subtitle,
                     imageAsset: _mascotAsset,
+                    maxWidth: 620,
                   ),
                   const Spacer(),
                   _buildFlowerRow(),
@@ -185,15 +213,6 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
               ),
             ),
             if (_celebrating) _buildSuccessOverlay(),
-            if (_answered && _correct)
-              Positioned(
-                bottom: 24,
-                right: 24,
-                child: ScaleTransition(
-                  scale: _successAnim,
-                  child: SharedNextButton(onPressed: _onNextPressed),
-                ),
-              ),
           ],
         ),
       ),
@@ -205,14 +224,14 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       padding: const EdgeInsets.symmetric(horizontal: 24),
       child: mathGlassCard(
         borderColor: _kThemeColor,
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 12),
         child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(_flowerCount, (i) {
-            return GestureDetector(
-              onTap: () => _tapFlower(i),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14),
+            return Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: GestureDetector(
+                onTap: () => _tapFlower(i),
                 child: AnimatedBuilder(
                   animation: _bounceAnims[i],
                   builder: (context, child) => Transform.scale(
@@ -225,7 +244,8 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                     children: [
                       HoverFloat(
                         delay: Duration(milliseconds: i * 220),
-                        amplitude: _isAwake[i] ? 0 : 5,
+                        duration: const Duration(milliseconds: 1200),
+                        amplitude: _isAwake[i] ? 0 : 8,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
                           child: Image.asset(
@@ -233,16 +253,16 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                                 ? 'assets/images/math-func/flower-awake.jpg'
                                 : 'assets/images/math-func/flower-sleep.png',
                             key: ValueKey(_isAwake[i]),
-                            width: 96,
-                            height: 96,
+                            width: 84,
+                            height: 84,
                             fit: BoxFit.contain,
                           ),
                         ),
                       ),
                       if (i == 0 && _tapCount == 0)
                         Positioned(
-                          top: -54,
-                          child: TapHintArrow(visible: _tapCount == 0),
+                          top: -58,
+                          child: BlackTapHintArrow(visible: _tapCount == 0),
                         ),
                       if (_showSparkle[i])
                         Positioned(top: 0, right: 6, child: _SparkleOverlay()),
@@ -266,16 +286,22 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
   Widget _buildAnswerButtons() {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: mathGlassCard(
-        borderColor: _kThemeColor,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [1, 2, 3]
-              .map((n) => AnswerButton(number: n, onTap: () => _onAnswer(n)))
-              .toList(),
-        ),
+      padding: const EdgeInsets.fromLTRB(28, 10, 28, 0),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Container(
+            height: 84,
+            decoration: mathCardDecoration(borderColor: _kThemeColor),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [1, 2, 3]
+                .map((n) => AnswerButton(number: n, onTap: () => _onAnswer(n)))
+                .toList(),
+          ),
+        ],
       ),
     );
   }
