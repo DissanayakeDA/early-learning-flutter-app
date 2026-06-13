@@ -86,7 +86,8 @@ class LetterTracingGeometry {
 
     final padding = boardSize * 0.16;
     final available = boardSize - padding * 2;
-    final rawSpan = letterBounds.longestSide == 0 ? 1.0 : letterBounds.longestSide;
+    final rawSpan =
+        letterBounds.longestSide == 0 ? 1.0 : letterBounds.longestSide;
     final scale = available / rawSpan;
 
     // Centre the scaled letter inside the board.

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'math_theme.dart';
+
 class GameBackButton extends StatelessWidget {
   const GameBackButton({super.key});
 
@@ -15,13 +17,10 @@ class GameBackButton extends StatelessWidget {
             customBorder: const CircleBorder(),
             onTap: () => Navigator.of(context).pop(),
             child: Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.8),
-                shape: BoxShape.circle,
-                border: Border.all(color: Colors.grey.shade300, width: 2),
-              ),
-              child: const Icon(Icons.arrow_back_rounded, size: 32, color: Colors.black87),
+              width: 52,
+              height: 52,
+              decoration: mathGreenCircleDecoration(),
+              child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 26),
             ),
           ),
         ),

@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
-
 
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
@@ -8,7 +6,10 @@ import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
-import 'pattern_path_level_list_screen.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFF48FB1);
 
 class PatternCreateScene extends StatefulWidget {
   const PatternCreateScene({super.key});
@@ -25,7 +26,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
 
   bool _completed = false;
   String _subtitle = 'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
   int _mistakes = 0;
 
@@ -119,49 +120,52 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg5.svg',
+        tint: _kThemeColor,
+        child: Stack(
         fit: StackFit.expand,
         children: [
-          GameAsset(
-            'assets/images/math-func/flower-garden.svg', // Or .jpg
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.orange[100]),
-          ),
-          Container(color: Colors.black.withOpacity(0.15)),
-
           SafeArea(
             child: Column(
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 4),
+                MathHeaderBar(title: '🎨 රටාව හදමු', accentColor: _kThemeColor),
+                const SizedBox(height: 8),
                 MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                 const Spacer(flex: 2),
-                
+
                 // Slots Area
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.85),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.orangeAccent, width: 4),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(4, (index) => _buildDropSlot(index)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: mathGlassCard(
+                    borderColor: _kThemeColor,
+                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(4, (index) => _buildDropSlot(index)),
+                    ),
                   ),
                 ),
-                
+
                 const Spacer(flex: 1),
                 
                 // Draggable Options Area
                 if (!_completed)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _buildDraggableSource(_mangoPath),
-                      const SizedBox(width: 40),
-                      _buildDraggableSource(_bananaPath),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: mathGlassCard(
+                      borderColor: _kThemeColor,
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildDraggableSource(_mangoPath),
+                          const SizedBox(width: 40),
+                          _buildDraggableSource(_bananaPath),
+                        ],
+                      ),
+                    ),
                   ),
                   
                 const Spacer(flex: 2),
@@ -179,6 +183,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
               ),
             ),
         ],
+        ),
       ),
     );
   }
@@ -243,14 +248,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
     
     final card = Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.brown.withOpacity(0.5), width: 3),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
-        ],
-      ),
+      decoration: mathOptionCardDecoration(kMathBrownText),
       child: image,
     );
 

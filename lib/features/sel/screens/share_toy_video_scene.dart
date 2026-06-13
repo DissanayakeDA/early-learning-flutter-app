@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
+import '../widgets/photo_answer_card.dart';
+import '../widgets/sel_completion.dart';
 
 class ShareToyVideoScene extends StatefulWidget {
   const ShareToyVideoScene({super.key});
@@ -10,25 +14,34 @@ class ShareToyVideoScene extends StatefulWidget {
   State<ShareToyVideoScene> createState() => _ShareToyVideoSceneState();
 }
 
-class _ShareToyVideoSceneState extends State<ShareToyVideoScene> {
+class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
+    with TickerProviderStateMixin {
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
+  String? _selectedAnswer;
+  bool _isCorrect = false;
+  String _guideText = 'සතුටු මුහුණ කොයිකද? තෝරන්න.';
+  late final AnimationController _sparkleCtrl;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset('assets/images/math-func/feelings.mp4')
-      ..initialize().then((_) {
-        // Ensure the first frame is shown after the video is initialized
-        setState(() {});
-        _controller.play();
-      });
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
+    _controller =
+        VideoPlayerController.asset('assets/images/math-func/feelings.mp4')
+          ..initialize().then((_) {
+            // Ensure the first frame is shown after the video is initialized
+            setState(() {});
+            _controller.play();
+          });
 
     _controller.addListener(_videoListener);
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration && _controller.value.duration > Duration.zero) {
+    if (_controller.value.position == _controller.value.duration &&
+        _controller.value.duration > Duration.zero) {
       if (!_isVideoCompleted) {
         setState(() {
           _isVideoCompleted = true;
@@ -41,11 +54,47 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> {
   void dispose() {
     _controller.removeListener(_videoListener);
     _controller.dispose();
+    _sparkleCtrl.dispose();
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     super.dispose();
   }
 
+  void _onAnswerSelected(String answer) {
+    if (_isCorrect) return;
+
+    setState(() {
+      _selectedAnswer = answer;
+      if (answer == 'happy') {
+        _isCorrect = true;
+        _guideText = 'හරිම හොඳයි! මේක තමයි සතුටු මුහුණ.';
+        _sparkleCtrl.forward(from: 0);
+      } else {
+        _guideText = 'තව වරක් බලමු. සතුටු මුහුණ කොයිකද?';
+      }
+    });
+  }
+
+  Future<void> _replay() async {
+    setState(() {
+      _isVideoCompleted = false;
+      _selectedAnswer = null;
+      _isCorrect = false;
+      _guideText = 'සතුටු මුහුණ කොයිකද? තෝරන්න.';
+      _sparkleCtrl.reset();
+    });
+    await _controller.seekTo(Duration.zero);
+    await _controller.play();
+  }
+
   void _finish() {
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    awardSelHeartPoints(
+      context,
+      activityId: 'share-toy',
+      onBackToHome: () => backToFeelingsHome(context),
+    );
   }
 
   @override
@@ -72,18 +121,150 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> {
                 child: CircularProgressIndicator(color: Colors.white),
               ),
             ),
-          
-          
-          
-          // Exit Button
-          if (_isVideoCompleted)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: SharedNextButton(
-                onPressed: _finish,
+
+          // Back button
+          Positioned(
+            top: 16,
+            left: 16,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: () => backToFeelingsHome(context),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 28),
+                ),
               ),
             ),
+          ),
+
+          // Question overlay after video ends
+          if (_isVideoCompleted)
+            Positioned.fill(
+              child: Container(
+                color: Colors.black.withValues(alpha: 0.85),
+                child: SafeArea(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 16),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        children: [
+                          MascotGuide(
+                            text: _guideText,
+                            imageAsset: null,
+                          ),
+                          const SizedBox(width: 16),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                      Expanded(
+                        child: Center(
+                          child: Wrap(
+                            alignment: WrapAlignment.center,
+                            spacing: 24,
+                            runSpacing: 24,
+                            children: [
+                              Stack(
+                                alignment: Alignment.center,
+                                clipBehavior: Clip.none,
+                                children: [
+                                  PhotoAnswerCard(
+                                    imageAsset:
+                                        'assets/images/math-func/happy.jpg',
+                                    label: 'සතුටුයි',
+                                    isSelected: _selectedAnswer == 'happy',
+                                    onTap: () => _onAnswerSelected('happy'),
+                                    showLabel: _selectedAnswer == 'happy',
+                                  ),
+                                  if (_isCorrect)
+                                    AnimatedBuilder(
+                                      animation: _sparkleCtrl,
+                                      builder: (context, child) {
+                                        return Positioned(
+                                          top: -40 * (1 - _sparkleCtrl.value),
+                                          child: Opacity(
+                                            opacity: 1 - _sparkleCtrl.value,
+                                            child: const Icon(
+                                                Icons.star_rounded,
+                                                color: Colors.amber,
+                                                size: 80),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                ],
+                              ),
+                              PhotoAnswerCard(
+                                imageAsset: 'assets/images/math-func/sad.jpg',
+                                label: 'දුකයි',
+                                isSelected: _selectedAnswer == 'sad',
+                                onTap: () => _onAnswerSelected('sad'),
+                                showLabel: false,
+                              ),
+                              PhotoAnswerCard(
+                                imageAsset: 'assets/images/math-func/angry.jpg',
+                                label: 'තරහයි',
+                                isSelected: _selectedAnswer == 'angry',
+                                onTap: () => _onAnswerSelected('angry'),
+                                showLabel: false,
+                              ),
+                              PhotoAnswerCard(
+                                imageAsset:
+                                    'assets/images/math-func/scared.jpg',
+                                label: 'බයයි',
+                                isSelected: _selectedAnswer == 'scared',
+                                onTap: () => _onAnswerSelected('scared'),
+                                showLabel: false,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+
+          // Replay & Next Buttons
+          Positioned(
+            bottom: 8,
+            right: 40,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                GestureDetector(
+                  onTap: _replay,
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.replay_rounded,
+                      color: Colors.orange,
+                      size: 34,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 16),
+                if (_isVideoCompleted && _isCorrect)
+                  SharedNextButton(
+                    size: 68,
+                    onPressed: _finish,
+                  ),
+              ],
+            ),
+          ),
         ],
       ),
     );

@@ -130,9 +130,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   obscureText: _obscure,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
-                  validator: (v) => (v == null || v.isEmpty)
-                      ? 'මුරපදය ඇතුළත් කරන්න'
-                      : null,
+                  validator: (v) =>
+                      (v == null || v.isEmpty) ? 'මුරපදය ඇතුළත් කරන්න' : null,
                   suffix: IconButton(
                     icon: Icon(
                       _obscure

@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../admin/admin_dashboard_screen.dart';
 import '../../../home/home_screen.dart';
+import '../../../teacher/teacher_dashboard_screen.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/services/auth_service.dart';
 import 'login_screen.dart';
@@ -98,15 +100,16 @@ class _AuthGateState extends State<AuthGate> {
       return const Scaffold(backgroundColor: Color(0xFFFFF3D6));
     }
 
-    return HomeScreen(childName: _greetingName(_user!));
-  }
-
-  /// The name to greet on the home screen: the first child's nickname if set,
-  /// otherwise their name. Empty when the account has no child profiles.
-  String _greetingName(AuthUser user) {
-    if (user.children.isEmpty) return '';
-    final child = user.children.first;
-    final nickname = child.nickname?.trim() ?? '';
-    return nickname.isNotEmpty ? nickname : child.name.trim();
+    // Route by role: staff accounts land on their dashboards; parents go into
+    // the kids' app (the home screen resolves the active child itself, so it
+    // stays correct after the parent switches children).
+    switch (_user!.role) {
+      case 'SUPER_ADMIN':
+        return const AdminDashboardScreen();
+      case 'TEACHER':
+        return const TeacherDashboardScreen();
+      default:
+        return const HomeScreen();
+    }
   }
 }

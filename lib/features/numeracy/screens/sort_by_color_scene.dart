@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
@@ -9,6 +8,10 @@ import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import 'sort_by_shape_scene.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFF81D4FA);
 
 const List<SortItem> _allItems = [
   SortItem(id: 'red1', imagePath: 'assets/images/math-func/redf1.jpg', category: SortCategory.colorRed),
@@ -43,7 +46,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
 
   bool _completed = false;
   String _subtitle = 'රතු, කහ, කොළ පාට දේවල් හරි රවුමට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -127,93 +130,104 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/market.svg', // Or market.jpg
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Image.asset('assets/images/math-func/market.jpg', fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: Colors.blue[100])),
-          ),
-          Container(color: Colors.black.withOpacity(0.16)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double h = constraints.maxHeight;
-                final double itemsH = (h * 0.26).clamp(84.0, 160.0);
-                const double topPad = 10;
-                const double gap1 = 8;
-                const double gap2 = 10;
-                const double botPad = 10;
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg2.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double h = constraints.maxHeight;
+                  final double itemsH = (h * 0.26).clamp(84.0, 160.0);
+                  const double topPad = 10;
+                  const double gap1 = 8;
+                  const double gap2 = 10;
+                  const double botPad = 10;
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: topPad),
-                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    const SizedBox(height: gap1),
-                    Expanded(child: _buildBasketRow()),
-                    const SizedBox(height: gap2),
-                    if (!_completed)
-                      SizedBox(
-                        height: itemsH,
-                        child: _buildDraggableItemsBox(),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(
+                        title: '🎨 පාට අනුව වෙන් කරමු',
+                        accentColor: _kThemeColor,
                       ),
-                    const SizedBox(height: botPad),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: () async {
-                  final result = await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(builder: (_) => const SortByShapeScene()),
+                      const SizedBox(height: 8),
+                      const SizedBox(height: topPad),
+                      MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      const SizedBox(height: gap1),
+                      Expanded(child: _buildBasketRow()),
+                      const SizedBox(height: gap2),
+                      if (!_completed)
+                        SizedBox(
+                          height: itemsH,
+                          child: _buildDraggableItemsBox(),
+                        ),
+                      const SizedBox(height: botPad),
+                    ],
                   );
-                  if (!context.mounted) return;
-                  Navigator.of(context).pop(result);
-                }),
+                },
               ),
             ),
-        ],
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: () async {
+                    final result = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(builder: (_) => const SortByShapeScene()),
+                    );
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop(result);
+                  }),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildBasketRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        Expanded(
-          child: _ColorSortingBasket(
-            category: SortCategory.colorRed,
-            color: Colors.red,
-            droppedItems: _redBasket,
-            onCorrectDrop: _onCorrectDrop,
-          ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Expanded(
+              child: _ColorSortingBasket(
+                category: SortCategory.colorRed,
+                color: Colors.red,
+                droppedItems: _redBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+            Expanded(
+              child: _ColorSortingBasket(
+                category: SortCategory.colorYellow,
+                color: Colors.yellow,
+                droppedItems: _yellowBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+            Expanded(
+              child: _ColorSortingBasket(
+                category: SortCategory.colorGreen,
+                color: Colors.green,
+                droppedItems: _greenBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+          ],
         ),
-        Expanded(
-          child: _ColorSortingBasket(
-            category: SortCategory.colorYellow,
-            color: Colors.yellow,
-            droppedItems: _yellowBasket,
-            onCorrectDrop: _onCorrectDrop,
-          ),
-        ),
-        Expanded(
-          child: _ColorSortingBasket(
-            category: SortCategory.colorGreen,
-            color: Colors.green,
-            droppedItems: _greenBasket,
-            onCorrectDrop: _onCorrectDrop,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
@@ -229,14 +243,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.85),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white, width: 3),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.1), blurRadius: 10, offset: const Offset(0, -4)),
-              ],
-            ),
+            decoration: mathCardDecoration(radius: 24),
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 12,
