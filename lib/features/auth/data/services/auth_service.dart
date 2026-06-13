@@ -65,11 +65,46 @@ class AuthService {
 
   // ── Endpoints ────────────────────────────────────────────────────────────
 
+  // ── Demo mode ────────────────────────────────────────────────────────────
+  static const _demoEmail = 'parent@example.com';
+  static const _demoPassword = 'Password123';
+  static const _demoToken = 'demo-offline-token-12345';
+
+  static AuthResult _demoAuthResult() {
+    return AuthResult(
+      message: 'Demo login successful',
+      accessToken: _demoToken,
+      user: AuthUser(
+        id: 'demo-parent-001',
+        name: 'Demo Parent',
+        email: _demoEmail,
+        role: 'PARENT',
+        children: [
+          ChildProfile(
+            id: 'demo-child-001',
+            name: 'කවිශ',
+            nickname: 'Kavish',
+            gender: 'boy',
+            age: 5,
+            gradeLevel: 'NURSERY',
+            preferredLanguage: 'si-LK',
+          ),
+        ],
+      ),
+    );
+  }
+
   /// POST /auth/login
   Future<AuthResult> login({
     required String email,
     required String password,
   }) async {
+    // Demo mode bypass — works without a running server
+    if (email.trim() == _demoEmail && password == _demoPassword) {
+      final result = _demoAuthResult();
+      await _saveToken(result.accessToken);
+      return result;
+    }
     final body = {'email': email.trim(), 'password': password};
     final json = await _post('/auth/login', body);
     final result = AuthResult.fromJson(json);
@@ -139,13 +174,14 @@ class AuthService {
     final token = await readToken();
     if (token == null) return null;
 
+    // Demo mode — return mock user without hitting the server
+    if (token == _demoToken) return _demoAuthResult().user;
+
     try {
-      final response = await _client
-          .get(
-            Uri.parse('${ApiConfig.baseUrl}/auth/me'),
-            headers: {..._jsonHeaders, 'Authorization': 'Bearer $token'},
-          )
-          .timeout(ApiConfig.timeout);
+      final response = await _client.get(
+        Uri.parse('${ApiConfig.baseUrl}/auth/me'),
+        headers: {..._jsonHeaders, 'Authorization': 'Bearer $token'},
+      ).timeout(ApiConfig.timeout);
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;

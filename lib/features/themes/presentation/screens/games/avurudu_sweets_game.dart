@@ -1,0 +1,498 @@
+import 'package:flutter/material.dart';
+import '../../../models/theme_activity.dart';
+import '../../../models/theme_module.dart';
+import 'avurudu_completion_screen.dart';
+import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../avurudu_node_painters.dart';
+
+// 🥨 Sweets Counting Game (ගණන් කරන්න) — Count Kokis, Kevum, Asmi, and Aluwa!
+class AvuruduSweetsGame extends StatefulWidget {
+  final ThemeActivity activity;
+  final ThemeModule module;
+
+  const AvuruduSweetsGame(
+      {super.key, required this.activity, required this.module});
+
+  @override
+  State<AvuruduSweetsGame> createState() => _AvuruduSweetsGameState();
+}
+
+class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
+    with TickerProviderStateMixin {
+  // 2 rounds of counting sweets
+  final List<Map<String, dynamic>> _rounds = [
+    {
+      'imagePath': 'assets/images/kokis.png',
+      'label': 'කොකිස්',
+      'count': 3,
+      'options': [2, 3, 4, 5],
+    },
+    {
+      'imagePath': 'assets/images/aluwa.png',
+      'label': 'අළුවා',
+      'count': 2,
+      'options': [1, 2, 3, 4],
+    },
+  ];
+
+  int _currentRound = 0;
+  bool _showError = false;
+  int _selectedWrongAnswer = -1;
+  bool _roundSuccess = false;
+  bool _isCompleted = false;
+
+  late AnimationController _brainCtrl;
+  late AnimationController _successCtrl;
+  late AnimationController _shakeCtrl;
+  late AnimationController _bounceCtrl;
+  late Animation<double> _brainAnim;
+  late Animation<double> _successAnim;
+  late Animation<double> _shakeAnim;
+  late Animation<double> _bounceAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    TtsHelper.speak(_speechText);
+
+    _brainCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 1100))
+      ..repeat(reverse: true);
+    _brainAnim = Tween<double>(begin: 0, end: -7)
+        .animate(CurvedAnimation(parent: _brainCtrl, curve: Curves.easeInOut));
+
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 700));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    _shakeCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 400));
+    _shakeAnim = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0, end: -10), weight: 1),
+      TweenSequenceItem(tween: Tween(begin: -10, end: 10), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: 10, end: 0), weight: 1),
+    ]).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.easeInOut));
+
+    // Bouncing animation for sweets inside the tray
+    _bounceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 1500))
+      ..repeat(reverse: true);
+    _bounceAnim = Tween<double>(begin: 0.95, end: 1.05)
+        .animate(CurvedAnimation(parent: _bounceCtrl, curve: Curves.easeInOut));
+
+  }
+
+  @override
+  void dispose() {
+    TtsHelper.stop();
+    _brainCtrl.dispose();
+    _successCtrl.dispose();
+    _shakeCtrl.dispose();
+    _bounceCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onOptionTap(int option) {
+    if (_roundSuccess || _isCompleted) return;
+
+    final roundData = _rounds[_currentRound];
+    final correctCount = roundData['count'] as int;
+
+    if (option == correctCount) {
+      // Correct answer!
+      setState(() {
+        _roundSuccess = true;
+        _showError = false;
+        _selectedWrongAnswer = -1;
+      });
+
+      _successCtrl.forward(from: 0);
+
+      if (_currentRound < _rounds.length - 1) {
+      } else {
+        _isCompleted = true;
+        widget.activity.isCompleted = true;
+      }
+
+      // Simple delay to let the child see the happy animation
+      Future.delayed(const Duration(milliseconds: 1600), () {
+        if (!mounted) return;
+        if (_currentRound < _rounds.length - 1) {
+          setState(() {
+            _currentRound++;
+            _roundSuccess = false;
+          });
+        } else {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+          _successCtrl.forward();
+        }
+      });
+    } else {
+      // Wrong answer!
+      setState(() {
+        _showError = true;
+        _selectedWrongAnswer = option;
+      });
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted) {
+          setState(() {
+            _showError = false;
+            _selectedWrongAnswer = -1;
+          });
+        }
+      });
+    }
+  }
+
+  String get _speechText {
+    if (_isCompleted) {
+      return '🎉 නියමයි! රස කැවිලි ඔක්කොම හරි!';
+    }
+    if (_roundSuccess) {
+      return '🌟 නියමයි! ඊළඟ එක බලමු!';
+    }
+
+    final roundData = _rounds[_currentRound];
+    final label = roundData['label'] as String;
+
+    if (_showError) {
+      return '❌ ආයෙත් ගණන් කරමු!';
+    }
+
+    return '🧮 $label කීයද?';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+    final roundData = _rounds[_currentRound];
+    final imagePath = roundData['imagePath'] as String;
+    final count = roundData['count'] as int;
+    final options = roundData['options'] as List<int>;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: Text(widget.activity.title,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: const Color(0xFFC2185B), // Cute deep rose title color
+      ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: const CustomPaint(
+              painter: const AvuruduGardenPainter(skyTopColor: Color(0xFFF8BBD0), skyMidColor: Color(0xFFFFF59D), skyBotColor: Color(0xFFFFFFFF)),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                // ── Top Progress Dots ─────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(_rounds.length, (idx) {
+                      final isCurrent = idx == _currentRound;
+                      final isPassed = idx < _currentRound;
+                      return AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        margin: const EdgeInsets.symmetric(horizontal: 6),
+                        width: isCurrent ? 24 : 12,
+                        height: 12,
+                        decoration: BoxDecoration(
+                          color: isPassed
+                              ? Colors.green.shade400
+                              : isCurrent
+                                  ? Colors.pink.shade400
+                                  : Colors.pink.shade100,
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+
+                // ── Sweets Tray Scene (Counting Board) ─────────────────
+                Expanded(
+                  flex: 4,
+                  child: Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        // Traditional Tray (වට්ටිය)
+                        ScaleTransition(
+                          scale: _bounceAnim,
+                          child: Container(
+                            width: size.width * 0.75,
+                            height: size.width * 0.75,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: const Color(0xFF8D6E63).withValues(alpha: 0.85),
+                              border: Border.all(
+                                color: Colors.amber.shade200,
+                                width: 6.0,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.15),
+                                  blurRadius: 16,
+                                  offset: const Offset(0, 8),
+                                )
+                              ],
+                            ),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // Tray texture pattern lines
+                                ...List.generate(4, (i) {
+                                  return Transform.rotate(
+                                    angle: i * 45 * 3.14159 / 180,
+                                    child: Container(
+                                      width: double.infinity,
+                                      height: 1.5,
+                                      color: Colors.amber.shade100.withValues(alpha: 0.12),
+                                    ),
+                                  );
+                                }),
+
+                                // Sweets emojis grid inside the tray
+                                if (_roundSuccess)
+                                  Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        const Text('🌟🎉🌟',
+                                            style: TextStyle(fontSize: 48)),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'හරිම දක්ෂයි! ($count)',
+                                          style: const TextStyle(
+                                            color: Color(0xFFC2185B),
+                                            fontWeight: FontWeight.w900,
+                                            fontSize: 18,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  )
+                                else
+                                  Center(
+                                    child: Wrap(
+                                      spacing: 14,
+                                      runSpacing: 14,
+                                      alignment: WrapAlignment.center,
+                                      crossAxisAlignment:
+                                          WrapCrossAlignment.center,
+                                      children: List.generate(count, (idx) {
+                                        return AnimatedBuilder(
+                                          animation: _bounceAnim,
+                                          builder: (context, child) {
+                                            return Transform.rotate(
+                                              angle: idx * 0.2 +
+                                                  (_bounceAnim.value * 0.05),
+                                              child: child,
+                                            );
+                                          },
+                                          child: Image.asset(
+                                            imagePath,
+                                            width: 75,
+                                            height: 75,
+                                            fit: BoxFit.contain,
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // ── Mascot Speech Bubble ──────────────────────────────
+                AnimatedBuilder(
+                  animation: _brainAnim,
+                  builder: (_, child) => Transform.translate(
+                      offset: Offset(0, _brainAnim.value), child: child),
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (_, child) => Transform.translate(
+                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                        child: child),
+                    child: Padding(
+                      padding:
+                          const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                              color: Colors.pink.shade100, width: 1.5),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        child: Row(children: [
+                          GestureDetector(
+                            onTap: () => TtsHelper.speak(_speechText),
+                            child: Image.asset('assets/images/brain_guide.png',
+                                height: 62,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                    style: TextStyle(fontSize: 40))),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: _showError
+                                    ? const Color(0xFFFFEBEE)
+                                    : _roundSuccess || _isCompleted
+                                        ? const Color(0xFFE8F5E9)
+                                        : Colors.white,
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(4),
+                                  topRight: Radius.circular(16),
+                                  bottomRight: Radius.circular(16),
+                                  bottomLeft: Radius.circular(16),
+                                ),
+                                border: Border.all(
+                                  color: _showError
+                                      ? Colors.red.shade200
+                                      : _roundSuccess || _isCompleted
+                                          ? Colors.green.shade300
+                                          : Colors.pink.shade200,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: HighlightedTtsText(
+                                text: _speechText,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _showError
+                                      ? Colors.red[800]
+                                      : _roundSuccess || _isCompleted
+                                          ? Colors.green[800]
+                                          : const Color(0xFF880E4F),
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Number Buttons (Choices) ───────────────────────────
+                Expanded(
+                  flex: 2,
+                  child: Center(
+                    child: _isCompleted
+                        ? ScaleTransition(
+                            scale: _successAnim,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 32),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: ElevatedButton.icon(
+                                  onPressed: () => Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => AvuruduCompletionScreen(
+                                        completedActivity: widget.activity,
+                                        module: widget.module,
+                                      ),
+                                    ),
+                                  ),
+                                  icon: const Icon(Icons.star_rounded, size: 24),
+                                  label: const Text('නියමයි! ඊළඟට යමු 🎉',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold)),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.amber[500],
+                                    foregroundColor: const Color(0xFF880E4F),
+                                    padding:
+                                        const EdgeInsets.symmetric(vertical: 14),
+                                    elevation: 8,
+                                    shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20)),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                              children: options.map((option) {
+                                final isWrong = _selectedWrongAnswer == option;
+                                return GestureDetector(
+                                  onTap: () => _onOptionTap(option),
+                                  child: AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    width: size.width * 0.20,
+                                    height: 105,
+                                    decoration: BoxDecoration(
+                                      color: isWrong
+                                          ? Colors.red.shade50
+                                          : Colors.white,
+                                      borderRadius: BorderRadius.circular(20),
+                                      border: Border.all(
+                                        color: isWrong
+                                            ? Colors.red
+                                            : Colors.pink.shade200,
+                                        width: 2.5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.pink.shade900.withValues(alpha: 0.08),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 5),
+                                        )
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        '$option',
+                                        style: TextStyle(
+                                          fontSize: 32,
+                                          fontWeight: FontWeight.w900,
+                                          color: isWrong
+                                              ? Colors.red[800]
+                                              : const Color(0xFFC2185B),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

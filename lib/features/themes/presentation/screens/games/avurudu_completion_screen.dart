@@ -1,0 +1,430 @@
+import 'package:flutter/material.dart';
+import '../../../models/theme_activity.dart';
+import '../../../models/theme_module.dart';
+import '../avurudu_node_painters.dart';
+import 'avurudu_game_resolver.dart';
+import 'avurudu_grand_finale_screen.dart';
+
+class AvuruduCompletionScreen extends StatefulWidget {
+  final ThemeActivity completedActivity;
+  final ThemeModule module;
+  final Set<String>? builtSkyItems;
+
+  const AvuruduCompletionScreen({
+    super.key,
+    required this.completedActivity,
+    required this.module,
+    this.builtSkyItems,
+  });
+
+  @override
+  State<AvuruduCompletionScreen> createState() =>
+      _AvuruduCompletionScreenState();
+}
+
+class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
+    with TickerProviderStateMixin {
+  late AnimationController _entryController;
+  late AnimationController _floatController;
+  late Animation<double> _photoEntry;
+  late Animation<double> _textEntry;
+  late Animation<double> _floatAnim;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _entryController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..forward();
+
+    // Floating drift for confetti
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    )..repeat(reverse: true);
+
+    _floatAnim = Tween<double>(begin: -5, end: 5).animate(
+      CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
+    );
+
+    _photoEntry = CurvedAnimation(
+      parent: _entryController,
+      curve: const Interval(0.0, 0.65, curve: Curves.elasticOut),
+    );
+
+    _textEntry = CurvedAnimation(
+      parent: _entryController,
+      curve: const Interval(0.5, 1.0, curve: Curves.easeOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _entryController.dispose();
+    _floatController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+
+    return Scaffold(
+      body: Stack(
+        children: [
+          // 1. Unified Avurudu Garden Background matching the whole theme
+          Positioned.fill(
+            child: const CustomPaint(
+              painter: AvuruduGardenPainter(
+                showSun: true,
+                showMoon: false,
+                showStars: false,
+                skyTopColor: Color(0xFFB3E5FC),
+                skyMidColor: Color(0xFFE1F5FE),
+                skyBotColor: Color(0xFFFFF9C4),
+                backHillTopColor: Color(0xFFAED581),
+                foreHillTopColor: Color(0xFFC5E1A5),
+              ),
+            ),
+          ),
+
+          // 2. Soft, floating success emojis in background
+          ...List.generate(10, (i) {
+            final xPosPct = [0.1, 0.85, 0.08, 0.9, 0.15, 0.8, 0.25, 0.72, 0.35, 0.62];
+            final yPosPct = [0.12, 0.15, 0.45, 0.38, 0.75, 0.68, 0.88, 0.82, 0.05, 0.92];
+            final emojis = ['⭐', '🎉', '✨', '🎈', '🌟'];
+            final scale = [1.0, 1.3, 0.8, 1.2, 0.9, 1.1, 1.2, 0.8, 1.0, 1.1];
+            
+            return Positioned(
+              left: size.width * xPosPct[i],
+              top: size.height * yPosPct[i],
+              child: AnimatedBuilder(
+                animation: _floatAnim,
+                builder: (ctx, _) => Transform.translate(
+                  offset: Offset(
+                    _floatAnim.value * (i.isEven ? 0.5 : -0.5) * scale[i],
+                    _floatAnim.value * (i.isOdd ? 0.7 : -0.7) * scale[i],
+                  ),
+                  child: Opacity(
+                    opacity: 0.25,
+                    child: Text(
+                      emojis[i % emojis.length],
+                      style: TextStyle(fontSize: 24.0 * scale[i]),
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }),
+
+          // 3. Main content
+          SafeArea(
+            child: Column(
+              children: [
+                const SizedBox(height: 25),
+
+                // Success Polaroid Card
+                Expanded(
+                  child: Center(
+                    child: ScaleTransition(
+                      scale: _photoEntry,
+                      child: _buildSuccessCard(size),
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 12),
+
+                // Success Text
+                FadeTransition(
+                  opacity: _textEntry,
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 24),
+                    child: Text(
+                      'ඔයා හරිම දක්ෂයි! 🌟',
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF5D4037), // Cute deep brown
+                        shadows: [
+                          Shadow(
+                            color: Colors.white70,
+                            blurRadius: 4,
+                            offset: Offset(0, 1.5),
+                          ),
+                        ],
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+
+                const SizedBox(height: 20),
+
+                // Button options
+                FadeTransition(
+                  opacity: _textEntry,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(40, 0, 40, 20),
+                    child: Builder(
+                      builder: (context) {
+                        final activities = widget.module.activities;
+                        final currentIndex = activities.indexWhere((a) => a.id == widget.completedActivity.id);
+                        final hasNext = currentIndex != -1 && currentIndex < activities.length - 1;
+                        final nextActivity = hasNext ? activities[currentIndex + 1] : null;
+
+                        if (!hasNext) {
+                          final allDone = widget.module.activities.every((a) => a.isCompleted);
+                          if (allDone) {
+                            return SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () => Navigator.pushReplacement(
+                                  context,
+                                  PageRouteBuilder(
+                                    pageBuilder: (_, a, __) => const AvuruduGrandFinaleScreen(),
+                                    transitionDuration: const Duration(milliseconds: 800),
+                                    transitionsBuilder: (_, anim, __, child) {
+                                      return FadeTransition(
+                                        opacity: anim,
+                                        child: ScaleTransition(
+                                          scale: Tween(begin: 0.85, end: 1.0).animate(
+                                            CurvedAnimation(parent: anim, curve: Curves.easeOut),
+                                          ),
+                                          child: child,
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                                icon: const Text('🎆 ', style: TextStyle(fontSize: 24)),
+                                label: const Text(
+                                  'ජය! 12ම ඉවරයි! 🏆',
+                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFFFFD54F),
+                                  foregroundColor: const Color(0xFF5D4037),
+                                  elevation: 8,
+                                  shadowColor: Colors.amber.withOpacity(0.5),
+                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(28),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }
+                        }
+
+                        return Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () {
+                                  if (hasNext) {
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => getGameScreen(nextActivity!, widget.module),
+                                      ),
+                                    );
+                                  } else {
+                                    Navigator.of(context).popUntil((route) => route.settings.name == '/themes');
+                                  }
+                                },
+                                icon: Icon(
+                                  hasNext ? Icons.arrow_forward_rounded : Icons.celebration_rounded,
+                                  size: 24,
+                                ),
+                                label: Text(
+                                  hasNext ? 'ඊළඟ ක්‍රියාකාරකමට යමු! 🚀' : 'වෙනත් තේමාවන් බලන්න! 🎆',
+                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                ),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF2E7D32), // Unified soft success green
+                                  foregroundColor: Colors.white,
+                                  elevation: 6,
+                                  shadowColor: Colors.green.withOpacity(0.3),
+                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(24),
+                                  ),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            TextButton(
+                              onPressed: () {
+                                Navigator.of(context).popUntil((route) => route.settings.name == '/map');
+                              },
+                              child: const Text(
+                                'ආපසු සිතියමට (Map)',
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF5D4037),
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSuccessCard(Size size) {
+    final cleanTitle = widget.completedActivity.title.replaceAll(RegExp(r'^\d+\.\s*'), '');
+
+    return Container(
+      width: size.width * 0.78,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.amber.shade200, width: 3),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.08),
+            blurRadius: 15,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: Colors.orange.withOpacity(0.05),
+            blurRadius: 25,
+            spreadRadius: 1,
+          ),
+        ],
+      ),
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // Polaroid Photo Card
+          AspectRatio(
+            aspectRatio: 1.15,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                color: const Color(0xFFF1F8E9),
+              ),
+              clipBehavior: Clip.hardEdge,
+              child: Stack(
+                children: [
+                  // Shared Success Illustration (Cute Happy Panda)
+                  Positioned.fill(
+                    child: Image.asset(
+                      'assets/images/happy_cartoon_success.png',
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+
+                  // "YOU WIN!" cute badge
+                  Positioned(
+                    top: 10,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withOpacity(0.55),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          'YOU WIN!',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            letterSpacing: 1.5,
+                            foreground: Paint()
+                              ..shader = const LinearGradient(
+                                colors: [Color(0xFFFFD54F), Color(0xFFFF8F00), Color(0xFFFFD54F)],
+                              ).createShader(const Rect.fromLTWH(0, 0, 150, 25)),
+                            shadows: const [
+                              Shadow(
+                                color: Colors.black38,
+                                blurRadius: 4,
+                                offset: Offset(0, 1.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  // Confetti sparkles
+                  ...List.generate(6, (i) {
+                    final topPct = [0.25, 0.4, 0.18, 0.7, 0.65, 0.8];
+                    final leftPct = [0.12, 0.85, 0.5, 0.1, 0.8, 0.3];
+                    final colors = [
+                      Colors.amber,
+                      Colors.pinkAccent,
+                      Colors.cyanAccent,
+                      Colors.greenAccent,
+                      Colors.orangeAccent,
+                      Colors.purpleAccent,
+                    ];
+                    return Positioned(
+                      left: size.width * 0.7 * leftPct[i],
+                      top: size.width * 0.7 * topPct[i],
+                      child: AnimatedBuilder(
+                        animation: _floatAnim,
+                        builder: (ctx, _) => Transform.translate(
+                          offset: Offset(
+                            _floatAnim.value * (i.isEven ? 0.35 : -0.35),
+                            _floatAnim.value * (i.isOdd ? 0.35 : -0.35),
+                          ),
+                          child: Icon(
+                            Icons.star_rounded,
+                            size: 13 + (i % 3) * 3.5,
+                            color: colors[i % colors.length],
+                          ),
+                        ),
+                      ),
+                    );
+                  }),
+                ],
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 12),
+
+          // Completed Activity Badge Title
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.amber.shade50,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.amber.shade100, width: 1.5),
+            ),
+            child: Text(
+              cleanTitle,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w900,
+                color: Color(0xFF5D4037),
+                letterSpacing: 0.5,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

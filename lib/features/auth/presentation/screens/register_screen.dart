@@ -136,7 +136,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                     const SizedBox(height: 22),
-
                     const _SectionLabel(
                         emoji: '👩‍👧', text: 'Parent / දෙමාපිය'),
                     const SizedBox(height: 12),
@@ -188,7 +187,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
-
                     const SizedBox(height: 22),
                     const _SectionLabel(emoji: '🧒', text: 'Child / දරුවා'),
                     const SizedBox(height: 12),

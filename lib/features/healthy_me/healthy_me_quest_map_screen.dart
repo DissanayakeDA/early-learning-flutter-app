@@ -7,7 +7,8 @@ class HealthyMeQuestMapScreen extends StatefulWidget {
   const HealthyMeQuestMapScreen({super.key});
 
   @override
-  State<HealthyMeQuestMapScreen> createState() => _HealthyMeQuestMapScreenState();
+  State<HealthyMeQuestMapScreen> createState() =>
+      _HealthyMeQuestMapScreenState();
 }
 
 class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
@@ -51,7 +52,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
           title: const Text(
             '🔒 මව්පියන් සඳහා පමණයි',
             style: TextStyle(fontWeight: FontWeight.bold),
@@ -68,7 +70,10 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
               const Text(
                 '$num1 + $num2 = ?',
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF0D8B6F)),
+                style: TextStyle(
+                    fontSize: 32,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0D8B6F)),
               ),
               const SizedBox(height: 16),
               TextField(
@@ -77,7 +82,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                 textAlign: TextAlign.center,
                 decoration: InputDecoration(
                   hintText: 'පිළිතුර මෙතන ලියන්න',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                  border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(16)),
                 ),
               ),
             ],
@@ -108,12 +114,15 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                     }
                   });
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('ශරීර ආරක්ෂාව කොටස සාර්ථකව විවෘත විය!')),
+                    const SnackBar(
+                        content: Text('ශරීර ආරක්ෂාව කොටස සාර්ථකව විවෘත විය!')),
                   );
-                  _navigateToModule(_modules.firstWhere((m) => m.id == module.id));
+                  _navigateToModule(
+                      _modules.firstWhere((m) => m.id == module.id));
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('වැරදි පිළිතුරකි! නැවත උත්සාහ කරන්න.')),
+                    const SnackBar(
+                        content: Text('වැරදි පිළිතුරකි! නැවත උත්සාහ කරන්න.')),
                   );
                 }
               },
@@ -138,30 +147,71 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
       totalActivities += m.activities.length;
       completedActivities += m.activities.where((a) => a.isCompleted).length;
     }
-    final overallProgress = totalActivities > 0 ? completedActivities / totalActivities : 0.0;
+    final overallProgress =
+        totalActivities > 0 ? completedActivities / totalActivities : 0.0;
 
     // Colorful child-friendly themes for each module
     final Map<String, _ModuleTheme> moduleThemes = {
-      'handwashing_hero': _ModuleTheme(bgColor: const Color(0xFFE3F2FD), accentColor: const Color(0xFF1E88E5)), // Blue/clean
-      'bright_smile': _ModuleTheme(bgColor: const Color(0xFFFFFDF0), accentColor: const Color(0xFFFFD54F)), // Softer yellow/shiny
-      'healthy_plate': _ModuleTheme(bgColor: const Color(0xFFE8F5E9), accentColor: const Color(0xFF43A047)), // Green/fresh
-      'good_manners': _ModuleTheme(bgColor: const Color(0xFFF3E5F5), accentColor: const Color(0xFF8E24AA)), // Purple/polite
-      'safe_home': _ModuleTheme(bgColor: const Color(0xFFFFF3E0), accentColor: const Color(0xFFFB8C00)), // Orange/warm
-      'medicine_safety': _ModuleTheme(bgColor: const Color(0xFFFFEBEE), accentColor: const Color(0xFFE53935)), // Red/safety
-      'electricity_safety': _ModuleTheme(bgColor: const Color(0xFFE0F7FA), accentColor: const Color(0xFF00ACC1)), // Cyan/electricity
-      'trusted_adult': _ModuleTheme(bgColor: const Color(0xFFE0F2F1), accentColor: const Color(0xFF00897B)), // Teal/trust
-      'body_safety': _ModuleTheme(bgColor: const Color(0xFFF3E5F5), accentColor: const Color(0xFF5E35B1)), // Indigo/body rights
-      'mosquito_detective': _ModuleTheme(bgColor: const Color(0xFFF1F8E9), accentColor: const Color(0xFF7CB342)), // Lime/detective
-      'road_safety': _ModuleTheme(bgColor: const Color(0xFFECEFF1), accentColor: const Color(0xFF607D8B)), // Slate grey/traffic
-      'fire_safety': _ModuleTheme(bgColor: const Color(0xFFFFF3E0), accentColor: const Color(0xFFE65100)), // Orange/fire warning
-      'active_body': _ModuleTheme(bgColor: const Color(0xFFF1F8E9), accentColor: const Color(0xFF558B2F)), // Green/run
-      'good_sleep': _ModuleTheme(bgColor: const Color(0xFFE8EAF6), accentColor: const Color(0xFF3F51B5)), // Deep indigo/sleep
-      'hydration_hero': _ModuleTheme(bgColor: const Color(0xFFE0F7FA), accentColor: const Color(0xFF00ACC1)), // Cyan/water
-      'animal_safety': _ModuleTheme(bgColor: const Color(0xFFEFEBE9), accentColor: const Color(0xFF6D4C41)), // Brown/animals
-      'eye_care': _ModuleTheme(bgColor: const Color(0xFFF9F0DA), accentColor: const Color(0xFFD48F1F)), // Gold/amber
-      'nail_care': _ModuleTheme(bgColor: const Color(0xFFFCE4EC), accentColor: const Color(0xFFD81B60)), // Pink/nails
-      'ear_care': _ModuleTheme(bgColor: const Color(0xFFFFFDF0), accentColor: const Color(0xFFFFD54F)), // Softer yellow/ears
-      'clean_surroundings': _ModuleTheme(bgColor: const Color(0xFFE8F5E9), accentColor: const Color(0xFF2E7D32)), // Green/cleanliness
+      'handwashing_hero': _ModuleTheme(
+          bgColor: const Color(0xFFE3F2FD),
+          accentColor: const Color(0xFF1E88E5)), // Blue/clean
+      'bright_smile': _ModuleTheme(
+          bgColor: const Color(0xFFFFFDF0),
+          accentColor: const Color(0xFFFFD54F)), // Softer yellow/shiny
+      'healthy_plate': _ModuleTheme(
+          bgColor: const Color(0xFFE8F5E9),
+          accentColor: const Color(0xFF43A047)), // Green/fresh
+      'good_manners': _ModuleTheme(
+          bgColor: const Color(0xFFF3E5F5),
+          accentColor: const Color(0xFF8E24AA)), // Purple/polite
+      'safe_home': _ModuleTheme(
+          bgColor: const Color(0xFFFFF3E0),
+          accentColor: const Color(0xFFFB8C00)), // Orange/warm
+      'medicine_safety': _ModuleTheme(
+          bgColor: const Color(0xFFFFEBEE),
+          accentColor: const Color(0xFFE53935)), // Red/safety
+      'electricity_safety': _ModuleTheme(
+          bgColor: const Color(0xFFE0F7FA),
+          accentColor: const Color(0xFF00ACC1)), // Cyan/electricity
+      'trusted_adult': _ModuleTheme(
+          bgColor: const Color(0xFFE0F2F1),
+          accentColor: const Color(0xFF00897B)), // Teal/trust
+      'body_safety': _ModuleTheme(
+          bgColor: const Color(0xFFF3E5F5),
+          accentColor: const Color(0xFF5E35B1)), // Indigo/body rights
+      'mosquito_detective': _ModuleTheme(
+          bgColor: const Color(0xFFF1F8E9),
+          accentColor: const Color(0xFF7CB342)), // Lime/detective
+      'road_safety': _ModuleTheme(
+          bgColor: const Color(0xFFECEFF1),
+          accentColor: const Color(0xFF607D8B)), // Slate grey/traffic
+      'fire_safety': _ModuleTheme(
+          bgColor: const Color(0xFFFFF3E0),
+          accentColor: const Color(0xFFE65100)), // Orange/fire warning
+      'active_body': _ModuleTheme(
+          bgColor: const Color(0xFFF1F8E9),
+          accentColor: const Color(0xFF558B2F)), // Green/run
+      'good_sleep': _ModuleTheme(
+          bgColor: const Color(0xFFE8EAF6),
+          accentColor: const Color(0xFF3F51B5)), // Deep indigo/sleep
+      'hydration_hero': _ModuleTheme(
+          bgColor: const Color(0xFFE0F7FA),
+          accentColor: const Color(0xFF00ACC1)), // Cyan/water
+      'animal_safety': _ModuleTheme(
+          bgColor: const Color(0xFFEFEBE9),
+          accentColor: const Color(0xFF6D4C41)), // Brown/animals
+      'eye_care': _ModuleTheme(
+          bgColor: const Color(0xFFF9F0DA),
+          accentColor: const Color(0xFFD48F1F)), // Gold/amber
+      'nail_care': _ModuleTheme(
+          bgColor: const Color(0xFFFCE4EC),
+          accentColor: const Color(0xFFD81B60)), // Pink/nails
+      'ear_care': _ModuleTheme(
+          bgColor: const Color(0xFFFFFDF0),
+          accentColor: const Color(0xFFFFD54F)), // Softer yellow/ears
+      'clean_surroundings': _ModuleTheme(
+          bgColor: const Color(0xFFE8F5E9),
+          accentColor: const Color(0xFF2E7D32)), // Green/cleanliness
     };
 
     return Scaffold(
@@ -178,7 +228,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+            final isLandscape =
+                MediaQuery.of(context).orientation == Orientation.landscape;
 
             // Progress Card Widget
             final progressCard = Container(
@@ -186,7 +237,9 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
               decoration: BoxDecoration(
                 color: const Color(0xFFFFFDF3), // Softer warm cream background
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: const Color(0xFFFFE082), width: 3.5), // Softer, lighter amber border
+                border: Border.all(
+                    color: const Color(0xFFFFE082),
+                    width: 3.5), // Softer, lighter amber border
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFFFFE082).withValues(alpha: 0.2),
@@ -208,8 +261,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                         const Text(
                           'ආයුබෝවන් පැටියෝ! 🌟',
                           style: TextStyle(
-                            fontSize: 19, 
-                            fontWeight: FontWeight.bold, 
+                            fontSize: 19,
+                            fontWeight: FontWeight.bold,
                             color: Color(0xFF795548), // Playful brown text
                           ),
                         ),
@@ -217,9 +270,9 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                         const Text(
                           'අපි සෙල්ලම් කරමින් නීරෝගීව හා ආරක්ෂිතව ඉන්න හැටි ඉගෙන ගනිමුද?',
                           style: TextStyle(
-                            fontSize: 13, 
+                            fontSize: 13,
                             fontWeight: FontWeight.w600,
-                            color: Color(0xFF8D6E63), 
+                            color: Color(0xFF8D6E63),
                             height: 1.3,
                           ),
                         ),
@@ -230,15 +283,16 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                             value: overallProgress,
                             minHeight: 10,
                             backgroundColor: Colors.white,
-                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF4CAF50)), // Bright green progress
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                                Color(0xFF4CAF50)), // Bright green progress
                           ),
                         ),
                         const SizedBox(height: 5),
                         Text(
                           'සම්පූර්ණ ප්‍රගතිය: $completedActivities/$totalActivities (${(overallProgress * 100).toInt()}%)',
                           style: const TextStyle(
-                            fontSize: 12, 
-                            fontWeight: FontWeight.w900, 
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
                             color: Color(0xFF2E7D32),
                           ),
                         ),
@@ -255,7 +309,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
             // the cell height from the width/orientation caused the bottom
             // overflow seen in portrait. A fixed extent keeps cards correct in
             // both orientations.
-            Widget buildGridView(EdgeInsets padding, int crossAxisCount, double cellHeight) {
+            Widget buildGridView(
+                EdgeInsets padding, int crossAxisCount, double cellHeight) {
               return GridView.builder(
                 padding: padding,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -267,7 +322,10 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                 itemCount: _modules.length,
                 itemBuilder: (context, index) {
                   final module = _modules[index];
-                  final theme = moduleThemes[module.id] ?? _ModuleTheme(bgColor: Colors.white, accentColor: const Color(0xFF0D8B6F));
+                  final theme = moduleThemes[module.id] ??
+                      _ModuleTheme(
+                          bgColor: Colors.white,
+                          accentColor: const Color(0xFF0D8B6F));
 
                   return Card(
                     color: theme.bgColor,
@@ -276,7 +334,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(28),
                       side: BorderSide(
-                        color: theme.accentColor.withValues(alpha: 0.6), // Playful colored border
+                        color: theme.accentColor
+                            .withValues(alpha: 0.6), // Playful colored border
                         width: 3.5, // Thick kids-app style border
                       ),
                     ),
@@ -295,7 +354,9 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                   module.icon,
                                   style: TextStyle(
                                     fontSize: 48,
-                                    color: module.isLocked ? Colors.grey.withValues(alpha: 0.3) : null,
+                                    color: module.isLocked
+                                        ? Colors.grey.withValues(alpha: 0.3)
+                                        : null,
                                   ),
                                 ),
                                 if (module.isLocked)
@@ -305,7 +366,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                     child: CircleAvatar(
                                       radius: 15,
                                       backgroundColor: Colors.red,
-                                      child: Icon(Icons.lock_rounded, size: 16, color: Colors.white),
+                                      child: Icon(Icons.lock_rounded,
+                                          size: 16, color: Colors.white),
                                     ),
                                   ),
                               ],
@@ -319,7 +381,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w900,
-                                color: theme.accentColor.darken(), // Slightly darker than accent
+                                color: theme.accentColor
+                                    .darken(), // Slightly darker than accent
                               ),
                             ),
                             const SizedBox(height: 8),
@@ -329,8 +392,10 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                 child: LinearProgressIndicator(
                                   value: module.progress,
                                   minHeight: 8,
-                                  backgroundColor: Colors.white.withValues(alpha: 0.7),
-                                  valueColor: AlwaysStoppedAnimation<Color>(theme.accentColor),
+                                  backgroundColor:
+                                      Colors.white.withValues(alpha: 0.7),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                      theme.accentColor),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -423,4 +488,3 @@ extension _ColorDarken on Color {
     return hsv.withValue(darkenedValue).toColor();
   }
 }
-

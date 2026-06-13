@@ -84,7 +84,7 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
         Expanded(
           child: Theme(
             data: Theme.of(context).copyWith(
-              canvasColor: Colors.transparent, 
+              canvasColor: Colors.transparent,
             ),
             child: ReorderableListView.builder(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -105,19 +105,24 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                     side: BorderSide(
                       color: _isSuccess
                           ? Colors.green
-                          : (isCorrectPos ? Colors.green.shade200 : Colors.grey.shade300),
+                          : (isCorrectPos
+                              ? Colors.green.shade200
+                              : Colors.grey.shade300),
                       width: isCorrectPos ? 2 : 1,
                     ),
                   ),
                   child: ListTile(
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    contentPadding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
                     leading: Container(
                       width: 44,
                       height: 44,
                       decoration: BoxDecoration(
                         color: _isSuccess
                             ? Colors.green
-                            : (isCorrectPos ? Colors.green.shade100 : Colors.grey.shade100),
+                            : (isCorrectPos
+                                ? Colors.green.shade100
+                                : Colors.grey.shade100),
                         shape: BoxShape.circle,
                       ),
                       alignment: Alignment.center,
@@ -128,7 +133,9 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: _isSuccess || isCorrectPos ? Colors.green.shade800 : Colors.grey.shade700,
+                          color: _isSuccess || isCorrectPos
+                              ? Colors.green.shade800
+                              : Colors.grey.shade700,
                         ),
                       ),
                     ),
@@ -140,7 +147,8 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                         color: Colors.grey.shade800,
                       ),
                     ),
-                    trailing: const Icon(Icons.drag_handle_rounded, color: Colors.grey),
+                    trailing: const Icon(Icons.drag_handle_rounded,
+                        color: Colors.grey),
                   ),
                 );
               },
@@ -172,7 +180,8 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                 label: const Text('නැවත සකසන්න'),
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF0D8B6F),
-                  textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                  textStyle: const TextStyle(
+                      fontWeight: FontWeight.bold, fontSize: 15),
                 ),
               ),
               if (!_isSuccess)
@@ -181,10 +190,14 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF0D8B6F),
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 20, vertical: 12),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
-                  child: const Text('පිළිතුර පරීක්ෂා කරන්න', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  child: const Text('පිළිතුර පරීක්ෂා කරන්න',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                 ),
             ],
           ),
