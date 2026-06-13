@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/biscuit_plate.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
@@ -23,6 +23,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
 
   bool _answered = false;
   bool _correct = false;
+  bool _showNextArrow = false;
   int? _choice;
   String _subtitle = 'වැඩි බිස්කට් තියෙන තැටිය තෝරන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
@@ -30,7 +31,6 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = ActivityAttempt(
       activityId: 'NUM_MORE_BISCUITS_001',
       ageBand: '3-4',
@@ -42,7 +42,6 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
 
   @override
   void dispose() {
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -60,16 +59,9 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
         _subtitle = 'හරිම හොඳයි! මේ තැටියේ බිස්කට් වැඩියි.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
-      Future.delayed(const Duration(milliseconds: 950), () {
+      Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
-        CompletionPopup.show(
-          context,
-          onReplay: _onReplay,
-          onNext: () {
-            Navigator.of(context).pop();
-            Navigator.of(context).pop(true);
-          },
-        );
+        setState(() => _showNextArrow = true);
       });
     } else {
       GameSounds.wrong();
@@ -79,11 +71,24 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
     }
   }
 
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
   void _onReplay() {
     Navigator.of(context).pop();
     setState(() {
       _answered = false;
       _correct = false;
+      _showNextArrow = false;
       _choice = null;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
@@ -142,6 +147,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                 ],
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

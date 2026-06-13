@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import 'position_between_leaves_scene.dart';
 import '../widgets/math_header_bar.dart';
@@ -29,6 +29,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
 
   bool _completed = false;
   bool _hasInteracted = false;
+  bool _showNextArrow = false;
   String _subtitle = 'පූසා මේසය යටට දාන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -39,7 +40,6 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = PositionAttempt(
       activityId: 'NUM_45_POS_UNDER_001',
       ageBand: '4-5',
@@ -57,7 +57,6 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
   void dispose() {
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -77,17 +76,22 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _showSparkle = false);
     });
-    Future.delayed(const Duration(milliseconds: 950), () {
+    Future.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted) return;
-      CompletionPopup.show(
-        context,
-        onReplay: _onReplay,
-        onNext: () async {
-          Navigator.of(context).pop();
-          await _goToNextSubLevel();
-        },
-      );
+      setState(() => _showNextArrow = true);
     });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () async {
+        Navigator.of(context).pop();
+        await _goToNextSubLevel();
+      },
+    );
   }
 
   void _onReplay() {
@@ -95,6 +99,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     setState(() {
       _completed = false;
       _hasInteracted = false;
+      _showNextArrow = false;
       _showSparkle = false;
       _attempt.attempts = 0;
       _attempt.correctDrops = 0;
@@ -274,6 +279,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                 ],
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

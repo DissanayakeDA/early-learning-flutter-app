@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
 
 class NumeracyAgeSelectionScreen extends StatefulWidget {
@@ -42,7 +43,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   void _navigateTo(Widget screen) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => screen),
+      MaterialPageRoute(builder: (_) => MathLoadingTransition(child: screen)),
     );
   }
 

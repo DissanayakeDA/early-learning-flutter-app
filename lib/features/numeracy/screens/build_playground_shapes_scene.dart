@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/shape_drop_outline.dart';
 import 'shape_hunt_scene.dart';
 import '../widgets/math_header_bar.dart';
@@ -47,13 +47,13 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   late final Animation<double> _entranceFade;
 
   bool _completed = false;
+  bool _showNextArrow = false;
   String _subtitle = 'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = BuildPlaygroundShapesAttempt(
       activityId: 'NUM_45_BUILD_PLAYGROUND_SHAPES_001',
       ageBand: '4-5',
@@ -81,7 +81,6 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -101,19 +100,24 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
-        Future.delayed(const Duration(milliseconds: 950), () {
+        Future.delayed(const Duration(milliseconds: 2200), () {
           if (!mounted) return;
-          CompletionPopup.show(
-            context,
-            onReplay: _onReplay,
-            onNext: () {
-              Navigator.of(context).pop();
-              _goToNextSubLevel();
-            },
-          );
+          setState(() => _showNextArrow = true);
         });
       });
     }
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        _goToNextSubLevel();
+      },
+    );
   }
 
   void _onReplay() {
@@ -121,6 +125,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     setState(() {
       _placed.clear();
       _completed = false;
+      _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _subtitle = 'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.';
@@ -262,6 +267,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                 },
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

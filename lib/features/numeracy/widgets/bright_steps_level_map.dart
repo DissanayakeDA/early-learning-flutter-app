@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'game_background.dart';
 import 'math_header_bar.dart';
+import 'math_loading_screen.dart';
 
 /// One node on a [BrightStepsLevelMap] road.
 class BrightStepsNodeData {
@@ -66,6 +67,18 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
   static const double _levelHeight = 220.0;
 
   bool _busy = false;
+  bool _showLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Briefly cover the map with the cute loading screen while the
+    // background image/SVG and layout settle, so the blue Scaffold
+    // background never shows through on its own.
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _showLoading = false);
+    });
+  }
 
   double _canvasHeight() => widget.levels.length * _levelHeight + 300.0;
 
@@ -127,6 +140,15 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
           ),
           _buildHeader(),
           _buildChildBadge(),
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 350),
+            opacity: _showLoading ? 1.0 : 0.0,
+            curve: Curves.easeOut,
+            child: IgnorePointer(
+              ignoring: !_showLoading,
+              child: const MathLoadingScreen(),
+            ),
+          ),
         ],
       ),
     );

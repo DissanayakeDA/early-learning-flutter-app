@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import 'pattern_fix_scene.dart';
 import '../widgets/math_header_bar.dart';
@@ -27,6 +27,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
 
   bool _completed = false;
   bool _hasInteracted = false;
+  bool _showNextArrow = false;
   String _subtitle = 'රටාව බලලා ඊළඟට එන දේ තෝරන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
@@ -39,7 +40,6 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = PatternContinueAttempt(
       activityId: 'NUM_45_PATTERN_CONTINUE_001',
       ageBand: '4-5',
@@ -57,7 +57,6 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   void dispose() {
     _successCtrl.dispose();
     _bounceCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -75,16 +74,9 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       });
       _successCtrl.forward(from: 0);
       _bounceCtrl.forward(from: 0);
-      Future.delayed(const Duration(milliseconds: 950), () {
+      Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
-        CompletionPopup.show(
-          context,
-          onReplay: _onReplay,
-          onNext: () async {
-            Navigator.of(context).pop();
-            await _goToNextSubLevel();
-          },
-        );
+        setState(() => _showNextArrow = true);
       });
     } else {
       _attempt.recordAction(false);
@@ -95,10 +87,23 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
     }
   }
 
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () async {
+        Navigator.of(context).pop();
+        await _goToNextSubLevel();
+      },
+    );
+  }
+
   void _onReplay() {
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
+      _showNextArrow = false;
       _attempt.attempts = 0;
       _attempt.correctActions = 0;
       _attempt.wrongActions = 0;
@@ -197,6 +202,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                 ],
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

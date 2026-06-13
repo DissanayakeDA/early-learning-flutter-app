@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -28,6 +28,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
   bool _hasInteracted = false;
+  bool _showNextArrow = false;
 
   late final MatchNumberAttempt _attempt;
 
@@ -36,7 +37,6 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = MatchNumberAttempt(
       activityId: 'NUM_45_MATCH_NUMBER_BASKET_001',
       previousActivityId: 'NUM_45_COUNT_MANGO_001',
@@ -57,7 +57,6 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   @override
   void dispose() {
     _successCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -76,16 +75,9 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
-      Future.delayed(const Duration(milliseconds: 950), () {
+      Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
-        CompletionPopup.show(
-          context,
-          onReplay: _onReplay,
-          onNext: () {
-            Navigator.of(context).pop();
-            Navigator.of(context).pop(true);
-          },
-        );
+        setState(() => _showNextArrow = true);
       });
     } else {
       GameSounds.wrong();
@@ -96,11 +88,24 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
     }
   }
 
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
   void _onReplay() {
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
       _hasInteracted = false;
+      _showNextArrow = false;
       _attempt.attempts = 0;
       _attempt.wrongDrops = 0;
       _attempt.status = AttemptStatus.emerging;
@@ -196,6 +201,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                 ],
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

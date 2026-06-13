@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'count_mango_scene.dart';
@@ -11,7 +13,7 @@ import '../data/services/math_service.dart';
 import '../models/math_level_progress.dart';
 import '../models/math_summary.dart';
 import '../widgets/bright_steps_level_map.dart';
-import '../widgets/journey_celebration_dialog.dart';
+import '../widgets/math_loading_transition.dart';
 
 const String _kTrack = 'age_4_5';
 
@@ -63,7 +65,6 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   String? _childId;
   List<MathLevelProgress> _progress = const [];
   MathSummary? _summary;
-  bool _loading = true;
 
   @override
   void initState() {
@@ -72,110 +73,92 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   }
 
   Future<void> _loadProgress() async {
-    setState(() => _loading = true);
     try {
       final user = await _authService.me();
       final childId = await _authService.activeChildId(user);
       if (childId == null) {
+        if (!mounted) return;
         setState(() {
           _childId = null;
           _progress = const [];
-          _loading = false;
         });
         return;
       }
       final progress =
           await _mathService.fetchProgress(childId, track: _kTrack);
       final summary = await _mathService.fetchSummary(childId);
-      debugPrint(
-          '[Age45] childId=$childId progress=${progress.map((p) => '${p.slug}:unlocked=${p.unlocked},completed=${p.completed}').toList()}');
       if (!mounted) return;
       setState(() {
         _childId = childId;
         _progress = progress;
         _summary = summary;
-        _loading = false;
       });
     } catch (e, st) {
       debugPrint('[Age45] _loadProgress failed: $e\n$st');
-      if (!mounted) return;
-      setState(() => _loading = false);
     }
   }
 
   Future<bool> _onZoneTap(int index) async {
-    if (_loading) return false;
     if (index >= _kZoneSlugs.length) return false;
 
     final completed = await Navigator.of(context).push<bool>(
-      MaterialPageRoute(builder: (_) => _sceneBuilders[index]()),
+      MaterialPageRoute(
+        builder: (_) => MathLoadingTransition(child: _sceneBuilders[index]()),
+      ),
     );
 
     if (completed != true) return false;
 
-    if (_childId != null) {
-      final p = _progress.cast<MathLevelProgress?>().firstWhere(
-            (prog) => prog?.slug == _kZoneSlugs[index],
-            orElse: () => null,
+    // Optimistically mark this zone (and unlock the next) immediately so
+    // the level map updates without waiting on the network.
+    final slug = _kZoneSlugs[index];
+    setState(() {
+      _progress = _progress.map((p) {
+        if (p.slug == slug) {
+          return MathLevelProgress(
+            activityId: p.activityId,
+            slug: p.slug,
+            title: p.title,
+            order: p.order,
+            completed: true,
+            unlocked: true,
+            stars: p.stars,
           );
-      final actId = p?.activityId ?? _kZoneSlugs[index];
-      debugPrint(
-          '[Age45] scene $index (${_kZoneSlugs[index]}) completed, calling completeActivity(childId=$_childId, activityId=$actId)');
-      try {
-        await _mathService.completeActivity(_childId!, actId);
-        debugPrint('[Age45] completeActivity succeeded for $actId');
-      } catch (e, st) {
-        debugPrint('[Age45] completeActivity FAILED for $actId: $e\n$st');
-      }
-      await _loadProgress();
-    }
+        }
+        if (index + 1 < _kZoneSlugs.length &&
+            p.slug == _kZoneSlugs[index + 1]) {
+          return MathLevelProgress(
+            activityId: p.activityId,
+            slug: p.slug,
+            title: p.title,
+            order: p.order,
+            completed: p.completed,
+            unlocked: true,
+            stars: p.stars,
+          );
+        }
+        return p;
+      }).toList();
+    });
 
-    final allCompleted = _kZoneSlugs.every((slug) {
+    if (_childId != null) {
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
             (prog) => prog?.slug == slug,
             orElse: () => null,
           );
-      return p?.completed ?? false;
-    });
-
-    if (allCompleted && mounted) {
-      await _showJourneyComplete();
+      final actId = p?.activityId ?? slug;
+      unawaited(_mathService.completeActivity(_childId!, actId).then((_) {
+        if (mounted) _loadProgress();
+      }).catchError((e, st) {
+        debugPrint('[Age45] completeActivity FAILED for $actId: $e\n$st');
+      }));
     }
-    return true;
-  }
 
-  Future<void> _showJourneyComplete() async {
-    await JourneyCelebrationDialog.showOnce(
-      context,
-      prefsKey: 'numeracy_age45_journey_complete_shown',
-      title: 'ඔබ සියලු ක්‍රීඩා නිම කළා!',
-      subtitle: 'සුපිරි! ඔබ වයස 4-5 ක්‍රීඩා මාවත සම්පූර්ණ කළා.',
-      points: _summary?.points,
-    );
+    return true;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading && _progress.isEmpty) {
-      return Scaffold(
-        backgroundColor: const Color(0xFF5BA3D9),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: const [
-              CircularProgressIndicator(color: Colors.white),
-              SizedBox(height: 16),
-              Text('මදක් රැඳී සිටින්න...',
-                  style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold)),
-            ],
-          ),
-        ),
-      );
-    }
-
     final levels = List.generate(_kZoneSlugs.length, (i) {
       final slug = _kZoneSlugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
