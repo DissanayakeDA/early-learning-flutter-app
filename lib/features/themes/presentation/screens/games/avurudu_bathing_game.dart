@@ -665,12 +665,6 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
     );
   }
 
-      child: Text(text,
-          style: TextStyle(
-              fontSize: 11, fontWeight: FontWeight.bold, color: color)),
-    );
-  }
-
   Widget _buildBrainMascot() {
     final bool isCompleted = _spelledWord && _phase == 2;
     return Padding(

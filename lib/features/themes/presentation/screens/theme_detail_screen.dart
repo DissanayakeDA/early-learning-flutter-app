@@ -15,6 +15,7 @@ import 'games/avurudu_work_bag_game.dart';
 import 'games/avurudu_elders_game.dart';
 import 'games/avurudu_koha_game.dart';
 import 'games/avurudu_prep_game.dart';
+import 'fairy_guide.dart';
 
 class ThemeDetailScreen extends StatefulWidget {
   final ThemeModule module;
@@ -202,6 +203,13 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                 ],
               );
             },
+          ),
+
+          // Fairy guide overlay
+          const Positioned(
+            bottom: 30,
+            right: 20,
+            child: FairyGuide(),
           ),
 
           // Top progress overlay

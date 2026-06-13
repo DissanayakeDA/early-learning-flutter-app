@@ -7,8 +7,9 @@ import '../screens/mission_screen.dart';
 class SortingMissionWidget extends StatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
+  final VoidCallback? onError;
 
-  const SortingMissionWidget({Key? key, required this.mission, required this.onProgress}) : super(key: key);
+  const SortingMissionWidget({Key? key, required this.mission, required this.onProgress, this.onError}) : super(key: key);
 
   @override
   State<SortingMissionWidget> createState() => _SortingMissionWidgetState();
@@ -153,7 +154,12 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         'bookshelf': 'assets/images/target_bookshelf.png',
         'toybox': 'assets/images/target_toybox.png',
       };
-      _itemImages = {};
+      _itemImages = {
+        'apple': 'assets/images/home_sort_apple.png',
+        'plate': 'assets/images/home_sort_food.png',
+        'book': 'assets/images/home_sort_books.png',
+        'toy': 'assets/images/home_sort_car.png',
+      };
       _targetIcons = {};
       _instruction = "බඩු හරි තැනට දාමු.";
     }
@@ -196,13 +202,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
       }
     } else {
       // Wrong placement
-      showDialog(
-        context: context,
-        builder: (_) => FeedbackPopup(
-          isSuccess: false,
-          onAction: () {},
-        ),
-      );
+      widget.onError?.call();
     }
   }
 
@@ -258,43 +258,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
           
           Column(
             children: [
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                decoration: BoxDecoration(
-                  color: isVillage ? Colors.green.shade900.withOpacity(0.85)
-                      : isSchool ? Colors.purple.shade800.withOpacity(0.8)
-                      : isMarket ? const Color(0xFFE0F2F1).withOpacity(0.95)
-                      : Colors.white.withOpacity(0.85),
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(color: isMarket ? Colors.tealAccent.withOpacity(0.8) : Colors.purpleAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
-                  ],
-                  border: Border.all(color: isMarket ? Colors.tealAccent.shade400 : Colors.purpleAccent.shade100, width: 3),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: isMarket ? Colors.teal.shade100 : Colors.purple.shade100, shape: BoxShape.circle),
-                      child: const DragAndDropIcon(),
-                    ),
-                    const SizedBox(width: 12),
-                    Flexible(
-                      child: Text(
-                        _instruction,
-                        style: TextStyle(
-                          fontSize: 22, 
-                          fontWeight: FontWeight.w900, 
-                          color: isVillage ? Colors.greenAccent : (isSchool ? Colors.white : (isMarket ? Colors.teal.shade900 : Colors.deepPurple)),
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              const SizedBox(height: 20),
               
               Expanded(
                 child: Padding(

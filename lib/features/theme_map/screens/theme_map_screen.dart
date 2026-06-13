@@ -5,6 +5,8 @@ import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 import '../widgets/map_node_widget.dart';
 import '../../../core/models/theme_model.dart';
 import 'theme_intro_screen.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 
 final themeListProvider = Provider<List<ThemeModel>>((ref) {
   return [
@@ -24,6 +26,20 @@ class ThemeMapScreen extends ConsumerStatefulWidget {
 
 class _ThemeMapScreenState extends ConsumerState<ThemeMapScreen> {
   final ScrollController _scrollController = ScrollController();
+  int _unlockedThemeCount = 1;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUnlockedCount();
+  }
+
+  Future<void> _loadUnlockedCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _unlockedThemeCount = prefs.getInt('unlockedThemeCount') ?? 1;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,29 +65,45 @@ class _ThemeMapScreenState extends ConsumerState<ThemeMapScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(30),
-                          boxShadow: const [
-                            BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4)),
-                          ],
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(Icons.map, color: Color(0xFF4CAF50)),
-                            const SizedBox(width: 8),
-                            Text(
-                              l10n?.littleExplorerWorld ?? 'Little Explorer World',
-                              style: const TextStyle(
-                                fontSize: 22,
-                                fontWeight: FontWeight.w900,
-                                color: Color(0xFF2E7D32),
-                              ),
+                      Row(
+                        children: [
+                          Container(
+                            decoration: const BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white,
+                              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))],
                             ),
-                          ],
-                        ),
+                            margin: const EdgeInsets.only(right: 12),
+                            child: IconButton(
+                              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Color(0xFF2E7D32)),
+                              onPressed: () => Navigator.of(context).pop(),
+                            ),
+                          ),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(30),
+                              boxShadow: const [
+                                BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4)),
+                              ],
+                            ),
+                            child: Row(
+                              children: [
+                                const Icon(Icons.map, color: Color(0xFF4CAF50)),
+                                const SizedBox(width: 8),
+                                Text(
+                                  l10n?.littleExplorerWorld ?? 'Little Explorer World',
+                                  style: const TextStyle(
+                                    fontSize: 22,
+                                    fontWeight: FontWeight.w900,
+                                    color: Color(0xFF2E7D32),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                       Container(
                         decoration: BoxDecoration(
@@ -107,7 +139,7 @@ class _ThemeMapScreenState extends ConsumerState<ThemeMapScreen> {
                 ),
               ],
             ),
-          ),
+          ), // Closes SafeArea
         ],
       ),
     ),
@@ -128,7 +160,7 @@ class _ThemeMapScreenState extends ConsumerState<ThemeMapScreen> {
     for (int i = 0; i < themes.length; i++) {
       if (i < positions.length) {
         final pos = positions[i];
-        final bool isLocked = false; // All themes unlocked
+        final bool isLocked = i >= _unlockedThemeCount;
         nodes.add(
           Align(
             alignment: FractionalOffset(pos.dx, pos.dy),

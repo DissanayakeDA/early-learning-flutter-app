@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
+import 'package:shared_preferences/shared_preferences.dart';
 import 'feedback_popup.dart';
 
 import '../../../core/models/mission_model.dart';
@@ -96,17 +97,26 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
         barrierDismissible: false,
         builder: (_) => FeedbackPopup(
           isSuccess: true,
-          onAction: () {
-            if (widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET'
-                || widget.mission.themeId == 'THEME_VILLAGE') {
-              // Return to the map
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(builder: (_) => const ThemeMapScreen()),
-                (route) => route.isFirst,
-              );
-            } else {
-              Navigator.of(context).pop();
+          onAction: () async {
+            final prefs = await SharedPreferences.getInstance();
+            int currentUnlocked = prefs.getInt('unlockedThemeCount') ?? 1;
+            
+            int completedThemeIndex = 0;
+            if (widget.mission.themeId == 'THEME_HOME') completedThemeIndex = 0;
+            else if (widget.mission.themeId == 'THEME_SCHOOL') completedThemeIndex = 1;
+            else if (widget.mission.themeId == 'THEME_VILLAGE') completedThemeIndex = 2;
+            else if (widget.mission.themeId == 'THEME_MARKET') completedThemeIndex = 3;
+
+            if (completedThemeIndex == currentUnlocked - 1) {
+              await prefs.setInt('unlockedThemeCount', currentUnlocked + 1);
             }
+
+            if (!mounted) return;
+            // Return to the map
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => const ThemeMapScreen()),
+              (route) => route.isFirst,
+            );
           },
         ),
       );
@@ -193,38 +203,7 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
       ),
       child: Column(
         children: [
-          // Instruction - Moved to top
-          Container(
-            margin: const EdgeInsets.only(top: 8, left: 24, right: 24, bottom: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-            decoration: BoxDecoration(
-              color: (isSchool || isVillage || isMarket) ? Colors.white.withOpacity(0.1) : Colors.white,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: [
-                BoxShadow(color: isVillage ? Colors.tealAccent.withOpacity(0.4) : (isSchool ? Colors.pinkAccent.withOpacity(0.4) : (isMarket ? Colors.orangeAccent.withOpacity(0.4) : Colors.black12)), blurRadius: 10, offset: const Offset(0, 4))
-              ],
-              border: Border.all(color: isVillage ? Colors.greenAccent : (isSchool ? Colors.pinkAccent : (isMarket ? Colors.orangeAccent : Colors.purple.shade300)), width: 3),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.brush_rounded, color: isVillage ? Colors.greenAccent : (isSchool ? Colors.pinkAccent : (isMarket ? Colors.orangeAccent : Colors.purple)), size: 28),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Text(
-                    isVillage ? "ඔයාගේ ලස්සන ගම අදින්න." : (isSchool ? "ඔයාගේ ලස්සන පාසල් බෑගය අදින්න." : (isMarket ? "ලස්සන පළතුරු කූඩයක් පාට කරමු." : "ඔයාගේ ලස්සන ගේදර අදින්න.")),
-                    style: TextStyle(
-                      fontSize: 20, 
-                      fontWeight: FontWeight.w900, 
-                      color: (isSchool || isVillage || isMarket) ? Colors.white : Colors.purpleAccent,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          
+          const SizedBox(height: 16),
           // Drawing Canvas - Expanded to take more space
           Expanded(
             child: Container(
@@ -242,13 +221,18 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                     // Hint outline of a house, bag or fruit basket
                     Center(
                       child: isMarket
-                          ? Image.asset(
-                              'assets/images/market_drawing_outline.png',
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.contain,
-                              color: Colors.grey.shade100,
-                              colorBlendMode: BlendMode.modulate,
+                          ? Opacity(
+                              opacity: 0.12,
+                              child: Stack(
+                                children: const [
+                                  Positioned(top: 40, left: 40, child: Text('🍎', style: TextStyle(fontSize: 80))),
+                                  Positioned(top: 60, right: 40, child: Text('🍌', style: TextStyle(fontSize: 90))),
+                                  Positioned(top: 200, left: 60, child: Text('🥕', style: TextStyle(fontSize: 100))),
+                                  Positioned(top: 220, right: 60, child: Text('🍇', style: TextStyle(fontSize: 85))),
+                                  Positioned(bottom: 50, left: 50, child: Text('🍆', style: TextStyle(fontSize: 90))),
+                                  Positioned(bottom: 70, right: 50, child: Text('🍉', style: TextStyle(fontSize: 95))),
+                                ],
+                              ),
                             )
                           : Icon(
                               isVillage ? Icons.cottage_rounded : (isSchool ? Icons.backpack_outlined : Icons.home_outlined), 
