@@ -18,5 +18,8 @@ class AppLocalizationsTa extends AppLocalizations {
   String get myVillage => 'என் கிராமம்';
 
   @override
+  String get mySchool => 'எனது பள்ளி';
+
+  @override
   String get theMarket => 'சந்தை';
 }

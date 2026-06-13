@@ -5,6 +5,8 @@ import '../../../core/models/theme_model.dart';
 import '../../../core/models/mission_model.dart';
 import '../../../core/services/audio_playback_service.dart';
 import '../../missions/screens/mission_screen.dart';
+import '../../themes/presentation/widgets/fairy_instruction.dart';
+
 
 class ThemeIntroScreen extends ConsumerStatefulWidget {
   final ThemeModel theme;
@@ -30,21 +32,8 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
     _btnScale = Tween<double>(begin: 1.0, end: 1.1).animate(
       CurvedAnimation(parent: _btnController, curve: Curves.easeInOut),
     );
-
-    // Play voice prompt on load
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playThemeIntroAudio();
-    });
   }
 
-  Future<void> _playThemeIntroAudio() async {
-    try {
-      final audioService = ref.read(audioPlaybackProvider);
-      await audioService.playAssetAudio('audio/story_01/prompt.mp3');
-    } catch (e) {
-      // Ignored for demo since we don't have actual mp3 files yet
-    }
-  }
 
   @override
   void dispose() {
@@ -56,6 +45,7 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
     final l10n = AppLocalizations.of(context);
     switch (key) {
       case 'myHome': return l10n?.myHome ?? 'My Home';
+      case 'mySchool': return l10n?.mySchool ?? 'My School';
       case 'theMarket': return l10n?.theMarket ?? 'The Market';
       case 'myVillage': return l10n?.myVillage ?? 'My Village';
       default: return key;
@@ -68,12 +58,43 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
 
     final isVillage = widget.theme.themeId == 'THEME_VILLAGE';
     final isSchool = widget.theme.themeId == 'THEME_SCHOOL';
+    final isMarket = widget.theme.themeId == 'THEME_MARKET';
     
-    final bgColor = isVillage ? const Color(0xFFE8F5E9) : (isSchool ? const Color(0xFFE1F5FE) : const Color(0xFFFFF9C4));
-    final circle1Color = isVillage ? Colors.teal.withOpacity(0.2) : (isSchool ? Colors.cyan.withOpacity(0.2) : Colors.orange.withOpacity(0.2));
-    final circle2Color = isVillage ? Colors.lightGreen.withOpacity(0.2) : (isSchool ? Colors.blue.withOpacity(0.1) : Colors.green.withOpacity(0.1));
-    final primaryColor = isVillage ? Colors.green : (isSchool ? Colors.blue : Colors.orange);
-    final titleColor = isVillage ? Colors.green.shade800 : (isSchool ? Colors.blue.shade800 : Colors.deepOrange);
+    final bgColor = isVillage 
+        ? const Color(0xFFE8F5E9) 
+        : (isSchool 
+            ? const Color(0xFFE1F5FE) 
+            : (isMarket 
+                ? const Color(0xFFFFF3E0) // Warm orange/apricot for market
+                : const Color(0xFFFFF9C4)));
+    final circle1Color = isVillage 
+        ? Colors.teal.withOpacity(0.2) 
+        : (isSchool 
+            ? Colors.cyan.withOpacity(0.2) 
+            : (isMarket 
+                ? Colors.orange.withOpacity(0.2) 
+                : Colors.orange.withOpacity(0.2)));
+    final circle2Color = isVillage 
+        ? Colors.lightGreen.withOpacity(0.2) 
+        : (isSchool 
+            ? Colors.blue.withOpacity(0.1) 
+            : (isMarket 
+                ? Colors.amber.withOpacity(0.1) 
+                : Colors.green.withOpacity(0.1)));
+    final primaryColor = isVillage 
+        ? Colors.green 
+        : (isSchool 
+            ? Colors.blue 
+            : (isMarket 
+                ? Colors.deepOrange 
+                : Colors.orange));
+    final titleColor = isVillage 
+        ? Colors.green.shade800 
+        : (isSchool 
+            ? Colors.blue.shade800 
+            : (isMarket 
+                ? Colors.deepOrange.shade900 
+                : Colors.deepOrange));
 
     return Scaffold(
       backgroundColor: bgColor,
@@ -132,13 +153,12 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
                         BoxShadow(color: Colors.black26, blurRadius: 20, offset: Offset(0, 10)),
                       ],
                     ),
-                    child: Center(
-                      child: Padding(
-                        padding: const EdgeInsets.all(24.0),
-                        child: widget.theme.iconPath != null 
-                            ? Image.asset(widget.theme.iconPath!, fit: BoxFit.contain)
-                            : Icon(Icons.storefront_rounded, size: 100, color: primaryColor),
-                      ),
+                    child: ClipOval(
+                      child: widget.theme.iconPath != null 
+                          ? Image.asset(widget.theme.iconPath!, fit: BoxFit.cover)
+                          : Center(
+                              child: Icon(Icons.storefront_rounded, size: 100, color: primaryColor),
+                            ),
                     ),
                   ),
                 ),
@@ -201,6 +221,7 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
                           colors: isVillage 
                             ? [Colors.green.shade500, Colors.teal.shade700]
                             : isSchool ? [Colors.blue.shade400, Colors.blue.shade700]
+                            : isMarket ? [Colors.deepOrange.shade400, Colors.deepOrange.shade700]
                             : const [Color(0xFFFF9800), Color(0xFFFF5722)],
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
@@ -208,7 +229,7 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
                         borderRadius: BorderRadius.circular(40),
                         boxShadow: [
                           BoxShadow(
-                            color: isVillage ? Colors.green.shade700 : (isSchool ? Colors.blue.shade700 : Colors.deepOrangeAccent),
+                            color: isVillage ? Colors.green.shade700 : (isSchool ? Colors.blue.shade700 : (isMarket ? Colors.deepOrange.shade700 : Colors.deepOrangeAccent)),
                             blurRadius: 15,
                             offset: const Offset(0, 8),
                           ),
@@ -220,7 +241,7 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
                           Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
                           SizedBox(width: 8),
                           Text(
-                            "Let's Play!",
+                            "දැන් පටන්ගමු",
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -236,6 +257,13 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
                 const SizedBox(height: 60),
               ],
             ),
+          ),
+          
+          // Fairy overlay that appears and gives instructions
+          Positioned(
+            bottom: 120, // Near the Let's Play button
+            right: 30,
+            child: const FairyInstruction(audioPath: 'audio/fairy_lets_play.mp3'),
           ),
         ],
       ),

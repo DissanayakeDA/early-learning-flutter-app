@@ -90,6 +90,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundKoha = true;
       _isPlayingKohaAnim = true;
     });
+    TtsHelper.speak(_speechText);
     _kohaBounceCtrl.forward(from: 0).then((_) {
       if (mounted) {
         setState(() {
@@ -105,39 +106,40 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     setState(() {
       _foundFlowers.add(id);
     });
+    TtsHelper.speak(_speechText);
     _checkCompletion();
   }
 
   void _checkCompletion() {
-    if (_foundKoha && _foundFlowers.length == 3) {
+    if (_foundKoha && _foundFlowers.length == 2) {
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
   }
 
   String get _speechText {
-    if (_foundKoha && _foundFlowers.length == 3) {
-      return '🎉 විශිෂ්ටයි! ඔයා සැඟවුණු කොහා කුරුල්ලාවයි, ලස්සන එරබදු මල් 3මයි හොයාගත්තා! දැන් ඊළඟ චාරිත්‍රයට යමු!';
+    if (_foundKoha && _foundFlowers.length == 2) {
+      return '🎉 විශිෂ්ටයි! ඔයා සැඟවුණු කොහා කුරුල්ලාවයි, ලස්සන එරබදු මල් 2මයි හොයාගත්තා! දැන් ඊළඟ චාරිත්‍රයට යමු!';
     }
     if (_foundKoha && _foundFlowers.isNotEmpty) {
-      return '🌸 ලස්සනයි! එරබදු මල් ${_foundFlowers.length}ක් හම්බුණා! ඉතිරි ටිකත් හොයමු!';
+      return '🌸 හරි ෂෝක් බබෝ.. තව එක මලයි!';
     }
     if (_foundKoha) {
-      return '🎶 "කෝ...හූ...!" 🐦 කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් එරබදු මල් 3ත් හොයන්නකෝ!';
+      return '🎶 "කෝ...හූ...!" 🐦 කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් එරබදු මල් 2ත් හොයන්නකෝ!';
     }
-    if (_foundFlowers.length == 3) {
-      return '🌺 නියමයි! මල් 3ම හම්බුණා! දැන් ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවත් හොයමු!';
+    if (_foundFlowers.length == 2) {
+      return '🌺 නියමයි! මල් 2ම හම්බුණා! දැන් ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවත් හොයමු!';
     }
     if (_foundFlowers.isNotEmpty) {
-      return '✨ හොඳයි! තව එරබදු මල් ${3 - _foundFlowers.length}ක් සහ කොහා කුරුල්ලාව හොයන්නකෝ!';
+      return '✨ හරි ෂෝක් බබෝ.. තව එක මලයි! කොහා කුරුල්ලාවත් හොයන්නකෝ!';
     }
-    return '🌿 පරිසරය පුරාම එරබදු මල් පිපිලා! ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවයි, පිපුණු එරබදු මල් 3යි හොයාගමු!';
+    return '🌿 පරිසරය පුරාම එරබදු මල් පිපිලා! ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවයි, පිපුණු එරබදු මල් 2යි හොයාගමු!';
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final bool isCompleted = _foundKoha && _foundFlowers.length == 3;
+    final bool isCompleted = _foundKoha && _foundFlowers.length == 2;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -377,22 +379,22 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                 Positioned(
                                   bottom: height * 0.17,
                                   right: width * 0.15 - 12,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 13)),
+                                  child: const Text('🌺', style: TextStyle(fontSize: 8)),
                                 ),
                                 Positioned(
                                   bottom: height * 0.20,
                                   right: width * 0.15 + 16,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 11)),
+                                  child: const Text('🌺', style: TextStyle(fontSize: 6)),
                                 ),
                                 Positioned(
                                   bottom: height * 0.13,
                                   right: width * 0.15 + 4,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 12)),
+                                  child: const Text('🌺', style: TextStyle(fontSize: 7)),
                                 ),
                                 Positioned(
                                   bottom: height * 0.22,
                                   right: width * 0.15 - 20,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 10)),
+                                  child: const Text('🌺', style: TextStyle(fontSize: 5)),
                                 ),
 
                                 // --- Mango Tree (Left Tree) ---
@@ -539,13 +541,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                   right: width * 0.16,
                                   bushEmoji: null,
                                 ),
-                                // Flower 3 (on the grass center)
-                                _buildErabaduFlowerNode(
-                                  id: 3,
-                                  bottom: 15,
-                                  left: width * 0.42,
-                                  bushEmoji: '🌱',
-                                ),
+                                // Flower 3 removed per request
 
 
 
@@ -691,8 +687,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                           children: [
                             _buildProgressCard('කොහා කුරුල්ලා 🐦', _foundKoha),
                             _buildProgressCard(
-                                'එරබදු මල් 🌺', _foundFlowers.length == 3,
-                                countText: '${_foundFlowers.length}/3'),
+                                'එරබදු මල් 🌺', _foundFlowers.length == 2,
+                                countText: '${_foundFlowers.length}/2'),
                           ],
                         ),
                 ),

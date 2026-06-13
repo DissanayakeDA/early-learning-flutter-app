@@ -36,21 +36,9 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   bool _showInfoPanel = false;
   String _lastErrorItem = '';
 
-  int _stage = 1;
-  bool _stage2Completed = false;
-  bool _showStage2Error = false;
-  String _selectedStage2Moon = '';
-
-  final List<Map<String, dynamic>> _moonPhases = [
-    {'emoji': '🌕', 'label': 'පසළොස්වක පෝය හඳ', 'isCorrect': false},
-    {'emoji': '🌙', 'label': 'රන්වන් අඩ සඳ', 'isCorrect': true},
-    {'emoji': '🌗', 'label': 'අඩ හඳ', 'isCorrect': false},
-    {'emoji': '🌑', 'label': 'අමාවක හඳ', 'isCorrect': false},
-  ];
-
   int get _totalSkyItems => _allItems.where((item) => item['isSky']).length;
   bool get _isCompleted =>
-      _foundSkyItems.length == _totalSkyItems && _stage2Completed;
+      _foundSkyItems.length == _totalSkyItems;
 
   late AnimationController _starController;
   late AnimationController _moonGlowController;
@@ -69,7 +57,11 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+      TtsHelper.speak(_speechText);
+    });
+    });
 
     // Generate random stars
     for (int i = 0; i < 30; i++) {
@@ -137,53 +129,37 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   void _handleItemTap(Map<String, dynamic> item) {
     if (_foundSkyItems.length == _totalSkyItems) return;
 
-    if (item['isSky']) {
+    String currentTarget;
+    if (!_foundSkyItems.contains('තරු')) {
+      currentTarget = 'තරු';
+    } else if (!_foundSkyItems.contains('හඳ')) {
+      currentTarget = 'හඳ';
+    } else {
+      currentTarget = 'වලාකුළු';
+    }
+
+    if (item['name'] == currentTarget) {
       setState(() {
         _foundSkyItems.add(item['name']);
         _showError = false;
       });
 
+      TtsHelper.speak(_speechText);
+
       if (_foundSkyItems.length == _totalSkyItems) {
-        _successController.forward(from: 0.0);
-        Future.delayed(const Duration(milliseconds: 2500), () {
-          if (mounted) {
-            setState(() {
-              _stage = 2;
-            });
-            TtsHelper.speak(_speechText);
-          }
+        setState(() {
+          widget.activity.isCompleted = true;
         });
-      } else {
+        _successController.forward(from: 0.0);
       }
     } else {
       setState(() {
         _showError = true;
         _lastErrorItem = item['label'];
       });
+      TtsHelper.speak(_speechText);
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _showError = false);
-      });
-    }
-  }
-
-  void _handleStage2Select(Map<String, dynamic> phase) {
-    if (_stage2Completed) return;
-
-    if (phase['isCorrect'] as bool) {
-      setState(() {
-        _stage2Completed = true;
-        _showStage2Error = false;
-        widget.activity.isCompleted = true;
-      });
-      _successController.forward(from: 0.0);
-      Future.delayed(const Duration(seconds: 3), _goToCompletion);
-    } else {
-      setState(() {
-        _showStage2Error = true;
-        _selectedStage2Moon = phase['label'] as String;
-      });
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) setState(() => _showStage2Error = false);
       });
     }
   }
@@ -215,23 +191,32 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   }
 
   String get _speechText {
-    if (_stage == 1) {
-      if (_foundSkyItems.length == _totalSkyItems)
-        return '🌟 ජය! අහසේ ඔක්කොම දේවල් හොයා ගත්තා! ඊළඟට යමු!';
-      if (_showError) return '😅 "$_lastErrorItem" අහසේ නෑ! ආයෙත් බලමු!';
-      final found = _foundSkyItems.length;
-      if (found == 0)
-        return '🌙 හෙයි! අහසේ තියෙන දේවල් හොයමු!\nපහළ ඇති දේවල් ගෙන් තෝරා ගන්නකෝ!';
-      if (found == 1) return '✨ නියමයි! ආයෙමත් අහසේ දේ හොයමු!';
-      if (found == 2) return '⭐ හොඳයි! තව එකක් ඉතිරියි!';
-      return '🎉 හොඳ කළා!';
-    } else {
-      if (_stage2Completed)
-        return '🎉 විශිෂ්ටයි! ඔයා නිවැරදිව රන්වන් අඩ සඳ තෝරා ගත්තා! චාරිත්‍රය සම්පූර්ණයි! 🌟';
-      if (_showStage2Error)
-        return '😅 "$_selectedStage2Moon" නෙවෙයි. නව වසර උදාවේ බලන "රන්වන් අඩ සඳ" 🌙 තෝරන්න!';
-      return '🌙 අලුත් අවුරුදු උදාවේදී අපි බලන්නේ "රන්වන් අඩ සඳ" (Crescent Moon) චාරිත්‍රයයි. රන්වන් අඩ සඳ 🌙 තෝරන්න!';
+    if (_foundSkyItems.length == _totalSkyItems) {
+      return '🌟 ජය! අහසේ ඔක්කොම දේවල් හොයා ගත්තා! ඊළඟට යමු!';
     }
+    if (_showError) {
+      if (_lastErrorItem == 'හඳ' || _lastErrorItem == 'තරු' || _lastErrorItem == 'වලාකුළු') {
+        if (!_foundSkyItems.contains('තරු')) {
+          return '😅 මුලින්ම තාරකාව (තරුව) හොයමු!';
+        } else if (!_foundSkyItems.contains('හඳ')) {
+          return '😅 ඊළඟට හඳ හොයමු!';
+        } else {
+          return '😅 ඊළඟට වලාකුළ හොයමු!';
+        }
+      }
+      return '😅 "$_lastErrorItem" අහසේ නෑ! ආයෙත් බලමු!';
+    }
+    final found = _foundSkyItems.length;
+    if (found == 0) {
+      return '⭐ හෙයි! අහසේ තියෙන දේවල් හොයමු!\nමුලින්ම තාරකාව (තරුව) තෝරන්නකෝ!';
+    }
+    if (found == 1) {
+      return '🌙 නියමයි! දැන් අහසේ තියෙන හඳ තෝරන්නකෝ!';
+    }
+    if (found == 2) {
+      return '☁️ ඉතා හොඳයි! අවසාන වශයෙන් අහසේ තියෙන වලාකුළ තෝරන්නකෝ!';
+    }
+    return '🎉 හොඳ කළා!';
   }
 
   @override
@@ -249,12 +234,13 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
       ),
       body: Stack(
         children: [
-          Positioned.fill(
-            child: const CustomPaint(
+          const Positioned.fill(
+            child: CustomPaint(
               painter: AvuruduGardenPainter(
                 showSun: false,
                 showMoon: false,
                 showStars: false,
+                showClouds: false,
                 skyTopColor: Color(0xFF060B27),
                 skyMidColor: Color(0xFF0D1B5C),
                 skyBotColor: Color(0xFF1A237E),
@@ -305,85 +291,40 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                           );
                         }),
 
-                        // Stage 2 target crescent moon show (if completed) or question mark (if not)
-                        if (_stage == 2) ...[
-                          Center(
-                            child: _stage2Completed
-                                ? Stack(
-                                    alignment: Alignment.center,
-                                    children: [
-                                      Container(
-                                        width: 140,
-                                        height: 140,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          boxShadow: [
-                                            BoxShadow(
-                                              color: Colors.amber
-                                                  .withValues(alpha: 0.35),
-                                              blurRadius: 40,
-                                              spreadRadius: 15,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                      const Text('🌙',
-                                          style: TextStyle(fontSize: 100)),
-                                    ],
-                                  )
-                                : Container(
-                                    width: 110,
-                                    height: 110,
-                                    decoration: BoxDecoration(
-                                      shape: BoxShape.circle,
-                                      color:
-                                          Colors.white.withValues(alpha: 0.15),
-                                      border: Border.all(
-                                          color: Colors.amber
-                                              .withValues(alpha: 0.5),
-                                          width: 2.5),
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: const Text('?',
-                                        style: TextStyle(
-                                            fontSize: 46,
-                                            color: Colors.white70,
-                                            fontWeight: FontWeight.bold)),
-                                  ),
-                          )
-                        ] else ...[
-                          // Discovered stars (big sparkle stars in sky)
-                          if (_foundSkyItems.contains('තරු')) ...[
-                            Positioned(
-                                top: 60, left: 30, child: _buildSparkle(30)),
-                            Positioned(
-                                top: 30, left: 120, child: _buildSparkle(20)),
-                            Positioned(
-                                top: 80, left: 200, child: _buildSparkle(25)),
-                            Positioned(
-                                top: 25, right: 60, child: _buildSparkle(22)),
-                          ],
+                        // Discovered stars (big sparkle stars in sky) - if found in Stage 1
+                        if (_foundSkyItems.contains('තරු')) ...[
+                          Positioned(
+                              top: 60, left: 30, child: _buildSparkle(30)),
+                          Positioned(
+                              top: 30, left: 120, child: _buildSparkle(20)),
+                          Positioned(
+                              top: 80, left: 200, child: _buildSparkle(25)),
+                          Positioned(
+                              top: 25, right: 60, child: _buildSparkle(22)),
+                        ],
 
-                          // Clouds (appear when found)
-                          if (_foundSkyItems.contains('වලාකුළු')) ...[
-                            Positioned(
-                              top: 110,
-                              left: 10,
-                              child: AnimatedOpacity(
-                                opacity: 1.0,
-                                duration: const Duration(milliseconds: 600),
-                                child: const Text('☁️',
-                                    style: TextStyle(fontSize: 65)),
-                              ),
+                        // Clouds (appear when found in Stage 1)
+                        if (_foundSkyItems.contains('වලාකුළු')) ...[
+                          const Positioned(
+                            top: 110,
+                            left: 10,
+                            child: AnimatedOpacity(
+                              opacity: 1.0,
+                              duration: Duration(milliseconds: 600),
+                              child: Text('☁️',
+                                  style: TextStyle(fontSize: 65)),
                             ),
-                            Positioned(
-                              top: 55,
-                              left: 140,
-                              child: const Text('☁️',
-                                  style: TextStyle(fontSize: 40)),
-                            ),
-                          ],
+                          ),
+                          const Positioned(
+                            top: 55,
+                            left: 140,
+                            child: Text('☁️',
+                                style: TextStyle(fontSize: 40)),
+                          ),
+                        ],
 
+                        ...[
+                          // Stage 1 widgets
                           // Moon (center-right, large, glowing)
                           Positioned(
                             top: 20,
@@ -622,9 +563,11 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.12),
+                  child: GestureDetector(
+                    onTap: () => TtsHelper.speak(_speechText),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(24),
                       border: Border.all(
                         color: Colors.white.withValues(alpha: 0.25),
@@ -637,15 +580,13 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         // Brain mascot
-                        GestureDetector(
-                          onTap: () => TtsHelper.speak(_speechText),
-                          child: Image.asset(
-                            'assets/images/brain_guide.png',
-                            height: 72,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) =>
-                                const Text('🧠', style: TextStyle(fontSize: 45)),
-                          ),
+                                                // Brain mascot
+                        Image.asset(
+                          'assets/images/brain_guide.png',
+                          height: 72,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) =>
+                          const Text('🧠', style: TextStyle(fontSize: 45)),
                         ),
                         const SizedBox(width: 10),
                         // Speech bubble pointing left
@@ -655,7 +596,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                 horizontal: 14, vertical: 11),
                             decoration: BoxDecoration(
                               color:
-                                  (_stage == 1 ? _showError : _showStage2Error)
+                                  _showError
                                       ? const Color(0xFFFFEBEE)
                                       : _isCompleted
                                           ? const Color(0xFFE8F5E9)
@@ -667,9 +608,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                 bottomLeft: Radius.circular(18),
                               ),
                               border: Border.all(
-                                color: (_stage == 1
-                                        ? _showError
-                                        : _showStage2Error)
+                                color: _showError
                                     ? Colors.red.shade200
                                     : _isCompleted
                                         ? Colors.green.shade300
@@ -689,9 +628,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: (_stage == 1
-                                        ? _showError
-                                        : _showStage2Error)
+                                color: _showError
                                     ? Colors.red[800]
                                     : _isCompleted
                                         ? Colors.green[800]
@@ -704,6 +641,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                       ],
                     ),
                   ),
+                ),
                 ),
               ),
 
@@ -734,12 +672,10 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                           ),
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Text(
-                              _stage == 1
-                                  ? 'අහසේ තියෙන දේ තෝරන්න'
-                                  : 'නව සඳ 🌙 තෝරන්න',
+                            child: const Text(
+                              'අහසේ තියෙන දේ තෝරන්න',
                               style: TextStyle(
-                                color: Colors.white.withValues(alpha: 0.8),
+                                color: Colors.white,
                                 fontSize: 12,
                                 fontWeight: FontWeight.w600,
                                 letterSpacing: 0.5,
@@ -756,177 +692,102 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                       const SizedBox(height: 10),
                       // Items Grid
                       Expanded(
-                        child: _stage == 1
-                            ? GridView.builder(
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: _allItems.length,
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 3,
-                                  childAspectRatio: 0.9,
-                                  crossAxisSpacing: 10,
-                                  mainAxisSpacing: 10,
-                                ),
-                                itemBuilder: (context, index) {
-                                  final item = _allItems[index];
-                                  final isFound =
-                                      _foundSkyItems.contains(item['name']);
+                        child: GridView.builder(
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: _allItems.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            childAspectRatio: 0.9,
+                            crossAxisSpacing: 10,
+                            mainAxisSpacing: 10,
+                          ),
+                          itemBuilder: (context, index) {
+                            final item = _allItems[index];
+                            final isFound =
+                                _foundSkyItems.contains(item['name']);
 
-                                  return GestureDetector(
-                                    onTap: () => _handleItemTap(item),
-                                    child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 350),
-                                      curve: Curves.easeOut,
-                                      decoration: BoxDecoration(
-                                        color: isFound
-                                            ? Colors.white
-                                                .withValues(alpha: 0.15)
-                                            : Colors.white,
-                                        borderRadius: BorderRadius.circular(18),
-                                        border: Border.all(
-                                          color: isFound
-                                              ? Colors.greenAccent
-                                                  .withValues(alpha: 0.6)
-                                              : Colors.amber.shade200,
-                                          width: 2.5,
-                                        ),
-                                        boxShadow: isFound
-                                            ? []
-                                            : [
-                                                BoxShadow(
-                                                  color: Colors.black
-                                                      .withValues(alpha: 0.15),
-                                                  blurRadius: 8,
-                                                  offset: const Offset(0, 4),
-                                                ),
-                                              ],
-                                      ),
-                                      child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          Column(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
-                                              AnimatedScale(
-                                                scale: isFound ? 0.65 : 1.0,
-                                                duration: const Duration(
-                                                    milliseconds: 350),
-                                                curve: Curves.easeOut,
-                                                child: Opacity(
-                                                  opacity: isFound ? 0.35 : 1.0,
-                                                  child: Text(
-                                                    item['emoji'],
-                                                    style: const TextStyle(
-                                                        fontSize: 50),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(height: 3),
-                                              Text(
-                                                item['label'],
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w800,
-                                                  color: isFound
-                                                      ? Colors.white54
-                                                      : Colors.white,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          // Checkmark overlay for found items
-                                          if (isFound)
-                                            Positioned(
-                                              top: 6,
-                                              right: 6,
-                                              child: const Icon(
-                                                Icons.check_circle_rounded,
-                                                color: Colors.greenAccent,
-                                                size: 22,
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  );
-                                },
-                              )
-                            : GridView.builder(
-                                physics: const NeverScrollableScrollPhysics(),
-                                itemCount: _moonPhases.length,
-                                gridDelegate:
-                                    const SliverGridDelegateWithFixedCrossAxisCount(
-                                  crossAxisCount: 2,
-                                  childAspectRatio: 1.6,
-                                  crossAxisSpacing: 10,
-                                  mainAxisSpacing: 10,
-                                ),
-                                itemBuilder: (context, index) {
-                                  final item = _moonPhases[index];
-                                  final isCorrect = item['isCorrect'] as bool;
-                                  final isSelectedWrong = _showStage2Error &&
-                                      _selectedStage2Moon == item['label'];
-
-                                  return GestureDetector(
-                                    onTap: () => _handleStage2Select(item),
-                                    child: AnimatedContainer(
-                                      duration:
-                                          const Duration(milliseconds: 300),
-                                      decoration: BoxDecoration(
-                                        color: _stage2Completed && isCorrect
-                                            ? Colors.green
-                                                .withValues(alpha: 0.2)
-                                            : isSelectedWrong
-                                                ? Colors.red
-                                                    .withValues(alpha: 0.2)
-                                                : Colors.white,
-                                        borderRadius: BorderRadius.circular(18),
-                                        border: Border.all(
-                                          color: _stage2Completed && isCorrect
-                                              ? Colors.greenAccent
-                                              : isSelectedWrong
-                                                  ? Colors.redAccent
-                                                  : Colors.amber.shade200,
-                                          width: 2.5,
-                                        ),
-                                        boxShadow: [
+                            return GestureDetector(
+                              onTap: () => _handleItemTap(item),
+                              child: AnimatedContainer(
+                                duration:
+                                    const Duration(milliseconds: 350),
+                                curve: Curves.easeOut,
+                                decoration: BoxDecoration(
+                                  color: isFound
+                                      ? Colors.white
+                                          .withValues(alpha: 0.15)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(18),
+                                  border: Border.all(
+                                    color: isFound
+                                        ? Colors.greenAccent
+                                            .withValues(alpha: 0.6)
+                                        : Colors.amber.shade200,
+                                    width: 2.5,
+                                  ),
+                                  boxShadow: isFound
+                                      ? []
+                                      : [
                                           BoxShadow(
                                             color: Colors.black
-                                                .withValues(alpha: 0.1),
-                                            blurRadius: 6,
-                                            offset: const Offset(0, 3),
-                                          )
-                                        ],
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(item['emoji'],
-                                              style: const TextStyle(
-                                                  fontSize: 36)),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            item['label'],
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color:
-                                                  _stage2Completed && isCorrect
-                                                      ? Colors.green[800]
-                                                      : isSelectedWrong
-                                                          ? Colors.red[800]
-                                                          : Colors.amber[900],
-                                            ),
+                                                .withValues(alpha: 0.15),
+                                            blurRadius: 8,
+                                            offset: const Offset(0, 4),
                                           ),
                                         ],
-                                      ),
+                                ),
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  children: [
+                                    Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        AnimatedScale(
+                                          scale: isFound ? 0.65 : 1.0,
+                                          duration: const Duration(
+                                              milliseconds: 350),
+                                          curve: Curves.easeOut,
+                                          child: Opacity(
+                                            opacity: isFound ? 0.35 : 1.0,
+                                            child: Text(
+                                              item['emoji'],
+                                              style: const TextStyle(
+                                                  fontSize: 50),
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 3),
+                                        Text(
+                                          item['label'],
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w800,
+                                            color: isFound
+                                                ? Colors.white54
+                                                : Colors.white,
+                                          ),
+                                        ),
+                                      ],
                                     ),
-                                  );
-                                },
+                                    // Checkmark overlay for found items
+                                    if (isFound)
+                                      const Positioned(
+                                        top: 6,
+                                        right: 6,
+                                        child: Icon(
+                                          Icons.check_circle_rounded,
+                                          color: Colors.greenAccent,
+                                          size: 22,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
+                            );
+                          },
+                        ),
                       ),
 
                       // Next button on completion

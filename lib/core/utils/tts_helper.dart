@@ -10,12 +10,13 @@ class TtsHelper {
   /// Used for karaoke-style text highlighting.
   static final ValueNotifier<List<int>> currentWordRange = ValueNotifier([0, 0]);
   static String currentText = "";
+  static DateTime? _lastSpeakTime;
 
   static Future<void> init() async {
     if (_isInitialized) return;
     await setLanguage("si-LK"); // Default to Sinhala
-    await _flutterTts.setSpeechRate(0.38); // Soft, slow speech rate for kids
-    await _flutterTts.setPitch(1.35); // Cute high-pitched child/babish voice
+    await _flutterTts.setSpeechRate(0.45); // Slightly faster
+    await _flutterTts.setPitch(1.65); // High pitch, but not too extreme
     await _flutterTts.setVolume(1.0);
     
     // Set up progress and completion handlers for text highlighting
@@ -61,6 +62,7 @@ class TtsHelper {
   }
 
   static Future<void> speak(String text, {String? languageCode}) async {
+    _lastSpeakTime = DateTime.now();
     await init();
     try {
       await _flutterTts.stop();
@@ -76,12 +78,21 @@ class TtsHelper {
   }
 
   static Future<void> stop() async {
+    if (_lastSpeakTime != null &&
+        DateTime.now().difference(_lastSpeakTime!) < const Duration(milliseconds: 300)) {
+      debugPrint("TTS: stop ignored to prevent race condition during page transition");
+      return;
+    }
     try {
-      await _flutterTts.stop();
+      await _flutterFtsStop();
       currentWordRange.value = [0, 0];
       currentText = "";
     } catch (e) {
       debugPrint("TTS Stop Error: $e");
     }
+  }
+
+  static Future<void> _flutterFtsStop() async {
+    await _flutterTts.stop();
   }
 }

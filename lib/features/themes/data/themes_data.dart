@@ -15,7 +15,7 @@ final List<ThemeModule> themesData = [
         description: 'කොහා සහ මල් සෙවීම',
         gameType: ThemeGameType.custom,
         voicePrompt:
-            'ගස් අතු අතර හැංගිලා ඉන්න කොහා කුරුල්ලාවයි, එරබදු මල් 3යි හොයාගමු!',
+            'ගස් අතු අතර හැංගිලා ඉන්න කොහා කුරුල්ලාවයි, එරබදු මල් 2යි හොයාගමු!',
         gameData: {},
       ),
       ThemeActivity(
@@ -42,7 +42,7 @@ final List<ThemeModule> themesData = [
         description: 'අවුරුදු උදාව',
         gameType: ThemeGameType.custom,
         voicePrompt:
-            'අවුරුද්ද උදාවෙද්දී කිරි උතුරවන්න ඕන බඩු ටික ලිප ළඟට ඇදලා දාමු!',
+            'අලුත් අවුරුදු උදාවේදී කිරි උතුරවන්න අවශ්‍ය බඩු ටික වර්ග කරලා එකතු කරමු!',
         gameData: {},
       ),
       ThemeActivity(
@@ -156,5 +156,29 @@ final List<ThemeModule> themesData = [
         },
       ),
     ],
+  ),
+  ThemeModule(
+    id: 'THEME_VESAK',
+    title: 'Vesak Festival',
+    sinhalaTitle: 'වෙසක් සිරි',
+    icon: 'assets/images/vesak_counting_bg.png',
+    description: 'වෙසක් උත්සවයේ සුන්දරත්වය අත්විඳිමු.',
+    activities: [],
+  ),
+  ThemeModule(
+    id: 'THEME_CHRISTMAS',
+    title: 'Christmas',
+    sinhalaTitle: 'නත්තල්',
+    icon: 'assets/images/christmas_counting_bg_no_gifts.png',
+    description: 'නත්තල් අසිරිය සමඟ ඉගෙන ගනිමු.',
+    activities: [],
+  ),
+  ThemeModule(
+    id: 'THEME_DEEPAWALI',
+    title: 'Deepawali',
+    sinhalaTitle: 'දීපාවලි',
+    icon: 'assets/images/deepawali_counting_bg_new.png',
+    description: 'දීපාවලි ආලෝකයත් එක්ක විනෝද වෙමු.',
+    activities: [],
   ),
 ];
