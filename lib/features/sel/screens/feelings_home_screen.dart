@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
 import '../../numeracy/widgets/math_header_bar.dart';
+import '../models/sel_progress.dart';
 import '../models/sel_summary.dart';
 import '../widgets/sel_points_card.dart';
 import 'calm_down_video_scene.dart';
@@ -174,8 +175,12 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
     final childId = await _authService.activeChildId();
     if (childId == null) return;
     try {
-      final summary = await _selService.fetchSummary(childId);
-      final progress = await _selService.fetchProgress(childId);
+      final results = await Future.wait([
+        _selService.fetchSummary(childId),
+        _selService.fetchProgress(childId),
+      ]);
+      final summary = results[0] as SelSummary;
+      final progress = results[1] as List<SelActivityProgress>;
       if (mounted) {
         setState(() {
           _summary = summary;
@@ -235,22 +240,21 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 const SizedBox(height: 8),
-                Row(
+                Stack(
+                  alignment: Alignment.topCenter,
                   children: [
-                    Expanded(
-                      child: Center(
-                        child: SizedBox(
-                          width: 260,
-                          child: MathHeaderBar(
-                            title: 'මගේ හිත',
-                            accentColor: const Color(0xFFFF7043),
-                            onBack: () => Navigator.of(context).maybePop(),
-                          ),
+                    Center(
+                      child: SizedBox(
+                        width: 520,
+                        child: MathHeaderBar(
+                          title: 'මගේ හිත',
+                          accentColor: const Color(0xFFFF7043),
+                          onBack: () => Navigator.of(context).maybePop(),
                         ),
                       ),
                     ),
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16),
+                    Positioned(
+                      right: 16,
                       child: SelPointsCard(summary: _summary),
                     ),
                   ],

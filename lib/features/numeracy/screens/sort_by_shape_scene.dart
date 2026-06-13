@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -63,13 +63,13 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
   late final Animation<double> _entranceFade;
 
   bool _completed = false;
+  bool _showNextArrow = false;
   String _subtitle = 'හැඩ හොඳින් බලලා හරි පෙට්ටියට දාමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = SortShapeAttempt(
       activityId: 'NUM_45_SORT_SHAPE_001',
       ageBand: '4-5',
@@ -98,7 +98,6 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -134,19 +133,24 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
-        Future.delayed(const Duration(milliseconds: 950), () {
+        Future.delayed(const Duration(milliseconds: 2200), () {
           if (!mounted) return;
-          CompletionPopup.show(
-            context,
-            onReplay: _onReplay,
-            onNext: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).pop(true);
-            },
-          );
+          setState(() => _showNextArrow = true);
         });
       }
     });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
   }
 
   void _onReplay() {
@@ -158,6 +162,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
       _squareBox.clear();
       _triangleBox.clear();
       _completed = false;
+      _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _attempt.attempts = 0;
@@ -228,6 +233,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
                 },
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

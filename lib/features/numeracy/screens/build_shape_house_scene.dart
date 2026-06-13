@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
@@ -74,13 +74,13 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
 
   bool _completed = false;
   bool _celebrating = false;
+  bool _showNextArrow = false;
   String _subtitle = 'හැඩ ගෙදරට ගෙනියන්න! කුට්ටි ගෙදර හදමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_HOUSE_001',
       ageBand: '3-5',
@@ -111,7 +111,6 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     _celebrationCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -167,6 +166,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
               child: _portraitLayout(),
             ),
             if (_celebrating) _buildSuccessOverlay(),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),
@@ -417,18 +417,25 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       setState(() => _celebrating = true);
       _celebrationCtrl.forward(from: 0);
     }
-    Future.delayed(const Duration(milliseconds: 950), () {
+    Future.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted) return;
-      setState(() => _celebrating = false);
-      CompletionPopup.show(
-        context,
-        onReplay: _onReplay,
-        onNext: () {
-          Navigator.of(context).pop();
-          Navigator.of(context).pop(true);
-        },
-      );
+      setState(() {
+        _celebrating = false;
+        _showNextArrow = true;
+      });
     });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
   }
 
   void _onReplay() {
@@ -438,6 +445,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       _hoveringZone = null;
       _completed = false;
       _celebrating = false;
+      _showNextArrow = false;
       _attempt.shapesPlaced = 0;
       _attempt.wrongDrops = 0;
       _subtitle = 'හැඩ ගෙදරට ගෙනියන්න! කුට්ටි ගෙදර හදමු.';

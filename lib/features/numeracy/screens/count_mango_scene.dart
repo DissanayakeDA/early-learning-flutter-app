@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/tap_count_bubble.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/next_arrow_button.dart';
 import 'match_number_basket_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -27,6 +27,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
   String _subtitle = 'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
+  bool _showNextArrow = false;
 
   late final CountAttempt _attempt;
   final List<bool> _tappedMangoes = List.generate(7, (_) => false);
@@ -38,7 +39,6 @@ class _CountMangoSceneState extends State<CountMangoScene>
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = CountAttempt(
       activityId: 'NUM_45_COUNT_MANGO_001',
       ageBand: '4-5',
@@ -56,7 +56,6 @@ class _CountMangoSceneState extends State<CountMangoScene>
   @override
   void dispose() {
     _successCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -89,20 +88,9 @@ class _CountMangoSceneState extends State<CountMangoScene>
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
-      Future.delayed(const Duration(milliseconds: 950), () {
+      Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
-        CompletionPopup.show(
-          context,
-          onReplay: _onReplay,
-          onNext: () async {
-            Navigator.of(context).pop();
-            final result = await Navigator.of(context).push<bool>(
-              MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
-            );
-            if (!context.mounted) return;
-            Navigator.of(context).pop(result);
-          },
-        );
+        setState(() => _showNextArrow = true);
       });
     } else {
       GameSounds.wrong();
@@ -110,6 +98,22 @@ class _CountMangoSceneState extends State<CountMangoScene>
         _subtitle = 'තව වරක් ගණන් කරමු.';
       });
     }
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () async {
+        Navigator.of(context).pop();
+        final result = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
+        );
+        if (!context.mounted) return;
+        Navigator.of(context).pop(result);
+      },
+    );
   }
 
   void _onReplay() {
@@ -121,6 +125,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       }
       _tapCount = 0;
       _completed = false;
+      _showNextArrow = false;
       _attempt.attempts = 0;
       _attempt.tappedCount = 0;
       _attempt.wrongAnswers = 0;
@@ -168,6 +173,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
                 ],
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

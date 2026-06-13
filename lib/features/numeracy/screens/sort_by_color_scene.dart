@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import 'sort_by_shape_scene.dart';
 import '../widgets/math_header_bar.dart';
@@ -64,13 +64,13 @@ class _SortByColorSceneState extends State<SortByColorScene>
   late final Animation<double> _entranceFade;
 
   bool _completed = false;
+  bool _showNextArrow = false;
   String _subtitle = 'රතු, කහ, කොළ පාට දේවල් හරි රවුමට දාමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = SortColorAttempt(
       activityId: 'NUM_45_SORT_COLOR_001',
       ageBand: '4-5',
@@ -99,7 +99,6 @@ class _SortByColorSceneState extends State<SortByColorScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -135,23 +134,28 @@ class _SortByColorSceneState extends State<SortByColorScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
-        Future.delayed(const Duration(milliseconds: 950), () {
+        Future.delayed(const Duration(milliseconds: 2200), () {
           if (!mounted) return;
-          CompletionPopup.show(
-            context,
-            onReplay: _onReplay,
-            onNext: () async {
-              Navigator.of(context).pop();
-              final result = await Navigator.of(context).push<bool>(
-                MaterialPageRoute(builder: (_) => const SortByShapeScene()),
-              );
-              if (!context.mounted) return;
-              Navigator.of(context).pop(result);
-            },
-          );
+          setState(() => _showNextArrow = true);
         });
       }
     });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () async {
+        Navigator.of(context).pop();
+        final result = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => const SortByShapeScene()),
+        );
+        if (!context.mounted) return;
+        Navigator.of(context).pop(result);
+      },
+    );
   }
 
   void _onReplay() {
@@ -163,6 +167,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       _yellowBasket.clear();
       _greenBasket.clear();
       _completed = false;
+      _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _attempt.attempts = 0;
@@ -233,6 +238,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
                 },
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),
