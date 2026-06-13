@@ -4,6 +4,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 class AvuruduDawnGame extends StatefulWidget {
@@ -74,7 +75,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('නැකත් වෙලාවට කිරි උතුරවන්න අවශ්‍ය බඩු ලිප ළඟට ඇදලා දාමු!');
+    TtsHelper.speak(_speechText);
     _gameItems.shuffle();
 
     _brainBounce = AnimationController(
@@ -145,7 +146,6 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       _checkCompletion();
       if (_droppedItems.length < 3) {
         final remaining = 3 - _droppedItems.length;
-        TtsHelper.speak('බොහොම හොඳයි! තව කිරි උතුරවන්න අවශ්‍ය බඩු $remaining ක් ලිප ළඟට ඇදලා දාමු!');
       }
     } else {
       setState(() {
@@ -154,7 +154,6 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
             'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! ❌';
       });
       _shakeCtrl.forward(from: 0);
-      TtsHelper.speak('අනේ! ${item['label']} කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ. කිරි උතුරවන්න මැටි මුට්ටිය, නැවුම් කිරි, හෝ දර ලී තෝරන්න.');
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
       });
@@ -167,7 +166,6 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       _successCtrl.forward();
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
-      TtsHelper.speak('වාව්! නියමයි! ලිප පත්තු වෙලා කිරි උතුරලා ඉතිරිලා යනවා! සුභ අලුත් අවුරුද්දක් වේවා!');
     }
   }
 
@@ -294,11 +292,14 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                           horizontal: 12, vertical: 10),
                       child: Row(
                         children: [
-                          Image.asset('assets/images/brain_guide.png',
-                              height: 65,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧠',
-                                  style: TextStyle(fontSize: 42))),
+                          GestureDetector(
+                            onTap: () => TtsHelper.speak(_speechText),
+                            child: Image.asset('assets/images/brain_guide.png',
+                                height: 65,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                    style: TextStyle(fontSize: 42))),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Container(
@@ -325,8 +326,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: Text(
-                                _speechText,
+                              child: HighlightedTtsText(
+                                text: _speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

@@ -84,6 +84,7 @@ class AuthService {
             id: 'demo-child-001',
             name: 'කවිශ',
             nickname: 'Kavish',
+            gender: 'boy',
             age: 5,
             gradeLevel: 'NURSERY',
             preferredLanguage: 'si-LK',

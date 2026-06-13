@@ -3,6 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🌱 Plant Game (පැල සිටුවීම) — Redesigned 4-stage game
@@ -45,7 +46,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   // Tools list
   final List<Map<String, dynamic>> _tools = [
     {'id': 'axe', 'emoji': '🪓', 'label': 'පොරව', 'isCorrect': false},
-    {'id': 'hoe', 'emoji': '⛏️', 'label': 'උදැල්ල', 'isCorrect': true},
+    {'id': 'hoe', 'image': 'assets/images/udalla.png', 'label': 'උදැල්ල', 'isCorrect': true},
     {'id': 'hammer', 'emoji': '🔨', 'label': 'මිටිය', 'isCorrect': false},
     {'id': 'saw', 'emoji': '🪚', 'label': 'කියත', 'isCorrect': false},
   ];
@@ -67,10 +68,10 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('🏺 පෝච්චියක් තෝරමු!');
     _pots.shuffle();
     _plants.shuffle();
     _tools.shuffle();
+    TtsHelper.speak(_speechText);
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -127,7 +128,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
       _selectedPot = pot;
       _currentStep = 2;
     });
-    TtsHelper.speak('🌱 පැළයක් තෝරමු!');
+    TtsHelper.speak(_speechText);
   }
 
   void _onPlantSelected(Map<String, dynamic> plant) {
@@ -136,7 +137,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
       _selectedPlant = plant;
       _currentStep = 3;
     });
-    TtsHelper.speak('⛏️ උදැල්ල තෝරමු!');
+    TtsHelper.speak(_speechText);
   }
 
   void _onToolSelected(Map<String, dynamic> tool) {
@@ -147,16 +148,15 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
         _currentStep = 4;
         widget.activity.isCompleted = true;
       });
+      TtsHelper.speak(_speechText);
       _growCtrl.forward(from: 0);
       _successCtrl.forward();
-      TtsHelper.speak('🎉 නියමයි! ලස්සන පැළය සිටෙව්වා! 💧🌱');
     } else {
       setState(() {
         _showError = true;
         _errorMsg = '❌ ආයෙත් බලලා උදැල්ල තෝරමු!';
       });
       _shakeCtrl.forward(from: 0);
-      TtsHelper.speak('❌ ආයෙත් බලලා උදැල්ල තෝරමු!');
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
           setState(() => _showError = false);
@@ -265,11 +265,14 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                         child: Row(children: [
-                          Image.asset('assets/images/brain_guide.png',
-                              height: 62,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧠',
-                                  style: TextStyle(fontSize: 40))),
+                          GestureDetector(
+                            onTap: () => TtsHelper.speak(_speechText),
+                            child: Image.asset('assets/images/brain_guide.png',
+                                height: 62,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                    style: TextStyle(fontSize: 40))),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Container(
@@ -296,8 +299,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: Text(
-                                _speechText,
+                              child: HighlightedTtsText(
+                                text: _speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -574,10 +577,13 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           ],
         ),
         alignment: Alignment.center,
-        child: Text(
-          item['emoji'] as String,
-          style: const TextStyle(fontSize: 48),
-        ),
+        child: item.containsKey('image')
+            ? Image.asset(item['image'] as String,
+                width: size.width * 0.14, fit: BoxFit.contain)
+            : Text(
+                item['emoji'] as String,
+                style: const TextStyle(fontSize: 48),
+              ),
       ),
     );
   }

@@ -5,6 +5,7 @@ import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 
 class AvuruduPrepGame extends StatefulWidget {
@@ -25,6 +26,9 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     with TickerProviderStateMixin {
   int _stage = 1; // 1: Cleaning, 2: Painting, 3: Flower Pot Coloring
   final Set<String> _cleanedItems = {};
+  bool _showStage1Error = false;
+  bool _showStage1Hint = true;
+  bool _showStage2Hint = false;
 
   // Stage 2: House Painting State
   Color _roofColor = Colors.grey.shade400;
@@ -116,7 +120,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('කොස්සෙන් කුණු අතුගාලා ගේ පිරිසිදු කරමු!');
+    _showStage1Hint = true;
+    TtsHelper.speak(_speechText);
     _randomizeReferenceColors();
 
     _brainBounce = AnimationController(
@@ -160,29 +165,28 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     if (_cleanedItems.contains(id)) return;
     setState(() {
       _cleanedItems.add(id);
+      _showStage1Error = false;
     });
     if (_cleanedItems.length == _dustItems.length) {
-      TtsHelper.speak('නියමයි! ඔක්කොම කුණු අතුගාලා ඉවරයි! දැන් කැමති පාටක් තෝරලා ගෙදර බිත්ති, වහලය, දොර සහ ජනෙල් පාට කරමු!');
-      Future.delayed(const Duration(milliseconds: 1200), () {
-        if (mounted) {
-          setState(() {
-            _stage = 2;
-          });
-        }
+      setState(() {
+        _stage = 2;
+        _showStage1Hint = false;
+        _showStage2Hint = true;
       });
+      TtsHelper.speak(_speechText);
+      _successCtrl.forward(from: 0);
     } else {
-      TtsHelper.speak('හොඳයි! තව කුණු තියෙනවා, ඒවාත් අතුගාන්න.');
     }
   }
 
   void _checkCompletion() {
     if (_roofPainted && _wallsPainted && _doorPainted && _windowPainted) {
-      TtsHelper.speak('විශිෂ්ටයි! ගෙදර පාට කරලා ඉවරයි! දැන් මල් පෝච්චිය පාට කරමු! වම් පැත්තේ තියෙන මල් පෝච්චියේ පාට වලට ගැලපෙන පරිදි දකුණු පැත්තේ මල් වලට පාට ඇදලා දාන්න.');
       Future.delayed(const Duration(milliseconds: 1000), () {
         if (mounted) {
           setState(() {
             _stage = 3;
           });
+          TtsHelper.speak(_speechText);
         }
       });
     }
@@ -204,9 +208,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
           _stage3Completed = true;
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('වාව්! දැන් අපේ ගෙදර හරිම ලස්සනයි!');
         } else {
-          TtsHelper.speak('හොඳයි! ඊළඟ මලත් පාට කරමු!');
         }
       });
     } else {
@@ -215,14 +217,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         _stage3ErrorMsg = '❌ ආයෙත් බලලා ලස්සන පාට දාමු!';
       });
       _shakeCtrl.forward(from: 0);
-      TtsHelper.speak('අනේ වැරදියි! වම් පැත්තේ නියැදියේ තියෙන මලේ පාටම දකුණු පැත්තටත් දාන්න.');
-      Future.delayed(const Duration(seconds: 3), () {
-        if (mounted) {
-          setState(() {
-            _showStage3Error = false;
-          });
-        }
-      });
     }
   }
 
@@ -510,23 +504,14 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
   String get _speechText {
     if (_stage == 1) {
-      if (_cleanedItems.length == _dustItems.length) {
-        return '🧹 නියමයි! දැන් ගෙදර පාට කරමු!';
-      }
-      return '🧹 කොස්සෙන් කුණු අතුගාමු!';
+      if (_showStage1Error) return '🧹 ඔය පැත්තේ තව කුණු තියෙනවා, ඒවත් අතුගාන්න.';
+      return '🧹 කොස්ස අරගෙන ගේ පිරිසිදු කරමු!';
     } else if (_stage == 2) {
-      if (_roofPainted && _wallsPainted && _doorPainted && _windowPainted) {
-        return '🎨 නියමයි! දැන් මල් පෝච්චිය පාට කරමු!';
-      }
-      return '🎨 ලස්සන පාට තෝරලා ගෙදර පාට කරමු!';
+      return '🎨 වහලය, බිත්ති, දොර සහ ජනේලය කැමති පාටකින් පාට කරමු!';
     } else {
-      if (_stage3Completed) {
-        return '🏡 වාව්! දැන් අපේ ගෙදර ලස්සනයි! 🏡✨';
-      }
-      if (_showStage3Error) {
-        return _stage3ErrorMsg;
-      }
-      return '🌸 මලට ගැලපෙන පාට දාමු!';
+      if (_stage3Completed) return '🏡 වාව්! ගෙදරයි මල් පෝච්චියයි හරිම ලස්සනයි!';
+      if (_showStage3Error) return '❌ ආයෙත් බලලා හරි පාට තෝරමු!';
+      return '🌸 දැන් මල් පෝච්චිය ලස්සනට පාට කරමු!';
     }
   }
 
@@ -671,7 +656,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                       _checkCompletion();
                                     });
                                     if (!(_roofPainted && _wallsPainted && _doorPainted && _windowPainted)) {
-                                      TtsHelper.speak('වහලය පාට කළා!');
                                     }
                                   },
                                   child: ClipPath(
@@ -702,7 +686,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                               _checkCompletion();
                                             });
                                             if (!(_roofPainted && _wallsPainted && _doorPainted && _windowPainted)) {
-                                              TtsHelper.speak('බිත්ති පාට කළා!');
                                             }
                                           },
                                           child: AnimatedContainer(
@@ -737,7 +720,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                               _checkCompletion();
                                             });
                                             if (!(_roofPainted && _wallsPainted && _doorPainted && _windowPainted)) {
-                                              TtsHelper.speak('ජනේලය පාට කළා!');
                                             }
                                           },
                                           child: AnimatedContainer(
@@ -789,7 +771,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                               _checkCompletion();
                                             });
                                             if (!(_roofPainted && _wallsPainted && _doorPainted && _windowPainted)) {
-                                              TtsHelper.speak('දොර පාට කළා!');
                                             }
                                           },
                                           child: AnimatedContainer(
@@ -893,19 +874,25 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                           horizontal: 12, vertical: 10),
                       child: Row(
                         children: [
-                          GestureDetector(onTap: () => TtsHelper.speak(_speechText), child: Image.asset('assets/images/brain_guide.png', height: 65,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧠',
-                                  style: TextStyle(fontSize: 42)))),
+                          GestureDetector(
+                            onTap: () => TtsHelper.speak(_speechText),
+                            child: Image.asset('assets/images/brain_guide.png',
+                                height: 65,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                    style: TextStyle(fontSize: 42))),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 12, vertical: 10),
                               decoration: BoxDecoration(
-                                color: isCompleted
-                                    ? const Color(0xFFE8F5E9)
-                                    : Colors.white,
+                                color: (_stage == 1 && _showStage1Error) || (_stage == 3 && _showStage3Error)
+                                    ? const Color(0xFFFFEBEE)
+                                    : isCompleted
+                                        ? const Color(0xFFE8F5E9)
+                                        : Colors.white,
                                 borderRadius: const BorderRadius.only(
                                   topLeft: Radius.circular(4),
                                   topRight: Radius.circular(16),
@@ -913,20 +900,25 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                   bottomLeft: Radius.circular(16),
                                 ),
                                 border: Border.all(
-                                  color: isCompleted
-                                      ? Colors.green.shade300
-                                      : Colors.orange.shade200,
+                                  color: (_stage == 1 && _showStage1Error) || (_stage == 3 && _showStage3Error)
+                                      ? Colors.red.shade200
+                                      : isCompleted
+                                          ? Colors.green.shade300
+                                          : Colors.orange.shade200,
                                   width: 1.5,
                                 ),
                               ),
-                              child: Text(
-                                _speechText,
+                              child: HighlightedTtsText(
+                                text: _speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
-                                  color: isCompleted
-                                      ? Colors.green[800]
-                                      : const Color(0xFFE65100),
+                                  color: (_stage == 1 && _showStage1Error) ||
+                                          (_stage == 3 && _showStage3Error)
+                                      ? Colors.red[800]
+                                      : isCompleted
+                                          ? Colors.green[800]
+                                          : const Color(0xFFE65100),
                                   height: 1.4,
                                 ),
                               ),

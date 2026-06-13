@@ -6,6 +6,7 @@ import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class AvuruduMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -68,7 +69,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('අහසේ තියෙන දේවල් හොයමු! පහළ ඇති රූප වලින් තෝරා ගන්න.');
+    TtsHelper.speak(_speechText);
 
     // Generate random stars
     for (int i = 0; i < 30; i++) {
@@ -143,25 +144,22 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
       });
 
       if (_foundSkyItems.length == _totalSkyItems) {
-        TtsHelper.speak('ජය! අහසේ ඔක්කොම දේවල් හොයා ගත්තා! ඊළඟට යමු!');
-        Future.delayed(const Duration(milliseconds: 1500), () {
+        _successController.forward(from: 0.0);
+        Future.delayed(const Duration(milliseconds: 2500), () {
           if (mounted) {
             setState(() {
               _stage = 2;
             });
-            TtsHelper.speak('නව වසර උදාවේ බලන රන්වන් අඩ සඳ තෝරන්න.');
+            TtsHelper.speak(_speechText);
           }
         });
       } else {
-        final remaining = _totalSkyItems - _foundSkyItems.length;
-        TtsHelper.speak('නියමයි! තව දේවල් $remaining ක් අහසේ තියෙනවා. ඒවා තෝරන්න.');
       }
     } else {
       setState(() {
         _showError = true;
         _lastErrorItem = item['label'];
       });
-      TtsHelper.speak('අයියෝ! ${item['label']} අහසේ නැහැ. අහසේ තියෙන හඳ, තරු හෝ වලාකුළු තෝරන්න.');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _showError = false);
       });
@@ -177,14 +175,13 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         _showStage2Error = false;
         widget.activity.isCompleted = true;
       });
-      _successController.forward();
-      TtsHelper.speak('විශිෂ්ටයි! ඔයා නිවැරදිව රන්වන් අඩ සඳ තෝරා ගත්තා! චාරිත්‍රය සම්පූර්ණයි!');
+      _successController.forward(from: 0.0);
+      Future.delayed(const Duration(seconds: 3), _goToCompletion);
     } else {
       setState(() {
         _showStage2Error = true;
         _selectedStage2Moon = phase['label'] as String;
       });
-      TtsHelper.speak('අයියෝ වැරදියි! නව වසර උදාවේ බලන රන්වන් අඩ සඳ තෝරන්න.');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _showStage2Error = false);
       });
@@ -687,8 +684,8 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                 ),
                               ],
                             ),
-                            child: Text(
-                              _speechText,
+                            child: HighlightedTtsText(
+                              text: _speechText,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
