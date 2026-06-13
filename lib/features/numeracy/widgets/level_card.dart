@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'math_theme.dart';
+
 class LevelCard extends StatelessWidget {
   const LevelCard({
     required this.levelNumber,
@@ -16,9 +18,8 @@ class LevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      elevation: 5,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return Container(
+      decoration: mathCardDecoration(),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
@@ -29,9 +30,14 @@ class LevelCard extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: const BoxDecoration(
-                    color: Color(0xFF0D8B6F),
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [kMathGreenTop, kMathGreenBottom],
+                    ),
                     shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2.5),
                   ),
                   child: Center(
                     child: Text(
@@ -50,8 +56,8 @@ class LevelCard extends StatelessWidget {
                     title,
                     style: const TextStyle(
                       fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1A1A1A),
+                      fontWeight: FontWeight.w900,
+                      color: kMathRed,
                     ),
                   ),
                 ),
@@ -64,7 +70,7 @@ class LevelCard extends StatelessWidget {
                 subtitle,
                 style: const TextStyle(
                   fontSize: 15,
-                  color: Color(0xFF666666),
+                  color: kMathBrownText,
                   height: 1.4,
                 ),
               ),
@@ -74,7 +80,7 @@ class LevelCard extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFFFF6B6B),
+                  backgroundColor: kMathGreenBottom,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   shape: RoundedRectangleBorder(

@@ -1,13 +1,17 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
+import '../widgets/background_music.dart';
 import '../widgets/draggable_shape_piece.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shape_drop_outline.dart';
 import '../widgets/shared_next_button.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFF81D4FA);
 
 class ShapePuzzleScene extends StatefulWidget {
   const ShapePuzzleScene({super.key});
@@ -29,11 +33,12 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
 
   bool _completed = false;
   String _subtitle = 'හැඩ හරි තැනට ගැළෙමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_PUZZLE_001',
       ageBand: '3-4',
@@ -60,14 +65,16 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onShapeMatched(ShapeType type) {
     _attempt.shapesPlaced++;
+    GameSounds.correct();
     setState(() {
       _matched.add(type);
-      _subtitle = 'හොඳයි! දිගටම ගැළෙමු! 👍';
+      _subtitle = 'හොඳයි! දිගටම ගැළෙමු!';
     });
     if (_matched.length == ShapeType.values.length) {
       _attempt.recordCompletion();
@@ -75,7 +82,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා. 🎉';
+          _subtitle = 'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා.';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -86,40 +93,27 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   void _onWrongDrop() {
     if (_completed) return;
     _attempt.wrongDrops++;
+    GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු. 🤔';
+      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.';
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/bird-garden.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFB39DDB), Color(0xFF80DEEA)],
-                ),
-              ),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg2.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: _portraitLayout(),
             ),
-          ),
-          Container(color: const Color(0xFF673AB7).withOpacity(0.12)),
-          SafeArea(
-            child: OrientationBuilder(
-              builder: (ctx, orientation) => orientation == Orientation.portrait
-                  ? _portraitLayout()
-                  : _landscapeLayout(),
-            ),
-          ),
-          if (_completed) _buildSuccessOverlay(),
-        ],
+            if (_completed) _buildSuccessOverlay(),
+          ],
+        ),
       ),
     );
   }
@@ -141,71 +135,38 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SizedBox(height: 4),
+            MathHeaderBar(
+              title: '🧩 හැඩ ගැලපෙමු',
+              accentColor: _kThemeColor,
+            ),
+            const SizedBox(height: 8),
             const SizedBox(height: vPad),
             MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
             const SizedBox(height: gap),
             Expanded(
               child: Center(
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.4),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white, width: 3),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: mathGlassCard(
+                    borderColor: _kThemeColor,
+                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                    child: _buildOutlinesGrid(clampedCell),
                   ),
-                  child: _buildOutlinesGrid(clampedCell),
                 ),
               ),
             ),
             const SizedBox(height: gap),
-            SizedBox(height: piecesH, child: _buildPiecesRow()),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: mathGlassCard(
+                borderColor: _kThemeColor,
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                child: SizedBox(height: piecesH, child: _buildPiecesRow()),
+              ),
+            ),
             const SizedBox(height: vPad),
           ],
-        );
-      },
-    );
-  }
-
-  // ── Landscape ───────────────────────────────────────────────────────────────
-
-  Widget _landscapeLayout() {
-    return LayoutBuilder(
-      builder: (ctx, constraints) {
-        final double h = constraints.maxHeight;
-        final double w = constraints.maxWidth;
-        final double cellSize = ((h - 28) / 2).clamp(50.0, 130.0);
-        final double gridW = cellSize * 2 + 16;
-        final double rightW = w - gridW - 24;
-
-        return Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.4),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: Colors.white, width: 3),
-                ),
-                child: _buildOutlinesGrid(cellSize),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    ),
-                    const SizedBox(height: 10),
-                    _buildPiecesRow(wrap: true),
-                  ],
-                ),
-              ),
-            ],
-          ),
         );
       },
     );
@@ -325,7 +286,9 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           right: 24,
           child: ScaleTransition(
             scale: _successAnim,
-            child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+            child: SharedNextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
           ),
         ),
       ],

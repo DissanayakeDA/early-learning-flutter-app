@@ -104,18 +104,11 @@ class _BirdTargetState extends State<BirdTarget>
                 Positioned(
                   bottom: -6,
                   right: -6,
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    padding: const EdgeInsets.all(4),
-                    child: Image.asset(
-                      'assets/images/math-func/seed.jpg',
-                      width: 26,
-                      height: 26,
-                      fit: BoxFit.contain,
-                    ),
+                  child: Image.asset(
+                    'assets/images/math-func/seed.jpg',
+                    width: 26,
+                    height: 26,
+                    fit: BoxFit.contain,
                   ),
                 ),
               if (_showSparkle)

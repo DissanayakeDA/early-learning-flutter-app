@@ -65,10 +65,13 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
 
   @override
   void dispose() {
-    // Restore the app-wide landscape orientation used by the rest of the app.
+    // Letter writing is only entered from the portrait home screen, so keep
+    // portrait on exit rather than forcing the app-wide landscape default.
+    // Restoring landscape here would race the home screen's portrait
+    // re-assertion and leave the home page sideways.
     SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     super.dispose();
   }
@@ -225,8 +228,7 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                   minHeight: constraints.maxHeight,
                                 ),
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       selectedLetter.displayName,
@@ -278,23 +280,20 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                             borderRadius:
                                                 BorderRadius.circular(28),
                                             child: GestureDetector(
-                                              behavior:
-                                                  HitTestBehavior.opaque,
-                                              onTap: () => _openTracing(
-                                                  selectedLetter),
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () =>
+                                                  _openTracing(selectedLetter),
                                               onPanStart: _handlePanStart,
                                               onPanUpdate: _handlePanUpdate,
                                               onPanEnd: _handlePanEnd,
                                               child: CustomPaint(
-                                                painter:
-                                                    LetterPracticePainter(
+                                                painter: LetterPracticePainter(
                                                   letter: selectedLetter,
                                                   tracePoints: _tracePoints,
                                                   activeStrokeIndex:
                                                       _activeStrokeIndex,
                                                 ),
-                                                child:
-                                                    const SizedBox.expand(),
+                                                child: const SizedBox.expand(),
                                               ),
                                             ),
                                           ),
@@ -313,8 +312,7 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 16),
                                         ),
-                                        icon: const Icon(
-                                            Icons.draw_rounded),
+                                        icon: const Icon(Icons.draw_rounded),
                                         label: const Text(
                                           'Learn to write',
                                           style: TextStyle(
@@ -339,8 +337,8 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                         const Spacer(),
                                         TextButton.icon(
                                           onPressed: _clearTrace,
-                                          icon: const Icon(
-                                              Icons.refresh_rounded),
+                                          icon:
+                                              const Icon(Icons.refresh_rounded),
                                           label: const Text('Clear trace'),
                                         ),
                                       ],

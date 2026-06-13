@@ -1,13 +1,17 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/size_item.dart';
+import '../widgets/background_music.dart';
 import '../widgets/draggable_size_item.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/math_theme.dart';
 import '../widgets/shared_next_button.dart';
 import '../widgets/size_sorting_basket.dart';
+import '../widgets/math_header_bar.dart';
+
+const Color _kThemeColor = Color(0xFFA5D6A7);
 
 const List<SizeItem> _allItems = [
   SizeItem(
@@ -52,14 +56,17 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
+  late final AnimationController _celebrationCtrl;
 
   bool _completed = false;
+  bool _celebrating = false;
   String _subtitle = 'ලොකු දේවල් ලොකු කූඩයට, කුඩා දේවල් කුඩා කූඩයට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = SortingAttempt(
       activityId: 'NUM_BIG_SMALL_001',
       ageBand: '3-4',
@@ -80,8 +87,21 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     _entranceFade = Tween<double>(begin: 0.0, end: 1.0).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeIn),
     );
+    _celebrationCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
+    });
+  }
+
+  void _onNextPressed() {
+    if (_celebrating) return;
+    setState(() => _celebrating = true);
+    _celebrationCtrl.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) Navigator.of(context).pop(true);
     });
   }
 
@@ -89,12 +109,15 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
+    _celebrationCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onCorrectDrop(SizeItem item) {
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
     _attempt.correctDrops++;
+    GameSounds.correct();
     if (item.category == SizeCategory.big) {
       _bigBasket.add(item);
     } else {
@@ -102,7 +125,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     }
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු. 👍';
+      _subtitle = 'හොඳයි! දිගටම කරමු.';
     });
     Future.delayed(const Duration(milliseconds: 320), () {
       if (!mounted) return;
@@ -114,7 +137,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
         _attempt.recordCompletion();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ලොකු සහ කුඩා දේවල් හරි ලෙස වෙන් කළා. 🎉';
+          _subtitle = 'හරිම හොඳයි! ලොකු සහ කුඩා දේවල් හරි ලෙස වෙන් කළා.';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -125,61 +148,66 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.wrongDrops++;
+    GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් බලමු. මේක ලොකුද කුඩාද? 🤔';
+      _subtitle = 'තව වරක් බලමු. මේක ලොකුද කුඩාද?';
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Use big-small.jpg as background
-          GameAsset(
-            'assets/images/math-func/big-small.svg',
-            fit: BoxFit.cover,
-          ),
-          Container(color: const Color(0xFF673AB7).withOpacity(0.12)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Proportional heights so portrait AND landscape both fit exactly
-                final double h = constraints.maxHeight;
-                final double itemsH = (h * 0.28).clamp(100.0, 160.0);
-                const double topPad = 10;
-                const double gap1 = 8;
-                const double gap2 = 8;
-                const double botPad = 8;
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg5.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Proportional heights so portrait AND landscape both fit exactly
+                  final double h = constraints.maxHeight;
+                  final double itemsH = (h * 0.28).clamp(100.0, 160.0);
+                  const double topPad = 10;
+                  const double gap1 = 8;
+                  const double gap2 = 8;
+                  const double botPad = 8;
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: topPad),
-                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    SizedBox(height: gap1),
-                    Expanded(child: _buildBasketRow(120)), // 120 is just a fallback height parameter, the basket row itself uses layoutbuilder inside anyway or expands
-                    SizedBox(height: gap2),
-                    if (!_completed)
-                      SizedBox(height: itemsH, child: _buildItemsArea()),
-                    SizedBox(height: botPad),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed) _buildSuccessOverlay(),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(
+                        title: '📏 ලොකු - කුඩා',
+                        accentColor: _kThemeColor,
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(height: topPad),
+                      MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      SizedBox(height: gap1),
+                      Expanded(child: _buildBasketRow(120)), // 120 is just a fallback height parameter, the basket row itself uses layoutbuilder inside anyway or expands
+                      SizedBox(height: gap2),
+                      if (!_completed)
+                        SizedBox(height: itemsH, child: _buildItemsArea()),
+                      SizedBox(height: botPad),
+                    ],
+                  );
+                },
               ),
             ),
-        ],
+            if (_celebrating) _buildSuccessOverlay(),
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: _onNextPressed),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -187,28 +215,32 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   Widget _buildBasketRow(double basketAreaH) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        // Bottom-align: baskets sit on the same "ground"
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: SizeSortingBasket(
-              category: SizeCategory.big,
-              droppedItems: _bigBasket,
-              onCorrectDrop: _onCorrectDrop,
-              maxHeight: basketAreaH - 8,
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        child: Row(
+          // Bottom-align: baskets sit on the same "ground"
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: SizeSortingBasket(
+                category: SizeCategory.big,
+                droppedItems: _bigBasket,
+                onCorrectDrop: _onCorrectDrop,
+                maxHeight: basketAreaH - 8,
+              ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: SizeSortingBasket(
-              category: SizeCategory.small,
-              droppedItems: _smallBasket,
-              onCorrectDrop: _onCorrectDrop,
-              maxHeight: basketAreaH - 8,
+            const SizedBox(width: 14),
+            Expanded(
+              child: SizeSortingBasket(
+                category: SizeCategory.small,
+                droppedItems: _smallBasket,
+                onCorrectDrop: _onCorrectDrop,
+                maxHeight: basketAreaH - 8,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -273,9 +305,9 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   Widget _buildSuccessOverlay() {
     return IgnorePointer(
       child: AnimatedBuilder(
-        animation: _successCtrl,
+        animation: _celebrationCtrl,
         builder: (context, _) {
-          final t = _successCtrl.value;
+          final t = _celebrationCtrl.value;
           final opacity =
               (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
           return Opacity(

@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
-import '../widgets/wooden_button.dart';
 import '../widgets/game_motion.dart';
 import 'pattern_create_scene.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFCE93D8);
 
 class PatternFixScene extends StatefulWidget {
   const PatternFixScene({super.key});
@@ -23,7 +27,7 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
 
   bool _completed = false;
   String _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
   final String _circlePath = 'assets/images/math-func/round1.png';
@@ -33,6 +37,7 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = PatternFixAttempt(
       activityId: 'NUM_45_PATTERN_FIX_001',
       ageBand: '4-5',
@@ -48,162 +53,119 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
   void dispose() {
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onAccept(String data) {
     if (data == _squarePath) {
       _attempt.recordAction(true);
+      GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'නියමයි! කැඩුණු රටාව හරි කළා. 🎉';
+        _subtitle = 'නියමයි! කැඩුණු රටාව හරි කළා.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         _showSparkle = true;
       });
       _sparkleCtrl.forward(from: 0);
       _successCtrl.forward(from: 0);
-      
+
       Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted) setState(() => _showSparkle = false);
       });
     } else {
       _attempt.recordAction(false);
+      GameSounds.wrong();
       setState(() {
-        _subtitle = 'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු. 🤔';
+        _subtitle = 'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු.';
       });
     }
   }
 
-  void _showTransitionPopup() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.95),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 10)),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.stars_rounded, color: Colors.amber, size: 80),
-                const SizedBox(height: 16),
-                const Text(
-                  'නියමයි!',
-                  style: TextStyle(
-                    fontSize: 40,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4A2F1D),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'දැන් ඔයාගේම රටාවක් හදමු.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF795548),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                WoodenButton(
-                  text: 'ආරම්භ කරමු',
-                  fontSize: 28,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(builder: (_) => const PatternCreateScene()),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
+  Future<void> _goToNextSubLevel() async {
+    final result = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => const PatternCreateScene()),
     );
+    if (!context.mounted) return;
+    Navigator.of(context).pop(result);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/flower-garden.svg', // Or .jpg
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightBlue[100]),
-          ),
-          Container(color: Colors.black.withOpacity(0.15)),
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 20),
-                MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                const Spacer(flex: 2),
-                
-                // Pattern Area
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.85),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.blueAccent, width: 4),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/picnic-background.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(title: '🧩 රටාව හරි කරමු', accentColor: _kThemeColor),
+                  const SizedBox(height: 8),
+                  MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                  const Spacer(flex: 2),
+
+                  // Pattern Area
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: mathGlassCard(
+                      borderColor: _kThemeColor,
+                      padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: [
+                          _buildPatternItem(_circlePath),
+                          _buildPatternItem(_squarePath),
+                          _buildPatternItem(_circlePath),
+                          _buildDropTarget(),
+                          _buildPatternItem(_circlePath),
+                          _buildPatternItem(_squarePath),
+                        ],
+                      ),
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _buildPatternItem(_circlePath),
-                      _buildPatternItem(_squarePath),
-                      _buildPatternItem(_circlePath),
-                      _buildDropTarget(),
-                      _buildPatternItem(_circlePath),
-                      _buildPatternItem(_squarePath),
-                    ],
-                  ),
-                ),
-                
-                const Spacer(flex: 1),
-                
-                // Draggable Options Area
-                if (!_completed)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _buildDraggableOption(_squarePath),
-                      const SizedBox(width: 20),
-                      _buildDraggableOption(_trianglePath),
-                      const SizedBox(width: 20),
-                      _buildDraggableOption(_circlePath),
-                    ],
-                  ),
-                  
-                const Spacer(flex: 2),
-              ],
-            ),
-          ),
-          
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _showTransitionPopup),
+
+                  const Spacer(flex: 1),
+
+                  // Draggable Options Area
+                  if (!_completed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            _buildDraggableOption(_squarePath),
+                            const SizedBox(width: 20),
+                            _buildDraggableOption(_trianglePath),
+                            const SizedBox(width: 20),
+                            _buildDraggableOption(_circlePath),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                  const Spacer(flex: 2),
+                ],
               ),
             ),
-        ],
+
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: _goToNextSubLevel),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -272,14 +234,7 @@ class _PatternFixSceneState extends State<PatternFixScene> with TickerProviderSt
     
     final card = Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.brown.withOpacity(0.5), width: 3),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
-        ],
-      ),
+      decoration: mathOptionCardDecoration(kMathBrownText),
       child: image,
     );
 

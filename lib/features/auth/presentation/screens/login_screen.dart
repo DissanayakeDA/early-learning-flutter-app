@@ -91,7 +91,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const BouncingMascot(emoji: '🦊'),
+                const BouncingMascot(emoji: '🐰'),
                 const SizedBox(height: 16),
                 const Text(
                   'සාදරයෙන් පිළිගනිමු!',
@@ -130,9 +130,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   obscureText: _obscure,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
-                  validator: (v) => (v == null || v.isEmpty)
-                      ? 'මුරපදය ඇතුළත් කරන්න'
-                      : null,
+                  validator: (v) =>
+                      (v == null || v.isEmpty) ? 'මුරපදය ඇතුළත් කරන්න' : null,
                   suffix: IconButton(
                     icon: Icon(
                       _obscure

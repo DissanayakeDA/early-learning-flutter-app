@@ -1,13 +1,17 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
+import '../widgets/background_music.dart';
 import '../widgets/draggable_shape_piece.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/math_theme.dart';
 import '../widgets/shared_next_button.dart';
-import 'shape_puzzle_scene.dart';
+import '../widgets/math_header_bar.dart';
+
+const Color _kThemeColor = Color(0xFFF48FB1);
+
 
 // ─────────────────────────────────────────────────────────────────────────────
 // House geometry – everything expressed as fractions of houseW (W).
@@ -68,15 +72,18 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
+  late final AnimationController _celebrationCtrl;
 
 
   bool _completed = false;
+  bool _celebrating = false;
   String _subtitle = 'හැඩ ගෙදරට ගෙනියන්න! කුට්ටි ගෙදර හදමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_HOUSE_001',
       ageBand: '3-5',
@@ -95,6 +102,10 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     _entranceFade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeIn),
     );
+    _celebrationCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
     Future.delayed(const Duration(milliseconds: 250),
         () { if (mounted) _entranceCtrl.forward(); });
   }
@@ -103,6 +114,8 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
+    _celebrationCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -112,10 +125,11 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
 
   void _onShapePlaced(ShapeType type) {
     _attempt.shapesPlaced++;
+    GameSounds.correct();
     setState(() {
       _placed.add(type);
       _hoveringZone = null;
-      _subtitle = 'හොඳයි! දිගටම ගෙදර හදමු! 🏠';
+      _subtitle = 'හොඳයි! දිගටම ගෙදර හදමු!';
     });
     if (_placed.length == ShapeType.values.length) {
       _attempt.recordCompletion();
@@ -123,7 +137,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'ගෙදර ඉදිකළා! ඉතාම ලස්සනයි! 🎉';
+          _subtitle = 'ගෙදර ඉදිකළා! ඉතාම ලස්සනයි!';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -134,9 +148,10 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.wrongDrops++;
+    GameSounds.wrong();
     setState(() {
       _hoveringZone = null;
-      _subtitle = 'ආයෙ උත්සාහ කරමු. හරි තැනට දාන්න. 🤔';
+      _subtitle = 'ආයෙ උත්සාහ කරමු. හරි තැනට දාන්න.';
     });
   }
 
@@ -145,32 +160,18 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/bird-garden.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFF64B5F6), Color(0xFF81D4FA)],
-                ),
-              ),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/picnic-background.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: _portraitLayout(),
             ),
-          ),
-          Container(color: Colors.black.withOpacity(0.15)),
-          SafeArea(
-            child: OrientationBuilder(
-              builder: (context, orientation) => orientation == Orientation.portrait
-                  ? _portraitLayout()
-                  : _landscapeLayout(),
-            ),
-          ),
-          if (_completed) _buildSuccessOverlay(),
-        ],
+            if (_celebrating) _buildSuccessOverlay(),
+          ],
+        ),
       ),
     );
   }
@@ -185,9 +186,10 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
         final double shapesH = (h * 0.17).clamp(72.0, 105.0);
         const double vPad = 10;
         const double gap = 8;
-        final double houseAreaH = h - vPad * 2 - mascotH - gap * 2 - shapesH;
+        // Account for the glass-card padding (24px) wrapped around the house.
+        final double houseAreaH = h - vPad * 2 - mascotH - gap * 2 - shapesH - 24;
         // House W = available screen width minus padding; H = W × kHRatio
-        final double houseW = (constraints.maxWidth - 32).clamp(100.0, 500.0);
+        final double houseW = (constraints.maxWidth - 32 - 24).clamp(100.0, 500.0);
         final double houseH = houseW * _kHRatio;
         // If house is taller than area, shrink W so it fits
         final double finalW =
@@ -196,6 +198,9 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SizedBox(height: 4),
+            MathHeaderBar(title: '🏠 හැඩ ගෙදර', accentColor: _kThemeColor),
+            const SizedBox(height: 8),
             const SizedBox(height: vPad),
             SizedBox(
               height: mascotH,
@@ -203,52 +208,18 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
             ),
             const SizedBox(height: gap),
             Expanded(
-              child: Center(child: _buildHouseWidget(finalW)),
+              child: Center(
+                child: mathGlassCard(
+                  borderColor: _kThemeColor,
+                  padding: const EdgeInsets.all(12),
+                  child: _buildHouseWidget(finalW),
+                ),
+              ),
             ),
             const SizedBox(height: gap),
             SizedBox(height: shapesH, child: _buildPiecesRow(horizontal: true)),
             const SizedBox(height: vPad),
           ],
-        );
-      },
-    );
-  }
-
-  // ── Landscape ──────────────────────────────────────────────────────────────
-
-  Widget _landscapeLayout() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final double h = constraints.maxHeight;
-        final double w = constraints.maxWidth;
-        // House fits in the left portion, constrained by height
-        final double houseH = (h - 16).clamp(120.0, 480.0);
-        final double houseW = houseH / _kHRatio;
-        final double rightW = w - houseW - 24;
-
-        return Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildHouseWidget(houseW),
-              const SizedBox(width: 16),
-              SizedBox(
-                width: rightW,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: MascotGuide(
-                          text: _subtitle, imageAsset: _mascotAsset),
-                    ),
-                    const SizedBox(height: 10),
-                    _buildPiecesRow(horizontal: false),
-                  ],
-                ),
-              ),
-            ],
-          ),
         );
       },
     );
@@ -432,53 +403,14 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           );
   }
 
-  void _showPartTwoTransition() {
-    showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => Dialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('නියමයි! 🌟',
-                  style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold)),
-              const SizedBox(height: 12),
-              const Text(
-                'දැන් හැඩ ගැලපීමේ සෙල්ලම කරමු.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, height: 1.5),
-              ),
-              const SizedBox(height: 28),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF7551C7),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20)),
-                    textStyle: const TextStyle(
-                        fontSize: 18, fontWeight: FontWeight.bold),
-                  ),
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                          builder: (_) => const ShapePuzzleScene()),
-                    );
-                  },
-                  child: const Text('ආරම්භ කරමු  ▶'),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  void _onComplete() {
+    if (!_celebrating) {
+      setState(() => _celebrating = true);
+      _celebrationCtrl.forward(from: 0);
+    }
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (mounted) Navigator.of(context).pop(true);
+    });
   }
 
   // ── Success overlay ────────────────────────────────────────────────────────
@@ -488,9 +420,9 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       children: [
         IgnorePointer(
           child: AnimatedBuilder(
-            animation: _successCtrl,
+            animation: _celebrationCtrl,
             builder: (context, _) {
-              final t = _successCtrl.value;
+              final t = _celebrationCtrl.value;
               final opacity =
                   (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
               return Opacity(
@@ -513,7 +445,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           right: 24,
           child: ScaleTransition(
             scale: _successAnim,
-            child: SharedNextButton(onPressed: _showPartTwoTransition),
+            child: SharedNextButton(onPressed: _onComplete),
           ),
         ),
       ],
@@ -548,19 +480,31 @@ class _HouseFramePainter extends CustomPainter {
       Paint()..color = const Color(0xFFFFF8E1),
     );
 
-    // ── Roof (amber) ─────────────────────────────────────────────────────────
+    // ── Roof (soft coral) ────────────────────────────────────────────────────
     canvas.drawPath(
       _roofPath(),
-      Paint()..color = const Color(0xFFFF8F00),
+      Paint()..color = const Color(0xFFFFAB91),
     );
 
-    // ── Chimney ──────────────────────────────────────────────────────────────
-    final chimneyPaint = Paint()..color = const Color(0xFFBF360C);
-    canvas.drawRect(
-        Rect.fromLTWH(W * 0.21, H * 0.03, W * 0.09, H * 0.20), chimneyPaint);
-    canvas.drawRect(
+    // ── Chimney (rounded, with smoke puffs) ──────────────────────────────────
+    final chimneyPaint = Paint()..color = const Color(0xFFEF9A9A);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        Rect.fromLTWH(W * 0.21, H * 0.03, W * 0.09, H * 0.20),
+        Radius.circular(W * 0.02),
+      ),
+      chimneyPaint,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
         Rect.fromLTWH(W * 0.19, H * 0.03, W * 0.13, H * 0.035),
-        Paint()..color = const Color(0xFF8D2E0C));
+        Radius.circular(W * 0.018),
+      ),
+      Paint()..color = const Color(0xFFE57373),
+    );
+    final smokePaint = Paint()..color = Colors.white.withOpacity(0.55);
+    canvas.drawCircle(Offset(W * 0.30, H * 0.005), W * 0.018, smokePaint);
+    canvas.drawCircle(Offset(W * 0.335, H * -0.015), W * 0.024, smokePaint);
 
     // ── Shape slot fills (light, to show "empty hole") ───────────────────────
     final slotFill = Paint()
@@ -642,12 +586,21 @@ class _HouseFramePainter extends CustomPainter {
       slotLine,
     );
 
-    // Door knob
+    // Door knob (golden)
     canvas.drawCircle(
       Offset(W * (_kDoorLeft + 0.03), H * (_kDoorTop + _kDoorH * 0.52)),
       W * 0.012,
-      Paint()..color = const Color(0xFF9E9E9E),
+      Paint()..color = const Color(0xFFFFD54F),
     );
+
+    // Rosy cheeks beside the door
+    final blushPaint = Paint()..color = const Color(0xFFFFCDD2).withOpacity(0.65);
+    canvas.drawCircle(
+        Offset(W * (_kDoorLeft - 0.06), H * (_kDoorTop + _kDoorH * 0.35)),
+        W * 0.022, blushPaint);
+    canvas.drawCircle(
+        Offset(W * (_kDoorLeft + _kDoorW + 0.06), H * (_kDoorTop + _kDoorH * 0.35)),
+        W * 0.022, blushPaint);
 
     // Inner roof outline
     canvas.drawPath(
@@ -662,7 +615,7 @@ class _HouseFramePainter extends CustomPainter {
 
     // ── Overall house border ──────────────────────────────────────────────────
     final border = Paint()
-      ..color = const Color(0xFF5D4037)
+      ..color = const Color(0xFF8D6E63)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round

@@ -1,11 +1,14 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFF48FB1);
 
 class _SceneObject {
   final String asset;
@@ -48,11 +51,12 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   final Set<int> _foundIndexes = {};
   bool _completed = false;
   String _subtitle = 'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = ShapeThreeSidesAttempt(
       activityId: 'NUM_45_SHAPE_THREE_SIDES_001',
       ageBand: '4-5',
@@ -67,6 +71,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   @override
   void dispose() {
     _successCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -76,11 +81,12 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     final obj = _objects[index];
     if (obj.isTarget) {
       _attempt.recordTap(true);
+      GameSounds.correct();
       setState(() {
         _foundIndexes.add(index);
         if (_foundIndexes.length >= 3) {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා! 🎉';
+          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා!';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         } else {
           _subtitle = 'සුපිරි! තවත් රවුම් හැඩයක් හොයමු.';
@@ -89,8 +95,9 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       if (_completed) _successCtrl.forward(from: 0);
     } else {
       _attempt.recordTap(false);
+      GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු. 🤔';
+        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
       });
     }
   }
@@ -98,19 +105,12 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg3.svg',
+        tint: _kThemeColor,
+        child: Stack(
         fit: StackFit.expand,
         children: [
-          GameAsset(
-            'assets/images/math-func/shape-house.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => GameAsset(
-            'assets/images/math-func/shape-house.svg',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: Colors.lightBlue[100]),
-            ),
-          ),
-          Container(color: Colors.black.withOpacity(0.16)),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -120,6 +120,9 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const SizedBox(height: 4),
+                    MathHeaderBar(title: '⭕ රවුම් හැඩ', accentColor: _kThemeColor),
+                    const SizedBox(height: 8),
                     const SizedBox(height: 10),
                     SizedBox(
                       height: mascotH,
@@ -138,24 +141,21 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                     ),
                     const SizedBox(height: 12),
                     Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, areaConstraints) {
-                          final double areaW = areaConstraints.maxWidth;
-                          final double areaH = areaConstraints.maxHeight;
-                          final double tileSize = (areaW * 0.16).clamp(64.0, 110.0);
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: mathGlassCard(
+                          borderColor: _kThemeColor,
+                          radius: 32,
+                          padding: EdgeInsets.zero,
+                          child: LayoutBuilder(
+                            builder: (context, areaConstraints) {
+                              final double areaW = areaConstraints.maxWidth;
+                              final double areaH = areaConstraints.maxHeight;
+                              final double tileSize = (areaW * 0.16).clamp(64.0, 110.0);
 
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(32),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                              child: Container(
+                              return SizedBox(
                                 width: areaW,
                                 height: areaH,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(32),
-                                  border: Border.all(color: Colors.white.withOpacity(0.5), width: 2),
-                                ),
                                 child: Stack(
                                   children: List.generate(_objects.length, (index) {
                                     final obj = _objects[index];
@@ -171,10 +171,10 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                                     );
                                   }),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
+                              );
+                            },
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -189,11 +189,12 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
               ),
             ),
           if (_completed) _buildSuccessOverlay(),
         ],
+        ),
       ),
     );
   }

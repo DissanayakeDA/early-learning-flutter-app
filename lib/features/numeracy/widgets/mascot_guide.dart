@@ -1,16 +1,21 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_tts/flutter_tts.dart';
+
+import 'math_theme.dart';
 
 class MascotGuide extends StatefulWidget {
   const MascotGuide({
     required this.text,
-    required this.imageAsset,
+    this.imageAsset,
+    this.onSoundTap,
     super.key,
   });
 
   final String text;
-  final String imageAsset;
+  final String? imageAsset;
+
+  /// When provided, shows a small green sound button on the speech bubble
+  /// so the child can replay the instruction as audio.
+  final VoidCallback? onSoundTap;
 
   @override
   State<MascotGuide> createState() => _MascotGuideState();
@@ -30,124 +35,98 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
     _floatAnim = Tween<double>(begin: -3, end: 3).animate(
       CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
     );
-    _initTts();
-  }
-
-  final FlutterTts _flutterTts = FlutterTts();
-
-  Future<void> _initTts() async {
-    await _flutterTts.setLanguage("si-LK");
-    await _flutterTts.setSpeechRate(0.5);
-    await _flutterTts.setVolume(1.0);
-    await _flutterTts.setPitch(1.0);
-    _speak(widget.text);
-  }
-
-  Future<void> _speak(String text) async {
-    // Basic cleanup to avoid reading emojis if they cause issues, though mostly ignored
-    final cleanText = text.replaceAll('🎉', '').replaceAll('🤔', '').trim();
-    if (cleanText.isNotEmpty) {
-      await _flutterTts.speak(cleanText);
-    }
-  }
-
-  @override
-  void didUpdateWidget(covariant MascotGuide oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.text != widget.text) {
-      _speak(widget.text);
-    }
   }
 
   @override
   void dispose() {
-    _flutterTts.stop();
     _floatController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _floatAnim,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, _floatAnim.value),
-        child: child,
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            Image.asset(
-              widget.imageAsset,
-              width: 150,
-              height: 150,
-              fit: BoxFit.contain, // To show full bunny
+    return Align(
+      alignment: Alignment.topLeft,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 380),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: AnimatedBuilder(
+            animation: _floatAnim,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(0, _floatAnim.value),
+              child: child,
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: ClipRRect(
-                borderRadius: const BorderRadius.only(
-                  topLeft: Radius.circular(20),
-                  topRight: Radius.circular(20),
-                  bottomRight: Radius.circular(20),
-                  bottomLeft: Radius.circular(4),
-                ),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                  child: GestureDetector(
-                    onTap: () => _speak(widget.text),
-                    child: Container(
-                      constraints: const BoxConstraints(maxHeight: 120),
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14), // increased padding
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.4),
-                        borderRadius: const BorderRadius.only(
-                          topLeft: Radius.circular(20),
-                          topRight: Radius.circular(20),
-                          bottomRight: Radius.circular(20),
-                          bottomLeft: Radius.circular(4),
-                        ),
-                        border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withOpacity(0.05),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.imageAsset != null) ...[
+                  Image.asset(
+                    widget.imageAsset!,
+                    width: 132,
+                    height: 132,
+                    fit: BoxFit.contain,
+                  ),
+                  const SizedBox(width: 8),
+                ],
+                Flexible(
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.fromLTRB(14, 10, widget.onSoundTap != null ? 34 : 14, 10),
+                        decoration: BoxDecoration(
+                          color: kMathCream,
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(4),
+                            topRight: Radius.circular(18),
+                            bottomRight: Radius.circular(18),
+                            bottomLeft: Radius.circular(18),
                           ),
-                        ],
+                          border: Border.all(color: kMathPinkBorder, width: 3),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0x26000000),
+                              blurRadius: 8,
+                              offset: Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: Text(
+                          widget.text,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: kMathBrownText,
+                            height: 1.35,
+                          ),
+                        ),
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: Text(
-                                widget.text,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: Color(0xFF2D5016),
-                                  height: 1.4,
-                                ),
+                      if (widget.onSoundTap != null)
+                        Positioned(
+                          right: -8,
+                          top: -8,
+                          child: Material(
+                            color: Colors.transparent,
+                            child: InkWell(
+                              customBorder: const CircleBorder(),
+                              onTap: widget.onSoundTap,
+                              child: Container(
+                                width: 32,
+                                height: 32,
+                                decoration: mathGreenCircleDecoration(),
+                                child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 18),
                               ),
                             ),
                           ),
-                          const SizedBox(width: 8),
-                          const Icon(
-                            Icons.volume_up_rounded,
-                            color: Color(0xFF2D5016),
-                            size: 20,
-                          ),
-                        ],
-                      ),
-                    ),
+                        ),
+                    ],
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'math_theme.dart';
+
 class TransitionPopup extends StatelessWidget {
   const TransitionPopup({
     required this.title,
@@ -44,7 +46,7 @@ class TransitionPopup extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.bold),
+              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w900, color: kMathRed),
             ),
             const SizedBox(height: 12),
             Text(
@@ -57,7 +59,7 @@ class TransitionPopup extends StatelessWidget {
               width: double.infinity,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF7551C7),
+                  backgroundColor: kMathGreenBottom,
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),

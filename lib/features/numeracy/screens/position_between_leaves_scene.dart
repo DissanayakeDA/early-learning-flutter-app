@@ -1,10 +1,15 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
-import '../widgets/wooden_button.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFCE93D8);
 
 class PositionBetweenLeavesScene extends StatefulWidget {
   const PositionBetweenLeavesScene({super.key});
@@ -21,7 +26,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
 
   bool _completed = false;
   String _subtitle = 'මල කොළ දෙක අතරට දාන්න.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
   final String _flowerPath = 'assets/images/math-func/flower-awake.jpg'; // or .png
@@ -30,6 +35,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = PositionAttempt(
       activityId: 'NUM_45_POS_BETWEEN_001',
       ageBand: '4-5',
@@ -46,14 +52,16 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   void dispose() {
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onAccept(String data) {
     _attempt.recordDrop(true);
+    GameSounds.correct();
     setState(() {
       _completed = true;
-      _subtitle = 'හරිම හොඳයි! මල කොළ දෙක අතරයි. 🎉';
+      _subtitle = 'හරිම හොඳයි! මල කොළ දෙක අතරයි.';
       _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       _showSparkle = true;
     });
@@ -68,195 +76,136 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.recordDrop(false);
+    GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් බලමු. මල කොළ දෙක අතරට දාමු. 🤔';
+      _subtitle = 'තව වරක් බලමු. මල කොළ දෙක අතරට දාමු.';
     });
   }
 
-  void _showCompletionPopup() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.95),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 10)),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const Icon(Icons.shield, color: Colors.green, size: 100),
-                    const Icon(Icons.place, color: Colors.white, size: 50),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Place Finder!',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4A2F1D),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'නියමයි! ඔයා තැන් හරිම හොඳින් හඳුනගත්තා.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF795548),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                WoodenButton(
-                  text: 'අවසන් කරමු',
-                  fontSize: 28,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+  void _goToLevelList() {
+    Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Background
-          Image.asset(
-            'assets/images/math-func/picnic-background.png',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[200]),
-          ),
-          Container(color: Colors.white.withOpacity(0.3)),
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 20),
-                MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                
-                Expanded(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Left Leaf
-                      Positioned(
-                        left: MediaQuery.of(context).size.width * 0.15,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 500),
-                          decoration: BoxDecoration(
-                            boxShadow: _completed ? [const BoxShadow(color: Colors.greenAccent, blurRadius: 20)] : [],
-                            borderRadius: BorderRadius.circular(50),
-                          ),
-                          child: _buildLeafImage(),
-                        ),
-                      ),
-                      
-                      // Right Leaf
-                      Positioned(
-                        right: MediaQuery.of(context).size.width * 0.15,
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 500),
-                          decoration: BoxDecoration(
-                            boxShadow: _completed ? [const BoxShadow(color: Colors.greenAccent, blurRadius: 20)] : [],
-                            borderRadius: BorderRadius.circular(50),
-                          ),
-                          child: Transform.scale(
-                            scaleX: -1, // flip horizontally
-                            child: _buildLeafImage(),
-                          ),
-                        ),
-                      ),
-                      
-                      // Drop Target (Between the leaves)
-                      Positioned(
-                        child: DragTarget<String>(
-                          builder: (context, candidateData, rejectedData) {
-                            final bool isHovering = candidateData.isNotEmpty;
-                            return Container(
-                              width: 140,
-                              height: 140,
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg1.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(title: '🍃 අතරට දාමු', accentColor: _kThemeColor),
+                  const SizedBox(height: 8),
+                  MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // Left Leaf
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 500),
                               decoration: BoxDecoration(
-                                color: _completed ? Colors.transparent : (isHovering ? Colors.pink.withOpacity(0.2) : Colors.transparent),
-                                border: _completed 
-                                    ? null 
-                                    : Border.all(color: isHovering ? Colors.pink : Colors.pink.withOpacity(0.3), width: 4, style: BorderStyle.solid),
-                                borderRadius: BorderRadius.circular(70),
+                                boxShadow: _completed ? [const BoxShadow(color: Colors.greenAccent, blurRadius: 20)] : [],
+                                borderRadius: BorderRadius.circular(50),
                               ),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                clipBehavior: Clip.none,
-                                children: [
-                                  if (_completed)
-                                    _buildFlowerImage()
-                                  else if (!isHovering)
-                                    const Text('අතර', style: TextStyle(fontSize: 24, color: Colors.black38, fontWeight: FontWeight.bold)),
-                                  
-                                  if (_showSparkle)
-                                    AnimatedBuilder(
-                                      animation: _sparkleCtrl,
-                                      builder: (context, child) {
-                                        return Positioned(
-                                          top: -20 * (1 - _sparkleCtrl.value),
-                                          child: Opacity(
-                                            opacity: 1 - _sparkleCtrl.value,
-                                            child: const Icon(Icons.star_rounded, color: Colors.amber, size: 60),
-                                          ),
-                                        );
-                                      },
-                                    ),
-                                ],
+                              child: _buildLeafImage(),
+                            ),
+
+                            // Drop Target (Between the leaves)
+                            DragTarget<String>(
+                              builder: (context, candidateData, rejectedData) {
+                                final bool isHovering = candidateData.isNotEmpty;
+                                return Container(
+                                  width: 120,
+                                  height: 120,
+                                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                                  decoration: BoxDecoration(
+                                    color: _completed ? Colors.transparent : (isHovering ? Colors.pink.withOpacity(0.2) : Colors.transparent),
+                                    border: _completed
+                                        ? null
+                                        : Border.all(color: isHovering ? Colors.pink : Colors.pink.withOpacity(0.3), width: 4, style: BorderStyle.solid),
+                                    borderRadius: BorderRadius.circular(60),
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      if (_completed)
+                                        _buildFlowerImage()
+                                      else if (!isHovering)
+                                        const Text('අතර', style: TextStyle(fontSize: 24, color: Colors.black38, fontWeight: FontWeight.bold)),
+
+                                      if (_showSparkle)
+                                        AnimatedBuilder(
+                                          animation: _sparkleCtrl,
+                                          builder: (context, child) {
+                                            return Positioned(
+                                              top: -20 * (1 - _sparkleCtrl.value),
+                                              child: Opacity(
+                                                opacity: 1 - _sparkleCtrl.value,
+                                                child: const Icon(Icons.star_rounded, color: Colors.amber, size: 60),
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              },
+                              onWillAcceptWithDetails: (details) => !_completed,
+                              onAcceptWithDetails: (details) => _onAccept(details.data),
+                            ),
+
+                            // Right Leaf
+                            AnimatedContainer(
+                              duration: const Duration(milliseconds: 500),
+                              decoration: BoxDecoration(
+                                boxShadow: _completed ? [const BoxShadow(color: Colors.greenAccent, blurRadius: 20)] : [],
+                                borderRadius: BorderRadius.circular(50),
                               ),
-                            );
-                          },
-                          onWillAcceptWithDetails: (details) => !_completed,
-                          onAcceptWithDetails: (details) => _onAccept(details.data),
+                              child: Transform.scale(
+                                scaleX: -1, // flip horizontally
+                                child: _buildLeafImage(),
+                              ),
+                            ),
+
+                            // Draggable Flower beside the leaves
+                            if (!_completed)
+                              Padding(
+                                padding: const EdgeInsets.only(left: 16),
+                                child: _buildDraggableFlower(),
+                              ),
+                          ],
                         ),
                       ),
-                    ],
+                    ),
                   ),
-                ),
-                
-                // Draggable Flower at the bottom
-                if (!_completed)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 40),
-                    child: _buildDraggableFlower(),
-                  ),
-              ],
-            ),
-          ),
-          
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _showCompletionPopup),
+                ],
               ),
             ),
-        ],
+
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: _goToLevelList),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -264,11 +213,11 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   Widget _buildLeafImage() {
     return Image.asset(
       _leafPath,
-      width: 150,
-      height: 150,
+      width: 100,
+      height: 100,
       fit: BoxFit.contain,
       errorBuilder: (context, error, stackTrace) {
-        return const Icon(Icons.eco, size: 120, color: Colors.green);
+        return const Icon(Icons.eco, size: 90, color: Colors.green);
       },
     );
   }
@@ -290,14 +239,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     
     final card = Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.pink.withOpacity(0.5), width: 3),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
-        ],
-      ),
+      decoration: mathOptionCardDecoration(Colors.pink),
       child: image,
     );
 

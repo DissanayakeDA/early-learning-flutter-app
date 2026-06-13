@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
+import '../widgets/background_music.dart';
+import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
-import '../widgets/wooden_button.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFF48FB1);
 
 class PatternCreateScene extends StatefulWidget {
   const PatternCreateScene({super.key});
@@ -22,7 +26,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
 
   bool _completed = false;
   String _subtitle = 'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
   int _mistakes = 0;
 
@@ -34,6 +38,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   @override
   void initState() {
     super.initState();
+    BackgroundMusic.start();
     _attempt = PatternCreateAttempt(
       activityId: 'NUM_45_PATTERN_CREATE_001',
       ageBand: '4-5',
@@ -49,12 +54,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   void dispose() {
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
+    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onAccept(int index, String data) {
     if (_completed) return;
 
+    GameSounds.tap();
     setState(() {
       _slots[index] = data;
     });
@@ -78,22 +85,24 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
 
       if (isAB1 || isAB2) {
         _attempt.recordCompletion(_mistakes);
+        GameSounds.correct();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා ලස්සන රටාවක් හැදුවා. 🎉';
+          _subtitle = 'හරිම හොඳයි! ඔයා ලස්සන රටාවක් හැදුවා.';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
           _showSparkle = true;
         });
         _sparkleCtrl.forward(from: 0);
         _successCtrl.forward(from: 0);
-        
+
         Future.delayed(const Duration(milliseconds: 700), () {
           if (mounted) setState(() => _showSparkle = false);
         });
       } else {
         _mistakes++;
+        GameSounds.wrong();
         setState(() {
-          _subtitle = 'මේක රටාවක් නෙවෙයි. එකක් ඇර එකක් තියමු. 🤔';
+          _subtitle = 'මේක රටාවක් නෙවෙයි. එකක් ඇර එකක් තියමු.';
         });
       }
     } else {
@@ -104,114 +113,59 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
     }
   }
 
-  void _showCompletionPopup() {
-    showDialog(
-      context: context,
-      barrierDismissible: false,
-      builder: (context) {
-        return Dialog(
-          backgroundColor: Colors.transparent,
-          child: Container(
-            padding: const EdgeInsets.all(32),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.95),
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: Colors.white, width: 4),
-              boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 20, offset: const Offset(0, 10)),
-              ],
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    const Icon(Icons.shield, color: Colors.blueAccent, size: 100),
-                    const Icon(Icons.star, color: Colors.amber, size: 50),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'Pattern Builder!',
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4A2F1D),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'නියමයි! ඔයා රටා මාවත සම්පූර්ණ කළා.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF795548),
-                  ),
-                ),
-                const SizedBox(height: 32),
-                WoodenButton(
-                  text: 'අවසන් කරමු',
-                  fontSize: 28,
-                  onTap: () {
-                    Navigator.of(context).pop();
-                    Navigator.of(context).pop();
-                  },
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
+  void _goToLevelList() {
+    Navigator.of(context).pop(true);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg5.svg',
+        tint: _kThemeColor,
+        child: Stack(
         fit: StackFit.expand,
         children: [
-          GameAsset(
-            'assets/images/math-func/flower-garden.svg', // Or .jpg
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.orange[100]),
-          ),
-          Container(color: Colors.black.withOpacity(0.15)),
           SafeArea(
             child: Column(
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 4),
+                MathHeaderBar(title: '🎨 රටාව හදමු', accentColor: _kThemeColor),
+                const SizedBox(height: 8),
                 MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                 const Spacer(flex: 2),
-                
+
                 // Slots Area
-                Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.85),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.orangeAccent, width: 4),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: List.generate(4, (index) => _buildDropSlot(index)),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  child: mathGlassCard(
+                    borderColor: _kThemeColor,
+                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(4, (index) => _buildDropSlot(index)),
+                    ),
                   ),
                 ),
-                
+
                 const Spacer(flex: 1),
                 
                 // Draggable Options Area
                 if (!_completed)
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      _buildDraggableSource(_mangoPath),
-                      const SizedBox(width: 40),
-                      _buildDraggableSource(_bananaPath),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    child: mathGlassCard(
+                      borderColor: _kThemeColor,
+                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _buildDraggableSource(_mangoPath),
+                          const SizedBox(width: 40),
+                          _buildDraggableSource(_bananaPath),
+                        ],
+                      ),
+                    ),
                   ),
                   
                 const Spacer(flex: 2),
@@ -225,10 +179,11 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: _showCompletionPopup),
+                child: SharedNextButton(onPressed: _goToLevelList),
               ),
             ),
         ],
+        ),
       ),
     );
   }
@@ -249,7 +204,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
               border: slotContent != null 
                   ? null 
                   : Border.all(color: isHovering ? Colors.orange : Colors.grey, width: 2, style: BorderStyle.solid),
-              borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(12),
             ),
             child: Stack(
               alignment: Alignment.center,
@@ -262,7 +217,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
                 
                 if (_showSparkle && slotContent != null)
                   AnimatedBuilder(
-                    animation: _sparkleCtrl,
+                      animation: _sparkleCtrl,
                     builder: (context, child) {
                       return Positioned(
                         top: -20 * (1 - _sparkleCtrl.value),
@@ -293,14 +248,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
     
     final card = Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.brown.withOpacity(0.5), width: 3),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
-        ],
-      ),
+      decoration: mathOptionCardDecoration(kMathBrownText),
       child: image,
     );
 

@@ -89,8 +89,7 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
     // Configure and start the demo once we know the real board size.
     // A gentler pace (longer per board length) makes the stroke easy for a
     // young child to follow.
-    final durationMs =
-        (geometry.totalLength * 11).clamp(3000, 8000).toInt();
+    final durationMs = (geometry.totalLength * 11).clamp(3000, 8000).toInt();
     _demoController.duration = Duration(milliseconds: durationMs);
     if (!geometry.isEmpty && _phase == _TracePhase.demo) {
       WidgetsBinding.instance.addPostFrameCallback((_) {

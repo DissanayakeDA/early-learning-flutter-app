@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'math_theme.dart';
+
 class WoodenButton extends StatefulWidget {
   const WoodenButton({
     required this.text,
@@ -47,47 +49,28 @@ class _WoodenButtonState extends State<WoodenButton> {
         height: height,
         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
         decoration: BoxDecoration(
-          color: const Color(0xFFDE9B52), // Base wooden color
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: const Color(0xFF5C3A21), width: 4), // Dark brown border
+          color: kMathCream,
+          borderRadius: BorderRadius.circular(kMathOptionRadius),
+          border: Border.all(color: kMathPinkBorder, width: 4),
           boxShadow: const [
             BoxShadow(
-              color: Color(0xFF5C3A21), // Dark brown shadow for 3D effect
-              offset: Offset(0, 6),
+              color: Color(0x33000000),
+              blurRadius: 8,
+              offset: Offset(0, 5),
             ),
           ],
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            // Inner highlights to simulate wood volume
-            Container(
-              decoration: BoxDecoration(
-                border: Border(
-                  top: BorderSide(color: Colors.white.withOpacity(0.3), width: 2),
-                  bottom: BorderSide(color: Colors.black.withOpacity(0.1), width: 2),
-                ),
-              ),
-              child: Text(
-                text,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: fontSize,
-                  fontWeight: FontWeight.w900,
-                  color: const Color(0xFF4A2F1D), // Dark brown text
-                  letterSpacing: 1.5,
-                  shadows: [
-                    Shadow(
-                      color: Colors.white.withOpacity(0.4),
-                      offset: const Offset(1, 1),
-                      blurRadius: 1,
-                    ),
-                  ],
-                ),
-              ),
+        child: Center(
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: fontSize,
+              fontWeight: FontWeight.w900,
+              color: kMathBrownText,
+              letterSpacing: 1.0,
             ),
-          ],
+          ),
         ),
         ),
       ),

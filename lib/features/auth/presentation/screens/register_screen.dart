@@ -7,6 +7,7 @@ import '../widgets/auth_card.dart';
 import '../widgets/bouncing_mascot.dart';
 import '../widgets/kid_button.dart';
 import '../widgets/kid_text_field.dart';
+import '../../../institutes/institute_picker.dart';
 
 /// Registration page that creates the parent account plus their first child
 /// profile in one go (matching the backend's `register-parent` endpoint).
@@ -28,7 +29,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _childName = TextEditingController();
   final _childNickname = TextEditingController();
   final _childAge = TextEditingController();
+  final _childStudentId = TextEditingController();
 
+  // 'MALE' | 'FEMALE' — required, selected via the gender chips below.
+  String? _gender;
+  // Optional institute the first child is linked to (null = none).
+  String? _instituteId;
   bool _loading = false;
   bool _obscure = true;
 
@@ -41,12 +47,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _childName.dispose();
     _childNickname.dispose();
     _childAge.dispose();
+    _childStudentId.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
+    // Gender isn't a form field, so validate it separately.
+    if (_gender == null) {
+      _showError('දරුවාගේ ස්ත්‍රී/පුරුෂ භාවය තෝරන්න (Please select the child\'s gender)');
+      return;
+    }
 
     setState(() => _loading = true);
     try {
@@ -58,8 +70,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _password.text,
         childName: _childName.text,
         childNickname: _childNickname.text,
+        childGender: _gender!,
         childAge: ageText.isEmpty ? null : int.tryParse(ageText),
         gradeLevel: 'NURSERY',
+        instituteId: _instituteId,
+        studentId: _instituteId == null ? null : _childStudentId.text,
       );
       if (!mounted) return;
       Navigator.of(context).pop(result);
@@ -121,7 +136,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       ),
                     ),
                     const SizedBox(height: 22),
-
                     const _SectionLabel(
                         emoji: '👩‍👧', text: 'Parent / දෙමාපිය'),
                     const SizedBox(height: 12),
@@ -173,7 +187,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         onPressed: () => setState(() => _obscure = !_obscure),
                       ),
                     ),
-
                     const SizedBox(height: 22),
                     const _SectionLabel(emoji: '🧒', text: 'Child / දරුවා'),
                     const SizedBox(height: 12),
@@ -192,6 +205,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       label: 'Nickname (optional)',
                       icon: Icons.emoji_emotions_rounded,
                       textInputAction: TextInputAction.next,
+                    ),
+                    const SizedBox(height: 14),
+                    _GenderSelector(
+                      value: _gender,
+                      onChanged: (g) => setState(() => _gender = g),
                     ),
                     const SizedBox(height: 14),
                     KidTextField(
@@ -213,6 +231,28 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 14),
                     const _GradeChip(),
+                    const SizedBox(height: 14),
+                    InstitutePicker(
+                      authService: widget.authService,
+                      selectedId: _instituteId,
+                      label: 'Institute  •  ආයතනය',
+                      onChanged: (id) => setState(() => _instituteId = id),
+                    ),
+                    // When an institute is chosen the parent must supply the
+                    // student ID it issued; the backend checks it against the
+                    // teacher's uploaded roster before creating the account.
+                    if (_instituteId != null) ...[
+                      const SizedBox(height: 14),
+                      KidTextField(
+                        controller: _childStudentId,
+                        label: 'Student ID  •  සිසු අංකය',
+                        icon: Icons.badge_rounded,
+                        textInputAction: TextInputAction.done,
+                        validator: (v) => (v == null || v.trim().isEmpty)
+                            ? 'ආයතනය ලබා දුන් සිසු අංකය ඇතුළත් කරන්න'
+                            : null,
+                      ),
+                    ],
 
                     const SizedBox(height: 26),
                     KidButton(
@@ -277,6 +317,108 @@ class _SectionLabel extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Two big, kid-friendly toggle cards for choosing the child's gender.
+/// [value] is 'MALE' | 'FEMALE' | null (nothing selected yet).
+class _GenderSelector extends StatelessWidget {
+  const _GenderSelector({required this.value, required this.onChanged});
+
+  final String? value;
+  final ValueChanged<String> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            'Gender / ස්ත්‍රී–පුරුෂ භාවය',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Colors.black.withValues(alpha: 0.55),
+            ),
+          ),
+        ),
+        Row(
+          children: [
+            Expanded(
+              child: _GenderOption(
+                emoji: '👦',
+                label: 'Boy  •  පිරිමි',
+                selected: value == 'MALE',
+                onTap: () => onChanged('MALE'),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _GenderOption(
+                emoji: '👧',
+                label: 'Girl  •  ගැහැණු',
+                selected: value == 'FEMALE',
+                onTap: () => onChanged('FEMALE'),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+class _GenderOption extends StatelessWidget {
+  const _GenderOption({
+    required this.emoji,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String emoji;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+        decoration: BoxDecoration(
+          color: selected ? const Color(0xFFD8F5EC) : Colors.white,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected
+                ? const Color(0xFF0D8B6F)
+                : const Color(0xFF0D8B6F).withValues(alpha: 0.2),
+            width: 2,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 30)),
+            const SizedBox(height: 6),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w800,
+                color: selected
+                    ? const Color(0xFF0D5C49)
+                    : Colors.black.withValues(alpha: 0.6),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
