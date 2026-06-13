@@ -34,6 +34,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
   final List<SortItem> _squareBox = [];
   final List<SortItem> _triangleBox = [];
 
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final SortShapeAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -172,7 +173,10 @@ class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProvider
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+                child: SharedNextButton(
+                  onPressed: () => Navigator.of(context)
+                      .pop(_attempt.toResult(_stopwatch.elapsed.inSeconds)),
+                ),
               ),
             ),
         ],

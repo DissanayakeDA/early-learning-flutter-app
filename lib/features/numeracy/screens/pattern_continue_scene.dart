@@ -16,6 +16,7 @@ class PatternContinueScene extends StatefulWidget {
 }
 
 class _PatternContinueSceneState extends State<PatternContinueScene> with TickerProviderStateMixin {
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final PatternContinueAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -77,11 +78,13 @@ class _PatternContinueSceneState extends State<PatternContinueScene> with Ticker
   }
 
   Future<void> _goToNextSubLevel() async {
-    final result = await Navigator.of(context).push<bool>(
+    // Merge this sub-level's result with the rest of the pattern chain.
+    final own = _attempt.toResult(_stopwatch.elapsed.inSeconds);
+    final result = await Navigator.of(context).push<MathActivityResult?>(
       MaterialPageRoute(builder: (_) => const PatternFixScene()),
     );
     if (!context.mounted) return;
-    Navigator.of(context).pop(result);
+    Navigator.of(context).pop(own.merge(result));
   }
 
   @override

@@ -18,6 +18,7 @@ class PatternCreateScene extends StatefulWidget {
 }
 
 class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProviderStateMixin {
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final PatternCreateAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -113,7 +114,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   }
 
   void _goToLevelList() {
-    Navigator.of(context).pop(true);
+    Navigator.of(context).pop(_attempt.toResult(_stopwatch.elapsed.inSeconds));
   }
 
   @override

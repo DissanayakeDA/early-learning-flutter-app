@@ -25,6 +25,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
   bool _completed = false;
 
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final MatchNumberAttempt _attempt;
 
   late final AnimationController _successCtrl;
@@ -148,7 +149,10 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+                child: SharedNextButton(
+                  onPressed: () => Navigator.of(context)
+                      .pop(_attempt.toResult(_stopwatch.elapsed.inSeconds)),
+                ),
               ),
             ),
         ],

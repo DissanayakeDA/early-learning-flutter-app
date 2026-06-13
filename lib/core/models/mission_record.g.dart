@@ -37,38 +37,53 @@ const MissionRecordSchema = CollectionSchema(
       name: r'childId',
       type: IsarType.string,
     ),
-    r'durationSeconds': PropertySchema(
+    r'clientRecordId': PropertySchema(
       id: 4,
+      name: r'clientRecordId',
+      type: IsarType.string,
+    ),
+    r'domain': PropertySchema(
+      id: 5,
+      name: r'domain',
+      type: IsarType.string,
+    ),
+    r'durationSeconds': PropertySchema(
+      id: 6,
       name: r'durationSeconds',
       type: IsarType.long,
     ),
+    r'failedAttempts': PropertySchema(
+      id: 7,
+      name: r'failedAttempts',
+      type: IsarType.long,
+    ),
     r'isCompleted': PropertySchema(
-      id: 5,
+      id: 8,
       name: r'isCompleted',
       type: IsarType.bool,
     ),
     r'isSynced': PropertySchema(
-      id: 6,
+      id: 9,
       name: r'isSynced',
       type: IsarType.bool,
     ),
     r'lastPlayedAt': PropertySchema(
-      id: 7,
+      id: 10,
       name: r'lastPlayedAt',
       type: IsarType.dateTime,
     ),
     r'missionId': PropertySchema(
-      id: 8,
+      id: 11,
       name: r'missionId',
       type: IsarType.string,
     ),
     r'score': PropertySchema(
-      id: 9,
+      id: 12,
       name: r'score',
       type: IsarType.long,
     ),
     r'themeId': PropertySchema(
-      id: 10,
+      id: 13,
       name: r'themeId',
       type: IsarType.string,
     )
@@ -133,6 +148,8 @@ int _missionRecordEstimateSize(
     }
   }
   bytesCount += 3 + object.childId.length * 3;
+  bytesCount += 3 + object.clientRecordId.length * 3;
+  bytesCount += 3 + object.domain.length * 3;
   bytesCount += 3 + object.missionId.length * 3;
   bytesCount += 3 + object.themeId.length * 3;
   return bytesCount;
@@ -148,13 +165,16 @@ void _missionRecordSerialize(
   writer.writeString(offsets[1], object.artifactRemoteUrl);
   writer.writeLong(offsets[2], object.attempts);
   writer.writeString(offsets[3], object.childId);
-  writer.writeLong(offsets[4], object.durationSeconds);
-  writer.writeBool(offsets[5], object.isCompleted);
-  writer.writeBool(offsets[6], object.isSynced);
-  writer.writeDateTime(offsets[7], object.lastPlayedAt);
-  writer.writeString(offsets[8], object.missionId);
-  writer.writeLong(offsets[9], object.score);
-  writer.writeString(offsets[10], object.themeId);
+  writer.writeString(offsets[4], object.clientRecordId);
+  writer.writeString(offsets[5], object.domain);
+  writer.writeLong(offsets[6], object.durationSeconds);
+  writer.writeLong(offsets[7], object.failedAttempts);
+  writer.writeBool(offsets[8], object.isCompleted);
+  writer.writeBool(offsets[9], object.isSynced);
+  writer.writeDateTime(offsets[10], object.lastPlayedAt);
+  writer.writeString(offsets[11], object.missionId);
+  writer.writeLong(offsets[12], object.score);
+  writer.writeString(offsets[13], object.themeId);
 }
 
 MissionRecord _missionRecordDeserialize(
@@ -168,14 +188,17 @@ MissionRecord _missionRecordDeserialize(
   object.artifactRemoteUrl = reader.readStringOrNull(offsets[1]);
   object.attempts = reader.readLong(offsets[2]);
   object.childId = reader.readString(offsets[3]);
-  object.durationSeconds = reader.readLong(offsets[4]);
+  object.clientRecordId = reader.readString(offsets[4]);
+  object.domain = reader.readString(offsets[5]);
+  object.durationSeconds = reader.readLong(offsets[6]);
+  object.failedAttempts = reader.readLong(offsets[7]);
   object.id = id;
-  object.isCompleted = reader.readBool(offsets[5]);
-  object.isSynced = reader.readBool(offsets[6]);
-  object.lastPlayedAt = reader.readDateTime(offsets[7]);
-  object.missionId = reader.readString(offsets[8]);
-  object.score = reader.readLong(offsets[9]);
-  object.themeId = reader.readString(offsets[10]);
+  object.isCompleted = reader.readBool(offsets[8]);
+  object.isSynced = reader.readBool(offsets[9]);
+  object.lastPlayedAt = reader.readDateTime(offsets[10]);
+  object.missionId = reader.readString(offsets[11]);
+  object.score = reader.readLong(offsets[12]);
+  object.themeId = reader.readString(offsets[13]);
   return object;
 }
 
@@ -195,18 +218,24 @@ P _missionRecordDeserializeProp<P>(
     case 3:
       return (reader.readString(offset)) as P;
     case 4:
-      return (reader.readLong(offset)) as P;
-    case 5:
-      return (reader.readBool(offset)) as P;
-    case 6:
-      return (reader.readBool(offset)) as P;
-    case 7:
-      return (reader.readDateTime(offset)) as P;
-    case 8:
       return (reader.readString(offset)) as P;
-    case 9:
+    case 5:
+      return (reader.readString(offset)) as P;
+    case 6:
       return (reader.readLong(offset)) as P;
+    case 7:
+      return (reader.readLong(offset)) as P;
+    case 8:
+      return (reader.readBool(offset)) as P;
+    case 9:
+      return (reader.readBool(offset)) as P;
     case 10:
+      return (reader.readDateTime(offset)) as P;
+    case 11:
+      return (reader.readString(offset)) as P;
+    case 12:
+      return (reader.readLong(offset)) as P;
+    case 13:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -900,6 +929,278 @@ extension MissionRecordQueryFilter
   }
 
   QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'clientRecordId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'clientRecordId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'clientRecordId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'clientRecordId',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'clientRecordId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'clientRecordId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'clientRecordId',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'clientRecordId',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'clientRecordId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      clientRecordIdIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'clientRecordId',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainEqualTo(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'domain',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainGreaterThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'domain',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainLessThan(
+    String value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'domain',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainBetween(
+    String lower,
+    String upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'domain',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'domain',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'domain',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'domain',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainMatches(String pattern, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'domain',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'domain',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      domainIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'domain',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
       durationSecondsEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -947,6 +1248,62 @@ extension MissionRecordQueryFilter
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.between(
         property: r'durationSeconds',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      failedAttemptsEqualTo(int value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'failedAttempts',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      failedAttemptsGreaterThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'failedAttempts',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      failedAttemptsLessThan(
+    int value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'failedAttempts',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterFilterCondition>
+      failedAttemptsBetween(
+    int lower,
+    int upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'failedAttempts',
         lower: lower,
         includeLower: includeLower,
         upper: upper,
@@ -1476,6 +1833,32 @@ extension MissionRecordQuerySortBy
   }
 
   QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      sortByClientRecordId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'clientRecordId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      sortByClientRecordIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'clientRecordId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy> sortByDomain() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'domain', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy> sortByDomainDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'domain', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
       sortByDurationSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'durationSeconds', Sort.asc);
@@ -1486,6 +1869,20 @@ extension MissionRecordQuerySortBy
       sortByDurationSecondsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'durationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      sortByFailedAttempts() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'failedAttempts', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      sortByFailedAttemptsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'failedAttempts', Sort.desc);
     });
   }
 
@@ -1623,6 +2020,32 @@ extension MissionRecordQuerySortThenBy
   }
 
   QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      thenByClientRecordId() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'clientRecordId', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      thenByClientRecordIdDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'clientRecordId', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy> thenByDomain() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'domain', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy> thenByDomainDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'domain', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
       thenByDurationSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'durationSeconds', Sort.asc);
@@ -1633,6 +2056,20 @@ extension MissionRecordQuerySortThenBy
       thenByDurationSecondsDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'durationSeconds', Sort.desc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      thenByFailedAttempts() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'failedAttempts', Sort.asc);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QAfterSortBy>
+      thenByFailedAttemptsDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'failedAttempts', Sort.desc);
     });
   }
 
@@ -1758,9 +2195,31 @@ extension MissionRecordQueryWhereDistinct
   }
 
   QueryBuilder<MissionRecord, MissionRecord, QDistinct>
+      distinctByClientRecordId({bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'clientRecordId',
+          caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QDistinct> distinctByDomain(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'domain', caseSensitive: caseSensitive);
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QDistinct>
       distinctByDurationSeconds() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'durationSeconds');
+    });
+  }
+
+  QueryBuilder<MissionRecord, MissionRecord, QDistinct>
+      distinctByFailedAttempts() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'failedAttempts');
     });
   }
 
@@ -1839,9 +2298,28 @@ extension MissionRecordQueryProperty
     });
   }
 
+  QueryBuilder<MissionRecord, String, QQueryOperations>
+      clientRecordIdProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'clientRecordId');
+    });
+  }
+
+  QueryBuilder<MissionRecord, String, QQueryOperations> domainProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'domain');
+    });
+  }
+
   QueryBuilder<MissionRecord, int, QQueryOperations> durationSecondsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'durationSeconds');
+    });
+  }
+
+  QueryBuilder<MissionRecord, int, QQueryOperations> failedAttemptsProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'failedAttempts');
     });
   }
 

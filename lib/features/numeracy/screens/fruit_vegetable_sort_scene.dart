@@ -37,6 +37,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   final List<SortItem> _fruitBasket = [];
   final List<SortItem> _vegBasket = [];
 
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final SortingAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -99,7 +100,9 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        Navigator.of(context).pop(_attempt.toResult(_stopwatch.elapsed.inSeconds));
+      }
     });
   }
 

@@ -63,6 +63,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
 
   final Set<ShapeType> _placed = {};
   ShapeType? _hoveringZone;           // which zone is the drag currently over
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final ShapeAttempt _attempt;
 
   late final AnimationController _successCtrl;
@@ -451,7 +452,9 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       _celebrationCtrl.forward(from: 0);
     }
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        Navigator.of(context).pop(_attempt.toResult(_stopwatch.elapsed.inSeconds));
+      }
     });
   }
 

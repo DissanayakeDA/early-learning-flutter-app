@@ -8,6 +8,7 @@ import 'position_under_table_scene.dart';
 
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
+import '../models/activity_attempt.dart';
 import '../models/math_level_progress.dart';
 import '../models/math_summary.dart';
 import '../widgets/bright_steps_level_map.dart';
@@ -104,11 +105,15 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     if (_loading) return false;
     if (index >= _kZoneSlugs.length) return false;
 
-    final completed = await Navigator.of(context).push<bool>(
+    // Scenes wired for analytics return a [MathActivityResult]; any others
+    // still return a bare `true`.
+    final result = await Navigator.of(context).push<Object?>(
       MaterialPageRoute(builder: (_) => _sceneBuilders[index]()),
     );
 
-    if (completed != true) return false;
+    final attempt = result is MathActivityResult ? result : null;
+    final completed = attempt != null || result == true;
+    if (!completed) return false;
 
     if (_childId != null) {
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
@@ -118,7 +123,13 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
       final actId = p?.activityId ?? _kZoneSlugs[index];
       debugPrint('[Age45] scene $index (${_kZoneSlugs[index]}) completed, calling completeActivity(childId=$_childId, activityId=$actId)');
       try {
-        await _mathService.completeActivity(_childId!, actId);
+        await _mathService.completeActivity(
+          _childId!,
+          actId,
+          tries: attempt?.tries ?? 1,
+          fails: attempt?.fails ?? 0,
+          durationSeconds: attempt?.durationSeconds ?? 0,
+        );
         debugPrint('[Age45] completeActivity succeeded for $actId');
       } catch (e, st) {
         debugPrint('[Age45] completeActivity FAILED for $actId: $e\n$st');

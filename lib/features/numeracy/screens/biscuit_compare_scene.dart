@@ -15,6 +15,7 @@ class BiscuitCompareScene extends StatefulWidget {
 }
 
 class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final ActivityAttempt _attempt;
 
   bool _answered = false;
@@ -110,7 +111,10 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
             Positioned(
               bottom: 24,
               right: 24,
-              child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+              child: SharedNextButton(
+                onPressed: () => Navigator.of(context)
+                    .pop(_attempt.toResult(_stopwatch.elapsed.inSeconds)),
+              ),
             ),
         ],
       ),

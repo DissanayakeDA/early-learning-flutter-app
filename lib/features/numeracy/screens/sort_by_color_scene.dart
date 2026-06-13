@@ -34,6 +34,7 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
   final List<SortItem> _yellowBasket = [];
   final List<SortItem> _greenBasket = [];
 
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final SortColorAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -172,11 +173,14 @@ class _SortByColorSceneState extends State<SortByColorScene> with TickerProvider
               child: ScaleTransition(
                 scale: _successAnim,
                 child: SharedNextButton(onPressed: () async {
-                  final result = await Navigator.of(context).push<bool>(
+                  // Merge this sort's result with the next chained scene's.
+                  final own = _attempt.toResult(_stopwatch.elapsed.inSeconds);
+                  final result = await Navigator.of(context)
+                      .push<MathActivityResult?>(
                     MaterialPageRoute(builder: (_) => const SortByShapeScene()),
                   );
                   if (!context.mounted) return;
-                  Navigator.of(context).pop(result);
+                  Navigator.of(context).pop(own.merge(result));
                 }),
               ),
             ),

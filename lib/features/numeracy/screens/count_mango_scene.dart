@@ -25,6 +25,7 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
   String _mascotAsset = 'assets/images/math-func/bunny.jpg';
   bool _completed = false;
 
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final CountAttempt _attempt;
   final List<bool> _tappedMangoes = List.generate(7, (_) => false);
   final List<int?> _countBubble = List.generate(7, (_) => null);
@@ -143,11 +144,16 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
                 scale: _successAnim,
                 child: SharedNextButton(
                   onPressed: () async {
-                    final result = await Navigator.of(context).push<bool>(
+                    // Snapshot this scene's own result before pushing the next
+                    // scene in the chain, then merge the two so the level's
+                    // analytics include both halves' wrong attempts and time.
+                    final own = _attempt.toResult(_stopwatch.elapsed.inSeconds);
+                    final result = await Navigator.of(context)
+                        .push<MathActivityResult?>(
                       MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
                     );
                     if (!context.mounted) return;
-                    Navigator.of(context).pop(result);
+                    Navigator.of(context).pop(own.merge(result));
                   },
                 ),
               ),

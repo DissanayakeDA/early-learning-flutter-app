@@ -25,6 +25,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   final List<bool> _seedPlaced = List.filled(_count, false);
 
   late final BirdFeedingAttempt _attempt;
+  final Stopwatch _stopwatch = Stopwatch();
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
   late final AnimationController _celebrationCtrl;
@@ -38,6 +39,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   void initState() {
     super.initState();
     BackgroundMusic.start();
+    _stopwatch.start();
     _attempt = BirdFeedingAttempt(
       activityId: 'NUM_FEED_BIRDS_001',
       ageBand: '3-4',
@@ -67,12 +69,24 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     super.dispose();
   }
 
+  MathActivityResult _buildResult() {
+    if (_stopwatch.isRunning) _stopwatch.stop();
+    // One "try" per wrong drop plus the successful completion; fails are the
+    // wrong drops the child made before getting it right.
+    return MathActivityResult(
+      tries: _attempt.wrongDrops + 1,
+      fails: _attempt.wrongDrops,
+      durationSeconds: _stopwatch.elapsed.inSeconds,
+      status: _attempt.status,
+    );
+  }
+
   void _onNextPressed() {
     if (_celebrating) return;
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) Navigator.of(context).pop(_buildResult());
     });
   }
 
@@ -88,6 +102,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
 
     if (_attempt.correctDrops == _count) {
       _attempt.recordCompletion();
+      _stopwatch.stop();
       setState(() {
         _completed = true;
         _subtitle = 'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම බීජ ලැබුණා.';

@@ -17,6 +17,7 @@ class PositionBetweenLeavesScene extends StatefulWidget {
 }
 
 class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene> with TickerProviderStateMixin {
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final PositionAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -81,7 +82,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   }
 
   void _goToLevelList() {
-    Navigator.of(context).pop(true);
+    Navigator.of(context).pop(_attempt.toResult(_stopwatch.elapsed.inSeconds));
   }
 
   @override

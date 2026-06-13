@@ -9,6 +9,7 @@ import 'build_shape_house_scene.dart';
 
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
+import '../models/activity_attempt.dart';
 import '../models/math_level_progress.dart';
 import '../models/math_summary.dart';
 import '../widgets/bright_steps_level_map.dart';
@@ -107,11 +108,15 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
     if (_loading) return false;
     if (index >= _kLevelSlugs.length) return false;
 
-    final completed = await Navigator.of(context).push<bool>(
+    // Scenes wired for analytics return a [MathActivityResult]; the others
+    // still return a bare `true` until they're migrated.
+    final result = await Navigator.of(context).push<Object?>(
       MaterialPageRoute(builder: (_) => _sceneBuilders[index]()),
     );
 
-    if (completed != true) return false;
+    final attempt = result is MathActivityResult ? result : null;
+    final completed = attempt != null || result == true;
+    if (!completed) return false;
 
     if (_childId != null) {
       try {
@@ -120,7 +125,13 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
           orElse: () => null,
         );
         final actId = p?.activityId ?? _kLevelSlugs[index];
-        await _mathService.completeActivity(_childId!, actId);
+        await _mathService.completeActivity(
+          _childId!,
+          actId,
+          tries: attempt?.tries ?? 1,
+          fails: attempt?.fails ?? 0,
+          durationSeconds: attempt?.durationSeconds ?? 0,
+        );
       } catch (_) {
         // Ignore network errors — progress will reconcile on next load.
       }

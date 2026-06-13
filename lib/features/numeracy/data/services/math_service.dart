@@ -33,8 +33,23 @@ class MathService {
   }
 
   /// POST /math/progress/:childId/complete
-  Future<void> completeActivity(String childId, String activityId) async {
-    await _post('/math/progress/$childId/complete', {'activityId': activityId});
+  ///
+  /// [tries]/[fails]/[durationSeconds] carry the real attempt data so the
+  /// parent analytics report reflects wrong attempts and time taken instead of
+  /// the old hardcoded 1 / 0 / 0.
+  Future<void> completeActivity(
+    String childId,
+    String activityId, {
+    int tries = 1,
+    int fails = 0,
+    int durationSeconds = 0,
+  }) async {
+    await _post('/math/progress/$childId/complete', {
+      'activityId': activityId,
+      'tries': tries,
+      'fails': fails,
+      'durationSeconds': durationSeconds,
+    });
   }
 
   // ── Internals ────────────────────────────────────────────────────────────

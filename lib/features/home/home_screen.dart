@@ -9,6 +9,7 @@ import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
+import '../parent_dashboard/parent_dashboard_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
@@ -231,6 +232,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: _CornerMenu(
                   open: _menuOpen,
                   onToggle: _toggleMenu,
+                  onReports: () => _openFromMenu(const ParentDashboardScreen()),
                   onProfile: () => _openFromMenu(const ProfileScreen()),
                   onSettings: () => _openFromMenu(const SettingsScreen()),
                 ),
@@ -252,12 +254,14 @@ class _CornerMenu extends StatelessWidget {
   const _CornerMenu({
     required this.open,
     required this.onToggle,
+    required this.onReports,
     required this.onProfile,
     required this.onSettings,
   });
 
   final bool open;
   final VoidCallback onToggle;
+  final VoidCallback onReports;
   final VoidCallback onProfile;
   final VoidCallback onSettings;
 
@@ -313,6 +317,13 @@ class _CornerMenu extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
+                      _MenuAction(
+                        icon: Icons.insights_rounded,
+                        label: 'වාර්තා',
+                        colors: const [Color(0xFFFFA94D), Color(0xFFE8590C)],
+                        onTap: onReports,
+                      ),
+                      const SizedBox(height: 10),
                       _MenuAction(
                         icon: Icons.person_rounded,
                         label: 'ගිණුම',

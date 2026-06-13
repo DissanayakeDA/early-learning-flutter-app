@@ -36,6 +36,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   late final Animation<double> _successAnim;
   late final AnimationController _celebrationCtrl;
 
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final ActivityAttempt _attempt;
 
   bool _answered = false;
@@ -104,7 +105,9 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (mounted) {
+        Navigator.of(context).pop(_attempt.toResult(_stopwatch.elapsed.inSeconds));
+      }
     });
   }
 

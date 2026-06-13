@@ -43,6 +43,7 @@ class ShapeThreeSidesScene extends StatefulWidget {
 
 class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     with TickerProviderStateMixin {
+  final Stopwatch _stopwatch = Stopwatch()..start();
   late final ShapeThreeSidesAttempt _attempt;
   late final AnimationController _successCtrl;
   late final Animation<double> _successAnim;
@@ -195,7 +196,10 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+                child: SharedNextButton(
+                  onPressed: () => Navigator.of(context)
+                      .pop(_attempt.toResult(_stopwatch.elapsed.inSeconds)),
+                ),
               ),
             ),
           if (_completed) _buildSuccessOverlay(),
