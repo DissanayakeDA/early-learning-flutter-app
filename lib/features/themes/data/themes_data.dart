@@ -157,4 +157,28 @@ final List<ThemeModule> themesData = [
       ),
     ],
   ),
+  ThemeModule(
+    id: 'THEME_VESAK',
+    title: 'Vesak Festival',
+    sinhalaTitle: 'වෙසක් සිරි',
+    icon: 'assets/images/vesak_counting_bg.png',
+    description: 'වෙසක් උත්සවයේ සුන්දරත්වය අත්විඳිමු.',
+    activities: [],
+  ),
+  ThemeModule(
+    id: 'THEME_CHRISTMAS',
+    title: 'Christmas',
+    sinhalaTitle: 'නත්තල්',
+    icon: 'assets/images/christmas_counting_bg_no_gifts.png',
+    description: 'නත්තල් අසිරිය සමඟ ඉගෙන ගනිමු.',
+    activities: [],
+  ),
+  ThemeModule(
+    id: 'THEME_DEEPAWALI',
+    title: 'Deepawali',
+    sinhalaTitle: 'දීපාවලි',
+    icon: 'assets/images/deepawali_counting_bg_new.png',
+    description: 'දීපාවලි ආලෝකයත් එක්ක විනෝද වෙමු.',
+    activities: [],
+  ),
 ];

@@ -5,6 +5,8 @@ import '../../../core/models/theme_model.dart';
 import '../../../core/models/mission_model.dart';
 import '../../../core/services/audio_playback_service.dart';
 import '../../missions/screens/mission_screen.dart';
+import '../../themes/presentation/widgets/fairy_instruction.dart';
+
 
 class ThemeIntroScreen extends ConsumerStatefulWidget {
   final ThemeModel theme;
@@ -30,21 +32,8 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
     _btnScale = Tween<double>(begin: 1.0, end: 1.1).animate(
       CurvedAnimation(parent: _btnController, curve: Curves.easeInOut),
     );
-
-    // Play voice prompt on load
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playThemeIntroAudio();
-    });
   }
 
-  Future<void> _playThemeIntroAudio() async {
-    try {
-      final audioService = ref.read(audioPlaybackProvider);
-      await audioService.playAssetAudio('audio/story_01/prompt.mp3');
-    } catch (e) {
-      // Ignored for demo since we don't have actual mp3 files yet
-    }
-  }
 
   @override
   void dispose() {
@@ -252,7 +241,7 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
                           Icon(Icons.play_arrow_rounded, color: Colors.white, size: 40),
                           SizedBox(width: 8),
                           Text(
-                            "Let's Play!",
+                            "දැන් පටන්ගමු",
                             style: TextStyle(
                               fontSize: 28,
                               fontWeight: FontWeight.bold,
@@ -268,6 +257,13 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
                 const SizedBox(height: 60),
               ],
             ),
+          ),
+          
+          // Fairy overlay that appears and gives instructions
+          Positioned(
+            bottom: 120, // Near the Let's Play button
+            right: 30,
+            child: const FairyInstruction(audioPath: 'audio/fairy_lets_play.mp3'),
           ),
         ],
       ),
