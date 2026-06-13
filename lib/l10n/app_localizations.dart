@@ -120,6 +120,12 @@ abstract class AppLocalizations {
   /// **'My Village'**
   String get myVillage;
 
+  /// No description provided for @mySchool.
+  ///
+  /// In en, this message translates to:
+  /// **'My School'**
+  String get mySchool;
+
   /// No description provided for @theMarket.
   ///
   /// In en, this message translates to:

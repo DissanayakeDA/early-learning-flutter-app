@@ -31,6 +31,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
     super.initState();
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     if (isSchool) {
       _items = {
         'pencil': 'pencilcase',
@@ -62,6 +63,41 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         'board': 'assets/images/blackboard_real.png',
         'desk': 'assets/images/empty_desk_with_books.png',
       };
+    } else if (isMarket) {
+      _items = {
+        'apple': 'fruit_basket',
+        'banana': 'fruit_basket',
+        'mango': 'fruit_basket',
+        'carrot': 'veg_basket',
+        'pumpkin': 'veg_basket',
+        'cabbage': 'veg_basket',
+      };
+      _itemEmojis = {
+        'apple': '🍎',
+        'banana': '🍌',
+        'mango': '🥭',
+        'carrot': '🥕',
+        'pumpkin': '🎃',
+        'cabbage': '🥬',
+      };
+      _itemImages = {
+        'apple': 'assets/images/fruit_apple.png',
+        'banana': 'assets/images/fruit_banana.png',
+        'mango': 'assets/images/fruit_mango.png',
+        'carrot': 'assets/images/veg_carrot.png',
+        'pumpkin': 'assets/images/veg_pumpkin.png',
+        'cabbage': 'assets/images/veg_cabbage.png',
+      };
+      _targetLabels = {
+        'fruit_basket': 'පළතුරු කූඩය',
+        'veg_basket': 'එළවළු කූඩය',
+      };
+      _targetImages = {
+        'fruit_basket': 'assets/images/target_fruit_basket.png',
+        'veg_basket': 'assets/images/target_veg_basket.png',
+      };
+      _targetIcons = {};
+      _instruction = "පළතුරු සහ එළවළු වෙන් කරමු.";
     } else if (isVillage) {
       _items = {
         'cow': 'animals',
@@ -144,11 +180,11 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
             builder: (_) => FeedbackPopup(
               isSuccess: true,
               onAction: () {
-                // Route to next game (Listening Mission)
+                // Route to next game (Listening Mission, or skip to Finding for Market)
                 final nextMission = MissionModel()
                   ..missionId = 'M_DEMO_003'
                   ..themeId = widget.mission.themeId
-                  ..activityType = 'listening_game';
+                  ..activityType = widget.mission.themeId == 'THEME_MARKET' ? 'finding_game' : 'listening_game';
                   
                 Navigator.of(context).pushReplacement(
                   MaterialPageRoute(builder: (_) => MissionScreen(mission: nextMission)),
@@ -174,11 +210,13 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
   Widget build(BuildContext context) {
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
           image: AssetImage(isVillage ? 'assets/images/village_finding_bg.png'
               : isSchool ? 'assets/images/adventure_map_bg.png'
+              : isMarket ? 'assets/images/market_counting_bg.png'
               : 'assets/images/sorting_bg_purple.png'),
           fit: BoxFit.cover,
         ),
@@ -205,6 +243,16 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                 ),
               ),
             )
+          else if (isMarket)
+            Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Colors.orange.withOpacity(0.25), Colors.amberAccent.withOpacity(0.15)],
+                  begin: Alignment.topRight,
+                  end: Alignment.bottomLeft,
+                ),
+              ),
+            )
           else
             Container(color: Colors.black.withOpacity(0.3)),
           
@@ -216,19 +264,20 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                 decoration: BoxDecoration(
                   color: isVillage ? Colors.green.shade900.withOpacity(0.85)
                       : isSchool ? Colors.purple.shade800.withOpacity(0.8)
+                      : isMarket ? const Color(0xFFE0F2F1).withOpacity(0.95)
                       : Colors.white.withOpacity(0.85),
                   borderRadius: BorderRadius.circular(30),
                   boxShadow: [
-                    BoxShadow(color: Colors.purpleAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
+                    BoxShadow(color: isMarket ? Colors.tealAccent.withOpacity(0.8) : Colors.purpleAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
                   ],
-                  border: Border.all(color: Colors.purpleAccent.shade100, width: 3),
+                  border: Border.all(color: isMarket ? Colors.tealAccent.shade400 : Colors.purpleAccent.shade100, width: 3),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
                       padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: Colors.purple.shade100, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: isMarket ? Colors.teal.shade100 : Colors.purple.shade100, shape: BoxShape.circle),
                       child: const DragAndDropIcon(),
                     ),
                     const SizedBox(width: 12),
@@ -238,7 +287,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                         style: TextStyle(
                           fontSize: 22, 
                           fontWeight: FontWeight.w900, 
-                          color: isVillage ? Colors.greenAccent : (isSchool ? Colors.white : Colors.deepPurple),
+                          color: isVillage ? Colors.greenAccent : (isSchool ? Colors.white : (isMarket ? Colors.teal.shade900 : Colors.deepPurple)),
                         ),
                         textAlign: TextAlign.center,
                       ),
