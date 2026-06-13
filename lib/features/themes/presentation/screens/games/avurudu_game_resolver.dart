@@ -26,11 +26,11 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
     case 'avurudu_moon':
       return AvuruduMoonGame(activity: activity, module: module);
     case 'avurudu_dawn':
-      return AvuruduDawnGame(activity: activity, module: module);
+      return AvuruduHearthGame(activity: activity, module: module);
     case 'avurudu_temple':
       return AvuruduTempleGame(activity: activity, module: module);
     case 'avurudu_hearth':
-      return AvuruduHearthGame(activity: activity, module: module);
+      return AvuruduDawnGame(activity: activity, module: module);
     case 'avurudu_table':
       return AvuruduWorkGame(activity: activity, module: module);
     case 'avurudu_sweets':

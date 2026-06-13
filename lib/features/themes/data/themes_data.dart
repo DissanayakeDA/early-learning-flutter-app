@@ -15,7 +15,7 @@ final List<ThemeModule> themesData = [
         description: 'කොහා සහ මල් සෙවීම',
         gameType: ThemeGameType.custom,
         voicePrompt:
-            'ගස් අතු අතර හැංගිලා ඉන්න කොහා කුරුල්ලාවයි, එරබදු මල් 3යි හොයාගමු!',
+            'ගස් අතු අතර හැංගිලා ඉන්න කොහා කුරුල්ලාවයි, එරබදු මල් 2යි හොයාගමු!',
         gameData: {},
       ),
       ThemeActivity(
@@ -42,7 +42,7 @@ final List<ThemeModule> themesData = [
         description: 'අවුරුදු උදාව',
         gameType: ThemeGameType.custom,
         voicePrompt:
-            'අවුරුද්ද උදාවෙද්දී කිරි උතුරවන්න ඕන බඩු ටික ලිප ළඟට ඇදලා දාමු!',
+            'අලුත් අවුරුදු උදාවේදී කිරි උතුරවන්න අවශ්‍ය බඩු ටික වර්ග කරලා එකතු කරමු!',
         gameData: {},
       ),
       ThemeActivity(

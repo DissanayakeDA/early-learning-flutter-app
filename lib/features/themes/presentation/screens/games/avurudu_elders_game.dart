@@ -28,6 +28,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   Color _veinColor = const Color(0xFFEEEEEE);
   bool _isColored = false;
 
+  // Step 2: Offering state
+  bool _offeredToAchchi = false;
+  bool _offeredToSiya = false;
+
   late AnimationController _brainCtrl;
   late AnimationController _successCtrl;
   late Animation<double> _brainAnim;
@@ -78,24 +82,39 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     });
   }
 
-  void _offerLeaf() {
+  void _offerLeaf(String grandparent) {
     if (_currentStep != 2) return;
     
-    setState(() {
-      _isCompleted = true;
-    });
-    
-    TtsHelper.speak(_speechText);
-    _successCtrl.forward(from: 0);
-    
-    Future.delayed(const Duration(seconds: 4), () {
-      if (!mounted) return;
-      Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-              builder: (_) => AvuruduCompletionScreen(
-                  completedActivity: widget.activity, module: widget.module)));
-    });
+    if (grandparent == 'achchi') {
+      if (_offeredToAchchi) return;
+      setState(() {
+        _offeredToAchchi = true;
+      });
+      TtsHelper.speak('ආච්චිට බුලත් දුන්නා! හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!');
+      _successCtrl.forward(from: 0);
+    } else if (grandparent == 'siya') {
+      if (!_offeredToAchchi) {
+        TtsHelper.speak('නැහැ, මුලින්ම ආච්චිට බුලත් දීලා වඳින්න!');
+        return;
+      }
+      if (_offeredToSiya) return;
+      setState(() {
+        _offeredToSiya = true;
+        _isCompleted = true;
+      });
+      
+      TtsHelper.speak('සීයාටත් බුලත් දුන්නා! සුබ අලුත් අවුරුද්දක් වේවා! බුදු සරණයි! 🙏');
+      _successCtrl.forward(from: 0);
+      
+      Future.delayed(const Duration(seconds: 4), () {
+        if (!mounted) return;
+        Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+                builder: (_) => AvuruduCompletionScreen(
+                    completedActivity: widget.activity, module: widget.module)));
+      });
+    }
   }
 
   String get _speechText {
@@ -105,7 +124,11 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     if (_currentStep == 1) {
       return '🎨 වැඩිහිටියන්ට දෙන්න බුලත් අත ලස්සනට පාට කරමු!';
     } else {
-      return '🙏 පාට කළ බුලත් අත ආච්චිටයි සීයාටයි දීලා වඳින්න!';
+      if (!_offeredToAchchi) {
+        return '🙏 දැන් පාට කළ බුලත් අත මුලින්ම ආච්චිට දීලා වඳින්න!';
+      } else {
+        return '🙏 හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!';
+      }
     }
   }
 
@@ -274,65 +297,177 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   }
 
   Widget _buildOfferingStage() {
-    return Stack(
-      alignment: Alignment.center,
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildGrandparent('mother.png', 'ආච්චි'),
-                _buildGrandparent('grandfather.png', 'සීයා'),
-              ],
+            _buildGrandparentTarget(
+              id: 'achchi',
+              asset: 'mother.png',
+              label: 'ආච්චි',
+              isOffered: _offeredToAchchi,
+              isActive: !_offeredToAchchi,
             ),
-            const SizedBox(height: 20),
-            if (_isCompleted)
-              ScaleTransition(
-                scale: _successAnim,
-                child: const Text('🙏', style: TextStyle(fontSize: 80)),
-              )
-            else
-              DragTarget<String>(
-                onAcceptWithDetails: (details) {
-                  if (details.data == 'leaf') {
-                    _offerLeaf();
-                  }
-                },
-                builder: (context, candidateData, rejectedData) {
-                  return Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(
-                      color: candidateData.isNotEmpty
-                          ? Colors.green.shade50
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: candidateData.isNotEmpty
-                            ? Colors.green
-                            : Colors.brown.shade200,
-                        width: 2,
-                        style: candidateData.isNotEmpty
-                            ? BorderStyle.solid
-                            : BorderStyle.solid, // Using solid, could be dashed but keeping it simple
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: candidateData.isNotEmpty
-                        ? const Text('👇', style: TextStyle(fontSize: 40))
-                        : const Text('මෙතැනට දෙන්න',
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.brown)),
-                  );
-                },
-              ),
+            _buildGrandparentTarget(
+              id: 'siya',
+              asset: 'grandfather.png',
+              label: 'සීයා',
+              isOffered: _offeredToSiya,
+              isActive: _offeredToAchchi && !_offeredToSiya,
+            ),
           ],
         ),
+        const SizedBox(height: 20),
+        if (_isCompleted)
+          ScaleTransition(
+            scale: _successAnim,
+            child: const Text('🙏', style: TextStyle(fontSize: 60)),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              !_offeredToAchchi 
+                ? '👈 බුලත් අත ආච්චි වෙතට අදින්න' 
+                : '👉 බුලත් අත සීයා වෙතට අදින්න',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Colors.brown[700],
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _buildGrandparentTarget({
+    required String id,
+    required String asset,
+    required String label,
+    required bool isOffered,
+    required bool isActive,
+  }) {
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (details) => details.data == 'leaf',
+      onAcceptWithDetails: (details) {
+        if (details.data == 'leaf') {
+          _offerLeaf(id);
+        }
+      },
+      builder: (context, candidateData, rejectedData) {
+        final isHovering = candidateData.isNotEmpty;
+        return AnimatedScale(
+          scale: isHovering ? 1.15 : 1.0,
+          duration: const Duration(milliseconds: 200),
+          child: Column(
+            children: [
+              Stack(
+                alignment: Alignment.bottomCenter,
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.8),
+                      border: Border.all(
+                        color: isHovering
+                            ? Colors.green
+                            : isActive
+                                ? Colors.amber.shade600
+                                : Colors.brown.shade300,
+                        width: isHovering || isActive ? 4 : 3,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isHovering 
+                              ? Colors.green.withValues(alpha: 0.3) 
+                              : Colors.black12,
+                          blurRadius: isHovering ? 12 : 4,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(60),
+                      child: Opacity(
+                        opacity: (isActive || isOffered) ? 1.0 : 0.6,
+                        child: Image.asset(
+                          'assets/images/$asset',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (isOffered)
+                    Positioned(
+                      bottom: -10,
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.green, width: 2),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black12, blurRadius: 3, offset: Offset(0, 2)),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        child: CustomPaint(
+                          painter: BetelLeafPainter(
+                            leafColor: const Color(0xFF2E7D32),
+                            veinColor: const Color(0xFFC5E1A5),
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (isActive)
+                    Positioned(
+                      bottom: -12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.shade600,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: const [
+                            BoxShadow(color: Colors.black12, blurRadius: 2, offset: Offset(0, 1)),
+                          ],
+                        ),
+                        child: const Text(
+                          'දෙන්න 👆',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                label,
+                style: TextStyle(
+                  color: const Color(0xFF3E2723),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                  decoration: isOffered ? TextDecoration.lineThrough : null,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 

@@ -133,30 +133,87 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     super.dispose();
   }
 
-  void _onItemDropped(Map<String, dynamic> item) {
-    final bool isCorrect = item['isCorrect'] as bool;
-    final String id = item['id'] as String;
+  int get _currentStep {
+    if (!_droppedItems.contains('pot')) return 1;
+    if (!_droppedItems.contains('wood')) return 2;
+    if (!_droppedItems.contains('milk')) return 3;
+    return 4;
+  }
 
-    if (isCorrect) {
-      if (_droppedItems.contains(id)) return;
-      setState(() {
-        _droppedItems.add(id);
-        _showError = false;
-      });
-      _checkCompletion();
-      if (_droppedItems.length < 3) {
-        final remaining = 3 - _droppedItems.length;
-      }
-    } else {
+  void _onItemDropped(Map<String, dynamic> item) {
+    final String id = item['id'] as String;
+    final int step = _currentStep;
+
+    if (id == 'broom' || id == 'plate') {
       setState(() {
         _showError = true;
         _errorMsg =
             'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! ❌';
       });
+      TtsHelper.speak('අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! වෙනත් දෙයක් උත්සාහ කරමු.');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
       });
+      return;
+    }
+
+    if (step == 1 && id != 'pot') {
+      const msg = 'මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!';
+      setState(() {
+        _showError = true;
+        _errorMsg = '❌ $msg';
+      });
+      TtsHelper.speak(msg);
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _showError = false);
+      });
+      return;
+    }
+
+    if (step == 2 && id != 'wood') {
+      const msg = 'දැන් ලිපට දර ටික දාමු!';
+      setState(() {
+        _showError = true;
+        _errorMsg = '❌ $msg';
+      });
+      TtsHelper.speak(msg);
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _showError = false);
+      });
+      return;
+    }
+
+    if (step == 3 && id != 'milk') {
+      const msg = 'දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!';
+      setState(() {
+        _showError = true;
+        _errorMsg = '❌ $msg';
+      });
+      TtsHelper.speak(msg);
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _showError = false);
+      });
+      return;
+    }
+
+    if (_droppedItems.contains(id)) return;
+    setState(() {
+      _droppedItems.add(id);
+      _showError = false;
+    });
+
+    _checkCompletion();
+
+    if (_droppedItems.length < 3) {
+      if (id == 'pot') {
+        TtsHelper.speak('නියමයි! මැටි මුට්ටිය ලිපෙන් තිබ්බා. දැන් ලිපට දර ටික දාමු!');
+      } else if (id == 'wood') {
+        TtsHelper.speak('නියමයි! ලිපට දර ටික දැම්මා. දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!');
+      }
     }
   }
 
@@ -166,19 +223,24 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       _successCtrl.forward();
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
+      TtsHelper.speak('🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා!');
     }
   }
 
   String get _speechText {
     if (_droppedItems.length == 3) {
-      return '🎉 වාව්! නියමයි! ලිප පත්තු වෙලා කිරි උතුරලා ඉතිරිලා යනවා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛';
+      return '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛';
     }
-    if (_showError) return '❌ $_errorMsg';
-    if (_droppedItems.isNotEmpty) {
-      final remaining = 3 - _droppedItems.length;
-      return '🥛 බොහොම හොඳයි! තව කිරි උතුරවන්න අවශ්‍ය බඩු $remaining ක් ලිප ළඟට ඇදලා දාන්නකෝ!';
+    if (_showError) return _errorMsg;
+    
+    final step = _currentStep;
+    if (step == 1) {
+      return '🔥 නැකත් වෙලාවට අපි ලිප ගිනි මෙලවලා කිරි උතුරවනවා. මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!';
+    } else if (step == 2) {
+      return '🪵 දැන් ලිපට දර ටික දාමු!';
+    } else {
+      return '🥛 දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!';
     }
-    return '🥛 අලුත් අවුරුද්ද උදා වෙද්දී අපි මුලින්ම නැකත් වෙලාවට කිරි උතුරවනවා. ඒකට අවශ්‍ය බඩු ටික (මැටි මුට්ටිය, කිරි, දර) ලිප ළඟට ඇදලා දාමු!';
   }
 
   @override

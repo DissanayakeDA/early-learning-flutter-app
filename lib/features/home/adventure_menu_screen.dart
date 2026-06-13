@@ -59,29 +59,31 @@ class AdventureMenuScreen extends StatelessWidget {
         centerTitle: true,
       ),
       body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              _MenuCard(
-                title: 'ලෝකය',
-                subtitle: 'පරිසරය සහ සත්තු',
-                emoji: '🗺️',
-                colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
-                onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
-              ),
-              const SizedBox(height: 32),
-              _MenuCard(
-                title: 'උත්සව',
-                subtitle: 'සංස්කෘතිය සහ තේමා',
-                emoji: '🎇',
-                colors: const [Color(0xFFF06292), Color(0xFFD81B60)],
-                onTap: () => _open(context, const ThemeListScreen(), landscape: true, routeName: '/themes'),
-              ),
-              const SizedBox(height: 64),
-            ],
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                _MenuCard(
+                  title: 'ලෝකය',
+                  subtitle: 'පරිසරය සහ සත්තු',
+                  emoji: '🗺️',
+                  colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+                  onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
+                ),
+                const SizedBox(height: 32),
+                _MenuCard(
+                  title: 'උත්සව',
+                  subtitle: 'සංස්කෘතිය සහ තේමා',
+                  emoji: '🎇',
+                  colors: const [Color(0xFFF06292), Color(0xFFD81B60)],
+                  onTap: () => _open(context, const ThemeListScreen(), landscape: true, routeName: '/themes'),
+                ),
+                const SizedBox(height: 64),
+              ],
+            ),
           ),
         ),
       ),

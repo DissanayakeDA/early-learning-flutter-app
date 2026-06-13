@@ -55,8 +55,10 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
     _initGame();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      TtsHelper.speak(_speechText);
+    });
 
     _brainCtrl = AnimationController(
       vsync: this,
@@ -115,6 +117,16 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     super.dispose();
   }
 
+  String get _activeSortType {
+    final int firewoodCount = _basketCounts['firewood'] ?? 0;
+    if (firewoodCount < 4) return 'firewood';
+    final int brickCount = _basketCounts['brick'] ?? 0;
+    if (brickCount < 3) return 'brick';
+    final int milkCount = _basketCounts['milk'] ?? 0;
+    if (milkCount < 2) return 'milk';
+    return 'matchbox';
+  }
+
   void _handleSortSuccess(String itemId, String type) {
     HapticFeedback.mediumImpact();
     setState(() {
@@ -137,6 +149,26 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         });
         widget.activity.isCompleted = true;
         _successCtrl.forward();
+        TtsHelper.speak('🎉 නියමයි! අවුරුදු උදාවට අවශ්‍ය බඩු ටික ඔක්කොම ලස්සනට ලෑස්ති කරගත්තා! ඊළඟට යමු!');
+      } else {
+        final nextActive = _activeSortType;
+        if (nextActive != type) {
+          if (nextActive == 'brick') {
+            TtsHelper.speak('නියමයි! දර ලී ඔක්කොම වර්ග කළා. දැන් ගඩොල් කූඩයට ගඩොල් ටික වර්ග කරමු!');
+          } else if (nextActive == 'milk') {
+            TtsHelper.speak('නියමයි! ගඩොල් ඔක්කොම වර්ග කළා. දැන් කිරි කූඩයට නැවුම් කිරි වීදුරු ටික වර්ග කරමු!');
+          } else if (nextActive == 'matchbox') {
+            TtsHelper.speak('නියමයි! කිරි වීදුරු ඔක්කොම වර්ග කළා. අන්තිමට ගිනිපෙට්ටිය කූඩයට වර්ග කරමු!');
+          }
+        } else {
+          if (type == 'firewood') {
+            TtsHelper.speak('හොඳයි! තව දර ලී තියෙනවා, ඒවත් දර කූඩයට දාමු.');
+          } else if (type == 'brick') {
+            TtsHelper.speak('හොඳයි! තව ගඩොල් තියෙනවා, ඒවත් ගඩොල් කූඩයට දාමු.');
+          } else if (type == 'milk') {
+            TtsHelper.speak('හොඳයි! තව කිරි වීදුරු තියෙනවා, ඒවත් කිරි කූඩයට දාමු.');
+          }
+        }
       }
     });
   }
@@ -148,6 +180,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _showError = true;
       _errorText = '❌ "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!';
     });
+    TtsHelper.speak('අනේ වැරදියි! "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!');
     
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
@@ -160,11 +193,11 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   void _onBasketTap(int index, String basketType) {
     if (_isCompleted || _selectedItemId == null) {
-      // Prompt user to select an item first
       setState(() {
         _showError = true;
         _errorText = '☝️ මුලින්ම මැදින් බඩුවක් තෝරන්න!';
       });
+      TtsHelper.speak('මුලින්ම මැදින් බඩුවක් තෝරන්න!');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -175,9 +208,35 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       return;
     }
 
-    // Find the selected item
     final selectedItem = _unsortedItems.firstWhere((item) => item['id'] == _selectedItemId);
     final selectedType = selectedItem['type'] as String;
+    final activeType = _activeSortType;
+
+    if (selectedType != activeType) {
+      String wrongMsg = '';
+      if (activeType == 'firewood') {
+        wrongMsg = '❌ මුලින්ම දර ලී ටික වර්ග කරමු!';
+      } else if (activeType == 'brick') {
+        wrongMsg = '🧱 දැන් ගඩොල් ටික වර්ග කරමු!';
+      } else if (activeType == 'milk') {
+        wrongMsg = '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!';
+      } else {
+        wrongMsg = '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!';
+      }
+      setState(() {
+        _showError = true;
+        _errorText = wrongMsg;
+      });
+      TtsHelper.speak(wrongMsg.replaceAll('❌', '').replaceAll('🧱', '').replaceAll('🥛', '').replaceAll('📦', ''));
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          setState(() {
+            _showError = false;
+          });
+        }
+      });
+      return;
+    }
 
     if (selectedType == basketType) {
       _handleSortSuccess(_selectedItemId!, basketType);
@@ -188,16 +247,54 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   String get _speechText {
     if (_isCompleted) {
-      return '🎉 නියමයි! ඔක්කොම බඩු ටික ලස්සනට වර්ග කළා! ඊළඟට යමු!';
+      return '🎉 නියමයි! අවුරුදු උදාවට අවශ්‍ය බඩු ටික ඔක්කොම ලස්සනට ලෑස්ති කරගත්තා! ඊළඟට යමු!';
     }
     if (_showError) {
       return _errorText;
     }
-    if (_selectedItemId != null) {
-      final item = _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
-      return '👉 දැන් "${item['label']}" දාන්න ඕන කූඩය තෝරන්නකෝ!';
+    
+    final activeType = _activeSortType;
+    if (activeType == 'firewood') {
+      if (_selectedItemId != null) {
+        final item = _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'firewood') {
+          return '👉 දැන් "${item['label']}" දාන්න දර කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ මුලින්ම දර ලී ටික වර්ග කරමු! දර ලීයක් තෝරන්න.';
+        }
+      }
+      return '🧺 අලුත් අවුරුදු උදාවේදී කිරි උතුරවන්න අවශ්‍ය දේවල් වර්ග කරමු! මුලින්ම දර කූඩයට දර ලී ටික වර්ග කරමු!';
+    } else if (activeType == 'brick') {
+      if (_selectedItemId != null) {
+        final item = _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'brick') {
+          return '👉 දැන් "${item['label']}" දාන්න ගඩොල් කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ දැන් ගඩොල් ටික වර්ග කරමු! ගඩොල් කැටයක් තෝරන්න.';
+        }
+      }
+      return '🧱 දැන් ගඩොල් කූඩයට ගඩොල් ටික වර්ග කරමු!';
+    } else if (activeType == 'milk') {
+      if (_selectedItemId != null) {
+        final item = _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'milk') {
+          return '👉 දැන් "${item['label']}" දාන්න කිරි කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ දැන් කිරි වීදුරු ටික වර්ග කරමු! නැවුම් කිරි වීදුරුවක් තෝරන්න.';
+        }
+      }
+      return '🥛 දැන් කිරි කූඩයට නැවුම් කිරි වීදුරු ටික වර්ග කරමු!';
+    } else {
+      if (_selectedItemId != null) {
+        final item = _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'matchbox') {
+          return '👉 දැන් "${item['label']}" දාන්න ගිනිපෙට්ටි කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු! ගිනිපෙට්ටිය තෝරන්න.';
+        }
+      }
+      return '📦 අන්තිමට ගිනිපෙට්ටිය කූඩයට වර්ග කරමු!';
     }
-    return '🧺 මැද තියෙන දේවල් වටේ තියෙන අදාළ කූඩ 4ට වර්ග කරලා දාමු! ඇදලා දාන්න (Drag) හරි, තෝරලා (Tap) දාන්න හරි පුළුවන්!';
   }
 
   @override
@@ -463,7 +560,36 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       onWillAcceptWithDetails: (details) => true,
       onAcceptWithDetails: (details) {
         final item = details.data;
-        if (item['type'] == basketType) {
+        final selectedType = item['type'] as String;
+        final activeType = _activeSortType;
+
+        if (selectedType != activeType) {
+          String wrongMsg = '';
+          if (activeType == 'firewood') {
+            wrongMsg = '❌ මුලින්ම දර ලී ටික වර්ග කරමු!';
+          } else if (activeType == 'brick') {
+            wrongMsg = '🧱 දැන් ගඩොල් ටික වර්ග කරමු!';
+          } else if (activeType == 'milk') {
+            wrongMsg = '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!';
+          } else {
+            wrongMsg = '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!';
+          }
+          setState(() {
+            _showError = true;
+            _errorText = wrongMsg;
+          });
+          TtsHelper.speak(wrongMsg.replaceAll('❌', '').replaceAll('🧱', '').replaceAll('🥛', '').replaceAll('📦', ''));
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) {
+              setState(() {
+                _showError = false;
+              });
+            }
+          });
+          return;
+        }
+
+        if (selectedType == basketType) {
           _handleSortSuccess(item['id'] as String, basketType);
         } else {
           _handleSortFailure(index, item['label'] as String);
