@@ -30,16 +30,14 @@ class ShapeCard extends StatefulWidget {
   State<ShapeCard> createState() => _ShapeCardState();
 }
 
-class _ShapeCardState extends State<ShapeCard>
-    with SingleTickerProviderStateMixin {
+class _ShapeCardState extends State<ShapeCard> with SingleTickerProviderStateMixin {
   late final AnimationController _bounceCtrl;
   late final Animation<double> _bounceAnim;
 
   @override
   void initState() {
     super.initState();
-    _bounceCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 600));
+    _bounceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 600));
     _bounceAnim = TweenSequence<double>([
       TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.25), weight: 1),
       TweenSequenceItem(tween: Tween(begin: 1.25, end: 0.95), weight: 1),
@@ -68,8 +66,7 @@ class _ShapeCardState extends State<ShapeCard>
       onTap: widget.onTap,
       child: AnimatedBuilder(
         animation: _bounceAnim,
-        builder: (context, child) =>
-            Transform.scale(scale: _bounceAnim.value, child: child),
+        builder: (context, child) => Transform.scale(scale: _bounceAnim.value, child: child),
         child: HoverFloat(
           amplitude: 3,
           child: Container(
@@ -81,10 +78,7 @@ class _ShapeCardState extends State<ShapeCard>
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: color, width: 4),
                     boxShadow: [
-                      BoxShadow(
-                          color: color.withOpacity(0.4),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6)),
+                      BoxShadow(color: color.withOpacity(0.4), blurRadius: 14, offset: const Offset(0, 6)),
                     ],
                   )
                 : null,
@@ -107,15 +101,13 @@ class _ShapeCardState extends State<ShapeCard>
         return Container(
           width: sz,
           height: sz,
-          decoration: BoxDecoration(
-              color: color, borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(10)),
         );
       case ShapeType.rectangle:
         return Container(
           width: sz * 1.4,
           height: sz * 0.7,
-          decoration: BoxDecoration(
-              color: color, borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(8)),
         );
       case ShapeType.triangle:
         return SizedBox(
@@ -138,11 +130,7 @@ class _TrianglePainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = color
-          ..style = PaintingStyle.fill);
+    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.fill);
   }
 
   @override

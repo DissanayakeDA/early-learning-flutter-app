@@ -59,8 +59,7 @@ class _ShapeDropZoneState extends State<ShapeDropZone>
       builder: (context, candidateData, _) {
         return Stack(
           children: [
-            Positioned.fill(
-                child: _outline(isHovering: candidateData.isNotEmpty)),
+            Positioned.fill(child: _outline(isHovering: candidateData.isNotEmpty)),
             if (_showSparkle) _sparkleLayer(),
           ],
         );
@@ -142,11 +141,7 @@ class _TriangleOutlinePainter extends CustomPainter {
       ..lineTo(strokeWidth, size.height - strokeWidth)
       ..close();
 
-    canvas.drawPath(
-        path,
-        Paint()
-          ..color = fillColor
-          ..style = PaintingStyle.fill);
+    canvas.drawPath(path, Paint()..color = fillColor..style = PaintingStyle.fill);
     canvas.drawPath(
       path,
       Paint()

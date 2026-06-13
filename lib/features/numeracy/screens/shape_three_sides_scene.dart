@@ -1,13 +1,14 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFF48FB1);
 
 class _SceneObject {
   final String asset;
@@ -24,46 +25,14 @@ class _SceneObject {
 }
 
 const List<_SceneObject> _objects = [
-  _SceneObject(
-      asset: 'assets/images/math-func/round1.png',
-      isTarget: true,
-      left: 0.08,
-      top: 0.10),
-  _SceneObject(
-      asset: 'assets/images/math-func/flower.png',
-      isTarget: false,
-      left: 0.42,
-      top: 0.04),
-  _SceneObject(
-      asset: 'assets/images/math-func/round1.png',
-      isTarget: true,
-      left: 0.80,
-      top: 0.14),
-  _SceneObject(
-      asset: 'assets/images/math-func/triangle1.png',
-      isTarget: false,
-      left: 0.30,
-      top: 0.36),
-  _SceneObject(
-      asset: 'assets/images/math-func/square1.png',
-      isTarget: false,
-      left: 0.62,
-      top: 0.40),
-  _SceneObject(
-      asset: 'assets/images/math-func/round1.png',
-      isTarget: true,
-      left: 0.16,
-      top: 0.62),
-  _SceneObject(
-      asset: 'assets/images/math-func/leaf.jpg',
-      isTarget: false,
-      left: 0.48,
-      top: 0.68),
-  _SceneObject(
-      asset: 'assets/images/math-func/square1.png',
-      isTarget: false,
-      left: 0.78,
-      top: 0.60),
+  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.08, top: 0.10),
+  _SceneObject(asset: 'assets/images/math-func/flower.png', isTarget: false, left: 0.42, top: 0.04),
+  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.80, top: 0.14),
+  _SceneObject(asset: 'assets/images/math-func/triangle1.png', isTarget: false, left: 0.30, top: 0.36),
+  _SceneObject(asset: 'assets/images/math-func/square1.png', isTarget: false, left: 0.62, top: 0.40),
+  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.16, top: 0.62),
+  _SceneObject(asset: 'assets/images/math-func/leaf.jpg', isTarget: false, left: 0.48, top: 0.68),
+  _SceneObject(asset: 'assets/images/math-func/square1.png', isTarget: false, left: 0.78, top: 0.60),
 ];
 
 class ShapeThreeSidesScene extends StatefulWidget {
@@ -82,7 +51,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   final Set<int> _foundIndexes = {};
   bool _completed = false;
   String _subtitle = 'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -95,10 +64,8 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       concept: 'shape_properties',
       correctAnswer: 'round',
     );
-    _successCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
   }
 
   @override
@@ -138,20 +105,12 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg3.svg',
+        tint: _kThemeColor,
+        child: Stack(
         fit: StackFit.expand,
         children: [
-          GameAsset(
-            'assets/images/math-func/shape-house.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => GameAsset(
-              'assets/images/math-func/shape-house.svg',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) =>
-                  Container(color: Colors.lightBlue[100]),
-            ),
-          ),
-          Container(color: Colors.black.withOpacity(0.16)),
           SafeArea(
             child: LayoutBuilder(
               builder: (context, constraints) {
@@ -161,11 +120,13 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
+                    const SizedBox(height: 4),
+                    MathHeaderBar(title: '⭕ රවුම් හැඩ', accentColor: _kThemeColor),
+                    const SizedBox(height: 8),
                     const SizedBox(height: 10),
                     SizedBox(
                       height: mascotH,
-                      child: MascotGuide(
-                          text: _subtitle, imageAsset: _mascotAsset),
+                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                     ),
                     const SizedBox(height: 16),
                     Text(
@@ -175,37 +136,28 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
                         color: Colors.white,
-                        shadows: const [
-                          Shadow(color: Colors.black54, blurRadius: 6)
-                        ],
+                        shadows: const [Shadow(color: Colors.black54, blurRadius: 6)],
                       ),
                     ),
                     const SizedBox(height: 12),
                     Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, areaConstraints) {
-                          final double areaW = areaConstraints.maxWidth;
-                          final double areaH = areaConstraints.maxHeight;
-                          final double tileSize =
-                              (areaW * 0.16).clamp(64.0, 110.0);
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        child: mathGlassCard(
+                          borderColor: _kThemeColor,
+                          radius: 32,
+                          padding: EdgeInsets.zero,
+                          child: LayoutBuilder(
+                            builder: (context, areaConstraints) {
+                              final double areaW = areaConstraints.maxWidth;
+                              final double areaH = areaConstraints.maxHeight;
+                              final double tileSize = (areaW * 0.16).clamp(64.0, 110.0);
 
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(32),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                              child: Container(
+                              return SizedBox(
                                 width: areaW,
                                 height: areaH,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(32),
-                                  border: Border.all(
-                                      color: Colors.white.withOpacity(0.5),
-                                      width: 2),
-                                ),
                                 child: Stack(
-                                  children:
-                                      List.generate(_objects.length, (index) {
+                                  children: List.generate(_objects.length, (index) {
                                     final obj = _objects[index];
                                     return Positioned(
                                       left: obj.left * (areaW - tileSize),
@@ -219,10 +171,10 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                                     );
                                   }),
                                 ),
-                              ),
-                            ),
-                          );
-                        },
+                              );
+                            },
+                          ),
+                        ),
                       ),
                     ),
                     const SizedBox(height: 16),
@@ -237,12 +189,12 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
               right: 24,
               child: ScaleTransition(
                 scale: _successAnim,
-                child: SharedNextButton(
-                    onPressed: () => Navigator.of(context).pop()),
+                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
               ),
             ),
           if (_completed) _buildSuccessOverlay(),
         ],
+        ),
       ),
     );
   }
@@ -296,16 +248,10 @@ class _SceneObjectTile extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             boxShadow: found
-                ? [
-                    BoxShadow(
-                        color: Colors.amber.withOpacity(0.7),
-                        blurRadius: 18,
-                        spreadRadius: 4)
-                  ]
+                ? [BoxShadow(color: Colors.amber.withOpacity(0.7), blurRadius: 18, spreadRadius: 4)]
                 : const [],
           ),
-          child: Image.asset(asset,
-              width: size, height: size, fit: BoxFit.contain),
+          child: Image.asset(asset, width: size, height: size, fit: BoxFit.contain),
         ),
       ),
     );

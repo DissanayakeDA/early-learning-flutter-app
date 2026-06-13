@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
@@ -8,32 +7,18 @@ import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFCE93D8);
 
 const List<SortItem> _allItems = [
-  SortItem(
-      id: 'round1',
-      imagePath: 'assets/images/math-func/round1.png',
-      category: SortCategory.shapeCircle),
-  SortItem(
-      id: 'round2',
-      imagePath: 'assets/images/math-func/round2.jpg',
-      category: SortCategory.shapeCircle),
-  SortItem(
-      id: 'square1',
-      imagePath: 'assets/images/math-func/square1.png',
-      category: SortCategory.shapeSquare),
-  SortItem(
-      id: 'square2',
-      imagePath: 'assets/images/math-func/square2.jpg',
-      category: SortCategory.shapeSquare),
-  SortItem(
-      id: 'triangle1',
-      imagePath: 'assets/images/math-func/triangle1.png',
-      category: SortCategory.shapeTriangle),
-  SortItem(
-      id: 'triangle2',
-      imagePath: 'assets/images/math-func/triangle2.jpg',
-      category: SortCategory.shapeTriangle),
+  SortItem(id: 'round1', imagePath: 'assets/images/math-func/round1.png', category: SortCategory.shapeCircle),
+  SortItem(id: 'round2', imagePath: 'assets/images/math-func/round2.jpg', category: SortCategory.shapeCircle),
+  SortItem(id: 'square1', imagePath: 'assets/images/math-func/square1.png', category: SortCategory.shapeSquare),
+  SortItem(id: 'square2', imagePath: 'assets/images/math-func/square2.jpg', category: SortCategory.shapeSquare),
+  SortItem(id: 'triangle1', imagePath: 'assets/images/math-func/triangle1.png', category: SortCategory.shapeTriangle),
+  SortItem(id: 'triangle2', imagePath: 'assets/images/math-func/triangle2.jpg', category: SortCategory.shapeTriangle),
 ];
 
 class SortByShapeScene extends StatefulWidget {
@@ -43,11 +28,10 @@ class SortByShapeScene extends StatefulWidget {
   State<SortByShapeScene> createState() => _SortByShapeSceneState();
 }
 
-class _SortByShapeSceneState extends State<SortByShapeScene>
-    with TickerProviderStateMixin {
+class _SortByShapeSceneState extends State<SortByShapeScene> with TickerProviderStateMixin {
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
-
+  
   final List<SortItem> _circleBox = [];
   final List<SortItem> _squareBox = [];
   final List<SortItem> _triangleBox = [];
@@ -61,7 +45,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
 
   bool _completed = false;
   String _subtitle = 'හැඩ හොඳින් බලලා හරි පෙට්ටියට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -74,15 +58,11 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
       concept: 'shape_sorting',
       itemsTotal: _allItems.length,
     );
-    _successCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
-    _entranceCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 450));
-    _entranceSlide =
-        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+    _entranceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
+    _entranceSlide = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
     );
     _entranceFade = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -103,7 +83,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
 
   void _onCorrectDrop(SortItem item) {
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
-
+    
     _attempt.recordDrop(true);
     GameSounds.correct();
 
@@ -149,98 +129,103 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/market.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Image.asset(
-                'assets/images/math-func/market.jpg',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    Container(color: Colors.blue[100])),
-          ),
-          Container(color: Colors.black.withOpacity(0.16)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double h = constraints.maxHeight;
-                final double itemsH = (h * 0.26).clamp(84.0, 160.0);
-                const double topPad = 10;
-                const double gap1 = 8;
-                const double gap2 = 10;
-                const double botPad = 10;
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/picnic-background.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double h = constraints.maxHeight;
+                  final double itemsH = (h * 0.26).clamp(84.0, 160.0);
+                  const double topPad = 10;
+                  const double gap1 = 8;
+                  const double gap2 = 10;
+                  const double botPad = 10;
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: topPad),
-                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    const SizedBox(height: gap1),
-                    Expanded(child: _buildBoxRow()),
-                    const SizedBox(height: gap2),
-                    if (!_completed)
-                      SizedBox(
-                        height: itemsH,
-                        child: _buildDraggableItemsBox(),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(
+                        title: '🔷 හැඩ අනුව වෙන් කරමු',
+                        accentColor: _kThemeColor,
                       ),
-                    const SizedBox(height: botPad),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(
-                    onPressed: () => Navigator.of(context).pop()),
+                      const SizedBox(height: 8),
+                      SizedBox(height: topPad),
+                      MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      const SizedBox(height: gap1),
+                      Expanded(child: _buildBoxRow()),
+                      const SizedBox(height: gap2),
+                      if (!_completed)
+                        SizedBox(
+                          height: itemsH,
+                          child: _buildDraggableItemsBox(),
+                        ),
+                      const SizedBox(height: botPad),
+                    ],
+                  );
+                },
               ),
             ),
-        ],
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildBoxRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        Expanded(
-          child: _ShapeSortingBox(
-            category: SortCategory.shapeCircle,
-            iconData: Icons.circle_outlined,
-            droppedItems: _circleBox,
-            onCorrectDrop: _onCorrectDrop,
-          ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Expanded(
+              child: _ShapeSortingBox(
+                category: SortCategory.shapeCircle,
+                iconData: Icons.circle_outlined,
+                droppedItems: _circleBox,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+            Expanded(
+              child: _ShapeSortingBox(
+                category: SortCategory.shapeSquare,
+                iconData: Icons.crop_square_outlined,
+                droppedItems: _squareBox,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+            Expanded(
+              child: _ShapeSortingBox(
+                category: SortCategory.shapeTriangle,
+                iconData: Icons.change_history_outlined,
+                droppedItems: _triangleBox,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+          ],
         ),
-        Expanded(
-          child: _ShapeSortingBox(
-            category: SortCategory.shapeSquare,
-            iconData: Icons.crop_square_outlined,
-            droppedItems: _squareBox,
-            onCorrectDrop: _onCorrectDrop,
-          ),
-        ),
-        Expanded(
-          child: _ShapeSortingBox(
-            category: SortCategory.shapeTriangle,
-            iconData: Icons.change_history_outlined,
-            droppedItems: _triangleBox,
-            onCorrectDrop: _onCorrectDrop,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
   Widget _buildDraggableItemsBox() {
-    final availableItems =
-        _allItems.where((item) => !_sortedIds.contains(item.id)).toList();
+    final availableItems = _allItems.where((item) => !_sortedIds.contains(item.id)).toList();
     if (availableItems.isEmpty) return const SizedBox.shrink();
 
     return ClipRect(
@@ -251,17 +236,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.85),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white, width: 3),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -4)),
-              ],
-            ),
+            decoration: mathCardDecoration(radius: 24),
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 12,
@@ -301,16 +276,14 @@ class _ShapeSortingBox extends StatefulWidget {
   State<_ShapeSortingBox> createState() => _ShapeSortingBoxState();
 }
 
-class _ShapeSortingBoxState extends State<_ShapeSortingBox>
-    with SingleTickerProviderStateMixin {
+class _ShapeSortingBoxState extends State<_ShapeSortingBox> with SingleTickerProviderStateMixin {
   late final AnimationController _sparkleCtrl;
   bool _showSparkle = false;
 
   @override
   void initState() {
     super.initState();
-    _sparkleCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 650));
+    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -330,44 +303,33 @@ class _ShapeSortingBoxState extends State<_ShapeSortingBox>
   @override
   Widget build(BuildContext context) {
     return DragTarget<SortItem>(
-      onWillAcceptWithDetails: (details) =>
-          details.data.category == widget.category,
+      onWillAcceptWithDetails: (details) => details.data.category == widget.category,
       onAcceptWithDetails: (details) {
         widget.onCorrectDrop(details.data);
         _triggerSparkle();
       },
       builder: (context, candidateData, _) {
         final bool isHovering = candidateData.isNotEmpty;
-
+        
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 8),
           decoration: BoxDecoration(
-            color:
-                isHovering ? Colors.blue[50] : Colors.white.withOpacity(0.85),
-            borderRadius:
-                BorderRadius.circular(16), // Box style, not fully rounded
+            color: isHovering ? Colors.blue[50] : Colors.white.withOpacity(0.85),
+            borderRadius: BorderRadius.circular(16), // Box style, not fully rounded
             border: Border.all(
-              color: isHovering
-                  ? Colors.blueAccent
-                  : Colors.brown.withOpacity(0.6),
+              color: isHovering ? Colors.blueAccent : Colors.brown.withOpacity(0.6),
               width: isHovering ? 6 : 4,
             ),
             boxShadow: isHovering
-                ? [
-                    const BoxShadow(
-                        color: Colors.blueAccent,
-                        blurRadius: 20,
-                        spreadRadius: 5)
-                  ]
+                ? [const BoxShadow(color: Colors.blueAccent, blurRadius: 20, spreadRadius: 5)]
                 : [],
           ),
           child: Stack(
             alignment: Alignment.center,
             children: [
               // Visual Icon for Shape
-              Icon(widget.iconData,
-                  size: 80, color: Colors.brown.withOpacity(0.3)),
+              Icon(widget.iconData, size: 80, color: Colors.brown.withOpacity(0.3)),
               // Dropped items
               if (widget.droppedItems.isNotEmpty)
                 Padding(
@@ -381,8 +343,7 @@ class _ShapeSortingBoxState extends State<_ShapeSortingBox>
                         item.imagePath,
                         width: 48,
                         height: 48,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.star, color: Colors.grey),
+                        errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.grey),
                       );
                     }).toList(),
                   ),
@@ -395,8 +356,7 @@ class _ShapeSortingBoxState extends State<_ShapeSortingBox>
                       top: 10 + 20 * (1 - _sparkleCtrl.value),
                       child: Opacity(
                         opacity: 1 - _sparkleCtrl.value,
-                        child: const Icon(Icons.star_rounded,
-                            color: Colors.amber, size: 48),
+                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 48),
                       ),
                     );
                   },

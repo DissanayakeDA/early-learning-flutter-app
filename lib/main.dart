@@ -1,7 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/app_localizations.dart';
+import 'features/auth/presentation/screens/auth_gate.dart';
+import 'core/services/storage_service.dart';
+import 'core/config/api_config.dart';
 
-import 'app/app.dart';
+final storageServiceProvider = Provider<StorageService>((ref) {
+  return StorageService();
+});
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -9,13 +16,49 @@ void main() async {
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  // ApiConfig.overrideBaseUrl = 'http://172.20.10.3:3000/api';
+  ApiConfig.overrideBaseUrl = 'http://172.20.10.3:3000/api';
+  
+  final storage = StorageService();
+  await storage.init();
 
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
-  ]);
-  runApp(const EarlyLearningApp());
+  runApp(
+    ProviderScope(
+      overrides: [
+        storageServiceProvider.overrideWithValue(storage),
+      ],
+      child: const EarlyLearningApp(),
+    ),
+  );
+}
+
+class EarlyLearningApp extends StatelessWidget {
+  const EarlyLearningApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Little Explorer World',
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.green),
+        useMaterial3: true,
+        fontFamily: 'Inter',
+      ),
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      supportedLocales: const [
+        Locale('en'),
+        Locale('si'),
+        Locale('ta'),
+        Locale('id'),
+      ],
+      // Set to Sinhala for demonstration
+      locale: const Locale('si'),
+      home: const AuthGate(),
+    );
+  }
 }

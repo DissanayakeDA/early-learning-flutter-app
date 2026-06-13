@@ -699,7 +699,7 @@ class PatternCreateAttempt {
     attempts++;
     correctActions++;
     wrongActions += mistakes;
-
+    
     if (mistakes <= 1) {
       status = AttemptStatus.achieved;
     } else if (mistakes <= 3) {

@@ -17,9 +17,7 @@ class ShapeHouseLevelListScreen extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            shadows: [
-              Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
-            ],
+            shadows: [Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -37,7 +35,7 @@ class ShapeHouseLevelListScreen extends StatelessWidget {
             'assets/images/math-func/shape-house.svg',
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
-              'assets/images/math-func/list-background.svg',
+            'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),

@@ -33,8 +33,7 @@ class GameAsset extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors:
-                fallbackColors ?? const [Color(0xFFB39DDB), Color(0xFF80DEEA)],
+            colors: fallbackColors ?? const [Color(0xFFB39DDB), Color(0xFF80DEEA)],
           ),
         ),
       );

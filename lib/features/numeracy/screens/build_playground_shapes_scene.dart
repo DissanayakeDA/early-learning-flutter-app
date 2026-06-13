@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
@@ -10,6 +9,10 @@ import '../widgets/mascot_guide.dart';
 import '../widgets/shape_drop_outline.dart';
 import '../widgets/shared_next_button.dart';
 import 'shape_hunt_scene.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFF48FB1);
 
 const _kOutlineLabels = {
   ShapeType.triangle: 'සරුංගල් වහල',
@@ -29,8 +32,7 @@ class BuildPlaygroundShapesScene extends StatefulWidget {
   const BuildPlaygroundShapesScene({super.key});
 
   @override
-  State<BuildPlaygroundShapesScene> createState() =>
-      _BuildPlaygroundShapesSceneState();
+  State<BuildPlaygroundShapesScene> createState() => _BuildPlaygroundShapesSceneState();
 }
 
 class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
@@ -46,7 +48,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
 
   bool _completed = false;
   String _subtitle = 'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -59,14 +61,10 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
       concept: 'shape_matching',
       shapesTotal: ShapeType.values.length,
     );
-    _successCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _entranceCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 500));
-    _entranceSlide =
-        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _entranceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
+    _entranceSlide = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
     );
     _entranceFade = Tween<double>(begin: 0, end: 1).animate(
@@ -123,127 +121,119 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/flower-garden.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => GameAsset(
-              'assets/images/math-func/flower-garden.svg',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: Colors.green[100]),
-            ),
-          ),
-          Container(color: Colors.black.withOpacity(0.14)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double h = constraints.maxHeight;
-                final double mascotH = (h * 0.16).clamp(72.0, 110.0);
-                final double piecesH = (h * 0.16).clamp(70.0, 100.0);
-                final double outlineSize =
-                    (constraints.maxWidth * 0.21).clamp(78.0, 118.0);
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg3.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double h = constraints.maxHeight;
+                  final double mascotH = (h * 0.16).clamp(72.0, 110.0);
+                  final double piecesH = (h * 0.16).clamp(70.0, 100.0);
+                  final double outlineSize = (constraints.maxWidth * 0.21).clamp(78.0, 118.0);
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: mascotH,
-                      child: MascotGuide(
-                          text: _subtitle, imageAsset: _mascotAsset),
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: Center(
-                        child: Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: 18,
-                          runSpacing: 18,
-                          children: _kOutlineOrder.map((type) {
-                            return Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                ShapeDropOutline(
-                                  shapeType: type,
-                                  isMatched: _placed.contains(type),
-                                  size: outlineSize,
-                                  onAccept: () => _onShapeAccepted(type),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  _kOutlineLabels[type]!,
-                                  style: const TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    shadows: [
-                                      Shadow(
-                                          color: Colors.black54, blurRadius: 4)
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            );
-                          }).toList(),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(
+                        title: '🛝 ක්‍රීඩා පිටිය හදමු',
+                        accentColor: _kThemeColor,
+                      ),
+                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: mascotH,
+                        child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: Center(
+                          child: mathGlassCard(
+                            borderColor: _kThemeColor,
+                            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                            child: Wrap(
+                              alignment: WrapAlignment.center,
+                              spacing: 18,
+                              runSpacing: 18,
+                              children: _kOutlineOrder.map((type) {
+                                return Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    ShapeDropOutline(
+                                      shapeType: type,
+                                      isMatched: _placed.contains(type),
+                                      size: outlineSize,
+                                      onAccept: () => _onShapeAccepted(type),
+                                    ),
+                                    const SizedBox(height: 6),
+                                    Text(
+                                      _kOutlineLabels[type]!,
+                                      style: const TextStyle(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.white,
+                                        shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+                                      ),
+                                    ),
+                                  ],
+                                );
+                              }).toList(),
+                            ),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    if (!_completed)
-                      SizedBox(
-                        height: piecesH,
-                        child: ClipRect(
-                          child: SlideTransition(
-                            position: _entranceSlide,
-                            child: FadeTransition(
-                              opacity: _entranceFade,
-                              child: Container(
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 16),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.85),
-                                  borderRadius: BorderRadius.circular(24),
-                                  border:
-                                      Border.all(color: Colors.white, width: 3),
-                                ),
-                                child: Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: 16,
-                                  runSpacing: 8,
-                                  children: ShapeType.values.map((t) {
-                                    return DraggableShapePiece(
-                                      key: ValueKey(t),
-                                      type: t,
-                                      isPlaced: _placed.contains(t),
-                                      onDragCanceled: _onDragCanceled,
-                                    );
-                                  }).toList(),
+                      const SizedBox(height: 8),
+                      if (!_completed)
+                        SizedBox(
+                          height: piecesH,
+                          child: ClipRect(
+                            child: SlideTransition(
+                              position: _entranceSlide,
+                              child: FadeTransition(
+                                opacity: _entranceFade,
+                                child: Container(
+                                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  decoration: mathCardDecoration(radius: 24),
+                                  child: Wrap(
+                                    alignment: WrapAlignment.center,
+                                    spacing: 16,
+                                    runSpacing: 8,
+                                    children: ShapeType.values.map((t) {
+                                      return DraggableShapePiece(
+                                        key: ValueKey(t),
+                                        type: t,
+                                        isPlaced: _placed.contains(t),
+                                        onDragCanceled: _onDragCanceled,
+                                      );
+                                    }).toList(),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                      ),
-                    const SizedBox(height: 10),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _goToNextSubLevel),
+                      const SizedBox(height: 10),
+                    ],
+                  );
+                },
               ),
             ),
-        ],
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: _goToNextSubLevel),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

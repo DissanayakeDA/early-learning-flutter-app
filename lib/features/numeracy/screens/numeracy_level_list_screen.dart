@@ -1,6 +1,4 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import 'flower_count_scene.dart';
 import 'bird_feeding_scene.dart';
@@ -9,399 +7,247 @@ import 'fruit_vegetable_sort_scene.dart';
 import 'big_small_sort_scene.dart';
 import 'build_shape_house_scene.dart';
 
+import '../../auth/data/services/auth_service.dart';
+import '../data/services/math_service.dart';
+import '../models/math_level_progress.dart';
+import '../models/math_summary.dart';
+import '../widgets/bright_steps_level_map.dart';
+
+/// Maps each playable scene to its backend `MathActivity.slug`, in the same
+/// order as the seeded `order` field (0-based).
+const List<String> _kLevelSlugs = [
+  'flower-count',
+  'bird-feeding',
+  'biscuit-compare',
+  'fruit-vegetable-sort',
+  'big-small-sort',
+  'build-shape-house',
+];
+
+const List<String> _kLevelTitles = [
+  'මල් ගණන් කරමු',
+  'කුරුල්ලන්ට කෑම දෙමු',
+  'බිස්කට් සංසන්දනය',
+  'පළතුරු සහ එළවළු වර්ග කරමු',
+  'ලොකු - පොඩි වර්ග කරමු',
+  'හැඩතල වලින් ගෙයක්',
+];
+
+const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🏠'];
+
+const List<Color> _kLevelColors = [
+  Color(0xFFFF6B6B),
+  Color(0xFFFFAA00),
+  Color(0xFF26C6DA),
+  Color(0xFFAB47BC),
+  Color(0xFF4CAF50),
+  Color(0xFFFF7043),
+];
+
 class NumeracyLevelListScreen extends StatefulWidget {
   const NumeracyLevelListScreen({super.key});
 
   @override
-  State<NumeracyLevelListScreen> createState() =>
-      _NumeracyLevelListScreenState();
+  State<NumeracyLevelListScreen> createState() => _NumeracyLevelListScreenState();
 }
 
 class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
-  final int levelCount = 8;
-  final double levelHeight = 130.0;
+  final AuthService _authService = AuthService();
+  final MathService _mathService = MathService();
+
+  static final List<Widget Function()> _sceneBuilders = [
+    () => const FlowerCountScene(),
+    () => const BirdFeedingScene(),
+    () => const BiscuitCompareScene(),
+    () => const FruitVegetableSortScene(),
+    () => const BigSmallSortScene(),
+    () => const BuildShapeHouseScene(),
+  ];
+
+  String? _childId;
+  List<MathLevelProgress> _progress = const [];
+  MathSummary? _summary;
+  bool _loading = true;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: const Text(
-          'අංක සෙල්ලම් පිටිය',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            shadows: [
-              Shadow(
-                color: Colors.black26,
-                blurRadius: 4,
-                offset: Offset(0, 2),
+  void initState() {
+    super.initState();
+    _loadProgress();
+  }
+
+  Future<void> _loadProgress() async {
+    setState(() => _loading = true);
+    try {
+      final user = await _authService.me();
+      final childId = await _authService.activeChildId(user);
+      if (childId == null) {
+        setState(() {
+          _childId = null;
+          _progress = const [];
+          _loading = false;
+        });
+        return;
+      }
+      final progress = await _mathService.fetchProgress(childId);
+      final summary = await _mathService.fetchSummary(childId);
+      if (!mounted) return;
+      setState(() {
+        _childId = childId;
+        _progress = progress;
+        _summary = summary;
+        _loading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _loading = false);
+    }
+  }
+
+  Future<bool> _onLevelTap(int index) async {
+    if (_loading) return false;
+    if (index >= _kLevelSlugs.length) return false;
+
+    final completed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => _sceneBuilders[index]()),
+    );
+
+    if (completed != true) return false;
+
+    if (_childId != null) {
+      try {
+        final p = _progress.cast<MathLevelProgress?>().firstWhere(
+          (prog) => prog?.slug == _kLevelSlugs[index],
+          orElse: () => null,
+        );
+        final actId = p?.activityId ?? _kLevelSlugs[index];
+        await _mathService.completeActivity(_childId!, actId);
+      } catch (_) {
+        // Ignore network errors — progress will reconcile on next load.
+      }
+      await _loadProgress();
+    }
+
+    if (index == _kLevelSlugs.length - 1 && mounted) {
+      await _showJourneyComplete();
+    }
+    return true;
+  }
+
+  Future<void> _showJourneyComplete() async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(28),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: const [
+              BoxShadow(color: Color(0x40000000), blurRadius: 20, offset: Offset(0, 10)),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text('🏆', style: TextStyle(fontSize: 56)),
+              const SizedBox(height: 12),
+              const Text(
+                'ඔබ සියලු ක්‍රීඩා නිම කළා!',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF6A1B9A)),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'සමුච්චිත ලකුණු: ${_summary?.points ?? 0} ⭐',
+                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFE65100)),
+              ),
+              const SizedBox(height: 22),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF8E24AA),
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                  ),
+                  onPressed: () {
+                    Navigator.of(dialogContext).pop();
+                    Navigator.of(context).pop();
+                  },
+                  child: const Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text('ඊළඟට', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
+                      SizedBox(width: 6),
+                      Icon(Icons.arrow_forward_rounded),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),
         ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: Colors.white,
-        centerTitle: true,
-      ),
-      body: Stack(
-        children: [
-          // Background Image
-          Positioned.fill(
-            child: GameAsset(
-              'assets/images/math-func/list-background.svg',
-              fit: BoxFit.cover,
-            ),
-          ),
-          // Scrollable Map
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final double width = constraints.maxWidth;
-              final double totalHeight =
-                  (levelCount * levelHeight) + 200; // Extra padding
-
-              return SingleChildScrollView(
-                reverse: true, // Start from bottom
-                physics: const BouncingScrollPhysics(),
-                child: SizedBox(
-                  height: totalHeight,
-                  width: width,
-                  child: Stack(
-                    children: [
-                      // Path Painter
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _PathPainter(
-                            levelCount: levelCount,
-                            levelHeight: levelHeight,
-                            width: width,
-                          ),
-                        ),
-                      ),
-                      // Level Nodes
-                      ...List.generate(levelCount, (index) {
-                        final i = index; // 0 is Level 1
-                        final double y = totalHeight - 120 - (i * levelHeight);
-                        final double x =
-                            width / 2 + sin(i * 1.1) * (width * 0.3);
-
-                        return Positioned(
-                          left: x - 40,
-                          top: y - 40,
-                          child: _LevelNode(
-                            level: i + 1,
-                            isLocked: i > 5,
-                            onTap: i == 0
-                                ? () => Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) =>
-                                            const FlowerCountScene(),
-                                      ),
-                                    )
-                                : i == 1
-                                    ? () => Navigator.of(context).push(
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                const BirdFeedingScene(),
-                                          ),
-                                        )
-                                    : i == 2
-                                        ? () => Navigator.of(context).push(
-                                              MaterialPageRoute(
-                                                builder: (_) =>
-                                                    const BiscuitCompareScene(),
-                                              ),
-                                            )
-                                        : i == 3
-                                            ? () => Navigator.of(context).push(
-                                                  MaterialPageRoute(
-                                                    builder: (_) =>
-                                                        const FruitVegetableSortScene(),
-                                                  ),
-                                                )
-                                            : i == 4
-                                                ? () =>
-                                                    Navigator.of(context).push(
-                                                      MaterialPageRoute(
-                                                        builder: (_) =>
-                                                            const BigSmallSortScene(),
-                                                      ),
-                                                    )
-                                                : i == 5
-                                                    ? () =>
-                                                        Navigator.of(context)
-                                                            .push(
-                                                          MaterialPageRoute(
-                                                            builder: (_) =>
-                                                                const BuildShapeHouseScene(),
-                                                          ),
-                                                        )
-                                                    : null,
-                          ),
-                        );
-                      }),
-
-                      // Extra decor
-                      Positioned(
-                        left: width / 2 + sin(7 * 1.1) * (width * 0.3) - 60,
-                        top: totalHeight - 120 - (7 * levelHeight) - 80,
-                        child: const _GiftBox(),
-                      )
-                    ],
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
       ),
     );
-  }
-}
-
-class _PathPainter extends CustomPainter {
-  final int levelCount;
-  final double levelHeight;
-  final double width;
-
-  _PathPainter(
-      {required this.levelCount,
-      required this.levelHeight,
-      required this.width});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final borderPaint = Paint()
-      ..color = Colors.white.withOpacity(0.9)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 32
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-
-    final path = Path();
-    for (int i = 0; i < levelCount; i++) {
-      final double y = size.height - 120 - (i * levelHeight);
-      final double x = width / 2 + sin(i * 1.1) * (width * 0.3);
-      if (i == 0) {
-        path.moveTo(x, y);
-      } else {
-        // Use a cubic bezier for a smooth wavy line
-        final double prevY = size.height - 120 - ((i - 1) * levelHeight);
-        final double prevX = width / 2 + sin((i - 1) * 1.1) * (width * 0.3);
-        final double controlY = (y + prevY) / 2;
-        path.cubicTo(prevX, controlY, x, controlY, x, y);
-      }
-    }
-
-    // Draw thick white path
-    canvas.drawPath(path, borderPaint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
-class _LevelNode extends StatefulWidget {
-  final int level;
-  final bool isLocked;
-  final VoidCallback? onTap;
-
-  const _LevelNode({required this.level, required this.isLocked, this.onTap});
-
-  @override
-  State<_LevelNode> createState() => _LevelNodeState();
-}
-
-class _LevelNodeState extends State<_LevelNode>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animCtrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _animCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 2),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _animCtrl.dispose();
-    super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final node = GestureDetector(
-      onTap: widget.onTap,
-      child: Container(
-        width: 80,
-        height: 80,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          color: widget.isLocked
-              ? const Color(0xFFBCA6E8)
-              : const Color(0xFF7551C7),
-          border: Border.all(color: Colors.white, width: 4),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.15),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        child: Text(
-          widget.level.toString(),
-          style: TextStyle(
-            fontSize: 28,
-            fontWeight: FontWeight.bold,
-            color:
-                widget.isLocked ? Colors.white.withOpacity(0.8) : Colors.white,
+    if (_loading && _progress.isEmpty) {
+      return Scaffold(
+        backgroundColor: const Color(0xFF5BA3D9),
+        body: Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: const [
+              CircularProgressIndicator(color: Colors.white),
+              SizedBox(height: 16),
+              Text('මදක් රැඳී සිටින්න...', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+            ],
           ),
         ),
-      ),
-    );
-
-    if (widget.isLocked) {
-      return Stack(
-        clipBehavior: Clip.none,
-        children: [
-          node,
-          // Faded stars for locked levels
-          Positioned(
-            top: -24,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.star,
-                    color: Colors.black.withOpacity(0.2), size: 18),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8.0),
-                  child: Icon(Icons.star,
-                      color: Colors.black.withOpacity(0.2), size: 22),
-                ),
-                Icon(Icons.star,
-                    color: Colors.black.withOpacity(0.2), size: 18),
-              ],
-            ),
-          ),
-        ],
       );
     }
 
-    // Animated pulsing for unlocked level
-    return AnimatedBuilder(
-      animation: _animCtrl,
-      builder: (context, child) {
-        return Transform.translate(
-          offset: Offset(0, -5 * _animCtrl.value),
-          child: child,
+    final levels = List.generate(_kLevelSlugs.length, (i) {
+      final slug = _kLevelSlugs[i];
+      final p = _progress.cast<MathLevelProgress?>().firstWhere(
+        (prog) => prog?.slug == slug,
+        orElse: () => null,
+      );
+
+      bool prevCompleted = false;
+      if (i > 0) {
+        final prevSlug = _kLevelSlugs[i - 1];
+        final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
+          (prog) => prog?.slug == prevSlug,
+          orElse: () => null,
         );
-      },
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          node,
-          // Bright stars for unlocked level
-          Positioned(
-            top: -24,
-            left: 0,
-            right: 0,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: const [
-                Icon(Icons.star, color: Color(0xFFFFD700), size: 20),
-                Padding(
-                  padding: EdgeInsets.only(bottom: 8.0),
-                  child: Icon(Icons.star, color: Color(0xFFFFD700), size: 26),
-                ),
-                Icon(Icons.star, color: Color(0xFFFFD700), size: 20),
-              ],
-            ),
-          ),
-          // Character avatar for current level
-          Positioned(
-            bottom: -10,
-            right: -10,
-            child: Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white,
-                border: Border.all(color: const Color(0xFF7551C7), width: 2),
-                boxShadow: [
-                  BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 4,
-                      offset: Offset(0, 2)),
-                ],
-              ),
-              child: ClipOval(
-                child: Image.asset(
-                  'assets/images/math-func/bunny-smile.png',
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+        prevCompleted = prevP?.completed ?? false;
+      }
 
-class _GiftBox extends StatefulWidget {
-  const _GiftBox();
+      final isUnlocked = p?.unlocked == true || i == 0 || prevCompleted;
 
-  @override
-  State<_GiftBox> createState() => _GiftBoxState();
-}
+      return BrightStepsNodeData(
+        id: i + 1,
+        title: p?.title.isNotEmpty == true ? p!.title : _kLevelTitles[i],
+        emoji: _kLevelEmojis[i],
+        color: _kLevelColors[i],
+        completed: p?.completed ?? false,
+        unlocked: isUnlocked,
+      );
+    });
 
-class _GiftBoxState extends State<_GiftBox>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _animCtrl;
-
-  @override
-  void initState() {
-    super.initState();
-    _animCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _animCtrl.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _animCtrl,
-      builder: (context, child) => Transform.translate(
-        offset: Offset(0, -10 * _animCtrl.value),
-        child: child,
-      ),
-      child: Container(
-        width: 100,
-        height: 100,
-        decoration: const BoxDecoration(
-          shape: BoxShape.circle,
-          color: Colors.white,
-          boxShadow: [
-            BoxShadow(color: Colors.black12, blurRadius: 10, spreadRadius: 2),
-          ],
-        ),
-        child: const Icon(Icons.card_giftcard, color: Colors.amber, size: 50),
-      ),
+    return BrightStepsLevelMap(
+      title: 'අංක සෙල්ලම් පිටිය',
+      levels: levels,
+      onLevelTap: _onLevelTap,
+      childName: _summary?.childName,
+      points: _summary?.points,
     );
   }
 }

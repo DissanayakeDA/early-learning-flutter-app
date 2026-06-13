@@ -145,8 +145,10 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                         child: Stack(
                           clipBehavior: Clip.none,
                           alignment: Alignment.bottomCenter,
-                          children:
-                              widget.droppedItems.asMap().entries.map((entry) {
+                          children: widget.droppedItems
+                              .asMap()
+                              .entries
+                              .map((entry) {
                             final i = entry.key;
                             final item = entry.value;
                             final double xOffset = (i % 2) * 18.0 - 9.0;

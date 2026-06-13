@@ -1,5 +1,5 @@
-enum SortCategory {
-  fruit,
+enum SortCategory { 
+  fruit, 
   vegetable,
   colorRed,
   colorYellow,

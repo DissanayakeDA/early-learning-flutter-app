@@ -8,12 +8,10 @@ class CountingGardenLevelListScreen extends StatefulWidget {
   const CountingGardenLevelListScreen({super.key});
 
   @override
-  State<CountingGardenLevelListScreen> createState() =>
-      _CountingGardenLevelListScreenState();
+  State<CountingGardenLevelListScreen> createState() => _CountingGardenLevelListScreenState();
 }
 
-class _CountingGardenLevelListScreenState
-    extends State<CountingGardenLevelListScreen> {
+class _CountingGardenLevelListScreenState extends State<CountingGardenLevelListScreen> {
   final int levelCount = 4;
   final double levelHeight = 130.0;
 
@@ -57,7 +55,7 @@ class _CountingGardenLevelListScreenState
           // Background Image
           Positioned.fill(
             child: GameAsset(
-              'assets/images/math-func/list-background.svg',
+            'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),
@@ -65,9 +63,8 @@ class _CountingGardenLevelListScreenState
           LayoutBuilder(
             builder: (context, constraints) {
               final double width = constraints.maxWidth;
-              final double totalHeight =
-                  (levelCount * levelHeight) + 200; // Extra padding
-
+              final double totalHeight = (levelCount * levelHeight) + 200; // Extra padding
+              
               return SingleChildScrollView(
                 reverse: true, // Start from bottom
                 physics: const BouncingScrollPhysics(),
@@ -90,8 +87,7 @@ class _CountingGardenLevelListScreenState
                       ...List.generate(levelCount, (index) {
                         final i = index; // 0 is Level 1
                         final double y = totalHeight - 120 - (i * levelHeight);
-                        final double x =
-                            width / 2 + sin(i * 1.1) * (width * 0.3);
+                        final double x = width / 2 + sin(i * 1.1) * (width * 0.3);
 
                         return Positioned(
                           left: x - 40,
@@ -109,7 +105,7 @@ class _CountingGardenLevelListScreenState
                           ),
                         );
                       }),
-
+                      
                       // Extra decor
                       Positioned(
                         left: width / 2 + sin(3 * 1.1) * (width * 0.3) - 60,
@@ -133,10 +129,7 @@ class _PathPainter extends CustomPainter {
   final double levelHeight;
   final double width;
 
-  _PathPainter(
-      {required this.levelCount,
-      required this.levelHeight,
-      required this.width});
+  _PathPainter({required this.levelCount, required this.levelHeight, required this.width});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -161,7 +154,7 @@ class _PathPainter extends CustomPainter {
         path.cubicTo(prevX, controlY, x, controlY, x, y);
       }
     }
-
+    
     // Draw thick white path
     canvas.drawPath(path, borderPaint);
   }
@@ -181,8 +174,7 @@ class _LevelNode extends StatefulWidget {
   State<_LevelNode> createState() => _LevelNodeState();
 }
 
-class _LevelNodeState extends State<_LevelNode>
-    with SingleTickerProviderStateMixin {
+class _LevelNodeState extends State<_LevelNode> with SingleTickerProviderStateMixin {
   late final AnimationController _animCtrl;
 
   @override
@@ -209,9 +201,7 @@ class _LevelNodeState extends State<_LevelNode>
         height: 80,
         decoration: BoxDecoration(
           shape: BoxShape.circle,
-          color: widget.isLocked
-              ? const Color(0xFFBCA6E8)
-              : const Color(0xFFDE9B52), // Wooden button vibe for unlocked
+          color: widget.isLocked ? const Color(0xFFBCA6E8) : const Color(0xFFDE9B52), // Wooden button vibe for unlocked
           border: Border.all(color: Colors.white, width: 4),
           boxShadow: [
             BoxShadow(
@@ -227,8 +217,7 @@ class _LevelNodeState extends State<_LevelNode>
           style: TextStyle(
             fontSize: 28,
             fontWeight: FontWeight.bold,
-            color:
-                widget.isLocked ? Colors.white.withOpacity(0.8) : Colors.white,
+            color: widget.isLocked ? Colors.white.withOpacity(0.8) : Colors.white,
           ),
         ),
       ),
@@ -239,8 +228,7 @@ class _LevelNodeState extends State<_LevelNode>
         alignment: Alignment.center,
         children: [
           node,
-          Icon(Icons.lock_rounded,
-              color: Colors.white.withOpacity(0.9), size: 32),
+          Icon(Icons.lock_rounded, color: Colors.white.withOpacity(0.9), size: 32),
         ],
       );
     }

@@ -4,12 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
+import '../sel/screens/feelings_home_screen.dart';
+import '../theme_map/screens/theme_map_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 import '../themes/presentation/screens/theme_list_screen.dart';
@@ -19,25 +23,45 @@ import '../themes/presentation/screens/theme_list_screen.dart';
 /// illustrated background, a bouncing mascot and big, colourful activity tiles
 /// that gently float and squish when tapped.
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, this.childName = ''});
+  const HomeScreen({super.key, this.childName = '', this.authService});
 
-  /// The signed-in child's name, shown in the mascot's greeting bubble.
-  /// Empty when unknown, in which case no name is shown.
+  /// The signed-in child's name, used as the initial greeting before the active
+  /// child is resolved. Empty when unknown, in which case no name is shown.
   final String childName;
+
+  /// Injectable for tests; defaults to a fresh [AuthService] in app usage.
+  final AuthService? authService;
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
 class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
+  late final AuthService _authService = widget.authService ?? AuthService();
+
   /// Whether the top-corner menu is expanded to show Profile / Settings.
   bool _menuOpen = false;
+
+  /// The active child's greeting name. Seeded from the widget, then refreshed
+  /// from the active child so switching accounts updates the greeting.
+  late String _childName = widget.childName;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setPortrait();
+    _loadGreeting();
+  }
+
+  /// Resolves the active child's name (nickname preferred) for the greeting.
+  Future<void> _loadGreeting() async {
+    final child = await _authService.activeChild();
+    if (!mounted || child == null) return;
+    final nickname = child.nickname?.trim() ?? '';
+    setState(() {
+      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+    });
   }
 
   @override
@@ -103,9 +127,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   }
 
   /// Closes the menu, then opens [screen] (both destinations stay portrait).
-  void _openFromMenu(Widget screen) {
+  /// The active child may change while in the Profile screen, so refresh the
+  /// greeting once we return.
+  Future<void> _openFromMenu(Widget screen) async {
     setState(() => _menuOpen = false);
-    _open(screen, landscape: false);
+    await _open(screen, landscape: false);
+    await _loadGreeting();
   }
 
   @override
@@ -145,10 +172,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
               child: Column(
                 children: [
                   const SizedBox(height: 8),
-                  _Header(childName: widget.childName),
+                  _Header(childName: _childName),
                   const SizedBox(height: 16),
                   Expanded(
-                    child: Center(
+                    child: SingleChildScrollView(
+                      physics: const BouncingScrollPhysics(),
                       child: _ActivityGrid(
                         onStories: () =>
                             _open(const StoryLibraryScreen(), landscape: true),
@@ -159,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onMaths: () => _open(
                           const NumeracyAgeSelectionScreen(),
-                          landscape: true,
+                          landscape: false,
                         ),
                         onHealthyHabits: () => _open(
                           const ActivityRouterScreen(
@@ -172,6 +200,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           const ThemeListScreen(),
                           landscape: true,
                           routeName: '/themes',
+                        ),
+                        onFeelings: () => _open(
+                          const FeelingsHomeScreen(),
+                          landscape: true,
+                          routeName: '/feelings-home',
+                        ),
+                        onAdventure: () => _open(
+                          const ThemeMapScreen(),
+                          landscape: false,
+                        ),
+                        onLittleExplorer: () => _open(
+                          const LittleExplorerMapScreen(),
+                          landscape: true,
                         ),
                       ),
                     ),
@@ -499,6 +540,9 @@ class _ActivityGrid extends StatelessWidget {
     required this.onMaths,
     required this.onHealthyHabits,
     required this.onThemes,
+    required this.onFeelings,
+    required this.onAdventure,
+    required this.onLittleExplorer,
   });
 
   final VoidCallback onStories;
@@ -506,6 +550,9 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
   final VoidCallback onThemes;
+  final VoidCallback onFeelings;
+  final VoidCallback onAdventure;
+  final VoidCallback onLittleExplorer;
 
   @override
   Widget build(BuildContext context) {
@@ -558,6 +605,33 @@ class _ActivityGrid extends StatelessWidget {
         delayMs: 480,
         onTap: onThemes,
       ),
+      _ActivityTile(
+        emoji: '🤗',
+        title: 'මගේ හිත',
+        subtitle: '',
+        colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
+        phase: 2.5,
+        delayMs: 600,
+        onTap: onFeelings,
+      ),
+      _ActivityTile(
+        emoji: '🗺️',
+        title: 'වික්‍රමය',
+        subtitle: 'ලෝකය',
+        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+        phase: 3.0,
+        delayMs: 720,
+        onTap: onAdventure,
+      ),
+      _ActivityTile(
+        emoji: '🔎',
+        title: 'පුංචි ගවේෂකයා',
+        subtitle: 'පරිසරය සහ STEAM',
+        colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
+        phase: 3.5,
+        delayMs: 840,
+        onTap: onLittleExplorer,
+      ),
     ];
 
     return GridView.count(
@@ -569,29 +643,6 @@ class _ActivityGrid extends StatelessWidget {
       childAspectRatio: 0.92,
       children: tiles,
     );
-  }
-
-  void _soon(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          behavior: SnackBarBehavior.floating,
-          backgroundColor: const Color(0xFF0D5C49),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
-          ),
-          content: Text(
-            message,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          duration: const Duration(seconds: 2),
-        ),
-      );
   }
 }
 
@@ -608,7 +659,6 @@ class _ActivityTile extends StatefulWidget {
     required this.phase,
     required this.delayMs,
     required this.onTap,
-    this.comingSoon = false,
   });
 
   final String emoji;
@@ -623,7 +673,6 @@ class _ActivityTile extends StatefulWidget {
   final int delayMs;
 
   final VoidCallback onTap;
-  final bool comingSoon;
 
   @override
   State<_ActivityTile> createState() => _ActivityTileState();
@@ -701,21 +750,6 @@ class _ActivityTileState extends State<_ActivityTile>
           ),
           child: Stack(
             children: [
-              if (widget.comingSoon)
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.25),
-                      borderRadius: BorderRadius.circular(10),
-                    ),
-                    child: const Icon(Icons.lock_rounded,
-                        size: 14, color: Colors.white),
-                  ),
-                ),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Column(

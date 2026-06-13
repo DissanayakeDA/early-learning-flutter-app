@@ -4,6 +4,7 @@ import '../models/sort_item.dart';
 import 'game_motion.dart';
 
 class DraggableSortItem extends StatelessWidget {
+
   final SortItem item;
   final VoidCallback onDragCanceled;
   final double size;

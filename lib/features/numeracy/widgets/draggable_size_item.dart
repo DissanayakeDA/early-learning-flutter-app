@@ -18,7 +18,8 @@ class DraggableSizeItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double sz = size ?? (item.category == SizeCategory.big ? 92.0 : 68.0);
+    final double sz =
+        size ?? (item.category == SizeCategory.big ? 92.0 : 68.0);
 
     final image = Image.asset(
       item.imagePath,

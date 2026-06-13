@@ -55,9 +55,8 @@ class _ShapeDropOutlineState extends State<ShapeDropOutline>
   void _triggerSparkle() {
     setState(() => _showSparkle = true);
     _sparkleCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 750), () {
-      if (mounted) setState(() => _showSparkle = false);
-    });
+    Future.delayed(const Duration(milliseconds: 750),
+        () { if (mounted) setState(() => _showSparkle = false); });
   }
 
   @override
@@ -122,8 +121,9 @@ class _ShapeDropOutlineState extends State<ShapeDropOutline>
               // Shape visual
               widget.isMatched
                   ? _FilledShape(type: widget.shapeType, size: sz, color: color)
-                  : _OutlineShape(
-                      type: widget.shapeType, size: sz, color: color),
+                  : _OutlineShape(type: widget.shapeType, size: sz, color: color),
+
+
 
               // Sparkle
               if (_showSparkle)
@@ -135,7 +135,8 @@ class _ShapeDropOutlineState extends State<ShapeDropOutline>
                         (t < 0.5 ? t / 0.5 : (1 - t) / 0.5).clamp(0.0, 1.0);
                     return Opacity(
                       opacity: opacity,
-                      child: Text('✨', style: TextStyle(fontSize: sz * 0.45)),
+                      child: Text('✨',
+                          style: TextStyle(fontSize: sz * 0.45)),
                     );
                   },
                 ),

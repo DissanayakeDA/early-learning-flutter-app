@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
@@ -9,32 +8,18 @@ import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shared_next_button.dart';
 import 'sort_by_shape_scene.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFF81D4FA);
 
 const List<SortItem> _allItems = [
-  SortItem(
-      id: 'red1',
-      imagePath: 'assets/images/math-func/redf1.jpg',
-      category: SortCategory.colorRed),
-  SortItem(
-      id: 'red2',
-      imagePath: 'assets/images/math-func/redf2.jpg',
-      category: SortCategory.colorRed),
-  SortItem(
-      id: 'yellow1',
-      imagePath: 'assets/images/math-func/yellowf1.jpg',
-      category: SortCategory.colorYellow),
-  SortItem(
-      id: 'yellow2',
-      imagePath: 'assets/images/math-func/yellowf2.jpg',
-      category: SortCategory.colorYellow),
-  SortItem(
-      id: 'green1',
-      imagePath: 'assets/images/math-func/greenf1.jpg',
-      category: SortCategory.colorGreen),
-  SortItem(
-      id: 'green2',
-      imagePath: 'assets/images/math-func/greenf2.jpg',
-      category: SortCategory.colorGreen),
+  SortItem(id: 'red1', imagePath: 'assets/images/math-func/redf1.jpg', category: SortCategory.colorRed),
+  SortItem(id: 'red2', imagePath: 'assets/images/math-func/redf2.jpg', category: SortCategory.colorRed),
+  SortItem(id: 'yellow1', imagePath: 'assets/images/math-func/yellowf1.jpg', category: SortCategory.colorYellow),
+  SortItem(id: 'yellow2', imagePath: 'assets/images/math-func/yellowf2.jpg', category: SortCategory.colorYellow),
+  SortItem(id: 'green1', imagePath: 'assets/images/math-func/greenf1.jpg', category: SortCategory.colorGreen),
+  SortItem(id: 'green2', imagePath: 'assets/images/math-func/greenf2.jpg', category: SortCategory.colorGreen),
 ];
 
 class SortByColorScene extends StatefulWidget {
@@ -44,11 +29,10 @@ class SortByColorScene extends StatefulWidget {
   State<SortByColorScene> createState() => _SortByColorSceneState();
 }
 
-class _SortByColorSceneState extends State<SortByColorScene>
-    with TickerProviderStateMixin {
+class _SortByColorSceneState extends State<SortByColorScene> with TickerProviderStateMixin {
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
-
+  
   final List<SortItem> _redBasket = [];
   final List<SortItem> _yellowBasket = [];
   final List<SortItem> _greenBasket = [];
@@ -62,7 +46,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
 
   bool _completed = false;
   String _subtitle = 'රතු, කහ, කොළ පාට දේවල් හරි රවුමට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -75,15 +59,11 @@ class _SortByColorSceneState extends State<SortByColorScene>
       concept: 'color_sorting',
       itemsTotal: _allItems.length,
     );
-    _successCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
-    _entranceCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 450));
-    _entranceSlide =
-        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+    _entranceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 450));
+    _entranceSlide = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
     );
     _entranceFade = Tween<double>(begin: 0.0, end: 1.0).animate(
@@ -104,7 +84,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
 
   void _onCorrectDrop(SortItem item) {
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
-
+    
     _attempt.recordDrop(true);
     GameSounds.correct();
 
@@ -150,101 +130,109 @@ class _SortByColorSceneState extends State<SortByColorScene>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/market.svg', // Or market.jpg
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Image.asset(
-                'assets/images/math-func/market.jpg',
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) =>
-                    Container(color: Colors.blue[100])),
-          ),
-          Container(color: Colors.black.withOpacity(0.16)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double h = constraints.maxHeight;
-                final double itemsH = (h * 0.26).clamp(84.0, 160.0);
-                const double topPad = 10;
-                const double gap1 = 8;
-                const double gap2 = 10;
-                const double botPad = 10;
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg2.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double h = constraints.maxHeight;
+                  final double itemsH = (h * 0.26).clamp(84.0, 160.0);
+                  const double topPad = 10;
+                  const double gap1 = 8;
+                  const double gap2 = 10;
+                  const double botPad = 10;
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: topPad),
-                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    const SizedBox(height: gap1),
-                    Expanded(child: _buildBasketRow()),
-                    const SizedBox(height: gap2),
-                    if (!_completed)
-                      SizedBox(
-                        height: itemsH,
-                        child: _buildDraggableItemsBox(),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(
+                        title: '🎨 පාට අනුව වෙන් කරමු',
+                        accentColor: _kThemeColor,
                       ),
-                    const SizedBox(height: botPad),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: () {
-                  Navigator.of(context).pushReplacement(
-                    MaterialPageRoute(builder: (_) => const SortByShapeScene()),
+                      const SizedBox(height: 8),
+                      const SizedBox(height: topPad),
+                      MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      const SizedBox(height: gap1),
+                      Expanded(child: _buildBasketRow()),
+                      const SizedBox(height: gap2),
+                      if (!_completed)
+                        SizedBox(
+                          height: itemsH,
+                          child: _buildDraggableItemsBox(),
+                        ),
+                      const SizedBox(height: botPad),
+                    ],
                   );
-                }),
+                },
               ),
             ),
-        ],
+            if (_completed)
+              Positioned(
+                bottom: 24,
+                right: 24,
+                child: ScaleTransition(
+                  scale: _successAnim,
+                  child: SharedNextButton(onPressed: () async {
+                    final result = await Navigator.of(context).push<bool>(
+                      MaterialPageRoute(builder: (_) => const SortByShapeScene()),
+                    );
+                    if (!context.mounted) return;
+                    Navigator.of(context).pop(result);
+                  }),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildBasketRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: [
-        Expanded(
-          child: _ColorSortingBasket(
-            category: SortCategory.colorRed,
-            color: Colors.red,
-            droppedItems: _redBasket,
-            onCorrectDrop: _onCorrectDrop,
-          ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            Expanded(
+              child: _ColorSortingBasket(
+                category: SortCategory.colorRed,
+                color: Colors.red,
+                droppedItems: _redBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+            Expanded(
+              child: _ColorSortingBasket(
+                category: SortCategory.colorYellow,
+                color: Colors.yellow,
+                droppedItems: _yellowBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+            Expanded(
+              child: _ColorSortingBasket(
+                category: SortCategory.colorGreen,
+                color: Colors.green,
+                droppedItems: _greenBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
+            ),
+          ],
         ),
-        Expanded(
-          child: _ColorSortingBasket(
-            category: SortCategory.colorYellow,
-            color: Colors.yellow,
-            droppedItems: _yellowBasket,
-            onCorrectDrop: _onCorrectDrop,
-          ),
-        ),
-        Expanded(
-          child: _ColorSortingBasket(
-            category: SortCategory.colorGreen,
-            color: Colors.green,
-            droppedItems: _greenBasket,
-            onCorrectDrop: _onCorrectDrop,
-          ),
-        ),
-      ],
+      ),
     );
   }
 
   Widget _buildDraggableItemsBox() {
-    final availableItems =
-        _allItems.where((item) => !_sortedIds.contains(item.id)).toList();
+    final availableItems = _allItems.where((item) => !_sortedIds.contains(item.id)).toList();
     if (availableItems.isEmpty) return const SizedBox.shrink();
 
     return ClipRect(
@@ -255,17 +243,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
           child: Container(
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.85),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white, width: 3),
-              boxShadow: [
-                BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 10,
-                    offset: const Offset(0, -4)),
-              ],
-            ),
+            decoration: mathCardDecoration(radius: 24),
             child: Wrap(
               alignment: WrapAlignment.center,
               spacing: 12,
@@ -286,6 +264,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       ),
     );
   }
+
 }
 
 class _ColorSortingBasket extends StatefulWidget {
@@ -305,16 +284,14 @@ class _ColorSortingBasket extends StatefulWidget {
   State<_ColorSortingBasket> createState() => _ColorSortingBasketState();
 }
 
-class _ColorSortingBasketState extends State<_ColorSortingBasket>
-    with SingleTickerProviderStateMixin {
+class _ColorSortingBasketState extends State<_ColorSortingBasket> with SingleTickerProviderStateMixin {
   late final AnimationController _sparkleCtrl;
   bool _showSparkle = false;
 
   @override
   void initState() {
     super.initState();
-    _sparkleCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 650));
+    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -334,15 +311,14 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket>
   @override
   Widget build(BuildContext context) {
     return DragTarget<SortItem>(
-      onWillAcceptWithDetails: (details) =>
-          details.data.category == widget.category,
+      onWillAcceptWithDetails: (details) => details.data.category == widget.category,
       onAcceptWithDetails: (details) {
         widget.onCorrectDrop(details.data);
         _triggerSparkle();
       },
       builder: (context, candidateData, _) {
         final bool isHovering = candidateData.isNotEmpty;
-
+        
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
           margin: const EdgeInsets.symmetric(horizontal: 8),
@@ -354,12 +330,7 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket>
               width: isHovering ? 6 : 4,
             ),
             boxShadow: isHovering
-                ? [
-                    BoxShadow(
-                        color: widget.color.withOpacity(0.5),
-                        blurRadius: 20,
-                        spreadRadius: 5)
-                  ]
+                ? [BoxShadow(color: widget.color.withOpacity(0.5), blurRadius: 20, spreadRadius: 5)]
                 : [],
           ),
           child: Stack(
@@ -388,8 +359,7 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket>
                         item.imagePath,
                         width: 48,
                         height: 48,
-                        errorBuilder: (_, __, ___) =>
-                            const Icon(Icons.star, color: Colors.grey),
+                        errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.grey),
                       );
                     }).toList(),
                   ),
@@ -402,8 +372,7 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket>
                       top: 10 + 20 * (1 - _sparkleCtrl.value),
                       child: Opacity(
                         opacity: 1 - _sparkleCtrl.value,
-                        child: const Icon(Icons.star_rounded,
-                            color: Colors.amber, size: 48),
+                        child: const Icon(Icons.star_rounded, color: Colors.amber, size: 48),
                       ),
                     );
                   },
