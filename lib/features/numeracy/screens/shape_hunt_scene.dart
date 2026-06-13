@@ -1,16 +1,24 @@
 import 'package:flutter/material.dart';
 
-
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/reward_popup.dart';
 import '../widgets/tappable_shape_object.dart';
 import 'shape_house_level_list_screen.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFF48FB1);
 
 class _HuntObject {
-  const _HuntObject({required this.id, required this.emoji, required this.isCircle, required this.top, required this.left});
+  const _HuntObject(
+      {required this.id,
+      required this.emoji,
+      required this.isCircle,
+      required this.top,
+      required this.left});
   final String id;
   final String emoji;
   final bool isCircle;
@@ -22,7 +30,8 @@ const List<_HuntObject> _objects = [
   _HuntObject(id: 'ball', emoji: '⚽', isCircle: true, top: 0.10, left: 0.12),
   _HuntObject(id: 'clock', emoji: '🕐', isCircle: true, top: 0.10, left: 0.62),
   _HuntObject(id: 'plate', emoji: '🍽️', isCircle: true, top: 0.42, left: 0.36),
-  _HuntObject(id: 'window', emoji: '🪟', isCircle: false, top: 0.42, left: 0.08),
+  _HuntObject(
+      id: 'window', emoji: '🪟', isCircle: false, top: 0.42, left: 0.08),
   _HuntObject(id: 'door', emoji: '🚪', isCircle: false, top: 0.62, left: 0.66),
   _HuntObject(id: 'flag', emoji: '🚩', isCircle: false, top: 0.66, left: 0.40),
   _HuntObject(id: 'book', emoji: '📕', isCircle: false, top: 0.20, left: 0.40),
@@ -43,7 +52,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
 
   bool _completed = false;
   String _subtitle = 'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -95,79 +104,103 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
   void _showRewardPopup() {
     Future.delayed(const Duration(milliseconds: 500), () {
       if (!mounted) return;
-      RewardPopup.show(
+      CompletionPopup.show(
         context,
-        badgeEmoji: '🏅',
-        badgeName: 'Shape Finder',
-        subtitle: 'හරිම හොඳයි! ඔයා රවුම් තුනම හොයාගත්තා.',
-        buttonText: 'අවසන් කරමු',
-        onPressed: () {
+        onReplay: _onReplay,
+        onNext: () {
+          Navigator.of(context).pop();
           Navigator.of(context).pop(true);
           Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
+            MaterialPageRoute(
+                builder: (_) => const ShapeHouseLevelListScreen()),
           );
         },
       );
     });
   }
 
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _selected.clear();
+      _completed = false;
+      _attempt.attempts = 0;
+      _attempt.correctTaps = 0;
+      _attempt.wrongTaps = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _attempt.completedAt = null;
+      _subtitle = 'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/images/math-func/picnic-background.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Image.asset(
-              'assets/images/math-func/picnic-background.svg',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: Colors.orange[100]),
-            ),
-          ),
-          Container(color: Colors.black.withOpacity(0.12)),
-
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double mascotH = (constraints.maxHeight * 0.16).clamp(72.0, 110.0);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: mascotH,
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, sceneConstraints) {
-                          final double w = sceneConstraints.maxWidth;
-                          final double h = sceneConstraints.maxHeight;
-                          return Stack(
-                            children: _objects.map((obj) {
-                              return Positioned(
-                                top: h * obj.top,
-                                left: w * obj.left,
-                                child: TappableShapeObject(
-                                  emoji: obj.emoji,
-                                  isCircle: obj.isCircle,
-                                  isSelected: _selected.contains(obj.id),
-                                  onTap: () => _onObjectTapped(obj),
-                                ),
-                              );
-                            }).toList(),
-                          );
-                        },
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg1.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double mascotH =
+                      (constraints.maxHeight * 0.16).clamp(72.0, 110.0);
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(
+                        title: '🔍 රවුම් හොයමු',
+                        accentColor: _kThemeColor,
                       ),
-                    ),
-                  ],
-                );
-              },
+                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: mascotH,
+                        child: MascotGuide(
+                            text: _subtitle, imageAsset: _mascotAsset),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          child: mathGlassCard(
+                            borderColor: _kThemeColor,
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 20, horizontal: 12),
+                            child: LayoutBuilder(
+                              builder: (context, sceneConstraints) {
+                                final double w = sceneConstraints.maxWidth;
+                                final double h = sceneConstraints.maxHeight;
+                                return Stack(
+                                  children: _objects.map((obj) {
+                                    return Positioned(
+                                      top: h * obj.top,
+                                      left: w * obj.left,
+                                      child: TappableShapeObject(
+                                        emoji: obj.emoji,
+                                        isCircle: obj.isCircle,
+                                        isSelected: _selected.contains(obj.id),
+                                        onTap: () => _onObjectTapped(obj),
+                                      ),
+                                    );
+                                  }).toList(),
+                                );
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

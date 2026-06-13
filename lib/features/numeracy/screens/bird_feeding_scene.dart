@@ -1,14 +1,17 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/bird_target.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_seed.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
+import '../widgets/math_theme.dart';
+import '../widgets/tap_hint_arrow.dart';
+import '../widgets/math_header_bar.dart';
+
+const Color _kThemeColor = Color(0xFFA5D6A7);
 
 class BirdFeedingScene extends StatefulWidget {
   const BirdFeedingScene({super.key});
@@ -26,13 +29,12 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
 
   late final BirdFeedingAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _celebrationCtrl;
 
   bool _completed = false;
   bool _celebrating = false;
-  String _subtitle = 'එක් කුරුල්ලෙකුට එක් බීජයක් දෙමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _subtitle = 'එක් කුරුල්ලෙකුට එක් කෑමක් දෙමු.';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -48,10 +50,6 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     _successCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
-    );
-    _successAnim = CurvedAnimation(
-      parent: _successCtrl,
-      curve: Curves.elasticOut,
     );
     _celebrationCtrl = AnimationController(
       vsync: this,
@@ -72,8 +70,34 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      setState(() => _celebrating = false);
+      CompletionPopup.show(
+        context,
+        onReplay: _onReplay,
+        onNext: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
+        },
+      );
     });
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      for (var i = 0; i < _count; i++) {
+        _birdFed[i] = false;
+        _seedPlaced[i] = false;
+      }
+      _completed = false;
+      _celebrating = false;
+      _attempt.correctDrops = 0;
+      _attempt.wrongDrops = 0;
+      _subtitle = 'එක් කුරුල්ලෙකුට එක් කෑමක් දෙමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
   }
 
   void _onBirdFed(int birdIndex, int seedIndex) {
@@ -90,10 +114,11 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       _attempt.recordCompletion();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම බීජ ලැබුණා.';
+        _subtitle = 'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම කෑම ලැබුණා.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward(from: 0);
+      _onNextPressed();
     }
   }
 
@@ -102,78 +127,95 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     _attempt.wrongDrops++;
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'බීජය කුරුල්ලා ළඟට දාමු.';
+      _subtitle = 'කෑම කුරුල්ලා ළඟට දාමු.';
     });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/bird-garden.svg',
-            fit: BoxFit.cover,
-          ),
-          Container(color: Colors.black.withOpacity(0.16)),
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                MascotGuide(
-                  text: _subtitle,
-                  imageAsset: _mascotAsset,
-                ),
-                const Spacer(),
-                _buildBranchWithBirds(),
-                const Spacer(),
-                if (!_completed) _buildSeedRow(),
-                const SizedBox(height: 28),
-              ],
-            ),
-          ),
-          if (_celebrating) _buildSuccessOverlay(),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _onNextPressed),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg2.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(
+                    title: '🐦 කුරුල්ලන්ට කවමු',
+                    accentColor: _kThemeColor,
+                  ),
+                  const SizedBox(height: 8),
+                  MascotGuide(
+                    text: _subtitle,
+                    imageAsset: _mascotAsset,
+                  ),
+                  const Spacer(),
+                  _buildBranchWithBirds(),
+                  const Spacer(),
+                  if (!_completed) _buildSeedRow(),
+                  const SizedBox(height: 28),
+                ],
               ),
             ),
-        ],
+            if (_attempt.correctDrops == 0 && !_completed)
+              Positioned(
+                bottom: 110,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
+                ),
+              ),
+            if (_celebrating) _buildSuccessOverlay(),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildBranchWithBirds() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-      children: List.generate(_count, (i) => BirdTarget(
-        birdIndex: i,
-        isFed: _birdFed[i],
-        onFed: _onBirdFed,
-      )),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(
+              _count,
+              (i) => BirdTarget(
+                    birdIndex: i,
+                    isFed: _birdFed[i],
+                    onFed: _onBirdFed,
+                  )),
+        ),
+      ),
     );
   }
 
   Widget _buildSeedRow() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 32),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: List.generate(_count, (i) {
-          if (_seedPlaced[i]) {
-            return const SizedBox(width: 72, height: 72);
-          }
-          return DraggableSeed(
-            key: ValueKey('seed_$i'),
-            seedIndex: i,
-            onDragFailed: _onSeedDropFailed,
-          );
-        }),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(_count, (i) {
+            if (_seedPlaced[i]) {
+              return const SizedBox(width: 72, height: 72);
+            }
+            return DraggableSeed(
+              key: ValueKey('seed_$i'),
+              seedIndex: i,
+              onDragFailed: _onSeedDropFailed,
+            );
+          }),
+        ),
       ),
     );
   }

@@ -42,57 +42,40 @@ class _AnswerButtonState extends State<AnswerButton> {
         duration: const Duration(milliseconds: 110),
         curve: Curves.easeOut,
         child: HoverFloat(
-        amplitude: 3,
-        duration: const Duration(milliseconds: 2000),
-        delay: Duration(milliseconds: number * 150),
-        child: Container(
-        width: 84,
-        height: 84,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              color.withOpacity(0.7),
-              color,
-            ],
-          ),
-          border: Border.all(
-            color: Colors.white,
-            width: 4.0,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withOpacity(0.6),
-              blurRadius: 16,
-              offset: const Offset(0, 8),
-            ),
-            const BoxShadow(
-              color: Colors.black12,
-              blurRadius: 4,
-              offset: Offset(0, 2),
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            '$number',
-            style: const TextStyle(
-              fontSize: 42,
-              fontWeight: FontWeight.w900,
+          amplitude: 3,
+          duration: const Duration(milliseconds: 2000),
+          delay: Duration(milliseconds: number * 150),
+          child: Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
               color: Colors.white,
-              shadows: [
-                Shadow(
-                  color: Colors.black26,
-                  blurRadius: 4,
-                  offset: Offset(2, 2),
-                )
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 4),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.5),
+                  blurRadius: 0,
+                  offset: const Offset(0, 5),
+                ),
+                const BoxShadow(
+                  color: Color(0x33000000),
+                  blurRadius: 8,
+                  offset: Offset(0, 6),
+                ),
               ],
             ),
+            child: Center(
+              child: Text(
+                '$number',
+                style: TextStyle(
+                  fontSize: 38,
+                  fontWeight: FontWeight.w900,
+                  color: color,
+                ),
+              ),
+            ),
           ),
-        ),
-        ),
         ),
       ),
     );

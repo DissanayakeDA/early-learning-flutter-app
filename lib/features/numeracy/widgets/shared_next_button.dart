@@ -1,9 +1,14 @@
 import 'package:flutter/material.dart';
 
+import 'math_theme.dart';
+
 class SharedNextButton extends StatefulWidget {
-  const SharedNextButton({super.key, required this.onPressed});
+  const SharedNextButton({super.key, required this.onPressed, this.size = 52});
 
   final VoidCallback onPressed;
+
+  /// Diameter of the circular button. Defaults to 52.
+  final double size;
 
   @override
   State<SharedNextButton> createState() => _SharedNextButtonState();
@@ -26,23 +31,13 @@ class _SharedNextButtonState extends State<SharedNextButton> {
         duration: const Duration(milliseconds: 110),
         curve: Curves.easeOut,
         child: Container(
-          width: 52,
-          height: 52,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: const Color(0xFFDE9B52),
-            border: Border.all(color: const Color(0xFF5C3A21), width: 3),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0xFF5C3A21),
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Icon(
+          width: widget.size,
+          height: widget.size,
+          decoration: mathGreenCircleDecoration(),
+          child: Icon(
             Icons.arrow_forward_rounded,
-            color: Color(0xFF4A2F1D),
-            size: 26,
+            color: Colors.white,
+            size: widget.size * 0.5,
           ),
         ),
       ),

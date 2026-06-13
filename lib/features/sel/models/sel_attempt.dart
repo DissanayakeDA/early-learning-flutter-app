@@ -32,7 +32,7 @@ class SelAttempt {
   void recordCompletion() {
     completed = true;
     completedAt = DateTime.now();
-    
+
     final totalMistakes = emotionAttempts + choiceAttempts;
     if (totalMistakes == 0) {
       status = 'Achieved';
@@ -41,7 +41,7 @@ class SelAttempt {
     } else {
       status = 'Emerging';
     }
-    
+
     // In a real app, this would be saved to local DB or backend
     debugPrint('Saved SEL Attempt: $activityId ($status)');
   }

@@ -11,6 +11,7 @@ import '../data/services/math_service.dart';
 import '../models/math_level_progress.dart';
 import '../models/math_summary.dart';
 import '../widgets/bright_steps_level_map.dart';
+import '../widgets/journey_celebration_dialog.dart';
 
 const String _kTrack = 'age_4_5';
 
@@ -83,9 +84,11 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
         });
         return;
       }
-      final progress = await _mathService.fetchProgress(childId, track: _kTrack);
+      final progress =
+          await _mathService.fetchProgress(childId, track: _kTrack);
       final summary = await _mathService.fetchSummary(childId);
-      debugPrint('[Age45] childId=$childId progress=${progress.map((p) => '${p.slug}:unlocked=${p.unlocked},completed=${p.completed}').toList()}');
+      debugPrint(
+          '[Age45] childId=$childId progress=${progress.map((p) => '${p.slug}:unlocked=${p.unlocked},completed=${p.completed}').toList()}');
       if (!mounted) return;
       setState(() {
         _childId = childId;
@@ -112,11 +115,12 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
 
     if (_childId != null) {
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
-        (prog) => prog?.slug == _kZoneSlugs[index],
-        orElse: () => null,
-      );
+            (prog) => prog?.slug == _kZoneSlugs[index],
+            orElse: () => null,
+          );
       final actId = p?.activityId ?? _kZoneSlugs[index];
-      debugPrint('[Age45] scene $index (${_kZoneSlugs[index]}) completed, calling completeActivity(childId=$_childId, activityId=$actId)');
+      debugPrint(
+          '[Age45] scene $index (${_kZoneSlugs[index]}) completed, calling completeActivity(childId=$_childId, activityId=$actId)');
       try {
         await _mathService.completeActivity(_childId!, actId);
         debugPrint('[Age45] completeActivity succeeded for $actId');
@@ -125,7 +129,29 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
       }
       await _loadProgress();
     }
+
+    final allCompleted = _kZoneSlugs.every((slug) {
+      final p = _progress.cast<MathLevelProgress?>().firstWhere(
+            (prog) => prog?.slug == slug,
+            orElse: () => null,
+          );
+      return p?.completed ?? false;
+    });
+
+    if (allCompleted && mounted) {
+      await _showJourneyComplete();
+    }
     return true;
+  }
+
+  Future<void> _showJourneyComplete() async {
+    await JourneyCelebrationDialog.showOnce(
+      context,
+      prefsKey: 'numeracy_age45_journey_complete_shown',
+      title: 'ඔබ සියලු ක්‍රීඩා නිම කළා!',
+      subtitle: 'සුපිරි! ඔබ වයස 4-5 ක්‍රීඩා මාවත සම්පූර්ණ කළා.',
+      points: _summary?.points,
+    );
   }
 
   @override
@@ -139,7 +165,11 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
             children: const [
               CircularProgressIndicator(color: Colors.white),
               SizedBox(height: 16),
-              Text('මදක් රැඳී සිටින්න...', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              Text('මදක් රැඳී සිටින්න...',
+                  style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold)),
             ],
           ),
         ),
@@ -149,17 +179,17 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     final levels = List.generate(_kZoneSlugs.length, (i) {
       final slug = _kZoneSlugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
-        (prog) => prog?.slug == slug,
-        orElse: () => null,
-      );
+            (prog) => prog?.slug == slug,
+            orElse: () => null,
+          );
 
       bool prevCompleted = false;
       if (i > 0) {
         final prevSlug = _kZoneSlugs[i - 1];
         final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
-          (prog) => prog?.slug == prevSlug,
-          orElse: () => null,
-        );
+              (prog) => prog?.slug == prevSlug,
+              orElse: () => null,
+            );
         prevCompleted = prevP?.completed ?? false;
       }
 
@@ -181,6 +211,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
       onLevelTap: _onZoneTap,
       childName: _summary?.childName,
       points: _summary?.points,
+      backgroundImageAsset: 'assets/images/math-func/4-5bg.svg',
     );
   }
 }

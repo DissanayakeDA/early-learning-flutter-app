@@ -29,9 +29,11 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
   }
 
   void _initializeGame() {
-    _items = List<Map<String, dynamic>>.from(widget.gameData['items'])..shuffle();
+    _items = List<Map<String, dynamic>>.from(widget.gameData['items'])
+      ..shuffle();
     _categories = List<Map<String, String>>.from(
-        (widget.gameData['categories'] as List).map((c) => Map<String, String>.from(c)));
+        (widget.gameData['categories'] as List)
+            .map((c) => Map<String, String>.from(c)));
     _currentIndex = 0;
     _isSuccess = false;
     _feedbackText = null;
@@ -47,7 +49,7 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
       setState(() {
         _sortedItems[targetCategory]!.add(item);
         _feedbackText = 'නියමයි! ${item['name']} නිවැරදි කූඩයට වැටුණා! 🎉';
-        
+
         if (_currentIndex < _items.length - 1) {
           _currentIndex++;
         } else {
@@ -60,7 +62,8 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
     } else {
       // Incorrect!
       setState(() {
-        _feedbackText = 'අපොයි! ${item['name']} එතනට නෙවෙයි, නැවත උත්සාහ කරන්න. 🤔';
+        _feedbackText =
+            'අපොයි! ${item['name']} එතනට නෙවෙයි, නැවත උත්සාහ කරන්න. 🤔';
       });
     }
   }
@@ -69,7 +72,9 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
   Widget build(BuildContext context) {
     if (_items.isEmpty) return const SizedBox();
 
-    final currentItem = _currentIndex < _items.length && !_isSuccess ? _items[_currentIndex] : null;
+    final currentItem = _currentIndex < _items.length && !_isSuccess
+        ? _items[_currentIndex]
+        : null;
 
     return Column(
       children: [
@@ -81,11 +86,14 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
           decoration: BoxDecoration(
             color: _feedbackText == null
                 ? const Color(0xFFFFF9C4)
-                : (_feedbackText!.contains('නියමයි') ? const Color(0xFFC8E6C9) : const Color(0xFFFFCDD2)),
+                : (_feedbackText!.contains('නියමයි')
+                    ? const Color(0xFFC8E6C9)
+                    : const Color(0xFFFFCDD2)),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Text(
-            _feedbackText ?? 'කෑම හෝ බඩු අදාළ කූඩය වෙත ඇද දමන්න (Drag & Drop)! 🧺',
+            _feedbackText ??
+                'කෑම හෝ බඩු අදාළ කූඩය වෙත ඇද දමන්න (Drag & Drop)! 🧺',
             textAlign: TextAlign.center,
             style: const TextStyle(
               fontSize: 15,
@@ -109,7 +117,10 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
                       SizedBox(height: 12),
                       Text(
                         'සියලුම දේ සාර්ථකව වර්ග කර අවසන්!',
-                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
+                        style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.green),
                       ),
                     ],
                   )
@@ -141,12 +152,16 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
               children: _categories.map((cat) {
                 final catId = cat['id']!;
                 final catName = cat['name']!;
-                final isUnhealthyOrDanger = catId == 'unhealthy' || catId == 'unsafe' || catId == 'danger' || catId == 'remove';
+                final isUnhealthyOrDanger = catId == 'unhealthy' ||
+                    catId == 'unsafe' ||
+                    catId == 'danger' ||
+                    catId == 'remove';
 
                 return Expanded(
                   child: DragTarget<Map<String, dynamic>>(
                     onWillAcceptWithDetails: (details) => !_isSuccess,
-                    onAcceptWithDetails: (details) => _handleSort(details.data, catId),
+                    onAcceptWithDetails: (details) =>
+                        _handleSort(details.data, catId),
                     builder: (context, candidateData, rejectedData) {
                       final isOver = candidateData.isNotEmpty;
 
@@ -154,12 +169,16 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
                         margin: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
                           color: isOver
-                              ? (isUnhealthyOrDanger ? Colors.red.shade100 : Colors.green.shade100)
+                              ? (isUnhealthyOrDanger
+                                  ? Colors.red.shade100
+                                  : Colors.green.shade100)
                               : Colors.white,
                           borderRadius: BorderRadius.circular(24),
                           border: Border.all(
                             color: isOver
-                                ? (isUnhealthyOrDanger ? Colors.red : Colors.green)
+                                ? (isUnhealthyOrDanger
+                                    ? Colors.red
+                                    : Colors.green)
                                 : Colors.grey.shade300,
                             width: isOver ? 3 : 2,
                           ),
@@ -181,7 +200,9 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
-                                color: isUnhealthyOrDanger ? Colors.red.shade800 : Colors.green.shade800,
+                                color: isUnhealthyOrDanger
+                                    ? Colors.red.shade800
+                                    : Colors.green.shade800,
                               ),
                             ),
                             const Divider(indent: 16, endIndent: 16),
@@ -189,7 +210,8 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
                             Expanded(
                               child: GridView.builder(
                                 padding: const EdgeInsets.all(8),
-                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                gridDelegate:
+                                    const SliverGridDelegateWithFixedCrossAxisCount(
                                   crossAxisCount: 2,
                                   mainAxisSpacing: 8,
                                   crossAxisSpacing: 8,
@@ -232,7 +254,8 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
             label: const Text('නැවත සකසන්න'),
             style: TextButton.styleFrom(
               foregroundColor: const Color(0xFF0D8B6F),
-              textStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+              textStyle:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
         ),
@@ -254,7 +277,8 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
             offset: Offset(0, dragging ? 8 : 4),
           ),
         ],
-        border: Border.all(color: const Color(0xFF0D8B6F).withValues(alpha: 0.3), width: 2),
+        border: Border.all(
+            color: const Color(0xFF0D8B6F).withValues(alpha: 0.3), width: 2),
       ),
       alignment: Alignment.center,
       child: Column(

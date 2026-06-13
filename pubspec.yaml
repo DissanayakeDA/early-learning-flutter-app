@@ -43,6 +43,7 @@ flutter:
     - assets/images/background/
     - assets/images/login-signup/
     - assets/images/math-func/
+    - assets/images/math-func/videos/
     - assets/images/story_01/
     - assets/images/story_02/
     - assets/images/story_03/

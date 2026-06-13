@@ -1,25 +1,52 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
+import '../widgets/math_theme.dart';
 import '../widgets/sorting_basket.dart';
+import '../widgets/tap_hint_arrow.dart';
+import '../widgets/math_header_bar.dart';
+
+const Color _kThemeColor = Color(0xFFA5D6A7);
 
 const List<SortItem> _allItems = [
-  SortItem(id: 'apple', imagePath: 'assets/images/math-func/apple.png', category: SortCategory.fruit),
-  SortItem(id: 'banana', imagePath: 'assets/images/math-func/banana.png', category: SortCategory.fruit),
-  SortItem(id: 'mango', imagePath: 'assets/images/math-func/mango.png', category: SortCategory.fruit),
-  SortItem(id: 'carrot', imagePath: 'assets/images/math-func/carrot.png', category: SortCategory.vegetable),
-  SortItem(id: 'tomato', imagePath: 'assets/images/math-func/tomato.png', category: SortCategory.vegetable),
-  SortItem(id: 'eggplant', imagePath: 'assets/images/math-func/eggplant.png', category: SortCategory.vegetable),
-  SortItem(id: 'leafy', imagePath: 'assets/images/math-func/leafy.png', category: SortCategory.vegetable),
-  SortItem(id: 'pumpkin', imagePath: 'assets/images/math-func/pumpkin.png', category: SortCategory.vegetable),
+  SortItem(
+      id: 'apple',
+      imagePath: 'assets/images/math-func/apple.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'banana',
+      imagePath: 'assets/images/math-func/banana.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'mango',
+      imagePath: 'assets/images/math-func/mango.png',
+      category: SortCategory.fruit),
+  SortItem(
+      id: 'carrot',
+      imagePath: 'assets/images/math-func/carrot.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'tomato',
+      imagePath: 'assets/images/math-func/tomato.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'eggplant',
+      imagePath: 'assets/images/math-func/eggplant.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'leafy',
+      imagePath: 'assets/images/math-func/leafy.png',
+      category: SortCategory.vegetable),
+  SortItem(
+      id: 'pumpkin',
+      imagePath: 'assets/images/math-func/pumpkin.png',
+      category: SortCategory.vegetable),
 ];
 
 class FruitVegetableSortScene extends StatefulWidget {
@@ -39,7 +66,6 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
 
   late final SortingAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
@@ -48,7 +74,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   bool _completed = false;
   bool _celebrating = false;
   String _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
@@ -62,8 +88,6 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
     // Items slide in from BELOW their own height (Offset(0,1) = 1× own height below)
     // ClipRect in build() hides them until they slide into view
@@ -99,7 +123,37 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      setState(() => _celebrating = false);
+      CompletionPopup.show(
+        context,
+        onReplay: _onReplay,
+        onNext: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
+        },
+      );
+    });
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _sortedIds.clear();
+      _removingIds.clear();
+      _fruitBasket.clear();
+      _vegBasket.clear();
+      _completed = false;
+      _celebrating = false;
+      _attempt.correctDrops = 0;
+      _attempt.wrongDrops = 0;
+      _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
     });
   }
 
@@ -130,6 +184,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        _onNextPressed();
       }
     });
   }
@@ -146,50 +201,57 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/market.svg', fit: BoxFit.cover),
-          Container(color: Colors.black.withOpacity(0.16)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Proportional heights so portrait AND landscape both fit exactly
-                final double h = constraints.maxHeight;
-                final double itemsH = (h * 0.26).clamp(84.0, 160.0);
-                const double topPad = 10;
-                const double gap1 = 8;
-                const double gap2 = 10;
-                const double botPad = 10;
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg4.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Proportional heights so portrait AND landscape both fit exactly
+                  final double h = constraints.maxHeight;
+                  final double itemsH = (h * 0.26).clamp(84.0, 160.0);
+                  const double topPad = 10;
+                  const double gap1 = 8;
+                  const double gap2 = 10;
+                  const double botPad = 10;
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: topPad),
-                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    SizedBox(height: gap1),
-                    Expanded(child: _buildBasketRow()),
-                    SizedBox(height: gap2),
-                    if (!_completed)
-                      SizedBox(height: itemsH, child: _buildItemsArea()),
-                    SizedBox(height: botPad),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_celebrating) _buildSuccessOverlay(),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _onNextPressed),
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(
+                        title: '🍎 පලතුරු - එළවළු',
+                        accentColor: _kThemeColor,
+                      ),
+                      const SizedBox(height: 8),
+                      SizedBox(height: topPad),
+                      MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      SizedBox(height: gap1),
+                      Expanded(child: _buildBasketRow()),
+                      SizedBox(height: gap2),
+                      if (!_completed)
+                        SizedBox(height: itemsH, child: _buildItemsArea()),
+                      SizedBox(height: botPad),
+                    ],
+                  );
+                },
               ),
             ),
-        ],
+            if (_attempt.correctDrops == 0 && !_completed)
+              Positioned(
+                bottom: 110,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
+                ),
+              ),
+            if (_celebrating) _buildSuccessOverlay(),
+          ],
+        ),
       ),
     );
   }
@@ -197,26 +259,30 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   Widget _buildBasketRow() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: SortingBasket(
-              category: SortCategory.fruit,
-              imageAsset: 'assets/images/math-func/fruit-basket.jpg',
-              droppedItems: _fruitBasket,
-              onCorrectDrop: _onCorrectDrop,
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        child: Row(
+          children: [
+            Expanded(
+              child: SortingBasket(
+                category: SortCategory.fruit,
+                imageAsset: 'assets/images/math-func/fruit-basket.jpg',
+                droppedItems: _fruitBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
             ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: SortingBasket(
-              category: SortCategory.vegetable,
-              imageAsset: 'assets/images/math-func/veg-basket.jpg',
-              droppedItems: _vegBasket,
-              onCorrectDrop: _onCorrectDrop,
+            const SizedBox(width: 10),
+            Expanded(
+              child: SortingBasket(
+                category: SortCategory.vegetable,
+                imageAsset: 'assets/images/math-func/veg-basket.jpg',
+                droppedItems: _vegBasket,
+                onCorrectDrop: _onCorrectDrop,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

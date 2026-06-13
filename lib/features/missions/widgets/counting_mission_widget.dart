@@ -8,8 +8,9 @@ import '../screens/mission_screen.dart';
 class CountingMissionWidget extends StatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
+  final VoidCallback? onError;
 
-  const CountingMissionWidget({Key? key, required this.mission, required this.onProgress}) : super(key: key);
+  const CountingMissionWidget({Key? key, required this.mission, required this.onProgress, this.onError}) : super(key: key);
 
   @override
   State<CountingMissionWidget> createState() => _CountingMissionWidgetState();
@@ -37,11 +38,17 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
   @override
   void initState() {
     super.initState();
-    if (widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET') {
-      _actualCount = 5;
-      _totalOptions = 6;
-      _instruction = "ලමයි ගණන් කරමු.";
+    if (widget.mission.themeId == 'THEME_SCHOOL') {
+      _actualCount = 3;
+      _totalOptions = 4;
+      _instruction = "ළමයි ගණන් කරමු.";
       _itemIcon = Icons.person_rounded;
+      _nextMissionType = 'sorting_game';
+    } else if (widget.mission.themeId == 'THEME_MARKET') {
+      _actualCount = 4;
+      _totalOptions = 5;
+      _instruction = "පොළේ පළතුරු වර්ග ගණන් කරමු";
+      _itemIcon = Icons.shopping_basket_rounded;
       _nextMissionType = 'sorting_game';
     } else if (widget.mission.themeId == 'THEME_VILLAGE') {
       _actualCount = 4;
@@ -105,35 +112,31 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
         ),
       );
     } else {
-      showDialog(
-        context: context,
-        builder: (_) => FeedbackPopup(
-          isSuccess: false,
-          onAction: () {
-            setState(() {
-              for (int i = 0; i < _totalOptions; i++) {
-                _selectedItems[i] = false;
-              }
-              widget.onProgress(0.0);
-            });
-          },
-        ),
-      );
+      setState(() {
+        for (int i = 0; i < _totalOptions; i++) {
+          _selectedItems[i] = false;
+        }
+        widget.onProgress(0.0);
+      });
+      widget.onError?.call();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isSchool = widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET';
+    final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     final bgImage = isVillage ? 'assets/images/village_counting_bg.png'
-        : isSchool ? 'assets/images/sl_classroom.png'
+        : isSchool ? 'assets/images/school_count_kids_4.png'
+        : isMarket ? 'assets/images/market_count_fruits_4.png'
         : 'assets/images/living_room_bg_new.png';
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
           image: AssetImage(bgImage),
           fit: BoxFit.cover,
+          alignment: isMarket ? const Alignment(0, 0.4) : Alignment.center,
         ),
       ),
       child: Stack(
@@ -184,43 +187,6 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
           
           Column(
             children: [
-              Container(
-                margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-                decoration: BoxDecoration(
-                  color: (isSchool || isVillage) ? Colors.black.withOpacity(0.75) : Colors.white.withOpacity(0.9),
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(color: isVillage ? Colors.greenAccent.withOpacity(0.8) : Colors.cyanAccent.withOpacity(0.8), blurRadius: 20, spreadRadius: 2),
-                    const BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 5))
-                  ],
-                  border: Border.all(color: isVillage ? Colors.greenAccent.shade400 : Colors.cyanAccent.shade400, width: 3),
-                ),
-                child: Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(
-                        color: isVillage ? Colors.green.withOpacity(0.3) : Colors.cyan.withOpacity(isSchool ? 0.3 : 1.0),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.house_rounded, color: isVillage ? Colors.greenAccent : Colors.cyanAccent, size: 36),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        _instruction,
-                        style: TextStyle(
-                          fontSize: 22, 
-                          fontWeight: FontWeight.w900, 
-                          color: isVillage ? Colors.greenAccent : (isSchool ? Colors.cyanAccent : const Color(0xFF00ACC1)),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              
               const Spacer(),
               
               ClipRRect(
@@ -229,18 +195,18 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                   filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.fromLTRB(20, 30, 20, 30),
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
                     decoration: BoxDecoration(
-                      color: (isSchool || isVillage) ? Colors.black.withOpacity(0.75) : Colors.white.withOpacity(0.85),
+                      color: (isSchool || isVillage) ? Colors.black.withOpacity(0.75) : (isMarket ? const Color(0xFFFFF3E0).withOpacity(0.95) : Colors.white.withOpacity(0.85)),
                       borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-                      border: Border(top: BorderSide(color: isVillage ? Colors.greenAccent.withOpacity(0.5) : Colors.pinkAccent.withOpacity(0.5), width: 3)),
+                      border: Border(top: BorderSide(color: isVillage ? Colors.greenAccent.withOpacity(0.5) : (isMarket ? Colors.orangeAccent.withOpacity(0.6) : Colors.pinkAccent.withOpacity(0.5)), width: 3)),
                       boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 20)],
                     ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Wrap(
-                          spacing: 16,
+                          spacing: isMarket ? 10 : 16,
                           runSpacing: 16,
                           alignment: WrapAlignment.center,
                           children: List.generate(_totalOptions, (index) {
@@ -250,30 +216,34 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 300),
                                 curve: Curves.easeOutBack,
-                                padding: const EdgeInsets.all(16),
+                                padding: EdgeInsets.all(isMarket ? 10 : 12),
                                 decoration: isSelected 
                                   ? BoxDecoration(
                                       gradient: isVillage ? LinearGradient(
                                         colors: [Colors.greenAccent.shade400, Colors.teal.shade300],
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
+                                      ) : (isMarket ? const LinearGradient(
+                                        colors: [Colors.orangeAccent, Colors.deepOrangeAccent],
+                                        begin: Alignment.topLeft,
+                                        end: Alignment.bottomRight,
                                       ) : const LinearGradient(
                                         colors: [Colors.pinkAccent, Colors.blueAccent],
                                         begin: Alignment.topLeft,
                                         end: Alignment.bottomRight,
-                                      ),
+                                      )),
                                       shape: BoxShape.circle,
                                       border: Border.all(color: Colors.white, width: 3),
                                       boxShadow: [
-                                        BoxShadow(color: isVillage ? Colors.greenAccent.withOpacity(0.4) : Colors.pinkAccent.withOpacity(0.6), blurRadius: 15, spreadRadius: 4, offset: const Offset(0, 4)),
+                                        BoxShadow(color: isVillage ? Colors.greenAccent.withOpacity(0.4) : (isMarket ? Colors.orangeAccent.withOpacity(0.5) : Colors.pinkAccent.withOpacity(0.6)), blurRadius: 15, spreadRadius: 4, offset: const Offset(0, 4)),
                                       ],
                                     )
                                   : BoxDecoration(
-                                      color: isVillage ? Colors.teal.shade800 : (isSchool ? Colors.indigo.shade800 : Colors.white),
+                                      color: isVillage ? Colors.teal.shade800 : (isSchool ? Colors.indigo.shade800 : (isMarket ? const Color(0xFFFFE0B2) : Colors.white)),
                                       shape: BoxShape.circle,
-                                      border: Border.all(color: isVillage ? Colors.greenAccent.shade700 : Colors.blue.shade300, width: 2),
+                                      border: Border.all(color: isVillage ? Colors.greenAccent.shade700 : (isMarket ? Colors.orange.shade400 : Colors.blue.shade300), width: 2),
                                       boxShadow: [
-                                        if (!isSchool && !isVillage) BoxShadow(color: Colors.blue.shade50, blurRadius: 10, spreadRadius: 2, offset: const Offset(0, 4)),
+                                        if (!isSchool && !isVillage && !isMarket) BoxShadow(color: Colors.blue.shade50, blurRadius: 10, spreadRadius: 2, offset: const Offset(0, 4)),
                                       ],
                                     ),
                                 child: Stack(
@@ -281,8 +251,8 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                                   children: [
                                     Icon(
                                       _itemIcon,
-                                      color: isSelected ? Colors.white : Colors.cyanAccent.shade100,
-                                      size: 36,
+                                      color: isSelected ? Colors.white : (isMarket ? Colors.deepOrange : Colors.cyanAccent.shade100),
+                                      size: isMarket ? 32 : 36,
                                     ),
                                     if (isSelected && isSchool)
                                       Positioned(
@@ -307,7 +277,7 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                           }),
                         ),
                         
-                        const SizedBox(height: 30),
+                        const SizedBox(height: 16),
                         
                         GestureDetector(
                           onTap: _checkAnswer,
@@ -315,7 +285,11 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                             duration: const Duration(milliseconds: 200),
                             padding: const EdgeInsets.symmetric(horizontal: 50, vertical: 16),
                             decoration: BoxDecoration(
-                              gradient: const LinearGradient(
+                              gradient: isMarket ? const LinearGradient(
+                                colors: [Colors.orangeAccent, Colors.deepOrange],
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                              ) : const LinearGradient(
                                 colors: [Color(0xFF00E5FF), Color(0xFF00B0FF)],
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
@@ -323,7 +297,7 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget> {
                               borderRadius: BorderRadius.circular(40),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF00E5FF).withOpacity(0.6),
+                                  color: (isMarket ? Colors.deepOrange : const Color(0xFF00E5FF)).withOpacity(0.6),
                                   blurRadius: 20,
                                   spreadRadius: 2,
                                   offset: const Offset(0, 5),

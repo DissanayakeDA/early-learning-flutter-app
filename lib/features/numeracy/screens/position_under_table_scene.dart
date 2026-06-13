@@ -2,31 +2,39 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/tap_hint_arrow.dart';
 import 'position_between_leaves_scene.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFCE93D8);
 
 class PositionUnderTableScene extends StatefulWidget {
   const PositionUnderTableScene({super.key});
 
   @override
-  State<PositionUnderTableScene> createState() => _PositionUnderTableSceneState();
+  State<PositionUnderTableScene> createState() =>
+      _PositionUnderTableSceneState();
 }
 
-class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with TickerProviderStateMixin {
+class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
+    with TickerProviderStateMixin {
   late final PositionAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
+  bool _hasInteracted = false;
   String _subtitle = 'පූසා මේසය යටට දාන්න.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
-  final String _catPath = 'assets/images/math-func/cat.jpg'; // Or bunny if missing
+  final String _catPath =
+      'assets/images/math-func/cat.jpg'; // Or bunny if missing
 
   @override
   void initState() {
@@ -39,9 +47,10 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
       concept: 'spatial_awareness',
       targetPosition: 'under',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
@@ -53,6 +62,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
   }
 
   void _onAccept(String data) {
+    _hasInteracted = true;
     _attempt.recordDrop(true);
     GameSounds.correct();
     setState(() {
@@ -63,14 +73,44 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
     });
     _sparkleCtrl.forward(from: 0);
     _successCtrl.forward(from: 0);
-    
+
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _showSparkle = false);
     });
+    Future.delayed(const Duration(milliseconds: 950), () {
+      if (!mounted) return;
+      CompletionPopup.show(
+        context,
+        onReplay: _onReplay,
+        onNext: () async {
+          Navigator.of(context).pop();
+          await _goToNextSubLevel();
+        },
+      );
+    });
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _completed = false;
+      _hasInteracted = false;
+      _showSparkle = false;
+      _attempt.attempts = 0;
+      _attempt.correctDrops = 0;
+      _attempt.wrongDrops = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _attempt.completedAt = null;
+      _subtitle = 'පූසා මේසය යටට දාන්න.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _sparkleCtrl.reset();
   }
 
   void _onDragCanceled() {
     if (_completed) return;
+    _hasInteracted = true;
     _attempt.recordDrop(false);
     GameSounds.wrong();
     setState(() {
@@ -89,129 +129,153 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Background
-          Image.asset(
-            'assets/images/math-func/picnic-background.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[200]),
-          ),
-          Container(color: Colors.white.withOpacity(0.3)),
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 20),
-                MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                
-                Expanded(
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      const SizedBox(width: 12),
-                      // The Table with the drop target nested directly beneath it
-                      Expanded(
-                        flex: 3,
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              // The Table
-                              Container(
-                                width: 220,
-                                height: 110,
-                                decoration: BoxDecoration(
-                                  color: Colors.brown[600],
-                                  borderRadius: BorderRadius.circular(8),
-                                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 5))],
-                                ),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg5.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(
+                      title: '🐱 යටට දාමු', accentColor: _kThemeColor),
+                  const SizedBox(height: 8),
+                  MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 28),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            const SizedBox(width: 12),
+                            // The Table with the drop target nested directly beneath it
+                            Expanded(
+                              flex: 3,
+                              child: Center(
                                 child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Container(width: 20, height: 80, color: Colors.brown[800]),
-                                        Container(width: 20, height: 80, color: Colors.brown[800]),
-                                      ],
+                                    // The Table
+                                    Image.asset(
+                                      'assets/images/math-func/table.jpg',
+                                      width: 220,
+                                      height: 110,
+                                      fit: BoxFit.contain,
+                                    ),
+                                    // Drop Target (directly under the table)
+                                    DragTarget<String>(
+                                      builder: (context, candidateData,
+                                          rejectedData) {
+                                        final bool isHovering =
+                                            candidateData.isNotEmpty;
+                                        return Container(
+                                          width: 140,
+                                          height: 90,
+                                          margin: const EdgeInsets.only(top: 4),
+                                          decoration: BoxDecoration(
+                                            color: _completed
+                                                ? Colors.transparent
+                                                : (isHovering
+                                                    ? Colors.blue
+                                                        .withOpacity(0.3)
+                                                    : Colors.transparent),
+                                            border: _completed
+                                                ? null
+                                                : Border.all(
+                                                    color: isHovering
+                                                        ? Colors.blue
+                                                        : Colors.blue
+                                                            .withOpacity(0.3),
+                                                    width: 4,
+                                                    style: BorderStyle.solid),
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                          ),
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              if (_completed)
+                                                _buildCatImage()
+                                              else if (!isHovering)
+                                                const Text('යට',
+                                                    style: TextStyle(
+                                                        fontSize: 24,
+                                                        color: Colors.black38,
+                                                        fontWeight:
+                                                            FontWeight.bold)),
+                                              if (_showSparkle)
+                                                AnimatedBuilder(
+                                                  animation: _sparkleCtrl,
+                                                  builder: (context, child) {
+                                                    return Positioned(
+                                                      top: -20 *
+                                                          (1 -
+                                                              _sparkleCtrl
+                                                                  .value),
+                                                      child: Opacity(
+                                                        opacity: 1 -
+                                                            _sparkleCtrl.value,
+                                                        child: const Icon(
+                                                            Icons.star_rounded,
+                                                            color: Colors.amber,
+                                                            size: 60),
+                                                      ),
+                                                    );
+                                                  },
+                                                ),
+                                            ],
+                                          ),
+                                        );
+                                      },
+                                      onWillAcceptWithDetails: (details) =>
+                                          !_completed,
+                                      onAcceptWithDetails: (details) =>
+                                          _onAccept(details.data),
                                     ),
                                   ],
                                 ),
                               ),
-                              // Drop Target (directly under the table)
-                              DragTarget<String>(
-                                builder: (context, candidateData, rejectedData) {
-                                  final bool isHovering = candidateData.isNotEmpty;
-                                  return Container(
-                                    width: 140,
-                                    height: 90,
-                                    margin: const EdgeInsets.only(top: 4),
-                                    decoration: BoxDecoration(
-                                      color: _completed ? Colors.transparent : (isHovering ? Colors.blue.withOpacity(0.3) : Colors.transparent),
-                                      border: _completed
-                                          ? null
-                                          : Border.all(color: isHovering ? Colors.blue : Colors.blue.withOpacity(0.3), width: 4, style: BorderStyle.solid),
-                                      borderRadius: BorderRadius.circular(16),
-                                    ),
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      clipBehavior: Clip.none,
-                                      children: [
-                                        if (_completed)
-                                          _buildCatImage()
-                                        else if (!isHovering)
-                                          const Text('යට', style: TextStyle(fontSize: 24, color: Colors.black38, fontWeight: FontWeight.bold)),
+                            ),
 
-                                        if (_showSparkle)
-                                          AnimatedBuilder(
-                                            animation: _sparkleCtrl,
-                                            builder: (context, child) {
-                                              return Positioned(
-                                                top: -20 * (1 - _sparkleCtrl.value),
-                                                child: Opacity(
-                                                  opacity: 1 - _sparkleCtrl.value,
-                                                  child: const Icon(Icons.star_rounded, color: Colors.amber, size: 60),
-                                                ),
-                                              );
-                                            },
+                            // Draggable Cat on the other side
+                            if (!_completed)
+                              Expanded(
+                                flex: 2,
+                                child: Center(
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    alignment: Alignment.topCenter,
+                                    children: [
+                                      _buildDraggableCat(),
+                                      if (!_hasInteracted)
+                                        Positioned(
+                                          bottom: -58,
+                                          child: DragHintArrow(
+                                            visible: !_hasInteracted,
+                                            pointDown: true,
                                           ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                                onWillAcceptWithDetails: (details) => !_completed,
-                                onAcceptWithDetails: (details) => _onAccept(details.data),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                               ),
-                            ],
-                          ),
+                            const SizedBox(width: 12),
+                          ],
                         ),
                       ),
-
-                      // Draggable Cat on the other side
-                      if (!_completed)
-                        Expanded(
-                          flex: 2,
-                          child: Center(child: _buildDraggableCat()),
-                        ),
-                      const SizedBox(width: 12),
-                    ],
+                    ),
                   ),
-                ),
-              ],
-            ),
-          ),
-          
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _goToNextSubLevel),
+                ],
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -238,16 +302,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene> with 
 
   Widget _buildDraggableCat() {
     final image = _buildCatImage();
-    final card = Container(
+    final card = Padding(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.orange.withOpacity(0.5), width: 3),
-        boxShadow: const [
-          BoxShadow(color: Colors.black26, blurRadius: 8, offset: Offset(0, 4)),
-        ],
-      ),
       child: image,
     );
 

@@ -15,7 +15,8 @@ class CompletionCelebration extends StatefulWidget {
   State<CompletionCelebration> createState() => _CompletionCelebrationState();
 }
 
-class _CompletionCelebrationState extends State<CompletionCelebration> with SingleTickerProviderStateMixin {
+class _CompletionCelebrationState extends State<CompletionCelebration>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   final List<_Particle> _particles = [];
@@ -93,7 +94,8 @@ class _CompletionCelebrationState extends State<CompletionCelebration> with Sing
                     ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 40.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 32.0, vertical: 40.0),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -119,8 +121,10 @@ class _CompletionCelebrationState extends State<CompletionCelebration> with Sing
                             backgroundColor: const Color(0xFF0D8B6F),
                             foregroundColor: Colors.white,
                             elevation: 4,
-                            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 18),
-                            textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 36, vertical: 18),
+                            textStyle: const TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                             ),
