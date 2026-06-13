@@ -14,6 +14,7 @@ import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
 import '../theme_map/screens/theme_map_screen.dart';
+import 'adventure_menu_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 import '../themes/presentation/screens/theme_list_screen.dart';
@@ -196,18 +197,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                           landscape: true,
                         ),
-                        onThemes: () => _open(
-                          const ThemeListScreen(),
-                          landscape: true,
-                          routeName: '/themes',
-                        ),
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
                           landscape: true,
                           routeName: '/feelings-home',
                         ),
                         onAdventure: () => _open(
-                          const ThemeMapScreen(),
+                          const AdventureMenuScreen(),
                           landscape: false,
                         ),
                         onLittleExplorer: () => _open(
@@ -539,7 +535,6 @@ class _ActivityGrid extends StatelessWidget {
     required this.onLetters,
     required this.onMaths,
     required this.onHealthyHabits,
-    required this.onThemes,
     required this.onFeelings,
     required this.onAdventure,
     required this.onLittleExplorer,
@@ -549,7 +544,6 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onLetters;
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
-  final VoidCallback onThemes;
   final VoidCallback onFeelings;
   final VoidCallback onAdventure;
   final VoidCallback onLittleExplorer;
@@ -592,18 +586,6 @@ class _ActivityGrid extends StatelessWidget {
         phase: 1.5,
         delayMs: 360,
         onTap: onHealthyHabits,
-      ),
-      _ActivityTile(
-        emoji: '🎇',
-        title: 'තේමා',
-        subtitle: 'සංස්කෘතිය',
-        colors: const [
-          Color(0xFFF06292),
-          Color(0xFFD81B60)
-        ], // Soft pink instead of harsh red
-        phase: 2.0,
-        delayMs: 480,
-        onTap: onThemes,
       ),
       _ActivityTile(
         emoji: '🤗',
