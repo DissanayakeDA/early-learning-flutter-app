@@ -53,7 +53,7 @@ class _ThemesHeader extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'අපේ තේමා',
+                'අපේ සංස්කෘතිය',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w900,
                       color: const Color(0xFF370617),

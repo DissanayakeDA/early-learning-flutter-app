@@ -1839,6 +1839,7 @@ class AvuruduGardenPainter extends CustomPainter {
   final bool showMoon;
   final bool showStars;
   final bool showKohaBird;
+  final bool showClouds;
   
   final Color skyTopColor;
   final Color skyMidColor;
@@ -1855,6 +1856,7 @@ class AvuruduGardenPainter extends CustomPainter {
     this.showMoon = false,
     this.showStars = false,
     this.showKohaBird = false,
+    this.showClouds = true,
     this.skyTopColor = const Color(0xFFB3E5FC),
     this.skyMidColor = const Color(0xFFE1F5FE),
     this.skyBotColor = const Color(0xFFFFF9C4),
@@ -1968,21 +1970,23 @@ class AvuruduGardenPainter extends CustomPainter {
     }
 
     // 6. Clouds
-    final cloudPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.65)
-      ..style = PaintingStyle.fill;
-    
-    // Cloud 1
-    canvas.drawCircle(Offset(w * 0.5, h * 0.1), 20, cloudPaint);
-    canvas.drawCircle(Offset(w * 0.54, h * 0.09), 24, cloudPaint);
-    canvas.drawCircle(Offset(w * 0.46, h * 0.11), 16, cloudPaint);
-    canvas.drawRect(Rect.fromLTRB(w * 0.44, h * 0.1, w * 0.56, h * 0.13), cloudPaint);
+    if (showClouds) {
+      final cloudPaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.65)
+        ..style = PaintingStyle.fill;
+      
+      // Cloud 1
+      canvas.drawCircle(Offset(w * 0.5, h * 0.1), 20, cloudPaint);
+      canvas.drawCircle(Offset(w * 0.54, h * 0.09), 24, cloudPaint);
+      canvas.drawCircle(Offset(w * 0.46, h * 0.11), 16, cloudPaint);
+      canvas.drawRect(Rect.fromLTRB(w * 0.44, h * 0.1, w * 0.56, h * 0.13), cloudPaint);
 
-    // Cloud 2
-    canvas.drawCircle(Offset(w * 0.8, h * 0.15), 16, cloudPaint);
-    canvas.drawCircle(Offset(w * 0.83, h * 0.14), 20, cloudPaint);
-    canvas.drawCircle(Offset(w * 0.77, h * 0.16), 12, cloudPaint);
-    canvas.drawRect(Rect.fromLTRB(w * 0.75, h * 0.15, w * 0.85, h * 0.18), cloudPaint);
+      // Cloud 2
+      canvas.drawCircle(Offset(w * 0.8, h * 0.15), 16, cloudPaint);
+      canvas.drawCircle(Offset(w * 0.83, h * 0.14), 20, cloudPaint);
+      canvas.drawCircle(Offset(w * 0.77, h * 0.16), 12, cloudPaint);
+      canvas.drawRect(Rect.fromLTRB(w * 0.75, h * 0.15, w * 0.85, h * 0.18), cloudPaint);
+    }
 
     // 7. Stupa (Only if showStupa is true, drawn in background of distant hill)
     if (showStupa) {
