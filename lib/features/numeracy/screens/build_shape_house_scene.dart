@@ -9,6 +9,7 @@ import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
 
@@ -215,7 +216,21 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
               ),
             ),
             const SizedBox(height: gap),
-            SizedBox(height: shapesH, child: _buildPiecesRow(horizontal: true)),
+            SizedBox(
+              height: shapesH,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  _buildPiecesRow(horizontal: true),
+                  if (_placed.isEmpty)
+                    Positioned(
+                      top: -8,
+                      child: DragHintArrow(visible: _placed.isEmpty),
+                    ),
+                ],
+              ),
+            ),
             const SizedBox(height: vPad),
           ],
         );

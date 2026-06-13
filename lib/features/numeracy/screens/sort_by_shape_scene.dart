@@ -7,6 +7,7 @@ import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
@@ -286,20 +287,34 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: mathCardDecoration(radius: 24),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 12,
-              runSpacing: 12,
-              children: availableItems.map((item) {
-                return AnimatedOpacity(
-                  duration: const Duration(milliseconds: 300),
-                  opacity: _removingIds.contains(item.id) ? 0.0 : 1.0,
-                  child: DraggableSortItem(
-                    item: item,
-                    onDragCanceled: _onDragCanceled,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 12,
+                  runSpacing: 12,
+                  children: availableItems.map((item) {
+                    return AnimatedOpacity(
+                      duration: const Duration(milliseconds: 300),
+                      opacity: _removingIds.contains(item.id) ? 0.0 : 1.0,
+                      child: DraggableSortItem(
+                        item: item,
+                        onDragCanceled: _onDragCanceled,
+                      ),
+                    );
+                  }).toList(),
+                ),
+                if (_sortedIds.isEmpty)
+                  Positioned(
+                    top: -54,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: DragHintArrow(visible: _sortedIds.isEmpty),
+                    ),
                   ),
-                );
-              }).toList(),
+              ],
             ),
           ),
         ),

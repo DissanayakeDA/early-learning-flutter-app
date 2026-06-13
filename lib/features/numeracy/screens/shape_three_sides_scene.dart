@@ -5,6 +5,7 @@ import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
@@ -239,6 +240,8 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                                                 _foundIndexes.contains(index),
                                             size: tileSize,
                                             onTap: () => _onObjectTapped(index),
+                                            showHint: index == 0 &&
+                                                _foundIndexes.isEmpty,
                                           ),
                                         );
                                       }),
@@ -292,12 +295,14 @@ class _SceneObjectTile extends StatelessWidget {
     required this.found,
     required this.size,
     required this.onTap,
+    this.showHint = false,
   });
 
   final String asset;
   final bool found;
   final double size;
   final VoidCallback onTap;
+  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
@@ -320,8 +325,19 @@ class _SceneObjectTile extends StatelessWidget {
                   ]
                 : const [],
           ),
-          child: Image.asset(asset,
-              width: size, height: size, fit: BoxFit.contain),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              Image.asset(asset,
+                  width: size, height: size, fit: BoxFit.contain),
+              if (showHint)
+                Positioned(
+                  top: -58,
+                  child: BlackTapHintArrow(visible: showHint),
+                ),
+            ],
+          ),
         ),
       ),
     );

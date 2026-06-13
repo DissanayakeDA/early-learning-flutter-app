@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'game_background.dart';
 import 'math_header_bar.dart';
@@ -133,9 +134,12 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
 
   Widget _buildBackground() => Positioned.fill(
         child: widget.backgroundImageAsset != null
-            ? GameAsset(
-                widget.backgroundImageAsset!,
-                fit: BoxFit.cover,
+            ? ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                child: GameAsset(
+                  widget.backgroundImageAsset!,
+                  fit: BoxFit.cover,
+                ),
               )
             : Container(
                 decoration: const BoxDecoration(

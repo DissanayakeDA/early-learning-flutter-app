@@ -6,6 +6,7 @@ import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
@@ -196,12 +197,25 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 12),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
                           children: [
-                            _buildDraggableSource(_mangoPath),
-                            const SizedBox(width: 40),
-                            _buildDraggableSource(_bananaPath),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _buildDraggableSource(_mangoPath),
+                                const SizedBox(width: 40),
+                                _buildDraggableSource(_bananaPath),
+                              ],
+                            ),
+                            if (_slots.every((slot) => slot == null))
+                              Positioned(
+                                top: -8,
+                                child: DragHintArrow(
+                                  visible: _slots.every((slot) => slot == null),
+                                ),
+                              ),
                           ],
                         ),
                       ),

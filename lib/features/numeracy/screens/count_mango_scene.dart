@@ -6,6 +6,7 @@ import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/tap_count_bubble.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
 import 'match_number_basket_scene.dart';
 import '../widgets/math_header_bar.dart';
@@ -192,6 +193,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
               bubbleCount: _countBubble[index],
               hoverDelay: Duration(milliseconds: index * 180),
               onTap: () => _onMangoTapped(index),
+              showHint: index == 0 && _tapCount == 0,
             );
           }),
         ),
@@ -252,12 +254,14 @@ class _InteractiveMango extends StatefulWidget {
   final int? bubbleCount;
   final Duration hoverDelay;
   final VoidCallback onTap;
+  final bool showHint;
 
   const _InteractiveMango({
     required this.isTapped,
     required this.onTap,
     this.bubbleCount,
     this.hoverDelay = Duration.zero,
+    this.showHint = false,
   });
 
   @override
@@ -330,6 +334,11 @@ class _InteractiveMangoState extends State<_InteractiveMango>
                   key: ValueKey('mango-bubble-${widget.bubbleCount}'),
                   count: widget.bubbleCount!,
                 ),
+              ),
+            if (widget.showHint)
+              Positioned(
+                top: -58,
+                child: BlackTapHintArrow(visible: widget.showHint),
               ),
           ],
         ),

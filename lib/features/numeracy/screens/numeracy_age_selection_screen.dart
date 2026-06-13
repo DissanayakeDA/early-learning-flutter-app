@@ -365,7 +365,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               width: 88,
               height: 96,
               child: Image.asset(
-                'assets/images/math-func/big-teddy.png',
+                'assets/images/math-func/bunny-smile.png',
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const Center(
                     child: Text('🧸', style: TextStyle(fontSize: 56))),

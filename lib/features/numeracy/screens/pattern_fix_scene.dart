@@ -6,6 +6,7 @@ import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/tap_hint_arrow.dart';
 import 'pattern_create_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -26,6 +27,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
+  bool _hasInteracted = false;
   String _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -59,6 +61,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
   }
 
   void _onAccept(String data) {
+    _hasInteracted = true;
     if (data == _squarePath) {
       _attempt.recordAction(true);
       GameSounds.correct();
@@ -98,6 +101,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
+      _hasInteracted = false;
       _showSparkle = false;
       _attempt.attempts = 0;
       _attempt.correctActions = 0;
@@ -169,14 +173,25 @@ class _PatternFixSceneState extends State<PatternFixScene>
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 12),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
                           children: [
-                            _buildDraggableOption(_squarePath),
-                            const SizedBox(width: 20),
-                            _buildDraggableOption(_trianglePath),
-                            const SizedBox(width: 20),
-                            _buildDraggableOption(_circlePath),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _buildDraggableOption(_squarePath),
+                                const SizedBox(width: 20),
+                                _buildDraggableOption(_trianglePath),
+                                const SizedBox(width: 20),
+                                _buildDraggableOption(_circlePath),
+                              ],
+                            ),
+                            if (!_hasInteracted)
+                              Positioned(
+                                top: -8,
+                                child: DragHintArrow(visible: !_hasInteracted),
+                              ),
                           ],
                         ),
                       ),

@@ -11,6 +11,7 @@ import '../data/services/math_service.dart';
 import '../models/math_level_progress.dart';
 import '../models/math_summary.dart';
 import '../widgets/bright_steps_level_map.dart';
+import '../widgets/journey_celebration_dialog.dart';
 
 const String _kTrack = 'age_4_5';
 
@@ -128,7 +129,29 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
       }
       await _loadProgress();
     }
+
+    final allCompleted = _kZoneSlugs.every((slug) {
+      final p = _progress.cast<MathLevelProgress?>().firstWhere(
+            (prog) => prog?.slug == slug,
+            orElse: () => null,
+          );
+      return p?.completed ?? false;
+    });
+
+    if (allCompleted && mounted) {
+      await _showJourneyComplete();
+    }
     return true;
+  }
+
+  Future<void> _showJourneyComplete() async {
+    await JourneyCelebrationDialog.showOnce(
+      context,
+      prefsKey: 'numeracy_age45_journey_complete_shown',
+      title: 'ඔබ සියලු ක්‍රීඩා නිම කළා!',
+      subtitle: 'සුපිරි! ඔබ වයස 4-5 ක්‍රීඩා මාවත සම්පූර්ණ කළා.',
+      points: _summary?.points,
+    );
   }
 
   @override
@@ -188,6 +211,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
       onLevelTap: _onZoneTap,
       childName: _summary?.childName,
       points: _summary?.points,
+      backgroundImageAsset: 'assets/images/math-func/4-5bg.svg',
     );
   }
 }

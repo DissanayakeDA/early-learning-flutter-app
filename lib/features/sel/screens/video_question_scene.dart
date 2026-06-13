@@ -208,46 +208,51 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
                         const SizedBox(height: 16),
                         Expanded(
                           child: Center(
-                            child: Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: 24,
-                              runSpacing: 24,
-                              children: [
-                                for (final answer in widget.answers)
-                                  Stack(
-                                    alignment: Alignment.center,
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      PhotoAnswerCard(
-                                        imageAsset: answer.imageAsset,
-                                        label: answer.label,
-                                        isSelected:
-                                            _selectedAnswer == answer.key,
-                                        onTap: () => _onAnswerSelected(answer),
-                                        width: 180,
-                                        height: 220,
-                                      ),
-                                      if (_isCorrect &&
-                                          _selectedAnswer == answer.key)
-                                        AnimatedBuilder(
-                                          animation: _sparkleCtrl,
-                                          builder: (context, child) {
-                                            return Positioned(
-                                              top: -40 *
-                                                  (1 - _sparkleCtrl.value),
-                                              child: Opacity(
-                                                opacity: 1 - _sparkleCtrl.value,
-                                                child: const Icon(
-                                                    Icons.star_rounded,
-                                                    color: Colors.amber,
-                                                    size: 80),
-                                              ),
-                                            );
-                                          },
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 84),
+                              child: Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: 24,
+                                runSpacing: 24,
+                                children: [
+                                  for (final answer in widget.answers)
+                                    Stack(
+                                      alignment: Alignment.center,
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        PhotoAnswerCard(
+                                          imageAsset: answer.imageAsset,
+                                          label: answer.label,
+                                          isSelected:
+                                              _selectedAnswer == answer.key,
+                                          onTap: () =>
+                                              _onAnswerSelected(answer),
+                                          width: 180,
+                                          height: 220,
                                         ),
-                                    ],
-                                  ),
-                              ],
+                                        if (_isCorrect &&
+                                            _selectedAnswer == answer.key)
+                                          AnimatedBuilder(
+                                            animation: _sparkleCtrl,
+                                            builder: (context, child) {
+                                              return Positioned(
+                                                top: -40 *
+                                                    (1 - _sparkleCtrl.value),
+                                                child: Opacity(
+                                                  opacity:
+                                                      1 - _sparkleCtrl.value,
+                                                  child: const Icon(
+                                                      Icons.star_rounded,
+                                                      color: Colors.amber,
+                                                      size: 80),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                      ],
+                                    ),
+                                ],
+                              ),
                             ),
                           ),
                         ),

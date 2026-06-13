@@ -6,6 +6,7 @@ import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
@@ -26,6 +27,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   String _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
+  bool _hasInteracted = false;
 
   late final MatchNumberAttempt _attempt;
 
@@ -62,6 +64,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   void _onBasketAccept(int basketCount) {
     if (_completed) return;
 
+    _hasInteracted = true;
     _attempt.recordDrop(basketCount);
 
     if (basketCount == _targetNumber) {
@@ -97,6 +100,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
+      _hasInteracted = false;
       _attempt.attempts = 0;
       _attempt.wrongDrops = 0;
       _attempt.status = AttemptStatus.emerging;
@@ -138,16 +142,30 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                     SizedBox(
                       height: 140,
                       child: Center(
-                        child: Draggable<int>(
-                          data: _targetNumber,
-                          feedback: DragLiftFeedback(
-                              child: _buildNumberCard(isDragging: true)),
-                          childWhenDragging: Opacity(
-                            opacity: 0.3,
-                            child: _buildNumberCard(),
-                          ),
-                          child: HoverFloat(
-                              amplitude: 4, child: _buildNumberCard()),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
+                          children: [
+                            Draggable<int>(
+                              data: _targetNumber,
+                              feedback: DragLiftFeedback(
+                                  child: _buildNumberCard(isDragging: true)),
+                              childWhenDragging: Opacity(
+                                opacity: 0.3,
+                                child: _buildNumberCard(),
+                              ),
+                              child: HoverFloat(
+                                  amplitude: 4, child: _buildNumberCard()),
+                            ),
+                            if (!_hasInteracted)
+                              Positioned(
+                                top: -58,
+                                child: DragHintArrow(
+                                  visible: !_hasInteracted,
+                                  pointDown: true,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
                     ),

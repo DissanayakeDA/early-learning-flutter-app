@@ -6,6 +6,7 @@ import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/tap_hint_arrow.dart';
 import 'position_between_leaves_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -27,6 +28,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
+  bool _hasInteracted = false;
   String _subtitle = 'පූසා මේසය යටට දාන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -60,6 +62,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
   }
 
   void _onAccept(String data) {
+    _hasInteracted = true;
     _attempt.recordDrop(true);
     GameSounds.correct();
     setState(() {
@@ -91,6 +94,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
+      _hasInteracted = false;
       _showSparkle = false;
       _attempt.attempts = 0;
       _attempt.correctDrops = 0;
@@ -106,6 +110,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
 
   void _onDragCanceled() {
     if (_completed) return;
+    _hasInteracted = true;
     _attempt.recordDrop(false);
     GameSounds.wrong();
     setState(() {
@@ -141,7 +146,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                   Expanded(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 12),
+                          horizontal: 12, vertical: 28),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
                         child: Row(
@@ -156,39 +161,11 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     // The Table
-                                    Container(
+                                    Image.asset(
+                                      'assets/images/math-func/table.jpg',
                                       width: 220,
                                       height: 110,
-                                      decoration: BoxDecoration(
-                                        color: Colors.brown[600],
-                                        borderRadius: BorderRadius.circular(8),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                              color: Colors.black26,
-                                              blurRadius: 10,
-                                              offset: Offset(0, 5))
-                                        ],
-                                      ),
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.end,
-                                        children: [
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              Container(
-                                                  width: 20,
-                                                  height: 80,
-                                                  color: Colors.brown[800]),
-                                              Container(
-                                                  width: 20,
-                                                  height: 80,
-                                                  color: Colors.brown[800]),
-                                            ],
-                                          ),
-                                        ],
-                                      ),
+                                      fit: BoxFit.contain,
                                     ),
                                     // Drop Target (directly under the table)
                                     DragTarget<String>(
@@ -270,7 +247,23 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                             if (!_completed)
                               Expanded(
                                 flex: 2,
-                                child: Center(child: _buildDraggableCat()),
+                                child: Center(
+                                  child: Stack(
+                                    clipBehavior: Clip.none,
+                                    alignment: Alignment.topCenter,
+                                    children: [
+                                      _buildDraggableCat(),
+                                      if (!_hasInteracted)
+                                        Positioned(
+                                          bottom: -58,
+                                          child: DragHintArrow(
+                                            visible: !_hasInteracted,
+                                            pointDown: true,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
                               ),
                             const SizedBox(width: 12),
                           ],
@@ -309,9 +302,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
 
   Widget _buildDraggableCat() {
     final image = _buildCatImage();
-    final card = Container(
+    final card = Padding(
       padding: const EdgeInsets.all(12),
-      decoration: mathOptionCardDecoration(Colors.orange),
       child: image,
     );
 

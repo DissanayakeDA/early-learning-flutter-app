@@ -85,14 +85,19 @@ class DragHintArrow extends StatefulWidget {
     this.visible = true,
     this.travel = 70,
     this.color = Colors.black,
+    this.pointDown = false,
   });
 
   final bool visible;
 
-  /// How far (in logical pixels) the arrow travels upward each cycle.
+  /// How far (in logical pixels) the arrow travels each cycle.
   final double travel;
 
   final Color color;
+
+  /// When true, the arrow points downward and travels downward, hinting
+  /// that the child should drag an object down to a target below it.
+  final bool pointDown;
 
   @override
   State<DragHintArrow> createState() => _DragHintArrowState();
@@ -136,12 +141,17 @@ class _DragHintArrowState extends State<DragHintArrow>
           builder: (context, child) => Opacity(
             opacity: _fade.value,
             child: Transform.translate(
-              offset: Offset(0, -widget.travel * _progress.value),
+              offset: Offset(
+                0,
+                (widget.pointDown ? 1 : -1) * widget.travel * _progress.value,
+              ),
               child: child,
             ),
           ),
           child: Icon(
-            Icons.arrow_upward_rounded,
+            widget.pointDown
+                ? Icons.arrow_downward_rounded
+                : Icons.arrow_upward_rounded,
             color: widget.color,
             size: 36,
           ),

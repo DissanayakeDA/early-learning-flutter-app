@@ -5,6 +5,7 @@ import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/tap_hint_arrow.dart';
 import 'pattern_fix_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -25,6 +26,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   late final AnimationController _bounceCtrl;
 
   bool _completed = false;
+  bool _hasInteracted = false;
   String _subtitle = 'රටාව බලලා ඊළඟට එන දේ තෝරන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
@@ -61,6 +63,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
 
   void _onOptionSelected(String optionPath) {
     if (_completed) return;
+    _hasInteracted = true;
 
     if (optionPath == _leafPath) {
       _attempt.recordAction(true);
@@ -180,7 +183,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            _buildOption(_leafPath),
+                            _buildOption(_leafPath, showHint: !_hasInteracted),
                             const SizedBox(width: 24),
                             _buildOption(_flowerPath),
                             const SizedBox(width: 24),
@@ -229,15 +232,26 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
     );
   }
 
-  Widget _buildOption(String assetPath) {
+  Widget _buildOption(String assetPath, {bool showHint = false}) {
     return GestureDetector(
       onTap: () => _onOptionSelected(assetPath),
       child: SizedBox(
         width: 90,
         height: 90,
-        child: Image.asset(
-          assetPath,
-          fit: BoxFit.contain,
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.topCenter,
+          children: [
+            Image.asset(
+              assetPath,
+              fit: BoxFit.contain,
+            ),
+            if (showHint)
+              Positioned(
+                top: -58,
+                child: BlackTapHintArrow(visible: showHint),
+              ),
+          ],
         ),
       ),
     );
