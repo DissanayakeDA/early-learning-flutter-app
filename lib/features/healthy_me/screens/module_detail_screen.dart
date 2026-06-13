@@ -42,7 +42,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
       'ear_care': const Color(0xFFFFCA28),
       'clean_surroundings': const Color(0xFF2E7D32),
     };
-    final themeColor = moduleColors[widget.module.id] ?? const Color(0xFF0D8B6F);
+    final themeColor =
+        moduleColors[widget.module.id] ?? const Color(0xFF0D8B6F);
 
     return Scaffold(
       appBar: AppBar(
@@ -57,7 +58,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) {
-            final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+            final isLandscape =
+                MediaQuery.of(context).orientation == Orientation.landscape;
 
             // Header Card Widget
             final headerCard = Container(
@@ -111,7 +113,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                       value: widget.module.progress,
                       minHeight: 12,
                       backgroundColor: Colors.black.withValues(alpha: 0.15),
-                      valueColor: const AlwaysStoppedAnimation<Color>(Colors.amber),
+                      valueColor:
+                          const AlwaysStoppedAnimation<Color>(Colors.amber),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -167,12 +170,18 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                               width: 50,
                               height: 50,
                               decoration: BoxDecoration(
-                                color: isCompleted ? const Color(0xFFE8F5E9) : const Color(0xFFFFF8E1),
+                                color: isCompleted
+                                    ? const Color(0xFFE8F5E9)
+                                    : const Color(0xFFFFF8E1),
                                 borderRadius: BorderRadius.circular(16),
                               ),
                               child: Icon(
-                                isCompleted ? Icons.check_circle_rounded : Icons.play_arrow_rounded,
-                                color: isCompleted ? Colors.green.shade700 : Colors.amber.shade800,
+                                isCompleted
+                                    ? Icons.check_circle_rounded
+                                    : Icons.play_arrow_rounded,
+                                color: isCompleted
+                                    ? Colors.green.shade700
+                                    : Colors.amber.shade800,
                                 size: 30,
                               ),
                             ),
@@ -203,7 +212,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                               ),
                             ),
                             const SizedBox(width: 8),
-                            const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+                            const Icon(Icons.chevron_right_rounded,
+                                color: Colors.grey),
                           ],
                         ),
                       ),
@@ -233,7 +243,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const Padding(
-                            padding: EdgeInsets.only(left: 16, right: 16, top: 16, bottom: 8),
+                            padding: EdgeInsets.only(
+                                left: 16, right: 16, top: 16, bottom: 8),
                             child: Text(
                               'ක්‍රියාකාරකම්',
                               style: TextStyle(
@@ -243,7 +254,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                               ),
                             ),
                           ),
-                          buildActivitiesList(const EdgeInsets.symmetric(horizontal: 16)),
+                          buildActivitiesList(
+                              const EdgeInsets.symmetric(horizontal: 16)),
                         ],
                       ),
                     ),
@@ -260,7 +272,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                       child: headerCard,
                     ),
                     const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
                       child: Text(
                         'ක්‍රියාකාරකම්',
                         style: TextStyle(
@@ -270,7 +283,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                         ),
                       ),
                     ),
-                    buildActivitiesList(const EdgeInsets.symmetric(horizontal: 16)),
+                    buildActivitiesList(
+                        const EdgeInsets.symmetric(horizontal: 16)),
                   ],
                 ),
               );

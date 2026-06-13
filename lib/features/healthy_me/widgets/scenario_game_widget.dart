@@ -49,7 +49,8 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
           Card(
             color: Colors.white,
             elevation: 3,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
             child: Padding(
               padding: const EdgeInsets.all(20.0),
               child: Column(
@@ -86,17 +87,20 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
 
                 Color btnColor = Colors.white;
                 Color textColor = Colors.black87;
-                BorderSide borderSide = BorderSide(color: Colors.grey.shade300, width: 2);
+                BorderSide borderSide =
+                    BorderSide(color: Colors.grey.shade300, width: 2);
 
                 if (isSelected) {
                   if (isCorrect) {
                     btnColor = const Color(0xFFC8E6C9);
                     textColor = const Color(0xFF1B5E20);
-                    borderSide = const BorderSide(color: Colors.green, width: 2.5);
+                    borderSide =
+                        const BorderSide(color: Colors.green, width: 2.5);
                   } else {
                     btnColor = const Color(0xFFFFCDD2);
                     textColor = const Color(0xFFB71C1C);
-                    borderSide = const BorderSide(color: Colors.red, width: 2.5);
+                    borderSide =
+                        const BorderSide(color: Colors.red, width: 2.5);
                   }
                 }
 
@@ -108,7 +112,8 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
                       backgroundColor: btnColor,
                       foregroundColor: textColor,
                       elevation: isSelected ? 4 : 1,
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 20, vertical: 16),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                         side: borderSide,
@@ -127,8 +132,12 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
                         ),
                         if (isSelected)
                           Icon(
-                            isCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                            color: isCorrect ? Colors.green.shade700 : Colors.red.shade700,
+                            isCorrect
+                                ? Icons.check_circle_rounded
+                                : Icons.cancel_rounded,
+                            color: isCorrect
+                                ? Colors.green.shade700
+                                : Colors.red.shade700,
                           ),
                       ],
                     ),
@@ -144,10 +153,14 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: _answeredCorrectly ? const Color(0xFFE8F5E9) : const Color(0xFFFFEBEE),
+                color: _answeredCorrectly
+                    ? const Color(0xFFE8F5E9)
+                    : const Color(0xFFFFEBEE),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
-                  color: _answeredCorrectly ? Colors.green.shade300 : Colors.red.shade300,
+                  color: _answeredCorrectly
+                      ? Colors.green.shade300
+                      : Colors.red.shade300,
                 ),
               ),
               child: Row(
@@ -163,7 +176,9 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,
-                        color: _answeredCorrectly ? Colors.green.shade900 : Colors.red.shade900,
+                        color: _answeredCorrectly
+                            ? Colors.green.shade900
+                            : Colors.red.shade900,
                       ),
                     ),
                   ),

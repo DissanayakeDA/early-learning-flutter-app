@@ -1,0 +1,545 @@
+import 'package:flutter/material.dart';
+import '../../../models/theme_activity.dart';
+import '../../../models/theme_module.dart';
+import '../avurudu_node_painters.dart';
+import 'avurudu_completion_screen.dart';
+import '../../../../../core/utils/tts_helper.dart';
+
+// 🔗 Matching Game (යකරන්න) — Match Left New Year Items to Right Destinations
+class AvuruduWorkGame extends StatefulWidget {
+  final ThemeActivity activity;
+  final ThemeModule module;
+
+  const AvuruduWorkGame(
+      {super.key, required this.activity, required this.module});
+
+  @override
+  State<AvuruduWorkGame> createState() => _AvuruduWorkGameState();
+}
+
+class _AvuruduWorkGameState extends State<AvuruduWorkGame>
+    with TickerProviderStateMixin {
+  // Left Draggable Items
+  final List<Map<String, dynamic>> _leftItems = [
+    {'id': 'pencil', 'emoji': '✏️', 'label': 'පැන්සල', 'desc': 'වැඩ ඇල්ලීමට'},
+    {'id': 'coin', 'emoji': '🪙', 'label': 'කාසිය', 'desc': 'ගනුදෙනු කිරීමට'},
+    {
+      'id': 'kiribath',
+      'emoji': '🍚',
+      'label': 'කිරිබත්',
+      'desc': 'ආහාර අනුභවයට'
+    },
+  ];
+
+  // Right Targets
+  final List<Map<String, dynamic>> _rightItems = [
+    {'id': 'book', 'emoji': '📓', 'matchId': 'pencil', 'label': 'පොත'},
+    {
+      'id': 'money_bag',
+      'emoji': '💰',
+      'matchId': 'coin',
+      'label': 'මුදල් පසුම්බිය'
+    },
+    {'id': 'plate', 'emoji': '🍽️', 'matchId': 'kiribath', 'label': 'පිඟාන'},
+  ];
+
+  late List<Map<String, dynamic>> _shuffledLeft;
+  late List<Map<String, dynamic>> _shuffledRight;
+
+  // Track matched items: maps leftItemId -> rightTargetId
+  final Map<String, String> _matches = {};
+
+  bool _showError = false;
+  String _errorMsg = '';
+
+  bool get _isCompleted => _matches.length == _leftItems.length;
+
+  late AnimationController _brainCtrl;
+  late AnimationController _successCtrl;
+  late AnimationController _shakeCtrl;
+  late Animation<double> _brainAnim;
+  late Animation<double> _successAnim;
+  late Animation<double> _shakeAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    TtsHelper.speak('වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්න.');
+    // Shuffle columns independently to make it a puzzle
+    _shuffledLeft = List.from(_leftItems)..shuffle();
+    _shuffledRight = List.from(_rightItems)..shuffle();
+
+    _brainCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 1100))
+      ..repeat(reverse: true);
+    _brainAnim = Tween<double>(begin: 0, end: -7)
+        .animate(CurvedAnimation(parent: _brainCtrl, curve: Curves.easeInOut));
+
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 700));
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    _shakeCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 400));
+    _shakeAnim = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0, end: -10), weight: 1),
+      TweenSequenceItem(tween: Tween(begin: -10, end: 10), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: 10, end: 0), weight: 1),
+    ]).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    TtsHelper.stop();
+    _brainCtrl.dispose();
+    _successCtrl.dispose();
+    _shakeCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onMatchSuccess(String leftId, String rightId) {
+    setState(() {
+      _matches[leftId] = rightId;
+      _showError = false;
+    });
+
+    if (_isCompleted) {
+      widget.activity.isCompleted = true;
+      TtsHelper.speak('පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!');
+      _successCtrl.forward();
+    } else {
+      final remaining = _leftItems.length - _matches.length;
+      if (remaining == 2) {
+        TtsHelper.speak('විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා.');
+      } else if (remaining == 1) {
+        TtsHelper.speak('නියමයි! අන්තිම රූපයත් ගලපලා බලමු.');
+      }
+    }
+  }
+
+  void _onMatchFail(String itemLabel) {
+    setState(() {
+      _showError = true;
+      _errorMsg = 'අයියෝ! "$itemLabel" ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
+    });
+    TtsHelper.speak('අයියෝ! $itemLabel ඒකට ගැලපෙන්නේ නැහැ. ගැලපෙන රූපයටම ඇදලා දාන්න.');
+    _shakeCtrl.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 2500), () {
+      if (mounted) {
+        setState(() => _showError = false);
+      }
+    });
+  }
+
+  String get _speechText {
+    if (_isCompleted)
+      return '🎉 පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!';
+    if (_showError) return '❌ $_errorMsg';
+
+    final remaining = _leftItems.length - _matches.length;
+    if (remaining == 3)
+      return '🔗 වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්නකෝ (යකරන්න)!';
+    if (remaining == 2) return '✨ විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා!';
+    if (remaining == 1) return '⭐ නියමයි! අන්තිම රූපයත් ගලපලා බලමු!';
+    return '';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: Text(widget.activity.title,
+            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        foregroundColor: const Color(0xFF0D47A1),
+      ),
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: const AvuruduGardenPainter(
+                skyTopColor: Color(0xFF81D4FA),
+                skyMidColor: Color(0xFFE1F5FE),
+                skyBotColor: Color(0xFFFFF9C4),
+                backHillTopColor: Color(0xFFAED581),
+                foreHillTopColor: Color(0xFFC5E1A5),
+              ),
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                // ── Top Title Hint ──────────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text(
+                    '🤝 චාරිත්‍ර අයිතම ගැලපෙන තැනට යා කරමු!',
+                    style: TextStyle(
+                      color: const Color(0xFF0D47A1),
+                      fontSize: 14,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+
+              // ── Column Pairs (Matching Game board) ────────────────
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    children: [
+                      // Left Column (Draggables)
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: _shuffledLeft.map((item) {
+                            final id = item['id'] as String;
+                            final isMatched = _matches.containsKey(id);
+
+                            final cardContent = Container(
+                              height: size.height * 0.18,
+                              width: double.infinity,
+                              decoration: BoxDecoration(
+                                color: isMatched
+                                    ? Colors.white.withValues(alpha: 0.35)
+                                    : Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: isMatched
+                                      ? Colors.green.shade600.withValues(alpha: 0.5)
+                                      : Colors.orange.shade300,
+                                  width: 3.0,
+                                ),
+                                boxShadow: isMatched
+                                    ? []
+                                    : [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.05),
+                                          blurRadius: 6,
+                                          offset: const Offset(0, 3),
+                                        )
+                                      ],
+                              ),
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Opacity(
+                                    opacity: isMatched ? 0.4 : 1.0,
+                                    child: Text(item['emoji'] as String,
+                                        style: const TextStyle(fontSize: 50)),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  Text(
+                                    item['label'] as String,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w800,
+                                      color: isMatched
+                                          ? Colors.white60
+                                          : Colors.brown[900],
+                                    ),
+                                  ),
+                                  Text(
+                                    item['desc'] as String,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: isMatched
+                                          ? Colors.white38
+                                          : Colors.brown[500],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+
+                            if (isMatched) {
+                              return cardContent;
+                            }
+
+                            // Wrap in Draggable if not matched
+                            return Draggable<String>(
+                              data: id,
+                              feedback: Material(
+                                color: Colors.transparent,
+                                child: Container(
+                                  width: 120,
+                                  height: 100,
+                                  decoration: BoxDecoration(
+                                      color: Colors.white.withValues(alpha: 0.9),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                        color: Colors.orange.shade300, width: 3.0),
+                                    boxShadow: [
+                                      BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.05),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 4))
+                                    ],
+                                  ),
+                                  child: Center(
+                                    child: Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Text(item['emoji'] as String,
+                                            style:
+                                                const TextStyle(fontSize: 36)),
+                                        Text(
+                                          item['label'] as String,
+                                          style: const TextStyle(
+                                              fontSize: 10,
+                                              fontWeight: FontWeight.bold,
+                                              color: Colors.black),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              childWhenDragging: Opacity(
+                                opacity: 0.3,
+                                child: cardContent,
+                              ),
+                              child: cardContent,
+                            );
+                          }).toList(),
+                        ),
+                      ),
+
+                      // Gap/Spacer
+                      const SizedBox(width: 24),
+
+                      // Right Column (DragTargets)
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: _shuffledRight.map((target) {
+                            final targetId = target['id'] as String;
+                            final matchId = target['matchId'] as String;
+
+                            // Find if any left item has matched with this right target
+                            final isTargetMatched =
+                                _matches.values.contains(targetId);
+
+                            // Get the matched left item (if any)
+                            final matchedLeftItem = isTargetMatched
+                                ? _leftItems.firstWhere(
+                                    (item) => _matches[item['id']] == targetId)
+                                : null;
+
+                            return DragTarget<String>(
+                              onWillAccept: (data) => !isTargetMatched,
+                              onAccept: (data) {
+                                if (data == matchId) {
+                                  _onMatchSuccess(data, targetId);
+                                } else {
+                                  _onMatchFail(target['label'] as String);
+                                }
+                              },
+                              builder: (context, candidateData, rejectedData) {
+                                final isHovering = candidateData.isNotEmpty;
+
+                                return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  height: size.height * 0.18,
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                    color: isTargetMatched
+                                        ? Colors.green.shade50.withValues(alpha: 0.9)
+                                        : isHovering
+                                            ? Colors.white.withValues(alpha: 0.85)
+                                            : Colors.white.withValues(alpha: 0.65),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: isTargetMatched
+                                          ? Colors.green.shade600
+                                          : isHovering
+                                              ? Colors.orange.shade400
+                                              : Colors.orange.shade200,
+                                      width: isHovering || isTargetMatched
+                                          ? 3.0
+                                          : 2.0,
+                                    ),
+                                  ),
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      if (isTargetMatched &&
+                                          matchedLeftItem != null) ...[
+                                        Row(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            Text(
+                                                matchedLeftItem['emoji']
+                                                    as String,
+                                                style: const TextStyle(
+                                                    fontSize: 32)),
+                                            const SizedBox(width: 4),
+                                            Icon(Icons.link_rounded,
+                                                color: Colors.green.shade900,
+                                                size: 24),
+                                            const SizedBox(width: 4),
+                                            Text(target['emoji'] as String,
+                                                style: const TextStyle(
+                                                    fontSize: 32)),
+                                          ],
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          '${target['label']} ගැලපුණා! 🎉',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.bold,
+                                            color: Colors.green.shade900,
+                                          ),
+                                        ),
+                                      ] else ...[
+                                        Text(target['emoji'] as String,
+                                            style:
+                                                const TextStyle(fontSize: 50)),
+                                        const SizedBox(height: 4),
+                                        Text(
+                                          target['label'] as String,
+                                          style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w700,
+                                            color: Color(0xFF0D47A1),
+                                          ),
+                                        ),
+                                      ],
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // ── Brain + Speech Mascot ──────────────────────────────
+              AnimatedBuilder(
+                animation: _brainAnim,
+                builder: (_, child) => Transform.translate(
+                    offset: Offset(0, _brainAnim.value), child: child),
+                child: AnimatedBuilder(
+                  animation: _shakeAnim,
+                  builder: (_, child) => Transform.translate(
+                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                      child: child),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                            color: Colors.orange.shade200, width: 1.5),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
+                      child: Row(children: [
+                        Image.asset('assets/images/brain_guide.png',
+                            height: 62,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const Text('🧠',
+                                style: TextStyle(fontSize: 40))),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            decoration: BoxDecoration(
+                              color: _showError
+                                  ? const Color(0xFFFFEBEE)
+                                  : _isCompleted
+                                      ? const Color(0xFFE8F5E9)
+                                      : Colors.white,
+                              borderRadius: const BorderRadius.only(
+                                topLeft: Radius.circular(4),
+                                topRight: Radius.circular(16),
+                                bottomRight: Radius.circular(16),
+                                bottomLeft: Radius.circular(16),
+                              ),
+                              border: Border.all(
+                                color: _showError
+                                    ? Colors.red.shade200
+                                    : _isCompleted
+                                        ? Colors.green.shade300
+                                        : Colors.amber.shade300,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              _speechText,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                                color: _showError
+                                    ? Colors.red[800]
+                                    : _isCompleted
+                                        ? Colors.green[800]
+                                        : const Color(0xFF2E7D32),
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ]),
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── Completion Next Button ────────────────────────────
+              if (_isCompleted)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: ScaleTransition(
+                    scale: _successAnim,
+                    child: SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton.icon(
+                        onPressed: () => Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => AvuruduCompletionScreen(
+                              completedActivity: widget.activity,
+                              module: widget.module,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.star_rounded, size: 24),
+                        label: const Text('නියමයි! ඊළඟට යමු 🎉',
+                            style: TextStyle(
+                                fontSize: 16, fontWeight: FontWeight.bold)),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.amber[500],
+                          foregroundColor: const Color(0xFF1E261A),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          elevation: 8,
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20)),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        ],
+      ),
+    );
+  }
+}

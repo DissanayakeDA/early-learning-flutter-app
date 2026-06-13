@@ -16,6 +16,7 @@ import '../sel/screens/feelings_home_screen.dart';
 import '../theme_map/screens/theme_map_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
+import '../themes/presentation/screens/theme_list_screen.dart';
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
 /// home screen is portrait so it reads like a friendly storybook cover: a full
@@ -91,11 +92,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Opens [screen]. Stories are designed for landscape, so we flip there and
   /// back; everything returns to portrait once we're home again.
-  Future<void> _open(Widget screen, {required bool landscape, String? name}) async {
+  Future<void> _open(Widget screen, {required bool landscape, String? routeName}) async {
     if (landscape) _setLandscape();
     await Navigator.of(context).push(
       PageRouteBuilder(
-        settings: name != null ? RouteSettings(name: name) : null,
+        settings: routeName != null ? RouteSettings(name: routeName) : null,
         pageBuilder: (_, __, ___) => screen,
         transitionsBuilder: (_, anim, __, child) {
           final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
@@ -195,10 +196,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                           landscape: true,
                         ),
+                        onThemes: () => _open(
+                          const ThemeListScreen(),
+                          landscape: true,
+                          routeName: '/themes',
+                        ),
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
                           landscape: true,
-                          name: '/feelings-home',
+                          routeName: '/feelings-home',
                         ),
                         onAdventure: () => _open(
                           const ThemeMapScreen(),
@@ -533,6 +539,7 @@ class _ActivityGrid extends StatelessWidget {
     required this.onLetters,
     required this.onMaths,
     required this.onHealthyHabits,
+    required this.onThemes,
     required this.onFeelings,
     required this.onAdventure,
     required this.onLittleExplorer,
@@ -542,6 +549,7 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onLetters;
   final VoidCallback onMaths;
   final VoidCallback onHealthyHabits;
+  final VoidCallback onThemes;
   final VoidCallback onFeelings;
   final VoidCallback onAdventure;
   final VoidCallback onLittleExplorer;
@@ -586,12 +594,24 @@ class _ActivityGrid extends StatelessWidget {
         onTap: onHealthyHabits,
       ),
       _ActivityTile(
+        emoji: '🎇',
+        title: 'තේමා',
+        subtitle: 'සංස්කෘතිය',
+        colors: const [
+          Color(0xFFF06292),
+          Color(0xFFD81B60)
+        ], // Soft pink instead of harsh red
+        phase: 2.0,
+        delayMs: 480,
+        onTap: onThemes,
+      ),
+      _ActivityTile(
         emoji: '🤗',
         title: 'මගේ හිත',
         subtitle: '',
         colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
-        phase: 2.0,
-        delayMs: 480,
+        phase: 2.5,
+        delayMs: 600,
         onTap: onFeelings,
       ),
       _ActivityTile(
@@ -599,8 +619,8 @@ class _ActivityGrid extends StatelessWidget {
         title: 'වික්‍රමය',
         subtitle: 'ලෝකය',
         colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
-        phase: 2.5,
-        delayMs: 600,
+        phase: 3.0,
+        delayMs: 720,
         onTap: onAdventure,
       ),
       _ActivityTile(
@@ -608,8 +628,8 @@ class _ActivityGrid extends StatelessWidget {
         title: 'පුංචි ගවේෂකයා',
         subtitle: 'පරිසරය සහ STEAM',
         colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
-        phase: 3.0,
-        delayMs: 720,
+        phase: 3.5,
+        delayMs: 840,
         onTap: onLittleExplorer,
       ),
     ];

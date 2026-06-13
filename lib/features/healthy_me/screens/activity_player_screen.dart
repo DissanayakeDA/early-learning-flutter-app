@@ -97,7 +97,7 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
                             shape: BoxShape.circle,
                           ),
                           child: const Text(
-                            '🐰', 
+                            '🐰',
                             style: TextStyle(fontSize: 40),
                           ),
                         ),
@@ -105,7 +105,8 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
                         // Speech Bubble
                         Expanded(
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12),
                             decoration: BoxDecoration(
                               color: Colors.grey.shade50,
                               borderRadius: BorderRadius.circular(16),
