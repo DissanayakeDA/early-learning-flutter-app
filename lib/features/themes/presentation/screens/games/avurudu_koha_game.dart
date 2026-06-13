@@ -5,6 +5,7 @@ import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class AvuruduKohaGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -37,7 +38,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවයි, පිපුණු එරබදු මල් 3යි හොයාගමු!');
+    TtsHelper.speak(_speechText);
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -97,9 +98,6 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       }
     });
     _checkCompletion();
-    if (!widget.activity.isCompleted) {
-      TtsHelper.speak('කෝ...හූ...! කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් එරබදු මල් 3ත් හොයන්න.');
-    }
   }
 
   void _tapFlower(int id) {
@@ -108,20 +106,12 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundFlowers.add(id);
     });
     _checkCompletion();
-    if (!widget.activity.isCompleted) {
-      if (_foundKoha) {
-        TtsHelper.speak('ලස්සනයි! එරබදු මල් ${_foundFlowers.length}ක් හම්බුණා! ඉතිරි ටිකත් හොයමු!');
-      } else {
-        TtsHelper.speak('හොඳයි! තව එරබදු මල් ${3 - _foundFlowers.length}ක් සහ කොහා කුරුල්ලාව හොයන්න.');
-      }
-    }
   }
 
   void _checkCompletion() {
     if (_foundKoha && _foundFlowers.length == 3) {
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      TtsHelper.speak('විශිෂ්ටයි! ඔයා සැඟවුණු කොහා කුරුල්ලාවයි, ලස්සන එරබදු මල් 3මයි හොයාගත්තා! දැන් ඊළඟ චාරිත්‍රයට යමු!');
     }
   }
 
@@ -632,8 +622,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                 width: 1.5,
                               ),
                             ),
-                            child: Text(
-                              _speechText,
+                            child: HighlightedTtsText(
+                              text: _speechText,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,

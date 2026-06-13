@@ -1,8 +1,10 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🛕 Temple Game (පන්සල් යමු) — Refactored to Flower Tray & Lamp Lighting
@@ -24,10 +26,9 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     with TickerProviderStateMixin {
   int _stage = 1; // 1: Prepare Flower Tray, 2: Light Clay Lamps
 
-  // Stage 1: Flower Tray preparation counts
-  int _placedJasmine = 0;
-  int _placedLotus = 0;
-  int _placedAraliya = 0;
+  int _targetFlowerCount = 3;
+  List<int> _numberOptions = [];
+  final List<Map<String, dynamic>> _flowers = [];
 
   // Stage 2: Clay Lamps lighting state
   final List<bool> _lampsLit = [false, false, false];
@@ -46,8 +47,29 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(widget.activity.voicePrompt);
+    final random = math.Random();
+    _targetFlowerCount = random.nextInt(4) + 3; // 3 to 6
+    _numberOptions = [_targetFlowerCount];
+    while (_numberOptions.length < 3) {
+      int option = random.nextInt(6) + 2; // 2 to 7
+      if (!_numberOptions.contains(option)) {
+        _numberOptions.add(option);
+      }
+    }
+    _numberOptions.shuffle();
 
+    final flowerTypes = ['jasmine', 'lotus', 'araliya'];
+    final double radius = 70.0;
+    for (int i = 0; i < _targetFlowerCount; i++) {
+      final double angle = (i * 2 * math.pi) / _targetFlowerCount - (math.pi / 2);
+      _flowers.add({
+        'type': flowerTypes[random.nextInt(flowerTypes.length)],
+        'angle': angle,
+        'radius': radius,
+      });
+    }
+
+    TtsHelper.speak(_speechText);
     _brainBounce = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -74,6 +96,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       TweenSequenceItem(tween: Tween(begin: -10, end: 10), weight: 2),
       TweenSequenceItem(tween: Tween(begin: 10, end: 0), weight: 1),
     ]).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.easeInOut));
+
   }
 
   @override
@@ -85,46 +108,33 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     super.dispose();
   }
 
-  void _placeFlower(String id) {
-    setState(() {
-      if (id == 'jasmine') {
-        _placedJasmine = (_placedJasmine + 1).clamp(0, 3);
-      } else if (id == 'lotus') {
-        _placedLotus = (_placedLotus + 1).clamp(0, 3);
-      } else if (id == 'araliya') {
-        _placedAraliya = (_placedAraliya + 1).clamp(0, 3);
-      }
-
-      TtsHelper.speak('ලස්සන මලක්!');
-
-      // Check if Stage 1 is complete
-      if (_placedJasmine == 3 && _placedLotus == 3 && _placedAraliya == 3) {
-        Future.delayed(const Duration(milliseconds: 1500), () {
-          if (mounted) {
-            setState(() {
-              _stage = 2;
-              TtsHelper.speak(_speechText);
-            });
-          }
-        });
-      }
-    });
+  void _onNumberSelected(int number) {
+    if (_stage != 1) return;
+    
+    if (number == _targetFlowerCount) {
+      setState(() {
+        _stage = 2;
+        _showError = false;
+      });
+      TtsHelper.speak(_speechText);
+      _successCtrl.forward(from: 0);
+    } else {
+      setState(() {
+        _showError = true;
+        _errorMsg = '❌ අයියෝ වැරදියි! ආයෙත් ගණන් කරමු!';
+      });
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted) {
+          setState(() {
+            _showError = false;
+          });
+        }
+      });
+    }
   }
 
-  void _showWrongFlowerPrompt(String dragged, String target) {
-    setState(() {
-      _errorMsg = '❌ ආයෙත් බලලා දාමු!';
-      TtsHelper.speak('ආයෙත් බලලා දාමු!');
-    });
-    _shakeCtrl.forward(from: 0);
-    Future.delayed(const Duration(seconds: 3), () {
-      if (mounted) {
-        setState(() {
-          _showError = false;
-        });
-      }
-    });
-  }
+
 
   void _checkStage2Completion() {
     if (_lampsLit[0] && _lampsLit[1] && _lampsLit[2]) {
@@ -132,7 +142,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _isCompleted = true;
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak(_speechText);
       });
     }
   }
@@ -143,11 +152,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     return '🌼';
   }
 
-  int _getPlacedCount(String id) {
-    if (id == 'jasmine') return _placedJasmine;
-    if (id == 'lotus') return _placedLotus;
-    return _placedAraliya;
-  }
+
 
   String get _speechText {
     if (_isCompleted) {
@@ -157,7 +162,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       return _errorMsg;
     }
     if (_stage == 1) {
-      return '🪷 මල් වට්ටියට දාමු!';
+      return '🪷 මල් වට්ටියේ මල් කීයක් තියෙනවද ගණන් කරමු!';
     } else {
       return '🪔 පහන් පත්තු කරමු!';
     }
@@ -276,31 +281,22 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                         ),
                                       ),
                                     ),
-                                    // Three designated flower bowls inside the tray arranged in a triangle
+                                    // Scattered flowers in the tray
                                     Positioned.fill(
                                       child: Stack(
                                         alignment: Alignment.center,
                                         children: [
-                                          // Top Center: Jasmine
-                                          Positioned(
-                                            top: 20,
-                                            child: _buildFlowerZone('jasmine', 'jasmine',
-                                                _placedJasmine, Colors.white),
-                                          ),
-                                          // Bottom Left: Lotus
-                                          Positioned(
-                                            bottom: 25,
-                                            left: 25,
-                                            child: _buildFlowerZone('lotus', 'lotus',
-                                                _placedLotus, const Color(0xFFFFF1F1)),
-                                          ),
-                                          // Bottom Right: Araliya
-                                          Positioned(
-                                            bottom: 25,
-                                            right: 25,
-                                            child: _buildFlowerZone('araliya', 'araliya',
-                                                _placedAraliya, const Color(0xFFFFFDE7)),
-                                          ),
+                                          for (final flower in _flowers)
+                                            Transform.translate(
+                                              offset: Offset(
+                                                math.cos(flower['angle'] as double) * (flower['radius'] as double),
+                                                math.sin(flower['angle'] as double) * (flower['radius'] as double),
+                                              ),
+                                              child: Text(
+                                                _getFlowerEmoji(flower['type'] as String),
+                                                style: const TextStyle(fontSize: 70),
+                                              ),
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -467,8 +463,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: Text(
-                                  _speechText,
+                                child: HighlightedTtsText(
+                                  text: _speechText,
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
@@ -537,21 +533,25 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                             ),
                           )
                         : _stage == 1
-                            ? Column(
-                                children: [
-                                  const SizedBox.shrink(),
-                                  Expanded(
-                                    child: Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceEvenly,
-                                      children: [
-                                        _buildDraggableFlower('jasmine'),
-                                        _buildDraggableFlower('lotus'),
-                                        _buildDraggableFlower('araliya'),
+                            ? Row(
+                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                children: _numberOptions.map((num) => GestureDetector(
+                                  onTap: () => _onNumberSelected(num),
+                                  child: Container(
+                                    width: 70,
+                                    height: 70,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.purple.shade200, width: 3),
+                                      boxShadow: const [
+                                        BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 3)),
                                       ],
                                     ),
+                                    alignment: Alignment.center,
+                                    child: Text('$num', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF4A148C))),
                                   ),
-                                ],
+                                )).toList(),
                               )
                             : Column(
                                 children: [
@@ -628,185 +628,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     );
   }
 
-  Widget _buildFlowerCluster(String flowerId, int count) {
-    final emoji = _getFlowerEmoji(flowerId);
-    if (count == 0) {
-      return Opacity(
-        opacity: 0.3,
-        child: Text(emoji, style: const TextStyle(fontSize: 34)),
-      );
-    }
-    if (count == 1) {
-      return Text(emoji, style: const TextStyle(fontSize: 34));
-    }
-    if (count == 2) {
-      return Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 26)),
-          const SizedBox(width: 2),
-          Text(emoji, style: const TextStyle(fontSize: 26)),
-        ],
-      );
-    }
-    // count == 3
-    return SizedBox(
-      width: 60,
-      height: 50,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Positioned(
-            top: 0,
-            child: Text(emoji, style: const TextStyle(fontSize: 22)),
-          ),
-          Positioned(
-            bottom: 0,
-            left: 4,
-            child: Text(emoji, style: const TextStyle(fontSize: 22)),
-          ),
-          Positioned(
-            bottom: 0,
-            right: 4,
-            child: Text(emoji, style: const TextStyle(fontSize: 22)),
-          ),
-        ],
-      ),
-    );
-  }
 
-  Widget _buildFlowerZone(
-      String flowerId, String label, int placedCount, Color bgColor) {
-    return DragTarget<String>(
-      onAcceptWithDetails: (details) {
-        if (details.data == flowerId) {
-          _placeFlower(flowerId);
-        } else {
-          _showWrongFlowerPrompt(details.data, flowerId);
-        }
-      },
-      builder: (context, candidateData, rejectedData) {
-        final isHovering = candidateData.isNotEmpty;
-
-        Color activeBorderColor;
-        Color activeBgColor;
-        if (flowerId == 'jasmine') {
-          activeBorderColor = Colors.blue.shade300;
-          activeBgColor = Colors.blue.shade50;
-        } else if (flowerId == 'lotus') {
-          activeBorderColor = Colors.pink.shade300;
-          activeBgColor = Colors.pink.shade50;
-        } else {
-          activeBorderColor = Colors.amber.shade400;
-          activeBgColor = Colors.yellow.shade50;
-        }
-
-        return AnimatedScale(
-          scale: isHovering ? 1.15 : 1.0,
-          duration: const Duration(milliseconds: 200),
-          child: Container(
-            width: 90,
-            height: 90,
-            decoration: BoxDecoration(
-              color: isHovering ? activeBgColor : bgColor.withValues(alpha: 0.6),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: isHovering
-                    ? activeBorderColor
-                    : const Color(0xFF8D6E63).withValues(alpha: 0.4),
-                width: 3.0,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 6,
-                  offset: const Offset(0, 3),
-                )
-              ],
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                _buildFlowerCluster(flowerId, placedCount),
-                const SizedBox(height: 4),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(3, (idx) {
-                    final isFilled = idx < placedCount;
-                    return Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      width: 5,
-                      height: 5,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: isFilled
-                            ? activeBorderColor
-                            : Colors.grey.shade300,
-                      ),
-                    );
-                  }),
-                )
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildDraggableFlower(String id) {
-    final isDone = _getPlacedCount(id) >= 3;
-    if (isDone) {
-      return SizedBox(width: MediaQuery.of(context).size.width * 0.23);
-    }
-    final emoji = _getFlowerEmoji(id);
-
-    Color bgColor;
-    Color borderColor;
-    if (id == 'jasmine') {
-      bgColor = Colors.white;
-      borderColor = Colors.blue.shade100;
-    } else if (id == 'lotus') {
-      bgColor = const Color(0xFFFFF1F1);
-      borderColor = Colors.pink.shade100;
-    } else {
-      bgColor = const Color(0xFFFFFDE7);
-      borderColor = Colors.amber.shade200;
-    }
-
-    return Draggable<String>(
-      data: id,
-      feedback: Material(
-        color: Colors.transparent,
-        child: Text(emoji, style: const TextStyle(fontSize: 55)),
-      ),
-      childWhenDragging: Opacity(
-        opacity: 0.3,
-        child: Text(emoji, style: const TextStyle(fontSize: 40)),
-      ),
-      child: MouseRegion(
-        cursor: SystemMouseCursors.grab,
-        child: Container(
-          width: MediaQuery.of(context).size.width * 0.23,
-          height: MediaQuery.of(context).size.width * 0.23,
-          decoration: BoxDecoration(
-            color: bgColor,
-            shape: BoxShape.circle,
-            border: Border.all(color: borderColor, width: 2.5),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.purple.shade900.withValues(alpha: 0.08),
-                blurRadius: 8,
-                offset: const Offset(0, 3),
-              )
-            ],
-          ),
-          alignment: Alignment.center,
-          child: Text(emoji, style: const TextStyle(fontSize: 38)),
-        ),
-      ),
-    );
-  }
 
   Widget _buildClayLamp(int index) {
     final isLit = _lampsLit[index];
@@ -816,7 +638,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         if (details.data == 'candle') {
           setState(() {
             _lampsLit[index] = true;
-            TtsHelper.speak('ලස්සනයි! 🙏');
             _checkStage2Completion();
           });
         }

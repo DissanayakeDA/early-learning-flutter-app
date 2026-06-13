@@ -3,6 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🥨 Sweets Counting Game (ගණන් කරන්න) — Count Kokis, Kevum, Asmi, and Aluwa!
@@ -53,7 +54,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('🧮 කොකිස් කීයද?');
+    TtsHelper.speak(_speechText);
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -80,6 +81,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       ..repeat(reverse: true);
     _bounceAnim = Tween<double>(begin: 0.95, end: 1.05)
         .animate(CurvedAnimation(parent: _bounceCtrl, curve: Curves.easeInOut));
+
   }
 
   @override
@@ -106,10 +108,12 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         _selectedWrongAnswer = -1;
       });
 
+      _successCtrl.forward(from: 0);
+
       if (_currentRound < _rounds.length - 1) {
-        TtsHelper.speak('🌟 නියමයි! ඊළඟ එක බලමු!');
       } else {
-        TtsHelper.speak('🎉 නියමයි! රස කැවිලි ඔක්කොම හරි!');
+        _isCompleted = true;
+        widget.activity.isCompleted = true;
       }
 
       // Simple delay to let the child see the happy animation
@@ -120,7 +124,6 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
             _currentRound++;
             _roundSuccess = false;
           });
-          TtsHelper.speak('🧮 ${_rounds[_currentRound]['label'] as String} කීයද?');
         } else {
           setState(() {
             _isCompleted = true;
@@ -136,8 +139,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         _selectedWrongAnswer = option;
       });
       _shakeCtrl.forward(from: 0);
-      TtsHelper.speak('❌ ආයෙත් ගණන් කරමු!');
-      Future.delayed(const Duration(seconds: 2), () {
+      Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           setState(() {
             _showError = false;
@@ -342,11 +344,14 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                         child: Row(children: [
-                          Image.asset('assets/images/brain_guide.png',
-                              height: 62,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧠',
-                                  style: TextStyle(fontSize: 40))),
+                          GestureDetector(
+                            onTap: () => TtsHelper.speak(_speechText),
+                            child: Image.asset('assets/images/brain_guide.png',
+                                height: 62,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                    style: TextStyle(fontSize: 40))),
+                          ),
                           const SizedBox(width: 10),
                           Expanded(
                             child: Container(
@@ -373,8 +378,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: Text(
-                                _speechText,
+                              child: HighlightedTtsText(
+                                text: _speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

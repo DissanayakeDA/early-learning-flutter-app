@@ -4,6 +4,7 @@ import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 
 // 💼 Leaving for Work Game (රැකී රක්ෂා සඳහා පිටත්ව යාම) — Prepare Father's lunchbox with healthy food & select numbers 1-5 in order
@@ -60,7 +61,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('තාත්තා වැඩට යන්න ලෑස්ති වෙනවා. තාත්තාට දෙන්න ගුණදායී කෑම තියෙන පිඟාන තෝරන්න.');
+    TtsHelper.speak(_speechText);
     _plates.shuffle();
     _shuffledNumbers.shuffle();
 
@@ -106,10 +107,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
     if (plate['isCorrect'] as bool) {
       setState(() {
         _roundSuccess = true;
-        _showError = false;
       });
-
-      TtsHelper.speak('විශිෂ්ටයි! ඔයා තාත්තාට ගුණදායී කෑම පිඟාන තෝරා දුන්නා! දැන් 1 සිට 5 දක්වා ඉලක්කම් පිළිවෙළට තෝරමු.');
+      _successCtrl.forward(from: 0);
 
       Future.delayed(const Duration(milliseconds: 1600), () {
         if (!mounted) return;
@@ -117,13 +116,13 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
           _currentStep = 2;
           _roundSuccess = false;
         });
+        TtsHelper.speak(_speechText);
       });
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ! ගුණදායී කෑම පිඟාන තෝරන්නකෝ!';
+        _errorMsg = '❌ අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ. බත් සහ එළවළු තියෙන ගුණදායී කෑම පිඟාන තෝරන්න.';
       });
-      TtsHelper.speak('අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ. බත් සහ එළවළු තියෙන ගුණදායී කෑම පිඟාන තෝරන්න.');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
@@ -148,15 +147,13 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
           _isCompleted = true;
           widget.activity.isCompleted = true;
         });
-        TtsHelper.speak('නියමයි! තාත්තා සතුටින් වැඩට පිටත් වුණා! සුභ ගමන්!');
-        _successCtrl.forward();
+        _successCtrl.forward(from: 0);
       }
     } else {
       setState(() {
         _showError = true;
         _errorMsg = '❌ වැරදියි! පිළිවෙළට තෝරන්නකෝ! 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.';
       });
-      TtsHelper.speak('වැරදියි! පිළිවෙළට තෝරන්න. 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
@@ -370,11 +367,14 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                           padding: const EdgeInsets.symmetric(
                               horizontal: 12, vertical: 10),
                           child: Row(children: [
-                            Image.asset('assets/images/brain_guide.png',
+                            GestureDetector(
+                            onTap: () => TtsHelper.speak(_speechText),
+                            child: Image.asset('assets/images/brain_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧠',
                                     style: TextStyle(fontSize: 40))),
+                          ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Container(
@@ -401,8 +401,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: Text(
-                                  _speechText,
+                                child: HighlightedTtsText(
+                                  text: _speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -585,53 +585,72 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               children: _plates.map((plate) {
                 return GestureDetector(
                   onTap: () => _onPlateTap(plate),
-                  child: Container(
-                    width: size.width * 0.42,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: Colors.orange.shade300,
-                        width: 3.0,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.05),
-                          blurRadius: 6,
-                          offset: const Offset(0, 3),
-                        )
-                      ],
-                    ),
-                    padding: const EdgeInsets.all(8),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          plate['emojis'] as String,
-                          style: const TextStyle(fontSize: 26),
-                          textAlign: TextAlign.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: size.width * 0.32,
+                        height: size.width * 0.32,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.orange.shade300,
+                            width: 5.0,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 8),
-                        Text(
-                          plate['label'] as String,
-                          style: const TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                            color: Color(0xFF0D47A1),
+                        alignment: Alignment.center,
+                        child: Container(
+                          width: double.infinity,
+                          height: double.infinity,
+                          margin: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.shade50,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Colors.orange.shade200,
+                              width: 1.0,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          child: Text(
+                            plate['emojis'] as String,
+                            style: const TextStyle(fontSize: 22, height: 1.2),
+                            textAlign: TextAlign.center,
                           ),
                         ),
-                        const SizedBox(height: 3),
-                        Text(
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        plate['label'] as String,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF0D47A1),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      SizedBox(
+                        width: size.width * 0.35,
+                        child: Text(
                           plate['desc'] as String,
                           style: const TextStyle(
-                            fontSize: 9,
+                            fontSize: 10,
                             fontWeight: FontWeight.w700,
                             color: Colors.black54,
                           ),
                           textAlign: TextAlign.center,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 );
               }).toList(),

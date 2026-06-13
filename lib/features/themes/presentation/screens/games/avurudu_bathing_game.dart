@@ -5,6 +5,7 @@ import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class AvuruduBathingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -36,7 +37,7 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('ළිඳ ළඟ බබා ඉන්නවා. අම්මා නාවන්න ලෑස්ති වෙනවා. අම්මා කියන වචනය හදන්න පළමු අකුර අ යන්න තෝරන්න.');
+    TtsHelper.speak(_speechText);
 
     _petalController =
         AnimationController(vsync: this, duration: const Duration(seconds: 8))
@@ -56,6 +57,18 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
           const Color(0xFFE91E8C),
         ][rng.nextInt(4)],
       ));
+    }
+  }
+
+  String get _speechText {
+    if (_phase == 2) {
+      if (_showErrorHint) return 'අයියෝ වැරදියි! වතුර බාල්දිය තෝරන්නකෝ!';
+      return 'අම්මාට ළිඳෙන් වතුර අදින්න බාල්දියක් ඕනේ. අපි බාල්දිය හොයමුද බබෝ?';
+    } else {
+      if (_spelledWord) return 'නියමයි! අම්මා කියලා හැදුවා! පරණ අවුරුද්දට ස්නානය කරලා අලුත් අවුරුද්දට ලෑස්ති වෙමු!';
+      if (_showErrorHint) return 'වැරදියි බබෝ! ඊළඟට ඕනෑ කරන්නේ ${_targetLetters[_nextLetterIndex]} අකුරයි. ඒක තෝරන්න.';
+      if (_nextLetterIndex > 0) return 'නියමයි! ඊළඟ අකුර ${_targetLetters[_nextLetterIndex]} සොයමු!';
+      return 'ළිඳ ළඟ බබා ඉන්නවා. අම්මා නාවන්න ලෑස්ති වෙනවා. අම්මා කියන වචනය හදන්න පළමු අකුර අ යන්න තෝරන්න.';
     }
   }
 
@@ -86,6 +99,7 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
                         child: _phase == 1 ? _buildPhase1() : _buildPhase2(),
                       ),
                     ),
+                    _buildBrainMascot(),
                   ],
                 ),
               ),
@@ -391,8 +405,10 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
             child: _spelledWord
                 ? ElevatedButton.icon(
                     onPressed: () {
-                      setState(() => _phase = 2);
-                      TtsHelper.speak('අම්මාට ළිඳෙන් වතුර අදින්න බාල්දියක් ඕනේ. අපි බාල්දිය හොයමුද බබෝ?');
+                      setState(() {
+                        _phase = 2;
+                        _showErrorHint = false;
+                      });
                     },
                     icon: const Icon(Icons.shower, size: 24),
                     label: const Text(
@@ -462,11 +478,9 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
         _showErrorHint = false;
         if (_nextLetterIndex == 3) {
           _spelledWord = true;
-          TtsHelper.speak('නියමයි! අම්මා කියලා හැදුවා! පරණ අවුරුද්දට ස්නානය කරලා අලුත් අවුරුද්දට ලෑස්ති වෙමු!');
         } else {
           final next = _targetLetters[_nextLetterIndex];
           _hintText = "නියමයි! 🌟 ඊළඟ අකුර '$next' සොයන්න! 🔍";
-          TtsHelper.speak('නියමයි! ඊළඟ අකුර $next සොයමු!');
         }
       });
     } else {
@@ -475,7 +489,6 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
         _hintText =
             "අනේ! වැරදියි. ඊළඟට ඕනෑ කරන්නේ '${correctLetter}' අකුරයි! ❌";
       });
-      TtsHelper.speak('වැරදියි බබෝ! ඊළඟට ඕනෑ කරන්නේ $correctLetter අකුරයි. ඒක තෝරන්න.');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted && _showErrorHint) {
           setState(() {
@@ -569,7 +582,7 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
             ),
           );
         } else {
-          TtsHelper.speak('අයියෝ වැරදියි! වතුර බාල්දිය තෝරන්නකෝ!');
+          setState(() { _showErrorHint = true; });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text('වැරදියි! වතුර බාල්දිය (🪣) හොයන්න!'),
@@ -577,6 +590,9 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
               duration: const Duration(seconds: 1),
             ),
           );
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) setState(() => _showErrorHint = false);
+          });
         }
       },
       child: Container(
@@ -649,17 +665,82 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
     );
   }
 
-  static Widget _chip(String text, Color color) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withOpacity(0.12),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withOpacity(0.4), width: 1),
-      ),
       child: Text(text,
           style: TextStyle(
               fontSize: 11, fontWeight: FontWeight.bold, color: color)),
+    );
+  }
+
+  Widget _buildBrainMascot() {
+    final bool isCompleted = _spelledWord && _phase == 2;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.92),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: _showErrorHint
+                ? Colors.red.shade400
+                : (isCompleted ? Colors.green.shade400 : Colors.orange.shade400),
+            width: 2.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: _showErrorHint
+                  ? Colors.red.withOpacity(0.2)
+                  : (isCompleted ? Colors.green.withOpacity(0.2) : Colors.orange.withOpacity(0.2)),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            )
+          ],
+        ),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: () => TtsHelper.speak(_speechText),
+              child: Image.asset('assets/images/brain_guide.png',
+                  height: 65,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => const Text('🧠', style: TextStyle(fontSize: 42))),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                decoration: BoxDecoration(
+                  color: _showErrorHint
+                      ? const Color(0xFFFFEBEE)
+                      : (isCompleted ? const Color(0xFFE8F5E9) : Colors.white),
+                  borderRadius: const BorderRadius.only(
+                    topLeft: Radius.circular(4),
+                    topRight: Radius.circular(16),
+                    bottomRight: Radius.circular(16),
+                    bottomLeft: Radius.circular(16),
+                  ),
+                  border: Border.all(
+                    color: _showErrorHint
+                        ? Colors.red.shade200
+                        : (isCompleted ? Colors.green.shade300 : Colors.orange.shade200),
+                    width: 1.5,
+                  ),
+                ),
+                child: HighlightedTtsText(
+                  text: _speechText,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: _showErrorHint
+                        ? Colors.red[800]
+                        : (isCompleted ? Colors.green[800] : const Color(0xFFE65100)),
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

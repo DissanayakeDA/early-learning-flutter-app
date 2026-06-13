@@ -4,8 +4,9 @@ import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 
-// 🔗 Matching Game (යකරන්න) — Match Left New Year Items to Right Destinations
+// 🔗 Matching Game (යා කරන්න) — Match Left New Year Items to Right Destinations
 class AvuruduWorkGame extends StatefulWidget {
   final ThemeActivity activity;
   final ThemeModule module;
@@ -64,10 +65,11 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්න.');
     // Shuffle columns independently to make it a puzzle
     _shuffledLeft = List.from(_leftItems)..shuffle();
     _shuffledRight = List.from(_rightItems)..shuffle();
+
+    TtsHelper.speak(_speechText);
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -106,15 +108,9 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
 
     if (_isCompleted) {
       widget.activity.isCompleted = true;
-      TtsHelper.speak('පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!');
       _successCtrl.forward();
     } else {
-      final remaining = _leftItems.length - _matches.length;
-      if (remaining == 2) {
-        TtsHelper.speak('විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා.');
-      } else if (remaining == 1) {
-        TtsHelper.speak('නියමයි! අන්තිම රූපයත් ගලපලා බලමු.');
-      }
+      _successCtrl.forward(from: 0);
     }
   }
 
@@ -123,7 +119,6 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       _showError = true;
       _errorMsg = 'අයියෝ! "$itemLabel" ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
     });
-    TtsHelper.speak('අයියෝ! $itemLabel ඒකට ගැලපෙන්නේ නැහැ. ගැලපෙන රූපයටම ඇදලා දාන්න.');
     _shakeCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
@@ -135,11 +130,11 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   String get _speechText {
     if (_isCompleted)
       return '🎉 පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!';
-    if (_showError) return '❌ $_errorMsg';
+    if (_showError) return _errorMsg;
 
     final remaining = _leftItems.length - _matches.length;
     if (remaining == 3)
-      return '🔗 වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්නකෝ (යකරන්න)!';
+      return '🔗 වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්නකෝ (යා කරන්න)!';
     if (remaining == 2) return '✨ විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා!';
     if (remaining == 1) return '⭐ නියමයි! අන්තිම රූපයත් ගලපලා බලමු!';
     return '';
@@ -449,11 +444,14 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 12, vertical: 10),
                       child: Row(children: [
-                        Image.asset('assets/images/brain_guide.png',
-                            height: 62,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧠',
-                                style: TextStyle(fontSize: 40))),
+                        GestureDetector(
+                          onTap: () => TtsHelper.speak(_speechText),
+                          child: Image.asset('assets/images/brain_guide.png',
+                              height: 62,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Text('🧠',
+                                  style: TextStyle(fontSize: 40))),
+                        ),
                         const SizedBox(width: 10),
                         Expanded(
                           child: Container(
@@ -480,8 +478,8 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                 width: 1.5,
                               ),
                             ),
-                            child: Text(
-                              _speechText,
+                            child: HighlightedTtsText(
+                              text: _speechText,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -489,7 +487,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                     ? Colors.red[800]
                                     : _isCompleted
                                         ? Colors.green[800]
-                                        : const Color(0xFF2E7D32),
+                                        : const Color(0xFFE65100),
                                 height: 1.4,
                               ),
                             ),

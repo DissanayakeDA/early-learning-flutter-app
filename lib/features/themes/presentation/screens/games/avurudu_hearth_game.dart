@@ -4,6 +4,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🔥 Hearth Game — Sorting game where kids categorize items into baskets
@@ -54,7 +55,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak('මැද තියෙන දේවල් වටේ තියෙන අදාළ කූඩ 4ට වර්ග කරලා දාමු. මැදින් බඩුවක් තෝරන්න.');
+    TtsHelper.speak(_speechText);
     _initGame();
 
     _brainCtrl = AnimationController(
@@ -74,6 +75,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       parent: _successCtrl,
       curve: Curves.elasticOut,
     );
+    
   }
 
   void _initGame() {
@@ -130,10 +132,11 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       });
 
       if (allSorted) {
-        _isCompleted = true;
+        setState(() {
+          _isCompleted = true;
+        });
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('නියමයි! ඔක්කොම බඩු ටික ලස්සනට වර්ග කළා! ඊළඟට යමු!');
       }
     });
   }
@@ -145,7 +148,6 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _showError = true;
       _errorText = '❌ "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!';
     });
-    TtsHelper.speak('$itemLabel ඒ කූඩයට ගැලපෙන්නේ නැහැ. ගැලපෙන කූඩය තෝරන්න.');
     
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
@@ -161,9 +163,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       // Prompt user to select an item first
       setState(() {
         _showError = true;
-        _errorText = '👉 මුලින්ම මැදින් බඩුවක් තෝරන්නකෝ!';
+        _errorText = '☝️ මුලින්ම මැදින් බඩුවක් තෝරන්න!';
       });
-      TtsHelper.speak('මුලින්ම මැදින් බඩුවක් තෝරන්න.');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -271,8 +272,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: Text(
-                                  _speechText,
+                                child: HighlightedTtsText(
+                                  text: _speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -527,7 +528,6 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                 _selectedItemId = null;
               } else {
                 _selectedItemId = item['id'] as String;
-                TtsHelper.speak('දැන් ${item['label']} දාන්න ඕන කූඩය තෝරන්න.');
               }
             });
           },
