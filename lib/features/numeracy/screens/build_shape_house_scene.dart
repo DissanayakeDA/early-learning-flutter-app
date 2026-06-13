@@ -3,52 +3,52 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
-
 
 // ─────────────────────────────────────────────────────────────────────────────
 // House geometry – everything expressed as fractions of houseW (W).
 // House height H = W × _kHRatio.
 // ─────────────────────────────────────────────────────────────────────────────
-const double _kHRatio = 0.82;          // H = W × this
-const double _kRoofBaseY = 0.40;       // roof base at H × this  (= W × 0.328)
+const double _kHRatio = 0.82; // H = W × this
+const double _kRoofBaseY = 0.40; // roof base at H × this  (= W × 0.328)
 
 // Square window slot (left wall)
-const double _kSqLeft   = 0.07;        // fraction of W
-const double _kSqTop    = 0.46;        // fraction of H
-const double _kSqSize   = 0.25;        // fraction of W (square in pixels)
+const double _kSqLeft = 0.07; // fraction of W
+const double _kSqTop = 0.46; // fraction of H
+const double _kSqSize = 0.25; // fraction of W (square in pixels)
 
 // Circle window slot (center wall)
-const double _kCircCX   = 0.52;        // fraction of W
-const double _kCircCY   = 0.63;        // fraction of H
-const double _kCircR    = 0.11;        // fraction of W
+const double _kCircCX = 0.52; // fraction of W
+const double _kCircCY = 0.63; // fraction of H
+const double _kCircR = 0.11; // fraction of W
 
 // Rectangle door slot (right wall)
-const double _kDoorLeft = 0.70;        // fraction of W
-const double _kDoorTop  = 0.44;        // fraction of H
-const double _kDoorW    = 0.24;        // fraction of W
-const double _kDoorH    = 0.56;        // fraction of H
+const double _kDoorLeft = 0.70; // fraction of W
+const double _kDoorTop = 0.44; // fraction of H
+const double _kDoorW = 0.24; // fraction of W
+const double _kDoorH = 0.56; // fraction of H
 
 // Drop-zone detection – generous so small fingers hit reliably
-const double _kDoorLeftHit  = 0.66;
-const double _kCircRHit     = 0.14;    // slightly larger than drawn radius
-const double _kSqLeftHit    = 0.03;
-const double _kSqRightHit   = 0.36;
-const double _kSqSizeHit    = 0.28;    // slightly taller
+const double _kDoorLeftHit = 0.66;
+const double _kCircRHit = 0.14; // slightly larger than drawn radius
+const double _kSqLeftHit = 0.03;
+const double _kSqRightHit = 0.36;
+const double _kSqSizeHit = 0.28; // slightly taller
 
 // Placed-shape fill colours
 const _kFill = {
-  ShapeType.triangle  : Color(0xFFFF8F00), // amber (matches roof)
-  ShapeType.square    : Color(0xFF8E6DB4), // muted purple
-  ShapeType.circle    : Color(0xFFFFB300), // golden amber
-  ShapeType.rectangle : Color(0xFF26A69A), // teal
+  ShapeType.triangle: Color(0xFFFF8F00), // amber (matches roof)
+  ShapeType.square: Color(0xFF8E6DB4), // muted purple
+  ShapeType.circle: Color(0xFFFFB300), // golden amber
+  ShapeType.rectangle: Color(0xFF26A69A), // teal
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -62,18 +62,15 @@ class BuildShapeHouseScene extends StatefulWidget {
 
 class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     with TickerProviderStateMixin {
-
   final Set<ShapeType> _placed = {};
-  ShapeType? _hoveringZone;           // which zone is the drag currently over
+  ShapeType? _hoveringZone; // which zone is the drag currently over
   late final ShapeAttempt _attempt;
 
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
   late final AnimationController _celebrationCtrl;
-
 
   bool _completed = false;
   bool _celebrating = false;
@@ -91,8 +88,6 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
     _entranceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 500));
     _entranceSlide =
@@ -106,8 +101,9 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
-    Future.delayed(const Duration(milliseconds: 250),
-        () { if (mounted) _entranceCtrl.forward(); });
+    Future.delayed(const Duration(milliseconds: 250), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   @override
@@ -141,6 +137,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        _onComplete();
       });
     }
   }
@@ -182,14 +179,16 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     return LayoutBuilder(
       builder: (context, constraints) {
         final double h = constraints.maxHeight;
-        final double mascotH = (h * 0.15).clamp(60.0, 90.0);
+        final double mascotH = (h * 0.19).clamp(80.0, 120.0);
         final double shapesH = (h * 0.17).clamp(72.0, 105.0);
         const double vPad = 10;
         const double gap = 8;
         // Account for the glass-card padding (24px) wrapped around the house.
-        final double houseAreaH = h - vPad * 2 - mascotH - gap * 2 - shapesH - 24;
+        final double houseAreaH =
+            h - vPad * 2 - mascotH - gap * 2 - shapesH - 24;
         // House W = available screen width minus padding; H = W × kHRatio
-        final double houseW = (constraints.maxWidth - 32 - 24).clamp(100.0, 500.0);
+        final double houseW =
+            (constraints.maxWidth - 32 - 24).clamp(100.0, 500.0);
         final double houseH = houseW * _kHRatio;
         // If house is taller than area, shrink W so it fits
         final double finalW =
@@ -217,7 +216,21 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
               ),
             ),
             const SizedBox(height: gap),
-            SizedBox(height: shapesH, child: _buildPiecesRow(horizontal: true)),
+            SizedBox(
+              height: shapesH,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  _buildPiecesRow(horizontal: true),
+                  if (_placed.isEmpty)
+                    Positioned(
+                      top: -8,
+                      child: DragHintArrow(visible: _placed.isEmpty),
+                    ),
+                ],
+              ),
+            ),
             const SizedBox(height: vPad),
           ],
         );
@@ -228,7 +241,8 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   Widget _buildHouseWidget(double W) {
     final double H = W * _kHRatio;
 
-    Widget buildTarget(ShapeType type, double left, double top, double width, double height) {
+    Widget buildTarget(
+        ShapeType type, double left, double top, double width, double height) {
       return Positioned(
         left: left,
         top: top,
@@ -269,15 +283,17 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           // ── Hover glow (repaints only when zone changes) ──────────────────
           Positioned.fill(
             child: CustomPaint(
-              painter: _HouseGlowPainter(
-                  zone: _hoveringZone, W: W, H: H),
+              painter: _HouseGlowPainter(zone: _hoveringZone, W: W, H: H),
             ),
           ),
 
           // ── Filled shapes (appear when placed) ────────────────────────────
           if (_placed.contains(ShapeType.triangle))
             Positioned(
-              left: 0, top: 0, width: W, height: H * _kRoofBaseY,
+              left: 0,
+              top: 0,
+              width: W,
+              height: H * _kRoofBaseY,
               child: CustomPaint(
                 painter: _FilledRoofPainter(color: _kFill[ShapeType.triangle]!),
               ),
@@ -331,33 +347,26 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           // ── Individual Drag Targets ────────────────────────────────────────
           if (!_placed.contains(ShapeType.triangle))
             buildTarget(ShapeType.triangle, 0, 0, W, H * _kRoofBaseY),
-            
+
           if (!_placed.contains(ShapeType.square))
             buildTarget(
-              ShapeType.square, 
-              W * (_kSqLeft - 0.05), // expand target zone slightly
-              H * (_kSqTop - 0.05), 
-              W * (_kSqSize + 0.1), 
-              W * (_kSqSize + 0.1)
-            ),
-            
+                ShapeType.square,
+                W * (_kSqLeft - 0.05), // expand target zone slightly
+                H * (_kSqTop - 0.05),
+                W * (_kSqSize + 0.1),
+                W * (_kSqSize + 0.1)),
+
           if (!_placed.contains(ShapeType.circle))
             buildTarget(
-              ShapeType.circle, 
-              W * (_kCircCX - _kCircR - 0.05), 
-              H * (_kCircCY - 0.05) - W * _kCircR, 
-              W * (_kCircR * 2 + 0.1), 
-              W * (_kCircR * 2 + 0.1)
-            ),
-            
+                ShapeType.circle,
+                W * (_kCircCX - _kCircR - 0.05),
+                H * (_kCircCY - 0.05) - W * _kCircR,
+                W * (_kCircR * 2 + 0.1),
+                W * (_kCircR * 2 + 0.1)),
+
           if (!_placed.contains(ShapeType.rectangle))
-            buildTarget(
-              ShapeType.rectangle, 
-              W * (_kDoorLeft - 0.05), 
-              H * _kDoorTop, 
-              W * (_kDoorW + 0.1), 
-              H * _kDoorH
-            ),
+            buildTarget(ShapeType.rectangle, W * (_kDoorLeft - 0.05),
+                H * _kDoorTop, W * (_kDoorW + 0.1), H * _kDoorH),
         ],
       ),
     );
@@ -409,7 +418,35 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       _celebrationCtrl.forward(from: 0);
     }
     Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+      if (!mounted) return;
+      setState(() => _celebrating = false);
+      CompletionPopup.show(
+        context,
+        onReplay: _onReplay,
+        onNext: () {
+          Navigator.of(context).pop();
+          Navigator.of(context).pop(true);
+        },
+      );
+    });
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _placed.clear();
+      _hoveringZone = null;
+      _completed = false;
+      _celebrating = false;
+      _attempt.shapesPlaced = 0;
+      _attempt.wrongDrops = 0;
+      _subtitle = 'හැඩ ගෙදරට ගෙනියන්න! කුට්ටි ගෙදර හදමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 250), () {
+      if (mounted) _entranceCtrl.forward();
     });
   }
 
@@ -438,14 +475,6 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
                 ]),
               );
             },
-          ),
-        ),
-        Positioned(
-          bottom: 24,
-          right: 24,
-          child: ScaleTransition(
-            scale: _successAnim,
-            child: SharedNextButton(onPressed: _onComplete),
           ),
         ),
       ],
@@ -527,8 +556,7 @@ class _HouseFramePainter extends CustomPainter {
     // Door rectangle
     canvas.drawRRect(
       RRect.fromRectAndCorners(
-        Rect.fromLTWH(
-            W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
+        Rect.fromLTWH(W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
         topLeft: Radius.circular(W * 0.035),
         topRight: Radius.circular(W * 0.035),
       ),
@@ -566,10 +594,10 @@ class _HouseFramePainter extends CustomPainter {
     final crossPaint = Paint()
       ..color = const Color(0xFF9E9E9E)
       ..strokeWidth = 1.2;
-    canvas.drawLine(
-        Offset(sqCx, H * _kSqTop), Offset(sqCx, H * _kSqTop + W * _kSqSize), crossPaint);
-    canvas.drawLine(
-        Offset(W * _kSqLeft, sqMy), Offset(W * _kSqLeft + W * _kSqSize, sqMy), crossPaint);
+    canvas.drawLine(Offset(sqCx, H * _kSqTop),
+        Offset(sqCx, H * _kSqTop + W * _kSqSize), crossPaint);
+    canvas.drawLine(Offset(W * _kSqLeft, sqMy),
+        Offset(W * _kSqLeft + W * _kSqSize, sqMy), crossPaint);
 
     // Circle
     canvas.drawCircle(
@@ -578,8 +606,7 @@ class _HouseFramePainter extends CustomPainter {
     // Door
     canvas.drawRRect(
       RRect.fromRectAndCorners(
-        Rect.fromLTWH(
-            W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
+        Rect.fromLTWH(W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
         topLeft: Radius.circular(W * 0.035),
         topRight: Radius.circular(W * 0.035),
       ),
@@ -594,13 +621,17 @@ class _HouseFramePainter extends CustomPainter {
     );
 
     // Rosy cheeks beside the door
-    final blushPaint = Paint()..color = const Color(0xFFFFCDD2).withOpacity(0.65);
+    final blushPaint = Paint()
+      ..color = const Color(0xFFFFCDD2).withOpacity(0.65);
     canvas.drawCircle(
         Offset(W * (_kDoorLeft - 0.06), H * (_kDoorTop + _kDoorH * 0.35)),
-        W * 0.022, blushPaint);
+        W * 0.022,
+        blushPaint);
     canvas.drawCircle(
-        Offset(W * (_kDoorLeft + _kDoorW + 0.06), H * (_kDoorTop + _kDoorH * 0.35)),
-        W * 0.022, blushPaint);
+        Offset(W * (_kDoorLeft + _kDoorW + 0.06),
+            H * (_kDoorTop + _kDoorH * 0.35)),
+        W * 0.022,
+        blushPaint);
 
     // Inner roof outline
     canvas.drawPath(
@@ -660,7 +691,8 @@ class _HouseGlowPainter extends CustomPainter {
   final ShapeType? zone;
   final double W, H;
 
-  const _HouseGlowPainter({required this.zone, required this.W, required this.H});
+  const _HouseGlowPainter(
+      {required this.zone, required this.W, required this.H});
 
   static const _glowColor = Color(0xFFFFD700);
 
@@ -699,12 +731,15 @@ class _HouseGlowPainter extends CustomPainter {
         canvas.drawRRect(r, stroke);
 
       case ShapeType.circle:
-        canvas.drawCircle(Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, fill);
-        canvas.drawCircle(Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, stroke);
+        canvas.drawCircle(
+            Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, fill);
+        canvas.drawCircle(
+            Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, stroke);
 
       case ShapeType.rectangle:
         final r = RRect.fromRectAndCorners(
-          Rect.fromLTWH(W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
+          Rect.fromLTWH(
+              W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
           topLeft: Radius.circular(W * 0.035),
           topRight: Radius.circular(W * 0.035),
         );
@@ -734,7 +769,11 @@ class _FilledRoofPainter extends CustomPainter {
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
-    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.fill);
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.fill);
   }
 
   @override

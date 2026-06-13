@@ -7,6 +7,7 @@ class MascotGuide extends StatefulWidget {
     required this.text,
     this.imageAsset,
     this.onSoundTap,
+    this.maxWidth = 380,
     super.key,
   });
 
@@ -17,11 +18,16 @@ class MascotGuide extends StatefulWidget {
   /// so the child can replay the instruction as audio.
   final VoidCallback? onSoundTap;
 
+  /// Maximum width of the mascot + speech bubble row. Increase this to let
+  /// longer instructions fit on a single line.
+  final double maxWidth;
+
   @override
   State<MascotGuide> createState() => _MascotGuideState();
 }
 
-class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStateMixin {
+class _MascotGuideState extends State<MascotGuide>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _floatController;
   late final Animation<double> _floatAnim;
 
@@ -48,7 +54,7 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
     return Align(
       alignment: Alignment.topLeft,
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 380),
+        constraints: BoxConstraints(maxWidth: widget.maxWidth),
         child: Padding(
           padding: const EdgeInsets.only(left: 16),
           child: AnimatedBuilder(
@@ -75,7 +81,8 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
                     clipBehavior: Clip.none,
                     children: [
                       Container(
-                        padding: EdgeInsets.fromLTRB(14, 10, widget.onSoundTap != null ? 34 : 14, 10),
+                        padding: EdgeInsets.fromLTRB(
+                            14, 10, widget.onSoundTap != null ? 34 : 14, 10),
                         decoration: BoxDecoration(
                           color: kMathCream,
                           borderRadius: const BorderRadius.only(
@@ -116,7 +123,8 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
                                 width: 32,
                                 height: 32,
                                 decoration: mathGreenCircleDecoration(),
-                                child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 18),
+                                child: const Icon(Icons.volume_up_rounded,
+                                    color: Colors.white, size: 18),
                               ),
                             ),
                           ),

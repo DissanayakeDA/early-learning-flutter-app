@@ -3,10 +3,10 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/background_music.dart';
 import '../widgets/biscuit_plate.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
@@ -23,6 +23,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
 
   bool _answered = false;
   bool _correct = false;
+  int? _choice;
   String _subtitle = 'වැඩි බිස්කට් තියෙන තැටිය තෝරන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
@@ -34,7 +35,8 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       activityId: 'NUM_MORE_BISCUITS_001',
       ageBand: '3-4',
       concept: 'more_less_comparison',
-      correctAnswer: 4, // Let's use the count as the answer, or right_plate. Let's stick to int 4 for simplicity.
+      correctAnswer:
+          4, // Let's use the count as the answer, or right_plate. Let's stick to int 4 for simplicity.
     );
   }
 
@@ -46,7 +48,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
 
   void _onPlateTap(int count) {
     if (_answered && _correct) return;
-    
+
     _attempt.recordAnswer(count);
 
     if (count == 4) {
@@ -54,8 +56,20 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       setState(() {
         _answered = true;
         _correct = true;
+        _choice = count;
         _subtitle = 'හරිම හොඳයි! මේ තැටියේ බිස්කට් වැඩියි.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
+      });
+      Future.delayed(const Duration(milliseconds: 950), () {
+        if (!mounted) return;
+        CompletionPopup.show(
+          context,
+          onReplay: _onReplay,
+          onNext: () {
+            Navigator.of(context).pop();
+            Navigator.of(context).pop(true);
+          },
+        );
       });
     } else {
       GameSounds.wrong();
@@ -63,6 +77,19 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
         _subtitle = 'තව වරක් බලමු. වැඩි බිස්කට් තියෙන්නේ කොහෙද?';
       });
     }
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _answered = false;
+      _correct = false;
+      _choice = null;
+      _attempt.attempts = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _subtitle = 'වැඩි බිස්කට් තියෙන තැටිය තෝරන්න.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
   }
 
   @override
@@ -92,17 +119,20 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                     padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: mathGlassCard(
                       borderColor: _kThemeColor,
-                      padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 20, horizontal: 12),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           BiscuitPlate(
                             biscuitCount: 2,
                             onTap: () => _onPlateTap(2),
+                            isCorrect: _answered && _correct && _choice == 2,
                           ),
                           BiscuitPlate(
                             biscuitCount: 4,
                             onTap: () => _onPlateTap(4),
+                            isCorrect: _answered && _correct && _choice == 4,
                           ),
                         ],
                       ),
@@ -112,13 +142,6 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                 ],
               ),
             ),
-
-            if (_answered && _correct)
-              Positioned(
-                bottom: 24,
-                right: 24,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
-              ),
           ],
         ),
       ),

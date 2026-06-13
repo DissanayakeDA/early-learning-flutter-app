@@ -18,7 +18,8 @@ class MathService {
   final AuthService _authService;
 
   /// GET /math/progress/:childId?track=age_3_4|age_4_5
-  Future<List<MathLevelProgress>> fetchProgress(String childId, {String track = 'age_3_4'}) async {
+  Future<List<MathLevelProgress>> fetchProgress(String childId,
+      {String track = 'age_3_4'}) async {
     final json = await _get('/math/progress/$childId?track=$track');
     final list = json as List<dynamic>;
     return list
@@ -68,8 +69,7 @@ class MathService {
   }
 
   dynamic _decode(http.Response response) {
-    final decoded =
-        response.body.isNotEmpty ? jsonDecode(response.body) : null;
+    final decoded = response.body.isNotEmpty ? jsonDecode(response.body) : null;
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return decoded;
@@ -80,7 +80,8 @@ class MathService {
     if (message is List) {
       throw MathServiceException(message.map((e) => e.toString()).join('\n'));
     }
-    throw MathServiceException('Something went wrong (HTTP ${response.statusCode}).');
+    throw MathServiceException(
+        'Something went wrong (HTTP ${response.statusCode}).');
   }
 }
 

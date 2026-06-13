@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
 import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/shape_drop_outline.dart';
-import '../widgets/shared_next_button.dart';
 import 'shape_hunt_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -32,7 +32,8 @@ class BuildPlaygroundShapesScene extends StatefulWidget {
   const BuildPlaygroundShapesScene({super.key});
 
   @override
-  State<BuildPlaygroundShapesScene> createState() => _BuildPlaygroundShapesSceneState();
+  State<BuildPlaygroundShapesScene> createState() =>
+      _BuildPlaygroundShapesSceneState();
 }
 
 class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
@@ -41,7 +42,6 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   late final BuildPlaygroundShapesAttempt _attempt;
 
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
@@ -61,10 +61,12 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
       concept: 'shape_matching',
       shapesTotal: ShapeType.values.length,
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _entranceCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 500));
-    _entranceSlide = Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _entranceCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 500));
+    _entranceSlide =
+        Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeOut),
     );
     _entranceFade = Tween<double>(begin: 0, end: 1).animate(
@@ -99,8 +101,36 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        Future.delayed(const Duration(milliseconds: 950), () {
+          if (!mounted) return;
+          CompletionPopup.show(
+            context,
+            onReplay: _onReplay,
+            onNext: () {
+              Navigator.of(context).pop();
+              _goToNextSubLevel();
+            },
+          );
+        });
       });
     }
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _placed.clear();
+      _completed = false;
+      _attempt.correctDrops = 0;
+      _attempt.wrongDrops = 0;
+      _subtitle = 'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 250), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   void _onDragCanceled() {
@@ -133,7 +163,8 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                   final double h = constraints.maxHeight;
                   final double mascotH = (h * 0.16).clamp(72.0, 110.0);
                   final double piecesH = (h * 0.16).clamp(70.0, 100.0);
-                  final double outlineSize = (constraints.maxWidth * 0.21).clamp(78.0, 118.0);
+                  final double outlineSize =
+                      (constraints.maxWidth * 0.21).clamp(78.0, 118.0);
 
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -147,14 +178,16 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                       const SizedBox(height: 10),
                       SizedBox(
                         height: mascotH,
-                        child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                        child: MascotGuide(
+                            text: _subtitle, imageAsset: _mascotAsset),
                       ),
                       const SizedBox(height: 12),
                       Expanded(
                         child: Center(
                           child: mathGlassCard(
                             borderColor: _kThemeColor,
-                            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                            padding: const EdgeInsets.symmetric(
+                                vertical: 20, horizontal: 12),
                             child: Wrap(
                               alignment: WrapAlignment.center,
                               spacing: 18,
@@ -176,7 +209,11 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,
                                         color: Colors.white,
-                                        shadows: [Shadow(color: Colors.black54, blurRadius: 4)],
+                                        shadows: [
+                                          Shadow(
+                                              color: Colors.black54,
+                                              blurRadius: 4)
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -196,8 +233,10 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                               child: FadeTransition(
                                 opacity: _entranceFade,
                                 child: Container(
-                                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
                                   decoration: mathCardDecoration(radius: 24),
                                   child: Wrap(
                                     alignment: WrapAlignment.center,
@@ -223,15 +262,6 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                 },
               ),
             ),
-            if (_completed)
-              Positioned(
-                bottom: 24,
-                right: 24,
-                child: ScaleTransition(
-                  scale: _successAnim,
-                  child: SharedNextButton(onPressed: _goToNextSubLevel),
-                ),
-              ),
           ],
         ),
       ),

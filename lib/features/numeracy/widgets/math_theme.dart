@@ -43,7 +43,8 @@ const double kMathOptionRadius = 20.0;
 /// Solid-color pill banner used for screen/section titles. Filled with
 /// [accent] (the activity's theme color) so the white title text reads
 /// clearly on top of it.
-BoxDecoration mathHeaderPillDecoration(Color accent, {double radius = kMathPillRadius}) {
+BoxDecoration mathHeaderPillDecoration(Color accent,
+    {double radius = kMathPillRadius}) {
   return BoxDecoration(
     gradient: LinearGradient(
       begin: Alignment.topLeft,
@@ -68,7 +69,8 @@ BoxDecoration mathHeaderPillDecoration(Color accent, {double radius = kMathPillR
 }
 
 /// Cream pill banner used for screen/section titles.
-BoxDecoration mathPillDecoration({double radius = kMathPillRadius, Color borderColor = kMathPinkBorder}) {
+BoxDecoration mathPillDecoration(
+    {double radius = kMathPillRadius, Color borderColor = kMathPinkBorder}) {
   return BoxDecoration(
     gradient: const LinearGradient(
       begin: Alignment.topCenter,
@@ -95,7 +97,8 @@ BoxDecoration mathPillDecoration({double radius = kMathPillRadius, Color borderC
 /// Big rounded "glass" content card (main illustration / activity area).
 /// Frosted, semi-transparent fill with a colored border so the playful
 /// background art shows through.
-BoxDecoration mathCardDecoration({double radius = kMathCardRadius, Color borderColor = kMathPinkBorder}) {
+BoxDecoration mathCardDecoration(
+    {double radius = kMathCardRadius, Color borderColor = kMathPinkBorder}) {
   return BoxDecoration(
     color: Colors.white.withValues(alpha: 0.32),
     borderRadius: BorderRadius.circular(radius),
@@ -148,7 +151,8 @@ Widget mathGlassCard({
       filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
       child: Container(
         padding: padding,
-        decoration: mathCardDecoration(radius: radius, borderColor: borderColor),
+        decoration:
+            mathCardDecoration(radius: radius, borderColor: borderColor),
         child: child,
       ),
     ),
@@ -221,11 +225,15 @@ Widget mathGlassOption({
               height: 14,
               child: Container(
                 decoration: BoxDecoration(
-                  borderRadius: const BorderRadius.vertical(top: Radius.circular(kMathOptionRadius)),
+                  borderRadius: const BorderRadius.vertical(
+                      top: Radius.circular(kMathOptionRadius)),
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Colors.white.withValues(alpha: 0.55), Colors.white.withValues(alpha: 0.0)],
+                    colors: [
+                      Colors.white.withValues(alpha: 0.55),
+                      Colors.white.withValues(alpha: 0.0)
+                    ],
                   ),
                 ),
               ),
