@@ -5,9 +5,10 @@ import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/kid_button.dart';
 import '../auth/presentation/widgets/kid_text_field.dart';
-import '../institutes/institute_picker.dart';
 
-/// Home screen for SUPER_ADMIN accounts: onboard institutes and teachers.
+/// Home screen for SUPER_ADMIN accounts: onboard institutes. Each institute is
+/// created together with its first admin login; that institute admin then signs
+/// in to add teachers and upload the student roster.
 class AdminDashboardScreen extends StatefulWidget {
   const AdminDashboardScreen({super.key, this.authService});
 
@@ -31,44 +32,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return DefaultTabController(
-      length: 2,
-      child: Scaffold(
-        backgroundColor: const Color(0xFFFFF7E8),
-        appBar: AppBar(
-          backgroundColor: const Color(0xFF0D8B6F),
-          foregroundColor: Colors.white,
-          title: const Text('Admin • පරිපාලක',
-              style: TextStyle(fontWeight: FontWeight.w800)),
-          actions: [
-            IconButton(
-              tooltip: 'Log out',
-              onPressed: _logout,
-              icon: const Icon(Icons.logout_rounded),
-            ),
-          ],
-          bottom: const TabBar(
-            indicatorColor: Color(0xFFFFB300),
-            indicatorWeight: 3,
-            labelStyle: TextStyle(fontWeight: FontWeight.w800),
-            tabs: [
-              Tab(icon: Icon(Icons.school_rounded), text: 'Institutes'),
-              Tab(icon: Icon(Icons.groups_rounded), text: 'Teachers'),
-            ],
+    return Scaffold(
+      backgroundColor: const Color(0xFFFFF7E8),
+      appBar: AppBar(
+        backgroundColor: const Color(0xFF0D8B6F),
+        foregroundColor: Colors.white,
+        title: const Text('Admin • පරිපාලක',
+            style: TextStyle(fontWeight: FontWeight.w800)),
+        actions: [
+          IconButton(
+            tooltip: 'Log out',
+            onPressed: _logout,
+            icon: const Icon(Icons.logout_rounded),
           ),
-        ),
-        body: TabBarView(
-          children: [
-            _InstitutesTab(authService: _authService),
-            _TeachersTab(authService: _authService),
-          ],
-        ),
+        ],
       ),
+      body: _InstitutesTab(authService: _authService),
     );
   }
 }
 
-// ── Institutes tab ──────────────────────────────────────────────────────────
+// ── Institutes ──────────────────────────────────────────────────────────────
 
 class _InstitutesTab extends StatefulWidget {
   const _InstitutesTab({required this.authService});
@@ -158,19 +142,35 @@ class _AddInstituteSheet extends StatefulWidget {
 class _AddInstituteSheetState extends State<_AddInstituteSheet> {
   final _formKey = GlobalKey<FormState>();
   final _name = TextEditingController();
+  final _adminName = TextEditingController();
+  final _adminEmail = TextEditingController();
+  final _adminPhone = TextEditingController();
+  final _adminPassword = TextEditingController();
   bool _loading = false;
+  bool _obscure = true;
 
   @override
   void dispose() {
     _name.dispose();
+    _adminName.dispose();
+    _adminEmail.dispose();
+    _adminPhone.dispose();
+    _adminPassword.dispose();
     super.dispose();
   }
 
   Future<void> _submit() async {
+    FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     setState(() => _loading = true);
     try {
-      final institute = await widget.authService.createInstitute(_name.text);
+      final institute = await widget.authService.createInstitute(
+        name: _name.text,
+        adminName: _adminName.text,
+        adminEmail: _adminEmail.text,
+        adminPhone: _adminPhone.text,
+        adminPassword: _adminPassword.text,
+      );
       if (!mounted) return;
       Navigator.of(context).pop(institute);
     } on AuthException catch (e) {
@@ -203,182 +203,16 @@ class _AddInstituteSheetState extends State<_AddInstituteSheet> {
               controller: _name,
               label: 'Institute name',
               icon: Icons.school_rounded,
-              textInputAction: TextInputAction.done,
-              onFieldSubmitted: (_) => _submit(),
+              textInputAction: TextInputAction.next,
               validator: (v) =>
                   (v == null || v.trim().length < 2) ? 'Enter a name' : null,
             ),
-            const SizedBox(height: 20),
-            KidButton(
-              label: 'Create  •  සාදන්න',
-              icon: Icons.check_rounded,
-              loading: _loading,
-              onPressed: _submit,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── Teachers tab ────────────────────────────────────────────────────────────
-
-class _TeachersTab extends StatefulWidget {
-  const _TeachersTab({required this.authService});
-
-  final AuthService authService;
-
-  @override
-  State<_TeachersTab> createState() => _TeachersTabState();
-}
-
-class _TeachersTabState extends State<_TeachersTab> {
-  List<Teacher>? _teachers;
-  String? _error;
-
-  @override
-  void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    setState(() => _error = null);
-    try {
-      final teachers = await widget.authService.listTeachers();
-      if (!mounted) return;
-      setState(() => _teachers = teachers);
-    } on AuthException catch (e) {
-      if (!mounted) return;
-      setState(() => _error = e.message);
-    }
-  }
-
-  Future<void> _addTeacher() async {
-    final created = await showModalBottomSheet<Teacher>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (_) => _AddTeacherSheet(authService: widget.authService),
-    );
-    if (created != null) _load();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.transparent,
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFFFF8F00),
-        onPressed: _addTeacher,
-        icon: const Icon(Icons.person_add_alt_1_rounded),
-        label: const Text('Teacher',
-            style: TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: _ListBody(
-        error: _error,
-        onRetry: _load,
-        items: _teachers,
-        emptyIcon: Icons.groups_rounded,
-        emptyText: 'No teachers yet.\nTap “Teacher” to onboard one.',
-        itemBuilder: (teacher) => Card(
-          margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-          child: ListTile(
-            leading: const CircleAvatar(
-              backgroundColor: Color(0xFFD8F5EC),
-              child: Text('🧑‍🏫'),
-            ),
-            title: Text(teacher.name,
-                style: const TextStyle(fontWeight: FontWeight.w700)),
-            subtitle: Text(
-              '${teacher.email}\n'
-              '${teacher.instituteName ?? '—'} • ${teacher.maxChildren} children',
-            ),
-            isThreeLine: true,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _AddTeacherSheet extends StatefulWidget {
-  const _AddTeacherSheet({required this.authService});
-
-  final AuthService authService;
-
-  @override
-  State<_AddTeacherSheet> createState() => _AddTeacherSheetState();
-}
-
-class _AddTeacherSheetState extends State<_AddTeacherSheet> {
-  final _formKey = GlobalKey<FormState>();
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  final _phone = TextEditingController();
-  final _maxChildren = TextEditingController();
-  final _password = TextEditingController();
-  String? _instituteId;
-  bool _loading = false;
-  bool _obscure = true;
-
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    _phone.dispose();
-    _maxChildren.dispose();
-    _password.dispose();
-    super.dispose();
-  }
-
-  Future<void> _submit() async {
-    FocusScope.of(context).unfocus();
-    if (!_formKey.currentState!.validate()) return;
-    setState(() => _loading = true);
-    try {
-      final teacher = await widget.authService.createTeacher(
-        name: _name.text,
-        email: _email.text,
-        phone: _phone.text,
-        maxChildren: int.parse(_maxChildren.text.trim()),
-        password: _password.text,
-        instituteId: _instituteId!,
-      );
-      if (!mounted) return;
-      Navigator.of(context).pop(teacher);
-    } on AuthException catch (e) {
-      _snack(e.message);
-    } finally {
-      if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  void _snack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text(message),
-        backgroundColor: const Color(0xFFE57373),
-        behavior: SnackBarBehavior.floating,
-      ));
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return _SheetShell(
-      title: 'Onboard teacher',
-      child: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
+            const SizedBox(height: 18),
+            const _SectionLabel('Institute admin login'),
+            const SizedBox(height: 12),
             KidTextField(
-              controller: _name,
-              label: 'Full name',
+              controller: _adminName,
+              label: 'Admin full name',
               icon: Icons.person_rounded,
               textInputAction: TextInputAction.next,
               validator: (v) =>
@@ -386,8 +220,8 @@ class _AddTeacherSheetState extends State<_AddTeacherSheet> {
             ),
             const SizedBox(height: 12),
             KidTextField(
-              controller: _email,
-              label: 'Email',
+              controller: _adminEmail,
+              label: 'Admin email',
               icon: Icons.email_rounded,
               keyboardType: TextInputType.emailAddress,
               textInputAction: TextInputAction.next,
@@ -399,37 +233,15 @@ class _AddTeacherSheetState extends State<_AddTeacherSheet> {
             ),
             const SizedBox(height: 12),
             KidTextField(
-              controller: _phone,
-              label: 'Phone',
+              controller: _adminPhone,
+              label: 'Admin phone (optional)',
               icon: Icons.phone_rounded,
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.next,
-              validator: (v) =>
-                  (v == null || v.trim().isEmpty) ? 'Enter a phone number' : null,
             ),
             const SizedBox(height: 12),
             KidTextField(
-              controller: _maxChildren,
-              label: 'Number of children',
-              icon: Icons.groups_rounded,
-              keyboardType: TextInputType.number,
-              textInputAction: TextInputAction.next,
-              validator: (v) {
-                final n = int.tryParse(v?.trim() ?? '');
-                if (n == null || n < 0 || n > 1000) return 'Enter 0–1000';
-                return null;
-              },
-            ),
-            const SizedBox(height: 12),
-            InstitutePicker(
-              authService: widget.authService,
-              selectedId: _instituteId,
-              optional: false,
-              onChanged: (id) => setState(() => _instituteId = id),
-            ),
-            const SizedBox(height: 12),
-            KidTextField(
-              controller: _password,
+              controller: _adminPassword,
               label: 'Temporary password',
               icon: Icons.lock_rounded,
               obscureText: _obscure,
@@ -449,7 +261,7 @@ class _AddTeacherSheetState extends State<_AddTeacherSheet> {
             ),
             const SizedBox(height: 20),
             KidButton(
-              label: 'Onboard  •  ඇතුළත් කරන්න',
+              label: 'Create  •  සාදන්න',
               icon: Icons.check_rounded,
               loading: _loading,
               onPressed: _submit,
@@ -462,6 +274,28 @@ class _AddTeacherSheetState extends State<_AddTeacherSheet> {
 }
 
 // ── Shared building blocks ──────────────────────────────────────────────────
+
+/// Small caption that introduces a group of fields in a sheet.
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: Text(
+        text,
+        style: TextStyle(
+          fontSize: 13,
+          fontWeight: FontWeight.w800,
+          color: Colors.black.withValues(alpha: 0.55),
+        ),
+      ),
+    );
+  }
+}
 
 /// Generic list body that handles loading, error, empty, and populated states.
 class _ListBody<T> extends StatelessWidget {
