@@ -5,6 +5,7 @@ class ThemeModule {
   final String title;
   final String sinhalaTitle;
   final String icon; // Emoji character or asset icon path
+  final String? background;
   final String description;
   final List<ThemeActivity> activities;
   final bool isLocked;
@@ -14,6 +15,7 @@ class ThemeModule {
     required this.title,
     required this.sinhalaTitle,
     required this.icon,
+    this.background,
     required this.description,
     required this.activities,
     this.isLocked = false,

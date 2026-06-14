@@ -150,7 +150,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         _errorMsg =
             'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! ❌';
       });
-      TtsHelper.speak('අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! වෙනත් දෙයක් උත්සාහ කරමු.');
+      TtsHelper.speak(
+          'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! වෙනත් දෙයක් උත්සාහ කරමු.');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
@@ -210,9 +211,11 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
 
     if (_droppedItems.length < 3) {
       if (id == 'pot') {
-        TtsHelper.speak('නියමයි! මැටි මුට්ටිය ලිපෙන් තිබ්බා. දැන් ලිපට දර ටික දාමු!');
+        TtsHelper.speak(
+            'නියමයි! මැටි මුට්ටිය ලිපෙන් තිබ්බා. දැන් ලිපට දර ටික දාමු!');
       } else if (id == 'wood') {
-        TtsHelper.speak('නියමයි! ලිපට දර ටික දැම්මා. දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!');
+        TtsHelper.speak(
+            'නියමයි! ලිපට දර ටික දැම්මා. දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!');
       }
     }
   }
@@ -223,7 +226,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       _successCtrl.forward();
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
-      TtsHelper.speak('🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා!');
+      TtsHelper.speak(
+          '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා!');
     }
   }
 
@@ -232,7 +236,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       return '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛';
     }
     if (_showError) return _errorMsg;
-    
+
     final step = _currentStep;
     if (step == 1) {
       return '🔥 නැකත් වෙලාවට අපි ලිප ගිනි මෙලවලා කිරි උතුරවනවා. මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!';
@@ -265,239 +269,249 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         children: [
           Positioned.fill(
             child: const CustomPaint(
-              painter: const AvuruduGardenPainter(skyTopColor: Color(0xFFFFAB91), skyMidColor: Color(0xFFFFCC80), skyBotColor: Color(0xFFFFF9C4), backHillTopColor: Color(0xFFD4E157), foreHillTopColor: Color(0xFFC5E1A5)),
+              painter: const AvuruduGardenPainter(
+                  skyTopColor: Color(0xFFFFAB91),
+                  skyMidColor: Color(0xFFFFCC80),
+                  skyBotColor: Color(0xFFFFF9C4),
+                  backHillTopColor: Color(0xFFD4E157),
+                  foreHillTopColor: Color(0xFFC5E1A5)),
             ),
           ),
           SafeArea(
             child: Column(
-            children: [
-              // ── Play Area ──────────────────────────────────────
-              Expanded(
-                flex: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Container(
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: DragTarget<Map<String, dynamic>>(
-                      onWillAcceptWithDetails: (details) => !isCompleted,
-                      onAcceptWithDetails: (details) =>
-                          _onItemDropped(details.data),
-                      builder: (context, candidateData, rejectedData) {
-                        final isHovering = candidateData.isNotEmpty;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            color: isHovering
-                                ? Colors.orange.withValues(alpha: 0.08)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(24),
-                            border: isHovering
-                                ? Border.all(
-                                    color: Colors.orange.shade400, width: 3)
-                                : null,
-                          ),
-                          child: _buildHearthScene(
-                            hasWood: hasWood,
-                            hasPot: hasPot,
-                            hasMilk: hasMilk,
-                            isCompleted: isCompleted,
-                            isEmpty: _droppedItems.isEmpty,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Brain Mascot + Speech Bubble ──────────────────
-              AnimatedBuilder(
-                animation: _brainAnim,
-                builder: (_, child) => Transform.translate(
-                  offset: Offset(0, _brainAnim.value),
-                  child: child,
-                ),
-                child: AnimatedBuilder(
-                  animation: _shakeAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                    child: child,
-                  ),
+              children: [
+                // ── Play Area ──────────────────────────────────────
+                Expanded(
+                  flex: 4,
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.all(16.0),
                     child: Container(
+                      width: double.infinity,
+                      height: double.infinity,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(22),
+                        color: Colors.white.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.3),
-                            width: 1.5),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
-                                height: 65,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
-                                    style: TextStyle(fontSize: 42))),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _showError
-                                    ? const Color(0xFFFFEBEE)
-                                    : isCompleted
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(4),
-                                  topRight: Radius.circular(16),
-                                  bottomRight: Radius.circular(16),
-                                  bottomLeft: Radius.circular(16),
-                                ),
-                                border: Border.all(
-                                  color: _showError
-                                      ? Colors.red.shade200
-                                      : isCompleted
-                                          ? Colors.green.shade300
-                                          : Colors.orange.shade200,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showError
-                                      ? Colors.red[800]
-                                      : isCompleted
-                                          ? Colors.green[800]
-                                          : const Color(0xFFE65100),
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
+                          color: Colors.white.withValues(alpha: 0.6),
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
+                      child: DragTarget<Map<String, dynamic>>(
+                        onWillAcceptWithDetails: (details) => !isCompleted,
+                        onAcceptWithDetails: (details) =>
+                            _onItemDropped(details.data),
+                        builder: (context, candidateData, rejectedData) {
+                          final isHovering = candidateData.isNotEmpty;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            decoration: BoxDecoration(
+                              color: isHovering
+                                  ? Colors.orange.withValues(alpha: 0.08)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(24),
+                              border: isHovering
+                                  ? Border.all(
+                                      color: Colors.orange.shade400, width: 3)
+                                  : null,
+                            ),
+                            child: _buildHearthScene(
+                              hasWood: hasWood,
+                              hasPot: hasPot,
+                              hasMilk: hasMilk,
+                              isCompleted: isCompleted,
+                              isEmpty: _droppedItems.isEmpty,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              // ── Bottom Panel (Draggables Tray) ────────────────
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Container(
-                  height: size.height * 0.185,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.6), width: 1.5),
+                // ── Brain Mascot + Speech Bubble ──────────────────
+                AnimatedBuilder(
+                  animation: _brainAnim,
+                  builder: (_, child) => Transform.translate(
+                    offset: Offset(0, _brainAnim.value),
+                    child: child,
                   ),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  child: isCompleted
-                      ? ScaleTransition(
-                          scale: _successAnim,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (_, child) => Transform.translate(
+                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                      child: child,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.3),
+                              width: 1.5),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        child: Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () => TtsHelper.speak(_speechText),
+                              child: Image.asset(
+                                  'assets/images/fairy_guide.png',
+                                  height: 65,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 42))),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: _showError
+                                      ? const Color(0xFFFFEBEE)
+                                      : isCompleted
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: _showError
+                                        ? Colors.red.shade200
+                                        : isCompleted
+                                            ? Colors.green.shade300
+                                            : Colors.orange.shade200,
+                                    width: 1.5,
                                   ),
                                 ),
-                              ),
-                              icon: const Icon(Icons.star_rounded, size: 24),
-                              label: const Text('නියමයි! ඊළඟට යමු 🎉',
+                                child: HighlightedTtsText(
+                                  text: _speechText,
                                   style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.amber[500],
-                                foregroundColor: const Color(0xFFE65100),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                elevation: 6,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _showError
+                                        ? Colors.red[800]
+                                        : isCompleted
+                                            ? Colors.green[800]
+                                            : const Color(0xFFE65100),
+                                    height: 1.4,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        )
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: _gameItems.map((item) {
-                              final String id = item['id'] as String;
-                              final bool isPlaced = _droppedItems.contains(id);
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
-                              if (isPlaced) {
-                                return const SizedBox(width: 90);
-                              }
-
-                              final Widget itemCard = _buildTrayItem(item);
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6),
-                                child: Draggable<Map<String, dynamic>>(
-                                  data: item,
-                                  feedback: Material(
-                                    color: Colors.transparent,
-                                    child: itemCard,
-                                  ),
-                                  childWhenDragging: Opacity(
-                                    opacity: 0.3,
-                                    child: itemCard,
-                                  ),
-                                  child: MouseRegion(
-                                    cursor: SystemMouseCursors.grab,
-                                    child: itemCard,
+                // ── Bottom Panel (Draggables Tray) ────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: Container(
+                    height: size.height * 0.185,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.6),
+                          width: 1.5),
+                    ),
+                    alignment: Alignment.center,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    child: isCompleted
+                        ? ScaleTransition(
+                            scale: _successAnim,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () => Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AvuruduCompletionScreen(
+                                      completedActivity: widget.activity,
+                                      module: widget.module,
+                                    ),
                                   ),
                                 ),
-                              );
-                            }).toList(),
+                                icon: const Icon(Icons.star_rounded, size: 24),
+                                label: const Text('නියමයි! ඊළඟට යමු 🎉',
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold)),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.amber[500],
+                                  foregroundColor: const Color(0xFFE65100),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
+                                  elevation: 6,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20)),
+                                ),
+                              ),
+                            ),
+                          )
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: _gameItems.map((item) {
+                                final String id = item['id'] as String;
+                                final bool isPlaced =
+                                    _droppedItems.contains(id);
+
+                                if (isPlaced) {
+                                  return const SizedBox(width: 90);
+                                }
+
+                                final Widget itemCard = _buildTrayItem(item);
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 6),
+                                  child: Draggable<Map<String, dynamic>>(
+                                    data: item,
+                                    feedback: Material(
+                                      color: Colors.transparent,
+                                      child: itemCard,
+                                    ),
+                                    childWhenDragging: Opacity(
+                                      opacity: 0.3,
+                                      child: itemCard,
+                                    ),
+                                    child: MouseRegion(
+                                      cursor: SystemMouseCursors.grab,
+                                      child: itemCard,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
   }
 
   Widget _buildTrayItem(Map<String, dynamic> item) {
@@ -558,9 +572,11 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         return CustomPaint(
             painter: FirewoodTrayPainter(), size: Size(78 * scale, 78 * scale));
       case 'broom':
-        return Center(child: Text('🧹', style: TextStyle(fontSize: 44 * scale)));
+        return Center(
+            child: Text('🧹', style: TextStyle(fontSize: 44 * scale)));
       case 'plate':
-        return Center(child: Text('🍽️', style: TextStyle(fontSize: 44 * scale)));
+        return Center(
+            child: Text('🍽️', style: TextStyle(fontSize: 44 * scale)));
       default:
         return const SizedBox();
     }

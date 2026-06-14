@@ -7,7 +7,6 @@ import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
-
 class AvuruduPrepGame extends StatefulWidget {
   final ThemeActivity activity;
   final ThemeModule module;
@@ -24,7 +23,8 @@ class AvuruduPrepGame extends StatefulWidget {
 
 class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     with TickerProviderStateMixin {
-  int _stage = 1; // 1: Cleaning, 2: Room Arranging, 3: Painting, 4: Flower Pot Coloring
+  int _stage =
+      1; // 1: Cleaning, 2: Room Arranging, 3: Painting, 4: Flower Pot Coloring
   final Set<String> _cleanedItems = {};
 
   // Stage 2: Room Arranging State
@@ -71,7 +71,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       _referenceColors['left'] = colorsList[0];
       _referenceColors['center'] = colorsList[1];
       _referenceColors['right'] = colorsList[2];
-      
+
       _targetColors['left'] = 'grey';
       _targetColors['center'] = 'grey';
       _targetColors['right'] = 'grey';
@@ -134,7 +134,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      TtsHelper.speak('ගේ ඇතුලේ තියෙන ටොෆී කොළ, ටිෂූ කඩදාසි සහ මකුළු දැල් අතුගාලා ගේ පිරිසිදු කරමු!');
+      TtsHelper.speak(
+          'ගේ ඇතුලේ තියෙන ටොෆී කොළ, ටිෂූ කඩදාසි සහ මකුළු දැල් අතුගාලා ගේ පිරිසිදු කරමු!');
     });
     _randomizeReferenceColors();
 
@@ -216,7 +217,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       _cleanedItems.add(id);
     });
     if (_cleanedItems.length == _dustItems.length) {
-      TtsHelper.speak('නියමයි! ඔක්කොම කුණු අතුගාලා ඉවරයි! දැන් අපි සාලයේ මේස පුටු සකසලා මල් බඳුන තියමු!');
+      TtsHelper.speak(
+          'නියමයි! ඔක්කොම කුණු අතුගාලා ඉවරයි! දැන් අපි සාලයේ මේස පුටු සකසලා මල් බඳුන තියමු!');
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           setState(() {
@@ -229,11 +231,12 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     }
   }
 
-  void _startBrushAnimation(Alignment targetAlignment, Color color, VoidCallback onComplete) {
+  void _startBrushAnimation(
+      Alignment targetAlignment, Color color, VoidCallback onComplete) {
     setState(() {
       _isBrushAnimating = true;
       _brushColor = color;
-      
+
       _brushAlignmentAnim = AlignmentTween(
         begin: const Alignment(0.0, 1.2),
         end: targetAlignment,
@@ -255,7 +258,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
   void _checkCompletion() {
     if (_roofPainted && _wallsPainted && _doorPainted && _windowPainted) {
-      TtsHelper.speak('විශිෂ්ටයි! ගෙදර පාට කරලා ඉවරයි! දැන් මල් පෝච්චිය පාට කරමු! වම් පැත්තේ තියෙන මල් පෝච්චියේ පාට වලට ගැලපෙන පරිදි දකුණු පැත්තේ මල් වලට පාට ඇදලා දාන්න.');
+      TtsHelper.speak(
+          'විශිෂ්ටයි! ගෙදර පාට කරලා ඉවරයි! දැන් මල් පෝච්චිය පාට කරමු! වම් පැත්තේ තියෙන මල් පෝච්චියේ පාට වලට ගැලපෙන පරිදි දකුණු පැත්තේ මල් වලට පාට ඇදලා දාන්න.');
       Future.delayed(const Duration(milliseconds: 1000), () {
         if (mounted) {
           setState(() {
@@ -293,7 +297,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         _stage3ErrorMsg = '❌ ආයෙත් බලලා ලස්සන පාට දාමු!';
       });
       _shakeCtrl.forward(from: 0);
-      TtsHelper.speak('අනේ වැරදියි! වම් පැත්තේ නියැදියේ තියෙන මලේ පාටම දකුණු පැත්තටත් දාන්න.');
+      TtsHelper.speak(
+          'අනේ වැරදියි! වම් පැත්තේ නියැදියේ තියෙන මලේ පාටම දකුණු පැත්තටත් දාන්න.');
       Future.delayed(const Duration(seconds: 3), () {
         if (mounted) {
           setState(() {
@@ -382,7 +387,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                     child: CustomPaint(
                       painter: CartoonFlowerPainter(
                         petalColor: _getPetalColor(_referenceColors['center']!),
-                        centerColor: _getCenterColor(_referenceColors['center']!),
+                        centerColor:
+                            _getCenterColor(_referenceColors['center']!),
                         isColored: true,
                       ),
                     ),
@@ -397,7 +403,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                     child: CustomPaint(
                       painter: CartoonFlowerPainter(
                         petalColor: _getPetalColor(_referenceColors['right']!),
-                        centerColor: _getCenterColor(_referenceColors['right']!),
+                        centerColor:
+                            _getCenterColor(_referenceColors['right']!),
                         isColored: true,
                       ),
                     ),
@@ -601,9 +608,11 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
     final nextStep = _roomStep;
     if (nextStep == 2) {
-      TtsHelper.speak('නියමයි! වම් පැත්තේ පුටුව තිබ්බා. දැන් දකුණු පැත්තේ පුටුව මේසය ළඟින් තියමු!');
+      TtsHelper.speak(
+          'නියමයි! වම් පැත්තේ පුටුව තිබ්බා. දැන් දකුණු පැත්තේ පුටුව මේසය ළඟින් තියමු!');
     } else if (nextStep == 3) {
-      TtsHelper.speak('නියමයි! පුටු දෙකම සකස් කළා. දැන් මල් වාස් එක මේසය මැදින් තියමු!');
+      TtsHelper.speak(
+          'නියමයි! පුටු දෙකම සකස් කළා. දැන් මල් වාස් එක මේසය මැදින් තියමු!');
     } else if (nextStep == 4) {
       TtsHelper.speak('නියමයි! දැන් අන්තිමට මල් වාස් එකට ලස්සන මල් ටික දාමු!');
     } else if (nextStep == 5) {
@@ -615,7 +624,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             _paintStep = 1;
             _selectedColor = null;
           });
-          TtsHelper.speak('වහලය පාට කරමු. වහලය ළඟ තියෙන එරබදු මල් දිහා බලලා, වහලයට රතු පාට තෝරාගන්න!');
+          TtsHelper.speak(
+              'වහලය පාට කරමු. වහලය ළඟ තියෙන එරබදු මල් දිහා බලලා, වහලයට රතු පාට තෝරාගන්න!');
         }
       });
     }
@@ -685,7 +695,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
               ),
             ),
           ),
-          
+
           // Table
           Positioned(
             bottom: 60,
@@ -704,7 +714,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             width: 50,
             height: 80,
             child: DragTarget<String>(
-              onWillAcceptWithDetails: (details) => details.data == 'left_chair',
+              onWillAcceptWithDetails: (details) =>
+                  details.data == 'left_chair',
               onAcceptWithDetails: (details) => _onRoomItemPlaced('left_chair'),
               builder: (context, candidate, rejected) {
                 return GestureDetector(
@@ -720,8 +731,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                       : Container(
                           decoration: BoxDecoration(
                             border: Border.all(
-                                color: Colors.orange.shade300,
-                                width: 2),
+                                color: Colors.orange.shade300, width: 2),
                             borderRadius: BorderRadius.circular(10),
                             color: candidate.isNotEmpty
                                 ? Colors.orange.shade100.withValues(alpha: 0.5)
@@ -745,8 +755,10 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             width: 50,
             height: 80,
             child: DragTarget<String>(
-              onWillAcceptWithDetails: (details) => details.data == 'right_chair',
-              onAcceptWithDetails: (details) => _onRoomItemPlaced('right_chair'),
+              onWillAcceptWithDetails: (details) =>
+                  details.data == 'right_chair',
+              onAcceptWithDetails: (details) =>
+                  _onRoomItemPlaced('right_chair'),
               builder: (context, candidate, rejected) {
                 return GestureDetector(
                   onTap: () {
@@ -761,8 +773,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                       : Container(
                           decoration: BoxDecoration(
                             border: Border.all(
-                                color: Colors.orange.shade300,
-                                width: 2),
+                                color: Colors.orange.shade300, width: 2),
                             borderRadius: BorderRadius.circular(10),
                             color: candidate.isNotEmpty
                                 ? Colors.orange.shade100.withValues(alpha: 0.5)
@@ -786,8 +797,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             right: size.width * 0.28,
             height: 60,
             child: DragTarget<String>(
-              onWillAcceptWithDetails: (details) => 
-                  (!_vasePlaced && details.data == 'vase') || 
+              onWillAcceptWithDetails: (details) =>
+                  (!_vasePlaced && details.data == 'vase') ||
                   (_vasePlaced && !_flowersPlaced && details.data == 'flowers'),
               onAcceptWithDetails: (details) => _onRoomItemPlaced(details.data),
               builder: (context, candidate, rejected) {
@@ -795,7 +806,9 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                   onTap: () {
                     if (!_vasePlaced && _selectedRoomItemId == 'vase') {
                       _onRoomItemPlaced('vase');
-                    } else if (_vasePlaced && !_flowersPlaced && _selectedRoomItemId == 'flowers') {
+                    } else if (_vasePlaced &&
+                        !_flowersPlaced &&
+                        _selectedRoomItemId == 'flowers') {
                       _onRoomItemPlaced('flowers');
                     }
                   },
@@ -819,7 +832,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                   left: -12,
                                   child: Transform.rotate(
                                     angle: -0.3,
-                                    child: const Text('🌸', style: TextStyle(fontSize: 28)),
+                                    child: const Text('🌸',
+                                        style: TextStyle(fontSize: 28)),
                                   ),
                                 ),
                                 // Right flower (tulip)
@@ -828,39 +842,46 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                   right: -12,
                                   child: Transform.rotate(
                                     angle: 0.3,
-                                    child: const Text('🌷', style: TextStyle(fontSize: 28)),
+                                    child: const Text('🌷',
+                                        style: TextStyle(fontSize: 28)),
                                   ),
                                 ),
                                 // Center-back flower (sunflower)
                                 const Positioned(
                                   top: -40,
-                                  child: Text('🌻', style: TextStyle(fontSize: 32)),
+                                  child: Text('🌻',
+                                      style: TextStyle(fontSize: 32)),
                                 ),
                                 // Center-front flower (rose)
                                 const Positioned(
                                   top: -18,
-                                  child: Text('🌹', style: TextStyle(fontSize: 26)),
+                                  child: Text('🌹',
+                                      style: TextStyle(fontSize: 26)),
                                 ),
                                 // Little decorative blossoms/leaves/hibiscus
                                 Positioned(
                                   top: -20,
                                   left: -6,
-                                  child: const Text('🌿', style: TextStyle(fontSize: 18)),
+                                  child: const Text('🌿',
+                                      style: TextStyle(fontSize: 18)),
                                 ),
                                 Positioned(
                                   top: -20,
                                   right: -6,
-                                  child: const Text('🌿', style: TextStyle(fontSize: 18)),
+                                  child: const Text('🌿',
+                                      style: TextStyle(fontSize: 18)),
                                 ),
                                 Positioned(
                                   top: -10,
                                   left: 8,
-                                  child: const Text('🌼', style: TextStyle(fontSize: 20)),
+                                  child: const Text('🌼',
+                                      style: TextStyle(fontSize: 20)),
                                 ),
                                 Positioned(
                                   top: -10,
                                   right: 8,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 20)),
+                                  child: const Text('🌺',
+                                      style: TextStyle(fontSize: 20)),
                                 ),
                               ],
                               if (!_flowersPlaced && candidate.isNotEmpty)
@@ -868,9 +889,11 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                   width: 40,
                                   height: 40,
                                   decoration: BoxDecoration(
-                                    color: Colors.pink.shade100.withValues(alpha: 0.5),
+                                    color: Colors.pink.shade100
+                                        .withValues(alpha: 0.5),
                                     shape: BoxShape.circle,
-                                    border: Border.all(color: Colors.pink.shade300, width: 2),
+                                    border: Border.all(
+                                        color: Colors.pink.shade300, width: 2),
                                   ),
                                 ),
                             ],
@@ -879,8 +902,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                       : Container(
                           decoration: BoxDecoration(
                             border: Border.all(
-                                color: Colors.orange.shade300,
-                                width: 2),
+                                color: Colors.orange.shade300, width: 2),
                             shape: BoxShape.circle,
                             color: candidate.isNotEmpty
                                 ? Colors.orange.shade100.withValues(alpha: 0.5)
@@ -1003,680 +1025,779 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                           ),
                         ],
                       ),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        if (_stage == 1) ...[
-                          // Room Backdrop (sweeping scene)
-                          Positioned.fill(
-                            child: ClipRRect(
-                              borderRadius: const BorderRadius.all(Radius.circular(24)),
-                              child: CustomPaint(
-                                painter: RoomInteriorPainter(),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          if (_stage == 1) ...[
+                            // Room Backdrop (sweeping scene)
+                            Positioned.fill(
+                              child: ClipRRect(
+                                borderRadius:
+                                    const BorderRadius.all(Radius.circular(24)),
+                                child: CustomPaint(
+                                  painter: RoomInteriorPainter(),
+                                ),
                               ),
                             ),
-                          ),
-                          // Dusty items
-                          ..._dustItems.map((item) {
-                            final bool isCleaned =
-                                _cleanedItems.contains(item['id']);
-                            if (isCleaned) {
-                              return const Positioned(
-                                child: SizedBox.shrink(),
-                              );
-                            }
+                            // Dusty items
+                            ..._dustItems.map((item) {
+                              final bool isCleaned =
+                                  _cleanedItems.contains(item['id']);
+                              if (isCleaned) {
+                                return const Positioned(
+                                  child: SizedBox.shrink(),
+                                );
+                              }
 
-                            return Positioned(
-                              top: item['top'],
-                              bottom: item['bottom'],
-                              left: item['left'],
-                              right: item['right'],
-                              child: DragTarget<String>(
-                                onWillAcceptWithDetails: (details) {
-                                  if (details.data == 'broom') {
-                                    _cleanItem(item['id'] as String);
-                                    return true;
-                                  }
-                                  return false;
-                                },
-                                onAcceptWithDetails: (details) {
-                                  if (details.data == 'broom') {
-                                    _cleanItem(item['id'] as String);
-                                  }
-                                },
-                                builder:
-                                    (context, candidateData, rejectedData) {
-                                  final isHovering = candidateData.isNotEmpty;
-                                  return AnimatedScale(
-                                    scale: isHovering ? 1.3 : 1.0,
-                                    duration: const Duration(milliseconds: 200),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          item['emoji'] as String,
-                                          style: const TextStyle(fontSize: 48),
-                                        ),
-                                      ],
-                                    ),
-                                  );
-                                },
-                              ),
-                            );
-                          }),
-                        ] else if (_stage == 2) ...[
-                          _buildRoomArrangingStage(size),
-                        ] else if (_stage == 3) ...[
-                          // Paint House Backdrop
-                          const Positioned(
-                            top: 10,
-                            child: Text(
-                              '🎨',
-                              style: TextStyle(fontSize: 32),
-                            ),
-                          ),
-                          // Composed Vector House in the center
-                          Positioned(
-                            top: 50,
-                            bottom: 10,
-                            left: 20,
-                            right: 20,
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                // Roof
-                                GestureDetector(
-                                  onTap: _isBrushAnimating ? null : () {
-                                    if (_paintStep != 1) {
-                                      TtsHelper.speak('මුලින්ම වහලය පාට කරමු!');
-                                      return;
+                              return Positioned(
+                                top: item['top'],
+                                bottom: item['bottom'],
+                                left: item['left'],
+                                right: item['right'],
+                                child: DragTarget<String>(
+                                  onWillAcceptWithDetails: (details) {
+                                    if (details.data == 'broom') {
+                                      _cleanItem(item['id'] as String);
+                                      return true;
                                     }
-                                    if (_selectedColor != Colors.redAccent) {
-                                      TtsHelper.speak('වහලයට ගැලපෙන රතු පාට තෝරමු!');
-                                      return;
-                                    }
-                                    _startBrushAnimation(
-                                      const Alignment(0.0, -0.45),
-                                      Colors.redAccent,
-                                      () {
-                                        setState(() {
-                                          _roofColor = Colors.redAccent;
-                                          _roofPainted = true;
-                                           _paintStep = 2;
-                                           _selectedColor = null;
-                                         });
-                                        TtsHelper.speak('වහලය පාට කළා! දැන් බිත්ති පාට කරමු. බිත්තිවලට කහ පාට තෝරාගන්න!');
-                                      },
-                                    );
+                                    return false;
                                   },
-                                  child: ClipPath(
-                                    clipper: TriangleClipper(),
-                                    child: AnimatedContainer(
+                                  onAcceptWithDetails: (details) {
+                                    if (details.data == 'broom') {
+                                      _cleanItem(item['id'] as String);
+                                    }
+                                  },
+                                  builder:
+                                      (context, candidateData, rejectedData) {
+                                    final isHovering = candidateData.isNotEmpty;
+                                    return AnimatedScale(
+                                      scale: isHovering ? 1.3 : 1.0,
                                       duration:
-                                          const Duration(milliseconds: 300),
-                                      width: 190,
-                                      height: 70,
-                                      color: _roofColor,
-                                    ),
-                                  ),
-                                ),
-                                // Walls, Door, and Window Stack
-                                SizedBox(
-                                  width: 170,
-                                  height: 120,
-                                  child: Stack(
-                                    children: [
-                                      // Walls
-                                      Positioned.fill(
-                                        child: GestureDetector(
-                                          onTap: _isBrushAnimating ? null : () {
-                                            if (_paintStep < 2) {
-                                              TtsHelper.speak('මුලින්ම වහලය පාට කරමු!');
-                                              return;
-                                            }
-                                            if (_paintStep != 2) {
-                                              TtsHelper.speak('දැන් බිත්ති පාට කරමු!');
-                                              return;
-                                            }
-                                            if (_selectedColor != Colors.amber) {
-                                              TtsHelper.speak('බිත්තිවලට කහ පාට තෝරමු!');
-                                              return;
-                                            }
-                                            _startBrushAnimation(
-                                              const Alignment(0.0, 0.25),
-                                              Colors.amber,
-                                              () {
-                                                setState(() {
-                                                  _wallsColor = Colors.amber;
-                                                  _wallsPainted = true;
-                                                   _paintStep = 3;
-                                                   _selectedColor = null;
-                                                 });
-                                                TtsHelper.speak('බිත්ති පාට කළා! දැන් දොර පාට කරමු. දොරට තැඹිලි පාට තෝරාගන්න!');
-                                              },
-                                            );
-                                          },
-                                          child: AnimatedContainer(
-                                            duration: const Duration(
-                                                milliseconds: 300),
-                                            decoration: BoxDecoration(
-                                              color: _wallsColor,
-                                              borderRadius:
-                                                  const BorderRadius.only(
-                                                bottomLeft: Radius.circular(12),
-                                                bottomRight:
-                                                    Radius.circular(12),
-                                              ),
-                                              border: Border.all(
-                                                color: Colors.brown.shade400,
-                                                width: 3,
-                                              ),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      // Window
-                                      Positioned(
-                                        top: 25,
-                                        left: 25,
-                                        child: GestureDetector(
-                                          onTap: _isBrushAnimating ? null : () {
-                                            if (_paintStep < 4) {
-                                              if (_paintStep == 1) {
-                                                TtsHelper.speak('මුලින්ම වහලය පාට කරමු!');
-                                              } else if (_paintStep == 2) {
-                                                TtsHelper.speak('දැන් බිත්ති පාට කරමු!');
-                                              } else {
-                                                TtsHelper.speak('දැන් දොර පාට කරමු!');
-                                              }
-                                              return;
-                                            }
-                                            if (_paintStep != 4) {
-                                              TtsHelper.speak('දැන් ජනේලය පාට කරමු!');
-                                              return;
-                                            }
-                                            if (_selectedColor != Colors.lightGreen) {
-                                              TtsHelper.speak('ජනේලයට කොළ පාට තෝරමු!');
-                                              return;
-                                            }
-                                            _startBrushAnimation(
-                                              const Alignment(-0.25, 0.15),
-                                              Colors.lightGreen,
-                                              () {
-                                                setState(() {
-                                                  _windowColor = Colors.lightGreen;
-                                                  _windowPainted = true;
-                                                  _paintStep = 5;
-                                                });
-                                                _checkCompletion();
-                                              },
-                                            );
-                                          },
-                                          child: AnimatedContainer(
-                                            duration: const Duration(
-                                                milliseconds: 300),
-                                            width: 40,
-                                            height: 40,
-                                            decoration: BoxDecoration(
-                                              color: _windowColor,
-                                              borderRadius:
-                                                  BorderRadius.circular(6),
-                                              border: Border.all(
-                                                color: Colors.brown.shade700,
-                                                width: 2.5,
-                                              ),
-                                            ),
-                                            child: Stack(
-                                              children: [
-                                                // Grid lines for windowpane
-                                                Center(
-                                                  child: Container(
-                                                    width: 2.5,
-                                                    color:
-                                                        Colors.brown.shade700,
-                                                  ),
-                                                ),
-                                                Center(
-                                                  child: Container(
-                                                    height: 2.5,
-                                                    color:
-                                                        Colors.brown.shade700,
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                      // Door
-                                      Positioned(
-                                        bottom: 0,
-                                        right: 25,
-                                        child: GestureDetector(
-                                          onTap: _isBrushAnimating ? null : () {
-                                            if (_paintStep < 3) {
-                                              TtsHelper.speak(_paintStep == 1 ? 'මුලින්ම වහලය පාට කරමු!' : 'දැන් බිත්ති පාට කරමු!');
-                                              return;
-                                            }
-                                            if (_paintStep != 3) {
-                                              TtsHelper.speak('දැන් දොර පාට කරමු!');
-                                              return;
-                                            }
-                                            if (_selectedColor != Colors.orangeAccent) {
-                                              TtsHelper.speak('දොරට තැඹිලි පාට තෝරමු!');
-                                              return;
-                                            }
-                                            _startBrushAnimation(
-                                              const Alignment(0.22, 0.32),
-                                              Colors.orangeAccent,
-                                              () {
-                                                setState(() {
-                                                  _doorColor = Colors.orangeAccent;
-                                                  _doorPainted = true;
-                                                   _paintStep = 4;
-                                                   _selectedColor = null;
-                                                 });
-                                                TtsHelper.speak('දොර පාට කළා! දැන් ජනේලය පාට කරමු. ජනේලයට කොළ පාට තෝරාගන්න!');
-                                              },
-                                            );
-                                          },
-                                          child: AnimatedContainer(
-                                            duration: const Duration(
-                                                milliseconds: 300),
-                                            width: 45,
-                                            height: 75,
-                                            decoration: BoxDecoration(
-                                              color: _doorColor,
-                                              borderRadius:
-                                                  const BorderRadius.only(
-                                                topLeft: Radius.circular(8),
-                                                topRight: Radius.circular(8),
-                                              ),
-                                              border: Border.all(
-                                                color: Colors.brown.shade700,
-                                                width: 3,
-                                              ),
-                                            ),
-                                            child: Stack(
-                                              children: [
-                                                // Door handle
-                                                Positioned(
-                                                  left: 8,
-                                                  top: 32,
-                                                  child: Container(
-                                                    width: 7,
-                                                    height: 7,
-                                                    decoration:
-                                                        const BoxDecoration(
-                                                      color: Colors.amber,
-                                                      shape: BoxShape.circle,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ] else ...[
-                          // Stage 3: Flower Pot Coloring UI
-                          const Positioned(
-                            top: 10,
-                            child: Text(
-                              '🌸',
-                              style: TextStyle(fontSize: 32),
-                            ),
-                          ),
-                          Positioned(
-                            top: 40,
-                            bottom: 10,
-                            left: 10,
-                            right: 10,
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                              children: [
-                                _buildReferencePotCard(),
-                                _buildTargetPotCard(),
-                              ],
-                            ),
-                          ),
-                        ],
-                        if (_isBrushAnimating)
-                          AnimatedBuilder(
-                            animation: _brushAnimCtrl,
-                            builder: (context, child) {
-                              return Align(
-                                alignment: _brushAlignmentAnim.value,
-                                child: Transform.scale(
-                                  scale: _brushScaleAnim.value,
-                                  child: Transform.rotate(
-                                    angle: _brushRotationAnim.value,
-                                    child: SizedBox(
-                                      width: 60,
-                                      height: 60,
-                                      child: Stack(
-                                        alignment: Alignment.center,
+                                          const Duration(milliseconds: 200),
+                                      child: Column(
+                                        mainAxisSize: MainAxisSize.min,
                                         children: [
-                                          Positioned(
-                                            top: 5,
-                                            right: 5,
-                                            child: Container(
-                                              width: 20,
-                                              height: 20,
-                                              decoration: BoxDecoration(
-                                                color: _brushColor.withValues(alpha: 0.6),
-                                                shape: BoxShape.circle,
-                                              ),
-                                            ),
-                                          ),
-                                          const Text(
-                                            '🖌️',
-                                            style: TextStyle(fontSize: 48),
+                                          Text(
+                                            item['emoji'] as String,
+                                            style:
+                                                const TextStyle(fontSize: 48),
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ),
+                                    );
+                                  },
                                 ),
                               );
-                            },
-                          ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Brain Mascot + Speech Bubble ────────────────────────
-              AnimatedBuilder(
-                animation: _brainAnim,
-                builder: (_, child) => Transform.translate(
-                  offset: Offset(0, _brainAnim.value),
-                  child: child,
-                ),
-                child: AnimatedBuilder(
-                  animation: _shakeAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(_showStage3Error ? _shakeAnim.value : 0, 0),
-                    child: child,
-                  ),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    child: GestureDetector(
-                      onTap: () => TtsHelper.speak(_speechText),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.orange.shade200,
-                              width: 1.5),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(
-                          children: [
-                            Image.asset('assets/images/brain_guide.png', height: 65,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
-                                    style: TextStyle(fontSize: 42))),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: isCompleted
-                                      ? const Color(0xFFE8F5E9)
-                                      : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(16),
-                                    bottomRight: Radius.circular(16),
-                                    bottomLeft: Radius.circular(16),
+                            }),
+                          ] else if (_stage == 2) ...[
+                            _buildRoomArrangingStage(size),
+                          ] else if (_stage == 3) ...[
+                            // Paint House Backdrop
+                            const Positioned(
+                              top: 10,
+                              child: Text(
+                                '🎨',
+                                style: TextStyle(fontSize: 32),
+                              ),
+                            ),
+                            // Composed Vector House in the center
+                            Positioned(
+                              top: 50,
+                              bottom: 10,
+                              left: 20,
+                              right: 20,
+                              child: Column(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  // Roof
+                                  GestureDetector(
+                                    onTap: _isBrushAnimating
+                                        ? null
+                                        : () {
+                                            if (_paintStep != 1) {
+                                              TtsHelper.speak(
+                                                  'මුලින්ම වහලය පාට කරමු!');
+                                              return;
+                                            }
+                                            if (_selectedColor !=
+                                                Colors.redAccent) {
+                                              TtsHelper.speak(
+                                                  'වහලයට ගැලපෙන රතු පාට තෝරමු!');
+                                              return;
+                                            }
+                                            _startBrushAnimation(
+                                              const Alignment(0.0, -0.45),
+                                              Colors.redAccent,
+                                              () {
+                                                setState(() {
+                                                  _roofColor = Colors.redAccent;
+                                                  _roofPainted = true;
+                                                  _paintStep = 2;
+                                                  _selectedColor = null;
+                                                });
+                                                TtsHelper.speak(
+                                                    'වහලය පාට කළා! දැන් බිත්ති පාට කරමු. බිත්තිවලට කහ පාට තෝරාගන්න!');
+                                              },
+                                            );
+                                          },
+                                    child: ClipPath(
+                                      clipper: TriangleClipper(),
+                                      child: AnimatedContainer(
+                                        duration:
+                                            const Duration(milliseconds: 300),
+                                        width: 190,
+                                        height: 70,
+                                        color: _roofColor,
+                                      ),
+                                    ),
                                   ),
-                                  border: Border.all(
-                                    color: isCompleted
-                                        ? Colors.green.shade300
-                                        : Colors.orange.shade200,
-                                    width: 1.5,
+                                  // Walls, Door, and Window Stack
+                                  SizedBox(
+                                    width: 170,
+                                    height: 120,
+                                    child: Stack(
+                                      children: [
+                                        // Walls
+                                        Positioned.fill(
+                                          child: GestureDetector(
+                                            onTap: _isBrushAnimating
+                                                ? null
+                                                : () {
+                                                    if (_paintStep < 2) {
+                                                      TtsHelper.speak(
+                                                          'මුලින්ම වහලය පාට කරමු!');
+                                                      return;
+                                                    }
+                                                    if (_paintStep != 2) {
+                                                      TtsHelper.speak(
+                                                          'දැන් බිත්ති පාට කරමු!');
+                                                      return;
+                                                    }
+                                                    if (_selectedColor !=
+                                                        Colors.amber) {
+                                                      TtsHelper.speak(
+                                                          'බිත්තිවලට කහ පාට තෝරමු!');
+                                                      return;
+                                                    }
+                                                    _startBrushAnimation(
+                                                      const Alignment(
+                                                          0.0, 0.25),
+                                                      Colors.amber,
+                                                      () {
+                                                        setState(() {
+                                                          _wallsColor =
+                                                              Colors.amber;
+                                                          _wallsPainted = true;
+                                                          _paintStep = 3;
+                                                          _selectedColor = null;
+                                                        });
+                                                        TtsHelper.speak(
+                                                            'බිත්ති පාට කළා! දැන් දොර පාට කරමු. දොරට තැඹිලි පාට තෝරාගන්න!');
+                                                      },
+                                                    );
+                                                  },
+                                            child: AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              decoration: BoxDecoration(
+                                                color: _wallsColor,
+                                                borderRadius:
+                                                    const BorderRadius.only(
+                                                  bottomLeft:
+                                                      Radius.circular(12),
+                                                  bottomRight:
+                                                      Radius.circular(12),
+                                                ),
+                                                border: Border.all(
+                                                  color: Colors.brown.shade400,
+                                                  width: 3,
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        // Window
+                                        Positioned(
+                                          top: 25,
+                                          left: 25,
+                                          child: GestureDetector(
+                                            onTap: _isBrushAnimating
+                                                ? null
+                                                : () {
+                                                    if (_paintStep < 4) {
+                                                      if (_paintStep == 1) {
+                                                        TtsHelper.speak(
+                                                            'මුලින්ම වහලය පාට කරමු!');
+                                                      } else if (_paintStep ==
+                                                          2) {
+                                                        TtsHelper.speak(
+                                                            'දැන් බිත්ති පාට කරමු!');
+                                                      } else {
+                                                        TtsHelper.speak(
+                                                            'දැන් දොර පාට කරමු!');
+                                                      }
+                                                      return;
+                                                    }
+                                                    if (_paintStep != 4) {
+                                                      TtsHelper.speak(
+                                                          'දැන් ජනේලය පාට කරමු!');
+                                                      return;
+                                                    }
+                                                    if (_selectedColor !=
+                                                        Colors.lightGreen) {
+                                                      TtsHelper.speak(
+                                                          'ජනේලයට කොළ පාට තෝරමු!');
+                                                      return;
+                                                    }
+                                                    _startBrushAnimation(
+                                                      const Alignment(
+                                                          -0.25, 0.15),
+                                                      Colors.lightGreen,
+                                                      () {
+                                                        setState(() {
+                                                          _windowColor =
+                                                              Colors.lightGreen;
+                                                          _windowPainted = true;
+                                                          _paintStep = 5;
+                                                        });
+                                                        _checkCompletion();
+                                                      },
+                                                    );
+                                                  },
+                                            child: AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              width: 40,
+                                              height: 40,
+                                              decoration: BoxDecoration(
+                                                color: _windowColor,
+                                                borderRadius:
+                                                    BorderRadius.circular(6),
+                                                border: Border.all(
+                                                  color: Colors.brown.shade700,
+                                                  width: 2.5,
+                                                ),
+                                              ),
+                                              child: Stack(
+                                                children: [
+                                                  // Grid lines for windowpane
+                                                  Center(
+                                                    child: Container(
+                                                      width: 2.5,
+                                                      color:
+                                                          Colors.brown.shade700,
+                                                    ),
+                                                  ),
+                                                  Center(
+                                                    child: Container(
+                                                      height: 2.5,
+                                                      color:
+                                                          Colors.brown.shade700,
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                        // Door
+                                        Positioned(
+                                          bottom: 0,
+                                          right: 25,
+                                          child: GestureDetector(
+                                            onTap: _isBrushAnimating
+                                                ? null
+                                                : () {
+                                                    if (_paintStep < 3) {
+                                                      TtsHelper.speak(_paintStep ==
+                                                              1
+                                                          ? 'මුලින්ම වහලය පාට කරමු!'
+                                                          : 'දැන් බිත්ති පාට කරමු!');
+                                                      return;
+                                                    }
+                                                    if (_paintStep != 3) {
+                                                      TtsHelper.speak(
+                                                          'දැන් දොර පාට කරමු!');
+                                                      return;
+                                                    }
+                                                    if (_selectedColor !=
+                                                        Colors.orangeAccent) {
+                                                      TtsHelper.speak(
+                                                          'දොරට තැඹිලි පාට තෝරමු!');
+                                                      return;
+                                                    }
+                                                    _startBrushAnimation(
+                                                      const Alignment(
+                                                          0.22, 0.32),
+                                                      Colors.orangeAccent,
+                                                      () {
+                                                        setState(() {
+                                                          _doorColor = Colors
+                                                              .orangeAccent;
+                                                          _doorPainted = true;
+                                                          _paintStep = 4;
+                                                          _selectedColor = null;
+                                                        });
+                                                        TtsHelper.speak(
+                                                            'දොර පාට කළා! දැන් ජනේලය පාට කරමු. ජනේලයට කොළ පාට තෝරාගන්න!');
+                                                      },
+                                                    );
+                                                  },
+                                            child: AnimatedContainer(
+                                              duration: const Duration(
+                                                  milliseconds: 300),
+                                              width: 45,
+                                              height: 75,
+                                              decoration: BoxDecoration(
+                                                color: _doorColor,
+                                                borderRadius:
+                                                    const BorderRadius.only(
+                                                  topLeft: Radius.circular(8),
+                                                  topRight: Radius.circular(8),
+                                                ),
+                                                border: Border.all(
+                                                  color: Colors.brown.shade700,
+                                                  width: 3,
+                                                ),
+                                              ),
+                                              child: Stack(
+                                                children: [
+                                                  // Door handle
+                                                  Positioned(
+                                                    left: 8,
+                                                    top: 32,
+                                                    child: Container(
+                                                      width: 7,
+                                                      height: 7,
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                        color: Colors.amber,
+                                                        shape: BoxShape.circle,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ],
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
                                   ),
-                                ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: isCompleted
-                                        ? Colors.green[800]
-                                        : const Color(0xFFE65100),
-                                    height: 1.4,
-                                  ),
-                                ),
+                                ],
+                              ),
+                            ),
+                          ] else ...[
+                            // Stage 3: Flower Pot Coloring UI
+                            const Positioned(
+                              top: 10,
+                              child: Text(
+                                '🌸',
+                                style: TextStyle(fontSize: 32),
+                              ),
+                            ),
+                            Positioned(
+                              top: 40,
+                              bottom: 10,
+                              left: 10,
+                              right: 10,
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: [
+                                  _buildReferencePotCard(),
+                                  _buildTargetPotCard(),
+                                ],
                               ),
                             ),
                           ],
+                          if (_isBrushAnimating)
+                            AnimatedBuilder(
+                              animation: _brushAnimCtrl,
+                              builder: (context, child) {
+                                return Align(
+                                  alignment: _brushAlignmentAnim.value,
+                                  child: Transform.scale(
+                                    scale: _brushScaleAnim.value,
+                                    child: Transform.rotate(
+                                      angle: _brushRotationAnim.value,
+                                      child: SizedBox(
+                                        width: 60,
+                                        height: 60,
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          children: [
+                                            Positioned(
+                                              top: 5,
+                                              right: 5,
+                                              child: Container(
+                                                width: 20,
+                                                height: 20,
+                                                decoration: BoxDecoration(
+                                                  color: _brushColor.withValues(
+                                                      alpha: 0.6),
+                                                  shape: BoxShape.circle,
+                                                ),
+                                              ),
+                                            ),
+                                            const Text(
+                                              '🖌️',
+                                              style: TextStyle(fontSize: 48),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Brain Mascot + Speech Bubble ────────────────────────
+                AnimatedBuilder(
+                  animation: _brainAnim,
+                  builder: (_, child) => Transform.translate(
+                    offset: Offset(0, _brainAnim.value),
+                    child: child,
+                  ),
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (_, child) => Transform.translate(
+                      offset:
+                          Offset(_showStage3Error ? _shakeAnim.value : 0, 0),
+                      child: child,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      child: GestureDetector(
+                        onTap: () => TtsHelper.speak(_speechText),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.orange.shade200, width: 1.5),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(
+                            children: [
+                              Image.asset('assets/images/fairy_guide.png',
+                                  height: 65,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 42))),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: isCompleted
+                                        ? const Color(0xFFE8F5E9)
+                                        : Colors.white,
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4),
+                                      topRight: Radius.circular(16),
+                                      bottomRight: Radius.circular(16),
+                                      bottomLeft: Radius.circular(16),
+                                    ),
+                                    border: Border.all(
+                                      color: isCompleted
+                                          ? Colors.green.shade300
+                                          : Colors.orange.shade200,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: HighlightedTtsText(
+                                    text: _speechText,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: isCompleted
+                                          ? Colors.green[800]
+                                          : const Color(0xFFE65100),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
                 ),
-              ),
 
-              // ── Bottom Panel (Draggables / Actions) ──────────────────
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Container(
-                  height: size.height * 0.13,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.6), width: 1.5),
-                  ),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.all(12),
-                  child: isCompleted
-                      ? ScaleTransition(
-                          scale: _successAnim,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
+                // ── Bottom Panel (Draggables / Actions) ──────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: Container(
+                    height: size.height * 0.13,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.6),
+                          width: 1.5),
+                    ),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.all(12),
+                    child: isCompleted
+                        ? ScaleTransition(
+                            scale: _successAnim,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () => Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AvuruduCompletionScreen(
+                                      completedActivity: widget.activity,
+                                      module: widget.module,
+                                    ),
                                   ),
                                 ),
-                              ),
-                              icon: const Icon(Icons.star_rounded, size: 24),
-                              label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.amber[500],
-                                foregroundColor: const Color(0xFFE65100),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                elevation: 6,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
+                                icon: const Icon(Icons.star_rounded, size: 24),
+                                label: const Text('නියමයි! ඊළඟට යමු 🎉',
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold)),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.amber[500],
+                                  foregroundColor: const Color(0xFFE65100),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
+                                  elevation: 6,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20)),
+                                ),
                               ),
                             ),
-                          ),
-                        )
-                      : _stage == 1
-                          ? const Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Draggable<String>(
-                                  data: 'broom',
-                                  feedback: Material(
-                                    color: Colors.transparent,
-                                    child: Text('🧹',
-                                        style: TextStyle(fontSize: 60)),
+                          )
+                        : _stage == 1
+                            ? const Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Draggable<String>(
+                                    data: 'broom',
+                                    feedback: Material(
+                                      color: Colors.transparent,
+                                      child: Text('🧹',
+                                          style: TextStyle(fontSize: 60)),
+                                    ),
+                                    childWhenDragging: Opacity(
+                                      opacity: 0.3,
+                                      child: Text('🧹',
+                                          style: TextStyle(fontSize: 48)),
+                                    ),
+                                    child: MouseRegion(
+                                      cursor: SystemMouseCursors.grab,
+                                      child: Text('🧹',
+                                          style: TextStyle(fontSize: 48)),
+                                    ),
                                   ),
-                                  childWhenDragging: Opacity(
-                                    opacity: 0.3,
-                                    child: Text('🧹',
-                                        style: TextStyle(fontSize: 48)),
-                                  ),
-                                  child: MouseRegion(
-                                    cursor: SystemMouseCursors.grab,
-                                    child: Text('🧹',
-                                        style: TextStyle(fontSize: 48)),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : _stage == 2
-                              ? Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                  children: [
-                                    if (!_leftChairPlaced)
-                                      Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          _buildDraggableRoomItem('left_chair', '🪑', 'වම් පුටුව'),
-                                          const SizedBox(height: 4),
-                                          const Text('වම් පුටුව', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                                        ],
-                                      ),
-                                    if (!_rightChairPlaced)
-                                      Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          _buildDraggableRoomItem('right_chair', '🪑', 'දකුණු පුටුව'),
-                                          const SizedBox(height: 4),
-                                          const Text('දකුණු පුටුව', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                                        ],
-                                      ),
-                                    if (!_vasePlaced)
-                                      Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          _buildDraggableRoomItem('vase', '🏺', 'මල් බඳුන'),
-                                          const SizedBox(height: 4),
-                                          const Text('මල් බඳුන', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                                        ],
-                                      ),
-                                    if (_vasePlaced && !_flowersPlaced)
-                                      Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          _buildDraggableRoomItem('flowers', '🌸', 'මල්'),
-                                          const SizedBox(height: 4),
-                                          const Text('මල්', style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold)),
-                                        ],
-                                      ),
-                                  ],
-                                )
-                              : _stage == 3
-                                  ? Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                      children: _paintColors.map((item) {
-                                        final Color color = item['color'] as Color;
-                                        final bool isUsed = _usedColors.contains(color);
-                                        final bool isSelected = _selectedColor == color;
+                                ],
+                              )
+                            : _stage == 2
+                                ? Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      if (!_leftChairPlaced)
+                                        Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _buildDraggableRoomItem(
+                                                'left_chair',
+                                                '🪑',
+                                                'වම් පුටුව'),
+                                            const SizedBox(height: 4),
+                                            const Text('වම් පුටුව',
+                                                style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.bold)),
+                                          ],
+                                        ),
+                                      if (!_rightChairPlaced)
+                                        Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _buildDraggableRoomItem(
+                                                'right_chair',
+                                                '🪑',
+                                                'දකුණු පුටුව'),
+                                            const SizedBox(height: 4),
+                                            const Text('දකුණු පුටුව',
+                                                style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.bold)),
+                                          ],
+                                        ),
+                                      if (!_vasePlaced)
+                                        Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _buildDraggableRoomItem(
+                                                'vase', '🏺', 'මල් බඳුන'),
+                                            const SizedBox(height: 4),
+                                            const Text('මල් බඳුන',
+                                                style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.bold)),
+                                          ],
+                                        ),
+                                      if (_vasePlaced && !_flowersPlaced)
+                                        Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _buildDraggableRoomItem(
+                                                'flowers', '🌸', 'මල්'),
+                                            const SizedBox(height: 4),
+                                            const Text('මල්',
+                                                style: TextStyle(
+                                                    fontSize: 10,
+                                                    fontWeight:
+                                                        FontWeight.bold)),
+                                          ],
+                                        ),
+                                    ],
+                                  )
+                                : _stage == 3
+                                    ? Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        children: _paintColors.map((item) {
+                                          final Color color =
+                                              item['color'] as Color;
+                                          final bool isUsed =
+                                              _usedColors.contains(color);
+                                          final bool isSelected =
+                                              _selectedColor == color;
 
-                                        return GestureDetector(
-                                          onTap: isUsed
-                                              ? null
-                                              : () {
-                                                  setState(() {
-                                                    _selectedColor = color;
-                                                  });
-                                                  final name = item['name'] as String;
-                                                  final cleanName = name.replaceAll(RegExp(r'[^\u0D80-\u0DFF]'), '').trim();
-                                                  TtsHelper.speak(cleanName);
-                                                },
-                                          child: AnimatedScale(
-                                            scale: isSelected ? 1.25 : 1.0,
-                                            duration: const Duration(milliseconds: 200),
-                                            child: Opacity(
-                                              opacity: isUsed ? 0.35 : 1.0,
-                                              child: Container(
-                                                padding: const EdgeInsets.symmetric(
-                                                    horizontal: 10, vertical: 8),
-                                                decoration: BoxDecoration(
-                                                  color: isSelected
-                                                      ? color.withValues(alpha: 0.2)
-                                                      : (isUsed ? Colors.grey.shade200 : Colors.white),
-                                                  borderRadius: BorderRadius.circular(16),
-                                                  border: Border.all(
-                                                    color: isSelected
-                                                        ? color
-                                                        : Colors.grey.shade300,
-                                                    width: 2.5,
-                                                  ),
-                                                  boxShadow: isSelected
-                                                      ? [
-                                                          BoxShadow(
-                                                              color: color.withValues(
-                                                                  alpha: 0.25),
-                                                              blurRadius: 5,
-                                                              offset: const Offset(0, 2))
-                                                        ]
-                                                      : [
-                                                          const BoxShadow(
-                                                              color: Colors.black12,
-                                                              blurRadius: 2,
-                                                              offset: Offset(0, 1))
-                                                        ],
-                                                ),
+                                          return GestureDetector(
+                                            onTap: isUsed
+                                                ? null
+                                                : () {
+                                                    setState(() {
+                                                      _selectedColor = color;
+                                                    });
+                                                    final name =
+                                                        item['name'] as String;
+                                                    final cleanName = name
+                                                        .replaceAll(
+                                                            RegExp(
+                                                                r'[^\u0D80-\u0DFF]'),
+                                                            '')
+                                                        .trim();
+                                                    TtsHelper.speak(cleanName);
+                                                  },
+                                            child: AnimatedScale(
+                                              scale: isSelected ? 1.25 : 1.0,
+                                              duration: const Duration(
+                                                  milliseconds: 200),
+                                              child: Opacity(
+                                                opacity: isUsed ? 0.35 : 1.0,
                                                 child: Container(
-                                                  width: 32,
-                                                  height: 32,
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                      horizontal: 10,
+                                                      vertical: 8),
                                                   decoration: BoxDecoration(
-                                                    color: isUsed ? Colors.grey : color,
-                                                    shape: BoxShape.circle,
+                                                    color: isSelected
+                                                        ? color.withValues(
+                                                            alpha: 0.2)
+                                                        : (isUsed
+                                                            ? Colors
+                                                                .grey.shade200
+                                                            : Colors.white),
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                            16),
                                                     border: Border.all(
-                                                        color: Colors.white,
-                                                        width: 2.5),
-                                                    boxShadow: const [
-                                                      BoxShadow(
-                                                        color: Colors.black26,
-                                                        blurRadius: 2,
-                                                        offset: Offset(0, 1),
-                                                      )
-                                                    ],
+                                                      color: isSelected
+                                                          ? color
+                                                          : Colors
+                                                              .grey.shade300,
+                                                      width: 2.5,
+                                                    ),
+                                                    boxShadow: isSelected
+                                                        ? [
+                                                            BoxShadow(
+                                                                color: color
+                                                                    .withValues(
+                                                                        alpha:
+                                                                            0.25),
+                                                                blurRadius: 5,
+                                                                offset:
+                                                                    const Offset(
+                                                                        0, 2))
+                                                          ]
+                                                        : [
+                                                            const BoxShadow(
+                                                                color: Colors
+                                                                    .black12,
+                                                                blurRadius: 2,
+                                                                offset: Offset(
+                                                                    0, 1))
+                                                          ],
+                                                  ),
+                                                  child: Container(
+                                                    width: 32,
+                                                    height: 32,
+                                                    decoration: BoxDecoration(
+                                                      color: isUsed
+                                                          ? Colors.grey
+                                                          : color,
+                                                      shape: BoxShape.circle,
+                                                      border: Border.all(
+                                                          color: Colors.white,
+                                                          width: 2.5),
+                                                      boxShadow: const [
+                                                        BoxShadow(
+                                                          color: Colors.black26,
+                                                          blurRadius: 2,
+                                                          offset: Offset(0, 1),
+                                                        )
+                                                      ],
+                                                    ),
                                                   ),
                                                 ),
                                               ),
                                             ),
-                                          ),
-                                        );
-                                      }).toList(),
-                                    )
-                                  : Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                      children: [
-                                        _buildPaintBucket(
-                                            id: 'blue',
-                                            color: const Color(0xFF1E88E5)),
-                                        _buildPaintBucket(
-                                            id: 'red',
-                                            color: const Color(0xFFE53935)),
-                                        _buildPaintBucket(
-                                            id: 'yellow',
-                                            color: const Color(0xFFFFB300)),
-                                      ],
-                                    ),
+                                          );
+                                        }).toList(),
+                                      )
+                                    : Row(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.spaceEvenly,
+                                        children: [
+                                          _buildPaintBucket(
+                                              id: 'blue',
+                                              color: const Color(0xFF1E88E5)),
+                                          _buildPaintBucket(
+                                              id: 'red',
+                                              color: const Color(0xFFE53935)),
+                                          _buildPaintBucket(
+                                              id: 'yellow',
+                                              color: const Color(0xFFFFB300)),
+                                        ],
+                                      ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         ],
       ),
     );
@@ -1824,7 +1945,7 @@ class PotStemsPainter extends CustomPainter {
     final rimRRect = RRect.fromRectAndRadius(rimRect, const Radius.circular(4));
     canvas.drawRRect(rimRRect, potPaint);
     canvas.drawRRect(rimRRect, borderPaint);
-    
+
     // Pot decoration wave
     final decoPaint = Paint()
       ..color = const Color(0xFF5D4037).withValues(alpha: 0.3)
@@ -1876,21 +1997,26 @@ class RoomInteriorPainter extends CustomPainter {
     final windowRect = Rect.fromLTWH(w * 0.15, h * 0.1, w * 0.3, h * 0.35);
     final windowFramePaint = Paint()..color = Colors.white;
     canvas.drawRect(windowRect, windowFramePaint);
-    
+
     final glassPaint = Paint()..color = const Color(0xFF81D4FA);
     canvas.drawRect(windowRect.deflate(6), glassPaint);
-    
+
     // Window panes
-    final paneStroke = Paint()..color = Colors.white..strokeWidth = 4;
-    canvas.drawLine(Offset(windowRect.left, windowRect.center.dy), 
-                    Offset(windowRect.right, windowRect.center.dy), paneStroke);
-    canvas.drawLine(Offset(windowRect.center.dx, windowRect.top), 
-                    Offset(windowRect.center.dx, windowRect.bottom), paneStroke);
+    final paneStroke = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 4;
+    canvas.drawLine(Offset(windowRect.left, windowRect.center.dy),
+        Offset(windowRect.right, windowRect.center.dy), paneStroke);
+    canvas.drawLine(Offset(windowRect.center.dx, windowRect.top),
+        Offset(windowRect.center.dx, windowRect.bottom), paneStroke);
 
     // Curtains
-    final curtainPaint = Paint()..color = const Color(0xFFF06292); // Pink curtains
-    canvas.drawRect(Rect.fromLTWH(w * 0.1, h * 0.08, w * 0.1, h * 0.4), curtainPaint);
-    canvas.drawRect(Rect.fromLTWH(w * 0.4, h * 0.08, w * 0.1, h * 0.4), curtainPaint);
+    final curtainPaint = Paint()
+      ..color = const Color(0xFFF06292); // Pink curtains
+    canvas.drawRect(
+        Rect.fromLTWH(w * 0.1, h * 0.08, w * 0.1, h * 0.4), curtainPaint);
+    canvas.drawRect(
+        Rect.fromLTWH(w * 0.4, h * 0.08, w * 0.1, h * 0.4), curtainPaint);
     final curtainTop = Paint()..color = const Color(0xFFD81B60);
     canvas.drawRect(Rect.fromLTWH(w * 0.1, h * 0.08, w * 0.4, 15), curtainTop);
 
@@ -1899,26 +2025,34 @@ class RoomInteriorPainter extends CustomPainter {
       final sofaColor = const Color(0xFF4DB6AC);
       final sofaPaint = Paint()..color = sofaColor;
       final sofaDark = Paint()..color = const Color(0xFF009688);
-      
+
       // Sofa back
-      canvas.drawRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.5, h * 0.35, w * 0.45, h * 0.25), 
-        const Radius.circular(16)), sofaDark);
-        
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(w * 0.5, h * 0.35, w * 0.45, h * 0.25),
+              const Radius.circular(16)),
+          sofaDark);
+
       // Sofa seat
-      canvas.drawRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.45, h * 0.55, w * 0.55, h * 0.12), 
-        const Radius.circular(12)), sofaPaint);
-        
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(w * 0.45, h * 0.55, w * 0.55, h * 0.12),
+              const Radius.circular(12)),
+          sofaPaint);
+
       // Sofa arms
-      canvas.drawRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.45, h * 0.45, 30, h * 0.2), 
-        const Radius.circular(12)), sofaDark);
-      canvas.drawRRect(RRect.fromRectAndRadius(
-        Rect.fromLTWH(w * 0.95 - 15, h * 0.45, 30, h * 0.2), 
-        const Radius.circular(12)), sofaDark);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(w * 0.45, h * 0.45, 30, h * 0.2),
+              const Radius.circular(12)),
+          sofaDark);
+      canvas.drawRRect(
+          RRect.fromRectAndRadius(
+              Rect.fromLTWH(w * 0.95 - 15, h * 0.45, 30, h * 0.2),
+              const Radius.circular(12)),
+          sofaDark);
     }
-      
+
     // 6. Mat on the floor
     final matPaint = Paint()..color = const Color(0xFFFFB74D);
     final matPath = Path()
@@ -1928,13 +2062,14 @@ class RoomInteriorPainter extends CustomPainter {
       ..lineTo(w * 0.1, h * 0.9)
       ..close();
     canvas.drawPath(matPath, matPaint);
-    
+
     final matBorder = Paint()
       ..color = const Color(0xFFF57C00)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3;
     canvas.drawPath(matPath, matBorder);
   }
+
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
@@ -1948,15 +2083,31 @@ class DiningTablePainter extends CustomPainter {
     final legPaint = Paint()
       ..color = const Color(0xFF5D4037)
       ..style = PaintingStyle.fill;
-    
+
     // Legs
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.1, h * 0.3, w * 0.08, h * 0.7), const Radius.circular(4)), legPaint);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.82, h * 0.3, w * 0.08, h * 0.7), const Radius.circular(4)), legPaint);
-    
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.1, h * 0.3, w * 0.08, h * 0.7),
+            const Radius.circular(4)),
+        legPaint);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.82, h * 0.3, w * 0.08, h * 0.7),
+            const Radius.circular(4)),
+        legPaint);
+
     // Inner legs for depth
     final darkLeg = Paint()..color = const Color(0xFF3E2723);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.2, h * 0.25, w * 0.06, h * 0.6), const Radius.circular(2)), darkLeg);
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(w * 0.74, h * 0.25, w * 0.06, h * 0.6), const Radius.circular(2)), darkLeg);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.2, h * 0.25, w * 0.06, h * 0.6),
+            const Radius.circular(2)),
+        darkLeg);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.74, h * 0.25, w * 0.06, h * 0.6),
+            const Radius.circular(2)),
+        darkLeg);
 
     // Table top
     final topPaint = Paint()
@@ -1968,21 +2119,29 @@ class DiningTablePainter extends CustomPainter {
       ..strokeWidth = 3;
 
     final topRect = Rect.fromLTWH(0, 0, w, h * 0.35);
-    final topRRect = RRect.fromRectAndRadius(topRect, const Radius.circular(12));
-    
+    final topRRect =
+        RRect.fromRectAndRadius(topRect, const Radius.circular(12));
+
     // Shadow under table top
-    canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(0, h * 0.1, w, h * 0.35), const Radius.circular(12)), Paint()..color = Colors.black26);
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(0, h * 0.1, w, h * 0.35), const Radius.circular(12)),
+        Paint()..color = Colors.black26);
 
     canvas.drawRRect(topRRect, topPaint);
     canvas.drawRRect(topRRect, topBorder);
-    
+
     // Table runner (cloth)
     final clothPaint = Paint()..color = Colors.white.withValues(alpha: 0.9);
     canvas.drawRect(Rect.fromLTWH(w * 0.35, 0, w * 0.3, h * 0.4), clothPaint);
     // Cloth pattern
-    final patternPaint = Paint()..color = Colors.red.shade300..strokeWidth = 2;
-    canvas.drawLine(Offset(w * 0.35, h * 0.35), Offset(w * 0.65, h * 0.35), patternPaint);
-    canvas.drawLine(Offset(w * 0.35, h * 0.38), Offset(w * 0.65, h * 0.38), patternPaint);
+    final patternPaint = Paint()
+      ..color = Colors.red.shade300
+      ..strokeWidth = 2;
+    canvas.drawLine(
+        Offset(w * 0.35, h * 0.35), Offset(w * 0.65, h * 0.35), patternPaint);
+    canvas.drawLine(
+        Offset(w * 0.35, h * 0.38), Offset(w * 0.65, h * 0.38), patternPaint);
   }
 
   @override
@@ -2008,15 +2167,17 @@ class BeautifulVasePainter extends CustomPainter {
       ..moveTo(w * 0.45, 0)
       ..lineTo(w * 0.55, 0) // top rim narrower
       ..quadraticBezierTo(w * 0.53, h * 0.2, w * 0.55, h * 0.3) // neck
-      ..quadraticBezierTo(w * 0.85, h * 0.6, w * 0.65, h) // right belly narrower
+      ..quadraticBezierTo(
+          w * 0.85, h * 0.6, w * 0.65, h) // right belly narrower
       ..lineTo(w * 0.35, h) // bottom
       ..quadraticBezierTo(w * 0.15, h * 0.6, w * 0.45, h * 0.3) // left belly
       ..quadraticBezierTo(w * 0.47, h * 0.2, w * 0.45, 0) // neck back to top
       ..close();
 
     // Shadow
-    canvas.drawPath(path.shift(const Offset(2, 3)), Paint()..color = Colors.black26);
-    
+    canvas.drawPath(
+        path.shift(const Offset(2, 3)), Paint()..color = Colors.black26);
+
     canvas.drawPath(path, vasePaint);
     canvas.drawPath(path, borderPaint);
 
@@ -2025,17 +2186,17 @@ class BeautifulVasePainter extends CustomPainter {
       ..color = Colors.yellow.shade600
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5;
-    
+
     final decoPath1 = Path()
       ..moveTo(w * 0.2, h * 0.5)
       ..quadraticBezierTo(w * 0.5, h * 0.6, w * 0.8, h * 0.5);
     final decoPath2 = Path()
       ..moveTo(w * 0.25, h * 0.7)
       ..quadraticBezierTo(w * 0.5, h * 0.8, w * 0.75, h * 0.7);
-      
+
     canvas.drawPath(decoPath1, decoPaint);
     canvas.drawPath(decoPath2, decoPaint);
-    
+
     // Top hole
     final holeRect = Rect.fromLTWH(w * 0.3, 0, w * 0.4, h * 0.1);
     canvas.drawOval(holeRect, Paint()..color = const Color(0xFF01579B));

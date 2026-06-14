@@ -20,8 +20,9 @@ class AvuruduPlantGame extends StatefulWidget {
 
 class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     with TickerProviderStateMixin {
-  int _currentStep = 1; // 1: Select Pot, 2: Select Plant, 3: Select Tool, 4: Celebration
-  
+  int _currentStep =
+      1; // 1: Select Pot, 2: Select Plant, 3: Select Tool, 4: Celebration
+
   Map<String, dynamic>? _selectedPot;
   Map<String, dynamic>? _selectedPlant;
   bool _showError = false;
@@ -29,24 +30,59 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
 
   // Pots list
   final List<Map<String, dynamic>> _pots = [
-    {'id': 'clay', 'emoji': '🏺', 'label': 'මැටි පෝච්චිය', 'desc': 'මැටිවලින් නිමවූ'},
-    {'id': 'green', 'emoji': '🪴', 'label': 'කොළ පෝච්චිය', 'desc': 'සරුසාර පෝච්චිය'},
-    {'id': 'wood', 'emoji': '🪵', 'label': 'ලී පෝච්චිය', 'desc': 'ස්වභාවික ලීයෙන්'},
-    {'id': 'basket', 'emoji': '🪹', 'label': 'කූඩ පෝච්චිය', 'desc': 'හැඩැති කූඩයක්'},
+    {
+      'id': 'clay',
+      'emoji': '🏺',
+      'label': 'මැටි පෝච්චිය',
+      'desc': 'මැටිවලින් නිමවූ'
+    },
+    {
+      'id': 'green',
+      'emoji': '🪴',
+      'label': 'කොළ පෝච්චිය',
+      'desc': 'සරුසාර පෝච්චිය'
+    },
+    {
+      'id': 'wood',
+      'emoji': '🪵',
+      'label': 'ලී පෝච්චිය',
+      'desc': 'ස්වභාවික ලීයෙන්'
+    },
+    {
+      'id': 'basket',
+      'emoji': '🪹',
+      'label': 'කූඩ පෝච්චිය',
+      'desc': 'හැඩැති කූඩයක්'
+    },
   ];
 
   // Plants list
   final List<Map<String, dynamic>> _plants = [
-    {'id': 'rose', 'emoji': '🌱', 'label': 'රෝස පැළය', 'desc': 'ලස්සන මල් පිපෙන'},
+    {
+      'id': 'rose',
+      'emoji': '🌱',
+      'label': 'රෝස පැළය',
+      'desc': 'ලස්සන මල් පිපෙන'
+    },
     {'id': 'tea', 'emoji': '🌿', 'label': 'තේ පැළය', 'desc': 'සුවඳවත් තේ කොළ'},
     {'id': 'flower', 'emoji': '🌸', 'label': 'මල් පැළය', 'desc': 'පාට පාට මල්'},
-    {'id': 'clover', 'emoji': '🍀', 'label': 'වාසනා පැළය', 'desc': 'වාසනාව ගෙනෙන'},
+    {
+      'id': 'clover',
+      'emoji': '🍀',
+      'label': 'වාසනා පැළය',
+      'desc': 'වාසනාව ගෙනෙන'
+    },
   ];
 
   // Tools list
   final List<Map<String, dynamic>> _tools = [
     {'id': 'axe', 'emoji': '🪓', 'label': 'පොරව', 'isCorrect': false},
-    {'id': 'hoe', 'image': 'assets/images/udalla.png', 'label': 'උදැල්ල', 'isCorrect': true},
+    {
+      'id': 'hoe',
+      'image': 'assets/images/udalla.png',
+      'label': 'උදැල්ල',
+      'isCorrect': true
+    },
     {'id': 'hammer', 'emoji': '🔨', 'label': 'මිටිය', 'isCorrect': false},
     {'id': 'saw', 'emoji': '🪚', 'label': 'කියත', 'isCorrect': false},
   ];
@@ -201,7 +237,10 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           // ── Beautiful Custom Garden Background ──
           Positioned.fill(
             child: const CustomPaint(
-              painter: const AvuruduGardenPainter(skyTopColor: Color(0xFF80CBC4), skyMidColor: Color(0xFFE8F5E9), skyBotColor: Color(0xFFFFF9C4)),
+              painter: const AvuruduGardenPainter(
+                  skyTopColor: Color(0xFF80CBC4),
+                  skyMidColor: Color(0xFFE8F5E9),
+                  skyBotColor: Color(0xFFFFF9C4)),
             ),
           ),
 
@@ -253,24 +292,25 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                         offset: Offset(_showError ? _shakeAnim.value : 0, 0),
                         child: child),
                     child: Padding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(22),
                           border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.4), width: 1.5),
+                              color: Colors.white.withValues(alpha: 0.4),
+                              width: 1.5),
                         ),
                         padding: const EdgeInsets.symmetric(
                             horizontal: 12, vertical: 10),
                         child: Row(children: [
                           GestureDetector(
                             onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
+                            child: Image.asset('assets/images/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                errorBuilder: (_, __, ___) => const Text('🧚',
                                     style: TextStyle(fontSize: 40))),
                           ),
                           const SizedBox(width: 10),
@@ -329,7 +369,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                       color: Colors.white.withValues(alpha: 0.5),
                       borderRadius: BorderRadius.circular(26),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.65), width: 1.5),
+                          color: Colors.white.withValues(alpha: 0.65),
+                          width: 1.5),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.green.shade900.withValues(alpha: 0.03),
@@ -365,8 +406,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.greenAccent.withValues(
-                        alpha: 0.08 + _glowAnim.value * 0.12),
+                    color: Colors.greenAccent
+                        .withValues(alpha: 0.08 + _glowAnim.value * 0.12),
                     blurRadius: 40 + _glowAnim.value * 20,
                     spreadRadius: 6,
                   ),
@@ -386,7 +427,9 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                 _selectedPot!['emoji'] as String,
                 style: const TextStyle(fontSize: 90),
               ),
-            ] else if (_currentStep == 3 && _selectedPot != null && _selectedPlant != null) ...[
+            ] else if (_currentStep == 3 &&
+                _selectedPot != null &&
+                _selectedPlant != null) ...[
               // Chosen Pot + Plant waiting above
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -402,7 +445,9 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                   ),
                 ],
               ),
-            ] else if (_currentStep == 4 && _selectedPot != null && _selectedPlant != null) ...[
+            ] else if (_currentStep == 4 &&
+                _selectedPot != null &&
+                _selectedPlant != null) ...[
               // Planting celebration! Plant nested inside pot
               ScaleTransition(
                 scale: _growAnim,
@@ -434,16 +479,20 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                         top: 20 + _waterAnim.value,
                         left: 45,
                         child: Opacity(
-                          opacity: ((100 - _waterAnim.value) / 100).clamp(0.0, 1.0),
-                          child: const Text('💧', style: TextStyle(fontSize: 22)),
+                          opacity:
+                              ((100 - _waterAnim.value) / 100).clamp(0.0, 1.0),
+                          child:
+                              const Text('💧', style: TextStyle(fontSize: 22)),
                         ),
                       ),
                       Positioned(
                         top: -10 + _waterAnim.value * 0.9,
                         right: 40,
                         child: Opacity(
-                          opacity: ((100 - _waterAnim.value) / 100).clamp(0.0, 1.0),
-                          child: const Text('💧', style: TextStyle(fontSize: 18)),
+                          opacity:
+                              ((100 - _waterAnim.value) / 100).clamp(0.0, 1.0),
+                          child:
+                              const Text('💧', style: TextStyle(fontSize: 18)),
                         ),
                       ),
                       const Positioned(
@@ -475,7 +524,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: _pots.map((pot) {
-                return _buildSelectionCard(pot, () => _onPotSelected(pot), size);
+                return _buildSelectionCard(
+                    pot, () => _onPotSelected(pot), size);
               }).toList(),
             ),
           ),
@@ -494,7 +544,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: _plants.map((plant) {
-                return _buildSelectionCard(plant, () => _onPlantSelected(plant), size);
+                return _buildSelectionCard(
+                    plant, () => _onPlantSelected(plant), size);
               }).toList(),
             ),
           ),
@@ -513,7 +564,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: _tools.map((tool) {
-                return _buildSelectionCard(tool, () => _onToolSelected(tool), size);
+                return _buildSelectionCard(
+                    tool, () => _onToolSelected(tool), size);
               }).toList(),
             ),
           ),
@@ -588,5 +640,3 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     );
   }
 }
-
-

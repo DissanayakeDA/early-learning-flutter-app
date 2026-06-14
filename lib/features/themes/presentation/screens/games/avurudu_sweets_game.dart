@@ -81,7 +81,6 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       ..repeat(reverse: true);
     _bounceAnim = Tween<double>(begin: 0.95, end: 1.05)
         .animate(CurvedAnimation(parent: _bounceCtrl, curve: Curves.easeInOut));
-
   }
 
   @override
@@ -189,7 +188,10 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         children: [
           Positioned.fill(
             child: const CustomPaint(
-              painter: const AvuruduGardenPainter(skyTopColor: Color(0xFFF8BBD0), skyMidColor: Color(0xFFFFF59D), skyBotColor: Color(0xFFFFFFFF)),
+              painter: const AvuruduGardenPainter(
+                  skyTopColor: Color(0xFFF8BBD0),
+                  skyMidColor: Color(0xFFFFF59D),
+                  skyBotColor: Color(0xFFFFFFFF)),
             ),
           ),
           SafeArea(
@@ -236,7 +238,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                             height: size.width * 0.75,
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: const Color(0xFF8D6E63).withValues(alpha: 0.85),
+                              color: const Color(0xFF8D6E63)
+                                  .withValues(alpha: 0.85),
                               border: Border.all(
                                 color: Colors.amber.shade200,
                                 width: 6.0,
@@ -259,7 +262,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                     child: Container(
                                       width: double.infinity,
                                       height: 1.5,
-                                      color: Colors.amber.shade100.withValues(alpha: 0.12),
+                                      color: Colors.amber.shade100
+                                          .withValues(alpha: 0.12),
                                     ),
                                   );
                                 }),
@@ -268,7 +272,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                 if (_roundSuccess)
                                   Center(
                                     child: Column(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
                                         const Text('🌟🎉🌟',
                                             style: TextStyle(fontSize: 48)),
@@ -332,8 +337,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                         offset: Offset(_showError ? _shakeAnim.value : 0, 0),
                         child: child),
                     child: Padding(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
                       child: Container(
                         decoration: BoxDecoration(
                           color: Colors.white.withValues(alpha: 0.5),
@@ -346,10 +351,10 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                         child: Row(children: [
                           GestureDetector(
                             onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
+                            child: Image.asset('assets/images/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                errorBuilder: (_, __, ___) => const Text('🧚',
                                     style: TextStyle(fontSize: 40))),
                           ),
                           const SizedBox(width: 10),
@@ -407,7 +412,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                         ? ScaleTransition(
                             scale: _successAnim,
                             child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 32),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 32),
                               child: SizedBox(
                                 width: double.infinity,
                                 child: ElevatedButton.icon(
@@ -420,7 +426,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                       ),
                                     ),
                                   ),
-                                  icon: const Icon(Icons.star_rounded, size: 24),
+                                  icon:
+                                      const Icon(Icons.star_rounded, size: 24),
                                   label: const Text('නියමයි! ඊළඟට යමු 🎉',
                                       style: TextStyle(
                                           fontSize: 16,
@@ -428,11 +435,12 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.amber[500],
                                     foregroundColor: const Color(0xFF880E4F),
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 14),
+                                    padding: const EdgeInsets.symmetric(
+                                        vertical: 14),
                                     elevation: 8,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20)),
+                                        borderRadius:
+                                            BorderRadius.circular(20)),
                                   ),
                                 ),
                               ),
@@ -463,7 +471,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                       ),
                                       boxShadow: [
                                         BoxShadow(
-                                          color: Colors.pink.shade900.withValues(alpha: 0.08),
+                                          color: Colors.pink.shade900
+                                              .withValues(alpha: 0.08),
                                           blurRadius: 10,
                                           offset: const Offset(0, 5),
                                         )
