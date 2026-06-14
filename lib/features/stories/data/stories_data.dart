@@ -10,7 +10,7 @@ const story01 = StoryModel(
       text: 'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා.'
           'ඊට පස්සේ බිනුට බඩගිනි වුණා.',
       imagePath: 'assets/images/story_01/page_01.jpg',
-      audioPath: 'assets/audio/story_01/page_01.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n'
@@ -19,25 +19,21 @@ const story01 = StoryModel(
           'බිනු ටිකක් හිතුවා.'
           '"අත් සෝදන්න ඕනේද අම්මා?"',
       imagePath: 'assets/images/story_01/page_02.jpg',
-      audioPath: 'assets/audio/story_01/page_02.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්,'
           'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n'
-          'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.'
-          'අම්මා වතුර දාලා, සබන් දුන්නා.'
-          'බිනු සබන් ගාලා අත් දෙක හොඳට සෝදුවා.',
+          'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.',
       imagePath: 'assets/images/story_01/page_03.jpg',
-      audioPath: 'assets/audio/story_01/page_03.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text: '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n'
-          '"හොඳ දරුවෙක්! පිරිසිදු අත්වලින් කෑම කන එක'
-          'අපේ සෞඛ්‍යයට හොඳයි," අම්මා කිව්වා.\n'
           'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා.'
           '"කෑමට කලින් හැමදාම අත් සෝදන්න ඕනේ!"',
       imagePath: 'assets/images/story_01/page_04.jpg',
-      audioPath: 'assets/audio/story_01/page_04.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_04_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -61,22 +57,22 @@ const story01 = StoryModel(
     StoryPictureQuestion(
       question: 'මේ පින්තූරයේ බිනු මොනවා කරමින් ඉන්නවාද?',
       imagePath: 'assets/images/story_01/page_01.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_01.mp3',
     ),
     StoryPictureQuestion(
       question: 'බිනු කෑමට කලින් කොහෙට ගියාද?',
       imagePath: 'assets/images/story_01/page_03.jpg',
-    ),
-    StoryPictureQuestion(
-      question: 'අම්මා බිනුට දුන්නේ මොනවාද?',
-      imagePath: 'assets/images/story_01/page_03.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_02.mp3',
     ),
     StoryPictureQuestion(
       question: 'බිනු අත් සෝදන්නේ ඇයි?',
       imagePath: 'assets/images/story_01/page_02.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_03.mp3',
     ),
     StoryPictureQuestion(
       question: 'පිරිසිදු අත්වලින් බිනු මොනවා කළාද?',
       imagePath: 'assets/images/story_01/page_04.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_04.mp3',
     ),
   ],
   speakAfterMe: 'කෑමට කලින් මම අත් සෝදනවා.',
@@ -89,6 +85,8 @@ const story01 = StoryModel(
       'අද කෑමට කලින් දරුවා සමඟ අත් සෝදන පුංචි ගීතයක් කියන්න.\n'
       'උදාහරණය: "අත් සෝදමු, සබන් ගාමු, පිරිසිදු වෙමු."\n'
       'ඊට පස්සේ දරුවාට අත් සෝදන පියවර කියන්න දෙන්න.',
+  vocabularyVideoPath: 'assets/videos/story_01/vocabulary_sin.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_01/speak_after_me_sin.mp4',
 );
 
 const story02 = StoryModel(
@@ -554,4 +552,262 @@ const story06 = StoryModel(
       'පාසලේ ළමයෙකුගේ දෙස, ගුරුවරිය, පාසල යන පින්තූර ඇඟිල්ලෙන් පෙන්නන්නට කියන්න.',
 );
 
-const allStories = [story01, story02, story03, story04, story05, story06];
+const story07 = StoryModel(
+  id: 'story_07',
+  title: 'කුරුල්ලාගේ අලුත් මිතුරා',
+  theme: 'සතුන් සහ මිතුරුකම',
+  coverImagePath: 'assets/images/story_07/cover.jpg',
+  scriptPages: [
+    StoryScriptPage(
+      text: 'පුංචි කුරුල්ලා ගසක ඉඳගෙන හිටියා.',
+      imagePath: 'assets/images/story_07/page_01.jpg',
+      audioPath: 'assets/audio/story_07/page_01.mp3',
+    ),
+    StoryScriptPage(
+      text: 'එයාට සෙල්ලම් කරන්න මිතුරෙක් ඕන වුණා.',
+      imagePath: 'assets/images/story_07/page_02.jpg',
+      audioPath: 'assets/audio/story_07/page_02.mp3',
+    ),
+    StoryScriptPage(
+      text: 'එතකොට පුංචි හාවා වත්තට ආවා.',
+      imagePath: 'assets/images/story_07/page_03.jpg',
+      audioPath: 'assets/audio/story_07/page_03.mp3',
+    ),
+    StoryScriptPage(
+      text: 'කුරුල්ලා කිව්වා, "ආයුබෝවන් හාවෝ."\n'
+          'හාවා කිව්වා, "අපි එකට සෙල්ලම් කරමු."',
+      imagePath: 'assets/images/story_07/page_04.jpg',
+      audioPath: 'assets/audio/story_07/page_04.mp3',
+    ),
+    StoryScriptPage(
+      text: 'කුරුල්ලා ගීයක් ගැයුවා.',
+      imagePath: 'assets/images/story_07/page_05.jpg',
+      audioPath: 'assets/audio/story_07/page_05.mp3',
+    ),
+    StoryScriptPage(
+      text: 'හාවා සතුටින් නැටුවා.',
+      imagePath: 'assets/images/story_07/page_06.jpg',
+      audioPath: 'assets/audio/story_07/page_06.mp3',
+    ),
+    StoryScriptPage(
+      text: 'දෙන්නා හොඳ මිතුරෝ වුණා.',
+      imagePath: 'assets/images/story_07/page_07.jpg',
+      audioPath: 'assets/audio/story_07/page_07.mp3',
+    ),
+  ],
+  vocabulary: [
+    StoryVocabWord(
+      word: 'කුරුල්ලා',
+      imagePath: 'assets/images/story_07/vocab_01.jpg',
+      meaning: 'Bird',
+    ),
+    StoryVocabWord(
+      word: 'හාවා',
+      imagePath: 'assets/images/story_07/vocab_02.jpg',
+      meaning: 'Rabbit',
+    ),
+    StoryVocabWord(
+      word: 'මල්',
+      imagePath: 'assets/images/story_07/vocab_03.jpg',
+      meaning: 'Flower',
+    ),
+    StoryVocabWord(
+      word: 'ගස',
+      imagePath: 'assets/images/story_07/vocab_04.jpg',
+      meaning: 'Tree',
+    ),
+  ],
+  questions: [
+    StoryPictureQuestion(
+      question: 'කුරුල්ලාට හමුවුණේ කවුද?',
+      imagePath: 'assets/images/story_07/page_04.jpg',
+    ),
+    StoryPictureQuestion(
+      question: 'කුරුල්ලා මොකක් කළාද?',
+      imagePath: 'assets/images/story_07/page_05.jpg',
+    ),
+    StoryPictureQuestion(
+      question: 'හාවා සතුටින් මොකක් කළාද?',
+      imagePath: 'assets/images/story_07/page_06.jpg',
+    ),
+  ],
+  speakAfterMe: 'ඔයා මගේ මිතුරා.',
+  sceneDescriptions: [
+    'පුංචි කුරුල්ලා ගසක අතු මත සතුටින් සිටින දර්ශනයක්.',
+    'පුංචි හාවා වත්තේ මල් අතරින් ඇවිදින දර්ශනයක්.',
+    'කුරුල්ලා සහ හාවා එකට කතා කරන දර්ශනයක්.',
+    'කුරුල්ලා ගීයක් ගයද්දී හාවා සතුටින් නටන දර්ශනයක්.',
+  ],
+  parentActivity:
+      'සතුන්ගේ හඬවලින් සෙල්ලමක් කරමු.\n'
+      '"කිවි කිවි" කියලා කුරුල්ලාගේ හඬ කියලා, ඒ හඬට ගැලපෙන කුරුල්ලාගේ පින්තූරය දරුවාට පෙන්වන්න කියන්න.\n'
+      'ඊට පස්සේ හාවාගේ පින්තූරය පෙන්නලා, "හාවා මොන හඬක් දෙයිද?" කියා දරුවාගෙන් අහන්න.',
+);
+
+const story08 = StoryModel(
+  id: 'story_08',
+  title: 'වත්ත පිරිසිදු කරමු',
+  theme: 'පරිසරය',
+  coverImagePath: 'assets/images/story_08/cover.jpg',
+  scriptPages: [
+    StoryScriptPage(
+      text: 'බිනු වත්තේ කොළ වැටී තිබෙනවා දැක්කා.',
+      imagePath: 'assets/images/story_08/page_01.jpg',
+      audioPath: 'assets/audio/story_08/page_01.mp3',
+    ),
+    StoryScriptPage(
+      text: 'ඔහු අම්මාට කිව්වා, "වත්ත අපිරිසිදුයි."',
+      imagePath: 'assets/images/story_08/page_02.jpg',
+      audioPath: 'assets/audio/story_08/page_02.mp3',
+    ),
+    StoryScriptPage(
+      text: 'අම්මා කිව්වා, "අපි එකට පිරිසිදු කරමු."',
+      imagePath: 'assets/images/story_08/page_03.jpg',
+      audioPath: 'assets/audio/story_08/page_03.mp3',
+    ),
+    StoryScriptPage(
+      text: 'බිනු කොළ ටික කූඩයට දැම්මා.',
+      imagePath: 'assets/images/story_08/page_04.jpg',
+      audioPath: 'assets/audio/story_08/page_04.mp3',
+    ),
+    StoryScriptPage(
+      text: 'අම්මා මල් පැළයට වතුර දැම්මා.',
+      imagePath: 'assets/images/story_08/page_05.jpg',
+      audioPath: 'assets/audio/story_08/page_05.mp3',
+    ),
+    StoryScriptPage(
+      text: 'වත්ත ලස්සන වුණා.\n'
+          'බිනු කිව්වා, "මම වත්තට ආදරෙයි."',
+      imagePath: 'assets/images/story_08/page_06.jpg',
+      audioPath: 'assets/audio/story_08/page_06.mp3',
+    ),
+  ],
+  vocabulary: [
+    StoryVocabWord(
+      word: 'කොළ',
+      imagePath: 'assets/images/story_08/vocab_01.jpg',
+      meaning: 'Leaves',
+    ),
+    StoryVocabWord(
+      word: 'මල්',
+      imagePath: 'assets/images/story_08/vocab_02.jpg',
+      meaning: 'Flower',
+    ),
+    StoryVocabWord(
+      word: 'වත්ත',
+      imagePath: 'assets/images/story_07/vocab_03.jpg',
+      meaning: 'Garden',
+    ),
+  ],
+  questions: [
+    StoryPictureQuestion(
+      question: 'බිනු කොළ දැම්මේ කොහෙටද?',
+      imagePath: 'assets/images/story_08/page_04.jpg',
+    ),
+    StoryPictureQuestion(
+      question: 'අම්මා මොකටද වතුර දැම්මේ?',
+      imagePath: 'assets/images/story_08/page_05.jpg',
+    ),
+    StoryPictureQuestion(
+      question: 'වත්ත අන්තිමේ කොහොමද වුණේ?',
+      imagePath: 'assets/images/story_08/page_06.jpg',
+    ),
+  ],
+  speakAfterMe: 'මම වත්ත පිරිසිදු කරනවා.',
+  sceneDescriptions: [
+    'බිනු වත්තේ වැටුණු කොළ දෙස බලන දර්ශනයක්.',
+    'බිනු සහ අම්මා එකට කොළ එකතු කරන දර්ශනයක්.',
+    'අම්මා මල් පැළයට වතුර දෙන දර්ශනයක්.',
+    'පිරිසිදු වූ ලස්සන වත්තේ බිනු සහ අම්මා සතුටින් සිටින දර්ශනයක්.',
+  ],
+  parentActivity:
+      'කොළ, මල් පැළ සහ කසළ පින්තූර කපාගෙන වර්ග කරමු.\n'
+      '"මේක කූඩයට දාන්න ඕනේද, නැත්නම් වතුර දාන්න ඕනේද?" කියා දරුවාගෙන් අහන්න.\n'
+      'ඊට පස්සේ දරුවා සමඟ ගෙදර වත්තේ පුංචි පිරිසිදු කිරීමේ වැඩක් කරන්න.',
+);
+
+const story09 = StoryModel(
+  id: 'story_09',
+  title: 'අඹ බෙදාගත් නෙතු',
+  theme: 'බෙදාගැනීම සහ වටිනාකම්',
+  coverImagePath: 'assets/images/story_09/cover.jpg',
+  scriptPages: [
+    StoryScriptPage(
+      text: 'නෙතුට අඹ දෙකක් තිබුණා.\n'
+          'රවිට අඹ තිබුණේ නැහැ.',
+      imagePath: 'assets/images/story_09/page_01.jpg',
+      audioPath: 'assets/audio/story_09/page_01.mp3',
+    ),
+    StoryScriptPage(
+      text: 'නෙතු රවි දිහා බැලුවා.\n'
+          'රවි ටිකක් නිහඬව හිටියා.',
+      imagePath: 'assets/images/story_09/page_02.jpg',
+      audioPath: 'assets/audio/story_09/page_02.mp3',
+    ),
+    StoryScriptPage(
+      text: 'නෙතු කිව්වා, "රවි, මේ අඹ එක ඔයාට."',
+      imagePath: 'assets/images/story_09/page_03.jpg',
+      audioPath: 'assets/audio/story_09/page_03.mp3',
+    ),
+    StoryScriptPage(
+      text: 'රවි සතුටින් කිව්වා, "ස්තුතියි නෙතු."',
+      imagePath: 'assets/images/story_09/page_04.jpg',
+      audioPath: 'assets/audio/story_09/page_04.mp3',
+    ),
+    StoryScriptPage(
+      text: 'දෙන්නා එකට අඹ කෑවා.\n'
+          'බෙදාගන්න එක හොඳ දෙයක්.',
+      imagePath: 'assets/images/story_09/page_05.jpg',
+      audioPath: 'assets/audio/story_09/page_05.mp3',
+    ),
+  ],
+  vocabulary: [
+    StoryVocabWord(
+      word: 'අඹ',
+      imagePath: 'assets/images/story_09/vocab_02.jpg',
+      meaning: 'Mango',
+    ),
+    StoryVocabWord(
+      word: 'බෙදාගන්න',
+      imagePath: 'assets/images/story_09/vocab_01.jpg',
+      meaning: 'Share',
+    ),
+  ],
+  questions: [
+    StoryPictureQuestion(
+      question: 'නෙතුට මුලින් තිබුණේ මොනවාද?',
+      imagePath: 'assets/images/story_09/page_01.jpg',
+    ),
+    StoryPictureQuestion(
+      question: 'නෙතු රවිට මොකක් දුන්නාද?',
+      imagePath: 'assets/images/story_09/page_03.jpg',
+    ),
+    StoryPictureQuestion(
+      question: 'දෙන්නා අන්තිමේ මොකද කළේ?',
+      imagePath: 'assets/images/story_09/page_05.jpg',
+    ),
+  ],
+  speakAfterMe: 'මම මගේ මිතුරා සමඟ බෙදාගන්නවා.',
+  sceneDescriptions: [
+    'නෙතු අඹ දෙකක් අතේ තියාගෙන සිටින දර්ශනයක්.',
+    'රවි අඹක් නැතිව නිහඬව සිටින දර්ශනයක්.',
+    'නෙතු රවිට අඹක් දෙන දර්ශනයක්.',
+    'දෙන්නා එකට අඹ කන සතුටු දර්ශනයක්.',
+  ],
+  parentActivity:
+      'හොඳ ක්‍රියාවක් සහ නරක ක්‍රියාවක් පෙන්වන පින්තූර දෙකක් දරුවාට පෙන්වන්න.\n'
+      '"කුමන එකද හොඳ ක්‍රියාව?" කියා දරුවාගෙන් අහන්න.\n'
+      'දරුවා මොකක් හරි බෙදාගත් අවස්ථාවක් මතක් කරලා, "ඔයා බෙදාගත්තාම ඔයාටත් යාළුවාටත් සතුටුද?" කියා කතා කරන්න.',
+);
+
+const allStories = [
+  story01,
+  story02,
+  story03,
+  story04,
+  story05,
+  story06,
+  story07,
+  story08,
+  story09,
+];
