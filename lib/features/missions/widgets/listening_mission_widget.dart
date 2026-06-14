@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'dart:math' as math;
+import 'dart:async';
+import '../../themes/presentation/screens/fairy_guide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'feedback_popup.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -25,6 +28,8 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
   late int _correctAnswerIndex;
   bool? _isCorrectAnswerChosen;
   bool _isRoundTwo = false;
+  bool _showFairyRound2 = false;
+  StreamSubscription? _audioSub;
   late List<IconData> _options;
   List<String>? _optionImages;
   late String _spokenWord;
@@ -42,8 +47,13 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
         Icons.edit_rounded,
         Icons.menu_book_rounded,
       ];
+      _optionImages = [
+        'assets/images/real_school_bell.png',
+        'assets/images/pencil_item.png',
+        'assets/images/books_item.png',
+      ];
       _correctAnswerIndex = 0;
-      _instruction = "අහන්න.\nහරි එක තෝරන්න.";
+      _instruction = "පාසලේදී හොඳට අහෙන ශබ්දයක් අඳුරාගන්න. වාදනය කරලා හොඳට අහලා බලන්න.";
     } else if (widget.mission.themeId == 'THEME_VILLAGE') {
       _spokenWord = "කුකුළ... කුකුගු කහනාවේ."; // Rooster simulation
       _options = [Icons.pets, Icons.pets, Icons.pets]; // Fallback
@@ -67,7 +77,7 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
         'assets/images/home_listen_sofa.png',
       ];
       _correctAnswerIndex = 0;
-      _instruction = "ශබ්දය අහලා හරි\nපින්තූරය තෝරන්න.";
+      _instruction = "දැන් හොඳට කන් දීගෙන ඉන්න ඕනේ හරිද? හොඳට අහන් ඉඳලා හරිම උත්තරය පහළින් තෝරන්න.";
     }
   }
 
@@ -98,7 +108,7 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
     } else {
       final audioService = ref.read(audioPlaybackProvider);
       await audioService.playAssetAudio('audio/almariya.mp3');
-      await Future.delayed(const Duration(seconds: 1));
+      await Future.delayed(const Duration(seconds: 3));
     }
     
     if (mounted) setState(() => _isPlaying = false);
@@ -129,6 +139,19 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
                   _isCorrectAnswerChosen = null;
                   _spokenWord = "මු... මු... එළදෙනගේ හඬ ඇසේ."; // Cow sound simulation
                   _correctAnswerIndex = 0; // Cow
+                  _showFairyRound2 = true;
+                });
+                ref.read(audioPlaybackProvider).playAssetAudio('audio/fairy_village_round2.mp3');
+                _audioSub?.cancel();
+                _audioSub = ref.read(audioPlaybackProvider).onPlayerComplete.listen((_) {
+                  if (mounted && _showFairyRound2) {
+                    setState(() { _showFairyRound2 = false; });
+                  }
+                });
+                Future.delayed(const Duration(seconds: 4), () {
+                  if (mounted && _showFairyRound2) {
+                    setState(() { _showFairyRound2 = false; });
+                  }
                 });
               } else {
                 final nextMission = MissionModel()
@@ -159,96 +182,197 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
     return Container(
       decoration: BoxDecoration(
+        image: isSchool ? const DecorationImage(
+          image: AssetImage('assets/images/school_listen_bg.png'),
+          fit: BoxFit.cover,
+        ) : (!isVillage) ? const DecorationImage(
+          image: AssetImage('assets/images/simple_home_bg.png'),
+          fit: BoxFit.cover,
+        ) : null,
         gradient: isVillage ? LinearGradient(
           colors: [Colors.green.shade900, Colors.teal.shade800, Colors.green.shade700],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-        ) : isSchool ? LinearGradient(
-          colors: [Colors.blue.shade900, Colors.teal.shade900],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
         ) : null,
-        color: (!isVillage && !isSchool) ? const Color(0xFFE1F5FE) : null,
       ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+      child: Stack(
         children: [
-          const SizedBox(height: 40),
-          
-          GestureDetector(
-            onTap: _playSound,
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 300),
-              padding: const EdgeInsets.all(30),
-              decoration: BoxDecoration(
-                color: _isPlaying ? (isSchool ? Colors.tealAccent : Colors.blue.shade300) : (isSchool ? Colors.cyan : Colors.blue.shade500),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: (isSchool ? Colors.cyanAccent : Colors.blue).withOpacity(0.4),
-                    blurRadius: _isPlaying ? 30 : 15,
-                    spreadRadius: _isPlaying ? 10 : 0,
-                    offset: const Offset(0, 8),
-                  )
-                ],
-                border: Border.all(color: Colors.white, width: 6),
-              ),
-              child: Icon(
-                _isPlaying ? Icons.volume_up_rounded : Icons.play_arrow_rounded,
-                color: isSchool && _isPlaying ? Colors.teal.shade900 : Colors.white,
-                size: 80,
-              ),
-            ),
-          ),
-          
-          const SizedBox(height: 60),
-          
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: List.generate(3, (index) {
-                  final isSelected = _isCorrectAnswerChosen != null && index == _correctAnswerIndex && _isCorrectAnswerChosen!;
-                  
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6.0),
-                      child: GestureDetector(
-                        onTap: () => _onOptionSelected(index),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 300),
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: isSelected ? (isSchool ? Colors.tealAccent : Colors.green.shade100) : (isSchool ? Colors.white.withOpacity(0.1) : Colors.white),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: isSelected ? Colors.green : (isSchool ? Colors.cyanAccent.withOpacity(0.5) : Colors.blue.shade200), 
-                              width: isSelected ? 4 : 2,
-                            ),
-                            boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))],
-                          ),
-                          child: _optionImages != null 
-                            ? ClipRRect(
-                                borderRadius: BorderRadius.circular(16),
-                                child: AspectRatio(
-                                  aspectRatio: 1,
-                                  child: Image.asset(
-                                    _optionImages![index],
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
-                              )
-                            : FittedBox(
-                                child: Icon(
-                                  _options[index],
-                                  color: isSelected ? (isSchool ? Colors.teal.shade900 : Colors.green) : (isSchool ? Colors.cyanAccent : Colors.blueGrey.shade600),
+          Positioned.fill(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const SizedBox(height: 40),
+                GestureDetector(
+                  onTap: _isPlaying ? null : _playSound,
+                  child: TweenAnimationBuilder<double>(
+                    key: ValueKey(_isPlaying),
+                    tween: Tween(begin: 0.0, end: _isPlaying ? 1.0 : 0.0),
+                    duration: Duration(milliseconds: _isPlaying ? 3000 : 300),
+                    builder: (context, value, child) {
+                      final double pulsate = 1.0 + (math.sin(value * math.pi * 6) * 0.08);
+                      final double glowRadius = 20.0 + (value * 30.0);
+                      return Transform.scale(
+                        scale: pulsate,
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            if (_isPlaying)
+                              Container(
+                                width: 160,
+                                height: 160,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.cyanAccent.withOpacity(0.4 * value),
+                                      blurRadius: glowRadius,
+                                      spreadRadius: 10 * value,
+                                    )
+                                  ],
                                 ),
                               ),
+                            Container(
+                              width: 130,
+                              height: 130,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: _isPlaying
+                                      ? (isSchool 
+                                          ? [const Color(0xFFFFEB3B), const Color(0xFFFFB300)] // Shining brass school bell
+                                          : [const Color(0xFFFFB74D), const Color(0xFFE65100)]) // Warm golden-orange for Home when playing
+                                      : (isSchool 
+                                          ? [const Color(0xFFFFC107), const Color(0xFFFF8F00)] // School bell brass idle
+                                          : (isVillage 
+                                              ? [Colors.orangeAccent, Colors.deepOrange]
+                                              : [const Color(0xFFD7CCC8), const Color(0xFF8D6E63)])), // Cozy wood/grey for Home when idle
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: _isPlaying
+                                        ? (isSchool 
+                                            ? const Color(0xFFFFB300).withOpacity(0.6 + (value * 0.4)) // Ringing school bell glow
+                                            : const Color(0xFFE65100).withOpacity(0.6 + (value * 0.4))) // Pulse orange glow for Home
+                                        : (isSchool 
+                                            ? const Color(0xFFFFA000).withOpacity(0.4) 
+                                            : (isVillage 
+                                                ? Colors.deepOrange.withOpacity(0.6)
+                                                : const Color(0xFF5D4037).withOpacity(0.35))),
+                                    blurRadius: 15 + (value * 25),
+                                    spreadRadius: 5 + (value * 12),
+                                    offset: const Offset(0, 5),
+                                  )
+                                ],
+                                border: Border.all(
+                                  color: (isSchool || isVillage) ? Colors.white : const Color(0xFFFFD54F), // Gold bezel for Home, white for school
+                                  width: 5 + (value * 3),
+                                ),
+                              ),
+                              child: Icon(
+                                isSchool
+                                    ? (_isPlaying ? Icons.notifications_active_rounded : Icons.notifications_rounded) // Ringing bell icon for School
+                                    : (_isPlaying ? Icons.graphic_eq_rounded : Icons.volume_up_rounded),
+                                color: Colors.white,
+                                size: 64,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ),
-                  );
-                }),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 60),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: List.generate(3, (index) {
+                      final isSelected = _isCorrectAnswerChosen != null && index == _correctAnswerIndex && _isCorrectAnswerChosen!;
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 6.0),
+                          child: GestureDetector(
+                            onTap: () => _onOptionSelected(index),
+                            child: AnimatedScale(
+                              scale: (isSelected && (isSchool || (!isVillage))) ? 1.08 : 1.0,
+                              duration: const Duration(milliseconds: 200),
+                              curve: Curves.easeOutBack,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: isSelected 
+                                      ? (isSchool 
+                                          ? const Color(0xFFE0F7FA) // School blue notebook cover
+                                          : (isVillage ? Colors.green.shade100 : Colors.amber.shade100)) // Cozy warm highlight for Home
+                                      : (isSchool ? Colors.white.withOpacity(0.9) : Colors.white),
+                                  borderRadius: BorderRadius.circular(24),
+                                  border: Border.all(
+                                    color: isSelected 
+                                      ? (isSchool ? const Color(0xFF0288D1) : (isVillage ? Colors.green : const Color(0xFFFFD54F))) // Blue cover highlight for School
+                                      : (isSchool 
+                                          ? const Color(0xFF00796B) // Ruled line cover accent
+                                          : (isVillage 
+                                              ? Colors.blueGrey.shade700
+                                              : const Color(0xFF8D6E63))), // Wooden frame border for unselected Home item
+                                    width: isSelected ? 4 : 2.5,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: isSchool 
+                                          ? (isSelected ? const Color(0xFF0288D1).withOpacity(0.4) : Colors.black12)
+                                          : (isVillage 
+                                              ? Colors.blueGrey.withOpacity(0.2)
+                                              : (isSelected 
+                                                  ? const Color(0xFFFFB74D).withOpacity(0.4) 
+                                                  : const Color(0xFF8D6E63).withOpacity(0.15))), 
+                                      blurRadius: 10, 
+                                      offset: const Offset(0, 4)
+                                    )
+                                  ],
+                                ),
+                                child: (_optionImages != null && _optionImages![index].isNotEmpty)
+                                  ? ClipRRect(
+                                      borderRadius: BorderRadius.circular(16),
+                                      child: AspectRatio(
+                                        aspectRatio: 1,
+                                        child: Image.asset(
+                                          _optionImages![index],
+                                          fit: BoxFit.cover,
+                                        ),
+                                      ),
+                                    )
+                                  : AspectRatio(
+                                      aspectRatio: 1,
+                                      child: Icon(
+                                        _options[index],
+                                        color: isSelected ? (isSchool ? Colors.teal.shade900 : Colors.green) : (isSchool ? Colors.cyanAccent : Colors.blueGrey.shade600),
+                                        size: 48,
+                                      ),
+                                    ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (_showFairyRound2)
+            const Positioned(
+              bottom: 20,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: IgnorePointer(
+                  child: FairyGuide(),
+                ),
               ),
             ),
         ],
