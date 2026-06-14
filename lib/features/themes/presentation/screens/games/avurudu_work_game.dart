@@ -144,6 +144,17 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
             widget.activity.isCompleted = true;
           });
           _successCtrl.forward();
+
+          // Automatically navigate to Stage 2 UI (Completion Screen)
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
         }
       });
     } else {
