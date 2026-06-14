@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
 import 'avurudu_completion_screen.dart';
-import 'dart:ui';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../../../../core/utils/tts_helper.dart';
-import 'deepawali_grand_finale_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class DrawingPoint {
@@ -20,10 +18,10 @@ class DeepawaliDrawingRangoliGame extends StatefulWidget {
   final ThemeModule module;
 
   const DeepawaliDrawingRangoliGame({
-    super.key,
+    key,
     required this.activity,
     required this.module,
-  });
+  }) : super(key: key);
 
   @override
   State<DeepawaliDrawingRangoliGame> createState() =>
@@ -78,8 +76,127 @@ class _DeepawaliDrawingRangoliGameState
     TtsHelper.speak('ලස්සනයි! ඔයාගේ රංගෝලිය හරිම ලස්සනයි.');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
+    setState(() {});
+  }
 
-    );
+  @override
+  Widget build(BuildContext context) {
+    final isCompleted = widget.activity.isCompleted;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: Text(widget.activity.title,
+            style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+                color: Colors.white)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF3A0CA3), // Deep Deepawali Purple
+              Color(0xFFF72585), // Festive Pink
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // --- Instruction Card ---
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF8F0),
+                    borderRadius: BorderRadius.circular(20),
+                    border:
+                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                    boxShadow: const [
+                      BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 8,
+                          offset: Offset(0, 4)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => TtsHelper.speak(_speechText),
+                        child: Image.asset('assets/images/fairy_guide.png',
+                            height: 65,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const Text('🧚',
+                                style: TextStyle(fontSize: 42))),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: HighlightedTtsText(
+                          text: _speechText,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF3A0CA3),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // --- Drawing Canvas Area ---
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: const [
+                        BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            offset: Offset(0, 4)),
+                      ],
+                    ),
+                    clipBehavior: Clip.hardEdge,
+                    child: Stack(
+                      children: [
+                        // Rangoli placeholder
+                        Center(
+                          child: Opacity(
+                            opacity: 0.12,
+                            child: const Text('🪔',
+                                style: TextStyle(fontSize: 250)),
+                          ),
+                        ),
+
+                        // Draw interactions
+                        GestureDetector(
+                          onPanStart: (details) {
+                            RenderBox renderBox =
+                                context.findRenderObject() as RenderBox;
+                            _points.add(
+                              DrawingPoint(
+                                point: renderBox
+                                    .globalToLocal(details.globalPosition),
+                                paint: Paint()
+                                  ..color = _selectedColor
+                                  ..strokeWidth = _strokeWidth
+                                  ..strokeCap = StrokeCap.round
+                                  ..style = PaintingStyle.stroke,
+                              ),
+                            );
+                            setState(() {});
                           },
                           onPanUpdate: (details) {
                             RenderBox renderBox =
@@ -87,9 +204,7 @@ class _DeepawaliDrawingRangoliGameState
                             _points.add(
                               DrawingPoint(
                                 point: renderBox
-                                        .globalToLocal(details.globalPosition) -
-                                    const Offset(16,
-                                        120), // approximate offset adjustment
+                                    .globalToLocal(details.globalPosition),
                                 paint: Paint()
                                   ..color = _selectedColor
                                   ..strokeWidth = _strokeWidth
@@ -109,70 +224,49 @@ class _DeepawaliDrawingRangoliGameState
                           ),
                         ),
 
-                        // Success Overlay
-                        if (widget.activity.isCompleted)
+                        if (isCompleted)
                           Positioned.fill(
-                            child: Center(
-                              child: ScaleTransition(
-                                scale: _successAnim,
-                                child: Container(
-                                  padding: const EdgeInsets.all(30),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.95),
-                                    borderRadius: BorderRadius.circular(30),
-                                    border: Border.all(
-                                        color: const Color(0xFFFFB703),
-                                        width: 5),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 20,
-                                          offset: Offset(0, 10))
-                                    ],
-                                  ),
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Text('🎨',
-                                          style: TextStyle(fontSize: 80)),
-                                      const SizedBox(height: 16),
-                                      const Text(
-                                        'ලස්සනයි!',
-                                        style: TextStyle(
-                                            fontSize: 32,
-                                            fontWeight: FontWeight.bold,
-                                            color: Color(0xFFF72585)),
-                                      ),
-                                      const SizedBox(height: 16),
-                                      ElevatedButton.icon(
-                                        onPressed: () =>
-                                            Navigator.pushReplacement(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) =>
-                                                AvuruduCompletionScreen(
-                                              completedActivity:
-                                                  widget.activity,
-                                              module: widget.module,
-                                            ),
-                                          ),
+                            child: Container(
+                              color: Colors.black26,
+                              child: Center(
+                                child: ScaleTransition(
+                                  scale: _successAnim,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(30),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.95),
+                                      borderRadius: BorderRadius.circular(30),
+                                      border: Border.all(
+                                          color: const Color(0xFFFFB703),
+                                          width: 5),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                            color: Colors.black26,
+                                            blurRadius: 20,
+                                            offset: Offset(0, 10))
+                                      ],
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Text('🎉',
+                                            style: TextStyle(fontSize: 80)),
+                                        const SizedBox(height: 16),
+                                        const Text(
+                                          'ලස්සනයි!',
+                                          style: TextStyle(
+                                              fontSize: 32,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFFF72585)),
                                         ),
-                                        icon: const Icon(Icons.star,
-                                            color: Colors.white),
-                                        label: const Text('ඉදිරියට',
-                                            style: TextStyle(fontSize: 20)),
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              const Color(0xFFFFB703),
-                                          foregroundColor: Colors.white,
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 30, vertical: 15),
-                                          shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(20)),
+                                        const SizedBox(height: 16),
+                                        AutoNavigateOverlay(
+                                          activity: widget.activity,
+                                          module: widget.module,
                                         ),
-                                      ),
-                                    ],
+                                      ],
+                                    ),
                                   ),
                                 ),
                               ),
@@ -185,12 +279,11 @@ class _DeepawaliDrawingRangoliGameState
               ),
 
               // --- Tools (Colors & Done Button) ---
-              if (!widget.activity.isCompleted)
+              if (!isCompleted)
                 Container(
                   padding: const EdgeInsets.all(16),
                   child: Row(
                     children: [
-                      // Colors
                       Expanded(
                         child: SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
@@ -198,29 +291,34 @@ class _DeepawaliDrawingRangoliGameState
                             children: _colors.map((color) {
                               final isSelected = color == _selectedColor;
                               return GestureDetector(
-                                onTap: () =>
-                                    setState(() => _selectedColor = color),
-                                child: Container(
-                                  margin: const EdgeInsets.only(right: 12),
-                                  width: 40,
-                                  height: 40,
+                                onTap: () {
+                                  setState(() {
+                                    _selectedColor = color;
+                                  });
+                                },
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  margin:
+                                      const EdgeInsets.symmetric(horizontal: 4),
+                                  width: isSelected ? 48 : 36,
+                                  height: isSelected ? 48 : 36,
                                   decoration: BoxDecoration(
                                     color: color,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: isSelected
-                                          ? Colors.white
-                                          : Colors.white38,
-                                      width: isSelected ? 4 : 2,
+                                      color: Colors.white,
+                                      width: isSelected ? 3 : 1,
                                     ),
                                     boxShadow: isSelected
                                         ? [
-                                            const BoxShadow(
-                                                color: Colors.black38,
-                                                blurRadius: 4,
-                                                offset: Offset(0, 2))
+                                            BoxShadow(
+                                              color: color
+                                                  .withValues(alpha: 0.5),
+                                              blurRadius: 6,
+                                              spreadRadius: 2,
+                                            )
                                           ]
-                                        : null,
+                                        : [],
                                   ),
                                 ),
                               );
@@ -228,25 +326,26 @@ class _DeepawaliDrawingRangoliGameState
                           ),
                         ),
                       ),
-
-                      // Eraser/Clear
+                      const SizedBox(width: 8),
                       IconButton(
-                        icon: const Icon(Icons.delete_outline,
-                            color: Colors.white),
+                        icon: const Icon(Icons.clear, color: Colors.white),
                         onPressed: () => setState(() => _points.clear()),
+                        iconSize: 32,
                       ),
-
-                      // Done Button
+                      const SizedBox(width: 8),
                       ElevatedButton(
                         onPressed: _points.isEmpty ? null : _completeGame,
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFFFFB703),
                           foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 12),
                           shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20)),
                         ),
-                        child: const Text('හරි',
-                            style: TextStyle(fontWeight: FontWeight.bold)),
+                        child: const Text('ඉවරයි',
+                            style: TextStyle(
+                                fontWeight: FontWeight.bold, fontSize: 16)),
                       ),
                     ],
                   ),
@@ -271,9 +370,8 @@ class _DrawingPainter extends CustomPainter {
         canvas.drawLine(
             points[i]!.point, points[i + 1]!.point, points[i]!.paint);
       } else if (points[i] != null && points[i + 1] == null) {
-        // Draw a single dot
-        canvas.drawPoints(
-            PointMode.points, [points[i]!.point], points[i]!.paint);
+        canvas.drawCircle(points[i]!.point, points[i]!.paint.strokeWidth / 2,
+            points[i]!.paint);
       }
     }
   }

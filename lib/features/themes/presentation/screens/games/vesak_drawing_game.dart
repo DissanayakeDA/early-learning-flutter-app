@@ -4,7 +4,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
-import 'vesak_grand_finale_screen.dart';
+import '../../widgets/auto_navigate_overlay.dart';
 
 class DrawingPoint {
   final Offset point;
@@ -74,9 +74,132 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
     TtsHelper.speak('ලස්සනයි! ඔයාගේ වෙසක් කූඩුව හරිම ලස්සනයි.');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
+  }
 
-    // Check if this is the last activity to unlock finale
-    );
+  @override
+  Widget build(BuildContext context) {
+    final isCompleted = widget.activity.isCompleted;
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        title: Text(widget.activity.title,
+            style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+                color: Colors.white)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+      ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFF1D3557), // Deep Vesak Blue
+              Color(0xFF3A2A72), // Night Purple
+            ],
+          ),
+        ),
+        child: SafeArea(
+          child: Column(
+            children: [
+              // --- Instruction Card ---
+              Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFFFF8E7),
+                    borderRadius: BorderRadius.circular(20),
+                    border:
+                        Border.all(color: const Color(0xFFFFD166), width: 3),
+                    boxShadow: const [
+                      BoxShadow(
+                          color: Colors.black26,
+                          blurRadius: 8,
+                          offset: Offset(0, 4)),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => TtsHelper.speak(_speechText),
+                        child: Image.asset('assets/images/fairy_guide.png',
+                            height: 65,
+                            fit: BoxFit.contain,
+                            errorBuilder: (_, __, ___) => const Text('🧚',
+                                style: TextStyle(fontSize: 42))),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: HighlightedTtsText(
+                          text: _speechText,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF2B2D42),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // --- Drawing Canvas Area ---
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: const [
+                        BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            offset: Offset(0, 4)),
+                      ],
+                    ),
+                    clipBehavior: Clip.hardEdge,
+                    child: Stack(
+                      children: [
+                        // Outline background image or placeholder emoji
+                        Center(
+                          child: Opacity(
+                            opacity: 0.12,
+                            child: Image.asset(
+                              'assets/images/vesak_lantern_outline.png',
+                              width: 300,
+                              height: 300,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Text('🏮',
+                                  style: TextStyle(fontSize: 250)),
+                            ),
+                          ),
+                        ),
+
+                        // Paint canvas
+                        GestureDetector(
+                          onPanStart: (details) {
+                            RenderBox renderBox =
+                                context.findRenderObject() as RenderBox;
+                            _points.add(
+                              DrawingPoint(
+                                point: renderBox
+                                    .globalToLocal(details.globalPosition),
+                                paint: Paint()
+                                  ..color = _selectedColor
+                                  ..strokeWidth = _strokeWidth
+                                  ..strokeCap = StrokeCap.round
+                                  ..style = PaintingStyle.stroke,
+                              ),
+                            );
+                            setState(() {});
                           },
                           onPanUpdate: (details) {
                             RenderBox renderBox =
@@ -103,6 +226,55 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                             size: Size.infinite,
                           ),
                         ),
+
+                        if (isCompleted)
+                          Positioned.fill(
+                            child: Container(
+                              color: Colors.black26,
+                              child: Center(
+                                child: ScaleTransition(
+                                  scale: _successAnim,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(30),
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.95),
+                                      borderRadius: BorderRadius.circular(30),
+                                      border: Border.all(
+                                          color: const Color(0xFFFFD166),
+                                          width: 5),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                            color: Colors.black26,
+                                            blurRadius: 20,
+                                            offset: Offset(0, 10))
+                                      ],
+                                    ),
+                                    child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Text('🎉',
+                                            style: TextStyle(fontSize: 80)),
+                                        const SizedBox(height: 16),
+                                        const Text(
+                                          'නියමයි!',
+                                          style: TextStyle(
+                                              fontSize: 32,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFF2B2D42)),
+                                        ),
+                                        const SizedBox(height: 16),
+                                        AutoNavigateOverlay(
+                                          activity: widget.activity,
+                                          module: widget.module,
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -121,7 +293,6 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                   ),
                   child: Column(
                     children: [
-                      // Color picker
                       SingleChildScrollView(
                         scrollDirection: Axis.horizontal,
                         child: Row(
@@ -164,7 +335,6 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                       ),
                       const SizedBox(height: 12),
 
-                      // Bottom Actions (Clear / Finish)
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
@@ -183,41 +353,20 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                                   borderRadius: BorderRadius.circular(16)),
                             ),
                           ),
-                          ScaleTransition(
-                            scale: Tween<double>(begin: 1.0, end: 1.1)
-                                .animate(_successCtrl),
-                            child: ElevatedButton.icon(
-                              onPressed: widget.activity.isCompleted
-                                  ? () => Navigator.pushReplacement(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) =>
-                                              AvuruduCompletionScreen(
-                                            completedActivity: widget.activity,
-                                            module: widget.module,
-                                          ),
-                                        ),
-                                      )
-                                  : _completeGame,
-                              icon: Icon(widget.activity.isCompleted
-                                  ? Icons.arrow_forward_rounded
-                                  : Icons.check_circle_rounded),
-                              label: Text(
-                                  widget.activity.isCompleted
-                                      ? 'ඊළඟට'
-                                      : 'ඉවරයි',
-                                  style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFF4C95D),
-                                foregroundColor: const Color(0xFF2C3E73),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 24, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16)),
-                                elevation: 4,
-                              ),
+                          ElevatedButton.icon(
+                            onPressed: isCompleted ? null : _completeGame,
+                            icon: const Icon(Icons.check_circle_rounded),
+                            label: const Text('ඉවරයි',
+                                style: TextStyle(
+                                    fontWeight: FontWeight.bold, fontSize: 16)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFFFD166),
+                              foregroundColor: const Color(0xFF1D3557),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 24, vertical: 12),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16)),
+                              elevation: 4,
                             ),
                           ),
                         ],
@@ -246,7 +395,6 @@ class _DrawingPainter extends CustomPainter {
         canvas.drawLine(
             points[i]!.point, points[i + 1]!.point, points[i]!.paint);
       } else if (points[i] != null && points[i + 1] == null) {
-        // Draw a single dot if user just tapped
         canvas.drawCircle(points[i]!.point, points[i]!.paint.strokeWidth / 2,
             points[i]!.paint);
       }

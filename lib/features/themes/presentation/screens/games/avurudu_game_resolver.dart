@@ -13,13 +13,16 @@ import 'avurudu_temple_game.dart';
 import 'avurudu_work_bag_game.dart';
 import 'avurudu_work_game.dart';
 import 'avurudu_prep_game.dart';
-import 'eid_welcome_game.dart';
+import 'eid_drawing_game.dart';
 import 'eid_moon_game.dart';
 import 'eid_mosque_game.dart';
 import 'eid_charity_game.dart';
 import 'eid_deeds_game.dart';
 import 'eid_iftar_game.dart';
-import 'eid_clothes_game.dart';
+import 'eid_counting_game.dart';
+import 'eid_listening_game.dart';
+import 'eid_shadow_game.dart';
+import 'eid_memory_game.dart';
 import 'vesak_counting_game.dart';
 import 'vesak_sorting_game.dart';
 import 'vesak_listening_game.dart';
@@ -87,8 +90,8 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return AvuruduPlantGame(activity: activity, module: module);
 
     // Eid Activities
-    case 'eid_welcome':
-      return EidWelcomeGame(activity: activity, module: module);
+    case 'eid_drawing':
+      return EidDrawingGame(activity: activity, module: module);
     case 'eid_moon':
       return EidMoonGame(activity: activity, module: module);
     case 'eid_mosque':
@@ -99,8 +102,14 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return EidDeedsGame(activity: activity, module: module);
     case 'eid_iftar':
       return EidIftarGame(activity: activity, module: module);
-    case 'eid_clothes':
-      return EidClothesGame(activity: activity, module: module);
+    case 'eid_counting':
+      return EidCountingGame(activity: activity, module: module);
+    case 'eid_listening':
+      return EidListeningGame(activity: activity, module: module);
+    case 'eid_shadow':
+      return EidShadowGame(activity: activity, module: module);
+    case 'eid_memory':
+      return EidMemoryGame(activity: activity, module: module);
 
     // Vesak Activities
     case 'vesak_counting':

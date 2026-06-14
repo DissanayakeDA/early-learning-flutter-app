@@ -75,8 +75,6 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
       TtsHelper.speak('ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-
-       දුන්නා.');
     }
   }
 

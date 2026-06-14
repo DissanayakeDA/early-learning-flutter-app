@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import 'eid_welcome_game.dart';
 import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
@@ -390,4 +389,33 @@ class _EidMoonGameState extends State<EidMoonGame>
       ),
     );
   }
+}
+
+class RamadanWelcomePainter extends CustomPainter {
+  final List<dynamic> stars;
+  final double glowScale;
+
+  RamadanWelcomePainter({required this.stars, required this.glowScale});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Draw elegant dark gradient background (sky)
+    final bgPaint = Paint()
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          Color(0xFF0F2027),
+          Color(0xFF203A43),
+          Color(0xFF2C5364),
+        ],
+      ).createShader(Rect.fromLTWH(0, 0, w, h));
+    canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
 }
