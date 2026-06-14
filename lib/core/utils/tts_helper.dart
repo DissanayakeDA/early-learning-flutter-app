@@ -15,9 +15,28 @@ class TtsHelper {
   static Future<void> init() async {
     if (_isInitialized) return;
     await setLanguage("si-LK"); // Default to Sinhala
-    await _flutterTts.setSpeechRate(0.45); // Slightly faster
-    await _flutterTts.setPitch(1.65); // High pitch, but not too extreme
+    await _flutterTts.setSpeechRate(0.46); // Slightly slower for childlike pronunciation clarity (adjusted to be more natural)
+    await _flutterTts.setPitch(1.30); // High pitch for cartoon/cute child voice style (adjusted from 1.85 to be less squeaky)
     await _flutterTts.setVolume(1.0);
+    
+    try {
+      // Set to local voice to avoid emulator crashes due to network/internet requirements
+      await _flutterTts.setVoice({"name": "si-lk-x-sin-local", "locale": "si-LK"});
+    } catch (e) {
+      debugPrint("TTS_DEBUG: Error setting local voice: $e");
+    }
+    
+    try {
+      final voices = await _flutterTts.getVoices;
+      debugPrint("TTS_DEBUG: Available voices count: ${voices.length}");
+      for (var v in voices) {
+        if (v.toString().contains("si")) {
+          debugPrint("TTS_DEBUG: Sinhala voice: $v");
+        }
+      }
+    } catch (e) {
+      debugPrint("TTS_DEBUG: Error getting voices: $e");
+    }
     
     // Set up progress and completion handlers for text highlighting
     _flutterTts.setProgressHandler((String text, int startOffset, int endOffset, String word) {

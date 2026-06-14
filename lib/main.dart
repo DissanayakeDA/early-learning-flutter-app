@@ -6,10 +6,8 @@ import 'features/auth/presentation/screens/auth_gate.dart';
 import 'core/services/storage_service.dart';
 import 'core/config/api_config.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
-// import 'features/dashboard/screens/teacher_theme_planner_screen.dart';
-// import 'features/dashboard/screens/teacher_assessment_screen.dart';
-// import 'features/dashboard/screens/parent_offline_activity_screen.dart';
-// import 'features/dashboard/screens/child_portfolio_screen.dart';
+
+import 'core/utils/tts_helper.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService();
@@ -25,6 +23,7 @@ void main() async {
   
   final storage = StorageService();
   await storage.init();
+  await TtsHelper.init();
 
   runApp(
     ProviderScope(
@@ -79,10 +78,6 @@ class TestingMenuScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _buildMenuBtn(context, "1. Kids: Theme Map World", const ThemeMapScreen()),
-          // _buildMenuBtn(context, "2. Teacher: Theme Planner", const TeacherThemePlannerScreen()),
-          // _buildMenuBtn(context, "3. Teacher: Assessment View", const TeacherAssessmentScreen()),
-          // _buildMenuBtn(context, "4. Parent: Home Activities", const ParentOfflineActivityScreen()),
-          // _buildMenuBtn(context, "5. Kids: Portfolio Gallery", const ChildPortfolioScreen()),
         ],
       ),
     );

@@ -4,10 +4,11 @@ import 'package:flutter/material.dart';
 /// Compact, square "you got it right" popup for SEL activities. Shows a heart
 /// badge, a "+10 ❤️" points pill, and a back arrow that returns to the SEL
 /// home page.
-class SelRewardPopup extends StatelessWidget {
+class SelRewardPopup extends StatefulWidget {
   const SelRewardPopup({
     required this.onBackToHome,
     this.showPoints = true,
+    this.showPointsFuture,
     super.key,
   });
 
@@ -17,17 +18,44 @@ class SelRewardPopup extends StatelessWidget {
   /// completes a given activity — replays afterwards don't award points.
   final bool showPoints;
 
+  /// Optional future that resolves to the real first-completion status once
+  /// the backend sync finishes. When provided, the popup opens immediately
+  /// using [showPoints] as an optimistic guess and quietly updates if the
+  /// resolved value differs, instead of blocking on the network call.
+  final Future<bool>? showPointsFuture;
+
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onBackToHome,
     bool showPoints = true,
+    Future<bool>? showPointsFuture,
   }) {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) =>
-          SelRewardPopup(onBackToHome: onBackToHome, showPoints: showPoints),
+      builder: (_) => SelRewardPopup(
+        onBackToHome: onBackToHome,
+        showPoints: showPoints,
+        showPointsFuture: showPointsFuture,
+      ),
     );
+  }
+
+  @override
+  State<SelRewardPopup> createState() => _SelRewardPopupState();
+}
+
+class _SelRewardPopupState extends State<SelRewardPopup> {
+  late bool _showPoints = widget.showPoints;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.showPointsFuture?.then((resolved) {
+      if (mounted && resolved != _showPoints) {
+        setState(() => _showPoints = resolved);
+      }
+    });
   }
 
   @override
@@ -72,7 +100,7 @@ class SelRewardPopup extends StatelessWidget {
                       fontWeight: FontWeight.w900,
                       color: Color(0xFFE53935)),
                 ),
-                if (showPoints) ...[
+                if (_showPoints) ...[
                   const SizedBox(height: 6),
                   Container(
                     padding:
@@ -112,7 +140,7 @@ class SelRewardPopup extends StatelessWidget {
                       textStyle: const TextStyle(
                           fontSize: 12, fontWeight: FontWeight.bold),
                     ),
-                    onPressed: onBackToHome,
+                    onPressed: widget.onBackToHome,
                     icon: const Icon(Icons.arrow_back_rounded, size: 16),
                     label: const Text('මගේ හිත වෙත'),
                   ),

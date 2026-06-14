@@ -30,9 +30,10 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
 
   // Natural (unscaled) sizes — the big basket reads noticeably larger than
   // the small one, and the small basket's card height is kept compact.
-  // Includes room for the "✓ count" badge shown once an item is dropped.
+  // The big basket's natural height is padded extra so the computed scale
+  // shrinks it slightly, leaving headroom and avoiding bottom overflow.
   double get _naturalHeight =>
-      _isBig ? (62 + 6 + 190.0 + 26) : (40 + 6 + 64.0 + 22);
+      _isBig ? (62 + 6 + 190.0 + 30.0) : (40 + 6 + 64.0);
 
   @override
   void initState() {
@@ -142,7 +143,7 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                         ),
                         // Dropped items inside basket
                         Positioned(
-                          bottom: 8 * scale,
+                          bottom: _isBig ? basketH * 0.32 : 8 * scale,
                           left: 0,
                           right: 0,
                           height: basketH * 0.65,
@@ -176,26 +177,6 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                         ),
                       ],
                     ),
-                    if (widget.droppedItems.isNotEmpty)
-                      Container(
-                        margin: EdgeInsets.only(top: 4 * scale),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8 * scale,
-                          vertical: 2 * scale,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0D8B6F),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Text(
-                          '${widget.droppedItems.length} ✓',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                            fontSize: (_isBig ? 12.0 : 10.0) * scale,
-                          ),
-                        ),
-                      ),
                   ],
                 ),
                 if (_showSparkle)

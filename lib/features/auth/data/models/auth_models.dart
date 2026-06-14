@@ -141,6 +141,7 @@ class AuthUser {
 
   bool get isParent => role == 'PARENT';
   bool get isTeacher => role == 'TEACHER';
+  bool get isInstituteAdmin => role == 'INSTITUTE_ADMIN';
   bool get isSuperAdmin => role == 'SUPER_ADMIN';
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {

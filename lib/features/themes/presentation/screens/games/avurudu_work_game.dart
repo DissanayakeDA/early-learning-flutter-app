@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
@@ -20,6 +21,30 @@ class AvuruduWorkGame extends StatefulWidget {
 
 class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isCompleted = false;
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
   // Left Draggable Items
   final List<Map<String, dynamic>> _leftItems = [
     {'id': 'pencil', 'emoji': '✏️', 'label': 'පැන්සල', 'desc': 'වැඩ ඇල්ලීමට'},
@@ -53,8 +78,6 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   bool _showError = false;
   String _errorMsg = '';
 
-  bool get _isCompleted => _matches.length == _leftItems.length;
-
   late AnimationController _brainCtrl;
   late AnimationController _successCtrl;
   late AnimationController _shakeCtrl;
@@ -69,7 +92,9 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     _shuffledLeft = List.from(_leftItems)..shuffle();
     _shuffledRight = List.from(_rightItems)..shuffle();
 
-    TtsHelper.speak(_speechText);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_work_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -97,8 +122,10 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
+
 
   void _onMatchSuccess(String leftId, String rightId) {
     setState(() {
@@ -106,9 +133,30 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       _showError = false;
     });
 
-    if (_isCompleted) {
-      widget.activity.isCompleted = true;
-      _successCtrl.forward();
+    final allMatched = _matches.length == _leftItems.length;
+
+    if (allMatched) {
+      _playAudio('audio/avurudu_work_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+          _successCtrl.forward();
+
+          // Automatically navigate to Stage 2 UI (Completion Screen)
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
     } else {
       _successCtrl.forward(from: 0);
     }
@@ -117,15 +165,17 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   void _onMatchFail(String itemLabel) {
     setState(() {
       _showError = true;
-      _errorMsg = 'අයියෝ! "$itemLabel" ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
+      _errorMsg = '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
     });
     _shakeCtrl.forward(from: 0);
+    _playAudio('audio/avurudu_work_wrong.mp3');
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
         setState(() => _showError = false);
       }
     });
   }
+
 
   String get _speechText {
     if (_isCompleted)
@@ -182,360 +232,377 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                   ),
                 ),
 
-              // ── Column Pairs (Matching Game board) ────────────────
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Row(
-                    children: [
-                      // Left Column (Draggables)
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: _shuffledLeft.map((item) {
-                            final id = item['id'] as String;
-                            final isMatched = _matches.containsKey(id);
+                // ── Column Pairs (Matching Game board) ────────────────
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                    child: Row(
+                      children: [
+                        // Left Column (Draggables)
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: _shuffledLeft.map((item) {
+                              final id = item['id'] as String;
+                              final isMatched = _matches.containsKey(id);
 
-                            final cardContent = Container(
-                              height: size.height * 0.18,
-                              width: double.infinity,
-                              decoration: BoxDecoration(
-                                color: isMatched
-                                    ? Colors.white.withValues(alpha: 0.35)
-                                    : Colors.white,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
+                              final cardContent = Container(
+                                height: size.height * 0.18,
+                                width: double.infinity,
+                                decoration: BoxDecoration(
                                   color: isMatched
-                                      ? Colors.green.shade600.withValues(alpha: 0.5)
-                                      : Colors.orange.shade300,
-                                  width: 3.0,
+                                      ? Colors.white.withValues(alpha: 0.35)
+                                      : Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: isMatched
+                                        ? Colors.green.shade600
+                                            .withValues(alpha: 0.5)
+                                        : Colors.orange.shade300,
+                                    width: 3.0,
+                                  ),
+                                  boxShadow: isMatched
+                                      ? []
+                                      : [
+                                          BoxShadow(
+                                            color: Colors.black
+                                                .withValues(alpha: 0.05),
+                                            blurRadius: 6,
+                                            offset: const Offset(0, 3),
+                                          )
+                                        ],
                                 ),
-                                boxShadow: isMatched
-                                    ? []
-                                    : [
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Opacity(
+                                      opacity: isMatched ? 0.4 : 1.0,
+                                      child: Text(item['emoji'] as String,
+                                          style: const TextStyle(fontSize: 50)),
+                                    ),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      item['label'] as String,
+                                      style: TextStyle(
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                        color: isMatched
+                                            ? Colors.white60
+                                            : Colors.brown[900],
+                                      ),
+                                    ),
+                                    Text(
+                                      item['desc'] as String,
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        color: isMatched
+                                            ? Colors.white38
+                                            : Colors.brown[500],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              );
+
+                              if (isMatched) {
+                                return cardContent;
+                              }
+
+                              // Wrap in Draggable if not matched
+                              return Draggable<String>(
+                                data: id,
+                                feedback: Material(
+                                  color: Colors.transparent,
+                                  child: Container(
+                                    width: 120,
+                                    height: 100,
+                                    decoration: BoxDecoration(
+                                      color:
+                                          Colors.white.withValues(alpha: 0.9),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                          color: Colors.orange.shade300,
+                                          width: 3.0),
+                                      boxShadow: [
                                         BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.05),
-                                          blurRadius: 6,
-                                          offset: const Offset(0, 3),
-                                        )
+                                            color: Colors.black
+                                                .withValues(alpha: 0.05),
+                                            blurRadius: 10,
+                                            offset: const Offset(0, 4))
                                       ],
-                              ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Opacity(
-                                    opacity: isMatched ? 0.4 : 1.0,
-                                    child: Text(item['emoji'] as String,
-                                        style: const TextStyle(fontSize: 50)),
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    item['label'] as String,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                      color: isMatched
-                                          ? Colors.white60
-                                          : Colors.brown[900],
+                                    ),
+                                    child: Center(
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(item['emoji'] as String,
+                                              style: const TextStyle(
+                                                  fontSize: 36)),
+                                          Text(
+                                            item['label'] as String,
+                                            style: const TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.bold,
+                                                color: Colors.black),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  Text(
-                                    item['desc'] as String,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: isMatched
-                                          ? Colors.white38
-                                          : Colors.brown[500],
+                                ),
+                                childWhenDragging: Opacity(
+                                  opacity: 0.3,
+                                  child: cardContent,
+                                ),
+                                child: cardContent,
+                              );
+                            }).toList(),
+                          ),
+                        ),
+
+                        // Gap/Spacer
+                        const SizedBox(width: 24),
+
+                        // Right Column (DragTargets)
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: _shuffledRight.map((target) {
+                              final targetId = target['id'] as String;
+                              final matchId = target['matchId'] as String;
+
+                              // Find if any left item has matched with this right target
+                              final isTargetMatched =
+                                  _matches.values.contains(targetId);
+
+                              // Get the matched left item (if any)
+                              final matchedLeftItem = isTargetMatched
+                                  ? _leftItems.firstWhere((item) =>
+                                      _matches[item['id']] == targetId)
+                                  : null;
+
+                              return DragTarget<String>(
+                                onWillAccept: (data) => !isTargetMatched,
+                                onAccept: (data) {
+                                  if (data == matchId) {
+                                    _onMatchSuccess(data, targetId);
+                                  } else {
+                                    _onMatchFail(target['label'] as String);
+                                  }
+                                },
+                                builder:
+                                    (context, candidateData, rejectedData) {
+                                  final isHovering = candidateData.isNotEmpty;
+
+                                  return AnimatedContainer(
+                                    duration: const Duration(milliseconds: 200),
+                                    height: size.height * 0.18,
+                                    width: double.infinity,
+                                    decoration: BoxDecoration(
+                                      color: isTargetMatched
+                                          ? Colors.green.shade50
+                                              .withValues(alpha: 0.9)
+                                          : isHovering
+                                              ? Colors.white
+                                                  .withValues(alpha: 0.85)
+                                              : Colors.white
+                                                  .withValues(alpha: 0.65),
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: isTargetMatched
+                                            ? Colors.green.shade600
+                                            : isHovering
+                                                ? Colors.orange.shade400
+                                                : Colors.orange.shade200,
+                                        width: isHovering || isTargetMatched
+                                            ? 3.0
+                                            : 2.0,
+                                      ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                            );
-
-                            if (isMatched) {
-                              return cardContent;
-                            }
-
-                            // Wrap in Draggable if not matched
-                            return Draggable<String>(
-                              data: id,
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: Container(
-                                  width: 120,
-                                  height: 100,
-                                  decoration: BoxDecoration(
-                                      color: Colors.white.withValues(alpha: 0.9),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                        color: Colors.orange.shade300, width: 3.0),
-                                    boxShadow: [
-                                      BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.05),
-                                          blurRadius: 10,
-                                          offset: const Offset(0, 4))
-                                    ],
-                                  ),
-                                  child: Center(
                                     child: Column(
                                       mainAxisAlignment:
                                           MainAxisAlignment.center,
                                       children: [
-                                        Text(item['emoji'] as String,
-                                            style:
-                                                const TextStyle(fontSize: 36)),
-                                        Text(
-                                          item['label'] as String,
-                                          style: const TextStyle(
-                                              fontSize: 10,
+                                        if (isTargetMatched &&
+                                            matchedLeftItem != null) ...[
+                                          Row(
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.center,
+                                            children: [
+                                              Text(
+                                                  matchedLeftItem['emoji']
+                                                      as String,
+                                                  style: const TextStyle(
+                                                      fontSize: 32)),
+                                              const SizedBox(width: 4),
+                                              Icon(Icons.link_rounded,
+                                                  color: Colors.green.shade900,
+                                                  size: 24),
+                                              const SizedBox(width: 4),
+                                              Text(target['emoji'] as String,
+                                                  style: const TextStyle(
+                                                      fontSize: 32)),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 6),
+                                          Text(
+                                            '${target['label']} ගැලපුණා! 🎉',
+                                            style: TextStyle(
+                                              fontSize: 12,
                                               fontWeight: FontWeight.bold,
-                                              color: Colors.black),
-                                        ),
+                                              color: Colors.green.shade900,
+                                            ),
+                                          ),
+                                        ] else ...[
+                                          Text(target['emoji'] as String,
+                                              style: const TextStyle(
+                                                  fontSize: 50)),
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            target['label'] as String,
+                                            style: const TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFF0D47A1),
+                                            ),
+                                          ),
+                                        ],
                                       ],
                                     ),
-                                  ),
+                                  );
+                                },
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // ── Brain + Speech Mascot ──────────────────────────────
+                AnimatedBuilder(
+                  animation: _brainAnim,
+                  builder: (_, child) => Transform.translate(
+                      offset: Offset(0, _brainAnim.value), child: child),
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (_, child) => Transform.translate(
+                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                        child: child),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 8),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                              color: Colors.orange.shade200, width: 1.5),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        child: Row(children: [
+                          GestureDetector(
+                            onTap: () {
+                              if (_isCompleted) {
+                                _playAudio('audio/avurudu_work_completed.mp3');
+                              } else {
+                                _playAudio('audio/avurudu_work_prompt.mp3');
+                              }
+                            },
+
+                            child: Image.asset('assets/images/fairy_guide.png',
+                                height: 62,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧚',
+                                    style: TextStyle(fontSize: 40))),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
+                                color: _showError
+                                    ? const Color(0xFFFFEBEE)
+                                    : _isCompleted
+                                        ? const Color(0xFFE8F5E9)
+                                        : Colors.white,
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(4),
+                                  topRight: Radius.circular(16),
+                                  bottomRight: Radius.circular(16),
+                                  bottomLeft: Radius.circular(16),
+                                ),
+                                border: Border.all(
+                                  color: _showError
+                                      ? Colors.red.shade200
+                                      : _isCompleted
+                                          ? Colors.green.shade300
+                                          : Colors.amber.shade300,
+                                  width: 1.5,
                                 ),
                               ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: cardContent,
-                              ),
-                              child: cardContent,
-                            );
-                          }).toList(),
-                        ),
-                      ),
-
-                      // Gap/Spacer
-                      const SizedBox(width: 24),
-
-                      // Right Column (DragTargets)
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: _shuffledRight.map((target) {
-                            final targetId = target['id'] as String;
-                            final matchId = target['matchId'] as String;
-
-                            // Find if any left item has matched with this right target
-                            final isTargetMatched =
-                                _matches.values.contains(targetId);
-
-                            // Get the matched left item (if any)
-                            final matchedLeftItem = isTargetMatched
-                                ? _leftItems.firstWhere(
-                                    (item) => _matches[item['id']] == targetId)
-                                : null;
-
-                            return DragTarget<String>(
-                              onWillAccept: (data) => !isTargetMatched,
-                              onAccept: (data) {
-                                if (data == matchId) {
-                                  _onMatchSuccess(data, targetId);
-                                } else {
-                                  _onMatchFail(target['label'] as String);
-                                }
-                              },
-                              builder: (context, candidateData, rejectedData) {
-                                final isHovering = candidateData.isNotEmpty;
-
-                                return AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  height: size.height * 0.18,
-                                  width: double.infinity,
-                                  decoration: BoxDecoration(
-                                    color: isTargetMatched
-                                        ? Colors.green.shade50.withValues(alpha: 0.9)
-                                        : isHovering
-                                            ? Colors.white.withValues(alpha: 0.85)
-                                            : Colors.white.withValues(alpha: 0.65),
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                      color: isTargetMatched
-                                          ? Colors.green.shade600
-                                          : isHovering
-                                              ? Colors.orange.shade400
-                                              : Colors.orange.shade200,
-                                      width: isHovering || isTargetMatched
-                                          ? 3.0
-                                          : 2.0,
-                                    ),
-                                  ),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (isTargetMatched &&
-                                          matchedLeftItem != null) ...[
-                                        Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.center,
-                                          children: [
-                                            Text(
-                                                matchedLeftItem['emoji']
-                                                    as String,
-                                                style: const TextStyle(
-                                                    fontSize: 32)),
-                                            const SizedBox(width: 4),
-                                            Icon(Icons.link_rounded,
-                                                color: Colors.green.shade900,
-                                                size: 24),
-                                            const SizedBox(width: 4),
-                                            Text(target['emoji'] as String,
-                                                style: const TextStyle(
-                                                    fontSize: 32)),
-                                          ],
-                                        ),
-                                        const SizedBox(height: 6),
-                                        Text(
-                                          '${target['label']} ගැලපුණා! 🎉',
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.bold,
-                                            color: Colors.green.shade900,
-                                          ),
-                                        ),
-                                      ] else ...[
-                                        Text(target['emoji'] as String,
-                                            style:
-                                                const TextStyle(fontSize: 50)),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          target['label'] as String,
-                                          style: const TextStyle(
-                                            fontSize: 14,
-                                            fontWeight: FontWeight.w700,
-                                            color: Color(0xFF0D47A1),
-                                          ),
-                                        ),
-                                      ],
-                                    ],
-                                  ),
-                                );
-                              },
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
-              // ── Brain + Speech Mascot ──────────────────────────────
-              AnimatedBuilder(
-                animation: _brainAnim,
-                builder: (_, child) => Transform.translate(
-                    offset: Offset(0, _brainAnim.value), child: child),
-                child: AnimatedBuilder(
-                  animation: _shakeAnim,
-                  builder: (_, child) => Transform.translate(
-                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                      child: child),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.5),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                            color: Colors.orange.shade200, width: 1.5),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      child: Row(children: [
-                        GestureDetector(
-                          onTap: () => TtsHelper.speak(_speechText),
-                          child: Image.asset('assets/images/brain_guide.png',
-                              height: 62,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧠',
-                                  style: TextStyle(fontSize: 40))),
-                        ),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _showError
-                                  ? const Color(0xFFFFEBEE)
-                                  : _isCompleted
-                                      ? const Color(0xFFE8F5E9)
-                                      : Colors.white,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(4),
-                                topRight: Radius.circular(16),
-                                bottomRight: Radius.circular(16),
-                                bottomLeft: Radius.circular(16),
-                              ),
-                              border: Border.all(
-                                color: _showError
-                                    ? Colors.red.shade200
-                                    : _isCompleted
-                                        ? Colors.green.shade300
-                                        : Colors.amber.shade300,
-                                width: 1.5,
+                              child: HighlightedTtsText(
+                                text: _speechText,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _showError
+                                      ? Colors.red[800]
+                                      : _isCompleted
+                                          ? Colors.green[800]
+                                          : const Color(0xFFE65100),
+                                  height: 1.4,
+                                ),
                               ),
                             ),
-                            child: HighlightedTtsText(
-                              text: _speechText,
+                          ),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+
+                // ── Completion Next Button ────────────────────────────
+                if (_isCompleted)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                    child: ScaleTransition(
+                      scale: _successAnim,
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () => Navigator.pushReplacement(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => AvuruduCompletionScreen(
+                                completedActivity: widget.activity,
+                                module: widget.module,
+                              ),
+                            ),
+                          ),
+                          icon: const Icon(Icons.star_rounded, size: 24),
+                          label: const Text('නියමයි! ඊළඟට යමු 🎉',
                               style: TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                                color: _showError
-                                    ? Colors.red[800]
-                                    : _isCompleted
-                                        ? Colors.green[800]
-                                        : const Color(0xFFE65100),
-                                height: 1.4,
-                              ),
-                            ),
+                                  fontSize: 16, fontWeight: FontWeight.bold)),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.amber[500],
+                            foregroundColor: const Color(0xFF1E261A),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                            elevation: 8,
+                            shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(20)),
                           ),
-                        ),
-                      ]),
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Completion Next Button ────────────────────────────
-              if (_isCompleted)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                  child: ScaleTransition(
-                    scale: _successAnim,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () => Navigator.pushReplacement(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => AvuruduCompletionScreen(
-                              completedActivity: widget.activity,
-                              module: widget.module,
-                            ),
-                          ),
-                        ),
-                        icon: const Icon(Icons.star_rounded, size: 24),
-                        label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                            style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: Colors.amber[500],
-                          foregroundColor: const Color(0xFF1E261A),
-                          padding: const EdgeInsets.symmetric(vertical: 14),
-                          elevation: 8,
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20)),
                         ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
         ],
       ),
     );

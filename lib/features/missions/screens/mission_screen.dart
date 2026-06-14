@@ -46,11 +46,20 @@ class _MissionScreenState extends State<MissionScreen> {
         if (widget.mission.themeId == 'THEME_MARKET') {
           return 'audio/fairy_sort_market.mp3';
         }
-        return 'audio/fairy_sort_mission.mp3'; // Default sorting instruction
+        return 'audio/fairy_sort_home.mp3'; // Default sorting instruction (only for Home)
       case 'listening_game':
-        return 'audio/fairy_listen_mission.mp3';
+        if (widget.mission.themeId == 'THEME_VILLAGE') {
+          return 'audio/fairy_listen_village.mp3';
+        }
+        if (widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET') {
+          return 'audio/fairy_listen_mission.mp3';
+        }
+        return 'audio/fairy_listen_home.mp3';
       case 'finding_game':
-        return 'audio/fairy_finding_mission.mp3';
+        if (widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_VILLAGE' || widget.mission.themeId == 'THEME_MARKET') {
+          return 'audio/fairy_finding_mission.mp3';
+        }
+        return 'audio/fairy_find_home_start.mp3';
       case 'drawing_game':
         if (widget.mission.themeId == 'THEME_SCHOOL') {
           return 'audio/fairy_draw_school.mp3';
@@ -61,7 +70,7 @@ class _MissionScreenState extends State<MissionScreen> {
         if (widget.mission.themeId == 'THEME_MARKET') {
           return 'audio/fairy_draw_market.mp3';
         }
-        return 'audio/fairy_drawing_mission.mp3'; // Fallback
+        return 'audio/fairy_draw_home.mp3'; // Fallback
       default:
         return 'audio/fairy_welcome_map.mp3'; // fallback
     }
@@ -118,77 +127,75 @@ class _MissionScreenState extends State<MissionScreen> {
                       onPressed: () => Navigator.of(context).pop(),
                     ),
                   ),
-                  if (widget.mission.activityType != 'drawing_game') ...[
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Container(
-                        height: 24,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.amber.shade200, width: 2),
-                          boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: TweenAnimationBuilder<double>(
-                            tween: Tween<double>(begin: 0, end: _progress),
-                            duration: const Duration(milliseconds: 500),
-                            builder: (context, value, _) {
-                              return LinearProgressIndicator(
-                                value: value,
-                                backgroundColor: Colors.transparent,
-                                valueColor: AlwaysStoppedAnimation<Color>(Colors.amber.shade400), // Golden color
-                              );
-                            },
-                          ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Container(
+                      height: 24,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: Colors.amber.shade200, width: 2),
+                        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: TweenAnimationBuilder<double>(
+                          tween: Tween<double>(begin: 0, end: _progress),
+                          duration: const Duration(milliseconds: 500),
+                          builder: (context, value, _) {
+                            return LinearProgressIndicator(
+                              value: value,
+                              backgroundColor: Colors.transparent,
+                              valueColor: AlwaysStoppedAnimation<Color>(Colors.amber.shade400), // Golden color
+                            );
+                          },
                         ),
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    TweenAnimationBuilder<double>(
-                      tween: Tween<double>(begin: 0, end: _progress >= 1.0 ? 1.0 : 0.0),
-                      duration: const Duration(milliseconds: 1000),
-                      builder: (context, value, child) {
-                        // value goes from 0.0 to 1.0 when progress completes.
-                        // math.sin(value * math.pi) goes from 0 -> 1 -> 0.
-                        final scale = 1.0 + (math.sin(value * math.pi) * 0.6);
-                        // Blinking effect: opacity drops and comes back
-                        final opacity = 1.0 - (math.sin(value * math.pi * 2) * 0.5).abs();
-                        
-                        return GestureDetector(
-                          onTap: () {
-                            if (value < 1.0) {
-                              _fairyKey.currentState?.playInstruction();
-                            }
-                          },
-                          child: Transform.scale(
-                            scale: scale,
-                            child: Opacity(
-                              opacity: opacity,
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.amber,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(color: Colors.black12, blurRadius: 6, offset: const Offset(0, 3)),
-                                    if (value > 0)
-                                      BoxShadow(
-                                        color: Colors.amberAccent.withOpacity(value), 
-                                        blurRadius: 15 * value, 
-                                        spreadRadius: 5 * value
-                                      ),
-                                  ],
-                                ),
-                                child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 28),
+                  ),
+                  const SizedBox(width: 16),
+                  TweenAnimationBuilder<double>(
+                    tween: Tween<double>(begin: 0, end: _progress >= 1.0 ? 1.0 : 0.0),
+                    duration: const Duration(milliseconds: 1000),
+                    builder: (context, value, child) {
+                      // value goes from 0.0 to 1.0 when progress completes.
+                      // math.sin(value * math.pi) goes from 0 -> 1 -> 0.
+                      final scale = 1.0 + (math.sin(value * math.pi) * 0.6);
+                      // Blinking effect: opacity drops and comes back
+                      final opacity = 1.0 - (math.sin(value * math.pi * 2) * 0.5).abs();
+                      
+                      return GestureDetector(
+                        onTap: () {
+                          if (value < 1.0) {
+                            _fairyKey.currentState?.playInstruction();
+                          }
+                        },
+                        child: Transform.scale(
+                          scale: scale,
+                          child: Opacity(
+                            opacity: opacity,
+                            child: Container(
+                              padding: const EdgeInsets.all(8),
+                              decoration: BoxDecoration(
+                                color: Colors.amber,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(color: Colors.black12, blurRadius: 6, offset: const Offset(0, 3)),
+                                  if (value > 0)
+                                    BoxShadow(
+                                      color: Colors.amberAccent.withOpacity(value), 
+                                      blurRadius: 15 * value, 
+                                      spreadRadius: 5 * value
+                                    ),
+                                ],
                               ),
+                              child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 28),
                             ),
                           ),
-                        );
-                      },
-                    ),
-                  ],
+                        ),
+                      );
+                    },
+                  ),
                 ],
               ),
             ),
@@ -235,7 +242,11 @@ class _MissionScreenState extends State<MissionScreen> {
       case 'listening_game':
         return ListeningMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated, onError: () => _fairyKey.currentState?.playCustomAudio('audio/fairy_try_again.mp3'));
       case 'finding_game':
-        return FindingMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated);
+        return FindingMissionWidget(
+          mission: widget.mission, 
+          onProgress: _onProgressUpdated,
+          playFairyAudio: (path) => _fairyKey.currentState?.playCustomAudio(path),
+        );
       case 'sorting_game':
         return SortingMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated, onError: () => _fairyKey.currentState?.playCustomAudio('audio/fairy_try_again.mp3'));
       case 'counting_game':
