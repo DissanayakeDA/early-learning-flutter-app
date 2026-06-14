@@ -5,6 +5,7 @@ import '../models/shape_types.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/math_header_bar.dart';
@@ -111,6 +112,14 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     Future.delayed(const Duration(milliseconds: 250), () {
       if (mounted) _entranceCtrl.forward();
     });
+    _playIntroThenQuiz();
+  }
+
+  void _playIntroThenQuiz() {
+    MathDub.catShapeIntro();
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) MathDub.catShapeQuiz();
+    });
   }
 
   @override
@@ -126,6 +135,11 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   void _onShapePlaced(ShapeType type) {
     _attempt.shapesPlaced++;
     GameSounds.correct();
+    if (_placed.length + 1 == ShapeType.values.length) {
+      MathDub.catShapeEnd();
+    } else {
+      MathDub.goodContinue();
+    }
     setState(() {
       _placed.add(type);
       _hoveringZone = null;
@@ -150,6 +164,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     if (_completed) return;
     _attempt.wrongDrops++;
     GameSounds.wrong();
+    MathDub.tryAgain();
     setState(() {
       _hoveringZone = null;
       _subtitle = 'ආයෙ උත්සාහ කරමු. හරි තැනට දාන්න.';
@@ -500,6 +515,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     Future.delayed(const Duration(milliseconds: 250), () {
       if (mounted) _entranceCtrl.forward();
     });
+    _playIntroThenQuiz();
   }
 
   // ── Success overlay ────────────────────────────────────────────────────────

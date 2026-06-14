@@ -5,6 +5,7 @@ import '../widgets/bird_target.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_seed.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/next_arrow_button.dart';
@@ -55,6 +56,15 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
+
+    _playIntroThenQuiz();
+  }
+
+  void _playIntroThenQuiz() {
+    MathDub.birdFeedIntro();
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) MathDub.birdFeedQuiz();
+    });
   }
 
   @override
@@ -105,6 +115,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
+    _playIntroThenQuiz();
   }
 
   void _onBirdFed(int birdIndex, int seedIndex) {
@@ -119,6 +130,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
 
     if (_attempt.correctDrops == _count) {
       _attempt.recordCompletion();
+      MathDub.birdFeedEnd();
       setState(() {
         _completed = true;
         _subtitle = 'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම කෑම ලැබුණා.';
@@ -126,6 +138,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       });
       _successCtrl.forward(from: 0);
       _onNextPressed();
+    } else {
+      MathDub.goodContinue();
     }
   }
 
@@ -133,6 +147,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     if (_completed) return;
     _attempt.wrongDrops++;
     GameSounds.wrong();
+    MathDub.tryAgain();
     setState(() {
       _subtitle = 'කෑම කුරුල්ලා ළඟට දාමු.';
     });

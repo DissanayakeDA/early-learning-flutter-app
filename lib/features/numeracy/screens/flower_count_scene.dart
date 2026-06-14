@@ -6,6 +6,7 @@ import '../models/activity_attempt.dart';
 import '../widgets/answer_button.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/tap_count_bubble.dart';
@@ -85,6 +86,15 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
+
+    _playIntroThenQuiz();
+  }
+
+  void _playIntroThenQuiz() {
+    MathDub.countFlowerIntro();
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) MathDub.flowerQuiz();
+    });
   }
 
   @override
@@ -144,6 +154,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     for (final c in _bounceControllers) {
       c.reset();
     }
+    _playIntroThenQuiz();
   }
 
   void _tapFlower(int index) {
@@ -151,6 +162,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     if (_isAwake[index]) return; // already counted
     _tapCount++;
     GameSounds.tap();
+    MathDub.goodContinue();
     setState(() {
       _isAwake[index] = true;
       _showSparkle[index] = true;
@@ -172,6 +184,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
     if (answer == _correctAnswer) {
       GameSounds.correct();
+      MathDub.flowerEnd();
       setState(() {
         _answered = true;
         _correct = true;
@@ -182,6 +195,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       _onNextPressed();
     } else {
       GameSounds.wrong();
+      MathDub.tryAgain();
       setState(() {
         _subtitle = 'තව වරක් උත්සාහ කරමු. මල් ගණන් කරමු!';
       });

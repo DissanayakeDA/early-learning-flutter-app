@@ -5,6 +5,7 @@ import '../models/sort_item.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/next_arrow_button.dart';
@@ -103,6 +104,14 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
     });
+    _playIntroThenQuiz();
+  }
+
+  void _playIntroThenQuiz() {
+    MathDub.fruitVegIntro();
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) MathDub.fruitVegQuiz();
+    });
   }
 
   @override
@@ -158,12 +167,18 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
     });
+    _playIntroThenQuiz();
   }
 
   void _onCorrectDrop(SortItem item) {
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
     _attempt.correctDrops++;
     GameSounds.correct();
+    if (_attempt.correctDrops == _allItems.length) {
+      MathDub.veryGoodEnd();
+    } else {
+      MathDub.goodContinue();
+    }
     if (item.category == SortCategory.fruit) {
       _fruitBasket.add(item);
     } else {
@@ -196,6 +211,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     if (_completed) return;
     _attempt.wrongDrops++;
     GameSounds.wrong();
+    MathDub.wrongFruitSmall();
     setState(() {
       _subtitle = 'තව වරක් උත්සාහ කරමු. මේක යන්නේ වෙන කූඩයට.';
     });
