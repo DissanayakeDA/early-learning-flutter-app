@@ -25,13 +25,14 @@ class DrawnPoint {
   DrawnPoint({this.offset, required this.color, required this.strokeWidth});
 }
 
+enum DrawingMode { pen, brush, highlight, eraser }
+
 class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
   final List<DrawnPoint> _points = [];
   bool _hasDrawn = false;
   
   Color _selectedColor = Colors.deepPurple;
-  double _strokeWidth = 8.0;
-  bool _isEraser = false;
+  DrawingMode _mode = DrawingMode.pen;
 
   final List<Color> _colors = [
     Colors.deepPurple,
@@ -44,29 +45,40 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
     Colors.brown,
   ];
 
+  void _addPoint(Offset offset) {
+    Color color;
+    double width;
+    switch (_mode) {
+      case DrawingMode.pen:
+        color = _selectedColor;
+        width = 4.0;
+        break;
+      case DrawingMode.brush:
+        color = _selectedColor;
+        width = 12.0;
+        break;
+      case DrawingMode.highlight:
+        color = _selectedColor.withOpacity(0.4);
+        width = 24.0;
+        break;
+      case DrawingMode.eraser:
+        color = Colors.white;
+        width = 40.0;
+        break;
+    }
+    _points.add(DrawnPoint(offset: offset, color: color, strokeWidth: width));
+  }
+
   void _onPanStart(DragStartDetails details) {
-    RenderBox renderBox = context.findRenderObject() as RenderBox;
-    final localPosition = renderBox.globalToLocal(details.globalPosition);
-    // Adjust local position relative to the canvas offset (which is roughly calculated by gesture local pos inside the container)
-    // Actually, wrap GestureDetector in a Builder or use its context to get local position.
-    // Wait, the better way is to use details.localPosition if the GestureDetector is exactly the size of the canvas.
     setState(() {
-      _points.add(DrawnPoint(
-        offset: details.localPosition, 
-        color: _isEraser ? Colors.white : _selectedColor, 
-        strokeWidth: _isEraser ? 30.0 : _strokeWidth
-      ));
+      _addPoint(details.localPosition);
       _hasDrawn = true;
     });
   }
 
   void _onPanUpdate(DragUpdateDetails details) {
     setState(() {
-      _points.add(DrawnPoint(
-        offset: details.localPosition, 
-        color: _isEraser ? Colors.white : _selectedColor, 
-        strokeWidth: _isEraser ? 30.0 : _strokeWidth
-      ));
+      _addPoint(details.localPosition);
       
       // Update progress slightly as they draw to give feedback
       if (_points.length < 100) {
@@ -148,7 +160,9 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                     onTap: () {
                       setState(() {
                         _selectedColor = color;
-                        _isEraser = false;
+                        if (_mode == DrawingMode.eraser) {
+                          _mode = DrawingMode.pen;
+                        }
                       });
                       Navigator.pop(context);
                     },
@@ -159,11 +173,11 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                         color: color,
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: _selectedColor == color && !_isEraser ? Colors.black26 : Colors.transparent, 
+                          color: _selectedColor == color && _mode != DrawingMode.eraser ? Colors.black26 : Colors.transparent, 
                           width: 4
                         ),
                         boxShadow: [
-                          if (_selectedColor == color && !_isEraser)
+                          if (_selectedColor == color && _mode != DrawingMode.eraser)
                             const BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4))
                         ]
                       ),
@@ -207,7 +221,7 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
           // Drawing Canvas - Expanded to take more space
           Expanded(
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(24),
@@ -264,7 +278,7 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
           
           // Actions Palette
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0),
             decoration: BoxDecoration(
               color: isSchool ? Colors.black.withOpacity(0.4) : Colors.white.withOpacity(0.5),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
@@ -272,32 +286,46 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                // Clear Canvas
-                FloatingActionButton(
-                  heroTag: 'clearBtn',
-                  backgroundColor: Colors.red.shade400,
-                  onPressed: _clearCanvas,
-                  child: const Icon(Icons.delete_sweep_rounded, color: Colors.white),
+                // Pen Button
+                IconButton(
+                  onPressed: () => setState(() => _mode = DrawingMode.pen),
+                  icon: Icon(Icons.edit_rounded, color: _mode == DrawingMode.pen ? _selectedColor : Colors.grey.shade600, size: 28),
+                ),
+                
+                // Highlight Button
+                IconButton(
+                  onPressed: () => setState(() => _mode = DrawingMode.highlight),
+                  icon: Icon(Icons.border_color_rounded, color: _mode == DrawingMode.highlight ? _selectedColor : Colors.grey.shade600, size: 28),
+                ),
+                
+                // Brush (Painting) Button
+                IconButton(
+                  onPressed: () => setState(() => _mode = DrawingMode.brush),
+                  icon: Icon(Icons.brush_rounded, color: _mode == DrawingMode.brush ? _selectedColor : Colors.grey.shade600, size: 28),
+                ),
+                
+                // Eraser Button (custom rubber look)
+                GestureDetector(
+                  onTap: () => setState(() => _mode = DrawingMode.eraser),
+                  child: Container(
+                    width: 32,
+                    height: 20,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(4),
+                      gradient: const LinearGradient(colors: [Colors.pinkAccent, Colors.lightBlueAccent], stops: [0.6, 0.6]),
+                      border: Border.all(color: _mode == DrawingMode.eraser ? Colors.deepPurple : Colors.grey.shade600, width: 2),
+                      boxShadow: _mode == DrawingMode.eraser ? [const BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))] : null,
+                    ),
+                  ),
                 ),
                 
                 // Color Palette Button
                 FloatingActionButton(
                   heroTag: 'colorBtn',
-                  backgroundColor: _isEraser ? Colors.grey.shade300 : _selectedColor,
+                  mini: true,
+                  backgroundColor: _mode == DrawingMode.eraser ? Colors.grey.shade300 : _selectedColor,
                   onPressed: _showColorPicker,
-                  child: Icon(Icons.palette_rounded, color: _isEraser ? Colors.grey.shade600 : Colors.white, size: 30),
-                ),
-                
-                // Eraser Button
-                FloatingActionButton(
-                  heroTag: 'eraserBtn',
-                  backgroundColor: _isEraser ? Colors.pink : Colors.white,
-                  onPressed: () {
-                    setState(() {
-                      _isEraser = !_isEraser;
-                    });
-                  },
-                  child: Icon(Icons.auto_fix_high_rounded, color: _isEraser ? Colors.white : Colors.grey.shade600),
+                  child: Icon(Icons.palette_rounded, color: _mode == DrawingMode.eraser ? Colors.grey.shade600 : Colors.white, size: 24),
                 ),
                 
                 // Done Button
@@ -305,14 +333,14 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                   onPressed: _finishDrawing,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.green,
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
                     elevation: 5,
                   ),
-                  icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 28),
+                  icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 24),
                   label: const Text(
                     "ඉවරයි",
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                 )
               ],
