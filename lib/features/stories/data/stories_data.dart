@@ -10,7 +10,7 @@ const story01 = StoryModel(
       text: 'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා.'
           'ඊට පස්සේ බිනුට බඩගිනි වුණා.',
       imagePath: 'assets/images/story_01/page_01.jpg',
-      audioPath: 'assets/audio/story_01/page_01.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n'
@@ -19,25 +19,21 @@ const story01 = StoryModel(
           'බිනු ටිකක් හිතුවා.'
           '"අත් සෝදන්න ඕනේද අම්මා?"',
       imagePath: 'assets/images/story_01/page_02.jpg',
-      audioPath: 'assets/audio/story_01/page_02.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්,'
           'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n'
-          'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.'
-          'අම්මා වතුර දාලා, සබන් දුන්නා.'
-          'බිනු සබන් ගාලා අත් දෙක හොඳට සෝදුවා.',
+          'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.',
       imagePath: 'assets/images/story_01/page_03.jpg',
-      audioPath: 'assets/audio/story_01/page_03.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text: '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n'
-          '"හොඳ දරුවෙක්! පිරිසිදු අත්වලින් කෑම කන එක'
-          'අපේ සෞඛ්‍යයට හොඳයි," අම්මා කිව්වා.\n'
           'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා.'
           '"කෑමට කලින් හැමදාම අත් සෝදන්න ඕනේ!"',
       imagePath: 'assets/images/story_01/page_04.jpg',
-      audioPath: 'assets/audio/story_01/page_04.mp3',
+      audioPath: 'assets/audio/story_01/sinhala/pg_04_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -61,22 +57,22 @@ const story01 = StoryModel(
     StoryPictureQuestion(
       question: 'මේ පින්තූරයේ බිනු මොනවා කරමින් ඉන්නවාද?',
       imagePath: 'assets/images/story_01/page_01.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_01.mp3',
     ),
     StoryPictureQuestion(
       question: 'බිනු කෑමට කලින් කොහෙට ගියාද?',
       imagePath: 'assets/images/story_01/page_03.jpg',
-    ),
-    StoryPictureQuestion(
-      question: 'අම්මා බිනුට දුන්නේ මොනවාද?',
-      imagePath: 'assets/images/story_01/page_03.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_02.mp3',
     ),
     StoryPictureQuestion(
       question: 'බිනු අත් සෝදන්නේ ඇයි?',
       imagePath: 'assets/images/story_01/page_02.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_03.mp3',
     ),
     StoryPictureQuestion(
       question: 'පිරිසිදු අත්වලින් බිනු මොනවා කළාද?',
       imagePath: 'assets/images/story_01/page_04.jpg',
+      audioPath: 'assets/audio/story_01/sinhala/q_04.mp3',
     ),
   ],
   speakAfterMe: 'කෑමට කලින් මම අත් සෝදනවා.',
@@ -89,6 +85,8 @@ const story01 = StoryModel(
       'අද කෑමට කලින් දරුවා සමඟ අත් සෝදන පුංචි ගීතයක් කියන්න.\n'
       'උදාහරණය: "අත් සෝදමු, සබන් ගාමු, පිරිසිදු වෙමු."\n'
       'ඊට පස්සේ දරුවාට අත් සෝදන පියවර කියන්න දෙන්න.',
+  vocabularyVideoPath: 'assets/videos/story_01/vocabulary_sin.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_01/speak_after_me_sin.mp4',
 );
 
 const story02 = StoryModel(

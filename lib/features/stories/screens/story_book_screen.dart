@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:video_player/video_player.dart';
+import '../../../core/services/audio_playback_service.dart';
 import '../models/story_model.dart';
 
 class StoryBookScreen extends StatefulWidget {
@@ -19,12 +21,30 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   bool _audioPlaying = false;
   bool _audioFinished = false;
   Timer? _audioTimer;
+  final AudioPlaybackService _audioService = AudioPlaybackService();
+  StreamSubscription<void>? _audioCompleteSub;
 
   late final List<_BookPage> _pages = _buildPages();
 
   @override
+  void initState() {
+    super.initState();
+    _audioCompleteSub = _audioService.onPlayerComplete.listen((_) {
+      if (mounted) {
+        _audioTimer?.cancel();
+        setState(() {
+          _audioPlaying = false;
+          _audioFinished = true;
+        });
+      }
+    });
+  }
+
+  @override
   void dispose() {
     _audioTimer?.cancel();
+    _audioCompleteSub?.cancel();
+    _audioService.dispose();
     super.dispose();
   }
 
@@ -35,6 +55,9 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       pages.add(_BookPage(type: _PageType.story, index: i));
     }
     pages.add(const _BookPage(type: _PageType.vocabulary));
+    if (widget.story.vocabularyVideoPath != null) {
+      pages.add(const _BookPage(type: _PageType.vocabularyVideo));
+    }
     for (int i = 0; i < widget.story.vocabulary.length; i++) {
       pages.add(_BookPage(type: _PageType.vocabWord, index: i));
     }
@@ -42,25 +65,45 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       pages.add(_BookPage(type: _PageType.question, index: i));
     }
     pages.add(const _BookPage(type: _PageType.speakAfterMe));
+    if (widget.story.speakAfterMeVideoPath != null) {
+      pages.add(const _BookPage(type: _PageType.speakAfterMeVideo));
+    }
     pages.add(const _BookPage(type: _PageType.parentActivity));
     return pages;
+  }
+
+  /// Returns the audio asset path and text length used to size the
+  /// read-along timer for the current page, if it has narration.
+  ({String? audioPath, int textLength})? _narrationForCurrentPage() {
+    final page = _pages[_currentPage];
+    if (page.type == _PageType.story) {
+      final sp = widget.story.scriptPages[page.index];
+      return (audioPath: sp.audioPath, textLength: sp.text.length);
+    }
+    if (page.type == _PageType.question) {
+      final q = widget.story.questions[page.index];
+      return (audioPath: q.audioPath, textLength: q.question.length);
+    }
+    return null;
   }
 
   void _startAudio() {
     if (_audioPlaying) {
       _audioTimer?.cancel();
+      _audioService.stop();
       setState(() => _audioPlaying = false);
       return;
     }
-    final page = _pages[_currentPage];
-    final text = page.type == _PageType.story
-        ? widget.story.scriptPages[page.index].text
-        : '';
-    final duration = Duration(seconds: (text.length / 10).ceil().clamp(3, 15));
+    final narration = _narrationForCurrentPage();
+    final duration = Duration(
+        seconds: ((narration?.textLength ?? 0) / 10).ceil().clamp(3, 15));
     setState(() {
       _audioPlaying = true;
       _audioFinished = false;
     });
+    if (narration?.audioPath != null) {
+      _audioService.playAssetAudio(narration!.audioPath!);
+    }
     _audioTimer = Timer(duration, () {
       if (mounted) {
         setState(() {
@@ -74,14 +117,16 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   void _goToPage(int index, {bool forward = true}) {
     if (index < 0 || index >= _pages.length) return;
     _audioTimer?.cancel();
+    _audioService.stop();
     setState(() {
       _goingForward = forward;
       _currentPage = index;
       _audioPlaying = false;
       _audioFinished = false;
     });
-    // Auto-play audio when landing on a story page
-    if (_pages[index].type == _PageType.story) {
+    // Auto-play audio when landing on a story or question page
+    final type = _pages[index].type;
+    if (type == _PageType.story || type == _PageType.question) {
       Future.delayed(const Duration(milliseconds: 300), () {
         if (mounted && _currentPage == index) _startAudio();
       });
@@ -400,6 +445,26 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       );
     }
 
+    // Vocabulary video page: full-width video player
+    if (page.type == _PageType.vocabularyVideo) {
+      return _StoryVideoSpread(
+        videoPath: widget.story.vocabularyVideoPath!,
+        label: 'නව වචන වීඩියෝව',
+        icon: Icons.local_florist_rounded,
+        color: const Color(0xFF43A047),
+      );
+    }
+
+    // Speak-after-me video page: full-width video player
+    if (page.type == _PageType.speakAfterMeVideo) {
+      return _StoryVideoSpread(
+        videoPath: widget.story.speakAfterMeVideoPath!,
+        label: 'මා පසුපස කියමු වීඩියෝව',
+        icon: Icons.record_voice_over_rounded,
+        color: const Color(0xFF6A1B9A),
+      );
+    }
+
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -626,6 +691,9 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       case _PageType.vocabWord:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
+      case _PageType.vocabularyVideo:
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.question:
         final q = widget.story.questions[page.index];
         return _ImagePage(
@@ -640,6 +708,9 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
           subtitle: 'ශබ්දය අහලා නැවත කියන්න',
           color: Color(0xFF6A1B9A),
         );
+      case _PageType.speakAfterMeVideo:
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.parentActivity:
         return const _SectionIconPage(
           icon: Icons.home_rounded,
@@ -669,14 +740,22 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       case _PageType.vocabWord:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
+      case _PageType.vocabularyVideo:
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.question:
         return _QuestionPage(
           question: widget.story.questions[page.index],
           questionNumber: page.index + 1,
           total: widget.story.questions.length,
+          audioPlaying: _audioPlaying,
+          onPlay: _startAudio,
         );
       case _PageType.speakAfterMe:
         return _SpeakAfterMePage(sentence: widget.story.speakAfterMe);
+      case _PageType.speakAfterMeVideo:
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.parentActivity:
         return _ParentActivityPage(activity: widget.story.parentActivity);
     }
@@ -689,9 +768,11 @@ enum _PageType {
   cover,
   story,
   vocabulary,
+  vocabularyVideo,
   vocabWord,
   question,
   speakAfterMe,
+  speakAfterMeVideo,
   parentActivity
 }
 
@@ -1633,11 +1714,15 @@ class _QuestionPage extends StatefulWidget {
     required this.question,
     required this.questionNumber,
     required this.total,
+    required this.audioPlaying,
+    required this.onPlay,
   });
 
   final StoryPictureQuestion question;
   final int questionNumber;
   final int total;
+  final bool audioPlaying;
+  final VoidCallback onPlay;
 
   @override
   State<_QuestionPage> createState() => _QuestionPageState();
@@ -1654,9 +1739,48 @@ class _QuestionPageState extends State<_QuestionPage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'ප්‍රශ්නය ${widget.questionNumber} / ${widget.total}',
-            style: TextStyle(color: Colors.grey[500], fontSize: 12),
+          Row(
+            children: [
+              Text(
+                'ප්‍රශ්නය ${widget.questionNumber} / ${widget.total}',
+                style: TextStyle(color: Colors.grey[500], fontSize: 12),
+              ),
+              const Spacer(),
+              GestureDetector(
+                onTap: widget.onPlay,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 14, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: widget.audioPlaying
+                        ? const Color(0xFFFF8F00)
+                        : const Color(0xFFE65100),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        widget.audioPlaying
+                            ? Icons.pause_rounded
+                            : Icons.volume_up_rounded,
+                        color: Colors.white,
+                        size: 16,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        widget.audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 16),
           Expanded(
@@ -1982,6 +2106,170 @@ class _ParentActivityPage extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Story video spread: full-width video player with controls ──────────────
+
+class _StoryVideoSpread extends StatefulWidget {
+  const _StoryVideoSpread({
+    required this.videoPath,
+    required this.label,
+    required this.icon,
+    required this.color,
+  });
+
+  final String videoPath;
+  final String label;
+  final IconData icon;
+  final Color color;
+
+  @override
+  State<_StoryVideoSpread> createState() => _StoryVideoSpreadState();
+}
+
+class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
+  late final VideoPlayerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.asset(widget.videoPath)
+      ..initialize().then((_) {
+        if (!mounted) return;
+        setState(() {});
+        _controller.play();
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _togglePlay() {
+    if (_controller.value.isPlaying) {
+      _controller.pause();
+    } else {
+      if (_controller.value.position >= _controller.value.duration) {
+        _controller.seekTo(Duration.zero);
+      }
+      _controller.play();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 5),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 20,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          color: Colors.black,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _controller,
+                builder: (context, value, child) {
+                  if (!value.isInitialized) {
+                    return const Center(
+                      child: CircularProgressIndicator(color: Colors.white),
+                    );
+                  }
+                  return Center(
+                    child: AspectRatio(
+                      aspectRatio: value.aspectRatio,
+                      child: VideoPlayer(_controller),
+                    ),
+                  );
+                },
+              ),
+
+              // Title badge
+              Positioned(
+                top: 12,
+                left: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: widget.color,
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(widget.icon, color: Colors.white, size: 16),
+                      const SizedBox(width: 6),
+                      Text(
+                        widget.label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Play/pause control
+              ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _controller,
+                builder: (context, value, child) {
+                  if (!value.isInitialized) return const SizedBox.shrink();
+                  return Positioned(
+                    bottom: 16,
+                    left: 0,
+                    right: 0,
+                    child: Center(
+                      child: GestureDetector(
+                        onTap: _togglePlay,
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.25),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            value.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: widget.color,
+                            size: 32,
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

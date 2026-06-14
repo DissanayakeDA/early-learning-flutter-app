@@ -56,6 +56,8 @@ flutter:
     - assets/icons/
     - assets/audio/
     - assets/audio/story_01/
+    - assets/audio/story_01/sinhala/
+    - assets/audio/story_01/tamil/
     - assets/audio/story_02/
     - assets/lottie/
     - assets/fonts/
@@ -63,3 +65,4 @@ flutter:
     - assets/letters/sinhala_letters.json
     - assets/videos/
     - assets/videos/good_habits/
+    - assets/videos/story_01/

@@ -21,7 +21,7 @@ void main() async {
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  ApiConfig.overrideBaseUrl = 'http://172.20.10.3:3000/api';
+  ApiConfig.overrideBaseUrl = 'http://172.20.10.2:3000/api';
   
   final storage = StorageService();
   await storage.init();
@@ -69,7 +69,7 @@ class EarlyLearningApp extends StatelessWidget {
 }
 
 class TestingMenuScreen extends StatelessWidget {
-  const TestingMenuScreen({Key? key}) : super(key: key);
+  const TestingMenuScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
