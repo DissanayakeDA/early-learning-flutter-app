@@ -6,7 +6,6 @@ import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
-
 // 💼 Leaving for Work Game (රැකී රක්ෂා සඳහා පිටත්ව යාම) — Prepare Father's lunchbox with healthy food & select numbers 1-5 in order
 class AvuruduWorkBagGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -121,7 +120,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ. බත් සහ එළවළු තියෙන ගුණදායී කෑම පිඟාන තෝරන්න.';
+        _errorMsg =
+            '❌ අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ. බත් සහ එළවළු තියෙන ගුණදායී කෑම පිඟාන තෝරන්න.';
       });
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
@@ -152,7 +152,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ වැරදියි! පිළිවෙළට තෝරන්නකෝ! 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.';
+        _errorMsg =
+            '❌ වැරදියි! පිළිවෙළට තෝරන්නකෝ! 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.';
       });
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
@@ -272,7 +273,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               right: 40,
               child: Opacity(
                 opacity: 0.15,
-                child: Text('✨', style: TextStyle(fontSize: 24, color: Colors.blue)),
+                child: Text('✨',
+                    style: TextStyle(fontSize: 24, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -280,7 +282,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               left: 45,
               child: Opacity(
                 opacity: 0.08,
-                child: Text('🍱', style: TextStyle(fontSize: 30, color: Colors.blue)),
+                child: Text('🍱',
+                    style: TextStyle(fontSize: 30, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -288,7 +291,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               right: 50,
               child: Opacity(
                 opacity: 0.08,
-                child: Text('🍛', style: TextStyle(fontSize: 22, color: Colors.blue)),
+                child: Text('🍛',
+                    style: TextStyle(fontSize: 22, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -296,7 +300,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               right: 120,
               child: Opacity(
                 opacity: 0.06,
-                child: Text('🚗', style: TextStyle(fontSize: 26, color: Colors.blue)),
+                child: Text('🚗',
+                    style: TextStyle(fontSize: 26, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -304,7 +309,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               left: 60,
               child: Opacity(
                 opacity: 0.06,
-                child: Text('👨‍💼', style: TextStyle(fontSize: 28, color: Colors.blue)),
+                child: Text('👨‍💼',
+                    style: TextStyle(fontSize: 28, color: Colors.blue)),
               ),
             ),
             SafeArea(
@@ -355,8 +361,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                           offset: Offset(_showError ? _shakeAnim.value : 0, 0),
                           child: child),
                       child: Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.5),
@@ -368,13 +374,14 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                               horizontal: 12, vertical: 10),
                           child: Row(children: [
                             GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
-                                    style: TextStyle(fontSize: 40))),
-                          ),
+                              onTap: () => TtsHelper.speak(_speechText),
+                              child: Image.asset(
+                                  'assets/images/fairy_guide.png',
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40))),
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Container(
@@ -431,7 +438,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                         color: Colors.white.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(26),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.5), width: 1.5),
+                            color: Colors.white.withValues(alpha: 0.5),
+                            width: 1.5),
                       ),
                       padding: const EdgeInsets.all(12),
                       child: _buildInteractionPanel(size),
@@ -461,8 +469,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.blueAccent.withValues(
-                          alpha: 0.1 + _glowAnim.value * 0.2),
+                      color: Colors.blueAccent
+                          .withValues(alpha: 0.1 + _glowAnim.value * 0.2),
                       blurRadius: 40 + _glowAnim.value * 20,
                       spreadRadius: 8,
                     ),
@@ -531,7 +539,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: isPassed ? Colors.green.shade400 : Colors.white70,
+                        color:
+                            isPassed ? Colors.green.shade400 : Colors.white70,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isPassed ? Colors.green : Colors.grey.shade300,
@@ -557,7 +566,9 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
           ),
           const SizedBox(height: 12),
           Text(
-            _isCompleted ? 'තාත්තා වැඩට පිටත් වුණා! 🎉' : 'පිළිවෙළට ඉලක්කම් තෝරන්න!',
+            _isCompleted
+                ? 'තාත්තා වැඩට පිටත් වුණා! 🎉'
+                : 'පිළිවෙළට ඉලක්කම් තෝරන්න!',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -678,7 +689,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                 ),
                 icon: const Icon(Icons.star_rounded, size: 22),
                 label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                    style:
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber[500],
                   foregroundColor: const Color(0xFF0D47A1),
@@ -716,7 +728,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                       color: isSelected ? Colors.green.shade100 : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? Colors.green : Colors.orange.shade300,
+                        color:
+                            isSelected ? Colors.green : Colors.orange.shade300,
                         width: 3.0,
                       ),
                       boxShadow: [
@@ -733,7 +746,9 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
-                          color: isSelected ? Colors.green.shade900 : const Color(0xFF0D47A1),
+                          color: isSelected
+                              ? Colors.green.shade900
+                              : const Color(0xFF0D47A1),
                         ),
                       ),
                     ),

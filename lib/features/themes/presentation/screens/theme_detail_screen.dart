@@ -15,6 +15,48 @@ import 'games/avurudu_work_bag_game.dart';
 import 'games/avurudu_elders_game.dart';
 import 'games/avurudu_koha_game.dart';
 import 'games/avurudu_prep_game.dart';
+import 'games/eid_welcome_game.dart';
+import 'games/eid_moon_game.dart';
+import 'games/eid_mosque_game.dart';
+import 'games/eid_charity_game.dart';
+import 'games/eid_deeds_game.dart';
+import 'games/eid_iftar_game.dart';
+import 'games/eid_clothes_game.dart';
+import 'games/vesak_counting_game.dart';
+import 'games/vesak_sorting_game.dart';
+import 'games/vesak_listening_game.dart';
+import 'games/vesak_finding_game.dart';
+import 'games/vesak_drawing_game.dart';
+import 'games/vesak_pattern_game.dart';
+import 'games/vesak_shadow_game.dart';
+import 'games/vesak_memory_game.dart';
+import 'games/vesak_size_game.dart';
+import 'games/vesak_sharing_game.dart';
+import 'games/christmas_counting_game.dart';
+import 'games/christmas_sorting_game.dart';
+import 'games/christmas_listening_game.dart';
+import 'games/christmas_finding_game.dart';
+import 'games/christmas_drawing_game.dart';
+import 'games/christmas_pattern_game.dart';
+import 'games/christmas_shadow_game.dart';
+import 'games/christmas_memory_game.dart';
+import 'games/christmas_size_game.dart';
+import 'games/christmas_sharing_game.dart';
+import 'games/deepawali_counting_diya_game.dart';
+import 'games/deepawali_counting_flower_game.dart';
+import 'games/deepawali_sorting_diya_game.dart';
+import 'games/deepawali_rangoli_color_game.dart';
+import 'games/deepawali_sweet_tray_game.dart';
+import 'games/deepawali_listening_game.dart';
+import 'games/deepawali_finding_diya_game.dart';
+import 'games/deepawali_finding_star_game.dart';
+import 'games/deepawali_pattern_game.dart';
+import 'games/deepawali_shadow_game.dart';
+import 'games/deepawali_memory_game.dart';
+import 'games/deepawali_size_game.dart';
+import 'games/deepawali_drawing_rangoli_game.dart';
+import 'games/deepawali_decorate_diya_game.dart';
+import 'games/deepawali_greeting_card_game.dart';
 import 'fairy_guide.dart';
 
 class ThemeDetailScreen extends StatefulWidget {
@@ -49,7 +91,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
           // Background image
           Positioned.fill(
             child: Image.asset(
-              'assets/images/avurudu_map_bg.jpg',
+              widget.module.background ?? 'assets/images/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(color: const Color(0xFFE8F5E9));
@@ -297,13 +339,81 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
         return '💼';
       case 'avurudu_plant':
         return '🌱';
+
+      // Eid Emojis
+      case 'eid_welcome':
+        return '🕌';
+      case 'eid_moon':
+        return '🌙';
+      case 'eid_mosque':
+        return '✨';
+      case 'eid_charity':
+        return '🪙';
+      case 'eid_deeds':
+        return '🤲';
+      case 'eid_iftar':
+        return '🍉';
+      case 'eid_clothes':
+        return '👕';
+
+      // Vesak Emojis
+      case 'vesak_counting':
+        return '🔢';
+      case 'vesak_sorting':
+        return '🧺';
+      case 'vesak_listening':
+        return '🎧';
+      case 'vesak_finding':
+        return '🕵️';
+      case 'vesak_drawing':
+        return '🎨';
+      case 'vesak_pattern':
+        return '🧩';
+      case 'vesak_shadow':
+        return '🌓';
+      case 'vesak_memory':
+        return '🧠';
+      case 'vesak_size':
+        return '📏';
+      case 'vesak_sharing':
+        return '🍚';
+
+      // Christmas Emojis
+      case 'christmas_counting': return '🔢';
+      case 'christmas_sorting': return '🎄';
+      case 'christmas_listening': return '🎧';
+      case 'christmas_finding': return '🕵️';
+      case 'christmas_drawing': return '🎨';
+      case 'christmas_pattern': return '🧩';
+      case 'christmas_shadow': return '🌓';
+      case 'christmas_memory': return '🧠';
+      case 'christmas_size': return '📏';
+      case 'christmas_sharing': return '💝';
+
+      // Deepawali Emojis
+      case 'deepawali_counting_diya': return '🪔';
+      case 'deepawali_counting_flower': return '🌺';
+      case 'deepawali_sorting_diya': return '📥';
+      case 'deepawali_rangoli_color': return '🎨';
+      case 'deepawali_sweet_tray': return '🥮';
+      case 'deepawali_listening': return '🔔';
+      case 'deepawali_finding_diya': return '🔎';
+      case 'deepawali_finding_star': return '✨';
+      case 'deepawali_pattern': return '💠';
+      case 'deepawali_shadow': return '👤';
+      case 'deepawali_memory': return '🧠';
+      case 'deepawali_size': return '📏';
+      case 'deepawali_drawing_rangoli': return '🖍️';
+      case 'deepawali_decorate_diya': return '🎉';
+      case 'deepawali_sharing': return '💖';
+
       default:
         return '⭐';
     }
   }
 
   String _getImagePathForActivity(String id) {
-    if (id.startsWith('avurudu_')) {
+    if (id.startsWith('avurudu_') || id.startsWith('eid_') || id.startsWith('vesak_') || id.startsWith('christmas_') || id.startsWith('deepawali_')) {
       return '';
     }
     switch (id) {
@@ -389,6 +499,148 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
           customGame =
               AvuruduPlantGame(activity: activity, module: widget.module);
           break;
+
+        // Eid Activities
+        case 'eid_welcome':
+          customGame =
+              EidWelcomeGame(activity: activity, module: widget.module);
+          break;
+        case 'eid_moon':
+          customGame =
+              EidMoonGame(activity: activity, module: widget.module);
+          break;
+        case 'eid_mosque':
+          customGame =
+              EidMosqueGame(activity: activity, module: widget.module);
+          break;
+        case 'eid_charity':
+          customGame =
+              EidCharityGame(activity: activity, module: widget.module);
+          break;
+        case 'eid_deeds':
+          customGame =
+              EidDeedsGame(activity: activity, module: widget.module);
+          break;
+        case 'eid_iftar':
+          customGame =
+              EidIftarGame(activity: activity, module: widget.module);
+          break;
+        case 'eid_clothes':
+          customGame =
+              EidClothesGame(activity: activity, module: widget.module);
+          break;
+
+        // Vesak Activities
+        case 'vesak_counting':
+          customGame = VesakCountingGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_sorting':
+          customGame = VesakSortingGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_listening':
+          customGame = VesakListeningGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_finding':
+          customGame = VesakFindingGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_drawing':
+          customGame = VesakDrawingGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_pattern':
+          customGame = VesakPatternGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_shadow':
+          customGame = VesakShadowGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_memory':
+          customGame = VesakMemoryGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_size':
+          customGame = VesakSizeGame(activity: activity, module: widget.module);
+          break;
+        case 'vesak_sharing':
+          customGame = VesakSharingGame(activity: activity, module: widget.module);
+          break;
+
+        // Christmas Activities
+        case 'christmas_counting':
+          customGame = ChristmasCountingGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_sorting':
+          customGame = ChristmasSortingGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_listening':
+          customGame = ChristmasListeningGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_finding':
+          customGame = ChristmasFindingGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_drawing':
+          customGame = ChristmasDrawingGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_pattern':
+          customGame = ChristmasPatternGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_shadow':
+          customGame = ChristmasShadowGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_memory':
+          customGame = ChristmasMemoryGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_size':
+          customGame = ChristmasSizeGame(activity: activity, module: widget.module);
+          break;
+        case 'christmas_sharing':
+          customGame = ChristmasSharingGame(activity: activity, module: widget.module);
+          break;
+
+        // Deepawali Activities
+        case 'deepawali_counting_diya':
+          customGame = DeepawaliCountingDiyaGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_counting_flower':
+          customGame = DeepawaliCountingFlowerGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_sorting_diya':
+          customGame = DeepawaliSortingDiyaGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_rangoli_color':
+          customGame = DeepawaliRangoliColorGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_sweet_tray':
+          customGame = DeepawaliSweetTrayGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_listening':
+          customGame = DeepawaliListeningGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_finding_diya':
+          customGame = DeepawaliFindingDiyaGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_finding_star':
+          customGame = DeepawaliFindingStarGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_pattern':
+          customGame = DeepawaliPatternGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_shadow':
+          customGame = DeepawaliShadowGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_memory':
+          customGame = DeepawaliMemoryGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_size':
+          customGame = DeepawaliSizeGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_drawing_rangoli':
+          customGame = DeepawaliDrawingRangoliGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_decorate_diya':
+          customGame = DeepawaliDecorateDiyaGame(activity: activity, module: widget.module);
+          break;
+        case 'deepawali_greeting_card':
+          customGame = DeepawaliGreetingCardGame(activity: activity, module: widget.module);
+          break;
+
         default:
           customGame = ThemeGameScreen(activity: activity);
       }

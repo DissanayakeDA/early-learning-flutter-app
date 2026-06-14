@@ -64,13 +64,13 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
   void _colorLeaf() {
     if (_isColored || _currentStep != 1) return;
-    
+
     setState(() {
       _leafColor = const Color(0xFF2E7D32);
       _veinColor = const Color(0xFFC5E1A5);
       _isColored = true;
     });
-    
+
     _successCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2000), () {
       if (mounted) {
@@ -84,13 +84,14 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
   void _offerLeaf(String grandparent) {
     if (_currentStep != 2) return;
-    
+
     if (grandparent == 'achchi') {
       if (_offeredToAchchi) return;
       setState(() {
         _offeredToAchchi = true;
       });
-      TtsHelper.speak('ආච්චිට බුලත් දුන්නා! හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!');
+      TtsHelper.speak(
+          'ආච්චිට බුලත් දුන්නා! හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!');
       _successCtrl.forward(from: 0);
     } else if (grandparent == 'siya') {
       if (!_offeredToAchchi) {
@@ -102,17 +103,19 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         _offeredToSiya = true;
         _isCompleted = true;
       });
-      
-      TtsHelper.speak('සීයාටත් බුලත් දුන්නා! සුබ අලුත් අවුරුද්දක් වේවා! බුදු සරණයි! 🙏');
+
+      TtsHelper.speak(
+          'සීයාටත් බුලත් දුන්නා! සුබ අලුත් අවුරුද්දක් වේවා! බුදු සරණයි! 🙏');
       _successCtrl.forward(from: 0);
-      
+
       Future.delayed(const Duration(seconds: 4), () {
         if (!mounted) return;
         Navigator.pushReplacement(
             context,
             MaterialPageRoute(
                 builder: (_) => AvuruduCompletionScreen(
-                    completedActivity: widget.activity, module: widget.module)));
+                    completedActivity: widget.activity,
+                    module: widget.module)));
       });
     }
   }
@@ -190,7 +193,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                 Expanded(
                   flex: 5,
                   child: Center(
-                    child: _currentStep == 1 ? _buildColoringStage() : _buildOfferingStage(),
+                    child: _currentStep == 1
+                        ? _buildColoringStage()
+                        : _buildOfferingStage(),
                   ),
                 ),
 
@@ -200,21 +205,24 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                   builder: (_, child) => Transform.translate(
                       offset: Offset(0, _brainAnim.value), child: child),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: Colors.brown.shade200, width: 1.5),
+                        border: Border.all(
+                            color: Colors.brown.shade200, width: 1.5),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       child: Row(children: [
                         GestureDetector(
                             onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
+                            child: Image.asset('assets/images/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                errorBuilder: (_, __, ___) => const Text('🧚',
                                     style: TextStyle(fontSize: 40)))),
                         const SizedBox(width: 10),
                         Expanded(
@@ -222,7 +230,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                             decoration: BoxDecoration(
-                              color: _isCompleted ? const Color(0xFFE8F5E9) : Colors.white,
+                              color: _isCompleted
+                                  ? const Color(0xFFE8F5E9)
+                                  : Colors.white,
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(4),
                                 topRight: Radius.circular(16),
@@ -230,7 +240,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                                 bottomLeft: Radius.circular(16),
                               ),
                               border: Border.all(
-                                color: _isCompleted ? Colors.green.shade300 : Colors.brown.shade200,
+                                color: _isCompleted
+                                    ? Colors.green.shade300
+                                    : Colors.brown.shade200,
                                 width: 1.5,
                               ),
                             ),
@@ -239,7 +251,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: _isCompleted ? Colors.green[800] : const Color(0xFF3E2723),
+                                color: _isCompleted
+                                    ? Colors.green[800]
+                                    : const Color(0xFF3E2723),
                                 height: 1.4,
                               ),
                             ),
@@ -260,10 +274,13 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                       color: Colors.white.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(26),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.8), width: 1.5),
+                          color: Colors.white.withValues(alpha: 0.8),
+                          width: 1.5),
                     ),
                     padding: const EdgeInsets.all(12),
-                    child: _currentStep == 1 ? _buildColoringTools() : _buildOfferingTools(),
+                    child: _currentStep == 1
+                        ? _buildColoringTools()
+                        : _buildOfferingTools(),
                   ),
                 ),
               ],
@@ -333,9 +350,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
-              !_offeredToAchchi 
-                ? '👈 බුලත් අත ආච්චි වෙතට අදින්න' 
-                : '👉 බුලත් අත සීයා වෙතට අදින්න',
+              !_offeredToAchchi
+                  ? '👈 බුලත් අත ආච්චි වෙතට අදින්න'
+                  : '👉 බුලත් අත සීයා වෙතට අදින්න',
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -388,8 +405,8 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: isHovering 
-                              ? Colors.green.withValues(alpha: 0.3) 
+                          color: isHovering
+                              ? Colors.green.withValues(alpha: 0.3)
                               : Colors.black12,
                           blurRadius: isHovering ? 12 : 4,
                           offset: const Offset(0, 3),
@@ -418,7 +435,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                           shape: BoxShape.circle,
                           border: Border.all(color: Colors.green, width: 2),
                           boxShadow: const [
-                            BoxShadow(color: Colors.black12, blurRadius: 3, offset: Offset(0, 2)),
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 3,
+                                offset: Offset(0, 2)),
                           ],
                         ),
                         padding: const EdgeInsets.all(4),
@@ -434,12 +454,16 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                     Positioned(
                       bottom: -12,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
                         decoration: BoxDecoration(
                           color: Colors.amber.shade600,
                           borderRadius: BorderRadius.circular(10),
                           boxShadow: const [
-                            BoxShadow(color: Colors.black12, blurRadius: 2, offset: Offset(0, 1)),
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 2,
+                                offset: Offset(0, 1)),
                           ],
                         ),
                         child: const Text(
@@ -482,7 +506,8 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
             color: Colors.white.withValues(alpha: 0.8),
             border: Border.all(color: Colors.brown.shade300, width: 3),
             boxShadow: const [
-              BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 3)),
+              BoxShadow(
+                  color: Colors.black12, blurRadius: 4, offset: Offset(0, 3)),
             ],
           ),
           child: ClipRRect(
@@ -526,10 +551,12 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 4),
               boxShadow: const [
-                BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
+                BoxShadow(
+                    color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
               ],
             ),
-            child: const Icon(Icons.format_paint_rounded, color: Colors.white, size: 40),
+            child: const Icon(Icons.format_paint_rounded,
+                color: Colors.white, size: 40),
           ),
         ),
       ],
