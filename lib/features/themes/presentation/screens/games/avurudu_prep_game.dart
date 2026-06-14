@@ -39,6 +39,17 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     }
   }
 
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
   Future<void> _playPrompt() async {
     await _playAudio('audio/avurudu_prep_prompt.mp3');
   }
@@ -199,8 +210,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     });
     if (_cleanedItems.length == _dustItems.length) {
       _playAudio('audio/avurudu_prep_cleaning_done.mp3');
-      Future.delayed(const Duration(milliseconds: 1500), () {
-        if (mounted) {
+      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+        if (mounted && _stage == 1) {
           setState(() {
             _stage = 2;
           });
@@ -299,10 +310,14 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       _playAudio('audio/avurudu_prep_vase_placed.mp3');
     } else if (nextStep == 5) {
       _playAudio('audio/avurudu_prep_paint_start.mp3');
-      setState(() {
-        _stage = 3;
-        _paintStep = 1;
-        _selectedColor = null;
+      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
+        if (mounted && _stage == 2) {
+          setState(() {
+            _stage = 3;
+            _paintStep = 1;
+            _selectedColor = null;
+          });
+        }
       });
     }
   }
