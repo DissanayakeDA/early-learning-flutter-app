@@ -98,29 +98,29 @@ const story02 = StoryModel(
     StoryScriptPage(
       text: 'නෙතු අද අම්මා එක්ක පොළට ගියා.',
       imagePath: 'assets/images/story_02/page_01.jpg',
-      audioPath: 'assets/audio/story_02/page_01.mp3',
+      audioPath: 'assets/audio/story_02/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'පොළේ පලතුරු ගොඩක් තිබුණා.',
       imagePath: 'assets/images/story_02/page_02.jpg',
-      audioPath: 'assets/audio/story_02/page_02.mp3',
+      audioPath: 'assets/audio/story_02/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු ලස්සන කහ පාට අඹ දැක්කා.\n',
       imagePath: 'assets/images/story_02/page_04.jpg',
-      audioPath: 'assets/audio/story_02/page_04.mp3',
+      audioPath: 'assets/audio/story_02/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text:'ඇය කෙසෙල් ගොඩක් ද දැක්කා.',
       imagePath: 'assets/images/story_02/page_03.jpg',
-      audioPath: 'assets/audio/story_02/page_03.mp3',
+      audioPath: 'assets/audio/story_02/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text:'"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
           'අම්මා සිනාසී කිව්වා,'
           '"ඔව් නෙතු. අපි පලතුරු කූඩයට දාමු."',
       imagePath: 'assets/images/story_02/page_05.jpg',
-      audioPath: 'assets/audio/story_02/page_05.mp3',
+      audioPath: 'assets/audio/story_02/pg_05_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු අඹ තුනක් අරගෙන කූඩයට දැම්මා.\n'
@@ -129,7 +129,7 @@ const story02 = StoryModel(
           'නෙතුත් සිනාසී කිව්වා,'
           '"ස්තුතියි."',
       imagePath: 'assets/images/story_02/page_06.jpg',
-      audioPath: 'assets/audio/story_02/page_06.mp3',
+      audioPath: 'assets/audio/story_02/pg_06_sin.mp3',
     ),
     StoryScriptPage(
       text: 'අම්මා කිව්වා,\n'
@@ -137,7 +137,7 @@ const story02 = StoryModel(
           'නෙතු සතුටින් කූඩය අරගෙන'
           'අම්මා එක්ක ගෙදර ගියා.',
       imagePath: 'assets/images/story_02/page_07.jpg',
-      audioPath: 'assets/audio/story_02/page_07.mp3',
+      audioPath: 'assets/audio/story_02/pg_07_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -166,14 +166,17 @@ const story02 = StoryModel(
     StoryPictureQuestion(
       question: 'නෙතු අද කොහෙට ගියාද?',
       imagePath: 'assets/images/story_02/page_01.jpg',
+      audioPath: 'assets/audio/story_02/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'නෙතු පොළේ දැක්කේ කුමන පාට අඹද?',
       imagePath: 'assets/images/story_02/page_04.jpg',
+      audioPath: 'assets/audio/story_02/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'නෙතු කූඩයට දැම්මේ මොනවාද?',
       imagePath: 'assets/images/story_02/page_06.jpg',
+      audioPath: 'assets/audio/story_02/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'පලතුරු තෝරමු.',
@@ -186,6 +189,8 @@ const story02 = StoryModel(
       'ගෙදර ඇති පලතුරු දරුවාට පෙන්වා ඒවායේ නම් සිංහලෙන් කියන්නට ඉල්ලන්න.\n'
       'ඊට පස්සේ දරුවා සමඟ කඩේට ගොස් දරුවාට පලතුරු තෝරන්නට ඉඩ දෙන්න.\n'
       '"මේ මොකද?" කියලා අහලා දරුවා කියන එක ඇහෙන්න.',
+  vocabularyVideoPath: 'assets/videos/story_02/vocabulary_sin.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_02/speak_after_me_sin.mp4',
 );
 
 const story03 = StoryModel(
