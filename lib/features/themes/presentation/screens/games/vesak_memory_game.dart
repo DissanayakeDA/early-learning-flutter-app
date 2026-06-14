@@ -201,68 +201,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                 ),
               ),
 
-              if (isCompleted)
-                Expanded(
-                  child: Center(
-                    child: ScaleTransition(
-                      scale: _successAnim,
-                      child: Container(
-                        padding: const EdgeInsets.all(30),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.95),
-                          borderRadius: BorderRadius.circular(30),
-                          border: Border.all(
-                              color: const Color(0xFFFFB703), width: 5),
-                          boxShadow: const [
-                            BoxShadow(
-                                color: Colors.black26,
-                                blurRadius: 20,
-                                offset: Offset(0, 10))
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Text('🎉', style: TextStyle(fontSize: 80)),
-                            const SizedBox(height: 16),
-                            const Text(
-                              'නියමයි!',
-                              style: TextStyle(
-                                  fontSize: 32,
-                                  fontWeight: FontWeight.bold,
-                                  color: Color(0xFF3A0CA3)),
-                            ),
-                            const SizedBox(height: 16),
-                            ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
-                                  ),
-                                ),
-                              ),
-                              icon: const Icon(Icons.star, color: Colors.white),
-                              label: const Text('ඉදිරියට',
-                                  style: TextStyle(fontSize: 20)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFFFD166),
-                                foregroundColor: const Color(0xFF1D3557),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 30, vertical: 15),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                )
-              else
-                Expanded(
+              Expanded(
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
@@ -326,6 +265,11 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                       ),
                     ),
                   ),
+                ),
+              if (isCompleted)
+                AutoNavigateOverlay(
+                  activity: widget.activity,
+                  module: widget.module,
                 ),
             ],
           ),

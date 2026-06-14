@@ -117,9 +117,9 @@ class _VesakSortingGameState extends State<VesakSortingGame>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF2C3E73),
-              Color(0xFF5A4E9B),
-              Color(0xFFF4C95D),
+              Color(0xFF0F172A), // Very dark blue
+              Color(0xFF1E3A8A), // Deep blue
+              Color(0xFF3B82F6), // Brighter blue
             ],
           ),
         ),
@@ -133,10 +133,10 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF4E2F14),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(20),
                     border:
-                        Border.all(color: const Color(0xFFF4C95D), width: 3),
+                        Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1.5),
                     boxShadow: const [
                       BoxShadow(
                           color: Colors.black26,
@@ -161,7 +161,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFFFFF8E7),
+                            color: Colors.white,
                           ),
                         ),
                       ),
@@ -192,44 +192,50 @@ class _VesakSortingGameState extends State<VesakSortingGame>
 
                           return Container(
                             decoration: BoxDecoration(
-                              color: const Color(0xFF6E4B2A),
+                              color: Colors.white.withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(20),
                               border: Border.all(
                                 color: isHovering
-                                    ? const Color(0xFFFFD66B)
-                                    : const Color(0xFFD9A441),
-                                width: isHovering ? 4 : 2,
+                                    ? const Color(0xFFFFD166)
+                                    : Colors.white.withValues(alpha: 0.2),
+                                width: isHovering ? 3 : 1.5,
                               ),
                               boxShadow: isHovering
                                   ? [
-                                      const BoxShadow(
-                                          color: Color(0xFFFFD66B),
-                                          blurRadius: 10,
+                                      BoxShadow(
+                                          color: const Color(0xFFFFD166).withValues(alpha: 0.3),
+                                          blurRadius: 15,
                                           spreadRadius: 2)
                                     ]
-                                  : [],
+                                  : [
+                                      const BoxShadow(
+                                          color: Colors.black12,
+                                          blurRadius: 8,
+                                          offset: Offset(0, 4))
+                                    ],
                             ),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Container(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 4),
+                                      horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF3E2712),
+                                    color: Colors.white.withValues(alpha: 0.15),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(
                                     targetName,
+                                    textAlign: TextAlign.center,
                                     style: const TextStyle(
-                                        color: Color(0xFFFFF8E7),
+                                        color: Colors.white,
                                         fontWeight: FontWeight.bold),
                                   ),
                                 ),
                                 const SizedBox(height: 10),
                                 if (placed.isEmpty)
-                                  const Icon(Icons.arrow_downward_rounded,
-                                      color: Colors.white38, size: 32)
+                                  Icon(Icons.arrow_downward_rounded,
+                                      color: Colors.white.withValues(alpha: 0.4), size: 32)
                                 else
                                   Wrap(
                                     alignment: WrapAlignment.center,
@@ -257,10 +263,16 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF3D6),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(24),
                     border:
-                        Border.all(color: const Color(0xFFD9A441), width: 3),
+                        Border.all(color: Colors.white.withValues(alpha: 0.3), width: 1.5),
+                    boxShadow: const [
+                      BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 8,
+                          offset: Offset(0, 4)),
+                    ],
                   ),
                   child: isCompleted
                       ? Center(
@@ -286,8 +298,8 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                                         fontSize: 18,
                                         fontWeight: FontWeight.bold)),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFF4C95D),
-                                  foregroundColor: const Color(0xFF4E2F14),
+                                  backgroundColor: const Color(0xFFFFD166),
+                                  foregroundColor: const Color(0xFF1E3A8A),
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 40, vertical: 16),
                                   shape: RoundedRectangleBorder(
@@ -339,15 +351,18 @@ class _VesakSortingGameState extends State<VesakSortingGame>
       width: 70,
       height: 70,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Colors.white.withValues(alpha: 0.9),
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFD9A441), width: 2),
+        border: Border.all(color: const Color(0xFFFFD166), width: 2),
         boxShadow: isDragging
             ? [
                 const BoxShadow(
                     color: Colors.black26, blurRadius: 10, offset: Offset(0, 5))
               ]
-            : [],
+            : [
+                const BoxShadow(
+                    color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))
+              ],
       ),
       child: Center(
         child: Text(emoji, style: TextStyle(fontSize: isDragging ? 48 : 36)),
