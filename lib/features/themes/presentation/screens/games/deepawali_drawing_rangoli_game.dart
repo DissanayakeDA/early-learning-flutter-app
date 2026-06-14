@@ -225,52 +225,9 @@ class _DeepawaliDrawingRangoliGameState
                         ),
 
                         if (isCompleted)
-                          Positioned.fill(
-                            child: Container(
-                              color: Colors.black26,
-                              child: Center(
-                                child: ScaleTransition(
-                                  scale: _successAnim,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(30),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.95),
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(
-                                          color: const Color(0xFFFFB703),
-                                          width: 5),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                            color: Colors.black26,
-                                            blurRadius: 20,
-                                            offset: Offset(0, 10))
-                                      ],
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Text('🎉',
-                                            style: TextStyle(fontSize: 80)),
-                                        const SizedBox(height: 16),
-                                        const Text(
-                                          'ලස්සනයි!',
-                                          style: TextStyle(
-                                              fontSize: 32,
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFFF72585)),
-                                        ),
-                                        const SizedBox(height: 16),
-                                        AutoNavigateOverlay(
-                                          activity: widget.activity,
-                                          module: widget.module,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                          AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
                           ),
                       ],
                     ),

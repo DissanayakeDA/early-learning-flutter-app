@@ -228,52 +228,9 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                         ),
 
                         if (isCompleted)
-                          Positioned.fill(
-                            child: Container(
-                              color: Colors.black26,
-                              child: Center(
-                                child: ScaleTransition(
-                                  scale: _successAnim,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(30),
-                                    decoration: BoxDecoration(
-                                      color:
-                                          Colors.white.withValues(alpha: 0.95),
-                                      borderRadius: BorderRadius.circular(30),
-                                      border: Border.all(
-                                          color: const Color(0xFFFFD166),
-                                          width: 5),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                            color: Colors.black26,
-                                            blurRadius: 20,
-                                            offset: Offset(0, 10))
-                                      ],
-                                    ),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const Text('🎉',
-                                            style: TextStyle(fontSize: 80)),
-                                        const SizedBox(height: 16),
-                                        const Text(
-                                          'නියමයි!',
-                                          style: TextStyle(
-                                              fontSize: 32,
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF2B2D42)),
-                                        ),
-                                        const SizedBox(height: 16),
-                                        AutoNavigateOverlay(
-                                          activity: widget.activity,
-                                          module: widget.module,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
+                          AutoNavigateOverlay(
+                            activity: widget.activity,
+                            module: widget.module,
                           ),
                       ],
                     ),
