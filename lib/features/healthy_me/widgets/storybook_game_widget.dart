@@ -210,29 +210,11 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   String _getVideoAssetPath(int pageIndex, {int? choiceIndex}) {
-    const String baseDir = 'assets/videos/storybook/handwash_storybook (පිරිසිදු හාවා 🐰)';
+    const String baseDir = 'assets/videos/storybook/handwash_storybook';
     if (choiceIndex != null) {
-      if (choiceIndex == 0) {
-        return '$baseDir/නැහැ පැටියෝ, අපිරිසිදු අත්වලින් කෑවොත් බඩේ අමාරු හැදෙන්න පුළුවන්..mp4';
-      } else {
-        return '$baseDir/හරිම ශෝක්! සබන් ගාලා අත් හෝදන එක තමයි නිවැරදිම ක්‍රමය.mp4';
-      }
+      return '$baseDir/choice_$choiceIndex.mp4';
     }
-    
-    switch (pageIndex) {
-      case 0:
-        return '$baseDir/චූටි හාවා පැටියා යාළුවොත් එක්ක එකතු වෙලා හවස් වරුවේ මිදුලේ සෙල්ලම් කරලා ගෙදර ආවා.mp4';
-      case 1:
-        return '$baseDir/නමුත් සෙල්ලම් කරපු නිසා හාවා පැටියාගේ අත් දෙකේම මඩ ගෑවිලා, විෂබීජ පිරිලා තිබුණා..mp4';
-      case 2:
-        return '$baseDir/අත් හෝදන්නේ නැතුව කෑම කන්න හදද්දී අම්මා කිව්වා, මුලින්ම සබන් ගාලා අත් හෝදලා එන්න කියලා..mp4';
-      case 3:
-        return '$baseDir/හාවා පැටියා සබන් ගාලා හොඳින් අත් දෙක අතුල්ලා සෝදා ගත්තා. විෂබීජ හැමෝම වතුරෙන් සේදිලා ගියා!.mp4';
-      case 4:
-        return '$baseDir/හාවා පැටියා මිදුලේ සෙල්ලම් කරලා ආවම කෑම කන්න කලින් මුලින්ම කරන්න ඕනේ මොකක්ද.mp4';
-      default:
-        return '';
-    }
+    return '$baseDir/page_$pageIndex.mp4';
   }
 
   Future<void> _initVideo(String assetPath) async {
