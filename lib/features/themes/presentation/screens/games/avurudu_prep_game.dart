@@ -61,8 +61,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   bool _doorPainted = false;
   bool _windowPainted = false;
 
-
-
+  Color? _selectedColor;
+  bool _showStage3Error = false;
   // Stage 1 items to clean (inside the home)
   final List<Map<String, dynamic>> _dustItems = [
     {
