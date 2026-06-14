@@ -75,8 +75,6 @@ class _VesakSharingGameState extends State<VesakSharingGame>
       TtsHelper.speak('ගොඩක් හොඳයි! දන්සැල් දෙන එක හරිම වටිනවා.');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-
-       දුන්නා.');
     }
   }
 

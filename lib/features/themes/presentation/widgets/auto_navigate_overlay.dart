@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import '../../domain/entities/activity.dart';
-import '../../domain/entities/theme_module.dart';
+import '../../models/theme_activity.dart';
+import '../../models/theme_module.dart';
 import '../screens/games/avurudu_completion_screen.dart';
 
 class AutoNavigateOverlay extends StatefulWidget {
-  final Activity activity;
+  final ThemeActivity activity;
   final ThemeModule module;
 
   const AutoNavigateOverlay({
