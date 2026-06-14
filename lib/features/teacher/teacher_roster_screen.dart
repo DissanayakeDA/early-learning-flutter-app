@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
-import 'widgets/teacher_kit.dart';
+import '../auth/presentation/widgets/auth_background.dart';
+import '../auth/presentation/widgets/auth_card.dart';
+import '../auth/presentation/widgets/kid_button.dart';
 
 /// Lets a teacher upload the enrolment spreadsheet for their institute and view
 /// the resulting roster. The roster is what verifies a parent's student ID when
@@ -132,113 +134,155 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PlayfulScaffold(
-      title: 'සිසු ලැයිස්තුව',
-      titleEmoji: '📋',
-      onBack: _uploading ? () {} : null,
-      children: [
-        const _HelpCard(),
-        const SizedBox(height: 16),
-        WideButton(
-          label: 'Download template  •  අච්චුව බාගන්න',
-          icon: Icons.download_rounded,
-          outlined: true,
-          colors: const [Color(0xFF26A69A), Color(0xFF0D8B6F)],
-          onPressed: _uploading ? null : _downloadTemplate,
+    return Scaffold(
+      body: AuthBackground(
+        child: AuthCard(
+          maxWidth: 560,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const CircleAvatar(
+                radius: 30,
+                backgroundColor: Color(0xFFD8F5EC),
+                child: Text('📋', style: TextStyle(fontSize: 30)),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                'සිසු ලැයිස්තුව',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF0D8B6F),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                'Student roster',
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.black.withValues(alpha: 0.5),
+                ),
+              ),
+              const SizedBox(height: 16),
+              _HelpCard(),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _uploading ? null : _downloadTemplate,
+                icon: const Icon(Icons.download_rounded,
+                    color: Color(0xFF0D8B6F)),
+                label: const Text(
+                  'Download template  •  අච්චුව බාගන්න',
+                  style: TextStyle(
+                    color: Color(0xFF0D8B6F),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  side: const BorderSide(color: Color(0xFF0D8B6F), width: 2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              KidButton(
+                label: 'Upload spreadsheet  •  උඩුගත කරන්න',
+                icon: Icons.upload_file_rounded,
+                loading: _uploading,
+                onPressed: _pickAndUpload,
+              ),
+              const SizedBox(height: 18),
+              _buildRoster(),
+              const SizedBox(height: 14),
+              TextButton.icon(
+                onPressed:
+                    _uploading ? null : () => Navigator.of(context).pop(),
+                icon: const Icon(Icons.arrow_back_rounded,
+                    color: Color(0xFF0D8B6F)),
+                label: const Text(
+                  'Back',
+                  style: TextStyle(
+                    color: Color(0xFF0D8B6F),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 12),
-        WideButton(
-          label: 'Upload spreadsheet  •  උඩුගත කරන්න',
-          icon: Icons.upload_file_rounded,
-          loading: _uploading,
-          onPressed: _pickAndUpload,
-        ),
-        const SizedBox(height: 18),
-        _buildRoster(),
-      ],
+      ),
     );
   }
 
   Widget _buildRoster() {
     if (_error != null) {
-      return PlayfulCard(
-        child: Column(
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 10),
-            TextButton(onPressed: _load, child: const Text('Retry')),
-          ],
-        ),
+      return Column(
+        children: [
+          Text(_error!, textAlign: TextAlign.center),
+          const SizedBox(height: 10),
+          TextButton(onPressed: _load, child: const Text('Retry')),
+        ],
       );
     }
     final students = _students;
     if (students == null) {
       return const Padding(
-        padding: EdgeInsets.all(24),
+        padding: EdgeInsets.all(20),
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation(Colors.white),
+          valueColor: AlwaysStoppedAnimation(Color(0xFF0D8B6F)),
         ),
       );
     }
     if (students.isEmpty) {
-      return PlayfulCard(
-        child: Column(
-          children: [
-            const Text('🪺', style: TextStyle(fontSize: 40)),
-            const SizedBox(height: 8),
-            Text(
-              'No students yet. Upload a spreadsheet to get started.',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Colors.black.withValues(alpha: 0.6),
-              ),
-            ),
-          ],
-        ),
+      return Text(
+        'No students yet. Upload a spreadsheet to get started.',
+        textAlign: TextAlign.center,
+        style: TextStyle(color: Colors.black.withValues(alpha: 0.55)),
       );
     }
-    return PlayfulCard(
-      accent: const Color(0xFFD9F2EA),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: 4, bottom: 10),
-            child: Text(
-              '👧  ${students.length} students on the roster',
-              style: const TextStyle(
-                fontSize: 14,
-                fontWeight: FontWeight.w800,
-                color: kGreenDark,
-              ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            '${students.length} students on the roster',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: Colors.black.withValues(alpha: 0.55),
             ),
           ),
-          // Cap the height so a large class scrolls within the card.
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 320),
-            child: ListView.separated(
-              shrinkWrap: true,
-              itemCount: students.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
-              itemBuilder: (_, i) => _StudentTile(student: students[i]),
-            ),
+        ),
+        // Cap the height so a large class scrolls within the card.
+        ConstrainedBox(
+          constraints: const BoxConstraints(maxHeight: 280),
+          child: ListView.separated(
+            shrinkWrap: true,
+            itemCount: students.length,
+            separatorBuilder: (_, __) => const SizedBox(height: 8),
+            itemBuilder: (_, i) => _StudentTile(student: students[i]),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 class _HelpCard extends StatelessWidget {
-  const _HelpCard();
-
   @override
   Widget build(BuildContext context) {
-    return PlayfulCard(
-      accent: kBannerBorder,
+    return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3D6),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFFFE0A3), width: 2),
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -309,7 +353,6 @@ class _StudentTile extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(

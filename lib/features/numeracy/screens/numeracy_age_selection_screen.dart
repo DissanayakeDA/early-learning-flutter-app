@@ -4,6 +4,9 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_loading_transition.dart';
+import '../widgets/math_theme.dart';
 
 class NumeracyAgeSelectionScreen extends StatefulWidget {
   const NumeracyAgeSelectionScreen({super.key});
@@ -40,25 +43,20 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   void _navigateTo(Widget screen) {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => screen),
+      MaterialPageRoute(builder: (_) => MathLoadingTransition(child: screen)),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-
     return Scaffold(
       backgroundColor: const Color(0xFF8FD0F0),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Illustrated nature background (orientation-aware)
+          // 1. Illustrated nature background
           SvgPicture.asset(
-            isLandscape
-                ? 'assets/images/math-func/agesel-bg-lands.svg'
-                : 'assets/images/math-func/agesel-bg.svg',
+            'assets/images/math-func/agesel-bg.svg',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
             placeholderBuilder: (_) =>
@@ -86,9 +84,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
           // 4. Content
           SafeArea(
-            child: isLandscape
-                ? _buildLandscapeContent()
-                : _buildPortraitContent(),
+            child: _buildPortraitContent(),
           ),
         ],
       ),
@@ -100,8 +96,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   Widget _buildPortraitContent() {
     return Column(
       children: [
-        const SizedBox(height: 14),
-        _buildHeader(),
+        const SizedBox(height: 8),
+        const MathHeaderBar(title: '🌼  වයස තෝරන්න  🌼'),
         const SizedBox(height: 18),
         Expanded(
           child: Padding(
@@ -118,33 +114,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         const SizedBox(height: 8),
         _buildMascotWelcome(),
         const SizedBox(height: 16),
-      ],
-    );
-  }
-
-  Widget _buildLandscapeContent() {
-    return Column(
-      children: [
-        const SizedBox(height: 10),
-        _buildHeader(),
-        const SizedBox(height: 12),
-        // Cards side by side so they get enough height in landscape
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: _animatedCard(first: true)),
-                const SizedBox(width: 16),
-                Expanded(child: _animatedCard(first: false)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        _buildMascotWelcome(compact: true),
-        const SizedBox(height: 12),
       ],
     );
   }
@@ -191,93 +160,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     );
   }
 
-  // ── Header ──────────────────────────────────────────────────────────────
-
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(
-        children: [
-          // Round back button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF8BC34A), Color(0xFF689F38)],
-                  ),
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF558B2F).withValues(alpha: 0.45),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(Icons.arrow_back_rounded,
-                    color: Colors.white, size: 26),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Green title banner
-          Expanded(
-            child: Container(
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF9CCC65), Color(0xFF7CB342)],
-                ),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: const Color(0xFFFFE082), width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF558B2F).withValues(alpha: 0.4),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(
-                    '🌼  වයස තෝරන්න  🌼',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: 0.3,
-                      shadows: [
-                        Shadow(
-                            color: Color(0x55000000),
-                            blurRadius: 4,
-                            offset: Offset(0, 2)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   // ── Age card ───────────────────────────────────────────────────────────
 
   Widget _buildAgeCard({
@@ -297,9 +179,9 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: kMathCream,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: accent, width: 3),
+            border: Border.all(color: kMathPinkBorder, width: 5),
             boxShadow: [
               BoxShadow(
                 color: primary.withValues(alpha: 0.35),
@@ -336,9 +218,9 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                     child: AnimatedBuilder(
                       animation: _floatCtrl,
                       builder: (context, child) {
-                        final offset = math.sin(
-                                _floatCtrl.value * math.pi * 2 + i * 1.5) *
-                            6;
+                        final offset =
+                            math.sin(_floatCtrl.value * math.pi * 2 + i * 1.5) *
+                                6;
                         return Transform.translate(
                           offset: Offset(0, offset),
                           child: child,
@@ -357,101 +239,101 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                 Positioned.fill(
                   child: Center(
                     child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      // Big emoji circle
-                      Container(
-                        width: 78,
-                        height: 78,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [accent, primary],
-                          ),
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primary.withValues(alpha: 0.4),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                            child: Text(emoji,
-                                style: const TextStyle(fontSize: 38))),
-                      ),
-                      const SizedBox(width: 18),
-                      // Text content
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: TextStyle(
-                                fontSize: 25,
-                                fontWeight: FontWeight.w900,
-                                color: primary,
-                                letterSpacing: 0.3,
+                      padding: const EdgeInsets.all(20),
+                      child: Row(
+                        children: [
+                          // Big emoji circle
+                          Container(
+                            width: 78,
+                            height: 78,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [accent, primary],
                               ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF6D6D6D),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            // Go button
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 18, vertical: 9),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [accent, primary],
+                              border: Border.all(color: Colors.white, width: 3),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: primary.withValues(alpha: 0.4),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
                                 ),
-                                borderRadius: BorderRadius.circular(22),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: primary.withValues(alpha: 0.4),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'ආරම්භ කරමු',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  SizedBox(width: 6),
-                                  Icon(Icons.arrow_forward_rounded,
-                                      size: 17, color: Colors.white),
-                                ],
-                              ),
+                              ],
                             ),
-                          ],
-                        ),
+                            child: Center(
+                                child: Text(emoji,
+                                    style: const TextStyle(fontSize: 38))),
+                          ),
+                          const SizedBox(width: 18),
+                          // Text content
+                          Expanded(
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  title,
+                                  style: TextStyle(
+                                    fontSize: 25,
+                                    fontWeight: FontWeight.w900,
+                                    color: primary,
+                                    letterSpacing: 0.3,
+                                  ),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  subtitle,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF6D6D6D),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                // Go button
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 18, vertical: 9),
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topLeft,
+                                      end: Alignment.bottomRight,
+                                      colors: [accent, primary],
+                                    ),
+                                    borderRadius: BorderRadius.circular(22),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: primary.withValues(alpha: 0.4),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'ආරම්භ කරමු',
+                                        style: TextStyle(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w800,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      SizedBox(width: 6),
+                                      Icon(Icons.arrow_forward_rounded,
+                                          size: 17, color: Colors.white),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                ),
+                    ),
                   ),
                 ),
               ],
@@ -464,7 +346,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   // ── Teddy mascot welcome ───────────────────────────────────────────────
 
-  Widget _buildMascotWelcome({bool compact = false}) {
+  Widget _buildMascotWelcome() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
@@ -481,14 +363,13 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               );
             },
             child: SizedBox(
-              width: compact ? 64 : 88,
-              height: compact ? 70 : 96,
+              width: 88,
+              height: 96,
               child: Image.asset(
-                'assets/images/math-func/big-teddy.png',
+                'assets/images/math-func/bunny-smile.png',
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Center(
-                    child: Text('🧸',
-                        style: TextStyle(fontSize: compact ? 40 : 56))),
+                errorBuilder: (_, __, ___) => const Center(
+                    child: Text('🧸', style: TextStyle(fontSize: 56))),
               ),
             ),
           ),
@@ -496,29 +377,33 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
           // Speech bubble
           Expanded(
             child: Container(
-              padding: EdgeInsets.symmetric(
-                  horizontal: 18, vertical: compact ? 10 : 14),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFFFE082), width: 3),
-                boxShadow: [
+                color: kMathCream,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(22),
+                  topRight: Radius.circular(22),
+                  bottomRight: Radius.circular(22),
+                  bottomLeft: Radius.circular(4),
+                ),
+                border: Border.all(color: kMathPinkBorder, width: 3),
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
+                    color: Color(0x33000000),
                     blurRadius: 10,
-                    offset: const Offset(0, 4),
+                    offset: Offset(0, 4),
                   ),
                 ],
               ),
               child: Text(
                 'ආයුබෝවන්! අපි එකට ගණිත චාරිකාවක් යමුද? 🎉',
-                maxLines: compact ? 1 : 2,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: compact ? 13 : 14,
+                style: const TextStyle(
+                  fontSize: 14,
                   fontWeight: FontWeight.w800,
                   height: 1.35,
-                  color: const Color(0xFF4E342E),
+                  color: kMathBrownText,
                 ),
               ),
             ),

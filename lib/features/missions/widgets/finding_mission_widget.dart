@@ -6,14 +6,16 @@ import '../screens/mission_screen.dart';
 
 class HiddenItem {
   final String id;
-  final IconData icon;
+  final IconData? icon;
+  final String? imagePath;
   final String name;
   final Offset position;
   bool isFound;
 
   HiddenItem({
     required this.id,
-    required this.icon,
+    this.icon,
+    this.imagePath,
     required this.name,
     required this.position,
     this.isFound = false,
@@ -38,17 +40,16 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
   @override
   void initState() {
     super.initState();
-    if (widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET') {
+    if (widget.mission.themeId == 'THEME_SCHOOL') {
       _instruction = "හැංගිලා තියෙන දේවල් හොයමු.";
       _backgroundImage = 'assets/images/finding_classroom.png';
       _items = [
         HiddenItem(id: 'pen', icon: Icons.edit_rounded, name: 'පෑන', position: const Offset(0.3, 0.5)),
         HiddenItem(id: 'bag', icon: Icons.backpack_rounded, name: 'බෑගය', position: const Offset(0.7, 0.8)),
         HiddenItem(id: 'bottle', icon: Icons.local_drink_rounded, name: 'බෝතලය', position: const Offset(0.5, 0.7)),
-        HiddenItem(id: 'pencilcase', icon: Icons.cases_rounded, name: 'පෙට්ටිය', position: const Offset(0.2, 0.2)),
+        HiddenItem(id: 'pencilcase', icon: Icons.cases_rounded, name: 'පැන්සල් පෙට්ටිය', position: const Offset(0.2, 0.2)),
         HiddenItem(id: 'globe', icon: Icons.public_rounded, name: 'ගෝලය', position: const Offset(0.6, 0.4)),
         HiddenItem(id: 'lamp', icon: Icons.light_rounded, name: 'ලාම්පුව', position: const Offset(0.8, 0.6)),
-        HiddenItem(id: 'flowerpot', icon: Icons.local_florist_rounded, name: 'මල් පෝච්චිය', position: const Offset(0.1, 0.8)),
       ];
     } else if (widget.mission.themeId == 'THEME_VILLAGE') {
       _instruction = "ගමේ හැංගිලා තියෙන දේවල් හොයාගන්න.";
@@ -61,15 +62,25 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
         HiddenItem(id: 'duck', icon: Icons.pool_rounded, name: 'තාරාවා', position: const Offset(0.80, 0.40)),
         HiddenItem(id: 'bucket', icon: Icons.delete_outline_rounded, name: 'බාල්දිය', position: const Offset(0.50, 0.70)),
       ];
+    } else if (widget.mission.themeId == 'THEME_MARKET') {
+      _instruction = "පොළේ හැංගිලා තියෙන දේවල් හොයාගන්න.";
+      _backgroundImage = 'assets/images/market_finding_bg.png';
+      _items = [
+        HiddenItem(id: 'fish', icon: Icons.set_meal_rounded, name: 'මාළු', position: const Offset(0.25, 0.68)),
+        HiddenItem(id: 'scale', icon: Icons.scale_rounded, name: 'තරාදිය', position: const Offset(0.68, 0.48)),
+        HiddenItem(id: 'money', icon: Icons.monetization_on_rounded, name: 'සල්ලි', position: const Offset(0.22, 0.55)),
+        HiddenItem(id: 'papaya', icon: Icons.eco_rounded, name: 'පැපොල්', position: const Offset(0.72, 0.58)),
+        HiddenItem(id: 'greens', icon: Icons.grass_rounded, name: 'පළා මිටිය', position: const Offset(0.38, 0.68)),
+      ];
     } else {
       _instruction = "හැංගිලා තියෙන දේවල් හොයමු.";
       _backgroundImage = 'assets/images/cluttered_room_pink.png';
       _items = [
-        HiddenItem(id: 'teddy', icon: Icons.smart_toy_rounded, name: 'ටෙඩි', position: const Offset(0.2, 0.8)),
-        HiddenItem(id: 'shoe', icon: Icons.snowshoeing_rounded, name: 'සපත්තුව', position: const Offset(0.7, 0.6)),
-        HiddenItem(id: 'ball', icon: Icons.sports_baseball_rounded, name: 'බෝලය', position: const Offset(0.4, 0.3)),
-        HiddenItem(id: 'shirt', icon: Icons.checkroom_rounded, name: 'කමිසය', position: const Offset(0.8, 0.2)),
-        HiddenItem(id: 'sock', icon: Icons.accessibility_new_rounded, name: 'මේස් එක', position: const Offset(0.5, 0.9)),
+        HiddenItem(id: 'rabbit', imagePath: 'assets/images/home_find_rabbit.png', name: 'හාවා', position: const Offset(0.8, 0.5)),
+        HiddenItem(id: 'car', imagePath: 'assets/images/home_find_blue_car.png', name: 'නිල් කාරය', position: const Offset(0.25, 0.75)),
+        HiddenItem(id: 'calendar', imagePath: 'assets/images/home_find_calendar.png', name: 'දින දර්ශනය', position: const Offset(0.1, 0.4)),
+        HiddenItem(id: 'books', imagePath: 'assets/images/home_find_books.png', name: 'පොත්', position: const Offset(0.8, 0.3)),
+        HiddenItem(id: 'pen', imagePath: 'assets/images/home_find_pen.png', name: 'පෑන', position: const Offset(0.5, 0.6)),
       ];
     }
   }
@@ -110,8 +121,9 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final isSchool = widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET';
+    final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
+    final isMarket = widget.mission.themeId == 'THEME_MARKET';
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
@@ -121,41 +133,6 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
       ),
       child: Stack(
         children: [
-          Positioned(
-            top: 20,
-            left: 24,
-            right: 24,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              decoration: BoxDecoration(
-                color: isVillage ? Colors.green.shade900.withOpacity(0.85) : (isSchool ? Colors.indigo.shade900.withOpacity(0.85) : Colors.white.withOpacity(0.95)),
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: [
-                  BoxShadow(color: isVillage ? Colors.tealAccent.withOpacity(0.6) : (isSchool ? Colors.cyanAccent.withOpacity(0.6) : Colors.pinkAccent.withOpacity(0.6)), blurRadius: 20, offset: const Offset(0, 8))
-                ],
-                border: Border.all(color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : Colors.pinkAccent.shade100), width: 4),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.search_rounded, color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : Colors.pinkAccent), size: 32),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      _instruction,
-                      style: TextStyle(
-                        fontSize: 22, 
-                        fontWeight: FontWeight.w900, 
-                        color: (isSchool || isVillage) ? Colors.white : Colors.pink,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          
           LayoutBuilder(
             builder: (context, constraints) {
               return Stack(
@@ -176,32 +153,37 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                           child: Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: isSchool ? Colors.black.withOpacity(0.6) : Colors.white.withOpacity(0.9),
+                              color: (isSchool || isMarket) ? Colors.black.withOpacity(0.6) : Colors.white.withOpacity(0.9),
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: isSchool ? Colors.cyanAccent.withOpacity(0.8) : Colors.pinkAccent.withOpacity(0.8),
+                                  color: isSchool ? Colors.cyanAccent.withOpacity(0.8) : (isMarket ? Colors.orangeAccent.withOpacity(0.8) : Colors.pinkAccent.withOpacity(0.8)),
                                   blurRadius: 15,
                                   spreadRadius: 2,
                                 )
                               ],
-                              border: Border.all(color: isSchool ? Colors.cyanAccent : Colors.pinkAccent, width: 2),
+                              border: Border.all(color: isSchool ? Colors.cyanAccent : (isMarket ? Colors.orangeAccent : Colors.pinkAccent), width: 2),
                             ),
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Icon(
-                                  item.icon,
-                                  color: isSchool ? Colors.cyanAccent : Colors.pink,
-                                  size: 30,
-                                ),
+                                if (item.imagePath != null)
+                                  ClipOval(
+                                    child: Image.asset(item.imagePath!, width: 40, height: 40, fit: BoxFit.cover),
+                                  )
+                                else if (item.icon != null)
+                                  Icon(
+                                    item.icon,
+                                    color: isSchool ? Colors.cyanAccent : (isMarket ? Colors.orangeAccent : Colors.pink),
+                                    size: 30,
+                                  ),
                                 const SizedBox(height: 2),
                                 Text(
                                   item.name,
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold,
-                                    color: isSchool ? Colors.white : Colors.pinkAccent,
+                                    color: (isSchool || isMarket) ? Colors.white : Colors.pinkAccent,
                                   ),
                                 ),
                               ],

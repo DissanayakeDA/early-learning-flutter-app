@@ -1,14 +1,16 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
-
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/next_arrow_button.dart';
+import '../widgets/tap_hint_arrow.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+
+const Color _kThemeColor = Color(0xFFCE93D8);
 
 class MatchNumberBasketScene extends StatefulWidget {
   const MatchNumberBasketScene({super.key});
@@ -17,24 +19,24 @@ class MatchNumberBasketScene extends StatefulWidget {
   State<MatchNumberBasketScene> createState() => _MatchNumberBasketSceneState();
 }
 
-class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with TickerProviderStateMixin {
+class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
+    with TickerProviderStateMixin {
   final int _targetNumber = 5;
   final List<int> _basketCounts = [3, 5, 7];
-  
-  String _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
-  bool _completed = false;
 
-  final Stopwatch _stopwatch = Stopwatch()..start();
+  String _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
+  bool _completed = false;
+  bool _hasInteracted = false;
+  bool _showNextArrow = false;
+
   late final MatchNumberAttempt _attempt;
 
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = MatchNumberAttempt(
       activityId: 'NUM_45_MATCH_NUMBER_BASKET_001',
       previousActivityId: 'NUM_45_COUNT_MANGO_001',
@@ -50,112 +52,158 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene> with Ti
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
   }
 
   @override
   void dispose() {
     _successCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
   void _onBasketAccept(int basketCount) {
     if (_completed) return;
-    
+
+    _hasInteracted = true;
     _attempt.recordDrop(basketCount);
 
     if (basketCount == _targetNumber) {
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා.';
+        _subtitle =
+            'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා.';
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
+      Future.delayed(const Duration(milliseconds: 2200), () {
+        if (!mounted) return;
+        setState(() => _showNextArrow = true);
+      });
     } else {
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.';
+        _subtitle =
+            'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.';
       });
     }
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _completed = false;
+      _hasInteracted = false;
+      _showNextArrow = false;
+      _attempt.attempts = 0;
+      _attempt.wrongDrops = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _attempt.completedAt = null;
+      _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/bird-garden.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
-          ),
-          Container(color: Colors.black.withOpacity(0.1)),
-
-          SafeArea(
-            child: OrientationBuilder(
-              builder: (context, orientation) {
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 16),
-                    Flexible(
-                      child: MascotGuide(
-                        text: _subtitle,
-                        imageAsset: _mascotAsset,
-                      ),
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg4.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(
+                    title: '🍌 අංකයට ගැලපෙමු',
+                    accentColor: _kThemeColor,
+                  ),
+                  const SizedBox(height: 8),
+                  Flexible(
+                    child: MascotGuide(
+                      text: _subtitle,
+                      imageAsset: _mascotAsset,
                     ),
-                    const SizedBox(height: 24),
-                    // Draggable card area
-                    if (!_completed)
-                      SizedBox(
-                        height: 140,
-                        child: Center(
-                          child: Draggable<int>(
-                            data: _targetNumber,
-                            feedback: DragLiftFeedback(child: _buildNumberCard(isDragging: true)),
-                            childWhenDragging: Opacity(
-                              opacity: 0.3,
-                              child: _buildNumberCard(),
+                  ),
+                  const SizedBox(height: 24),
+                  // Draggable card area
+                  if (!_completed)
+                    SizedBox(
+                      height: 140,
+                      child: Center(
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
+                          children: [
+                            Draggable<int>(
+                              data: _targetNumber,
+                              feedback: DragLiftFeedback(
+                                  child: _buildNumberCard(isDragging: true)),
+                              childWhenDragging: Opacity(
+                                opacity: 0.3,
+                                child: _buildNumberCard(),
+                              ),
+                              child: HoverFloat(
+                                  amplitude: 4, child: _buildNumberCard()),
                             ),
-                            child: HoverFloat(amplitude: 4, child: _buildNumberCard()),
-                          ),
+                            if (!_hasInteracted)
+                              Positioned(
+                                top: -58,
+                                child: DragHintArrow(
+                                  visible: !_hasInteracted,
+                                  pointDown: true,
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                    if (_completed) const SizedBox(height: 140), // Placeholder to keep layout stable
-                    
-                    const SizedBox(height: 40),
-                    // Baskets area
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: _basketCounts.map((count) {
-                          return _buildBananaBasket(count);
-                        }).toList(),
+                    ),
+                  if (_completed)
+                    const SizedBox(
+                        height: 140), // Placeholder to keep layout stable
+
+                  const SizedBox(height: 40),
+                  // Baskets area
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 20, horizontal: 12),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: _basketCounts.map((count) {
+                            return _buildBananaBasket(count);
+                          }).toList(),
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 24),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(
-                  onPressed: () => Navigator.of(context)
-                      .pop(_attempt.toResult(_stopwatch.elapsed.inSeconds)),
-                ),
+                  ),
+                  const SizedBox(height: 24),
+                ],
               ),
             ),
-        ],
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+          ],
+        ),
       ),
     );
   }
@@ -229,7 +277,8 @@ class _AnimatedBasket extends StatefulWidget {
   State<_AnimatedBasket> createState() => _AnimatedBasketState();
 }
 
-class _AnimatedBasketState extends State<_AnimatedBasket> with SingleTickerProviderStateMixin {
+class _AnimatedBasketState extends State<_AnimatedBasket>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _bounceCtrl;
   late final Animation<double> _bounceAnim;
 
@@ -263,6 +312,9 @@ class _AnimatedBasketState extends State<_AnimatedBasket> with SingleTickerProvi
 
   @override
   Widget build(BuildContext context) {
+    const double basketW = 90.0;
+    const double bananaSz = 32.0;
+
     return AnimatedBuilder(
       animation: _bounceAnim,
       builder: (context, child) {
@@ -271,64 +323,67 @@ class _AnimatedBasketState extends State<_AnimatedBasket> with SingleTickerProvi
           child: child,
         );
       },
-      child: Stack(
-        alignment: Alignment.bottomCenter,
-        clipBehavior: Clip.none,
-        children: [
-          // The basket container
-          Container(
-            width: 140,
-            height: 120,
-            decoration: BoxDecoration(
-              color: widget.isHovering ? Colors.yellow.withOpacity(0.3) : Colors.transparent,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Stack(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        decoration: BoxDecoration(
+          color: widget.isHovering
+              ? Colors.yellow.withOpacity(0.3)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Stack(
               clipBehavior: Clip.none,
-              alignment: Alignment.bottomCenter,
+              alignment: Alignment.center,
               children: [
-                // Basket image
                 Image.asset(
                   'assets/images/math-func/basket.png',
-                  width: 140,
-                  height: 100,
+                  width: basketW,
+                  height: basketW * 0.7,
                   fit: BoxFit.contain,
                   errorBuilder: (_, __, ___) => Container(
-                    width: 140, height: 80, color: Colors.orange[200],
+                    width: basketW,
+                    height: basketW * 0.6,
+                    color: Colors.orange[200],
                     alignment: Alignment.center,
-                    child: const Text('Basket', style: TextStyle(color: Colors.brown)),
+                    child: const Text('Basket',
+                        style: TextStyle(color: Colors.brown)),
                   ),
                 ),
-                // Bananas stacked inside/above basket
-                Positioned(
-                  bottom: 40,
-                  child: Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: -10, // overlap slightly
-                    children: List.generate(widget.bananaCount, (index) {
-                      return Image.asset(
-                        'assets/images/math-func/banana.png',
-                        width: 40,
-                        height: 40,
-                        errorBuilder: (_, __, ___) => const Icon(Icons.star, color: Colors.yellow),
-                      );
-                    }),
+                if (widget.isMatched)
+                  const Positioned(
+                    top: -20,
+                    child: Icon(
+                      Icons.check_circle,
+                      color: Colors.greenAccent,
+                      size: 36,
+                      shadows: [Shadow(color: Colors.black26, blurRadius: 8)],
+                    ),
                   ),
-                ),
               ],
             ),
-          ),
-          if (widget.isMatched)
-            const Positioned(
-              top: -20,
-              child: Icon(
-                Icons.check_circle,
-                color: Colors.greenAccent,
-                size: 48,
-                shadows: [Shadow(color: Colors.black26, blurRadius: 8)],
+            const SizedBox(width: 8),
+            Expanded(
+              child: Wrap(
+                alignment: WrapAlignment.start,
+                spacing: -bananaSz * 0.25,
+                runSpacing: -bananaSz * 0.1,
+                children: List.generate(widget.bananaCount, (index) {
+                  return Image.asset(
+                    'assets/images/math-func/banana.png',
+                    width: bananaSz,
+                    height: bananaSz,
+                    errorBuilder: (_, __, ___) =>
+                        const Icon(Icons.star, color: Colors.yellow),
+                  );
+                }),
               ),
             ),
-        ],
+          ],
+        ),
       ),
     );
   }

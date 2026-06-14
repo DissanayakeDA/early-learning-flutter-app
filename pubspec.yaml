@@ -27,6 +27,7 @@ dependencies:
   archive: ^4.0.9
   audioplayers: ^6.7.1
   file_picker: ^11.0.2
+  confetti: ^0.8.0
 
 dev_dependencies:
   flutter_test:
@@ -43,6 +44,7 @@ flutter:
     - assets/images/background/
     - assets/images/login-signup/
     - assets/images/math-func/
+    - assets/images/math-func/videos/
     - assets/images/story_01/
     - assets/images/story_02/
     - assets/images/story_03/

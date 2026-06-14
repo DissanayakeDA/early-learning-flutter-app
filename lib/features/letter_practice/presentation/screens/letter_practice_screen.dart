@@ -228,8 +228,7 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                   minHeight: constraints.maxHeight,
                                 ),
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       selectedLetter.displayName,
@@ -281,23 +280,20 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                             borderRadius:
                                                 BorderRadius.circular(28),
                                             child: GestureDetector(
-                                              behavior:
-                                                  HitTestBehavior.opaque,
-                                              onTap: () => _openTracing(
-                                                  selectedLetter),
+                                              behavior: HitTestBehavior.opaque,
+                                              onTap: () =>
+                                                  _openTracing(selectedLetter),
                                               onPanStart: _handlePanStart,
                                               onPanUpdate: _handlePanUpdate,
                                               onPanEnd: _handlePanEnd,
                                               child: CustomPaint(
-                                                painter:
-                                                    LetterPracticePainter(
+                                                painter: LetterPracticePainter(
                                                   letter: selectedLetter,
                                                   tracePoints: _tracePoints,
                                                   activeStrokeIndex:
                                                       _activeStrokeIndex,
                                                 ),
-                                                child:
-                                                    const SizedBox.expand(),
+                                                child: const SizedBox.expand(),
                                               ),
                                             ),
                                           ),
@@ -316,8 +312,7 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                           padding: const EdgeInsets.symmetric(
                                               vertical: 16),
                                         ),
-                                        icon: const Icon(
-                                            Icons.draw_rounded),
+                                        icon: const Icon(Icons.draw_rounded),
                                         label: const Text(
                                           'Learn to write',
                                           style: TextStyle(
@@ -342,8 +337,8 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                         const Spacer(),
                                         TextButton.icon(
                                           onPressed: _clearTrace,
-                                          icon: const Icon(
-                                              Icons.refresh_rounded),
+                                          icon:
+                                              const Icon(Icons.refresh_rounded),
                                           label: const Text('Clear trace'),
                                         ),
                                       ],

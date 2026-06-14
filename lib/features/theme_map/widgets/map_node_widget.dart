@@ -62,6 +62,7 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with SingleTickerProvider
     final l10n = AppLocalizations.of(context);
     switch (key) {
       case 'myHome': return l10n?.myHome ?? 'My Home';
+      case 'mySchool': return l10n?.mySchool ?? 'My School';
       case 'theMarket': return l10n?.theMarket ?? 'The Market';
       case 'myVillage': return l10n?.myVillage ?? 'My Village';
       default: return key;

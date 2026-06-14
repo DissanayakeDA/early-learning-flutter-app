@@ -148,7 +148,8 @@ class _InfoCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFF12B886).withValues(alpha: 0.22), width: 2),
+        border: Border.all(
+            color: const Color(0xFF12B886).withValues(alpha: 0.22), width: 2),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.06),

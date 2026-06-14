@@ -1,45 +1,6 @@
 enum AttemptStatus { emerging, developing, achieved }
 
-/// What a finished numeracy scene hands back to its level-list screen so the
-/// real number of tries, wrong attempts, and time taken can reach the backend
-/// analytics (instead of the old hardcoded tries:1 / fails:0 / duration:0).
-class MathActivityResult {
-  final int tries;
-  final int fails;
-  final int durationSeconds;
-  final AttemptStatus status;
-
-  const MathActivityResult({
-    required this.tries,
-    required this.fails,
-    required this.durationSeconds,
-    required this.status,
-  });
-
-  /// Combine this scene's result with the next scene's in a chain (e.g.
-  /// count → match, pattern continue → fix → create). Tries, fails and time add
-  /// up; the overall status is the weakest of the two (a struggle anywhere in
-  /// the chain should show through to the parent).
-  MathActivityResult merge(MathActivityResult? next) {
-    if (next == null) return this;
-    final worst = status.index <= next.status.index ? status : next.status;
-    return MathActivityResult(
-      tries: tries + next.tries,
-      fails: fails + next.fails,
-      durationSeconds: durationSeconds + next.durationSeconds,
-      status: worst,
-    );
-  }
-}
-
 class BirdFeedingAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String concept;
@@ -87,13 +48,6 @@ class BirdFeedingAttempt {
 }
 
 class SortingAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String concept;
@@ -138,13 +92,6 @@ class SortingAttempt {
 }
 
 class ShapeAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String concept;
@@ -186,15 +133,6 @@ class ShapeAttempt {
 }
 
 class ActivityAttempt {
-  // Each call to recordAnswer (right or wrong) increments [attempts], and the
-  // activity only finishes on a correct answer, so wrong answers = attempts-1.
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: attempts > 0 ? attempts : 1,
-        fails: attempts > 0 ? attempts - 1 : 0,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String concept;
@@ -235,13 +173,6 @@ class ActivityAttempt {
 }
 
 class CountAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongAnswers + 1,
-        fails: wrongAnswers,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -297,13 +228,6 @@ class CountAttempt {
 }
 
 class MatchNumberAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String previousActivityId;
   final String ageBand;
@@ -364,13 +288,6 @@ class MatchNumberAttempt {
 }
 
 class SortColorAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -428,13 +345,6 @@ class SortColorAttempt {
 }
 
 class ShapeThreeSidesAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongTaps + 1,
-        fails: wrongTaps,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -486,13 +396,6 @@ class ShapeThreeSidesAttempt {
 }
 
 class BuildPlaygroundShapesAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -550,13 +453,6 @@ class BuildPlaygroundShapesAttempt {
 }
 
 class ShapeHuntAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongTaps + 1,
-        fails: wrongTaps,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -617,13 +513,6 @@ class ShapeHuntAttempt {
 }
 
 class SortShapeAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -681,13 +570,6 @@ class SortShapeAttempt {
 }
 
 class PatternContinueAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongActions + 1,
-        fails: wrongActions,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -740,13 +622,6 @@ class PatternContinueAttempt {
 }
 
 class PatternFixAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongActions + 1,
-        fails: wrongActions,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -799,13 +674,6 @@ class PatternFixAttempt {
 }
 
 class PatternCreateAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongActions + 1,
-        fails: wrongActions,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;
@@ -831,7 +699,7 @@ class PatternCreateAttempt {
     attempts++;
     correctActions++;
     wrongActions += mistakes;
-    
+
     if (mistakes <= 1) {
       status = AttemptStatus.achieved;
     } else if (mistakes <= 3) {
@@ -856,13 +724,6 @@ class PatternCreateAttempt {
 }
 
 class PositionAttempt {
-  MathActivityResult toResult(int durationSeconds) => MathActivityResult(
-        tries: wrongDrops + 1,
-        fails: wrongDrops,
-        durationSeconds: durationSeconds,
-        status: status,
-      );
-
   final String activityId;
   final String ageBand;
   final String zone;

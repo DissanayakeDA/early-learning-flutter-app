@@ -3,8 +3,10 @@ import 'package:flutter/material.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
+import '../auth/presentation/widgets/auth_background.dart';
+import '../auth/presentation/widgets/auth_card.dart';
+import '../auth/presentation/widgets/kid_button.dart';
 import 'teacher_roster_screen.dart';
-import 'widgets/teacher_kit.dart';
 
 /// Home screen for TEACHER accounts. Shows the teacher's profile and lets them
 /// edit the number of children they manage (the only field a teacher may change
@@ -104,98 +106,83 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return PlayfulScaffold(
-      title: 'ගුරු මැදිරිය',
-      titleEmoji: '🍎',
-      showBack: false,
-      children: [
-        if (_loading)
-          const Padding(
-            padding: EdgeInsets.only(top: 80),
-            child: CircularProgressIndicator(
-              valueColor: AlwaysStoppedAnimation(Colors.white),
-            ),
-          )
-        else if (_error != null)
-          _ErrorView(message: _error!, onRetry: _load)
-        else
-          ..._buildContent(),
-      ],
+    return Scaffold(
+      body: AuthBackground(
+        child: AuthCard(
+          maxWidth: 520,
+          child: _loading
+              ? const Padding(
+                  padding: EdgeInsets.all(40),
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation(Color(0xFF0D8B6F)),
+                  ),
+                )
+              : _error != null
+                  ? _ErrorView(message: _error!, onRetry: _load)
+                  : _buildContent(),
+        ),
+      ),
     );
   }
 
-  List<Widget> _buildContent() {
+  Widget _buildContent() {
     final teacher = _teacher!;
-    return [
-      // Profile card
-      PlayfulCard(
-        accent: kOrangeAccent,
-        child: Column(
-          children: [
-            const EmojiBadge(emoji: '🧑‍🏫'),
-            const SizedBox(height: 12),
-            Text(
-              teacher.name,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.w900,
-                color: kGreenDark,
-              ),
-            ),
-            const SizedBox(height: 2),
-            Text(
-              'Teacher • ගුරුවරයා',
-              style: TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w700,
-                color: Colors.black.withValues(alpha: 0.5),
-              ),
-            ),
-            const SizedBox(height: 18),
-            _InfoRow(
-                icon: Icons.email_rounded,
-                label: 'Email',
-                value: teacher.email),
-            if (teacher.phone != null)
-              _InfoRow(
-                  icon: Icons.phone_rounded,
-                  label: 'Phone',
-                  value: teacher.phone!),
-            _InfoRow(
-              icon: Icons.school_rounded,
-              label: 'Institute',
-              value: teacher.instituteName ?? '—',
-            ),
-          ],
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const CircleAvatar(
+          radius: 34,
+          backgroundColor: Color(0xFFD8F5EC),
+          child: Text('🧑‍🏫', style: TextStyle(fontSize: 34)),
         ),
-      ),
-      const SizedBox(height: 16),
-      _ChildrenCard(count: teacher.maxChildren, onEdit: _editChildren),
-      const SizedBox(height: 16),
-      GoActionCard(
-        title: 'සිසු ලැයිස්තුව',
-        subtitle: 'Student roster',
-        emoji: '📋',
-        primary: kOrange,
-        accent: kOrangeAccent,
-        onTap: _openRoster,
-      ),
-      const SizedBox(height: 14),
-      GoActionCard(
-        title: 'ඉවත් වන්න',
-        subtitle: 'Log out',
-        emoji: '👋',
-        primary: kPurple,
-        accent: kBlueAccent,
-        goLabel: 'logout',
-        onTap: _logout,
-      ),
-      const SizedBox(height: 18),
-      const MascotWelcome(
-        message: 'ආයුබෝවන් ගුරුතුමනි! ඔබේ පන්තිය මෙතැනින් කළමනාකරණය කරන්න. 🎉',
-      ),
-    ];
+        const SizedBox(height: 14),
+        Text(
+          teacher.name,
+          textAlign: TextAlign.center,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: Color(0xFF0D8B6F),
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          'Teacher • ගුරුවරයා',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w600,
+            color: Colors.black.withValues(alpha: 0.5),
+          ),
+        ),
+        const SizedBox(height: 22),
+        _InfoRow(icon: Icons.email_rounded, label: 'Email', value: teacher.email),
+        if (teacher.phone != null)
+          _InfoRow(
+              icon: Icons.phone_rounded, label: 'Phone', value: teacher.phone!),
+        _InfoRow(
+          icon: Icons.school_rounded,
+          label: 'Institute',
+          value: teacher.instituteName ?? '—',
+        ),
+        const SizedBox(height: 14),
+        _ChildrenCard(
+          count: teacher.maxChildren,
+          onEdit: _editChildren,
+        ),
+        const SizedBox(height: 16),
+        KidButton(
+          label: 'Student roster  •  සිසු ලැයිස්තුව',
+          icon: Icons.groups_2_rounded,
+          onPressed: _openRoster,
+        ),
+        const SizedBox(height: 24),
+        KidButton(
+          label: 'Log out  •  ඉවත් වන්න',
+          icon: Icons.logout_rounded,
+          onPressed: _logout,
+        ),
+      ],
+    );
   }
 }
 
@@ -207,17 +194,17 @@ class _ChildrenCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlayfulCard(
-      accent: kBannerBorder,
-      padding: const EdgeInsets.all(16),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF3D6),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFFFE0A3), width: 2),
+      ),
       child: Row(
         children: [
-          const EmojiBadge(
-            emoji: '👨‍👩‍👧‍👦',
-            primary: Color(0xFFFF8F00),
-            accent: Color(0xFFFFC861),
-            size: 58,
-          ),
+          const Icon(Icons.groups_rounded, color: Color(0xFFFF8F00), size: 30),
           const SizedBox(width: 14),
           Expanded(
             child: Column(
@@ -227,15 +214,15 @@ class _ChildrenCard extends StatelessWidget {
                   'Children you manage',
                   style: TextStyle(
                     fontSize: 12,
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: Colors.black.withValues(alpha: 0.55),
                   ),
                 ),
                 Text(
                   '$count',
                   style: const TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
                     color: Color(0xFFB36A00),
                   ),
                 ),
@@ -247,10 +234,10 @@ class _ChildrenCard extends StatelessWidget {
             icon: const Icon(Icons.edit_rounded, size: 18),
             label: const Text('Edit'),
             style: OutlinedButton.styleFrom(
-              foregroundColor: kGreenDark,
-              side: const BorderSide(color: kGreenDark, width: 2),
-              shape:
-                  RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+              foregroundColor: const Color(0xFF0D8B6F),
+              side: const BorderSide(color: Color(0xFF0D8B6F), width: 1.5),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14)),
             ),
           ),
         ],
@@ -339,7 +326,7 @@ class _EditChildrenSheetState extends State<_EditChildrenSheet> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: kGreenDark,
+              color: Color(0xFF0D8B6F),
             ),
           ),
           const SizedBox(height: 18),
@@ -373,7 +360,7 @@ class _EditChildrenSheetState extends State<_EditChildrenSheet> {
             ],
           ),
           const SizedBox(height: 22),
-          WideButton(
+          KidButton(
             label: 'Save  •  සුරකින්න',
             icon: Icons.check_rounded,
             onPressed: () => Navigator.of(context).pop(_value),
@@ -415,22 +402,20 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PlayfulCard(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline_rounded,
-              color: Color(0xFFE57373), size: 48),
-          const SizedBox(height: 12),
-          Text(message, textAlign: TextAlign.center),
-          const SizedBox(height: 18),
-          WideButton(
-            label: 'Retry  •  නැවත',
-            icon: Icons.refresh_rounded,
-            onPressed: onRetry,
-          ),
-        ],
-      ),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Icon(Icons.error_outline_rounded,
+            color: Color(0xFFE57373), size: 48),
+        const SizedBox(height: 12),
+        Text(message, textAlign: TextAlign.center),
+        const SizedBox(height: 18),
+        KidButton(
+          label: 'Retry  •  නැවත',
+          icon: Icons.refresh_rounded,
+          onPressed: onRetry,
+        ),
+      ],
     );
   }
 }

@@ -10,8 +10,9 @@ import '../screens/mission_screen.dart';
 class ListeningMissionWidget extends ConsumerStatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
+  final VoidCallback? onError;
 
-  const ListeningMissionWidget({Key? key, required this.mission, required this.onProgress}) : super(key: key);
+  const ListeningMissionWidget({Key? key, required this.mission, required this.onProgress, this.onError}) : super(key: key);
 
   @override
   ConsumerState<ListeningMissionWidget> createState() => _ListeningMissionWidgetState();
@@ -54,14 +55,19 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
       _correctAnswerIndex = 1; // Rooster
       _instruction = "ගමේ ශබ්දය අහලා\nහරි පින්තූරය තෝරන්න.";
     } else {
-      _spokenWord = "දොර";
+      _spokenWord = "අල්මාරිය";
       _options = [
         Icons.kitchen_rounded,
         Icons.door_front_door_rounded,
         Icons.chair_rounded,
       ];
-      _correctAnswerIndex = 1;
-      _instruction = "ශබ්දය අහලා හරි පින්තූරය තෝරන්න.";
+      _optionImages = [
+        'assets/images/home_listen_wardrobe.png',
+        'assets/images/home_listen_door.png',
+        'assets/images/home_listen_sofa.png',
+      ];
+      _correctAnswerIndex = 0;
+      _instruction = "ශබ්දය අහලා හරි\nපින්තූරය තෝරන්න.";
     }
   }
 
@@ -88,9 +94,11 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
       } else {
         await audioService.playAssetAudio('audio/cow.mp3');
       }
-      await Future.delayed(const Duration(seconds: 2));
+      await Future.delayed(const Duration(seconds: 1));
     } else {
-      await _flutterTts.speak(_spokenWord);
+      final audioService = ref.read(audioPlaybackProvider);
+      await audioService.playAssetAudio('audio/almariya.mp3');
+      await Future.delayed(const Duration(seconds: 1));
     }
     
     if (mounted) setState(() => _isPlaying = false);
@@ -137,18 +145,11 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
         );
       });
     } else {
-      showDialog(
-        context: context,
-        builder: (_) => FeedbackPopup(
-          isSuccess: false,
-          onAction: () {
-            ref.read(audioPlaybackProvider).stop();
-            setState(() {
-              _isCorrectAnswerChosen = null;
-            });
-          },
-        ),
-      );
+      ref.read(audioPlaybackProvider).stop();
+      setState(() {
+        _isCorrectAnswerChosen = null;
+      });
+      widget.onError?.call();
     }
   }
 
@@ -172,38 +173,6 @@ class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            decoration: BoxDecoration(
-              color: isSchool ? Colors.white.withOpacity(0.1) : Colors.white,
-              borderRadius: BorderRadius.circular(30),
-              boxShadow: isSchool ? [
-                BoxShadow(color: Colors.cyanAccent.withOpacity(0.4), blurRadius: 20)
-              ] : const [BoxShadow(color: Colors.black12, blurRadius: 10, offset: Offset(0, 4))],
-              border: Border.all(color: isSchool ? Colors.cyanAccent : Colors.lightBlue.shade300, width: 3),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.hearing_rounded, color: isSchool ? Colors.cyanAccent : Colors.lightBlue, size: 32),
-                const SizedBox(width: 12),
-                Flexible(
-                  child: Text(
-                    _instruction,
-                    style: TextStyle(
-                      fontSize: 26, 
-                      fontWeight: FontWeight.w900, 
-                      color: isSchool ? Colors.white : Colors.blueAccent,
-                      height: 1.3,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          
           const SizedBox(height: 40),
           
           GestureDetector(

@@ -13,10 +13,12 @@ class AmaliFeelingQuestionScene extends StatefulWidget {
   final SelAttempt attempt;
 
   @override
-  State<AmaliFeelingQuestionScene> createState() => _AmaliFeelingQuestionSceneState();
+  State<AmaliFeelingQuestionScene> createState() =>
+      _AmaliFeelingQuestionSceneState();
 }
 
-class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> with TickerProviderStateMixin {
+class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene>
+    with TickerProviderStateMixin {
   String? _selectedAnswer;
   bool _isCorrect = false;
   String _guideText = 'අමාලිට කොහොම දැනෙනවාද?';
@@ -25,7 +27,8 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
   @override
   void initState() {
     super.initState();
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 800));
   }
 
   @override
@@ -46,7 +49,8 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
         _sparkleCtrl.forward(from: 0);
       } else {
         _guideText = 'තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.';
-        widget.attempt.recordEmotionAttempt(answer == 'සතුටුයි' ? 'happy' : 'angry', false);
+        widget.attempt.recordEmotionAttempt(
+            answer == 'සතුටුයි' ? 'happy' : 'angry', false);
       }
     });
   }
@@ -65,13 +69,12 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
       backgroundColor: const Color(0xFFE1F5FE), // Soft blue background
       body: Stack(
         children: [
-
           SafeArea(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 const SizedBox(height: 16),
-                
+
                 // Top guide
                 Row(
                   mainAxisAlignment: MainAxisAlignment.end,
@@ -83,9 +86,9 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
                     const SizedBox(width: 16),
                   ],
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Perfectly resized center image, bigger and without white border
                 Expanded(
                   flex: 3,
@@ -106,9 +109,9 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
                     ),
                   ),
                 ),
-                
+
                 const SizedBox(height: 16),
-                
+
                 // Bottom answer cards
                 Expanded(
                   flex: 2,
@@ -118,7 +121,7 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         PhotoAnswerCard(
-                          imageAsset: null, 
+                          imageAsset: null,
                           label: 'සතුටුයි 😄',
                           isSelected: _selectedAnswer == 'සතුටුයි',
                           onTap: () => _onAnswerSelected('සතුටුයි'),
@@ -129,7 +132,7 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
                           clipBehavior: Clip.none,
                           children: [
                             PhotoAnswerCard(
-                              imageAsset: null, 
+                              imageAsset: null,
                               label: 'දුකයි 😢',
                               isSelected: _selectedAnswer == 'දුකයි',
                               onTap: () => _onAnswerSelected('දුකයි'),
@@ -142,7 +145,8 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
                                     top: -40 * (1 - _sparkleCtrl.value),
                                     child: Opacity(
                                       opacity: 1 - _sparkleCtrl.value,
-                                      child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
+                                      child: const Icon(Icons.star_rounded,
+                                          color: Colors.amber, size: 80),
                                     ),
                                   );
                                 },
@@ -151,7 +155,7 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
                         ),
                         const SizedBox(width: 24),
                         PhotoAnswerCard(
-                          imageAsset: null, 
+                          imageAsset: null,
                           label: 'තරහයි 😠',
                           isSelected: _selectedAnswer == 'තරහයි',
                           onTap: () => _onAnswerSelected('තරහයි'),
@@ -163,7 +167,7 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene> w
               ],
             ),
           ),
-          
+
           // Next Button
           if (_isCorrect)
             Positioned(

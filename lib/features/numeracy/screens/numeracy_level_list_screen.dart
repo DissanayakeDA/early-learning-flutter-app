@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'flower_count_scene.dart';
@@ -9,10 +11,10 @@ import 'build_shape_house_scene.dart';
 
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
-import '../models/activity_attempt.dart';
 import '../models/math_level_progress.dart';
 import '../models/math_summary.dart';
 import '../widgets/bright_steps_level_map.dart';
+import '../widgets/math_loading_transition.dart';
 
 /// Maps each playable scene to its backend `MathActivity.slug`, in the same
 /// order as the seeded `order` field (0-based).
@@ -49,7 +51,8 @@ class NumeracyLevelListScreen extends StatefulWidget {
   const NumeracyLevelListScreen({super.key});
 
   @override
-  State<NumeracyLevelListScreen> createState() => _NumeracyLevelListScreenState();
+  State<NumeracyLevelListScreen> createState() =>
+      _NumeracyLevelListScreenState();
 }
 
 class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
@@ -68,7 +71,6 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   String? _childId;
   List<MathLevelProgress> _progress = const [];
   MathSummary? _summary;
-  bool _loading = true;
 
   @override
   void initState() {
@@ -77,15 +79,14 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   }
 
   Future<void> _loadProgress() async {
-    setState(() => _loading = true);
     try {
       final user = await _authService.me();
       final childId = await _authService.activeChildId(user);
       if (childId == null) {
+        if (!mounted) return;
         setState(() {
           _childId = null;
           _progress = const [];
-          _loading = false;
         });
         return;
       }
@@ -96,148 +97,89 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
         _childId = childId;
         _progress = progress;
         _summary = summary;
-        _loading = false;
       });
     } catch (_) {
-      if (!mounted) return;
-      setState(() => _loading = false);
+      // Ignore — level map renders with defaults/optimistic state.
     }
   }
 
   Future<bool> _onLevelTap(int index) async {
-    if (_loading) return false;
     if (index >= _kLevelSlugs.length) return false;
 
-    // Scenes wired for analytics return a [MathActivityResult]; the others
-    // still return a bare `true` until they're migrated.
-    final result = await Navigator.of(context).push<Object?>(
-      MaterialPageRoute(builder: (_) => _sceneBuilders[index]()),
-    );
-
-    final attempt = result is MathActivityResult ? result : null;
-    final completed = attempt != null || result == true;
-    if (!completed) return false;
-
-    if (_childId != null) {
-      try {
-        final p = _progress.cast<MathLevelProgress?>().firstWhere(
-          (prog) => prog?.slug == _kLevelSlugs[index],
-          orElse: () => null,
-        );
-        final actId = p?.activityId ?? _kLevelSlugs[index];
-        await _mathService.completeActivity(
-          _childId!,
-          actId,
-          tries: attempt?.tries ?? 1,
-          fails: attempt?.fails ?? 0,
-          durationSeconds: attempt?.durationSeconds ?? 0,
-        );
-      } catch (_) {
-        // Ignore network errors — progress will reconcile on next load.
-      }
-      await _loadProgress();
-    }
-
-    if (index == _kLevelSlugs.length - 1 && mounted) {
-      await _showJourneyComplete();
-    }
-    return true;
-  }
-
-  Future<void> _showJourneyComplete() async {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (dialogContext) => Dialog(
-        backgroundColor: Colors.transparent,
-        insetPadding: const EdgeInsets.all(28),
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(28),
-            boxShadow: const [
-              BoxShadow(color: Color(0x40000000), blurRadius: 20, offset: Offset(0, 10)),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text('🏆', style: TextStyle(fontSize: 56)),
-              const SizedBox(height: 12),
-              const Text(
-                'ඔබ සියලු ක්‍රීඩා නිම කළා!',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: Color(0xFF6A1B9A)),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'සමුච්චිත ලකුණු: ${_summary?.points ?? 0} ⭐',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: Color(0xFFE65100)),
-              ),
-              const SizedBox(height: 22),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF8E24AA),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                  ),
-                  onPressed: () {
-                    Navigator.of(dialogContext).pop();
-                    Navigator.of(context).pop();
-                  },
-                  child: const Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text('ඊළඟට', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900)),
-                      SizedBox(width: 6),
-                      Icon(Icons.arrow_forward_rounded),
-                    ],
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
+    final completed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => MathLoadingTransition(child: _sceneBuilders[index]()),
       ),
     );
+
+    if (completed != true) return false;
+
+    // Optimistically mark this level (and unlock the next) immediately so
+    // the level map updates without waiting on the network.
+    final slug = _kLevelSlugs[index];
+    setState(() {
+      _progress = _progress.map((p) {
+        if (p.slug == slug) {
+          return MathLevelProgress(
+            activityId: p.activityId,
+            slug: p.slug,
+            title: p.title,
+            order: p.order,
+            completed: true,
+            unlocked: true,
+            stars: p.stars,
+          );
+        }
+        if (index + 1 < _kLevelSlugs.length &&
+            p.slug == _kLevelSlugs[index + 1]) {
+          return MathLevelProgress(
+            activityId: p.activityId,
+            slug: p.slug,
+            title: p.title,
+            order: p.order,
+            completed: p.completed,
+            unlocked: true,
+            stars: p.stars,
+          );
+        }
+        return p;
+      }).toList();
+    });
+
+    if (_childId != null) {
+      final p = _progress.cast<MathLevelProgress?>().firstWhere(
+            (prog) => prog?.slug == slug,
+            orElse: () => null,
+          );
+      final actId = p?.activityId ?? slug;
+      // Fire-and-forget — the optimistic update above already reflects the
+      // new state; reconcile with the backend in the background.
+      unawaited(_mathService.completeActivity(_childId!, actId).then((_) {
+        if (mounted) _loadProgress();
+      }).catchError((_) {
+        // Ignore network errors — progress will reconcile on next load.
+      }));
+    }
+
+    return true;
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_loading && _progress.isEmpty) {
-      return Scaffold(
-        backgroundColor: const Color(0xFF5BA3D9),
-        body: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: const [
-              CircularProgressIndicator(color: Colors.white),
-              SizedBox(height: 16),
-              Text('මදක් රැඳී සිටින්න...', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-            ],
-          ),
-        ),
-      );
-    }
-
     final levels = List.generate(_kLevelSlugs.length, (i) {
       final slug = _kLevelSlugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
-        (prog) => prog?.slug == slug,
-        orElse: () => null,
-      );
+            (prog) => prog?.slug == slug,
+            orElse: () => null,
+          );
 
       bool prevCompleted = false;
       if (i > 0) {
         final prevSlug = _kLevelSlugs[i - 1];
         final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
-          (prog) => prog?.slug == prevSlug,
-          orElse: () => null,
-        );
+              (prog) => prog?.slug == prevSlug,
+              orElse: () => null,
+            );
         prevCompleted = prevP?.completed ?? false;
       }
 
@@ -259,6 +201,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
       onLevelTap: _onLevelTap,
       childName: _summary?.childName,
       points: _summary?.points,
+      backgroundImageAsset: 'assets/images/math-func/3-4bg.svg',
     );
   }
 }

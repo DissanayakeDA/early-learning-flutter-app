@@ -18,7 +18,8 @@ class MathService {
   final AuthService _authService;
 
   /// GET /math/progress/:childId?track=age_3_4|age_4_5
-  Future<List<MathLevelProgress>> fetchProgress(String childId, {String track = 'age_3_4'}) async {
+  Future<List<MathLevelProgress>> fetchProgress(String childId,
+      {String track = 'age_3_4'}) async {
     final json = await _get('/math/progress/$childId?track=$track');
     final list = json as List<dynamic>;
     return list
@@ -33,23 +34,8 @@ class MathService {
   }
 
   /// POST /math/progress/:childId/complete
-  ///
-  /// [tries]/[fails]/[durationSeconds] carry the real attempt data so the
-  /// parent analytics report reflects wrong attempts and time taken instead of
-  /// the old hardcoded 1 / 0 / 0.
-  Future<void> completeActivity(
-    String childId,
-    String activityId, {
-    int tries = 1,
-    int fails = 0,
-    int durationSeconds = 0,
-  }) async {
-    await _post('/math/progress/$childId/complete', {
-      'activityId': activityId,
-      'tries': tries,
-      'fails': fails,
-      'durationSeconds': durationSeconds,
-    });
+  Future<void> completeActivity(String childId, String activityId) async {
+    await _post('/math/progress/$childId/complete', {'activityId': activityId});
   }
 
   // ── Internals ────────────────────────────────────────────────────────────
@@ -83,8 +69,7 @@ class MathService {
   }
 
   dynamic _decode(http.Response response) {
-    final decoded =
-        response.body.isNotEmpty ? jsonDecode(response.body) : null;
+    final decoded = response.body.isNotEmpty ? jsonDecode(response.body) : null;
 
     if (response.statusCode >= 200 && response.statusCode < 300) {
       return decoded;
@@ -95,7 +80,8 @@ class MathService {
     if (message is List) {
       throw MathServiceException(message.map((e) => e.toString()).join('\n'));
     }
-    throw MathServiceException('Something went wrong (HTTP ${response.statusCode}).');
+    throw MathServiceException(
+        'Something went wrong (HTTP ${response.statusCode}).');
   }
 }
 

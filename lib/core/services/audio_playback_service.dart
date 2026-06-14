@@ -7,6 +7,8 @@ final audioPlaybackProvider = Provider<AudioPlaybackService>((ref) {
 
 class AudioPlaybackService {
   final AudioPlayer _player = AudioPlayer();
+  
+  Stream<void> get onPlayerComplete => _player.onPlayerComplete;
 
   /// Plays an audio file from the assets directory (e.g., 'audio/story_01/prompt.mp3')
   Future<void> playAssetAudio(String assetPath) async {

@@ -9,14 +9,15 @@ import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
-import '../parent_dashboard/parent_dashboard_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
 import '../theme_map/screens/theme_map_screen.dart';
+import 'adventure_menu_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
+import '../themes/presentation/screens/theme_list_screen.dart';
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
 /// home screen is portrait so it reads like a friendly storybook cover: a full
@@ -92,10 +93,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Opens [screen]. Stories are designed for landscape, so we flip there and
   /// back; everything returns to portrait once we're home again.
-  Future<void> _open(Widget screen, {required bool landscape}) async {
+  Future<void> _open(Widget screen, {required bool landscape, String? routeName}) async {
     if (landscape) _setLandscape();
     await Navigator.of(context).push(
       PageRouteBuilder(
+        settings: routeName != null ? RouteSettings(name: routeName) : null,
         pageBuilder: (_, __, ___) => screen,
         transitionsBuilder: (_, anim, __, child) {
           final curved = CurvedAnimation(parent: anim, curve: Curves.easeOut);
@@ -186,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onMaths: () => _open(
                           const NumeracyAgeSelectionScreen(),
-                          landscape: true,
+                          landscape: false,
                         ),
                         onHealthyHabits: () => _open(
                           const ActivityRouterScreen(
@@ -198,9 +200,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
                           landscape: true,
+                          routeName: '/feelings-home',
                         ),
                         onAdventure: () => _open(
-                          const ThemeMapScreen(),
+                          const AdventureMenuScreen(),
                           landscape: false,
                         ),
                         onLittleExplorer: () => _open(
@@ -232,7 +235,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 child: _CornerMenu(
                   open: _menuOpen,
                   onToggle: _toggleMenu,
-                  onReports: () => _openFromMenu(const ParentDashboardScreen()),
                   onProfile: () => _openFromMenu(const ProfileScreen()),
                   onSettings: () => _openFromMenu(const SettingsScreen()),
                 ),
@@ -254,14 +256,12 @@ class _CornerMenu extends StatelessWidget {
   const _CornerMenu({
     required this.open,
     required this.onToggle,
-    required this.onReports,
     required this.onProfile,
     required this.onSettings,
   });
 
   final bool open;
   final VoidCallback onToggle;
-  final VoidCallback onReports;
   final VoidCallback onProfile;
   final VoidCallback onSettings;
 
@@ -317,13 +317,6 @@ class _CornerMenu extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.end,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      _MenuAction(
-                        icon: Icons.insights_rounded,
-                        label: 'වාර්තා',
-                        colors: const [Color(0xFFFFA94D), Color(0xFFE8590C)],
-                        onTap: onReports,
-                      ),
-                      const SizedBox(height: 10),
                       _MenuAction(
                         icon: Icons.person_rounded,
                         label: 'ගිණුම',
@@ -597,10 +590,10 @@ class _ActivityGrid extends StatelessWidget {
       _ActivityTile(
         emoji: '🤗',
         title: 'මගේ හිත',
-        subtitle: 'සහ යාළුවෝ',
+        subtitle: '',
         colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
-        phase: 2.0,
-        delayMs: 480,
+        phase: 2.5,
+        delayMs: 600,
         onTap: onFeelings,
       ),
       _ActivityTile(
@@ -608,8 +601,8 @@ class _ActivityGrid extends StatelessWidget {
         title: 'වික්‍රමය',
         subtitle: 'ලෝකය',
         colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
-        phase: 2.5,
-        delayMs: 600,
+        phase: 3.0,
+        delayMs: 720,
         onTap: onAdventure,
       ),
       _ActivityTile(
@@ -617,8 +610,8 @@ class _ActivityGrid extends StatelessWidget {
         title: 'පුංචි ගවේෂකයා',
         subtitle: 'පරිසරය සහ STEAM',
         colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
-        phase: 3.0,
-        delayMs: 720,
+        phase: 3.5,
+        delayMs: 840,
         onTap: onLittleExplorer,
       ),
     ];
