@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -24,6 +25,30 @@ class AvuruduHearthGame extends StatefulWidget {
 
 class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  String _currentActiveType = 'firewood';
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
   // List of all items to be sorted
   late List<Map<String, dynamic>> _unsortedItems;
 
@@ -56,7 +81,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     super.initState();
     _initGame();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      TtsHelper.speak(_speechText);
+      _playAudio('audio/avurudu_sort_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -103,6 +128,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     _unsortedItems = items;
     _selectedItemId = null;
     _isCompleted = false;
+    _currentActiveType = 'firewood';
 
     _basketCounts = {
       'brick': 0,
@@ -117,18 +143,12 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
-  String get _activeSortType {
-    final int firewoodCount = _basketCounts['firewood'] ?? 0;
-    if (firewoodCount < 4) return 'firewood';
-    final int brickCount = _basketCounts['brick'] ?? 0;
-    if (brickCount < 3) return 'brick';
-    final int milkCount = _basketCounts['milk'] ?? 0;
-    if (milkCount < 2) return 'milk';
-    return 'matchbox';
-  }
+  String get _activeSortType => _currentActiveType;
+
 
   void _handleSortSuccess(String itemId, String type) {
     HapticFeedback.mediumImpact();
@@ -137,48 +157,64 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _basketCounts[type] = (_basketCounts[type] ?? 0) + 1;
       _selectedItemId = null;
       _showError = false;
+    });
 
-      // Check if all sorted
-      bool allSorted = true;
-      _basketTargets.forEach((key, target) {
-        if ((_basketCounts[key] ?? 0) < target) {
-          allSorted = false;
-        }
-      });
-
-      if (allSorted) {
-        setState(() {
-          _isCompleted = true;
-        });
-        widget.activity.isCompleted = true;
-        _successCtrl.forward();
-        TtsHelper.speak(
-            '🎉 නියමයි! අවුරුදු උදාවට අවශ්‍ය බඩු ටික ඔක්කොම ලස්සනට ලෑස්ති කරගත්තා! ඊළඟට යමු!');
-      } else {
-        final nextActive = _activeSortType;
-        if (nextActive != type) {
-          if (nextActive == 'brick') {
-            TtsHelper.speak(
-                'නියමයි! දර ලී ඔක්කොම වර්ග කළා. දැන් ගඩොල් කූඩයට ගඩොල් ටික වර්ග කරමු!');
-          } else if (nextActive == 'milk') {
-            TtsHelper.speak(
-                'නියමයි! ගඩොල් ඔක්කොම වර්ග කළා. දැන් කිරි කූඩයට නැවුම් කිරි වීදුරු ටික වර්ග කරමු!');
-          } else if (nextActive == 'matchbox') {
-            TtsHelper.speak(
-                'නියමයි! කිරි වීදුරු ඔක්කොම වර්ග කළා. අන්තිමට ගිනිපෙට්ටිය කූඩයට වර්ග කරමු!');
-          }
-        } else {
-          if (type == 'firewood') {
-            TtsHelper.speak('හොඳයි! තව දර ලී තියෙනවා, ඒවත් දර කූඩයට දාමු.');
-          } else if (type == 'brick') {
-            TtsHelper.speak('හොඳයි! තව ගඩොල් තියෙනවා, ඒවත් ගඩොල් කූඩයට දාමු.');
-          } else if (type == 'milk') {
-            TtsHelper.speak(
-                'හොඳයි! තව කිරි වීදුරු තියෙනවා, ඒවත් කිරි කූඩයට දාමු.');
-          }
-        }
+    // Check if all sorted
+    bool allSorted = true;
+    _basketTargets.forEach((key, target) {
+      if ((_basketCounts[key] ?? 0) < target) {
+        allSorted = false;
       }
     });
+
+    if (allSorted) {
+      _playAudio('audio/avurudu_sort_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+          _successCtrl.forward();
+        }
+      });
+    } else {
+      final target = _basketTargets[type] ?? 0;
+      final current = _basketCounts[type] ?? 0;
+
+      if (current >= target) {
+        String nextActive = 'firewood';
+        String audioPath = '';
+
+        if (type == 'firewood') {
+          nextActive = 'brick';
+          audioPath = 'audio/avurudu_sort_wood_done.mp3';
+        } else if (type == 'brick') {
+          nextActive = 'milk';
+          audioPath = 'audio/avurudu_sort_bricks_done.mp3';
+        } else if (type == 'milk') {
+          nextActive = 'matchbox';
+          audioPath = 'audio/avurudu_sort_milk_done.mp3';
+        }
+
+        _playAudio(audioPath);
+        _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+          if (mounted) {
+            setState(() {
+              _currentActiveType = nextActive;
+            });
+          }
+        });
+      } else {
+        if (type == 'firewood') {
+          TtsHelper.speak('හොඳයි! තව දර ලී තියෙනවා, ඒවත් දර කූඩයට දාමු.');
+        } else if (type == 'brick') {
+          TtsHelper.speak('හොඳයි! තව ගඩොල් තියෙනවා, ඒවත් ගඩොල් කූඩයට දාමු.');
+        } else if (type == 'milk') {
+          TtsHelper.speak('හොඳයි! තව කිරි වීදුරු තියෙනවා, ඒවත් කිරි කූඩයට දාමු.');
+        }
+      }
+    }
   }
 
   void _handleSortFailure(int basketIndex, String itemLabel) {
@@ -188,7 +224,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _showError = true;
       _errorText = '❌ "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!';
     });
-    TtsHelper.speak('අනේ වැරදියි! "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!');
+    _playAudio('audio/avurudu_sort_wrong.mp3');
 
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
@@ -236,11 +272,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         _showError = true;
         _errorText = wrongMsg;
       });
-      TtsHelper.speak(wrongMsg
-          .replaceAll('❌', '')
-          .replaceAll('🧱', '')
-          .replaceAll('🥛', '')
-          .replaceAll('📦', ''));
+      _playAudio('audio/avurudu_sort_wrong.mp3');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -250,6 +282,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       });
       return;
     }
+
 
     if (selectedType == basketType) {
       _handleSortSuccess(_selectedItemId!, basketType);
@@ -363,7 +396,22 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                       child: Row(
                         children: [
                           GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  _playAudio('audio/avurudu_sort_completed.mp3');
+                                } else {
+                                  final activeType = _activeSortType;
+                                  if (activeType == 'firewood') {
+                                    _playAudio('audio/avurudu_sort_prompt.mp3');
+                                  } else if (activeType == 'brick') {
+                                    _playAudio('audio/avurudu_sort_wood_done.mp3');
+                                  } else if (activeType == 'milk') {
+                                    _playAudio('audio/avurudu_sort_bricks_done.mp3');
+                                  } else if (activeType == 'matchbox') {
+                                    _playAudio('audio/avurudu_sort_milk_done.mp3');
+                                  }
+                                }
+                              },
                               child: Image.asset(
                                   'assets/images/fairy_guide.png',
                                   height: 58,
