@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:video_player/video_player.dart';
 
 class StorybookGameWidget extends StatefulWidget {
   final String activityId;
@@ -29,6 +30,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   bool _isUsingAudioPlayer = false;
   Duration? _audioDuration;
 
+  VideoPlayerController? _videoController;
+  bool _isVideoInitialized = false;
+
   int _currentPageIndex = 0;
   bool _isPlayingAudio = false;
   double _audioProgress = 0.0;
@@ -54,6 +58,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     super.initState();
     _initTts();
     _initAnimations();
+
+    if (widget.activityId == 'handwash_storybook') {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _playPageAudio(0);
+      });
+    }
 
     _durationSubscription = _audioPlayer.onDurationChanged.listen((duration) {
       if (_isUsingAudioPlayer) {
@@ -160,6 +170,10 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _positionSubscription?.cancel();
     _completeSubscription?.cancel();
     _audioPlayer.dispose();
+    if (_videoController != null) {
+      _videoController!.removeListener(_videoListener);
+      _videoController!.dispose();
+    }
     _stopAudioTimer();
     _cancelIdleTimer();
     _flutterTts.stop();
@@ -195,7 +209,86 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _audioTimer = null;
   }
 
+  String _getVideoAssetPath(int pageIndex, {int? choiceIndex}) {
+    const String baseDir = 'assets/videos/storybook/handwash_storybook (පිරිසිදු හාවා 🐰)';
+    if (choiceIndex != null) {
+      if (choiceIndex == 0) {
+        return '$baseDir/නැහැ පැටියෝ, අපිරිසිදු අත්වලින් කෑවොත් බඩේ අමාරු හැදෙන්න පුළුවන්..mp4';
+      } else {
+        return '$baseDir/හරිම ශෝක්! සබන් ගාලා අත් හෝදන එක තමයි නිවැරදිම ක්‍රමය.mp4';
+      }
+    }
+    
+    switch (pageIndex) {
+      case 0:
+        return '$baseDir/චූටි හාවා පැටියා යාළුවොත් එක්ක එකතු වෙලා හවස් වරුවේ මිදුලේ සෙල්ලම් කරලා ගෙදර ආවා.mp4';
+      case 1:
+        return '$baseDir/නමුත් සෙල්ලම් කරපු නිසා හාවා පැටියාගේ අත් දෙකේම මඩ ගෑවිලා, විෂබීජ පිරිලා තිබුණා..mp4';
+      case 2:
+        return '$baseDir/අත් හෝදන්නේ නැතුව කෑම කන්න හදද්දී අම්මා කිව්වා, මුලින්ම සබන් ගාලා අත් හෝදලා එන්න කියලා..mp4';
+      case 3:
+        return '$baseDir/හාවා පැටියා සබන් ගාලා හොඳින් අත් දෙක අතුල්ලා සෝදා ගත්තා. විෂබීජ හැමෝම වතුරෙන් සේදිලා ගියා!.mp4';
+      case 4:
+        return '$baseDir/හාවා පැටියා මිදුලේ සෙල්ලම් කරලා ආවම කෑම කන්න කලින් මුලින්ම කරන්න ඕනේ මොකක්ද.mp4';
+      default:
+        return '';
+    }
+  }
+
+  Future<void> _initVideo(String assetPath) async {
+    setState(() {
+      _isVideoInitialized = false;
+    });
+    if (_videoController != null) {
+      _videoController!.removeListener(_videoListener);
+      await _videoController!.pause();
+      await _videoController!.dispose();
+      _videoController = null;
+    }
+
+    _videoController = VideoPlayerController.asset(assetPath);
+    try {
+      await _videoController!.initialize();
+      _videoController!.addListener(_videoListener);
+      setState(() {
+        _isVideoInitialized = true;
+        _isPlayingAudio = true;
+        _audioProgress = 0.0;
+      });
+      await _videoController!.play();
+    } catch (e) {
+      debugPrint("Error initializing video: $e");
+    }
+  }
+
+  void _videoListener() {
+    if (!mounted || _videoController == null) return;
+    
+    final position = _videoController!.value.position;
+    final duration = _videoController!.value.duration;
+    
+    if (duration.inMilliseconds > 0) {
+      setState(() {
+        _audioProgress = position.inMilliseconds / duration.inMilliseconds;
+        _isPlayingAudio = _videoController!.value.isPlaying;
+      });
+    }
+    
+    if (_videoController!.value.position >= _videoController!.value.duration && !_videoController!.value.isPlaying) {
+      setState(() {
+        _isPlayingAudio = false;
+        _audioProgress = 1.0;
+      });
+    }
+  }
+
   Future<void> _playPageAudio(int pageIndex) async {
+    if (widget.activityId == 'handwash_storybook') {
+      final videoPath = _getVideoAssetPath(pageIndex);
+      await _initVideo(videoPath);
+      return;
+    }
+
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
     final pageText = pages[pageIndex]['text'] as String? ?? '';
     final String assetPath = 'audio/${widget.activityId}_page_$pageIndex.mp3';
@@ -204,6 +297,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   Future<void> _playChoiceAudio(int choiceIndex, String feedbackText) async {
+    if (widget.activityId == 'handwash_storybook') {
+      final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
+      await _initVideo(videoPath);
+      return;
+    }
+
     final String assetPath = 'audio/${widget.activityId}_choice_$choiceIndex.mp3';
 
     await _playFileOrTts(feedbackText, assetPath);
@@ -213,6 +312,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     await _audioPlayer.stop();
     await _flutterTts.stop();
     _stopAudioTimer();
+
+    if (!mounted) return;
 
     bool assetExists = false;
     try {
@@ -253,6 +354,26 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   void _togglePlayPause() async {
+    if (widget.activityId == 'handwash_storybook') {
+      if (_videoController != null && _isVideoInitialized) {
+        if (_isPlayingAudio) {
+          await _videoController!.pause();
+          setState(() {
+            _isPlayingAudio = false;
+          });
+        } else {
+          if (_audioProgress >= 1.0) {
+            await _videoController!.seekTo(Duration.zero);
+          }
+          await _videoController!.play();
+          setState(() {
+            _isPlayingAudio = true;
+          });
+        }
+      }
+      return;
+    }
+
     if (_isPlayingAudio) {
       if (_isUsingAudioPlayer) {
         await _audioPlayer.pause();
@@ -738,18 +859,32 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         border: Border.all(color: const Color(0xFFD4E157), width: 2),
       ),
       alignment: Alignment.center,
-      child: AnimatedBuilder(
-        animation: _floatAnim,
-        builder: (context, child) => Transform.scale(
-          scale: _floatAnim.value,
-          child: child,
-        ),
-        child: Text(
-          pageEmoji,
-          textAlign: TextAlign.center,
-          style: TextStyle(fontSize: isLandscape ? 64 : (hasChoices ? 64 : 96)),
-        ),
-      ),
+      child: (widget.activityId == 'handwash_storybook')
+          ? ClipRRect(
+              borderRadius: BorderRadius.circular(22),
+              child: _isVideoInitialized && _videoController != null
+                  ? AspectRatio(
+                      aspectRatio: _videoController!.value.aspectRatio,
+                      child: VideoPlayer(_videoController!),
+                    )
+                  : const Center(
+                      child: CircularProgressIndicator(
+                        color: Color(0xFF0D8B6F),
+                      ),
+                    ),
+            )
+          : AnimatedBuilder(
+              animation: _floatAnim,
+              builder: (context, child) => Transform.scale(
+                scale: _floatAnim.value,
+                child: child,
+              ),
+              child: Text(
+                pageEmoji,
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: isLandscape ? 64 : (hasChoices ? 64 : 96)),
+              ),
+            ),
     );
 
     // Audio Narration Player
