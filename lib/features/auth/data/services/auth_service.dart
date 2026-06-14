@@ -278,22 +278,37 @@ class AuthService {
         .toList();
   }
 
-  /// POST /institutes — super admin onboards an institute.
-  Future<Institute> createInstitute(String name) async {
-    final json = await _send('POST', '/institutes', body: {'name': name.trim()});
+  /// POST /institutes — super admin onboards an institute together with its
+  /// first INSTITUTE_ADMIN login. The admin then signs in to add teachers and
+  /// upload the student roster.
+  Future<Institute> createInstitute({
+    required String name,
+    required String adminName,
+    required String adminEmail,
+    String? adminPhone,
+    required String adminPassword,
+  }) async {
+    final json = await _send('POST', '/institutes', body: {
+      'name': name.trim(),
+      'adminName': adminName.trim(),
+      'adminEmail': adminEmail.trim(),
+      if (adminPhone != null && adminPhone.trim().isNotEmpty)
+        'adminPhone': adminPhone.trim(),
+      'adminPassword': adminPassword,
+    });
     return Institute.fromJson(json['institute'] as Map<String, dynamic>);
   }
 
-  // ── Teachers (super admin) ───────────────────────────────────────────────
+  // ── Teachers (institute admin) ───────────────────────────────────────────
 
-  /// POST /teachers — super admin onboards a teacher.
+  /// POST /teachers — institute admin onboards a teacher for their own
+  /// institute (the institute is taken from the signed-in admin).
   Future<Teacher> createTeacher({
     required String name,
     required String email,
     required String phone,
     required int maxChildren,
     required String password,
-    required String instituteId,
   }) async {
     final json = await _send('POST', '/teachers', body: {
       'name': name.trim(),
@@ -301,12 +316,11 @@ class AuthService {
       'phone': phone.trim(),
       'maxChildren': maxChildren,
       'password': password,
-      'instituteId': instituteId,
     });
     return Teacher.fromJson(json['teacher'] as Map<String, dynamic>);
   }
 
-  /// GET /teachers — super admin lists all teachers.
+  /// GET /teachers — institute admin lists the teachers of their institute.
   Future<List<Teacher>> listTeachers() async {
     final json = await _send('GET', '/teachers');
     final raw = json['teachers'] as List<dynamic>? ?? const [];
