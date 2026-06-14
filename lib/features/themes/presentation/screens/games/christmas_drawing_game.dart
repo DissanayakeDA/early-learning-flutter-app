@@ -40,11 +40,12 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
 
   final List<Color> _colors = [
     const Color(0xFFE63946), // Christmas Red
-    const Color(0xFF2A9D8F), // Pine Green
+    Colors.pink,
+    const Color(0xFFFB5607), // Orange
     const Color(0xFFFFD166), // Golden Yellow
+    const Color(0xFF2A9D8F), // Pine Green
     const Color(0xFF1D3557), // Night Blue
     Colors.purple,
-    Colors.pink,
     Colors.brown,
     Colors.white,
   ];
@@ -178,17 +179,11 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                           ),
                         ),
 
-                        // The actual drawing area
                         GestureDetector(
                           onPanStart: (details) {
-                            RenderBox renderBox =
-                                context.findRenderObject() as RenderBox;
                             _points.add(
                               DrawingPoint(
-                                point: renderBox
-                                        .globalToLocal(details.globalPosition) -
-                                    const Offset(16,
-                                        120), // approximate offset adjustment
+                                point: details.localPosition,
                                 paint: Paint()
                                   ..color = _selectedColor
                                   ..strokeWidth = _strokeWidth
@@ -199,14 +194,9 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                             setState(() {});
                           },
                           onPanUpdate: (details) {
-                            RenderBox renderBox =
-                                context.findRenderObject() as RenderBox;
                             _points.add(
                               DrawingPoint(
-                                point: renderBox
-                                        .globalToLocal(details.globalPosition) -
-                                    const Offset(16,
-                                        120), // approximate offset adjustment
+                                point: details.localPosition,
                                 paint: Paint()
                                   ..color = _selectedColor
                                   ..strokeWidth = _strokeWidth
@@ -238,17 +228,25 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                 ),
               ),
 
-              // --- Tools & Colors ---
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
+                    color: Colors.white.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.6),
+                      width: 1.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
                   ),
                   child: Column(
                     children: [
@@ -260,6 +258,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                           children: _colors.map((color) {
                             final isSelected = _selectedColor == color;
                             return GestureDetector(
+                              behavior: HitTestBehavior.opaque,
                               onTap: () {
                                 setState(() {
                                   _selectedColor = color;
@@ -269,27 +268,53 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                                 duration: const Duration(milliseconds: 200),
                                 margin:
                                     const EdgeInsets.symmetric(horizontal: 6),
-                                width: isSelected ? 48 : 36,
-                                height: isSelected ? 48 : 36,
+                                width: isSelected ? 48 : 38,
+                                height: isSelected ? 48 : 38,
                                 decoration: BoxDecoration(
-                                  color: color,
                                   shape: BoxShape.circle,
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.6),
+                                      color,
+                                    ],
+                                    center: const Alignment(-0.3, -0.3),
+                                    radius: 0.7,
+                                  ),
                                   border: Border.all(
                                     color: isSelected
-                                        ? Colors.black87
-                                        : Colors.white,
-                                    width: isSelected ? 3 : 2,
+                                        ? Colors.white
+                                        : Colors.black12,
+                                    width: isSelected ? 2.5 : 1,
                                   ),
-                                  boxShadow: isSelected
-                                      ? [
-                                          BoxShadow(
-                                            color: color.withValues(alpha: 0.5),
-                                            blurRadius: 8,
-                                            spreadRadius: 2,
-                                          )
-                                        ]
-                                      : [],
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: isSelected
+                                          ? color.withValues(alpha: 0.5)
+                                          : Colors.black12,
+                                      blurRadius: isSelected ? 10 : 4,
+                                      spreadRadius: isSelected ? 2 : 0,
+                                      offset: Offset(0, isSelected ? 4 : 2),
+                                    ),
+                                  ],
                                 ),
+                                child: isSelected
+                                    ? Center(
+                                        child: Icon(
+                                          Icons.check_rounded,
+                                          color: color == Colors.white
+                                              ? Colors.grey.shade700
+                                              : Colors.white,
+                                          size: 24,
+                                          shadows: const [
+                                            Shadow(
+                                              color: Colors.black45,
+                                              blurRadius: 3,
+                                              offset: Offset(0, 1),
+                                            ),
+                                          ],
+                                        ),
+                                      )
+                                    : null,
                               ),
                             );
                           }).toList(),
@@ -300,43 +325,95 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          IconButton(
+                          ElevatedButton.icon(
                             onPressed: () {
                               setState(() {
                                 _points.clear();
                               });
                             },
-                            icon: const Icon(Icons.delete_outline,
-                                size: 30, color: Color(0xFF7A1F2B)),
-                            tooltip: 'මකන්න',
-                          ),
-                          Slider(
-                            value: _strokeWidth,
-                            min: 5.0,
-                            max: 30.0,
-                            activeColor: const Color(0xFF2A9D8F),
-                            inactiveColor: const Color(0xFFBDE0FE),
-                            onChanged: (val) {
-                              setState(() {
-                                _strokeWidth = val;
-                              });
-                            },
-                          ),
-                          ElevatedButton(
-                            onPressed: widget.activity.isCompleted
-                                ? null
-                                : _completeGame,
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFE63946),
-                              foregroundColor: Colors.white,
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20)),
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 20, vertical: 10),
-                            ),
-                            child: const Text('හරි',
+                            icon: const Icon(Icons.delete_sweep_rounded, size: 20),
+                            label: const Text('මකන්න',
                                 style: TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold)),
+                                    fontWeight: FontWeight.bold, fontSize: 13)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              foregroundColor: const Color(0xFFD32F2F),
+                              elevation: 0,
+                              shadowColor: Colors.transparent,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 10),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                  side: BorderSide(
+                                      color: const Color(0xFFD32F2F)
+                                          .withValues(alpha: 0.3),
+                                      width: 2)),
+                            ),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                              child: Row(
+                                children: [
+                                  const Icon(Icons.lens, size: 10, color: Color(0xFF2A9D8F)),
+                                  Expanded(
+                                    child: Slider(
+                                      value: _strokeWidth,
+                                      min: 5.0,
+                                      max: 30.0,
+                                      activeColor: const Color(0xFF2A9D8F),
+                                      inactiveColor: const Color(0xFFBDE0FE),
+                                      onChanged: (val) {
+                                        setState(() {
+                                          _strokeWidth = val;
+                                        });
+                                      },
+                                    ),
+                                  ),
+                                  const Icon(Icons.lens, size: 22, color: Color(0xFF2A9D8F)),
+                                ],
+                              ),
+                            ),
+                          ),
+                          Container(
+                            decoration: BoxDecoration(
+                              gradient: const LinearGradient(
+                                colors: [
+                                  Color(0xFFE63946),
+                                  Color(0xFFD62828),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFE63946)
+                                      .withValues(alpha: 0.4),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: ElevatedButton.icon(
+                              onPressed: widget.activity.isCompleted
+                                  ? null
+                                  : _completeGame,
+                              icon: const Icon(Icons.check_circle_rounded,
+                                  size: 20),
+                              label: const Text('හරි',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                shadowColor: Colors.transparent,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 18, vertical: 10),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16)),
+                              ),
+                            ),
                           ),
                         ],
                       ),

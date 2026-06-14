@@ -38,12 +38,13 @@ class _DeepawaliDrawingRangoliGameState
   double _strokeWidth = 15.0;
 
   final List<Color> _colors = [
-    const Color(0xFFFFB703), // Yellow
+    const Color(0xFFE63946), // Red
     const Color(0xFFF72585), // Pink
+    const Color(0xFFFB5607), // Orange
+    const Color(0xFFFFB703), // Yellow
+    const Color(0xFF38B000), // Green
     const Color(0xFF4CC9F0), // Blue
     const Color(0xFF8338EC), // Purple
-    const Color(0xFF38B000), // Green
-    const Color(0xFFFB5607), // Orange
     Colors.brown,
     Colors.white,
   ];
@@ -183,12 +184,9 @@ class _DeepawaliDrawingRangoliGameState
                         // Draw interactions
                         GestureDetector(
                           onPanStart: (details) {
-                            RenderBox renderBox =
-                                context.findRenderObject() as RenderBox;
                             _points.add(
                               DrawingPoint(
-                                point: renderBox
-                                    .globalToLocal(details.globalPosition),
+                                point: details.localPosition,
                                 paint: Paint()
                                   ..color = _selectedColor
                                   ..strokeWidth = _strokeWidth
@@ -199,12 +197,9 @@ class _DeepawaliDrawingRangoliGameState
                             setState(() {});
                           },
                           onPanUpdate: (details) {
-                            RenderBox renderBox =
-                                context.findRenderObject() as RenderBox;
                             _points.add(
                               DrawingPoint(
-                                point: renderBox
-                                    .globalToLocal(details.globalPosition),
+                                point: details.localPosition,
                                 paint: Paint()
                                   ..color = _selectedColor
                                   ..strokeWidth = _strokeWidth
@@ -235,19 +230,37 @@ class _DeepawaliDrawingRangoliGameState
                 ),
               ),
 
-              // --- Tools (Colors & Done Button) ---
               if (!isCompleted)
-                Container(
-                  padding: const EdgeInsets.all(16),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: SingleChildScrollView(
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.9),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.6),
+                        width: 1.5,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.15),
+                          blurRadius: 16,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        SingleChildScrollView(
                           scrollDirection: Axis.horizontal,
                           child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
                             children: _colors.map((color) {
                               final isSelected = color == _selectedColor;
                               return GestureDetector(
+                                behavior: HitTestBehavior.opaque,
                                 onTap: () {
                                   setState(() {
                                     _selectedColor = color;
@@ -255,56 +268,130 @@ class _DeepawaliDrawingRangoliGameState
                                 },
                                 child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 200),
-                                  margin:
-                                      const EdgeInsets.symmetric(horizontal: 4),
-                                  width: isSelected ? 48 : 36,
-                                  height: isSelected ? 48 : 36,
+                                  margin: const EdgeInsets.symmetric(horizontal: 6),
+                                  width: isSelected ? 48 : 38,
+                                  height: isSelected ? 48 : 38,
                                   decoration: BoxDecoration(
-                                    color: color,
                                     shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: Colors.white,
-                                      width: isSelected ? 3 : 1,
+                                    gradient: RadialGradient(
+                                      colors: [
+                                        Colors.white.withValues(alpha: 0.6),
+                                        color,
+                                      ],
+                                      center: const Alignment(-0.3, -0.3),
+                                      radius: 0.7,
                                     ),
-                                    boxShadow: isSelected
-                                        ? [
-                                            BoxShadow(
-                                              color: color
-                                                  .withValues(alpha: 0.5),
-                                              blurRadius: 6,
-                                              spreadRadius: 2,
-                                            )
-                                          ]
-                                        : [],
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? Colors.white
+                                          : Colors.black12,
+                                      width: isSelected ? 2.5 : 1,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: isSelected
+                                            ? color.withValues(alpha: 0.5)
+                                            : Colors.black12,
+                                        blurRadius: isSelected ? 10 : 4,
+                                        spreadRadius: isSelected ? 2 : 0,
+                                        offset: Offset(0, isSelected ? 4 : 2),
+                                      ),
+                                    ],
                                   ),
+                                  child: isSelected
+                                      ? Center(
+                                          child: Icon(
+                                            Icons.check_rounded,
+                                            color: color == Colors.white
+                                                ? Colors.grey.shade700
+                                                : Colors.white,
+                                            size: 24,
+                                            shadows: const [
+                                              Shadow(
+                                                color: Colors.black45,
+                                                blurRadius: 3,
+                                                offset: Offset(0, 1),
+                                              ),
+                                            ],
+                                          ),
+                                        )
+                                      : null,
                                 ),
                               );
                             }).toList(),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      IconButton(
-                        icon: const Icon(Icons.clear, color: Colors.white),
-                        onPressed: () => setState(() => _points.clear()),
-                        iconSize: 32,
-                      ),
-                      const SizedBox(width: 8),
-                      ElevatedButton(
-                        onPressed: _points.isEmpty ? null : _completeGame,
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFB703),
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 20, vertical: 12),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20)),
+                        const SizedBox(height: 12),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            ElevatedButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  _points.clear();
+                                });
+                              },
+                              icon: const Icon(Icons.delete_sweep_rounded, size: 20),
+                              label: const Text('මකන්න',
+                                  style: TextStyle(
+                                      fontWeight: FontWeight.bold, fontSize: 14)),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.transparent,
+                                foregroundColor: const Color(0xFFD32F2F),
+                                elevation: 0,
+                                shadowColor: Colors.transparent,
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 20, vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(18),
+                                    side: BorderSide(
+                                        color: const Color(0xFFD32F2F)
+                                            .withValues(alpha: 0.3),
+                                        width: 2)),
+                              ),
+                            ),
+                            Container(
+                              decoration: BoxDecoration(
+                                gradient: const LinearGradient(
+                                  colors: [
+                                    Color(0xFFFFB703),
+                                    Color(0xFFFB5607),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(18),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: const Color(0xFFFB5607)
+                                        .withValues(alpha: 0.4),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: ElevatedButton.icon(
+                                onPressed: _points.isEmpty ? null : _completeGame,
+                                icon: const Icon(Icons.check_circle_rounded,
+                                    size: 22),
+                                label: const Text('ඉවරයි',
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 16)),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.transparent,
+                                  foregroundColor: Colors.white,
+                                  elevation: 0,
+                                  shadowColor: Colors.transparent,
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 26, vertical: 12),
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(18)),
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
-                        child: const Text('ඉවරයි',
-                            style: TextStyle(
-                                fontWeight: FontWeight.bold, fontSize: 16)),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
             ],

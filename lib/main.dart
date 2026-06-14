@@ -7,6 +7,8 @@ import 'core/services/storage_service.dart';
 import 'core/config/api_config.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
 
+import 'core/utils/tts_helper.dart';
+
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService();
 });
@@ -21,6 +23,7 @@ void main() async {
   
   final storage = StorageService();
   await storage.init();
+  await TtsHelper.init();
 
   runApp(
     ProviderScope(
