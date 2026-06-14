@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../widgets/answer_button.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
@@ -13,6 +12,7 @@ import '../widgets/tap_count_bubble.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/next_arrow_button.dart';
 
 /// This activity's theme color — drives the header pill, content card
 /// border and background tint so each activity reads as a distinct color.
@@ -45,13 +45,13 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   bool _answered = false;
   bool _correct = false;
   bool _celebrating = false;
+  bool _showNextArrow = false;
   String _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
 
     _attempt = ActivityAttempt(
       activityId: 'NUM_COUNT_FLOWER_001',
@@ -94,7 +94,6 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     }
     _successController.dispose();
     _celebrationCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -102,18 +101,25 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     if (_celebrating) return;
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 950), () {
+    Future.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted) return;
-      setState(() => _celebrating = false);
-      CompletionPopup.show(
-        context,
-        onReplay: _onReplay,
-        onNext: () {
-          Navigator.of(context).pop();
-          Navigator.of(context).pop(true);
-        },
-      );
+      setState(() {
+        _celebrating = false;
+        _showNextArrow = true;
+      });
     });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
   }
 
   void _onReplay() {
@@ -128,6 +134,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       _answered = false;
       _correct = false;
       _celebrating = false;
+      _showNextArrow = false;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
       _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
@@ -213,6 +220,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
               ),
             ),
             if (_celebrating) _buildSuccessOverlay(),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import 'pattern_create_scene.dart';
 import '../widgets/math_header_bar.dart';
@@ -28,6 +28,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
 
   bool _completed = false;
   bool _hasInteracted = false;
+  bool _showNextArrow = false;
   String _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -39,7 +40,6 @@ class _PatternFixSceneState extends State<PatternFixScene>
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = PatternFixAttempt(
       activityId: 'NUM_45_PATTERN_FIX_001',
       ageBand: '4-5',
@@ -56,7 +56,6 @@ class _PatternFixSceneState extends State<PatternFixScene>
   void dispose() {
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -77,16 +76,9 @@ class _PatternFixSceneState extends State<PatternFixScene>
       Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted) setState(() => _showSparkle = false);
       });
-      Future.delayed(const Duration(milliseconds: 950), () {
+      Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
-        CompletionPopup.show(
-          context,
-          onReplay: _onReplay,
-          onNext: () async {
-            Navigator.of(context).pop();
-            await _goToNextSubLevel();
-          },
-        );
+        setState(() => _showNextArrow = true);
       });
     } else {
       _attempt.recordAction(false);
@@ -97,11 +89,24 @@ class _PatternFixSceneState extends State<PatternFixScene>
     }
   }
 
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () async {
+        Navigator.of(context).pop();
+        await _goToNextSubLevel();
+      },
+    );
+  }
+
   void _onReplay() {
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
       _hasInteracted = false;
+      _showNextArrow = false;
       _showSparkle = false;
       _attempt.attempts = 0;
       _attempt.correctActions = 0;
@@ -201,6 +206,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
                 ],
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

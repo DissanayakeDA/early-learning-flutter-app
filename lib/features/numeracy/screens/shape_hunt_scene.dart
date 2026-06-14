@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tappable_shape_object.dart';
 import 'shape_house_level_list_screen.dart';
 import '../widgets/math_header_bar.dart';
@@ -51,13 +51,13 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
   late final ShapeHuntAttempt _attempt;
 
   bool _completed = false;
+  bool _showNextArrow = false;
   String _subtitle = 'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = ShapeHuntAttempt(
       activityId: 'NUM_45_SHAPE_HUNT_001',
       ageBand: '4-5',
@@ -70,7 +70,6 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
 
   @override
   void dispose() {
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -102,21 +101,25 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
   }
 
   void _showRewardPopup() {
-    Future.delayed(const Duration(milliseconds: 500), () {
+    Future.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted) return;
-      CompletionPopup.show(
-        context,
-        onReplay: _onReplay,
-        onNext: () {
-          Navigator.of(context).pop();
-          Navigator.of(context).pop(true);
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-                builder: (_) => const ShapeHouseLevelListScreen()),
-          );
-        },
-      );
+      setState(() => _showNextArrow = true);
     });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (_) => const ShapeHouseLevelListScreen()),
+        );
+      },
+    );
   }
 
   void _onReplay() {
@@ -124,6 +127,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
     setState(() {
       _selected.clear();
       _completed = false;
+      _showNextArrow = false;
       _attempt.attempts = 0;
       _attempt.correctTaps = 0;
       _attempt.wrongTaps = 0;
@@ -199,6 +203,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                 },
               ),
             ),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

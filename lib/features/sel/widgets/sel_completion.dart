@@ -6,6 +6,10 @@ import 'sel_reward_popup.dart';
 
 /// Awards heart points for [activityId] and shows a compact success popup
 /// before invoking [onBackToHome] (returns to the SEL home screen).
+///
+/// The popup opens immediately (optimistically assuming a first-time
+/// completion) while the backend sync runs in the background, so tapping
+/// "next" never has to wait on a network round-trip.
 Future<void> awardSelHeartPoints(
   BuildContext context, {
   required String activityId,
@@ -14,25 +18,23 @@ Future<void> awardSelHeartPoints(
   final authService = AuthService();
   final selService = SelService();
 
-  var isFirstCompletion = false;
-  final childId = await authService.activeChildId();
-  if (childId != null) {
+  final completionFuture = () async {
+    final childId = await authService.activeChildId();
+    if (childId == null) return true;
     try {
-      isFirstCompletion =
-          await selService.completeActivity(childId, activityId);
+      return await selService.completeActivity(childId, activityId);
     } catch (_) {
-      // Ignore — points sync failure shouldn't block the celebration.
+      // Ignore — points sync failure shouldn't affect the celebration.
+      return true;
     }
-  }
+  }();
 
-  if (!context.mounted) {
-    onBackToHome();
-    return;
-  }
+  if (!context.mounted) return;
 
   await SelRewardPopup.show(
     context,
-    showPoints: isFirstCompletion,
+    showPoints: true,
+    showPointsFuture: completionFuture,
     onBackToHome: () {
       Navigator.of(context).pop();
       onBackToHome();

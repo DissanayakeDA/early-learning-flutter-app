@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -82,13 +82,13 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
 
   final Set<int> _foundIndexes = {};
   bool _completed = false;
+  bool _showNextArrow = false;
   String _subtitle = 'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = ShapeThreeSidesAttempt(
       activityId: 'NUM_45_SHAPE_THREE_SIDES_001',
       ageBand: '4-5',
@@ -103,7 +103,6 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   @override
   void dispose() {
     _successCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -126,16 +125,9 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       });
       if (_completed) {
         _successCtrl.forward(from: 0);
-        Future.delayed(const Duration(milliseconds: 950), () {
+        Future.delayed(const Duration(milliseconds: 2200), () {
           if (!mounted) return;
-          CompletionPopup.show(
-            context,
-            onReplay: _onReplay,
-            onNext: () {
-              Navigator.of(context).pop();
-              Navigator.of(context).pop(true);
-            },
-          );
+          setState(() => _showNextArrow = true);
         });
       }
     } else {
@@ -147,11 +139,24 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     }
   }
 
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
   void _onReplay() {
     Navigator.of(context).pop();
     setState(() {
       _foundIndexes.clear();
       _completed = false;
+      _showNextArrow = false;
       _attempt.attempts = 0;
       _attempt.wrongTaps = 0;
       _attempt.status = AttemptStatus.emerging;
@@ -260,6 +265,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
               ),
             ),
             if (_completed) _buildSuccessOverlay(),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),

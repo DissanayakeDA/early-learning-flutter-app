@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
-import '../widgets/background_music.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/sorting_basket.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
@@ -30,10 +30,6 @@ const List<SortItem> _allItems = [
   SortItem(
       id: 'carrot',
       imagePath: 'assets/images/math-func/carrot.png',
-      category: SortCategory.vegetable),
-  SortItem(
-      id: 'tomato',
-      imagePath: 'assets/images/math-func/tomato.png',
       category: SortCategory.vegetable),
   SortItem(
       id: 'eggplant',
@@ -73,13 +69,13 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
 
   bool _completed = false;
   bool _celebrating = false;
+  bool _showNextArrow = false;
   String _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = SortingAttempt(
       activityId: 'NUM_SORT_FRUIT_VEG_001',
       ageBand: '3-4',
@@ -114,7 +110,6 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     _celebrationCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -122,18 +117,25 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     if (_celebrating) return;
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 950), () {
+    Future.delayed(const Duration(milliseconds: 2200), () {
       if (!mounted) return;
-      setState(() => _celebrating = false);
-      CompletionPopup.show(
-        context,
-        onReplay: _onReplay,
-        onNext: () {
-          Navigator.of(context).pop();
-          Navigator.of(context).pop(true);
-        },
-      );
+      setState(() {
+        _celebrating = false;
+        _showNextArrow = true;
+      });
     });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
   }
 
   void _onReplay() {
@@ -145,6 +147,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       _vegBasket.clear();
       _completed = false;
       _celebrating = false;
+      _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
@@ -250,6 +253,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                 ),
               ),
             if (_celebrating) _buildSuccessOverlay(),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),
