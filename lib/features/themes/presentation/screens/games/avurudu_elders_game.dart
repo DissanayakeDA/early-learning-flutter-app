@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -20,6 +21,29 @@ class AvuruduEldersGame extends StatefulWidget {
 
 class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
   int _currentStep = 1; // 1: Color betel leaf, 2: Offer to grandparents
   bool _isCompleted = false;
 
@@ -40,7 +64,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_elders_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -59,6 +85,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
@@ -72,12 +99,12 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     });
 
     _successCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 2000), () {
-      if (mounted) {
+    _playAudio('audio/avurudu_elders_give_grandma.mp3');
+    _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+      if (mounted && _currentStep == 1) {
         setState(() {
           _currentStep = 2;
         });
-        TtsHelper.speak(_speechText);
       }
     });
   }
@@ -90,32 +117,38 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       setState(() {
         _offeredToAchchi = true;
       });
-      TtsHelper.speak(
-          'ආච්චිට බුලත් දුන්නා! හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!');
+      _playAudio('audio/avurudu_elders_grandma_given.mp3');
       _successCtrl.forward(from: 0);
     } else if (grandparent == 'siya') {
       if (!_offeredToAchchi) {
-        TtsHelper.speak('නැහැ, මුලින්ම ආච්චිට බුලත් දීලා වඳින්න!');
+        _playAudio('audio/avurudu_elders_wrong_grandma.mp3');
         return;
       }
       if (_offeredToSiya) return;
       setState(() {
         _offeredToSiya = true;
-        _isCompleted = true;
       });
 
-      TtsHelper.speak(
-          'සීයාටත් බුලත් දුන්නා! සුබ අලුත් අවුරුද්දක් වේවා! බුදු සරණයි! 🙏');
       _successCtrl.forward(from: 0);
+      _playAudio('audio/avurudu_elders_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
 
-      Future.delayed(const Duration(seconds: 4), () {
-        if (!mounted) return;
-        Navigator.pushReplacement(
+          // Automatically navigate to Completion Screen (Stage 3/Final UI)
+          Navigator.pushReplacement(
             context,
             MaterialPageRoute(
-                builder: (_) => AvuruduCompletionScreen(
-                    completedActivity: widget.activity,
-                    module: widget.module)));
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
       });
     }
   }
@@ -218,7 +251,19 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                           horizontal: 12, vertical: 10),
                       child: Row(children: [
                         GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
+                            onTap: () {
+                              if (_isCompleted) {
+                                _playAudio('audio/avurudu_elders_completed.mp3');
+                              } else if (_currentStep == 1) {
+                                _playAudio('audio/avurudu_elders_prompt.mp3');
+                              } else {
+                                if (!_offeredToAchchi) {
+                                  _playAudio('audio/avurudu_elders_give_grandma.mp3');
+                                } else {
+                                  _playAudio('audio/avurudu_elders_grandma_given.mp3');
+                                }
+                              }
+                            },
                             child: Image.asset('assets/images/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
