@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -26,6 +27,31 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   final Set<String> _droppedItems = {};
   bool _showError = false;
   String _errorMsg = '';
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isCompleted = false;
+  bool _isTransitioning = false;
+  int _currentStep = 1;
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
 
   // Game items
   final List<Map<String, dynamic>> _gameItems = [
@@ -75,8 +101,10 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
     _gameItems.shuffle();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_dawn_prompt.mp3');
+    });
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -125,6 +153,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -133,14 +162,9 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     super.dispose();
   }
 
-  int get _currentStep {
-    if (!_droppedItems.contains('pot')) return 1;
-    if (!_droppedItems.contains('wood')) return 2;
-    if (!_droppedItems.contains('milk')) return 3;
-    return 4;
-  }
-
   void _onItemDropped(Map<String, dynamic> item) {
+    if (_isTransitioning || _isCompleted) return;
+
     final String id = item['id'] as String;
     final int step = _currentStep;
 
@@ -150,8 +174,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         _errorMsg =
             'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! ❌';
       });
-      TtsHelper.speak(
-          'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! වෙනත් දෙයක් උත්සාහ කරමු.');
+      _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
@@ -165,7 +188,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         _showError = true;
         _errorMsg = '❌ $msg';
       });
-      TtsHelper.speak(msg);
+      _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
@@ -179,7 +202,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         _showError = true;
         _errorMsg = '❌ $msg';
       });
-      TtsHelper.speak(msg);
+      _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
@@ -193,7 +216,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         _showError = true;
         _errorMsg = '❌ $msg';
       });
-      TtsHelper.speak(msg);
+      _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
@@ -205,34 +228,62 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     setState(() {
       _droppedItems.add(id);
       _showError = false;
+      _isTransitioning = true;
     });
 
-    _checkCompletion();
-
-    if (_droppedItems.length < 3) {
-      if (id == 'pot') {
-        TtsHelper.speak(
-            'නියමයි! මැටි මුට්ටිය ලිපෙන් තිබ්බා. දැන් ලිපට දර ටික දාමු!');
-      } else if (id == 'wood') {
-        TtsHelper.speak(
-            'නියමයි! ලිපට දර ටික දැම්මා. දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!');
-      }
-    }
-  }
-
-  void _checkCompletion() {
-    if (_droppedItems.length == 3) {
-      widget.activity.isCompleted = true;
-      _successCtrl.forward();
+    if (id == 'pot') {
+      _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _currentStep = 2;
+            _isTransitioning = false;
+          });
+        }
+      });
+    } else if (id == 'wood') {
+      _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _currentStep = 3;
+            _isTransitioning = false;
+          });
+        }
+      });
+    } else if (id == 'milk') {
+      // Trigger flame and boiling animations immediately
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
-      TtsHelper.speak(
-          '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා!');
+
+      _playAudio('audio/avurudu_dawn_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+        if (mounted) {
+          setState(() {
+            _currentStep = 4;
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+            _isTransitioning = false;
+          });
+          _successCtrl.forward();
+
+          // Automatically transition to Stage 2 UI (Completion Screen)
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
     }
   }
 
   String get _speechText {
-    if (_droppedItems.length == 3) {
+    if (_isCompleted || _droppedItems.length == 3) {
       return '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛';
     }
     if (_showError) return _errorMsg;
@@ -250,7 +301,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final bool isCompleted = _droppedItems.length == 3;
+    final bool showFlameAndBoiling = _droppedItems.length == 3;
 
     final bool hasWood = _droppedItems.contains('wood');
     final bool hasPot = _droppedItems.contains('pot');
@@ -304,7 +355,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                         ],
                       ),
                       child: DragTarget<Map<String, dynamic>>(
-                        onWillAcceptWithDetails: (details) => !isCompleted,
+                        onWillAcceptWithDetails: (details) => _droppedItems.length < 3 && !_isTransitioning,
                         onAcceptWithDetails: (details) =>
                             _onItemDropped(details.data),
                         builder: (context, candidateData, rejectedData) {
@@ -325,7 +376,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                               hasWood: hasWood,
                               hasPot: hasPot,
                               hasMilk: hasMilk,
-                              isCompleted: isCompleted,
+                              isCompleted: showFlameAndBoiling,
                               isEmpty: _droppedItems.isEmpty,
                             ),
                           );
@@ -364,7 +415,18 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isTransitioning) return;
+                                if (_isCompleted || _droppedItems.length == 3) {
+                                  _playAudio('audio/avurudu_dawn_completed.mp3');
+                                } else if (_currentStep == 1) {
+                                  _playAudio('audio/avurudu_dawn_prompt.mp3');
+                                } else if (_currentStep == 2) {
+                                  _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+                                } else if (_currentStep == 3) {
+                                  _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+                                }
+                              },
                               child: Image.asset(
                                   'assets/images/fairy_guide.png',
                                   height: 65,
@@ -380,7 +442,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                 decoration: BoxDecoration(
                                   color: _showError
                                       ? const Color(0xFFFFEBEE)
-                                      : isCompleted
+                                      : showFlameAndBoiling
                                           ? const Color(0xFFE8F5E9)
                                           : Colors.white,
                                   borderRadius: const BorderRadius.only(
@@ -392,7 +454,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                   border: Border.all(
                                     color: _showError
                                         ? Colors.red.shade200
-                                        : isCompleted
+                                        : showFlameAndBoiling
                                             ? Colors.green.shade300
                                             : Colors.orange.shade200,
                                     width: 1.5,
@@ -405,7 +467,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                     fontWeight: FontWeight.w700,
                                     color: _showError
                                         ? Colors.red[800]
-                                        : isCompleted
+                                        : showFlameAndBoiling
                                             ? Colors.green[800]
                                             : const Color(0xFFE65100),
                                     height: 1.4,
@@ -435,7 +497,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                     alignment: Alignment.center,
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    child: isCompleted
+                    child: _isCompleted
                         ? ScaleTransition(
                             scale: _successAnim,
                             child: SizedBox(
