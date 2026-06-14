@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
@@ -20,6 +21,30 @@ class AvuruduWorkGame extends StatefulWidget {
 
 class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isCompleted = false;
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
   // Left Draggable Items
   final List<Map<String, dynamic>> _leftItems = [
     {'id': 'pencil', 'emoji': '✏️', 'label': 'පැන්සල', 'desc': 'වැඩ ඇල්ලීමට'},
@@ -53,8 +78,6 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   bool _showError = false;
   String _errorMsg = '';
 
-  bool get _isCompleted => _matches.length == _leftItems.length;
-
   late AnimationController _brainCtrl;
   late AnimationController _successCtrl;
   late AnimationController _shakeCtrl;
@@ -69,7 +92,9 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     _shuffledLeft = List.from(_leftItems)..shuffle();
     _shuffledRight = List.from(_rightItems)..shuffle();
 
-    TtsHelper.speak(_speechText);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_work_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -97,8 +122,10 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
+
 
   void _onMatchSuccess(String leftId, String rightId) {
     setState(() {
@@ -106,9 +133,19 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       _showError = false;
     });
 
-    if (_isCompleted) {
-      widget.activity.isCompleted = true;
-      _successCtrl.forward();
+    final allMatched = _matches.length == _leftItems.length;
+
+    if (allMatched) {
+      _playAudio('audio/avurudu_work_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+          _successCtrl.forward();
+        }
+      });
     } else {
       _successCtrl.forward(from: 0);
     }
@@ -117,15 +154,17 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   void _onMatchFail(String itemLabel) {
     setState(() {
       _showError = true;
-      _errorMsg = 'අයියෝ! "$itemLabel" ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
+      _errorMsg = '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
     });
     _shakeCtrl.forward(from: 0);
+    _playAudio('audio/avurudu_work_wrong.mp3');
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
         setState(() => _showError = false);
       }
     });
   }
+
 
   String get _speechText {
     if (_isCompleted)
@@ -455,7 +494,14 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                             horizontal: 12, vertical: 10),
                         child: Row(children: [
                           GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
+                            onTap: () {
+                              if (_isCompleted) {
+                                _playAudio('audio/avurudu_work_completed.mp3');
+                              } else {
+                                _playAudio('audio/avurudu_work_prompt.mp3');
+                              }
+                            },
+
                             child: Image.asset('assets/images/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
