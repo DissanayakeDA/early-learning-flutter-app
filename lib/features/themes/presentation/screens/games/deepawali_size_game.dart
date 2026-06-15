@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -72,14 +73,14 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
       });
 
       if (_placedItems.every((item) => item != null)) {
-        TtsHelper.speak('හරිම ලස්සනයි! ඔයා පහන් පිළිවෙළට හැදුවා.');
+        ThemeSounds.playCorrectVoice();
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. කුඩා එකේ ඉඳන් ලොකු එකට තියන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 

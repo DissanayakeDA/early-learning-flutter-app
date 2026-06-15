@@ -3,6 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidCharityGame extends StatefulWidget {
@@ -106,13 +107,10 @@ class _EidCharityGameState extends State<EidCharityGame>
     });
 
     if (_isCompleted) {
-      TtsHelper.speak(
-          '🎉 වාව්! නියමයි! ඔයා ගොඩක් අයට උදව් කළා! සදකා දීමෙන් අපිට ගොඩක් පින් ලැබෙනවා. සුබ රාමසාන් උත්සවයක් වේවා!');
+      ThemeSounds.playCorrectVoice();
       _successCtrl.forward();
     } else {
-      final item = _charityItems.firstWhere((f) => f['id'] == id);
-      TtsHelper.speak(
-          'නියමයි! "${item['label']}" පෙට්ටියට දැම්මා. තව උදව් කරමු!');
+      ThemeSounds.playCorrectVoice();
     }
   }
 

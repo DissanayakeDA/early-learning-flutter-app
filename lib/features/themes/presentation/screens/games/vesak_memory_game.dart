@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
-import 'avurudu_completion_screen.dart';
 import 'dart:math';
+import '../../../../../core/utils/theme_sounds.dart';
+import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
@@ -36,17 +36,7 @@ class VesakMemoryGame extends StatefulWidget {
 
 class _VesakMemoryGameState extends State<VesakMemoryGame>
     with TickerProviderStateMixin {
-  final AudioPlayer _audioPlayer = AudioPlayer();
 
-  Future<void> _playAudio(String path) async {
-    try {
-      await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
-    } catch (e) {
-      debugPrint("Error playing audio $path: $e");
-    }
-  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -60,7 +50,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    _playAudio('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -81,7 +71,6 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   @override
   void dispose() {
     TtsHelper.stop();
-    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -110,7 +99,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        _playAudio('audio/correct.mp3');
+        ThemeSounds.playCorrectVoice();
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
@@ -119,14 +108,14 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
         if (_cards.every((c) => c.isMatched)) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          _playAudio('audio/correct.mp3');
+          ThemeSounds.playCorrectVoice();
         }
 
         _firstSelectedIndex = null;
         _isProcessing = false;
       } else {
         // No match
-        _playAudio('audio/wrong.mp3');
+        ThemeSounds.playWrongVoice();
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
@@ -191,7 +180,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => _playAudio('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

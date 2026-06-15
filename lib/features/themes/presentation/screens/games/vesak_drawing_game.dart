@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
@@ -22,17 +22,7 @@ class VesakDrawingGame extends StatefulWidget {
 
 class _VesakDrawingGameState extends State<VesakDrawingGame>
     with TickerProviderStateMixin {
-  final AudioPlayer _audioPlayer = AudioPlayer();
 
-  Future<void> _playAudio(String path) async {
-    try {
-      await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
-    } catch (e) {
-      debugPrint("Error playing audio $path: $e");
-    }
-  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -68,7 +58,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   @override
   void initState() {
     super.initState();
-    _playAudio('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -100,7 +90,6 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   @override
   void dispose() {
     TtsHelper.stop();
-    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -108,7 +97,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   String get _speechText => 'ඔයාගේ වෙසක් කූඩුව ලස්සනට පාට කරමු.';
 
   void _completeGame() {
-    _playAudio('audio/vesak_drawing_complete.mp3');
+    ThemeSounds.play('audio/vesak_drawing_complete.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -119,7 +108,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       _initColors();
       _showError = false;
     });
-    _playAudio('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/fairy_lets_play.mp3');
   }
 
   void _onColorDropped(String part, Color color) {
@@ -136,7 +125,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       setState(() {
         _showError = true;
       });
-      _playAudio('audio/wrong.mp3');
+      ThemeSounds.playWrongVoice();
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -157,7 +146,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      _playAudio('audio/correct.mp3');
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -222,7 +211,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => _playAudio('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

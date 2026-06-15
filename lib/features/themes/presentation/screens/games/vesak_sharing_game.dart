@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:audioplayers/audioplayers.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -25,17 +25,7 @@ class VesakSharingGame extends StatefulWidget {
 
 class _VesakSharingGameState extends State<VesakSharingGame>
     with TickerProviderStateMixin {
-  final AudioPlayer _audioPlayer = AudioPlayer();
 
-  Future<void> _playAudio(String path) async {
-    try {
-      await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
-    } catch (e) {
-      debugPrint("Error playing audio $path: $e");
-    }
-  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -50,7 +40,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
   @override
   void initState() {
     super.initState();
-    _playAudio('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -65,7 +55,6 @@ class _VesakSharingGameState extends State<VesakSharingGame>
   @override
   void dispose() {
     TtsHelper.stop();
-    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -85,7 +74,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      _playAudio('audio/correct.mp3');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -142,7 +131,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => _playAudio('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

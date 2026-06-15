@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -76,9 +77,9 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      TtsHelper.speak('හරිම ලස්සනයි! ඔයා රංගෝලිය පාට කළා.');
+      ThemeSounds.playCorrectVoice();
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. $targetColorName පාට හොයන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 

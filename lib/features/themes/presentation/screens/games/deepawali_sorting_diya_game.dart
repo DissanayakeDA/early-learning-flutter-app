@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -70,11 +71,11 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
       });
 
       if (_droppedCount == _totalItems) {
+        ThemeSounds.playCorrectVoice();
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම දක්ෂයි! ඔයා පහන් ටික හරි තැනට දැම්මා.');
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     }
   }

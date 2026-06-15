@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -68,11 +69,11 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       });
 
       if (_droppedCount == _totalItems) {
+        ThemeSounds.playCorrectVoice();
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම රසයි! ඔයා රසකැවිලි තැටිය ලස්සනට හැදුවා.');
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     }
   }

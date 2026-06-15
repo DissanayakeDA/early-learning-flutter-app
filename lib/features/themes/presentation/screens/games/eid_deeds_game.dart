@@ -3,6 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidDeedsGame extends StatefulWidget {
@@ -113,8 +114,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
         _showError = true;
         _errorMsg = '❌ අනේ! රණ්ඩු වීම නරක පුරුද්දක්! ❌';
       });
-      TtsHelper.speak(
-          'අනේ වැරදියි! රණ්ඩු වෙන එක නරක පුරුද්දක්. රාමසාන් මාසයේදී අපි හැමෝටම ආදරයෙන් සහ කරුණාවෙන් සලකන්න ඕනේ. යහපත් ක්‍රියාවක් තෝරමු!');
+      ThemeSounds.playWrongVoice();
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 3000), () {
         if (mounted) setState(() => _showError = false);
@@ -130,12 +130,10 @@ class _EidDeedsGameState extends State<EidDeedsGame>
     });
 
     if (_isCompleted) {
-      TtsHelper.speak(
-          '🎉 වාව්! විශිෂ්ටයි! ඔයා රාමසාන් මාසයේ කරන්න ඕන යහපත් ක්‍රියා දෙකම නිවැරදිව තෝරාගත්තා! හැමදාම මේ විදිහට හොඳ ළමයෙක් වෙන්න!');
+      ThemeSounds.playCorrectVoice();
       _successCtrl.forward();
     } else {
-      TtsHelper.speak(
-          'නියමයි! "${deed['label']}" යහපත් ක්‍රියාවක්! ඊළඟ යහපත් ක්‍රියාවත් තෝරන්න.');
+      ThemeSounds.playCorrectVoice();
     }
   }
 

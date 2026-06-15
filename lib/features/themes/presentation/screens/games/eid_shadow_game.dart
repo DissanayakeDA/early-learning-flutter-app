@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -79,11 +80,11 @@ class _EidShadowGameState extends State<EidShadowGame>
     });
 
     if (_matched.values.every((m) => m)) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම සෙවණැල්ලක්ම ගැළපුවා.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරි! ඒක ${_items[item]}.');
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -177,6 +178,8 @@ class _EidShadowGameState extends State<EidShadowGame>
                               }
                               return Draggable<String>(
                                 data: item,
+                                onDraggableCanceled: (_, __) =>
+                                    ThemeSounds.playWrongVoice(),
                                 feedback: Material(
                                   color: Colors.transparent,
                                   child: Text(item,

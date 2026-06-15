@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -96,7 +97,7 @@ class _EidMemoryGameState extends State<EidMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
@@ -105,14 +106,13 @@ class _EidMemoryGameState extends State<EidMemoryGame>
         if (_cards.every((c) => c.isMatched)) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම දක්ෂයි! ඔයා ඔක්කොම කාඩ් ගැළපුවා.');
         }
 
         _firstSelectedIndex = null;
         _isProcessing = false;
       } else {
         // No match
-        TtsHelper.speak('නැවත බලමු');
+        ThemeSounds.playWrongVoice();
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
