@@ -4,6 +4,10 @@ import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_game_resolver.dart';
 import 'avurudu_grand_finale_screen.dart';
+import 'eid_grand_finale_screen.dart';
+import 'vesak_grand_finale_screen.dart';
+import 'christmas_grand_finale_screen.dart';
+import 'deepawali_grand_finale_screen.dart';
 
 class AvuruduCompletionScreen extends StatefulWidget {
   final ThemeActivity completedActivity;
@@ -74,29 +78,75 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Unified Avurudu Garden Background matching the whole theme
+          // 1. Unified Background matching the whole theme
           Positioned.fill(
-            child: const CustomPaint(
-              painter: AvuruduGardenPainter(
-                showSun: true,
-                showMoon: false,
-                showStars: false,
-                skyTopColor: Color(0xFFB3E5FC),
-                skyMidColor: Color(0xFFE1F5FE),
-                skyBotColor: Color(0xFFFFF9C4),
-                backHillTopColor: Color(0xFFAED581),
-                foreHillTopColor: Color(0xFFC5E1A5),
-              ),
+            child: Image.asset(
+              widget.module.id == 'eid'
+                  ? 'assets/images/background/ramadan_background.png'
+                  : widget.module.id == 'vesak'
+                      ? 'assets/images/background/vesak_background.png'
+                      : widget.module.id == 'christmas'
+                          ? 'assets/images/christmas_map_bg.png'
+                          : widget.module.id == 'deepawali'
+                              ? 'assets/images/deepawali_map_bg.png'
+                              : 'assets/images/avurudu_map_bg.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return CustomPaint(
+                  painter: AvuruduGardenPainter(
+                    showSun: widget.module.id != 'vesak',
+                    showMoon: widget.module.id == 'vesak',
+                    showStars: widget.module.id == 'vesak',
+                    skyTopColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF1D3557)
+                        : const Color(0xFFB3E5FC),
+                    skyMidColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF457B9D)
+                        : const Color(0xFFE1F5FE),
+                    skyBotColor: widget.module.id == 'vesak'
+                        ? const Color(0xFFA8DADC)
+                        : const Color(0xFFFFF9C4),
+                    backHillTopColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF2E4C33)
+                        : const Color(0xFFAED581),
+                    foreHillTopColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF4C7B45)
+                        : const Color(0xFFC5E1A5),
+                  ),
+                );
+              },
             ),
           ),
 
           // 2. Soft, floating success emojis in background
           ...List.generate(10, (i) {
-            final xPosPct = [0.1, 0.85, 0.08, 0.9, 0.15, 0.8, 0.25, 0.72, 0.35, 0.62];
-            final yPosPct = [0.12, 0.15, 0.45, 0.38, 0.75, 0.68, 0.88, 0.82, 0.05, 0.92];
+            final xPosPct = [
+              0.1,
+              0.85,
+              0.08,
+              0.9,
+              0.15,
+              0.8,
+              0.25,
+              0.72,
+              0.35,
+              0.62
+            ];
+            final yPosPct = [
+              0.12,
+              0.15,
+              0.45,
+              0.38,
+              0.75,
+              0.68,
+              0.88,
+              0.82,
+              0.05,
+              0.92
+            ];
             final emojis = ['⭐', '🎉', '✨', '🎈', '🌟'];
             final scale = [1.0, 1.3, 0.8, 1.2, 0.9, 1.1, 1.2, 0.8, 1.0, 1.1];
-            
+
             return Positioned(
               left: size.width * xPosPct[i],
               top: size.height * yPosPct[i],
@@ -171,12 +221,16 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                     child: Builder(
                       builder: (context) {
                         final activities = widget.module.activities;
-                        final currentIndex = activities.indexWhere((a) => a.id == widget.completedActivity.id);
-                        final hasNext = currentIndex != -1 && currentIndex < activities.length - 1;
-                        final nextActivity = hasNext ? activities[currentIndex + 1] : null;
+                        final currentIndex = activities.indexWhere(
+                            (a) => a.id == widget.completedActivity.id);
+                        final hasNext = currentIndex != -1 &&
+                            currentIndex < activities.length - 1;
+                        final nextActivity =
+                            hasNext ? activities[currentIndex + 1] : null;
 
                         if (!hasNext) {
-                          final allDone = widget.module.activities.every((a) => a.isCompleted);
+                          final allDone = widget.module.activities
+                              .every((a) => a.isCompleted);
                           if (allDone) {
                             return SizedBox(
                               width: double.infinity,
@@ -184,14 +238,35 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                 onPressed: () => Navigator.pushReplacement(
                                   context,
                                   PageRouteBuilder(
-                                    pageBuilder: (_, a, __) => const AvuruduGrandFinaleScreen(),
-                                    transitionDuration: const Duration(milliseconds: 800),
+                                    pageBuilder: (_, a, __) {
+                                      if (widget.module.id == 'eid') {
+                                        return const EidGrandFinaleScreen();
+                                      } else if (widget.module.id == 'vesak') {
+                                        return VesakGrandFinaleScreen(
+                                            module: widget.module);
+                                      } else if (widget.module.id ==
+                                          'christmas') {
+                                        return ChristmasGrandFinaleScreen(
+                                            module: widget.module);
+                                      } else if (widget.module.id ==
+                                          'deepawali') {
+                                        return DeepawaliGrandFinaleScreen(
+                                            module: widget.module);
+                                      } else {
+                                        return const AvuruduGrandFinaleScreen();
+                                      }
+                                    },
+                                    transitionDuration:
+                                        const Duration(milliseconds: 800),
                                     transitionsBuilder: (_, anim, __, child) {
                                       return FadeTransition(
                                         opacity: anim,
                                         child: ScaleTransition(
-                                          scale: Tween(begin: 0.85, end: 1.0).animate(
-                                            CurvedAnimation(parent: anim, curve: Curves.easeOut),
+                                          scale: Tween(begin: 0.85, end: 1.0)
+                                              .animate(
+                                            CurvedAnimation(
+                                                parent: anim,
+                                                curve: Curves.easeOut),
                                           ),
                                           child: child,
                                         ),
@@ -199,17 +274,29 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                     },
                                   ),
                                 ),
-                                icon: const Text('🎆 ', style: TextStyle(fontSize: 24)),
-                                label: const Text(
-                                  'ජය! 12ම ඉවරයි! 🏆',
-                                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
+                                icon: const Text('🎆 ',
+                                    style: TextStyle(fontSize: 24)),
+                                label: Text(
+                                  widget.module.id == 'eid'
+                                      ? 'ජය! 7ම ඉවරයි! 🏆'
+                                      : widget.module.id == 'vesak'
+                                          ? 'ජය! 10ම ඉවරයි! 🏆'
+                                          : widget.module.id == 'christmas'
+                                              ? 'ජය! 10ම ඉවරයි! 🏆'
+                                              : widget.module.id == 'deepawali'
+                                                  ? 'ජය! 15ම ඉවරයි! 🏆'
+                                                  : 'ජය! 12ම ඉවරයි! 🏆',
+                                  style: const TextStyle(
+                                      fontSize: 20,
+                                      fontWeight: FontWeight.w900),
                                 ),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: const Color(0xFFFFD54F),
                                   foregroundColor: const Color(0xFF5D4037),
                                   elevation: 8,
                                   shadowColor: Colors.amber.withOpacity(0.5),
-                                  padding: const EdgeInsets.symmetric(vertical: 16),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 16),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(28),
                                   ),
@@ -230,27 +317,37 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                     Navigator.pushReplacement(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (_) => getGameScreen(nextActivity!, widget.module),
+                                        builder: (_) => getGameScreen(
+                                            nextActivity!, widget.module),
                                       ),
                                     );
                                   } else {
-                                    Navigator.of(context).popUntil((route) => route.settings.name == '/themes');
+                                    Navigator.of(context).popUntil((route) =>
+                                        route.settings.name == '/themes');
                                   }
                                 },
                                 icon: Icon(
-                                  hasNext ? Icons.arrow_forward_rounded : Icons.celebration_rounded,
+                                  hasNext
+                                      ? Icons.arrow_forward_rounded
+                                      : Icons.celebration_rounded,
                                   size: 24,
                                 ),
                                 label: Text(
-                                  hasNext ? 'ඊළඟ ක්‍රියාකාරකමට යමු! 🚀' : 'වෙනත් තේමාවන් බලන්න! 🎆',
-                                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                  hasNext
+                                      ? 'ඊළඟ ක්‍රියාකාරකමට යමු! 🚀'
+                                      : 'වෙනත් තේමාවන් බලන්න! 🎆',
+                                  style: const TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold),
                                 ),
                                 style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF2E7D32), // Unified soft success green
+                                  backgroundColor: const Color(
+                                      0xFF2E7D32), // Unified soft success green
                                   foregroundColor: Colors.white,
                                   elevation: 6,
                                   shadowColor: Colors.green.withOpacity(0.3),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(24),
                                   ),
@@ -260,7 +357,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             const SizedBox(height: 10),
                             TextButton(
                               onPressed: () {
-                                Navigator.of(context).popUntil((route) => route.settings.name == '/map');
+                                Navigator.of(context).popUntil(
+                                    (route) => route.settings.name == '/map');
                               },
                               child: const Text(
                                 'ආපසු සිතියමට (Map)',
@@ -287,7 +385,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
   }
 
   Widget _buildSuccessCard(Size size) {
-    final cleanTitle = widget.completedActivity.title.replaceAll(RegExp(r'^\d+\.\s*'), '');
+    final cleanTitle =
+        widget.completedActivity.title.replaceAll(RegExp(r'^\d+\.\s*'), '');
 
     return Container(
       width: size.width * 0.78,
@@ -338,7 +437,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                     right: 0,
                     child: Center(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 4),
                         decoration: BoxDecoration(
                           color: Colors.black.withOpacity(0.55),
                           borderRadius: BorderRadius.circular(20),
@@ -351,8 +451,13 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             letterSpacing: 1.5,
                             foreground: Paint()
                               ..shader = const LinearGradient(
-                                colors: [Color(0xFFFFD54F), Color(0xFFFF8F00), Color(0xFFFFD54F)],
-                              ).createShader(const Rect.fromLTWH(0, 0, 150, 25)),
+                                colors: [
+                                  Color(0xFFFFD54F),
+                                  Color(0xFFFF8F00),
+                                  Color(0xFFFFD54F)
+                                ],
+                              ).createShader(
+                                  const Rect.fromLTWH(0, 0, 150, 25)),
                             shadows: const [
                               Shadow(
                                 color: Colors.black38,

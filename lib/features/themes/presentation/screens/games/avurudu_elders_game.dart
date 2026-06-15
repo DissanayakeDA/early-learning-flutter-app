@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -20,6 +21,29 @@ class AvuruduEldersGame extends StatefulWidget {
 
 class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
   int _currentStep = 1; // 1: Color betel leaf, 2: Offer to grandparents
   bool _isCompleted = false;
 
@@ -27,6 +51,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   Color _leafColor = Colors.white;
   Color _veinColor = const Color(0xFFEEEEEE);
   bool _isColored = false;
+
+  // Step 2: Offering state
+  bool _offeredToAchchi = false;
+  bool _offeredToSiya = false;
 
   late AnimationController _brainCtrl;
   late AnimationController _successCtrl;
@@ -36,7 +64,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_elders_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -55,47 +85,72 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
   void _colorLeaf() {
     if (_isColored || _currentStep != 1) return;
-    
+
     setState(() {
       _leafColor = const Color(0xFF2E7D32);
       _veinColor = const Color(0xFFC5E1A5);
       _isColored = true;
     });
-    
+
     _successCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 2000), () {
-      if (mounted) {
+    _playAudio('audio/avurudu_elders_give_grandma.mp3');
+    _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+      if (mounted && _currentStep == 1) {
         setState(() {
           _currentStep = 2;
         });
-        TtsHelper.speak(_speechText);
       }
     });
   }
 
-  void _offerLeaf() {
+  void _offerLeaf(String grandparent) {
     if (_currentStep != 2) return;
-    
-    setState(() {
-      _isCompleted = true;
-    });
-    
-    TtsHelper.speak(_speechText);
-    _successCtrl.forward(from: 0);
-    
-    Future.delayed(const Duration(seconds: 4), () {
-      if (!mounted) return;
-      Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
+
+    if (grandparent == 'achchi') {
+      if (_offeredToAchchi) return;
+      setState(() {
+        _offeredToAchchi = true;
+      });
+      _playAudio('audio/avurudu_elders_grandma_given.mp3');
+      _successCtrl.forward(from: 0);
+    } else if (grandparent == 'siya') {
+      if (!_offeredToAchchi) {
+        _playAudio('audio/avurudu_elders_wrong_grandma.mp3');
+        return;
+      }
+      if (_offeredToSiya) return;
+      setState(() {
+        _offeredToSiya = true;
+      });
+
+      _successCtrl.forward(from: 0);
+      _playAudio('audio/avurudu_elders_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+
+          // Automatically navigate to Completion Screen (Stage 3/Final UI)
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
               builder: (_) => AvuruduCompletionScreen(
-                  completedActivity: widget.activity, module: widget.module)));
-    });
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
+    }
   }
 
   String get _speechText {
@@ -105,7 +160,11 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     if (_currentStep == 1) {
       return '🎨 වැඩිහිටියන්ට දෙන්න බුලත් අත ලස්සනට පාට කරමු!';
     } else {
-      return '🙏 පාට කළ බුලත් අත ආච්චිටයි සීයාටයි දීලා වඳින්න!';
+      if (!_offeredToAchchi) {
+        return '🙏 දැන් පාට කළ බුලත් අත මුලින්ම ආච්චිට දීලා වඳින්න!';
+      } else {
+        return '🙏 හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!';
+      }
     }
   }
 
@@ -167,7 +226,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                 Expanded(
                   flex: 5,
                   child: Center(
-                    child: _currentStep == 1 ? _buildColoringStage() : _buildOfferingStage(),
+                    child: _currentStep == 1
+                        ? _buildColoringStage()
+                        : _buildOfferingStage(),
                   ),
                 ),
 
@@ -177,21 +238,36 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                   builder: (_, child) => Transform.translate(
                       offset: Offset(0, _brainAnim.value), child: child),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                     child: Container(
                       decoration: BoxDecoration(
                         color: Colors.white.withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(22),
-                        border: Border.all(color: Colors.brown.shade200, width: 1.5),
+                        border: Border.all(
+                            color: Colors.brown.shade200, width: 1.5),
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 10),
                       child: Row(children: [
                         GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
+                            onTap: () {
+                              if (_isCompleted) {
+                                _playAudio('audio/avurudu_elders_completed.mp3');
+                              } else if (_currentStep == 1) {
+                                _playAudio('audio/avurudu_elders_prompt.mp3');
+                              } else {
+                                if (!_offeredToAchchi) {
+                                  _playAudio('audio/avurudu_elders_give_grandma.mp3');
+                                } else {
+                                  _playAudio('audio/avurudu_elders_grandma_given.mp3');
+                                }
+                              }
+                            },
+                            child: Image.asset('assets/images/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
+                                errorBuilder: (_, __, ___) => const Text('🧚',
                                     style: TextStyle(fontSize: 40)))),
                         const SizedBox(width: 10),
                         Expanded(
@@ -199,7 +275,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 12, vertical: 10),
                             decoration: BoxDecoration(
-                              color: _isCompleted ? const Color(0xFFE8F5E9) : Colors.white,
+                              color: _isCompleted
+                                  ? const Color(0xFFE8F5E9)
+                                  : Colors.white,
                               borderRadius: const BorderRadius.only(
                                 topLeft: Radius.circular(4),
                                 topRight: Radius.circular(16),
@@ -207,7 +285,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                                 bottomLeft: Radius.circular(16),
                               ),
                               border: Border.all(
-                                color: _isCompleted ? Colors.green.shade300 : Colors.brown.shade200,
+                                color: _isCompleted
+                                    ? Colors.green.shade300
+                                    : Colors.brown.shade200,
                                 width: 1.5,
                               ),
                             ),
@@ -216,7 +296,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
-                                color: _isCompleted ? Colors.green[800] : const Color(0xFF3E2723),
+                                color: _isCompleted
+                                    ? Colors.green[800]
+                                    : const Color(0xFF3E2723),
                                 height: 1.4,
                               ),
                             ),
@@ -237,10 +319,13 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                       color: Colors.white.withValues(alpha: 0.6),
                       borderRadius: BorderRadius.circular(26),
                       border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.8), width: 1.5),
+                          color: Colors.white.withValues(alpha: 0.8),
+                          width: 1.5),
                     ),
                     padding: const EdgeInsets.all(12),
-                    child: _currentStep == 1 ? _buildColoringTools() : _buildOfferingTools(),
+                    child: _currentStep == 1
+                        ? _buildColoringTools()
+                        : _buildOfferingTools(),
                   ),
                 ),
               ],
@@ -274,65 +359,184 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   }
 
   Widget _buildOfferingStage() {
-    return Stack(
-      alignment: Alignment.center,
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Column(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                _buildGrandparent('mother.png', 'ආච්චි'),
-                _buildGrandparent('grandfather.png', 'සීයා'),
-              ],
+            _buildGrandparentTarget(
+              id: 'achchi',
+              asset: 'mother.png',
+              label: 'ආච්චි',
+              isOffered: _offeredToAchchi,
+              isActive: !_offeredToAchchi,
             ),
-            const SizedBox(height: 20),
-            if (_isCompleted)
-              ScaleTransition(
-                scale: _successAnim,
-                child: const Text('🙏', style: TextStyle(fontSize: 80)),
-              )
-            else
-              DragTarget<String>(
-                onAcceptWithDetails: (details) {
-                  if (details.data == 'leaf') {
-                    _offerLeaf();
-                  }
-                },
-                builder: (context, candidateData, rejectedData) {
-                  return Container(
-                    width: 150,
-                    height: 150,
-                    decoration: BoxDecoration(
-                      color: candidateData.isNotEmpty
-                          ? Colors.green.shade50
-                          : Colors.transparent,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: candidateData.isNotEmpty
-                            ? Colors.green
-                            : Colors.brown.shade200,
-                        width: 2,
-                        style: candidateData.isNotEmpty
-                            ? BorderStyle.solid
-                            : BorderStyle.solid, // Using solid, could be dashed but keeping it simple
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: candidateData.isNotEmpty
-                        ? const Text('👇', style: TextStyle(fontSize: 40))
-                        : const Text('මෙතැනට දෙන්න',
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.brown)),
-                  );
-                },
-              ),
+            _buildGrandparentTarget(
+              id: 'siya',
+              asset: 'grandfather.png',
+              label: 'සීයා',
+              isOffered: _offeredToSiya,
+              isActive: _offeredToAchchi && !_offeredToSiya,
+            ),
           ],
         ),
+        const SizedBox(height: 20),
+        if (_isCompleted)
+          ScaleTransition(
+            scale: _successAnim,
+            child: const Text('🙏', style: TextStyle(fontSize: 60)),
+          )
+        else
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Text(
+              !_offeredToAchchi
+                  ? '👈 බුලත් අත ආච්චි වෙතට අදින්න'
+                  : '👉 බුලත් අත සීයා වෙතට අදින්න',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+                color: Colors.brown[700],
+              ),
+            ),
+          ),
       ],
+    );
+  }
+
+  Widget _buildGrandparentTarget({
+    required String id,
+    required String asset,
+    required String label,
+    required bool isOffered,
+    required bool isActive,
+  }) {
+    return DragTarget<String>(
+      onWillAcceptWithDetails: (details) => details.data == 'leaf',
+      onAcceptWithDetails: (details) {
+        if (details.data == 'leaf') {
+          _offerLeaf(id);
+        }
+      },
+      builder: (context, candidateData, rejectedData) {
+        final isHovering = candidateData.isNotEmpty;
+        return AnimatedScale(
+          scale: isHovering ? 1.15 : 1.0,
+          duration: const Duration(milliseconds: 200),
+          child: Column(
+            children: [
+              Stack(
+                alignment: Alignment.bottomCenter,
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.8),
+                      border: Border.all(
+                        color: isHovering
+                            ? Colors.green
+                            : isActive
+                                ? Colors.amber.shade600
+                                : Colors.brown.shade300,
+                        width: isHovering || isActive ? 4 : 3,
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: isHovering
+                              ? Colors.green.withValues(alpha: 0.3)
+                              : Colors.black12,
+                          blurRadius: isHovering ? 12 : 4,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(60),
+                      child: Opacity(
+                        opacity: (isActive || isOffered) ? 1.0 : 0.6,
+                        child: Image.asset(
+                          'assets/images/$asset',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (isOffered)
+                    Positioned(
+                      bottom: -10,
+                      child: Container(
+                        width: 50,
+                        height: 50,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.green, width: 2),
+                          boxShadow: const [
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 3,
+                                offset: Offset(0, 2)),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(4),
+                        child: CustomPaint(
+                          painter: BetelLeafPainter(
+                            leafColor: const Color(0xFF2E7D32),
+                            veinColor: const Color(0xFFC5E1A5),
+                          ),
+                        ),
+                      ),
+                    )
+                  else if (isActive)
+                    Positioned(
+                      bottom: -12,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.amber.shade600,
+                          borderRadius: BorderRadius.circular(10),
+                          boxShadow: const [
+                            BoxShadow(
+                                color: Colors.black12,
+                                blurRadius: 2,
+                                offset: Offset(0, 1)),
+                          ],
+                        ),
+                        child: const Text(
+                          'දෙන්න 👆',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Text(
+                label,
+                style: TextStyle(
+                  color: const Color(0xFF3E2723),
+                  fontWeight: FontWeight.w800,
+                  fontSize: 16,
+                  decoration: isOffered ? TextDecoration.lineThrough : null,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -347,7 +551,8 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
             color: Colors.white.withValues(alpha: 0.8),
             border: Border.all(color: Colors.brown.shade300, width: 3),
             boxShadow: const [
-              BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 3)),
+              BoxShadow(
+                  color: Colors.black12, blurRadius: 4, offset: Offset(0, 3)),
             ],
           ),
           child: ClipRRect(
@@ -391,10 +596,12 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
               shape: BoxShape.circle,
               border: Border.all(color: Colors.white, width: 4),
               boxShadow: const [
-                BoxShadow(color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
+                BoxShadow(
+                    color: Colors.black26, blurRadius: 6, offset: Offset(0, 3)),
               ],
             ),
-            child: const Icon(Icons.format_paint_rounded, color: Colors.white, size: 40),
+            child: const Icon(Icons.format_paint_rounded,
+                color: Colors.white, size: 40),
           ),
         ),
       ],

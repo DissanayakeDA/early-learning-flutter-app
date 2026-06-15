@@ -65,9 +65,12 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
       if (_showErrorHint) return 'අයියෝ වැරදියි! වතුර බාල්දිය තෝරන්නකෝ!';
       return 'අම්මාට ළිඳෙන් වතුර අදින්න බාල්දියක් ඕනේ. අපි බාල්දිය හොයමුද බබෝ?';
     } else {
-      if (_spelledWord) return 'නියමයි! අම්මා කියලා හැදුවා! පරණ අවුරුද්දට ස්නානය කරලා අලුත් අවුරුද්දට ලෑස්ති වෙමු!';
-      if (_showErrorHint) return 'වැරදියි බබෝ! ඊළඟට ඕනෑ කරන්නේ ${_targetLetters[_nextLetterIndex]} අකුරයි. ඒක තෝරන්න.';
-      if (_nextLetterIndex > 0) return 'නියමයි! ඊළඟ අකුර ${_targetLetters[_nextLetterIndex]} සොයමු!';
+      if (_spelledWord)
+        return 'නියමයි! අම්මා කියලා හැදුවා! පරණ අවුරුද්දට ස්නානය කරලා අලුත් අවුරුද්දට ලෑස්ති වෙමු!';
+      if (_showErrorHint)
+        return 'වැරදියි බබෝ! ඊළඟට ඕනෑ කරන්නේ ${_targetLetters[_nextLetterIndex]} අකුරයි. ඒක තෝරන්න.';
+      if (_nextLetterIndex > 0)
+        return 'නියමයි! ඊළඟ අකුර ${_targetLetters[_nextLetterIndex]} සොයමු!';
       return 'ළිඳ ළඟ බබා ඉන්නවා. අම්මා නාවන්න ලෑස්ති වෙනවා. අම්මා කියන වචනය හදන්න පළමු අකුර අ යන්න තෝරන්න.';
     }
   }
@@ -242,7 +245,8 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.15),
-                    borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+                    borderRadius:
+                        const BorderRadius.vertical(top: Radius.circular(24)),
                   ),
                   child: const Center(
                     child: Padding(
@@ -582,7 +586,9 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
             ),
           );
         } else {
-          setState(() { _showErrorHint = true; });
+          setState(() {
+            _showErrorHint = true;
+          });
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: const Text('වැරදියි! වතුර බාල්දිය (🪣) හොයන්න!'),
@@ -665,12 +671,6 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
     );
   }
 
-      child: Text(text,
-          style: TextStyle(
-              fontSize: 11, fontWeight: FontWeight.bold, color: color)),
-    );
-  }
-
   Widget _buildBrainMascot() {
     final bool isCompleted = _spelledWord && _phase == 2;
     return Padding(
@@ -682,14 +682,18 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
           border: Border.all(
             color: _showErrorHint
                 ? Colors.red.shade400
-                : (isCompleted ? Colors.green.shade400 : Colors.orange.shade400),
+                : (isCompleted
+                    ? Colors.green.shade400
+                    : Colors.orange.shade400),
             width: 2.5,
           ),
           boxShadow: [
             BoxShadow(
               color: _showErrorHint
                   ? Colors.red.withOpacity(0.2)
-                  : (isCompleted ? Colors.green.withOpacity(0.2) : Colors.orange.withOpacity(0.2)),
+                  : (isCompleted
+                      ? Colors.green.withOpacity(0.2)
+                      : Colors.orange.withOpacity(0.2)),
               blurRadius: 10,
               offset: const Offset(0, 4),
             )
@@ -699,15 +703,17 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
           children: [
             GestureDetector(
               onTap: () => TtsHelper.speak(_speechText),
-              child: Image.asset('assets/images/brain_guide.png',
+              child: Image.asset('assets/images/fairy_guide.png',
                   height: 65,
                   fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) => const Text('🧠', style: TextStyle(fontSize: 42))),
+                  errorBuilder: (_, __, ___) =>
+                      const Text('🧚', style: TextStyle(fontSize: 42))),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
                 decoration: BoxDecoration(
                   color: _showErrorHint
                       ? const Color(0xFFFFEBEE)
@@ -721,7 +727,9 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
                   border: Border.all(
                     color: _showErrorHint
                         ? Colors.red.shade200
-                        : (isCompleted ? Colors.green.shade300 : Colors.orange.shade200),
+                        : (isCompleted
+                            ? Colors.green.shade300
+                            : Colors.orange.shade200),
                     width: 1.5,
                   ),
                 ),
@@ -732,7 +740,9 @@ class _AvuruduBathingGameState extends State<AvuruduBathingGame>
                     fontWeight: FontWeight.w700,
                     color: _showErrorHint
                         ? Colors.red[800]
-                        : (isCompleted ? Colors.green[800] : const Color(0xFFE65100)),
+                        : (isCompleted
+                            ? Colors.green[800]
+                            : const Color(0xFFE65100)),
                     height: 1.4,
                   ),
                 ),

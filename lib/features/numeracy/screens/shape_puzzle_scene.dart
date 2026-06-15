@@ -2,12 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/shape_drop_outline.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
@@ -26,19 +26,18 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
 
   late final ShapeAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
 
   bool _completed = false;
+  bool _showNextArrow = false;
   String _subtitle = 'හැඩ හරි තැනට ගැළෙමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_PUZZLE_001',
       ageBand: '3-4',
@@ -46,8 +45,6 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
     _entranceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 480));
     _entranceSlide =
@@ -57,15 +54,15 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     _entranceFade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeIn),
     );
-    Future.delayed(const Duration(milliseconds: 200),
-        () { if (mounted) _entranceCtrl.forward(); });
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   @override
   void dispose() {
     _successCtrl.dispose();
     _entranceCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -86,8 +83,44 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        Future.delayed(const Duration(milliseconds: 2200), () {
+          if (!mounted) return;
+          setState(() => _showNextArrow = true);
+        });
       });
     }
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _matched.clear();
+      _completed = false;
+      _showNextArrow = false;
+      _attempt.shapesPlaced = 0;
+      _attempt.wrongDrops = 0;
+      _attempt.attempts = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _subtitle = 'හැඩ හරි තැනට ගැළෙමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   void _onWrongDrop() {
@@ -112,6 +145,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
               child: _portraitLayout(),
             ),
             if (_completed) _buildSuccessOverlay(),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),
@@ -150,7 +184,8 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   child: mathGlassCard(
                     borderColor: _kThemeColor,
-                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 20, horizontal: 12),
                     child: _buildOutlinesGrid(clampedCell),
                   ),
                 ),
@@ -257,41 +292,27 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   // ── Success overlay ─────────────────────────────────────────────────────────
 
   Widget _buildSuccessOverlay() {
-    return Stack(
-      children: [
-        IgnorePointer(
-          child: AnimatedBuilder(
-            animation: _successCtrl,
-            builder: (_, __) {
-              final t = _successCtrl.value;
-              final opacity =
-                  (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
-              return Opacity(
-                opacity: opacity,
-                child: const Stack(children: [
-                  _Star(top: 0.10, left: 0.06, emoji: '⭐'),
-                  _Star(top: 0.08, left: 0.76, emoji: '🌟'),
-                  _Star(top: 0.18, left: 0.46, emoji: '✨'),
-                  _Star(top: 0.28, left: 0.14, emoji: '⭐'),
-                  _Star(top: 0.24, left: 0.68, emoji: '🌟'),
-                  _Star(top: 0.38, left: 0.56, emoji: '✨'),
-                  _Star(top: 0.44, left: 0.30, emoji: '⭐'),
-                ]),
-              );
-            },
-          ),
-        ),
-        Positioned(
-          bottom: 24,
-          right: 24,
-          child: ScaleTransition(
-            scale: _successAnim,
-            child: SharedNextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-          ),
-        ),
-      ],
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _successCtrl,
+        builder: (_, __) {
+          final t = _successCtrl.value;
+          final opacity =
+              (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
+          return Opacity(
+            opacity: opacity,
+            child: const Stack(children: [
+              _Star(top: 0.10, left: 0.06, emoji: '⭐'),
+              _Star(top: 0.08, left: 0.76, emoji: '🌟'),
+              _Star(top: 0.18, left: 0.46, emoji: '✨'),
+              _Star(top: 0.28, left: 0.14, emoji: '⭐'),
+              _Star(top: 0.24, left: 0.68, emoji: '🌟'),
+              _Star(top: 0.38, left: 0.56, emoji: '✨'),
+              _Star(top: 0.44, left: 0.30, emoji: '⭐'),
+            ]),
+          );
+        },
+      ),
     );
   }
 }

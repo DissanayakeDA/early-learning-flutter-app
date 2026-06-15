@@ -5,6 +5,7 @@ import 'package:http/http.dart' as http;
 
 import '../../../../core/config/api_config.dart';
 import '../../../auth/data/services/auth_service.dart';
+import '../../models/sel_progress.dart';
 import '../../models/sel_summary.dart';
 
 /// Talks to the NestJS SEL endpoints (heart points summary + completion) for a child.
@@ -20,6 +21,14 @@ class SelService {
   Future<SelSummary> fetchSummary(String childId) async {
     final json = await _get('/sel/summary/$childId');
     return SelSummary.fromJson(json as Map<String, dynamic>);
+  }
+
+  /// GET /sel/progress/:childId
+  Future<List<SelActivityProgress>> fetchProgress(String childId) async {
+    final json = await _get('/sel/progress/$childId');
+    return (json as List<dynamic>)
+        .map((e) => SelActivityProgress.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   /// POST /sel/progress/:childId/complete

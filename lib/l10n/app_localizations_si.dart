@@ -18,5 +18,8 @@ class AppLocalizationsSi extends AppLocalizations {
   String get myVillage => 'මගේ ගම';
 
   @override
-  String get theMarket => 'මගේ පාසල';
+  String get mySchool => 'මගේ පාසල';
+
+  @override
+  String get theMarket => 'පොළ';
 }

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -24,7 +25,30 @@ class AvuruduTempleGame extends StatefulWidget {
 
 class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
   int _stage = 1; // 1: Prepare Flower Tray, 2: Light Clay Lamps
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
 
   int _targetFlowerCount = 3;
   List<int> _numberOptions = [];
@@ -32,6 +56,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
 
   // Stage 2: Clay Lamps lighting state
   final List<bool> _lampsLit = [false, false, false];
+  final List<int> _lampsLitOrder = [0, 0, 0];
+  List<int> _lampNumberOptions = [];
 
   bool _showError = false;
   String _errorMsg = '';
@@ -61,7 +87,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     final flowerTypes = ['jasmine', 'lotus', 'araliya'];
     final double radius = 70.0;
     for (int i = 0; i < _targetFlowerCount; i++) {
-      final double angle = (i * 2 * math.pi) / _targetFlowerCount - (math.pi / 2);
+      final double angle =
+          (i * 2 * math.pi) / _targetFlowerCount - (math.pi / 2);
       _flowers.add({
         'type': flowerTypes[random.nextInt(flowerTypes.length)],
         'angle': angle,
@@ -69,7 +96,28 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       });
     }
 
-    TtsHelper.speak(_speechText);
+    // Initialize lamp count options
+    _lampNumberOptions = [3];
+    while (_lampNumberOptions.length < 3) {
+      int option = random.nextInt(4) + 1; // 1 to 4
+      if (!_lampNumberOptions.contains(option)) {
+        _lampNumberOptions.add(option);
+      }
+    }
+    _lampNumberOptions.shuffle();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_temple_prompt.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+        if (mounted && _stage == 1) {
+          setState(() {
+            _stage = 2;
+          });
+          _successCtrl.forward(from: 0);
+        }
+      });
+    });
+
     _brainBounce = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -96,7 +144,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       TweenSequenceItem(tween: Tween(begin: -10, end: 10), weight: 2),
       TweenSequenceItem(tween: Tween(begin: 10, end: 0), weight: 1),
     ]).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.easeInOut));
-
   }
 
   @override
@@ -105,15 +152,21 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
+
   void _onNumberSelected(int number) {
-    if (_stage != 1) return;
-    
-    if (number == _targetFlowerCount) {
+    // Disabled during auto-transition to Stage 2 after voice prompt
+  }
+
+  void _onLampNumberSelected(int number) {
+    if (_stage != 2) return;
+
+    if (number == 3) {
       setState(() {
-        _stage = 2;
+        _stage = 3;
         _showError = false;
       });
       TtsHelper.speak(_speechText);
@@ -121,9 +174,10 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ අයියෝ වැරදියි! ආයෙත් ගණන් කරමු!';
+        _errorMsg = '❌ අයියෝ වැරදියි! පහන් කීයක් තියෙනවද කියලා ආයෙත් බලමු!';
       });
       _shakeCtrl.forward(from: 0);
+      _playAudio('audio/avurudu_temple_wrong.mp3');
       Future.delayed(const Duration(seconds: 3), () {
         if (mounted) {
           setState(() {
@@ -134,25 +188,27 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     }
   }
 
-
-
   void _checkStage2Completion() {
     if (_lampsLit[0] && _lampsLit[1] && _lampsLit[2]) {
-      setState(() {
-        _isCompleted = true;
-        widget.activity.isCompleted = true;
-        _successCtrl.forward();
+      _playAudio('audio/avurudu_temple_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 8).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+          _successCtrl.forward();
+        }
       });
     }
   }
+
 
   String _getFlowerEmoji(String id) {
     if (id == 'jasmine') return '💮';
     if (id == 'lotus') return '🪷';
     return '🌼';
   }
-
-
 
   String get _speechText {
     if (_isCompleted) {
@@ -163,8 +219,10 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     }
     if (_stage == 1) {
       return '🪷 මල් වට්ටියේ මල් කීයක් තියෙනවද ගණන් කරමු!';
+    } else if (_stage == 2) {
+      return '🪔 මේසය උඩ පහන් කීයක් තියෙනවද කියලා ගණන් කරලා, නිවැරදි අංකය තෝරන්න!';
     } else {
-      return '🪔 පහන් පත්තු කරමු!';
+      return '🪔 නියමයි! පහන් තුනයි! දැන් ඉටිපන්දමෙන් පහන් පත්තු කරමු!';
     }
   }
 
@@ -237,14 +295,20 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                               child: Container(
                                 decoration: BoxDecoration(
                                   gradient: const RadialGradient(
-                                    colors: [Color(0xFFF5F5F5), Color(0xFFE0D4C3), Color(0xFFD2B48C)],
+                                    colors: [
+                                      Color(0xFFF5F5F5),
+                                      Color(0xFFE0D4C3),
+                                      Color(0xFFD2B48C)
+                                    ],
                                   ),
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                      color: const Color(0xFF8D6E63), width: 6.0),
+                                      color: const Color(0xFF8D6E63),
+                                      width: 6.0),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.15),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.15),
                                       blurRadius: 10,
                                       offset: const Offset(0, 5),
                                     )
@@ -261,7 +325,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: const Color(0xFF8D6E63).withValues(alpha: 0.25),
+                                            color: const Color(0xFF8D6E63)
+                                                .withValues(alpha: 0.25),
                                             width: 2.0,
                                           ),
                                         ),
@@ -275,7 +340,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                         decoration: BoxDecoration(
                                           shape: BoxShape.circle,
                                           border: Border.all(
-                                            color: const Color(0xFF8D6E63).withValues(alpha: 0.15),
+                                            color: const Color(0xFF8D6E63)
+                                                .withValues(alpha: 0.15),
                                             width: 1.5,
                                           ),
                                         ),
@@ -289,12 +355,20 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                           for (final flower in _flowers)
                                             Transform.translate(
                                               offset: Offset(
-                                                math.cos(flower['angle'] as double) * (flower['radius'] as double),
-                                                math.sin(flower['angle'] as double) * (flower['radius'] as double),
+                                                math.cos(flower['angle']
+                                                        as double) *
+                                                    (flower['radius']
+                                                        as double),
+                                                math.sin(flower['angle']
+                                                        as double) *
+                                                    (flower['radius']
+                                                        as double),
                                               ),
                                               child: Text(
-                                                _getFlowerEmoji(flower['type'] as String),
-                                                style: const TextStyle(fontSize: 70),
+                                                _getFlowerEmoji(
+                                                    flower['type'] as String),
+                                                style: const TextStyle(
+                                                    fontSize: 70),
                                               ),
                                             ),
                                         ],
@@ -362,13 +436,19 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
                                   gradient: const RadialGradient(
-                                    colors: [Color(0xFFF5F5F5), Color(0xFFE0D4C3), Color(0xFFD2B48C)],
+                                    colors: [
+                                      Color(0xFFF5F5F5),
+                                      Color(0xFFE0D4C3),
+                                      Color(0xFFD2B48C)
+                                    ],
                                   ),
                                   border: Border.all(
-                                      color: const Color(0xFF8D6E63), width: 3.5),
+                                      color: const Color(0xFF8D6E63),
+                                      width: 3.5),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.1),
+                                      color:
+                                          Colors.black.withValues(alpha: 0.1),
                                       blurRadius: 6,
                                       offset: const Offset(0, 3),
                                     )
@@ -379,17 +459,20 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                   children: [
                                     Positioned(
                                       top: 15,
-                                      child: Text('💮', style: const TextStyle(fontSize: 20)),
+                                      child: Text('💮',
+                                          style: const TextStyle(fontSize: 20)),
                                     ),
                                     Positioned(
                                       bottom: 15,
                                       left: 15,
-                                      child: Text('🪷', style: const TextStyle(fontSize: 20)),
+                                      child: Text('🪷',
+                                          style: const TextStyle(fontSize: 20)),
                                     ),
                                     Positioned(
                                       bottom: 15,
                                       right: 15,
-                                      child: Text('🌼', style: const TextStyle(fontSize: 20)),
+                                      child: Text('🌼',
+                                          style: const TextStyle(fontSize: 20)),
                                     ),
                                   ],
                                 ),
@@ -418,67 +501,78 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 4),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.purple.shade200, width: 1.5),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 8),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
-                              child: Image.asset('assets/images/brain_guide.png',
+                      child: GestureDetector(
+                        onTap: () {
+                          if (_isCompleted) {
+                            _playAudio('audio/avurudu_temple_completed.mp3');
+                          } else if (_stage == 1 || _stage == 2) {
+                            _playAudio('audio/avurudu_temple_prompt.mp3');
+                          } else {
+                            TtsHelper.speak(_speechText);
+                          }
+                        },
+
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.purple.shade200, width: 1.5),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 8),
+                          child: Row(
+                            children: [
+                              // Brain mascot
+                              Image.asset('assets/images/fairy_guide.png',
                                   height: 60,
                                   fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => const Text('🧠',
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
                                       style: TextStyle(fontSize: 38))),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 8),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _isCompleted
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(16),
-                                    bottomRight: Radius.circular(16),
-                                    bottomLeft: Radius.circular(16),
-                                  ),
-                                  border: Border.all(
+
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: BoxDecoration(
                                     color: _showError
-                                        ? Colors.red.shade200
+                                        ? const Color(0xFFFFEBEE)
                                         : _isCompleted
-                                            ? Colors.green.shade300
-                                            : Colors.purple.shade200,
-                                    width: 1.5,
+                                            ? const Color(0xFFE8F5E9)
+                                            : Colors.white,
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4),
+                                      topRight: Radius.circular(16),
+                                      bottomRight: Radius.circular(16),
+                                      bottomLeft: Radius.circular(16),
+                                    ),
+                                    border: Border.all(
+                                      color: _showError
+                                          ? Colors.red.shade200
+                                          : _isCompleted
+                                              ? Colors.green.shade300
+                                              : Colors.purple.shade200,
+                                      width: 1.5,
+                                    ),
                                   ),
-                                ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
-                                  style: TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[800]
-                                        : _isCompleted
-                                            ? Colors.green[800]
-                                            : const Color(0xFF4A148C),
-                                    height: 1.35,
+                                  child: HighlightedTtsText(
+                                    text: _speechText,
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w700,
+                                      color: _showError
+                                          ? Colors.red[800]
+                                          : _isCompleted
+                                              ? Colors.green[800]
+                                              : const Color(0xFF4A148C),
+                                      height: 1.35,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -514,7 +608,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                       ),
                                     ),
                                   ),
-                                  icon: const Icon(Icons.star_rounded, size: 22),
+                                  icon:
+                                      const Icon(Icons.star_rounded, size: 22),
                                   label: const Text('නියමයි! ඊළඟට යමු 🎉',
                                       style: TextStyle(
                                           fontSize: 15,
@@ -526,7 +621,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                         vertical: 13),
                                     elevation: 8,
                                     shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20)),
+                                        borderRadius:
+                                            BorderRadius.circular(20)),
                                   ),
                                 ),
                               ),
@@ -534,90 +630,144 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                           )
                         : _stage == 1
                             ? Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                                children: _numberOptions.map((num) => GestureDetector(
-                                  onTap: () => _onNumberSelected(num),
-                                  child: Container(
-                                    width: 70,
-                                    height: 70,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(color: Colors.purple.shade200, width: 3),
-                                      boxShadow: const [
-                                        BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 3)),
-                                      ],
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Text('$num', style: const TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF4A148C))),
-                                  ),
-                                )).toList(),
-                              )
-                            : Column(
-                                children: [
-                                  const SizedBox.shrink(),
-                                  Expanded(
-                                    child: Center(
-                                      child: Draggable<String>(
-                                        data: 'candle',
-                                        feedback: Material(
-                                          color: Colors.transparent,
-                                          child: Stack(
-                                            alignment: Alignment.topCenter,
-                                            children: const [
-                                              Padding(
-                                                padding: EdgeInsets.only(
-                                                    bottom: 24.0),
-                                                child: Text('🔥',
-                                                    style: TextStyle(
-                                                        fontSize: 44)),
-                                              ),
-                                              Text('🕯️',
-                                                  style:
-                                                      TextStyle(fontSize: 48)),
-                                            ],
-                                          ),
-                                        ),
-                                        childWhenDragging: const Opacity(
-                                          opacity: 0.3,
-                                          child: Text('🕯️',
-                                              style: TextStyle(fontSize: 36)),
-                                        ),
-                                        child: MouseRegion(
-                                          cursor: SystemMouseCursors.grab,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceEvenly,
+                                children: _numberOptions
+                                    .map((num) => GestureDetector(
+                                          onTap: () => _onNumberSelected(num),
                                           child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                                horizontal: 16, vertical: 10),
+                                            width: 70,
+                                            height: 70,
                                             decoration: BoxDecoration(
                                               color: Colors.white,
-                                              borderRadius:
-                                                  BorderRadius.circular(20),
+                                              shape: BoxShape.circle,
                                               border: Border.all(
-                                                  color: Colors.amber.shade400,
-                                                  width: 2.5),
+                                                  color: Colors.purple.shade200,
+                                                  width: 3),
                                               boxShadow: const [
                                                 BoxShadow(
-                                                  color: Colors.black12,
-                                                  blurRadius: 4,
-                                                  offset: Offset(0, 2),
-                                                )
+                                                    color: Colors.black12,
+                                                    blurRadius: 4,
+                                                    offset: Offset(0, 3)),
                                               ],
                                             ),
-                                            child: Row(
-                                              mainAxisSize: MainAxisSize.min,
-                                              children: const [
-                                                Text('🕯️',
-                                                    style: TextStyle(
-                                                        fontSize: 40)),
-                                              ],
+                                            alignment: Alignment.center,
+                                            child: Text('$num',
+                                                style: const TextStyle(
+                                                    fontSize: 32,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Color(0xFF4A148C))),
+                                          ),
+                                        ))
+                                    .toList(),
+                              )
+                            : _stage == 2
+                                ? Row(
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceEvenly,
+                                    children: _lampNumberOptions
+                                        .map((num) => GestureDetector(
+                                              onTap: () =>
+                                                  _onLampNumberSelected(num),
+                                              child: Container(
+                                                width: 70,
+                                                height: 70,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                      color:
+                                                          Colors.amber.shade300,
+                                                      width: 3),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                        color: Colors.black12,
+                                                        blurRadius: 4,
+                                                        offset: Offset(0, 3)),
+                                                  ],
+                                                ),
+                                                alignment: Alignment.center,
+                                                child: Text('$num',
+                                                    style: const TextStyle(
+                                                        fontSize: 32,
+                                                        fontWeight:
+                                                            FontWeight.bold,
+                                                        color:
+                                                            Color(0xFF4A148C))),
+                                              ),
+                                            ))
+                                        .toList(),
+                                  )
+                                : Column(
+                                    children: [
+                                      const SizedBox.shrink(),
+                                      Expanded(
+                                        child: Center(
+                                          child: Draggable<String>(
+                                            data: 'candle',
+                                            feedback: Material(
+                                              color: Colors.transparent,
+                                              child: Stack(
+                                                alignment: Alignment.topCenter,
+                                                children: const [
+                                                  Padding(
+                                                    padding: EdgeInsets.only(
+                                                        bottom: 24.0),
+                                                    child: Text('🔥',
+                                                        style: TextStyle(
+                                                            fontSize: 44)),
+                                                  ),
+                                                  Text('🕯️',
+                                                      style: TextStyle(
+                                                          fontSize: 48)),
+                                                ],
+                                              ),
+                                            ),
+                                            childWhenDragging: const Opacity(
+                                              opacity: 0.3,
+                                              child: Text('🕯️',
+                                                  style:
+                                                      TextStyle(fontSize: 36)),
+                                            ),
+                                            child: MouseRegion(
+                                              cursor: SystemMouseCursors.grab,
+                                              child: Container(
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 16,
+                                                        vertical: 10),
+                                                decoration: BoxDecoration(
+                                                  color: Colors.white,
+                                                  borderRadius:
+                                                      BorderRadius.circular(20),
+                                                  border: Border.all(
+                                                      color:
+                                                          Colors.amber.shade400,
+                                                      width: 2.5),
+                                                  boxShadow: const [
+                                                    BoxShadow(
+                                                      color: Colors.black12,
+                                                      blurRadius: 4,
+                                                      offset: Offset(0, 2),
+                                                    )
+                                                  ],
+                                                ),
+                                                child: Row(
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  children: const [
+                                                    Text('🕯️',
+                                                        style: TextStyle(
+                                                            fontSize: 40)),
+                                                  ],
+                                                ),
+                                              ),
                                             ),
                                           ),
                                         ),
                                       ),
-                                    ),
+                                    ],
                                   ),
-                                ],
-                              ),
                   ),
                 ),
               ],
@@ -628,18 +778,28 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     );
   }
 
-
-
   Widget _buildClayLamp(int index) {
     final isLit = _lampsLit[index];
     return DragTarget<String>(
-      onWillAcceptWithDetails: (details) => details.data == 'candle',
+      onWillAcceptWithDetails: (details) =>
+          _stage == 3 && details.data == 'candle',
       onAcceptWithDetails: (details) {
-        if (details.data == 'candle') {
+        if (details.data == 'candle' && !isLit) {
           setState(() {
             _lampsLit[index] = true;
+            final litCount = _lampsLit.where((l) => l).length;
+            _lampsLitOrder[index] = litCount;
             _checkStage2Completion();
           });
+          // Speak count as they light them
+          final litCount = _lampsLit.where((l) => l).length;
+          if (litCount == 1) {
+            TtsHelper.speak('එකයි');
+          } else if (litCount == 2) {
+            TtsHelper.speak('දෙකයි');
+          } else if (litCount == 3) {
+            TtsHelper.speak('තුනයි! 🙏 සාධු! සාධු! ලස්සනයි! 🙏');
+          }
         }
       },
       builder: (context, candidateData, rejectedData) {
@@ -655,6 +815,29 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
               alignment: Alignment.bottomCenter,
               clipBehavior: Clip.none,
               children: [
+                // Lit Badge (Only if Lit)
+                if (isLit) ...[
+                  Positioned(
+                    top: -15,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4A148C),
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                            color: Colors.purple.shade200, width: 1.5),
+                      ),
+                      child: Text(
+                        '${_lampsLitOrder[index]}',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 // 1. Clay Lamp Bowl
                 Container(
                   width: 55,
@@ -667,7 +850,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                       topLeft: Radius.circular(6),
                       topRight: Radius.circular(6),
                     ),
-                    border: Border.all(color: const Color(0xFF5D4037), width: 1.5),
+                    border:
+                        Border.all(color: const Color(0xFF5D4037), width: 1.5),
                     boxShadow: const [
                       BoxShadow(
                         color: Colors.black12,
@@ -738,7 +922,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                       builder: (context, val, child) {
                         return Transform.scale(
                           scale: val,
-                          child: const Text('🔥', style: TextStyle(fontSize: 26)),
+                          child:
+                              const Text('🔥', style: TextStyle(fontSize: 26)),
                         );
                       },
                     ),

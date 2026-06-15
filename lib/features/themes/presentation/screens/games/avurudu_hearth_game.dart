@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -24,10 +25,33 @@ class AvuruduHearthGame extends StatefulWidget {
 
 class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     with TickerProviderStateMixin {
-  
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  String _currentActiveType = 'firewood';
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
   // List of all items to be sorted
   late List<Map<String, dynamic>> _unsortedItems;
-  
+
   // Basket states
   late Map<String, int> _basketCounts;
   final Map<String, int> _basketTargets = {
@@ -55,14 +79,16 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
     _initGame();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_sort_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
     )..repeat(reverse: true);
-    
+
     _brainAnim = Tween<double>(begin: 0, end: -7).animate(
       CurvedAnimation(parent: _brainCtrl, curve: Curves.easeInOut),
     );
@@ -75,7 +101,6 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       parent: _successCtrl,
       curve: Curves.elasticOut,
     );
-    
   }
 
   void _initGame() {
@@ -87,7 +112,12 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       {'id': 'brick_3', 'type': 'brick', 'emoji': '🧱', 'label': 'ගඩොල්'},
       {'id': 'milk_1', 'type': 'milk', 'emoji': '🥛', 'label': 'කිරි'},
       {'id': 'milk_2', 'type': 'milk', 'emoji': '🥛', 'label': 'කිරි'},
-      {'id': 'matchbox_1', 'type': 'matchbox', 'emoji': '📦', 'label': 'ගිනි පෙට්ටිය'},
+      {
+        'id': 'matchbox_1',
+        'type': 'matchbox',
+        'emoji': '📦',
+        'label': 'ගිනි පෙට්ටිය'
+      },
       {'id': 'firewood_1', 'type': 'firewood', 'emoji': '🪵', 'label': 'දර'},
       {'id': 'firewood_2', 'type': 'firewood', 'emoji': '🪵', 'label': 'දර'},
       {'id': 'firewood_3', 'type': 'firewood', 'emoji': '🪵', 'label': 'දර'},
@@ -98,6 +128,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     _unsortedItems = items;
     _selectedItemId = null;
     _isCompleted = false;
+    _currentActiveType = 'firewood';
 
     _basketCounts = {
       'brick': 0,
@@ -112,8 +143,12 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
+
+  String get _activeSortType => _currentActiveType;
+
 
   void _handleSortSuccess(String itemId, String type) {
     HapticFeedback.mediumImpact();
@@ -122,23 +157,64 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _basketCounts[type] = (_basketCounts[type] ?? 0) + 1;
       _selectedItemId = null;
       _showError = false;
-      
-      // Check if all sorted
-      bool allSorted = true;
-      _basketTargets.forEach((key, target) {
-        if ((_basketCounts[key] ?? 0) < target) {
-          allSorted = false;
-        }
-      });
+    });
 
-      if (allSorted) {
-        setState(() {
-          _isCompleted = true;
-        });
-        widget.activity.isCompleted = true;
-        _successCtrl.forward();
+    // Check if all sorted
+    bool allSorted = true;
+    _basketTargets.forEach((key, target) {
+      if ((_basketCounts[key] ?? 0) < target) {
+        allSorted = false;
       }
     });
+
+    if (allSorted) {
+      _playAudio('audio/avurudu_sort_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+          _successCtrl.forward();
+        }
+      });
+    } else {
+      final target = _basketTargets[type] ?? 0;
+      final current = _basketCounts[type] ?? 0;
+
+      if (current >= target) {
+        String nextActive = 'firewood';
+        String audioPath = '';
+
+        if (type == 'firewood') {
+          nextActive = 'brick';
+          audioPath = 'audio/avurudu_sort_wood_done.mp3';
+        } else if (type == 'brick') {
+          nextActive = 'milk';
+          audioPath = 'audio/avurudu_sort_bricks_done.mp3';
+        } else if (type == 'milk') {
+          nextActive = 'matchbox';
+          audioPath = 'audio/avurudu_sort_milk_done.mp3';
+        }
+
+        _playAudio(audioPath);
+        _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+          if (mounted) {
+            setState(() {
+              _currentActiveType = nextActive;
+            });
+          }
+        });
+      } else {
+        if (type == 'firewood') {
+          TtsHelper.speak('හොඳයි! තව දර ලී තියෙනවා, ඒවත් දර කූඩයට දාමු.');
+        } else if (type == 'brick') {
+          TtsHelper.speak('හොඳයි! තව ගඩොල් තියෙනවා, ඒවත් ගඩොල් කූඩයට දාමු.');
+        } else if (type == 'milk') {
+          TtsHelper.speak('හොඳයි! තව කිරි වීදුරු තියෙනවා, ඒවත් කිරි කූඩයට දාමු.');
+        }
+      }
+    }
   }
 
   void _handleSortFailure(int basketIndex, String itemLabel) {
@@ -148,7 +224,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _showError = true;
       _errorText = '❌ "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!';
     });
-    
+    _playAudio('audio/avurudu_sort_wrong.mp3');
+
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
         setState(() {
@@ -160,11 +237,11 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   void _onBasketTap(int index, String basketType) {
     if (_isCompleted || _selectedItemId == null) {
-      // Prompt user to select an item first
       setState(() {
         _showError = true;
         _errorText = '☝️ මුලින්ම මැදින් බඩුවක් තෝරන්න!';
       });
+      TtsHelper.speak('මුලින්ම මැදින් බඩුවක් තෝරන්න!');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -175,9 +252,37 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       return;
     }
 
-    // Find the selected item
-    final selectedItem = _unsortedItems.firstWhere((item) => item['id'] == _selectedItemId);
+    final selectedItem =
+        _unsortedItems.firstWhere((item) => item['id'] == _selectedItemId);
     final selectedType = selectedItem['type'] as String;
+    final activeType = _activeSortType;
+
+    if (selectedType != activeType) {
+      String wrongMsg = '';
+      if (activeType == 'firewood') {
+        wrongMsg = '❌ මුලින්ම දර ලී ටික වර්ග කරමු!';
+      } else if (activeType == 'brick') {
+        wrongMsg = '🧱 දැන් ගඩොල් ටික වර්ග කරමු!';
+      } else if (activeType == 'milk') {
+        wrongMsg = '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!';
+      } else {
+        wrongMsg = '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!';
+      }
+      setState(() {
+        _showError = true;
+        _errorText = wrongMsg;
+      });
+      _playAudio('audio/avurudu_sort_wrong.mp3');
+      Future.delayed(const Duration(seconds: 2), () {
+        if (mounted) {
+          setState(() {
+            _showError = false;
+          });
+        }
+      });
+      return;
+    }
+
 
     if (selectedType == basketType) {
       _handleSortSuccess(_selectedItemId!, basketType);
@@ -188,16 +293,58 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   String get _speechText {
     if (_isCompleted) {
-      return '🎉 නියමයි! ඔක්කොම බඩු ටික ලස්සනට වර්ග කළා! ඊළඟට යමු!';
+      return '🎉 නියමයි! අවුරුදු උදාවට අවශ්‍ය බඩු ටික ඔක්කොම ලස්සනට ලෑස්ති කරගත්තා! ඊළඟට යමු!';
     }
     if (_showError) {
       return _errorText;
     }
-    if (_selectedItemId != null) {
-      final item = _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
-      return '👉 දැන් "${item['label']}" දාන්න ඕන කූඩය තෝරන්නකෝ!';
+
+    final activeType = _activeSortType;
+    if (activeType == 'firewood') {
+      if (_selectedItemId != null) {
+        final item =
+            _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'firewood') {
+          return '👉 දැන් "${item['label']}" දාන්න දර කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ මුලින්ම දර ලී ටික වර්ග කරමු! දර ලීයක් තෝරන්න.';
+        }
+      }
+      return '🧺 අලුත් අවුරුදු උදාවේදී කිරි උතුරවන්න අවශ්‍ය දේවල් වර්ග කරමු! මුලින්ම දර කූඩයට දර ලී ටික වර්ග කරමු!';
+    } else if (activeType == 'brick') {
+      if (_selectedItemId != null) {
+        final item =
+            _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'brick') {
+          return '👉 දැන් "${item['label']}" දාන්න ගඩොල් කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ දැන් ගඩොල් ටික වර්ග කරමු! ගඩොල් කැටයක් තෝරන්න.';
+        }
+      }
+      return '🧱 දැන් ගඩොල් කූඩයට ගඩොල් ටික වර්ග කරමු!';
+    } else if (activeType == 'milk') {
+      if (_selectedItemId != null) {
+        final item =
+            _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'milk') {
+          return '👉 දැන් "${item['label']}" දාන්න කිරි කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ දැන් කිරි වීදුරු ටික වර්ග කරමු! නැවුම් කිරි වීදුරුවක් තෝරන්න.';
+        }
+      }
+      return '🥛 දැන් කිරි කූඩයට නැවුම් කිරි වීදුරු ටික වර්ග කරමු!';
+    } else {
+      if (_selectedItemId != null) {
+        final item =
+            _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
+        if (item['type'] == 'matchbox') {
+          return '👉 දැන් "${item['label']}" දාන්න ගිනිපෙට්ටි කූඩය තෝරන්නකෝ!';
+        } else {
+          return '❌ අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු! ගිනිපෙට්ටිය තෝරන්න.';
+        }
+      }
+      return '📦 අන්තිමට ගිනිපෙට්ටිය කූඩයට වර්ග කරමු!';
     }
-    return '🧺 මැද තියෙන දේවල් වටේ තියෙන අදාළ කූඩ 4ට වර්ග කරලා දාමු! ඇදලා දාන්න (Drag) හරි, තෝරලා (Tap) දාන්න හරි පුළුවන්!';
   }
 
   @override
@@ -215,238 +362,273 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         children: [
           Positioned.fill(
             child: const CustomPaint(
-              painter: const AvuruduGardenPainter(skyTopColor: Color(0xFFFFCC80), skyMidColor: Color(0xFFFFE0B2), skyBotColor: Color(0xFFFFF9C4), backHillTopColor: Color(0xFFD4E157), foreHillTopColor: Color(0xFFAED581)),
+              painter: const AvuruduGardenPainter(
+                  skyTopColor: Color(0xFFFFCC80),
+                  skyMidColor: Color(0xFFFFE0B2),
+                  skyBotColor: Color(0xFFFFF9C4),
+                  backHillTopColor: Color(0xFFD4E157),
+                  foreHillTopColor: Color(0xFFAED581)),
             ),
           ),
           SafeArea(
-              child: Column(
-                children: [
-                  // ── Header Mascot / speech bubble ───────────────────────
-                  AnimatedBuilder(
-                    animation: _brainAnim,
-                    builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _brainAnim.value),
-                      child: child,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.3),
-                            width: 1.5,
-                          ),
-                        ),
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            GestureDetector(onTap: () => TtsHelper.speak(_speechText), child: Image.asset('assets/images/brain_guide.png', height: 58,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧠',
-                                  style: TextStyle(fontSize: 40)))),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _isCompleted
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(16),
-                                    bottomRight: Radius.circular(16),
-                                    bottomLeft: Radius.circular(16),
-                                  ),
-                                  border: Border.all(
-                                    color: _showError
-                                        ? Colors.red.shade300
-                                        : _isCompleted
-                                            ? Colors.green.shade300
-                                            : Colors.orange.shade200,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[850]
-                                        : _isCompleted
-                                            ? Colors.green[800]
-                                            : const Color(0xFF5D1010),
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
+            child: Column(
+              children: [
+                // ── Header Mascot / speech bubble ───────────────────────
+                AnimatedBuilder(
+                  animation: _brainAnim,
+                  builder: (_, child) => Transform.translate(
+                    offset: Offset(0, _brainAnim.value),
+                    child: child,
+                  ),
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    child: Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(22),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.3),
+                          width: 1.5,
                         ),
                       ),
-                    ),
-                  ),
-
-                  // ── Baskets & Items Layout ──────────────────────────────
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Column(
+                      padding: const EdgeInsets.all(10),
+                      child: Row(
                         children: [
-                          // Top row of baskets: Brick (left) & Firewood (right)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildBasketWrapper(0, 'brick', 'ගඩොල් කූඩය (Bricks)', '🧱', 'brick'),
-                              _buildBasketWrapper(1, 'firewood', 'දර කූඩය (Firewood)', '🪵', 'firewood'),
-                            ],
-                          ),
-
-                          // Center Pile for Unsorted Items
+                          GestureDetector(
+                              onTap: () {
+                                if (_isCompleted) {
+                                  _playAudio('audio/avurudu_sort_completed.mp3');
+                                } else {
+                                  final activeType = _activeSortType;
+                                  if (activeType == 'firewood') {
+                                    _playAudio('audio/avurudu_sort_prompt.mp3');
+                                  } else if (activeType == 'brick') {
+                                    _playAudio('audio/avurudu_sort_wood_done.mp3');
+                                  } else if (activeType == 'milk') {
+                                    _playAudio('audio/avurudu_sort_bricks_done.mp3');
+                                  } else if (activeType == 'matchbox') {
+                                    _playAudio('audio/avurudu_sort_milk_done.mp3');
+                                  }
+                                }
+                              },
+                              child: Image.asset(
+                                  'assets/images/fairy_guide.png',
+                                  height: 58,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40)))),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Container(
-                              margin: const EdgeInsets.symmetric(vertical: 14),
-                              width: double.infinity,
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
                               decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [
-                                    Colors.white.withValues(alpha: 0.12),
-                                    Colors.white.withValues(alpha: 0.04),
-                                  ],
+                                color: _showError
+                                    ? const Color(0xFFFFEBEE)
+                                    : _isCompleted
+                                        ? const Color(0xFFE8F5E9)
+                                        : Colors.white,
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(4),
+                                  topRight: Radius.circular(16),
+                                  bottomRight: Radius.circular(16),
+                                  bottomLeft: Radius.circular(16),
                                 ),
-                                borderRadius: BorderRadius.circular(24),
                                 border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.25),
+                                  color: _showError
+                                      ? Colors.red.shade300
+                                      : _isCompleted
+                                          ? Colors.green.shade300
+                                          : Colors.orange.shade200,
                                   width: 1.5,
                                 ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
                               ),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned(
-                                    top: 8,
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                                      decoration: BoxDecoration(
-                                        color: Colors.black26,
-                                        borderRadius: BorderRadius.circular(10),
-                                      ),
-                                      child: const Text(
-                                        '📦 වර්ග කිරීමට ඇති දෑ',
-                                        style: TextStyle(
-                                          color: Colors.white70,
-                                          fontSize: 11,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.fromLTRB(10, 32, 10, 10),
-                                    child: _unsortedItems.isEmpty
-                                        ? const Center(
-                                            child: Text(
-                                              '🎉 ඔක්කොම වර්ග කර අවසන්!',
-                                              style: TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          )
-                                        : GridView.builder(
-                                            itemCount: _unsortedItems.length,
-                                            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                              crossAxisCount: 4,
-                                              childAspectRatio: 0.82,
-                                              crossAxisSpacing: 10,
-                                              mainAxisSpacing: 10,
-                                            ),
-                                            itemBuilder: (context, idx) {
-                                              final item = _unsortedItems[idx];
-                                              final isSelected = _selectedItemId == item['id'];
-                                              return _buildDraggableItem(item, isSelected);
-                                            },
-                                          ),
-                                  ),
-                                ],
+                              child: HighlightedTtsText(
+                                text: _speechText,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: _showError
+                                      ? Colors.red[850]
+                                      : _isCompleted
+                                          ? Colors.green[800]
+                                          : const Color(0xFF5D1010),
+                                  height: 1.4,
+                                ),
                               ),
                             ),
-                          ),
-
-                          // Bottom row of baskets: Milk (left) & Matchbox (right)
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildBasketWrapper(2, 'milk', 'කිරි කූඩය (Milk)', '🥛', 'milk'),
-                              _buildBasketWrapper(3, 'matchbox', 'ගිනිපෙට්ටි කූඩය (Match)', '📦', 'matchbox'),
-                            ],
                           ),
                         ],
                       ),
                     ),
                   ),
+                ),
 
-                  // ── Action / Success Panel ─────────────────────────────
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-                    child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: () => Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AvuruduCompletionScreen(
-                                      completedActivity: widget.activity,
-                                      module: widget.module,
+                // ── Baskets & Items Layout ──────────────────────────────
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                    child: Column(
+                      children: [
+                        // Top row of baskets: Brick (left) & Firewood (right)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildBasketWrapper(0, 'brick',
+                                'ගඩොල් කූඩය (Bricks)', '🧱', 'brick'),
+                            _buildBasketWrapper(1, 'firewood',
+                                'දර කූඩය (Firewood)', '🪵', 'firewood'),
+                          ],
+                        ),
+
+                        // Center Pile for Unsorted Items
+                        Expanded(
+                          child: Container(
+                            margin: const EdgeInsets.symmetric(vertical: 14),
+                            width: double.infinity,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [
+                                  Colors.white.withValues(alpha: 0.12),
+                                  Colors.white.withValues(alpha: 0.04),
+                                ],
+                              ),
+                              borderRadius: BorderRadius.circular(24),
+                              border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.25),
+                                width: 1.5,
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.1),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                Positioned(
+                                  top: 8,
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 4),
+                                    decoration: BoxDecoration(
+                                      color: Colors.black26,
+                                      borderRadius: BorderRadius.circular(10),
+                                    ),
+                                    child: const Text(
+                                      '📦 වර්ග කිරීමට ඇති දෑ',
+                                      style: TextStyle(
+                                        color: Colors.white70,
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                 ),
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text(
-                                  'නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
+                                Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(10, 32, 10, 10),
+                                  child: _unsortedItems.isEmpty
+                                      ? const Center(
+                                          child: Text(
+                                            '🎉 ඔක්කොම වර්ග කර අවසන්!',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontSize: 16,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        )
+                                      : GridView.builder(
+                                          itemCount: _unsortedItems.length,
+                                          gridDelegate:
+                                              const SliverGridDelegateWithFixedCrossAxisCount(
+                                            crossAxisCount: 4,
+                                            childAspectRatio: 0.82,
+                                            crossAxisSpacing: 10,
+                                            mainAxisSpacing: 10,
+                                          ),
+                                          itemBuilder: (context, idx) {
+                                            final item = _unsortedItems[idx];
+                                            final isSelected =
+                                                _selectedItemId == item['id'];
+                                            return _buildDraggableItem(
+                                                item, isSelected);
+                                          },
+                                        ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+
+                        // Bottom row of baskets: Milk (left) & Matchbox (right)
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildBasketWrapper(
+                                2, 'milk', 'කිරි කූඩය (Milk)', '🥛', 'milk'),
+                            _buildBasketWrapper(3, 'matchbox',
+                                'ගිනිපෙට්ටි කූඩය (Match)', '📦', 'matchbox'),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                // ── Action / Success Panel ─────────────────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
+                  child: _isCompleted
+                      ? ScaleTransition(
+                          scale: _successAnim,
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () => Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => AvuruduCompletionScreen(
+                                    completedActivity: widget.activity,
+                                    module: widget.module,
                                   ),
                                 ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber[500],
-                                  foregroundColor: const Color(0xFF5D1010),
-                                  padding: const EdgeInsets.symmetric(vertical: 14),
-                                  elevation: 6,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20)),
+                              ),
+                              icon: const Icon(Icons.star_rounded, size: 24),
+                              label: const Text(
+                                'නියමයි! ඊළඟට යමු 🎉',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.amber[500],
+                                foregroundColor: const Color(0xFF5D1010),
+                                padding:
+                                    const EdgeInsets.symmetric(vertical: 14),
+                                elevation: 6,
+                                shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(20)),
+                              ),
                             ),
-                          )
-                        : const SizedBox(height: 52), // Placeholder spacer
-                  ),
-                ],
-              ),
+                          ),
+                        )
+                      : const SizedBox(height: 52), // Placeholder spacer
+                ),
+              ],
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildBasketWrapper(
@@ -463,7 +645,40 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       onWillAcceptWithDetails: (details) => true,
       onAcceptWithDetails: (details) {
         final item = details.data;
-        if (item['type'] == basketType) {
+        final selectedType = item['type'] as String;
+        final activeType = _activeSortType;
+
+        if (selectedType != activeType) {
+          String wrongMsg = '';
+          if (activeType == 'firewood') {
+            wrongMsg = '❌ මුලින්ම දර ලී ටික වර්ග කරමු!';
+          } else if (activeType == 'brick') {
+            wrongMsg = '🧱 දැන් ගඩොල් ටික වර්ග කරමු!';
+          } else if (activeType == 'milk') {
+            wrongMsg = '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!';
+          } else {
+            wrongMsg = '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!';
+          }
+          setState(() {
+            _showError = true;
+            _errorText = wrongMsg;
+          });
+          TtsHelper.speak(wrongMsg
+              .replaceAll('❌', '')
+              .replaceAll('🧱', '')
+              .replaceAll('🥛', '')
+              .replaceAll('📦', ''));
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) {
+              setState(() {
+                _showError = false;
+              });
+            }
+          });
+          return;
+        }
+
+        if (selectedType == basketType) {
           _handleSortSuccess(item['id'] as String, basketType);
         } else {
           _handleSortFailure(index, item['label'] as String);
@@ -692,7 +907,7 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
           width: size.width * 0.44,
           height: 98,
           decoration: BoxDecoration(
-            gradient: isDone 
+            gradient: isDone
                 ? LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
@@ -711,9 +926,11 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                   ),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
-              color: isDone 
+              color: isDone
                   ? Colors.greenAccent.shade700
-                  : (widget.isHovered ? Colors.amber.shade700 : Colors.brown.shade300),
+                  : (widget.isHovered
+                      ? Colors.amber.shade700
+                      : Colors.brown.shade300),
               width: isDone || widget.isHovered ? 2.5 : 1.5,
             ),
             boxShadow: [
@@ -771,16 +988,21 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                             style: TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
-                              color: isDone ? Colors.green[800] : Colors.brown[900],
+                              color: isDone
+                                  ? Colors.green[800]
+                                  : Colors.brown[900],
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 2),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 1),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 1),
                         decoration: BoxDecoration(
-                          color: isDone ? Colors.green.shade200 : Colors.orange.shade100,
+                          color: isDone
+                              ? Colors.green.shade200
+                              : Colors.orange.shade100,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Text(
@@ -788,7 +1010,8 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
-                            color: isDone ? Colors.green[900] : Colors.orange[900],
+                            color:
+                                isDone ? Colors.green[900] : Colors.orange[900],
                           ),
                         ),
                       ),
@@ -815,4 +1038,3 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
     );
   }
 }
-

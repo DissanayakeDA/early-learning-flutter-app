@@ -2,53 +2,60 @@ import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/next_arrow_button.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
 
-
 // ─────────────────────────────────────────────────────────────────────────────
-// House geometry – everything expressed as fractions of houseW (W).
-// House height H = W × _kHRatio.
+// Cat face geometry – everything expressed as fractions of faceW (W).
+// Face height H = W (square canvas; the round head sits centred in it).
 // ─────────────────────────────────────────────────────────────────────────────
-const double _kHRatio = 0.82;          // H = W × this
-const double _kRoofBaseY = 0.40;       // roof base at H × this  (= W × 0.328)
 
-// Square window slot (left wall)
-const double _kSqLeft   = 0.07;        // fraction of W
-const double _kSqTop    = 0.46;        // fraction of H
-const double _kSqSize   = 0.25;        // fraction of W (square in pixels)
+// Head circle
+const double _kHeadCX = 0.50; // fraction of W
+const double _kHeadCY = 0.56; // fraction of H
+const double _kHeadR = 0.40; // fraction of W
 
-// Circle window slot (center wall)
-const double _kCircCX   = 0.52;        // fraction of W
-const double _kCircCY   = 0.63;        // fraction of H
-const double _kCircR    = 0.11;        // fraction of W
+// Ears (triangles) – left and right, near the top of the head
+const double _kEarW = 0.30; // fraction of W (each ear triangle width)
+const double _kEarH = 0.30; // fraction of H (each ear triangle height)
+const double _kEarLeftX = 0.06; // left edge of left ear
+const double _kEarRightX = 0.64; // left edge of right ear
+const double _kEarTopY = 0.02; // top of ears
 
-// Rectangle door slot (right wall)
-const double _kDoorLeft = 0.70;        // fraction of W
-const double _kDoorTop  = 0.44;        // fraction of H
-const double _kDoorW    = 0.24;        // fraction of W
-const double _kDoorH    = 0.56;        // fraction of H
+// Eyes (squares) – placed above the nose, one per side
+const double _kEyeSize = 0.16; // fraction of W
+const double _kEyeLeftX = 0.22;
+const double _kEyeRightX = 0.62;
+const double _kEyeY = 0.42; // fraction of H
+
+// Nose (circle) – centred, between the eyes
+const double _kNoseCX = 0.50;
+const double _kNoseCY = 0.58;
+const double _kNoseR = 0.07;
+
+// Mouth (rectangle) – centred below the nose
+const double _kMouthW = 0.30;
+const double _kMouthH = 0.10;
+const double _kMouthX = 0.35; // left edge
+const double _kMouthY = 0.70; // top edge
 
 // Drop-zone detection – generous so small fingers hit reliably
-const double _kDoorLeftHit  = 0.66;
-const double _kCircRHit     = 0.14;    // slightly larger than drawn radius
-const double _kSqLeftHit    = 0.03;
-const double _kSqRightHit   = 0.36;
-const double _kSqSizeHit    = 0.28;    // slightly taller
+const double _kHitPad = 0.05;
 
 // Placed-shape fill colours
 const _kFill = {
-  ShapeType.triangle  : Color(0xFFFF8F00), // amber (matches roof)
-  ShapeType.square    : Color(0xFF8E6DB4), // muted purple
-  ShapeType.circle    : Color(0xFFFFB300), // golden amber
-  ShapeType.rectangle : Color(0xFF26A69A), // teal
+  ShapeType.triangle: Color(0xFFFFA726), // orange ears
+  ShapeType.square: Color(0xFF6D4C41), // brown eyes
+  ShapeType.circle: Color(0xFFEF9A9A), // pink nose
+  ShapeType.rectangle: Color(0xFF6D4C41), // brown mouth
 };
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -62,28 +69,25 @@ class BuildShapeHouseScene extends StatefulWidget {
 
 class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     with TickerProviderStateMixin {
-
   final Set<ShapeType> _placed = {};
-  ShapeType? _hoveringZone;           // which zone is the drag currently over
+  ShapeType? _hoveringZone; // which zone is the drag currently over
   late final ShapeAttempt _attempt;
 
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
   late final AnimationController _celebrationCtrl;
 
-
   bool _completed = false;
   bool _celebrating = false;
-  String _subtitle = 'හැඩ ගෙදරට ගෙනියන්න! කුට්ටි ගෙදර හදමු.';
+  bool _showNextArrow = false;
+  String _subtitle = 'පූසාගේ මුහුණ හදමු! හැඩතල හරි තැන්වලට දාන්න.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_HOUSE_001',
       ageBand: '3-5',
@@ -91,8 +95,6 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
     _entranceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 500));
     _entranceSlide =
@@ -106,8 +108,9 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
-    Future.delayed(const Duration(milliseconds: 250),
-        () { if (mounted) _entranceCtrl.forward(); });
+    Future.delayed(const Duration(milliseconds: 250), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   @override
@@ -115,11 +118,8 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     _celebrationCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
-
-  // ── Zone detection removed in favor of individual DragTargets ──
 
   // ── Actions ────────────────────────────────────────────────────────────────
 
@@ -129,7 +129,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     setState(() {
       _placed.add(type);
       _hoveringZone = null;
-      _subtitle = 'හොඳයි! දිගටම ගෙදර හදමු!';
+      _subtitle = 'හොඳයි! දිගටම මුහුණ හදමු!';
     });
     if (_placed.length == ShapeType.values.length) {
       _attempt.recordCompletion();
@@ -137,10 +137,11 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'ගෙදර ඉදිකළා! ඉතාම ලස්සනයි!';
+          _subtitle = 'පූසාගේ මුහුණ හැදුවා! ඉතාම ලස්සනයි!';
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        _onComplete();
       });
     }
   }
@@ -170,6 +171,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
               child: _portraitLayout(),
             ),
             if (_celebrating) _buildSuccessOverlay(),
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),
@@ -182,24 +184,24 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     return LayoutBuilder(
       builder: (context, constraints) {
         final double h = constraints.maxHeight;
-        final double mascotH = (h * 0.15).clamp(60.0, 90.0);
+        final double mascotH = (h * 0.19).clamp(80.0, 120.0);
         final double shapesH = (h * 0.17).clamp(72.0, 105.0);
         const double vPad = 10;
         const double gap = 8;
-        // Account for the glass-card padding (24px) wrapped around the house.
-        final double houseAreaH = h - vPad * 2 - mascotH - gap * 2 - shapesH - 24;
-        // House W = available screen width minus padding; H = W × kHRatio
-        final double houseW = (constraints.maxWidth - 32 - 24).clamp(100.0, 500.0);
-        final double houseH = houseW * _kHRatio;
-        // If house is taller than area, shrink W so it fits
-        final double finalW =
-            (houseAreaH < houseH) ? houseAreaH / _kHRatio : houseW;
+        // Account for the glass-card padding (24px) wrapped around the face.
+        final double faceAreaH =
+            h - vPad * 2 - mascotH - gap * 2 - shapesH - 24;
+        // Face is a square: W = available width minus padding, H = W.
+        final double faceW =
+            (constraints.maxWidth - 32 - 24).clamp(100.0, 500.0);
+        // If face is taller than the area, shrink W so it fits.
+        final double finalW = (faceAreaH < faceW) ? faceAreaH : faceW;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 4),
-            MathHeaderBar(title: '🏠 හැඩ ගෙදර', accentColor: _kThemeColor),
+            MathHeaderBar(title: '🐱 පූසාගේ මුහුණ', accentColor: _kThemeColor),
             const SizedBox(height: 8),
             const SizedBox(height: vPad),
             SizedBox(
@@ -212,12 +214,26 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
                 child: mathGlassCard(
                   borderColor: _kThemeColor,
                   padding: const EdgeInsets.all(12),
-                  child: _buildHouseWidget(finalW),
+                  child: _buildCatFaceWidget(finalW),
                 ),
               ),
             ),
             const SizedBox(height: gap),
-            SizedBox(height: shapesH, child: _buildPiecesRow(horizontal: true)),
+            SizedBox(
+              height: shapesH,
+              child: Stack(
+                clipBehavior: Clip.none,
+                alignment: Alignment.topCenter,
+                children: [
+                  _buildPiecesRow(horizontal: true),
+                  if (_placed.isEmpty)
+                    Positioned(
+                      top: -8,
+                      child: DragHintArrow(visible: _placed.isEmpty),
+                    ),
+                ],
+              ),
+            ),
             const SizedBox(height: vPad),
           ],
         );
@@ -225,10 +241,11 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     );
   }
 
-  Widget _buildHouseWidget(double W) {
-    final double H = W * _kHRatio;
+  Widget _buildCatFaceWidget(double W) {
+    final double H = W; // square canvas
 
-    Widget buildTarget(ShapeType type, double left, double top, double width, double height) {
+    Widget buildTarget(
+        ShapeType type, double left, double top, double width, double height) {
       return Positioned(
         left: left,
         top: top,
@@ -261,48 +278,65 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       child: Stack(
         clipBehavior: Clip.none,
         children: [
-          // ── Static house drawing ──────────────────────────────────────────
+          // ── Static cat face drawing ───────────────────────────────────────
           Positioned.fill(
-            child: CustomPaint(painter: _HouseFramePainter(W: W, H: H)),
+            child: CustomPaint(painter: _CatFacePainter(W: W, H: H)),
           ),
 
           // ── Hover glow (repaints only when zone changes) ──────────────────
           Positioned.fill(
             child: CustomPaint(
-              painter: _HouseGlowPainter(
-                  zone: _hoveringZone, W: W, H: H),
+              painter: _CatFaceGlowPainter(zone: _hoveringZone, W: W, H: H),
             ),
           ),
 
           // ── Filled shapes (appear when placed) ────────────────────────────
-          if (_placed.contains(ShapeType.triangle))
+          if (_placed.contains(ShapeType.triangle)) ...[
             Positioned(
-              left: 0, top: 0, width: W, height: H * _kRoofBaseY,
+              left: W * _kEarLeftX,
+              top: H * _kEarTopY,
+              width: W * _kEarW,
+              height: H * _kEarH,
               child: CustomPaint(
-                painter: _FilledRoofPainter(color: _kFill[ShapeType.triangle]!),
+                painter: _EarPainter(
+                    color: _kFill[ShapeType.triangle]!, flip: false),
               ),
             ),
-
-          if (_placed.contains(ShapeType.square))
             Positioned(
-              left: W * _kSqLeft,
-              top: H * _kSqTop,
-              width: W * _kSqSize,
-              height: W * _kSqSize,
-              child: Container(
-                decoration: BoxDecoration(
-                  color: _kFill[ShapeType.square],
-                  borderRadius: BorderRadius.circular(W * 0.025),
-                ),
+              left: W * _kEarRightX,
+              top: H * _kEarTopY,
+              width: W * _kEarW,
+              height: H * _kEarH,
+              child: CustomPaint(
+                painter:
+                    _EarPainter(color: _kFill[ShapeType.triangle]!, flip: true),
               ),
             ),
+          ],
+
+          if (_placed.contains(ShapeType.square)) ...[
+            Positioned(
+              left: W * _kEyeLeftX,
+              top: H * _kEyeY,
+              width: W * _kEyeSize,
+              height: W * _kEyeSize,
+              child: _eyeWidget(W * _kEyeSize),
+            ),
+            Positioned(
+              left: W * _kEyeRightX,
+              top: H * _kEyeY,
+              width: W * _kEyeSize,
+              height: W * _kEyeSize,
+              child: _eyeWidget(W * _kEyeSize),
+            ),
+          ],
 
           if (_placed.contains(ShapeType.circle))
             Positioned(
-              left: W * (_kCircCX - _kCircR),
-              top: H * _kCircCY - W * _kCircR,
-              width: W * _kCircR * 2,
-              height: W * _kCircR * 2,
+              left: W * (_kNoseCX - _kNoseR),
+              top: H * _kNoseCY - W * _kNoseR,
+              width: W * _kNoseR * 2,
+              height: W * _kNoseR * 2,
               child: Container(
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
@@ -313,52 +347,71 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
 
           if (_placed.contains(ShapeType.rectangle))
             Positioned(
-              left: W * _kDoorLeft,
-              top: H * _kDoorTop,
-              width: W * _kDoorW,
-              height: H * _kDoorH,
+              left: W * _kMouthX,
+              top: H * _kMouthY,
+              width: W * _kMouthW,
+              height: H * _kMouthH,
               child: Container(
                 decoration: BoxDecoration(
                   color: _kFill[ShapeType.rectangle],
-                  borderRadius: BorderRadius.only(
-                    topLeft: Radius.circular(W * 0.035),
-                    topRight: Radius.circular(W * 0.035),
-                  ),
+                  borderRadius: BorderRadius.circular(H * _kMouthH * 0.3),
                 ),
               ),
             ),
 
           // ── Individual Drag Targets ────────────────────────────────────────
           if (!_placed.contains(ShapeType.triangle))
-            buildTarget(ShapeType.triangle, 0, 0, W, H * _kRoofBaseY),
-            
+            buildTarget(
+                ShapeType.triangle,
+                W * (_kEarLeftX - _kHitPad),
+                H * (_kEarTopY - _kHitPad),
+                W * (_kEarW * 2 + (_kEarRightX - _kEarLeftX - _kEarW)) +
+                    W * _kHitPad * 2,
+                H * (_kEarH + _kHitPad)),
+
           if (!_placed.contains(ShapeType.square))
             buildTarget(
-              ShapeType.square, 
-              W * (_kSqLeft - 0.05), // expand target zone slightly
-              H * (_kSqTop - 0.05), 
-              W * (_kSqSize + 0.1), 
-              W * (_kSqSize + 0.1)
-            ),
-            
+                ShapeType.square,
+                W * (_kEyeLeftX - _kHitPad),
+                H * (_kEyeY - _kHitPad),
+                W * (_kEyeRightX + _kEyeSize - _kEyeLeftX + _kHitPad * 2),
+                W * (_kEyeSize + _kHitPad * 2)),
+
           if (!_placed.contains(ShapeType.circle))
             buildTarget(
-              ShapeType.circle, 
-              W * (_kCircCX - _kCircR - 0.05), 
-              H * (_kCircCY - 0.05) - W * _kCircR, 
-              W * (_kCircR * 2 + 0.1), 
-              W * (_kCircR * 2 + 0.1)
-            ),
-            
+                ShapeType.circle,
+                W * (_kNoseCX - _kNoseR - _kHitPad),
+                H * (_kNoseCY - _kHitPad) - W * _kNoseR,
+                W * (_kNoseR * 2 + _kHitPad * 2),
+                W * (_kNoseR * 2 + _kHitPad * 2)),
+
           if (!_placed.contains(ShapeType.rectangle))
             buildTarget(
-              ShapeType.rectangle, 
-              W * (_kDoorLeft - 0.05), 
-              H * _kDoorTop, 
-              W * (_kDoorW + 0.1), 
-              H * _kDoorH
-            ),
+                ShapeType.rectangle,
+                W * (_kMouthX - _kHitPad),
+                H * (_kMouthY - _kHitPad),
+                W * (_kMouthW + _kHitPad * 2),
+                H * (_kMouthH + _kHitPad * 2)),
         ],
+      ),
+    );
+  }
+
+  Widget _eyeWidget(double size) {
+    return Container(
+      decoration: BoxDecoration(
+        color: _kFill[ShapeType.square],
+        borderRadius: BorderRadius.circular(size * 0.18),
+      ),
+      child: Center(
+        child: Container(
+          width: size * 0.32,
+          height: size * 0.32,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+          ),
+        ),
       ),
     );
   }
@@ -408,8 +461,44 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       setState(() => _celebrating = true);
       _celebrationCtrl.forward(from: 0);
     }
-    Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+    Future.delayed(const Duration(milliseconds: 2200), () {
+      if (!mounted) return;
+      setState(() {
+        _celebrating = false;
+        _showNextArrow = true;
+      });
+    });
+  }
+
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      _placed.clear();
+      _hoveringZone = null;
+      _completed = false;
+      _celebrating = false;
+      _showNextArrow = false;
+      _attempt.shapesPlaced = 0;
+      _attempt.wrongDrops = 0;
+      _subtitle = 'පූසාගේ මුහුණ හදමු! හැඩතල හරි තැන්වලට දාන්න.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 250), () {
+      if (mounted) _entranceCtrl.forward();
     });
   }
 
@@ -440,110 +529,69 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
             },
           ),
         ),
-        Positioned(
-          bottom: 24,
-          right: 24,
-          child: ScaleTransition(
-            scale: _successAnim,
-            child: SharedNextButton(onPressed: _onComplete),
-          ),
-        ),
       ],
     );
   }
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// House frame painter – draws the full house structure.
+// Cat face painter – draws the head outline and empty shape slots.
 // All geometry constants are shared with the scene widget.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _HouseFramePainter extends CustomPainter {
+class _CatFacePainter extends CustomPainter {
   final double W, H;
-  const _HouseFramePainter({required this.W, required this.H});
+  const _CatFacePainter({required this.W, required this.H});
 
   @override
   void paint(Canvas canvas, Size size) {
+    final headCenter = Offset(W * _kHeadCX, H * _kHeadCY);
+    final headR = W * _kHeadR;
+
     // ── Drop shadow ──────────────────────────────────────────────────────────
-    final shadowPath = _housePath();
-    canvas.drawPath(
-      shadowPath,
+    canvas.drawCircle(
+      headCenter.translate(0, headR * 0.06),
+      headR,
       Paint()
-        ..color = Colors.black.withOpacity(0.28)
+        ..color = Colors.black.withOpacity(0.22)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10)
         ..style = PaintingStyle.fill,
     );
 
-    // ── Wall (warm cream) ────────────────────────────────────────────────────
-    canvas.drawRect(
-      Rect.fromLTWH(0, H * _kRoofBaseY, W, H * (1 - _kRoofBaseY)),
-      Paint()..color = const Color(0xFFFFF8E1),
-    );
-
-    // ── Roof (soft coral) ────────────────────────────────────────────────────
-    canvas.drawPath(
-      _roofPath(),
-      Paint()..color = const Color(0xFFFFAB91),
-    );
-
-    // ── Chimney (rounded, with smoke puffs) ──────────────────────────────────
-    final chimneyPaint = Paint()..color = const Color(0xFFEF9A9A);
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(W * 0.21, H * 0.03, W * 0.09, H * 0.20),
-        Radius.circular(W * 0.02),
-      ),
-      chimneyPaint,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(W * 0.19, H * 0.03, W * 0.13, H * 0.035),
-        Radius.circular(W * 0.018),
-      ),
-      Paint()..color = const Color(0xFFE57373),
-    );
-    final smokePaint = Paint()..color = Colors.white.withOpacity(0.55);
-    canvas.drawCircle(Offset(W * 0.30, H * 0.005), W * 0.018, smokePaint);
-    canvas.drawCircle(Offset(W * 0.335, H * -0.015), W * 0.024, smokePaint);
-
-    // ── Shape slot fills (light, to show "empty hole") ───────────────────────
-    final slotFill = Paint()
+    // ── Ear outlines (drawn behind the head) ────────────────────────────────
+    final earOutline = Paint()
+      ..color = const Color(0xFF8D6E63)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final earSlotFill = Paint()
       ..color = const Color(0xFFFFF9C4).withOpacity(0.70)
       ..style = PaintingStyle.fill;
 
-    // Square window
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(W * _kSqLeft, H * _kSqTop, W * _kSqSize, W * _kSqSize),
-        Radius.circular(W * 0.025),
-      ),
-      slotFill,
-    );
+    final leftEar = _earPath(left: true);
+    final rightEar = _earPath(left: false);
+    canvas.drawPath(leftEar, earSlotFill);
+    canvas.drawPath(rightEar, earSlotFill);
+    canvas.drawPath(leftEar, earOutline);
+    canvas.drawPath(rightEar, earOutline);
 
-    // Circle window
+    // ── Head (warm cream circle) ────────────────────────────────────────────
     canvas.drawCircle(
-        Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, slotFill);
-
-    // Door rectangle
-    canvas.drawRRect(
-      RRect.fromRectAndCorners(
-        Rect.fromLTWH(
-            W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
-        topLeft: Radius.circular(W * 0.035),
-        topRight: Radius.circular(W * 0.035),
-      ),
-      slotFill,
-    );
-
-    // Inner roof triangle (indicates "put triangle here")
-    canvas.drawPath(
-      _innerRoofPath(),
+        headCenter, headR, Paint()..color = const Color(0xFFFFF8E1));
+    canvas.drawCircle(
+      headCenter,
+      headR,
       Paint()
-        ..color = const Color(0xFFFFCC80).withOpacity(0.55)
-        ..style = PaintingStyle.fill,
+        ..color = const Color(0xFF8D6E63)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.5,
     );
 
-    // ── Shape slot outlines ──────────────────────────────────────────────────
+    // ── Eye slots (squares) ──────────────────────────────────────────────────
+    final slotFill = Paint()
+      ..color = const Color(0xFFFFF9C4).withOpacity(0.70)
+      ..style = PaintingStyle.fill;
     final slotLine = Paint()
       ..color = const Color(0xFF757575)
       ..style = PaintingStyle.stroke
@@ -551,102 +599,70 @@ class _HouseFramePainter extends CustomPainter {
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
-    // Square
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromLTWH(W * _kSqLeft, H * _kSqTop, W * _kSqSize, W * _kSqSize),
-        Radius.circular(W * 0.025),
-      ),
-      slotLine,
-    );
+    for (final eyeX in [_kEyeLeftX, _kEyeRightX]) {
+      final r = RRect.fromRectAndRadius(
+        Rect.fromLTWH(W * eyeX, H * _kEyeY, W * _kEyeSize, W * _kEyeSize),
+        Radius.circular(W * _kEyeSize * 0.18),
+      );
+      canvas.drawRRect(r, slotFill);
+      canvas.drawRRect(r, slotLine);
+    }
 
-    // Square window-pane cross
-    final sqCx = W * _kSqLeft + W * _kSqSize / 2;
-    final sqMy = H * _kSqTop + W * _kSqSize / 2;
-    final crossPaint = Paint()
-      ..color = const Color(0xFF9E9E9E)
-      ..strokeWidth = 1.2;
-    canvas.drawLine(
-        Offset(sqCx, H * _kSqTop), Offset(sqCx, H * _kSqTop + W * _kSqSize), crossPaint);
-    canvas.drawLine(
-        Offset(W * _kSqLeft, sqMy), Offset(W * _kSqLeft + W * _kSqSize, sqMy), crossPaint);
-
-    // Circle
+    // ── Nose slot (circle) ───────────────────────────────────────────────────
     canvas.drawCircle(
-        Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, slotLine);
-
-    // Door
-    canvas.drawRRect(
-      RRect.fromRectAndCorners(
-        Rect.fromLTWH(
-            W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
-        topLeft: Radius.circular(W * 0.035),
-        topRight: Radius.circular(W * 0.035),
-      ),
-      slotLine,
-    );
-
-    // Door knob (golden)
+        Offset(W * _kNoseCX, H * _kNoseCY), W * _kNoseR, slotFill);
     canvas.drawCircle(
-      Offset(W * (_kDoorLeft + 0.03), H * (_kDoorTop + _kDoorH * 0.52)),
-      W * 0.012,
-      Paint()..color = const Color(0xFFFFD54F),
+        Offset(W * _kNoseCX, H * _kNoseCY), W * _kNoseR, slotLine);
+
+    // ── Mouth slot (rectangle) ───────────────────────────────────────────────
+    final mouthRect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(W * _kMouthX, H * _kMouthY, W * _kMouthW, H * _kMouthH),
+      Radius.circular(H * _kMouthH * 0.3),
     );
+    canvas.drawRRect(mouthRect, slotFill);
+    canvas.drawRRect(mouthRect, slotLine);
 
-    // Rosy cheeks beside the door
-    final blushPaint = Paint()..color = const Color(0xFFFFCDD2).withOpacity(0.65);
-    canvas.drawCircle(
-        Offset(W * (_kDoorLeft - 0.06), H * (_kDoorTop + _kDoorH * 0.35)),
-        W * 0.022, blushPaint);
-    canvas.drawCircle(
-        Offset(W * (_kDoorLeft + _kDoorW + 0.06), H * (_kDoorTop + _kDoorH * 0.35)),
-        W * 0.022, blushPaint);
-
-    // Inner roof outline
-    canvas.drawPath(
-      _innerRoofPath(),
-      Paint()
-        ..color = Colors.white.withOpacity(0.70)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-
-    // ── Overall house border ──────────────────────────────────────────────────
-    final border = Paint()
+    // ── Whiskers (decorative, always drawn) ─────────────────────────────────
+    final whiskerPaint = Paint()
       ..color = const Color(0xFF8D6E63)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    final whiskerY = H * (_kMouthY + _kMouthH * 0.3);
+    for (final dy in [-0.05, 0.0, 0.05]) {
+      canvas.drawLine(
+        Offset(W * 0.02, H * (whiskerY / H + dy)),
+        Offset(W * 0.20, H * (whiskerY / H + dy * 0.6)),
+        whiskerPaint,
+      );
+      canvas.drawLine(
+        Offset(W * 0.98, H * (whiskerY / H + dy)),
+        Offset(W * 0.80, H * (whiskerY / H + dy * 0.6)),
+        whiskerPaint,
+      );
+    }
 
-    canvas.drawPath(_roofPath(), border);
-    canvas.drawRect(
-      Rect.fromLTWH(0, H * _kRoofBaseY, W, H * (1 - _kRoofBaseY)),
-      border,
-    );
+    // ── Rosy cheeks ───────────────────────────────────────────────────────────
+    final blushPaint = Paint()
+      ..color = const Color(0xFFFFCDD2).withOpacity(0.65);
+    canvas.drawCircle(Offset(W * 0.16, H * 0.64), W * 0.045, blushPaint);
+    canvas.drawCircle(Offset(W * 0.84, H * 0.64), W * 0.045, blushPaint);
   }
 
-  Path _housePath() => Path()
-    ..moveTo(W * 0.50, 0)
-    ..lineTo(W, H * _kRoofBaseY)
-    ..lineTo(W, H)
-    ..lineTo(0, H)
-    ..lineTo(0, H * _kRoofBaseY)
-    ..close();
-
-  Path _roofPath() => Path()
-    ..moveTo(W * 0.50, 0)
-    ..lineTo(W, H * _kRoofBaseY)
-    ..lineTo(0, H * _kRoofBaseY)
-    ..close();
-
-  Path _innerRoofPath() => Path()
-    ..moveTo(W * 0.50, H * 0.05)
-    ..lineTo(W * 0.90, H * 0.38)
-    ..lineTo(W * 0.10, H * 0.38)
-    ..close();
+  Path _earPath({required bool left}) {
+    final baseX = left ? _kEarLeftX : _kEarRightX;
+    if (left) {
+      return Path()
+        ..moveTo(W * baseX, H * (_kEarTopY + _kEarH))
+        ..lineTo(W * baseX, H * _kEarTopY)
+        ..lineTo(W * (baseX + _kEarW), H * (_kEarTopY + _kEarH))
+        ..close();
+    }
+    return Path()
+      ..moveTo(W * (baseX + _kEarW), H * (_kEarTopY + _kEarH))
+      ..lineTo(W * (baseX + _kEarW), H * _kEarTopY)
+      ..lineTo(W * baseX, H * (_kEarTopY + _kEarH))
+      ..close();
+  }
 
   @override
   bool shouldRepaint(covariant CustomPainter old) => false;
@@ -656,11 +672,12 @@ class _HouseFramePainter extends CustomPainter {
 // Glow painter – highlights the currently hovered zone in gold.
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _HouseGlowPainter extends CustomPainter {
+class _CatFaceGlowPainter extends CustomPainter {
   final ShapeType? zone;
   final double W, H;
 
-  const _HouseGlowPainter({required this.zone, required this.W, required this.H});
+  const _CatFaceGlowPainter(
+      {required this.zone, required this.W, required this.H});
 
   static const _glowColor = Color(0xFFFFD700);
 
@@ -682,59 +699,86 @@ class _HouseGlowPainter extends CustomPainter {
 
     switch (zone!) {
       case ShapeType.triangle:
-        final path = Path()
-          ..moveTo(W * 0.50, H * 0.01)
-          ..lineTo(W * 0.98, H * _kRoofBaseY)
-          ..lineTo(W * 0.02, H * _kRoofBaseY)
-          ..close();
-        canvas.drawPath(path, fill);
-        canvas.drawPath(path, stroke);
+        for (final left in [true, false]) {
+          final path = _earPath(left: left);
+          canvas.drawPath(path, fill);
+          canvas.drawPath(path, stroke);
+        }
 
       case ShapeType.square:
-        final r = RRect.fromRectAndRadius(
-          Rect.fromLTWH(W * _kSqLeft, H * _kSqTop, W * _kSqSize, W * _kSqSize),
-          Radius.circular(W * 0.025),
-        );
-        canvas.drawRRect(r, fill);
-        canvas.drawRRect(r, stroke);
+        for (final eyeX in [_kEyeLeftX, _kEyeRightX]) {
+          final r = RRect.fromRectAndRadius(
+            Rect.fromLTWH(W * eyeX, H * _kEyeY, W * _kEyeSize, W * _kEyeSize),
+            Radius.circular(W * _kEyeSize * 0.18),
+          );
+          canvas.drawRRect(r, fill);
+          canvas.drawRRect(r, stroke);
+        }
 
       case ShapeType.circle:
-        canvas.drawCircle(Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, fill);
-        canvas.drawCircle(Offset(W * _kCircCX, H * _kCircCY), W * _kCircR, stroke);
+        canvas.drawCircle(
+            Offset(W * _kNoseCX, H * _kNoseCY), W * _kNoseR, fill);
+        canvas.drawCircle(
+            Offset(W * _kNoseCX, H * _kNoseCY), W * _kNoseR, stroke);
 
       case ShapeType.rectangle:
-        final r = RRect.fromRectAndCorners(
-          Rect.fromLTWH(W * _kDoorLeft, H * _kDoorTop, W * _kDoorW, H * _kDoorH),
-          topLeft: Radius.circular(W * 0.035),
-          topRight: Radius.circular(W * 0.035),
+        final r = RRect.fromRectAndRadius(
+          Rect.fromLTWH(W * _kMouthX, H * _kMouthY, W * _kMouthW, H * _kMouthH),
+          Radius.circular(H * _kMouthH * 0.3),
         );
         canvas.drawRRect(r, fill);
         canvas.drawRRect(r, stroke);
     }
   }
 
+  Path _earPath({required bool left}) {
+    final baseX = left ? _kEarLeftX : _kEarRightX;
+    if (left) {
+      return Path()
+        ..moveTo(W * baseX, H * (_kEarTopY + _kEarH))
+        ..lineTo(W * baseX, H * _kEarTopY)
+        ..lineTo(W * (baseX + _kEarW), H * (_kEarTopY + _kEarH))
+        ..close();
+    }
+    return Path()
+      ..moveTo(W * (baseX + _kEarW), H * (_kEarTopY + _kEarH))
+      ..lineTo(W * (baseX + _kEarW), H * _kEarTopY)
+      ..lineTo(W * baseX, H * (_kEarTopY + _kEarH))
+      ..close();
+  }
+
   @override
-  bool shouldRepaint(covariant _HouseGlowPainter old) => old.zone != zone;
+  bool shouldRepaint(covariant _CatFaceGlowPainter old) => old.zone != zone;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Filled roof painter (triangle covering the roof area when placed)
+// Ear painter (filled triangle, mirrored for the right ear)
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _FilledRoofPainter extends CustomPainter {
+class _EarPainter extends CustomPainter {
   final Color color;
-  const _FilledRoofPainter({required this.color});
+  final bool flip;
+  const _EarPainter({required this.color, required this.flip});
 
   @override
   void paint(Canvas canvas, Size size) {
-    // This widget is positioned at (0,0) with width=W, height=H×kRoofBaseY.
-    // The triangle apex is at centre-top, base is the full bottom edge.
-    final path = Path()
-      ..moveTo(size.width / 2, 0)
-      ..lineTo(size.width, size.height)
-      ..lineTo(0, size.height)
-      ..close();
-    canvas.drawPath(path, Paint()..color = color..style = PaintingStyle.fill);
+    final path = flip
+        ? (Path()
+          ..moveTo(size.width, size.height)
+          ..lineTo(size.width, 0)
+          ..lineTo(0, size.height)
+          ..close())
+        : (Path()
+          ..moveTo(0, size.height)
+          ..lineTo(0, 0)
+          ..lineTo(size.width, size.height)
+          ..close());
+
+    canvas.drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..style = PaintingStyle.fill);
   }
 
   @override

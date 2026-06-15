@@ -77,7 +77,8 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
   void _openRoster() {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => TeacherRosterScreen(authService: _authService),
+        builder: (_) =>
+            TeacherRosterScreen(authService: _authService, readOnly: true),
       ),
     );
   }

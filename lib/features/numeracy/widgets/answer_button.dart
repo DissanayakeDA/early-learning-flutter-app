@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import 'game_motion.dart';
-import 'math_theme.dart';
 
 class AnswerButton extends StatefulWidget {
   const AnswerButton({
@@ -43,15 +42,29 @@ class _AnswerButtonState extends State<AnswerButton> {
         duration: const Duration(milliseconds: 110),
         curve: Curves.easeOut,
         child: HoverFloat(
-        amplitude: 3,
-        duration: const Duration(milliseconds: 2000),
-        delay: Duration(milliseconds: number * 150),
-        child: SizedBox(
-          width: 84,
-          height: 84,
-          child: mathGlassOption(
-            accent: color,
-            padding: EdgeInsets.zero,
+          amplitude: 3,
+          duration: const Duration(milliseconds: 2000),
+          delay: Duration(milliseconds: number * 150),
+          child: Container(
+            width: 84,
+            height: 84,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: color, width: 4),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.5),
+                  blurRadius: 0,
+                  offset: const Offset(0, 5),
+                ),
+                const BoxShadow(
+                  color: Color(0x33000000),
+                  blurRadius: 8,
+                  offset: Offset(0, 6),
+                ),
+              ],
+            ),
             child: Center(
               child: Text(
                 '$number',
@@ -63,7 +76,6 @@ class _AnswerButtonState extends State<AnswerButton> {
               ),
             ),
           ),
-        ),
         ),
       ),
     );

@@ -107,8 +107,8 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
       vsync: this,
       duration: const Duration(milliseconds: 600),
     );
-    _buttonScale = CurvedAnimation(
-        parent: _buttonCtrl, curve: Curves.elasticOut);
+    _buttonScale =
+        CurvedAnimation(parent: _buttonCtrl, curve: Curves.elasticOut);
 
     // Sequence
     Future.delayed(const Duration(milliseconds: 300), () {
@@ -176,7 +176,8 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
           SafeArea(
             child: Center(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -205,7 +206,8 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.amber.shade200, width: 3),
+                          border: Border.all(
+                              color: Colors.amber.shade200, width: 3),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.black.withValues(alpha: 0.06),
@@ -282,7 +284,8 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                             ],
                           ),
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: Colors.amber.shade300, width: 2),
+                          border: Border.all(
+                              color: Colors.amber.shade300, width: 2),
                           boxShadow: [
                             BoxShadow(
                               color: Colors.orange.withValues(alpha: 0.15),
@@ -409,8 +412,7 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
           return Positioned(
             left: 80 + 78 * math.cos(angle) - 8,
             top: 80 + 78 * math.sin(angle) - 8,
-            child: const Text('⭐',
-                style: TextStyle(fontSize: 14)),
+            child: const Text('⭐', style: TextStyle(fontSize: 14)),
           );
         }),
       ],
@@ -537,10 +539,11 @@ class _ConfettiPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     for (final dot in dots) {
-      final y = (dot.yBase + t * dot.speed * 0.12 + math.sin(dot.phase + t * 3) * 0.02) %
+      final y = (dot.yBase +
+              t * dot.speed * 0.12 +
+              math.sin(dot.phase + t * 3) * 0.02) %
           1.0;
-      final x =
-          dot.x + math.cos(dot.phase + t * 2) * 0.015;
+      final x = dot.x + math.cos(dot.phase + t * 2) * 0.015;
       final paint = Paint()
         ..color = dot.color.withValues(alpha: 0.5)
         ..style = PaintingStyle.fill;
@@ -563,6 +566,5 @@ class _ConfettiPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _ConfettiPainter old) =>
-      old.t != t;
+  bool shouldRepaint(covariant _ConfettiPainter old) => old.t != t;
 }

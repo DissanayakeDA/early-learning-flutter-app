@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -26,6 +27,31 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   final Set<String> _droppedItems = {};
   bool _showError = false;
   String _errorMsg = '';
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isCompleted = false;
+  bool _isTransitioning = false;
+  int _currentStep = 1;
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
 
   // Game items
   final List<Map<String, dynamic>> _gameItems = [
@@ -75,8 +101,10 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
     _gameItems.shuffle();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_dawn_prompt.mp3');
+    });
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -125,6 +153,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -134,57 +163,145 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   }
 
   void _onItemDropped(Map<String, dynamic> item) {
-    final bool isCorrect = item['isCorrect'] as bool;
-    final String id = item['id'] as String;
+    if (_isTransitioning || _isCompleted) return;
 
-    if (isCorrect) {
-      if (_droppedItems.contains(id)) return;
-      setState(() {
-        _droppedItems.add(id);
-        _showError = false;
-      });
-      _checkCompletion();
-      if (_droppedItems.length < 3) {
-        final remaining = 3 - _droppedItems.length;
-      }
-    } else {
+    final String id = item['id'] as String;
+    final int step = _currentStep;
+
+    if (id == 'broom' || id == 'plate') {
       setState(() {
         _showError = true;
         _errorMsg =
             'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! ❌';
       });
+      _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
       });
+      return;
     }
-  }
 
-  void _checkCompletion() {
-    if (_droppedItems.length == 3) {
-      widget.activity.isCompleted = true;
-      _successCtrl.forward();
+    if (step == 1 && id != 'pot') {
+      const msg = 'මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!';
+      setState(() {
+        _showError = true;
+        _errorMsg = '❌ $msg';
+      });
+      _playAudio('audio/wrong.mp3');
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _showError = false);
+      });
+      return;
+    }
+
+    if (step == 2 && id != 'wood') {
+      const msg = 'දැන් ලිපට දර ටික දාමු!';
+      setState(() {
+        _showError = true;
+        _errorMsg = '❌ $msg';
+      });
+      _playAudio('audio/wrong.mp3');
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _showError = false);
+      });
+      return;
+    }
+
+    if (step == 3 && id != 'milk') {
+      const msg = 'දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!';
+      setState(() {
+        _showError = true;
+        _errorMsg = '❌ $msg';
+      });
+      _playAudio('audio/wrong.mp3');
+      _shakeCtrl.forward(from: 0);
+      Future.delayed(const Duration(milliseconds: 2500), () {
+        if (mounted) setState(() => _showError = false);
+      });
+      return;
+    }
+
+    if (_droppedItems.contains(id)) return;
+    setState(() {
+      _droppedItems.add(id);
+      _showError = false;
+      _isTransitioning = true;
+    });
+
+    if (id == 'pot') {
+      _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _currentStep = 2;
+            _isTransitioning = false;
+          });
+        }
+      });
+    } else if (id == 'wood') {
+      _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          setState(() {
+            _currentStep = 3;
+            _isTransitioning = false;
+          });
+        }
+      });
+    } else if (id == 'milk') {
+      // Trigger flame and boiling animations immediately
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
+
+      _playAudio('audio/avurudu_dawn_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+        if (mounted) {
+          setState(() {
+            _currentStep = 4;
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+            _isTransitioning = false;
+          });
+          _successCtrl.forward();
+
+          // Automatically transition to Stage 2 UI (Completion Screen)
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
     }
   }
 
   String get _speechText {
-    if (_droppedItems.length == 3) {
-      return '🎉 වාව්! නියමයි! ලිප පත්තු වෙලා කිරි උතුරලා ඉතිරිලා යනවා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛';
+    if (_isCompleted || _droppedItems.length == 3) {
+      return '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛';
     }
-    if (_showError) return '❌ $_errorMsg';
-    if (_droppedItems.isNotEmpty) {
-      final remaining = 3 - _droppedItems.length;
-      return '🥛 බොහොම හොඳයි! තව කිරි උතුරවන්න අවශ්‍ය බඩු $remaining ක් ලිප ළඟට ඇදලා දාන්නකෝ!';
+    if (_showError) return _errorMsg;
+
+    final step = _currentStep;
+    if (step == 1) {
+      return '🔥 නැකත් වෙලාවට අපි ලිප ගිනි මෙලවලා කිරි උතුරවනවා. මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!';
+    } else if (step == 2) {
+      return '🪵 දැන් ලිපට දර ටික දාමු!';
+    } else {
+      return '🥛 දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!';
     }
-    return '🥛 අලුත් අවුරුද්ද උදා වෙද්දී අපි මුලින්ම නැකත් වෙලාවට කිරි උතුරවනවා. ඒකට අවශ්‍ය බඩු ටික (මැටි මුට්ටිය, කිරි, දර) ලිප ළඟට ඇදලා දාමු!';
   }
 
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final bool isCompleted = _droppedItems.length == 3;
+    final bool showFlameAndBoiling = _droppedItems.length == 3;
 
     final bool hasWood = _droppedItems.contains('wood');
     final bool hasPot = _droppedItems.contains('pot');
@@ -203,239 +320,260 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         children: [
           Positioned.fill(
             child: const CustomPaint(
-              painter: const AvuruduGardenPainter(skyTopColor: Color(0xFFFFAB91), skyMidColor: Color(0xFFFFCC80), skyBotColor: Color(0xFFFFF9C4), backHillTopColor: Color(0xFFD4E157), foreHillTopColor: Color(0xFFC5E1A5)),
+              painter: const AvuruduGardenPainter(
+                  skyTopColor: Color(0xFFFFAB91),
+                  skyMidColor: Color(0xFFFFCC80),
+                  skyBotColor: Color(0xFFFFF9C4),
+                  backHillTopColor: Color(0xFFD4E157),
+                  foreHillTopColor: Color(0xFFC5E1A5)),
             ),
           ),
           SafeArea(
             child: Column(
-            children: [
-              // ── Play Area ──────────────────────────────────────
-              Expanded(
-                flex: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Container(
-                    width: double.infinity,
-                    height: double.infinity,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.45),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        width: 1.5,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
-                    ),
-                    child: DragTarget<Map<String, dynamic>>(
-                      onWillAcceptWithDetails: (details) => !isCompleted,
-                      onAcceptWithDetails: (details) =>
-                          _onItemDropped(details.data),
-                      builder: (context, candidateData, rejectedData) {
-                        final isHovering = candidateData.isNotEmpty;
-                        return AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          decoration: BoxDecoration(
-                            color: isHovering
-                                ? Colors.orange.withValues(alpha: 0.08)
-                                : Colors.transparent,
-                            borderRadius: BorderRadius.circular(24),
-                            border: isHovering
-                                ? Border.all(
-                                    color: Colors.orange.shade400, width: 3)
-                                : null,
-                          ),
-                          child: _buildHearthScene(
-                            hasWood: hasWood,
-                            hasPot: hasPot,
-                            hasMilk: hasMilk,
-                            isCompleted: isCompleted,
-                            isEmpty: _droppedItems.isEmpty,
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-
-              // ── Brain Mascot + Speech Bubble ──────────────────
-              AnimatedBuilder(
-                animation: _brainAnim,
-                builder: (_, child) => Transform.translate(
-                  offset: Offset(0, _brainAnim.value),
-                  child: child,
-                ),
-                child: AnimatedBuilder(
-                  animation: _shakeAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                    child: child,
-                  ),
+              children: [
+                // ── Play Area ──────────────────────────────────────
+                Expanded(
+                  flex: 4,
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    padding: const EdgeInsets.all(16.0),
                     child: Container(
+                      width: double.infinity,
+                      height: double.infinity,
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(22),
+                        color: Colors.white.withValues(alpha: 0.45),
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.3),
-                            width: 1.5),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      child: Row(
-                        children: [
-                          GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
-                                height: 65,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
-                                    style: TextStyle(fontSize: 42))),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _showError
-                                    ? const Color(0xFFFFEBEE)
-                                    : isCompleted
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(4),
-                                  topRight: Radius.circular(16),
-                                  bottomRight: Radius.circular(16),
-                                  bottomLeft: Radius.circular(16),
-                                ),
-                                border: Border.all(
-                                  color: _showError
-                                      ? Colors.red.shade200
-                                      : isCompleted
-                                          ? Colors.green.shade300
-                                          : Colors.orange.shade200,
-                                  width: 1.5,
-                                ),
-                              ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showError
-                                      ? Colors.red[800]
-                                      : isCompleted
-                                          ? Colors.green[800]
-                                          : const Color(0xFFE65100),
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
+                          color: Colors.white.withValues(alpha: 0.6),
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.04),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
                           ),
                         ],
                       ),
+                      child: DragTarget<Map<String, dynamic>>(
+                        onWillAcceptWithDetails: (details) => _droppedItems.length < 3 && !_isTransitioning,
+                        onAcceptWithDetails: (details) =>
+                            _onItemDropped(details.data),
+                        builder: (context, candidateData, rejectedData) {
+                          final isHovering = candidateData.isNotEmpty;
+                          return AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            decoration: BoxDecoration(
+                              color: isHovering
+                                  ? Colors.orange.withValues(alpha: 0.08)
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(24),
+                              border: isHovering
+                                  ? Border.all(
+                                      color: Colors.orange.shade400, width: 3)
+                                  : null,
+                            ),
+                            child: _buildHearthScene(
+                              hasWood: hasWood,
+                              hasPot: hasPot,
+                              hasMilk: hasMilk,
+                              isCompleted: showFlameAndBoiling,
+                              isEmpty: _droppedItems.isEmpty,
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              // ── Bottom Panel (Draggables Tray) ────────────────
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-                child: Container(
-                  height: size.height * 0.185,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.5),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.6), width: 1.5),
+                // ── Brain Mascot + Speech Bubble ──────────────────
+                AnimatedBuilder(
+                  animation: _brainAnim,
+                  builder: (_, child) => Transform.translate(
+                    offset: Offset(0, _brainAnim.value),
+                    child: child,
                   ),
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                  child: isCompleted
-                      ? ScaleTransition(
-                          scale: _successAnim,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (_, child) => Transform.translate(
+                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                      child: child,
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 6),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.3),
+                              width: 1.5),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        child: Row(
+                          children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (_isTransitioning) return;
+                                if (_isCompleted || _droppedItems.length == 3) {
+                                  _playAudio('audio/avurudu_dawn_completed.mp3');
+                                } else if (_currentStep == 1) {
+                                  _playAudio('audio/avurudu_dawn_prompt.mp3');
+                                } else if (_currentStep == 2) {
+                                  _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+                                } else if (_currentStep == 3) {
+                                  _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+                                }
+                              },
+                              child: Image.asset(
+                                  'assets/images/fairy_guide.png',
+                                  height: 65,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 42))),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
+                                  color: _showError
+                                      ? const Color(0xFFFFEBEE)
+                                      : showFlameAndBoiling
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: _showError
+                                        ? Colors.red.shade200
+                                        : showFlameAndBoiling
+                                            ? Colors.green.shade300
+                                            : Colors.orange.shade200,
+                                    width: 1.5,
                                   ),
                                 ),
-                              ),
-                              icon: const Icon(Icons.star_rounded, size: 24),
-                              label: const Text('නියමයි! ඊළඟට යමු 🎉',
+                                child: HighlightedTtsText(
+                                  text: _speechText,
                                   style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.amber[500],
-                                foregroundColor: const Color(0xFFE65100),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                elevation: 6,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _showError
+                                        ? Colors.red[800]
+                                        : showFlameAndBoiling
+                                            ? Colors.green[800]
+                                            : const Color(0xFFE65100),
+                                    height: 1.4,
+                                  ),
+                                ),
                               ),
                             ),
-                          ),
-                        )
-                      : FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            mainAxisSize: MainAxisSize.min,
-                            children: _gameItems.map((item) {
-                              final String id = item['id'] as String;
-                              final bool isPlaced = _droppedItems.contains(id);
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
 
-                              if (isPlaced) {
-                                return const SizedBox(width: 90);
-                              }
-
-                              final Widget itemCard = _buildTrayItem(item);
-                              return Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 6),
-                                child: Draggable<Map<String, dynamic>>(
-                                  data: item,
-                                  feedback: Material(
-                                    color: Colors.transparent,
-                                    child: itemCard,
-                                  ),
-                                  childWhenDragging: Opacity(
-                                    opacity: 0.3,
-                                    child: itemCard,
-                                  ),
-                                  child: MouseRegion(
-                                    cursor: SystemMouseCursors.grab,
-                                    child: itemCard,
+                // ── Bottom Panel (Draggables Tray) ────────────────
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                  child: Container(
+                    height: size.height * 0.185,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.6),
+                          width: 1.5),
+                    ),
+                    alignment: Alignment.center,
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    child: _isCompleted
+                        ? ScaleTransition(
+                            scale: _successAnim,
+                            child: SizedBox(
+                              width: double.infinity,
+                              child: ElevatedButton.icon(
+                                onPressed: () => Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AvuruduCompletionScreen(
+                                      completedActivity: widget.activity,
+                                      module: widget.module,
+                                    ),
                                   ),
                                 ),
-                              );
-                            }).toList(),
+                                icon: const Icon(Icons.star_rounded, size: 24),
+                                label: const Text('නියමයි! ඊළඟට යමු 🎉',
+                                    style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.bold)),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.amber[500],
+                                  foregroundColor: const Color(0xFFE65100),
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 14),
+                                  elevation: 6,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(20)),
+                                ),
+                              ),
+                            ),
+                          )
+                        : FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: _gameItems.map((item) {
+                                final String id = item['id'] as String;
+                                final bool isPlaced =
+                                    _droppedItems.contains(id);
+
+                                if (isPlaced) {
+                                  return const SizedBox(width: 90);
+                                }
+
+                                final Widget itemCard = _buildTrayItem(item);
+                                return Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 6),
+                                  child: Draggable<Map<String, dynamic>>(
+                                    data: item,
+                                    feedback: Material(
+                                      color: Colors.transparent,
+                                      child: itemCard,
+                                    ),
+                                    childWhenDragging: Opacity(
+                                      opacity: 0.3,
+                                      child: itemCard,
+                                    ),
+                                    child: MouseRegion(
+                                      cursor: SystemMouseCursors.grab,
+                                      child: itemCard,
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
                           ),
-                        ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ],
-    ),
-  );
+        ],
+      ),
+    );
   }
 
   Widget _buildTrayItem(Map<String, dynamic> item) {
@@ -496,9 +634,11 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         return CustomPaint(
             painter: FirewoodTrayPainter(), size: Size(78 * scale, 78 * scale));
       case 'broom':
-        return Center(child: Text('🧹', style: TextStyle(fontSize: 44 * scale)));
+        return Center(
+            child: Text('🧹', style: TextStyle(fontSize: 44 * scale)));
       case 'plate':
-        return Center(child: Text('🍽️', style: TextStyle(fontSize: 44 * scale)));
+        return Center(
+            child: Text('🍽️', style: TextStyle(fontSize: 44 * scale)));
       default:
         return const SizedBox();
     }

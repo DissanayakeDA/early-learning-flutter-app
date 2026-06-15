@@ -10,13 +10,21 @@ import '../auth/presentation/widgets/auth_background.dart';
 import '../auth/presentation/widgets/auth_card.dart';
 import '../auth/presentation/widgets/kid_button.dart';
 
-/// Lets a teacher upload the enrolment spreadsheet for their institute and view
-/// the resulting roster. The roster is what verifies a parent's student ID when
-/// they register a child under this institute.
+/// Shows the enrolment roster for an institute. The institute admin can upload
+/// the spreadsheet that defines it; teachers open it [readOnly] to view the
+/// roster (it verifies a parent's student ID when they register a child here).
 class TeacherRosterScreen extends StatefulWidget {
-  const TeacherRosterScreen({super.key, this.authService});
+  const TeacherRosterScreen({
+    super.key,
+    this.authService,
+    this.readOnly = false,
+  });
 
   final AuthService? authService;
+
+  /// When true, the upload/template actions are hidden and only the roster is
+  /// shown — used for teachers, who may view but not change the roster.
+  final bool readOnly;
 
   @override
   State<TeacherRosterScreen> createState() => _TeacherRosterScreenState();
@@ -166,34 +174,36 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              _HelpCard(),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: _uploading ? null : _downloadTemplate,
-                icon: const Icon(Icons.download_rounded,
-                    color: Color(0xFF0D8B6F)),
-                label: const Text(
-                  'Download template  •  අච්චුව බාගන්න',
-                  style: TextStyle(
-                    color: Color(0xFF0D8B6F),
-                    fontWeight: FontWeight.w700,
+              _HelpCard(readOnly: widget.readOnly),
+              if (!widget.readOnly) ...[
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: _uploading ? null : _downloadTemplate,
+                  icon: const Icon(Icons.download_rounded,
+                      color: Color(0xFF0D8B6F)),
+                  label: const Text(
+                    'Download template  •  අච්චුව බාගන්න',
+                    style: TextStyle(
+                      color: Color(0xFF0D8B6F),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(48),
+                    side: const BorderSide(color: Color(0xFF0D8B6F), width: 2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  side: const BorderSide(color: Color(0xFF0D8B6F), width: 2),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
+                const SizedBox(height: 12),
+                KidButton(
+                  label: 'Upload spreadsheet  •  උඩුගත කරන්න',
+                  icon: Icons.upload_file_rounded,
+                  loading: _uploading,
+                  onPressed: _pickAndUpload,
                 ),
-              ),
-              const SizedBox(height: 12),
-              KidButton(
-                label: 'Upload spreadsheet  •  උඩුගත කරන්න',
-                icon: Icons.upload_file_rounded,
-                loading: _uploading,
-                onPressed: _pickAndUpload,
-              ),
+              ],
               const SizedBox(height: 18),
               _buildRoster(),
               const SizedBox(height: 14),
@@ -238,7 +248,9 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
     }
     if (students.isEmpty) {
       return Text(
-        'No students yet. Upload a spreadsheet to get started.',
+        widget.readOnly
+            ? 'No students on the roster yet. Your institute admin uploads it.'
+            : 'No students yet. Upload a spreadsheet to get started.',
         textAlign: TextAlign.center,
         style: TextStyle(color: Colors.black.withValues(alpha: 0.55)),
       );
@@ -273,6 +285,10 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
 }
 
 class _HelpCard extends StatelessWidget {
+  const _HelpCard({this.readOnly = false});
+
+  final bool readOnly;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -286,14 +302,14 @@ class _HelpCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.info_outline_rounded,
+              const Icon(Icons.info_outline_rounded,
                   color: Color(0xFFB36A00), size: 20),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
-                'Spreadsheet columns',
-                style: TextStyle(
+                readOnly ? 'About this roster' : 'Spreadsheet columns',
+                style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   color: Color(0xFFB36A00),
                 ),
@@ -302,10 +318,15 @@ class _HelpCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'student name, student ID, parent name, parent phone number, email.\n'
-            'Tip: download the template below, fill it in, then upload it. '
-            'Re-uploading replaces the whole roster. Parents verify their child '
-            'with the student ID you assign here.',
+            readOnly
+                ? 'This roster is uploaded by your institute admin. Parents '
+                    'verify their child with the student ID shown beside each '
+                    'name.'
+                : 'student name, student ID, parent name, parent phone number, '
+                    'email.\n'
+                    'Tip: download the template below, fill it in, then upload '
+                    'it. Re-uploading replaces the whole roster. Parents verify '
+                    'their child with the student ID you assign here.',
             style: TextStyle(
               fontSize: 12.5,
               height: 1.4,

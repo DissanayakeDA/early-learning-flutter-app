@@ -18,5 +18,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get myVillage => 'My Village';
 
   @override
+  String get mySchool => 'My School';
+
+  @override
   String get theMarket => 'The Market';
 }

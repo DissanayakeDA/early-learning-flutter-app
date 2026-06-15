@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
-
 
 // 💼 Leaving for Work Game (රැකී රක්ෂා සඳහා පිටත්ව යාම) — Prepare Father's lunchbox with healthy food & select numbers 1-5 in order
 class AvuruduWorkBagGame extends StatefulWidget {
@@ -21,11 +21,34 @@ class AvuruduWorkBagGame extends StatefulWidget {
 
 class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
   int _currentStep = 1; // 1: Select healthy plate, 2: Select numbers 1-5
   bool _showError = false;
   String _errorMsg = '';
   bool _roundSuccess = false;
   bool _isCompleted = false;
+  bool _isTransitioning = false;
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
 
   // Step 1: Food Plates
   final List<Map<String, dynamic>> _plates = [
@@ -61,9 +84,12 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
     _plates.shuffle();
     _shuffledNumbers.shuffle();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_work_bag_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -94,6 +120,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -101,39 +128,47 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
     super.dispose();
   }
 
-  void _onPlateTap(Map<String, dynamic> plate) {
-    if (_roundSuccess || _currentStep != 1) return;
+  Future<void> _onPlateTap(Map<String, dynamic> plate) async {
+    if (_roundSuccess || _isTransitioning || _currentStep != 1) return;
 
     if (plate['isCorrect'] as bool) {
       setState(() {
         _roundSuccess = true;
+        _isTransitioning = true;
       });
       _successCtrl.forward(from: 0);
 
-      Future.delayed(const Duration(milliseconds: 1600), () {
-        if (!mounted) return;
-        setState(() {
-          _currentStep = 2;
-          _roundSuccess = false;
-        });
-        TtsHelper.speak(_speechText);
+      await _playAudio('audio/avurudu_work_bag_correct_plate.mp3');
+      await _waitForAudioOrTimeout(fallbackSeconds: 10);
+
+      if (!mounted) return;
+      setState(() {
+        _currentStep = 2;
+        _roundSuccess = false;
+        _isTransitioning = false;
       });
+      TtsHelper.speak(_speechText);
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ. බත් සහ එළවළු තියෙන ගුණදායී කෑම පිඟාන තෝරන්න.';
+        _isTransitioning = true;
+        _errorMsg =
+            '❌ අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ. බත් සහ එළවළු තියෙන ගුණදායී කෑම පිඟාන තෝරන්න.';
       });
       _shakeCtrl.forward(from: 0);
-      Future.delayed(const Duration(milliseconds: 2500), () {
-        if (mounted) {
-          setState(() => _showError = false);
-        }
-      });
+      await _playAudio('audio/avurudu_work_bag_wrong.mp3');
+      await _waitForAudioOrTimeout(fallbackSeconds: 9);
+      if (mounted) {
+        setState(() {
+          _showError = false;
+          _isTransitioning = false;
+        });
+      }
     }
   }
 
   void _onNumberTap(int number) {
-    if (_isCompleted || _currentStep != 2) return;
+    if (_isCompleted || _isTransitioning || _currentStep != 2) return;
 
     final int nextCorrect = _selectedNumbers.length + 1;
     if (number == nextCorrect) {
@@ -148,13 +183,16 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
           widget.activity.isCompleted = true;
         });
         _successCtrl.forward(from: 0);
+        TtsHelper.speak(_speechText);
       }
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ වැරදියි! පිළිවෙළට තෝරන්නකෝ! 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.';
+        _errorMsg =
+            '❌ වැරදියි! පිළිවෙළට තෝරන්නකෝ! 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.';
       });
       _shakeCtrl.forward(from: 0);
+      TtsHelper.speak(_speechText);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
           setState(() => _showError = false);
@@ -272,7 +310,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               right: 40,
               child: Opacity(
                 opacity: 0.15,
-                child: Text('✨', style: TextStyle(fontSize: 24, color: Colors.blue)),
+                child: Text('✨',
+                    style: TextStyle(fontSize: 24, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -280,7 +319,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               left: 45,
               child: Opacity(
                 opacity: 0.08,
-                child: Text('🍱', style: TextStyle(fontSize: 30, color: Colors.blue)),
+                child: Text('🍱',
+                    style: TextStyle(fontSize: 30, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -288,7 +328,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               right: 50,
               child: Opacity(
                 opacity: 0.08,
-                child: Text('🍛', style: TextStyle(fontSize: 22, color: Colors.blue)),
+                child: Text('🍛',
+                    style: TextStyle(fontSize: 22, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -296,7 +337,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               right: 120,
               child: Opacity(
                 opacity: 0.06,
-                child: Text('🚗', style: TextStyle(fontSize: 26, color: Colors.blue)),
+                child: Text('🚗',
+                    style: TextStyle(fontSize: 26, color: Colors.blue)),
               ),
             ),
             const Positioned(
@@ -304,7 +346,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
               left: 60,
               child: Opacity(
                 opacity: 0.06,
-                child: Text('👨‍💼', style: TextStyle(fontSize: 28, color: Colors.blue)),
+                child: Text('👨‍💼',
+                    style: TextStyle(fontSize: 28, color: Colors.blue)),
               ),
             ),
             SafeArea(
@@ -355,8 +398,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                           offset: Offset(_showError ? _shakeAnim.value : 0, 0),
                           child: child),
                       child: Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.5),
@@ -368,13 +411,21 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                               horizontal: 12, vertical: 10),
                           child: Row(children: [
                             GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
-                            child: Image.asset('assets/images/brain_guide.png',
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧠',
-                                    style: TextStyle(fontSize: 40))),
-                          ),
+                              onTap: () {
+                                if (_isTransitioning) return;
+                                if (_currentStep == 1) {
+                                  _playAudio('audio/avurudu_work_bag_prompt.mp3');
+                                } else {
+                                  TtsHelper.speak(_speechText);
+                                }
+                              },
+                              child: Image.asset(
+                                  'assets/images/fairy_guide.png',
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40))),
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Container(
@@ -431,7 +482,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                         color: Colors.white.withValues(alpha: 0.4),
                         borderRadius: BorderRadius.circular(26),
                         border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.5), width: 1.5),
+                            color: Colors.white.withValues(alpha: 0.5),
+                            width: 1.5),
                       ),
                       padding: const EdgeInsets.all(12),
                       child: _buildInteractionPanel(size),
@@ -461,8 +513,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.blueAccent.withValues(
-                          alpha: 0.1 + _glowAnim.value * 0.2),
+                      color: Colors.blueAccent
+                          .withValues(alpha: 0.1 + _glowAnim.value * 0.2),
                       blurRadius: 40 + _glowAnim.value * 20,
                       spreadRadius: 8,
                     ),
@@ -531,7 +583,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                       width: 32,
                       height: 32,
                       decoration: BoxDecoration(
-                        color: isPassed ? Colors.green.shade400 : Colors.white70,
+                        color:
+                            isPassed ? Colors.green.shade400 : Colors.white70,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: isPassed ? Colors.green : Colors.grey.shade300,
@@ -557,7 +610,9 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
           ),
           const SizedBox(height: 12),
           Text(
-            _isCompleted ? 'තාත්තා වැඩට පිටත් වුණා! 🎉' : 'පිළිවෙළට ඉලක්කම් තෝරන්න!',
+            _isCompleted
+                ? 'තාත්තා වැඩට පිටත් වුණා! 🎉'
+                : 'පිළිවෙළට ඉලක්කම් තෝරන්න!',
             style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.bold,
@@ -678,7 +733,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                 ),
                 icon: const Icon(Icons.star_rounded, size: 22),
                 label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                    style:
+                        TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.amber[500],
                   foregroundColor: const Color(0xFF0D47A1),
@@ -716,7 +772,8 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                       color: isSelected ? Colors.green.shade100 : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? Colors.green : Colors.orange.shade300,
+                        color:
+                            isSelected ? Colors.green : Colors.orange.shade300,
                         width: 3.0,
                       ),
                       boxShadow: [
@@ -733,7 +790,9 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                         style: TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.w900,
-                          color: isSelected ? Colors.green.shade900 : const Color(0xFF0D47A1),
+                          color: isSelected
+                              ? Colors.green.shade900
+                              : const Color(0xFF0D47A1),
                         ),
                       ),
                     ),

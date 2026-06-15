@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/themes_data.dart';
 import '../../models/theme_module.dart';
 import 'theme_detail_screen.dart';
+import '../../../../core/models/mission_model.dart';
+import '../../../missions/screens/mission_screen.dart';
 
 class ThemeListScreen extends StatelessWidget {
   const ThemeListScreen({super.key});
@@ -51,7 +53,7 @@ class _ThemesHeader extends StatelessWidget {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'අපේ තේමා',
+                'අපේ සංස්කෘතිය',
                 style: Theme.of(context).textTheme.headlineSmall?.copyWith(
                       fontWeight: FontWeight.w900,
                       color: const Color(0xFF370617),
@@ -142,7 +144,16 @@ class _ThemeCardState extends State<_ThemeCard>
     Navigator.of(context).push(
       PageRouteBuilder(
         settings: const RouteSettings(name: '/map'),
-        pageBuilder: (_, __, ___) => ThemeDetailScreen(module: widget.module),
+        pageBuilder: (_, __, ___) {
+          if (widget.module.activities.isEmpty) {
+            return MissionScreen(
+              mission: MissionModel()
+                ..themeId = widget.module.id
+                ..activityType = 'counting_game',
+            );
+          }
+          return ThemeDetailScreen(module: widget.module);
+        },
         transitionsBuilder: (_, anim, __, child) {
           return FadeTransition(
             opacity: anim,

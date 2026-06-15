@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 class HeartProgressWidget extends StatelessWidget {
   const HeartProgressWidget({
     required this.points,
-    this.totalSegments = 6,
+    this.totalSegments = 9,
     this.pointsPerSegment = 10,
     this.size = 64,
     super.key,

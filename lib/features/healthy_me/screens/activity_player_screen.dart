@@ -8,11 +8,13 @@ import '../widgets/storybook_game_widget.dart';
 
 class ActivityPlayerScreen extends StatefulWidget {
   final HealthActivity activity;
+  final String languageCode;
   final VoidCallback onCompleted;
 
   const ActivityPlayerScreen({
     required this.activity,
     required this.onCompleted,
+    this.languageCode = 'si',
     super.key,
   });
 
@@ -53,15 +55,25 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
         break;
       case HealthGameType.storybook:
         gameWidget = StorybookGameWidget(
+          activityId: widget.activity.id,
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
     }
 
+    final String resolvedTitle = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
+        ? widget.activity.gameData['tamil']['title'] as String? ?? widget.activity.title
+        : widget.activity.title;
+
+    final String resolvedVoicePrompt = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
+        ? widget.activity.gameData['tamil']['voicePrompt'] as String? ?? widget.activity.voicePrompt
+        : widget.activity.voicePrompt;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(widget.activity.title),
+        title: Text(resolvedTitle),
         backgroundColor: const Color(0xFF0D8B6F),
         foregroundColor: Colors.white,
       ),
@@ -113,7 +125,7 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
                               border: Border.all(color: Colors.grey.shade200),
                             ),
                             child: Text(
-                              widget.activity.voicePrompt,
+                              resolvedVoicePrompt,
                               style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.bold,

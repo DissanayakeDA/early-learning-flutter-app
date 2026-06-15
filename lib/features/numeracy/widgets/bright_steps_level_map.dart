@@ -1,7 +1,9 @@
 import 'dart:math' as math;
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'game_background.dart';
 import 'math_header_bar.dart';
+import 'math_loading_screen.dart';
 
 /// One node on a [BrightStepsLevelMap] road.
 class BrightStepsNodeData {
@@ -47,7 +49,7 @@ class BrightStepsLevelMap extends StatefulWidget {
 
   /// Points shown in the top-right corner badge.
   final int? points;
-  
+
   /// Optional background image asset.
   final String? backgroundImageAsset;
 
@@ -65,6 +67,18 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
   static const double _levelHeight = 220.0;
 
   bool _busy = false;
+  bool _showLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // Briefly cover the map with the cute loading screen while the
+    // background image/SVG and layout settle, so the blue Scaffold
+    // background never shows through on its own.
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _showLoading = false);
+    });
+  }
 
   double _canvasHeight() => widget.levels.length * _levelHeight + 300.0;
 
@@ -82,27 +96,10 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
 
     setState(() => _busy = true);
     try {
-      final completed = await widget.onLevelTap(i);
-      if (!mounted) return;
-      if (completed && !lv.completed) _showCompletionSnack(lv);
+      await widget.onLevelTap(i);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _showCompletionSnack(BrightStepsNodeData lv) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${lv.emoji}  ${lv.title} සම්පූර්ණයි!  ⭐',
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-        ),
-        backgroundColor: lv.color,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
   }
 
   @override
@@ -143,16 +140,28 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
           ),
           _buildHeader(),
           _buildChildBadge(),
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 350),
+            opacity: _showLoading ? 1.0 : 0.0,
+            curve: Curves.easeOut,
+            child: IgnorePointer(
+              ignoring: !_showLoading,
+              child: const MathLoadingScreen(),
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildBackground() => Positioned.fill(
-        child: widget.backgroundImageAsset != null 
-            ? GameAsset(
-                widget.backgroundImageAsset!,
-                fit: BoxFit.cover,
+        child: widget.backgroundImageAsset != null
+            ? ImageFiltered(
+                imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
+                child: GameAsset(
+                  widget.backgroundImageAsset!,
+                  fit: BoxFit.cover,
+                ),
               )
             : Container(
                 decoration: const BoxDecoration(
@@ -171,7 +180,8 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
               ),
       );
 
-  Widget _buildRoad(double width, double height, List<Offset> positions) => CustomPaint(
+  Widget _buildRoad(double width, double height, List<Offset> positions) =>
+      CustomPaint(
         size: Size(width, height),
         painter: _RoadPainter(points: positions),
       );
@@ -189,11 +199,26 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
       Positioned(bottom: h * 0.18, right: 7, child: const _TreeWidget()),
       Positioned(bottom: h * 0.36, left: 12, child: const _TreeWidget()),
       Positioned(bottom: h * 0.54, right: 10, child: const _TreeWidget()),
-      Positioned(top: h * 0.24, left: 24, child: const Text('🦋', style: TextStyle(fontSize: 26))),
-      Positioned(top: h * 0.46, right: 32, child: const Text('🦋', style: TextStyle(fontSize: 22))),
-      Positioned(top: h * 0.64, left: 28, child: const Text('🌸', style: TextStyle(fontSize: 24))),
-      Positioned(top: h * 0.84, right: 44, child: const Text('🌻', style: TextStyle(fontSize: 28))),
-      Positioned(top: h * 0.94, left: 18, child: const Text('🐝', style: TextStyle(fontSize: 22))),
+      Positioned(
+          top: h * 0.24,
+          left: 24,
+          child: const Text('🦋', style: TextStyle(fontSize: 26))),
+      Positioned(
+          top: h * 0.46,
+          right: 32,
+          child: const Text('🦋', style: TextStyle(fontSize: 22))),
+      Positioned(
+          top: h * 0.64,
+          left: 28,
+          child: const Text('🌸', style: TextStyle(fontSize: 24))),
+      Positioned(
+          top: h * 0.84,
+          right: 44,
+          child: const Text('🌻', style: TextStyle(fontSize: 28))),
+      Positioned(
+          top: h * 0.94,
+          left: 18,
+          child: const Text('🐝', style: TextStyle(fontSize: 22))),
     ];
   }
 
@@ -394,7 +419,8 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                   shape: BoxShape.circle,
                   color: nodeColor,
                   border: Border.all(
-                    color: lv.completed ? const Color(0xFFFFD700) : Colors.white,
+                    color:
+                        lv.completed ? const Color(0xFFFFD700) : Colors.white,
                     width: lv.completed ? 5.5 : 4.5,
                   ),
                   boxShadow: [
@@ -418,7 +444,10 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x44000000), blurRadius: 5, offset: Offset(0, 2)),
+                      BoxShadow(
+                          color: Color(0x44000000),
+                          blurRadius: 5,
+                          offset: Offset(0, 2)),
                     ],
                   ),
                   child: Center(
@@ -439,7 +468,8 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                 right: -20,
                 child: Center(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.88),
                       borderRadius: BorderRadius.circular(10),
@@ -500,7 +530,8 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
 // ─── Corner badge (child name / points) ─────────────────────────────────────
 
 class _CornerBadge extends StatelessWidget {
-  const _CornerBadge({required this.icon, required this.iconColor, required this.label});
+  const _CornerBadge(
+      {required this.icon, required this.iconColor, required this.label});
 
   final IconData icon;
   final Color iconColor;
@@ -514,7 +545,8 @@ class _CornerBadge extends StatelessWidget {
         color: Colors.white.withOpacity(0.92),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
-          BoxShadow(color: Color(0x30000000), blurRadius: 10, offset: Offset(0, 4)),
+          BoxShadow(
+              color: Color(0x30000000), blurRadius: 10, offset: Offset(0, 4)),
         ],
       ),
       child: Row(
@@ -554,7 +586,8 @@ class _CloudPainter extends CustomPainter {
   void paint(Canvas canvas, Size sz) {
     final p = Paint()..color = Colors.white.withOpacity(0.93);
     final w = sz.width, h = sz.height;
-    void circ(double x, double y, double r) => canvas.drawCircle(Offset(x, y), r, p);
+    void circ(double x, double y, double r) =>
+        canvas.drawCircle(Offset(x, y), r, p);
     circ(w * 0.50, h * 0.58, h * 0.40);
     circ(w * 0.22, h * 0.62, h * 0.32);
     circ(w * 0.72, h * 0.60, h * 0.30);
@@ -623,7 +656,10 @@ class _RainbowPainter extends CustomPainter {
     for (int i = 0; i < colors.length; i++) {
       final r = sz.height - i * (sz.height / colors.length) * 0.88;
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(sz.width / 2, sz.height), width: r * 2, height: r * 2),
+        Rect.fromCenter(
+            center: Offset(sz.width / 2, sz.height),
+            width: r * 2,
+            height: r * 2),
         math.pi,
         math.pi,
         false,

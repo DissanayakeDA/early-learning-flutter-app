@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/next_arrow_button.dart';
+import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
@@ -18,13 +19,14 @@ class PatternCreateScene extends StatefulWidget {
   State<PatternCreateScene> createState() => _PatternCreateSceneState();
 }
 
-class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProviderStateMixin {
+class _PatternCreateSceneState extends State<PatternCreateScene>
+    with TickerProviderStateMixin {
   late final PatternCreateAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
+  bool _showNextArrow = false;
   String _subtitle = 'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.';
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -38,23 +40,22 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = PatternCreateAttempt(
       activityId: 'NUM_45_PATTERN_CREATE_001',
       ageBand: '4-5',
       zone: 'pattern_path',
       concept: 'pattern_create',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
-    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 650));
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+    _sparkleCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 650));
   }
 
   @override
   void dispose() {
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -68,7 +69,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
 
     _checkPattern();
   }
-  
+
   void _removeSlot(int index) {
     if (_completed) return;
     setState(() {
@@ -80,8 +81,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
     // If all 4 slots are filled
     if (_slots.every((slot) => slot != null)) {
       // Check if it's an AB pattern
-      bool isAB1 = _slots[0] == _mangoPath && _slots[1] == _bananaPath && _slots[2] == _mangoPath && _slots[3] == _bananaPath;
-      bool isAB2 = _slots[0] == _bananaPath && _slots[1] == _mangoPath && _slots[2] == _bananaPath && _slots[3] == _mangoPath;
+      bool isAB1 = _slots[0] == _mangoPath &&
+          _slots[1] == _bananaPath &&
+          _slots[2] == _mangoPath &&
+          _slots[3] == _bananaPath;
+      bool isAB2 = _slots[0] == _bananaPath &&
+          _slots[1] == _mangoPath &&
+          _slots[2] == _bananaPath &&
+          _slots[3] == _mangoPath;
 
       if (isAB1 || isAB2) {
         _attempt.recordCompletion(_mistakes);
@@ -98,6 +105,10 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
         Future.delayed(const Duration(milliseconds: 700), () {
           if (mounted) setState(() => _showSparkle = false);
         });
+        Future.delayed(const Duration(milliseconds: 2200), () {
+          if (!mounted) return;
+          setState(() => _showNextArrow = true);
+        });
       } else {
         _mistakes++;
         GameSounds.wrong();
@@ -113,8 +124,38 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
     }
   }
 
-  void _goToLevelList() {
-    Navigator.of(context).pop(true);
+  void _showCompletionPopup() {
+    setState(() => _showNextArrow = false);
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      for (var i = 0; i < _slots.length; i++) {
+        _slots[i] = null;
+      }
+      _completed = false;
+      _showNextArrow = false;
+      _showSparkle = false;
+      _mistakes = 0;
+      _attempt.attempts = 0;
+      _attempt.correctActions = 0;
+      _attempt.wrongActions = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _attempt.completedAt = null;
+      _subtitle = 'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.';
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _sparkleCtrl.reset();
   }
 
   @override
@@ -124,65 +165,73 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
         asset: 'assets/images/math-func/bg5.svg',
         tint: _kThemeColor,
         child: Stack(
-        fit: StackFit.expand,
-        children: [
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 4),
-                MathHeaderBar(title: '🎨 රටාව හදමු', accentColor: _kThemeColor),
-                const SizedBox(height: 8),
-                MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                const Spacer(flex: 2),
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  const SizedBox(height: 4),
+                  MathHeaderBar(
+                      title: '🎨 රටාව හදමු', accentColor: _kThemeColor),
+                  const SizedBox(height: 8),
+                  MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                  const Spacer(flex: 2),
 
-                // Slots Area
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  child: mathGlassCard(
-                    borderColor: _kThemeColor,
-                    padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                      children: List.generate(4, (index) => _buildDropSlot(index)),
-                    ),
-                  ),
-                ),
-
-                const Spacer(flex: 1),
-                
-                // Draggable Options Area
-                if (!_completed)
+                  // Slots Area
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     child: mathGlassCard(
                       borderColor: _kThemeColor,
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+                      padding: const EdgeInsets.symmetric(
+                          vertical: 20, horizontal: 12),
                       child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _buildDraggableSource(_mangoPath),
-                          const SizedBox(width: 40),
-                          _buildDraggableSource(_bananaPath),
-                        ],
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children:
+                            List.generate(4, (index) => _buildDropSlot(index)),
                       ),
                     ),
                   ),
-                  
-                const Spacer(flex: 2),
-              ],
-            ),
-          ),
-          
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _goToLevelList),
+
+                  const Spacer(flex: 1),
+
+                  // Draggable Options Area
+                  if (!_completed)
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: mathGlassCard(
+                        borderColor: _kThemeColor,
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 16, horizontal: 12),
+                        child: Stack(
+                          clipBehavior: Clip.none,
+                          alignment: Alignment.topCenter,
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                _buildDraggableSource(_mangoPath),
+                                const SizedBox(width: 40),
+                                _buildDraggableSource(_bananaPath),
+                              ],
+                            ),
+                            if (_slots.every((slot) => slot == null))
+                              Positioned(
+                                top: -8,
+                                child: DragHintArrow(
+                                  visible: _slots.every((slot) => slot == null),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                  const Spacer(flex: 2),
+                ],
               ),
             ),
-        ],
+            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+          ],
         ),
       ),
     );
@@ -195,35 +244,43 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
       builder: (context, candidateData, rejectedData) {
         final bool isHovering = candidateData.isNotEmpty;
         return GestureDetector(
-          onTap: () => _removeSlot(index), // Tap to remove if they made a mistake
+          onTap: () =>
+              _removeSlot(index), // Tap to remove if they made a mistake
           child: Container(
             width: 70,
             height: 70,
             decoration: BoxDecoration(
-              color: slotContent != null ? Colors.transparent : (isHovering ? Colors.orange[100] : Colors.grey[200]),
-              border: slotContent != null 
-                  ? null 
-                  : Border.all(color: isHovering ? Colors.orange : Colors.grey, width: 2, style: BorderStyle.solid),
-            borderRadius: BorderRadius.circular(12),
+              color: slotContent != null
+                  ? Colors.transparent
+                  : (isHovering ? Colors.orange[100] : Colors.grey[200]),
+              border: slotContent != null
+                  ? null
+                  : Border.all(
+                      color: isHovering ? Colors.orange : Colors.grey,
+                      width: 2,
+                      style: BorderStyle.solid),
+              borderRadius: BorderRadius.circular(12),
             ),
             child: Stack(
               alignment: Alignment.center,
               clipBehavior: Clip.none,
               children: [
                 if (slotContent != null)
-                  Image.asset(slotContent, width: 60, height: 60, fit: BoxFit.contain)
+                  Image.asset(slotContent,
+                      width: 60, height: 60, fit: BoxFit.contain)
                 else if (!isHovering)
-                  const Text('+', style: TextStyle(fontSize: 32, color: Colors.black38)),
-                
+                  const Text('+',
+                      style: TextStyle(fontSize: 32, color: Colors.black38)),
                 if (_showSparkle && slotContent != null)
                   AnimatedBuilder(
-                      animation: _sparkleCtrl,
+                    animation: _sparkleCtrl,
                     builder: (context, child) {
                       return Positioned(
                         top: -20 * (1 - _sparkleCtrl.value),
                         child: Opacity(
                           opacity: 1 - _sparkleCtrl.value,
-                          child: const Icon(Icons.star_rounded, color: Colors.amber, size: 40),
+                          child: const Icon(Icons.star_rounded,
+                              color: Colors.amber, size: 40),
                         ),
                       );
                     },
@@ -245,10 +302,9 @@ class _PatternCreateSceneState extends State<PatternCreateScene> with TickerProv
       height: 70,
       fit: BoxFit.contain,
     );
-    
-    final card = Container(
+
+    final card = Padding(
       padding: const EdgeInsets.all(12),
-      decoration: mathOptionCardDecoration(kMathBrownText),
       child: image,
     );
 

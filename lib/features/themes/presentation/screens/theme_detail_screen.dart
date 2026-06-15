@@ -4,17 +4,8 @@ import '../../models/theme_activity.dart';
 import 'theme_story_screen.dart';
 import 'theme_game_screen.dart';
 import 'avurudu_node_painters.dart';
-import 'games/avurudu_moon_game.dart';
-import 'games/avurudu_dawn_game.dart';
-import 'games/avurudu_temple_game.dart';
-import 'games/avurudu_hearth_game.dart';
-import 'games/avurudu_sweets_game.dart';
-import 'games/avurudu_work_game.dart';
-import 'games/avurudu_plant_game.dart';
-import 'games/avurudu_work_bag_game.dart';
-import 'games/avurudu_elders_game.dart';
-import 'games/avurudu_koha_game.dart';
-import 'games/avurudu_prep_game.dart';
+import 'games/avurudu_game_resolver.dart';
+import 'fairy_guide.dart';
 
 class ThemeDetailScreen extends StatefulWidget {
   final ThemeModule module;
@@ -48,7 +39,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
           // Background image
           Positioned.fill(
             child: Image.asset(
-              'assets/images/avurudu_map_bg.jpg',
+              widget.module.background ?? 'assets/images/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(color: const Color(0xFFE8F5E9));
@@ -204,6 +195,13 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
             },
           ),
 
+          // Fairy guide overlay
+          const Positioned(
+            bottom: 30,
+            right: 20,
+            child: FairyGuide(),
+          ),
+
           // Top progress overlay
           Positioned(
             top: 10,
@@ -289,13 +287,81 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
         return '💼';
       case 'avurudu_plant':
         return '🌱';
+
+      // Eid Emojis
+      case 'eid_welcome':
+        return '🕌';
+      case 'eid_moon':
+        return '🌙';
+      case 'eid_mosque':
+        return '✨';
+      case 'eid_charity':
+        return '🪙';
+      case 'eid_deeds':
+        return '🤲';
+      case 'eid_iftar':
+        return '🍉';
+      case 'eid_clothes':
+        return '👕';
+
+      // Vesak Emojis
+      case 'vesak_counting':
+        return '🔢';
+      case 'vesak_sorting':
+        return '🧺';
+      case 'vesak_listening':
+        return '🎧';
+      case 'vesak_finding':
+        return '🕵️';
+      case 'vesak_drawing':
+        return '🎨';
+      case 'vesak_pattern':
+        return '🧩';
+      case 'vesak_shadow':
+        return '🌓';
+      case 'vesak_memory':
+        return '🧠';
+      case 'vesak_size':
+        return '📏';
+      case 'vesak_sharing':
+        return '🍚';
+
+      // Christmas Emojis
+      case 'christmas_counting': return '🔢';
+      case 'christmas_sorting': return '🎄';
+      case 'christmas_listening': return '🎧';
+      case 'christmas_finding': return '🕵️';
+      case 'christmas_drawing': return '🎨';
+      case 'christmas_pattern': return '🧩';
+      case 'christmas_shadow': return '🌓';
+      case 'christmas_memory': return '🧠';
+      case 'christmas_size': return '📏';
+      case 'christmas_sharing': return '💝';
+
+      // Deepawali Emojis
+      case 'deepawali_counting_diya': return '🪔';
+      case 'deepawali_counting_flower': return '🌺';
+      case 'deepawali_sorting_diya': return '📥';
+      case 'deepawali_rangoli_color': return '🎨';
+      case 'deepawali_sweet_tray': return '🥮';
+      case 'deepawali_listening': return '🔔';
+      case 'deepawali_finding_diya': return '🔎';
+      case 'deepawali_finding_star': return '✨';
+      case 'deepawali_pattern': return '💠';
+      case 'deepawali_shadow': return '👤';
+      case 'deepawali_memory': return '🧠';
+      case 'deepawali_size': return '📏';
+      case 'deepawali_drawing_rangoli': return '🖍️';
+      case 'deepawali_decorate_diya': return '🎉';
+      case 'deepawali_sharing': return '💖';
+
       default:
         return '⭐';
     }
   }
 
   String _getImagePathForActivity(String id) {
-    if (id.startsWith('avurudu_')) {
+    if (id.startsWith('avurudu_') || id.startsWith('eid_') || id.startsWith('vesak_') || id.startsWith('christmas_') || id.startsWith('deepawali_')) {
       return '';
     }
     switch (id) {
@@ -334,56 +400,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                   builder: (_) => ThemeStoryScreen(activity: activity)))
           .then((_) => setState(() {}));
     } else if (activity.gameType == ThemeGameType.custom) {
-      Widget customGame;
-      switch (activity.id) {
-        case 'avurudu_koha':
-          customGame =
-              AvuruduKohaGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_prep':
-          customGame =
-              AvuruduPrepGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_moon':
-          customGame =
-              AvuruduMoonGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_dawn':
-          customGame =
-              AvuruduDawnGame(activity: activity, module: widget.module);
-          break;
-
-        case 'avurudu_temple':
-          customGame =
-              AvuruduTempleGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_hearth':
-          customGame =
-              AvuruduHearthGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_sweets':
-          customGame =
-              AvuruduSweetsGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_table':
-          customGame =
-              AvuruduWorkGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_work':
-          customGame =
-              AvuruduWorkBagGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_elders':
-          customGame =
-              AvuruduEldersGame(activity: activity, module: widget.module);
-          break;
-        case 'avurudu_plant':
-          customGame =
-              AvuruduPlantGame(activity: activity, module: widget.module);
-          break;
-        default:
-          customGame = ThemeGameScreen(activity: activity);
-      }
+      Widget customGame = getGameScreen(activity, widget.module);
       Navigator.push(context, PageCurlRoute(builder: (_) => customGame))
           .then((_) => setState(() {}));
     } else {
