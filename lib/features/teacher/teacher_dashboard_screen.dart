@@ -6,6 +6,7 @@ import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/auth_background.dart';
 import '../auth/presentation/widgets/auth_card.dart';
 import '../auth/presentation/widgets/kid_button.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 import 'teacher_roster_screen.dart';
 
 /// Home screen for TEACHER accounts. Shows the teacher's profile and lets them
@@ -175,6 +176,25 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
           label: 'Student roster  •  සිසු ලැයිස්තුව',
           icon: Icons.groups_2_rounded,
           onPressed: _openRoster,
+        ),
+        const SizedBox(height: 16),
+        KidButton(
+          label: 'Group Chat  •  කතාබස්',
+          icon: Icons.chat_bubble_rounded,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatListScreen(
+                  currentUser: AuthUser(
+                    id: teacher.id,
+                    name: teacher.name,
+                    email: teacher.email,
+                    role: 'TEACHER',
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 24),
         KidButton(

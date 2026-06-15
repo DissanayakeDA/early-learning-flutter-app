@@ -4,8 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
@@ -237,6 +239,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onToggle: _toggleMenu,
                   onProfile: () => _openFromMenu(const ProfileScreen()),
                   onSettings: () => _openFromMenu(const SettingsScreen()),
+                  onChat: () => _openFromMenu(
+                    ChatListScreen(
+                      currentUser: AuthUser(
+                        id: 'dummy',
+                        name: _childName.isNotEmpty ? _childName : 'Parent',
+                        email: 'demo@example.com',
+                        role: 'PARENT',
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -258,12 +270,14 @@ class _CornerMenu extends StatelessWidget {
     required this.onToggle,
     required this.onProfile,
     required this.onSettings,
+    required this.onChat,
   });
 
   final bool open;
   final VoidCallback onToggle;
   final VoidCallback onProfile;
   final VoidCallback onSettings;
+  final VoidCallback onChat;
 
   @override
   Widget build(BuildContext context) {
@@ -322,6 +336,13 @@ class _CornerMenu extends StatelessWidget {
                         label: 'ගිණුම',
                         colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
                         onTap: onProfile,
+                      ),
+                      const SizedBox(height: 10),
+                      _MenuAction(
+                        icon: Icons.chat_bubble_rounded,
+                        label: 'Chat',
+                        colors: const [Color(0xFFFFA726), Color(0xFFF57C00)],
+                        onTap: onChat,
                       ),
                       const SizedBox(height: 10),
                       _MenuAction(
