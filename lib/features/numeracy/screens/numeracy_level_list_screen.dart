@@ -35,10 +35,10 @@ const List<String> _kLevelTitles = [
   'බිස්කට් සංසන්දනය',
   'පළතුරු සහ එළවළු වර්ග කරමු',
   'ලොකු - පොඩි වර්ග කරමු',
-  'හැඩතල වලින් ගෙයක්',
+  'හැඩතල වලින් පූසෙක්',
 ];
 
-const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🏠'];
+const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🐱'];
 
 const List<Color> _kLevelColors = [
   Color(0xFFFF6B6B),

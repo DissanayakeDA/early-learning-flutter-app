@@ -64,6 +64,9 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
               isCorrect: true,
             ),
           ],
+          quizAudio: 'asking-quiz.wav',
+          ansLoopAudio: 'asking-answers.wav',
+          endAudio: 'asking-end.wav',
         ),
       ),
     );
@@ -94,6 +97,9 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
               isCorrect: false,
             ),
           ],
+          quizAudio: 'thanks-quiz.wav',
+          ansLoopAudio: 'thanks-ans.wav',
+          endAudio: 'thanks-end.wav',
         ),
       ),
     );
