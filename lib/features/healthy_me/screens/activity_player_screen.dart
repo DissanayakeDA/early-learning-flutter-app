@@ -53,6 +53,7 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
         break;
       case HealthGameType.storybook:
         gameWidget = StorybookGameWidget(
+          activityId: widget.activity.id,
           gameData: widget.activity.gameData,
           onCompleted: _onGameFinished,
         );

@@ -4,6 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../core/content/content_flag_service.dart';
+import '../../core/content/content_keys.dart';
+import '../admin/content_admin_screen.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
@@ -47,15 +50,36 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// from the active child so switching accounts updates the greeting.
   late String _childName = widget.childName;
 
+  /// Whether the signed-in account is a super admin (gates the admin menu).
+  bool _isAdmin = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _setPortrait();
-    _loadGreeting();
+    _loadAccount();
+    // Pick up any content the super admin toggled since the last launch.
+    ContentFlagService().refresh();
   }
 
-  /// Resolves the active child's name (nickname preferred) for the greeting.
+  /// Resolves the active child's greeting name and the account's admin status
+  /// in a single `/auth/me` round-trip.
+  Future<void> _loadAccount() async {
+    final user = await _authService.me();
+    if (!mounted) return;
+    final child = await _authService.activeChild(user);
+    if (!mounted) return;
+    final nickname = child?.nickname?.trim() ?? '';
+    setState(() {
+      _childName = nickname.isNotEmpty
+          ? nickname
+          : (child?.name.trim() ?? _childName);
+      _isAdmin = user?.isSuperAdmin ?? false;
+    });
+  }
+
+  /// Refreshes just the greeting (e.g. after returning from Profile).
   Future<void> _loadGreeting() async {
     final child = await _authService.activeChild();
     if (!mounted || child == null) return;
@@ -234,9 +258,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 alignment: Alignment.topRight,
                 child: _CornerMenu(
                   open: _menuOpen,
+                  isAdmin: _isAdmin,
                   onToggle: _toggleMenu,
                   onProfile: () => _openFromMenu(const ProfileScreen()),
                   onSettings: () => _openFromMenu(const SettingsScreen()),
+                  onAdmin: () => _openFromMenu(const ContentAdminScreen()),
                 ),
               ),
             ),
@@ -255,15 +281,19 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 class _CornerMenu extends StatelessWidget {
   const _CornerMenu({
     required this.open,
+    required this.isAdmin,
     required this.onToggle,
     required this.onProfile,
     required this.onSettings,
+    required this.onAdmin,
   });
 
   final bool open;
+  final bool isAdmin;
   final VoidCallback onToggle;
   final VoidCallback onProfile;
   final VoidCallback onSettings;
+  final VoidCallback onAdmin;
 
   @override
   Widget build(BuildContext context) {
@@ -330,6 +360,15 @@ class _CornerMenu extends StatelessWidget {
                         colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
                         onTap: onSettings,
                       ),
+                      if (isAdmin) ...[
+                        const SizedBox(height: 10),
+                        _MenuAction(
+                          icon: Icons.tune_rounded,
+                          label: 'අන්තර්ගත පාලනය',
+                          colors: const [Color(0xFF845EF7), Color(0xFF5F3DC4)],
+                          onTap: onAdmin,
+                        ),
+                      ],
                     ],
                   ),
                 )
@@ -550,70 +589,78 @@ class _ActivityGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Each tile is shown only when its category is enabled by the super admin.
     final tiles = <Widget>[
-      _ActivityTile(
-        emoji: '📖',
-        title: 'කතා පොත',
-        subtitle: 'කතන්දර',
-        colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
-        phase: 0.0,
-        delayMs: 0,
-        onTap: onStories,
-      ),
-      _ActivityTile(
-        emoji: '✏️',
-        title: 'අකුරු',
-        subtitle: 'ලියමු',
-        colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
-        phase: 0.5,
-        delayMs: 120,
-        onTap: onLetters,
-      ),
-      _ActivityTile(
-        emoji: '🔢',
-        title: 'ගණිත',
-        subtitle: 'ගණන්',
-        colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
-        phase: 1.0,
-        delayMs: 240,
-        onTap: onMaths,
-      ),
-      _ActivityTile(
-        emoji: '🥗',
-        title: 'සුවැති දිවිය',
-        subtitle: 'සෙල්ලම්',
-        colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
-        phase: 1.5,
-        delayMs: 360,
-        onTap: onHealthyHabits,
-      ),
-      _ActivityTile(
-        emoji: '🤗',
-        title: 'මගේ හිත',
-        subtitle: '',
-        colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
-        phase: 2.5,
-        delayMs: 600,
-        onTap: onFeelings,
-      ),
-      _ActivityTile(
-        emoji: '🗺️',
-        title: 'වික්‍රමය',
-        subtitle: 'ලෝකය',
-        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
-        phase: 3.0,
-        delayMs: 720,
-        onTap: onAdventure,
-      ),
-      _ActivityTile(
-        emoji: '🔎',
-        title: 'පුංචි ගවේෂකයා',
-        subtitle: 'පරිසරය සහ STEAM',
-        colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
-        phase: 3.5,
-        delayMs: 840,
-        onTap: onLittleExplorer,
-      ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryStories))
+        _ActivityTile(
+          emoji: '📖',
+          title: 'කතා පොත',
+          subtitle: 'කතන්දර',
+          colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
+          phase: 0.0,
+          delayMs: 0,
+          onTap: onStories,
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryLetters))
+        _ActivityTile(
+          emoji: '✏️',
+          title: 'අකුරු',
+          subtitle: 'ලියමු',
+          colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+          phase: 0.5,
+          delayMs: 120,
+          onTap: onLetters,
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryNumeracy))
+        _ActivityTile(
+          emoji: '🔢',
+          title: 'ගණිත',
+          subtitle: 'ගණන්',
+          colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
+          phase: 1.0,
+          delayMs: 240,
+          onTap: onMaths,
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryHealthyMe))
+        _ActivityTile(
+          emoji: '🥗',
+          title: 'සුවැති දිවිය',
+          subtitle: 'සෙල්ලම්',
+          colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
+          phase: 1.5,
+          delayMs: 360,
+          onTap: onHealthyHabits,
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryFeelings))
+        _ActivityTile(
+          emoji: '🤗',
+          title: 'මගේ හිත',
+          subtitle: '',
+          colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
+          phase: 2.5,
+          delayMs: 600,
+          onTap: onFeelings,
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryAdventure))
+        _ActivityTile(
+          emoji: '🗺️',
+          title: 'වික්‍රමය',
+          subtitle: 'ලෝකය',
+          colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+          phase: 3.0,
+          delayMs: 720,
+          onTap: onAdventure,
+        ),
+      if (ContentFlagService.isEnabled(ContentKeys.categoryLittleExplorer))
+        _ActivityTile(
+          emoji: '🔎',
+          title: 'පුංචි ගවේෂකයා',
+          subtitle: 'පරිසරය සහ STEAM',
+          colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
+          phase: 3.5,
+          delayMs: 840,
+          onTap: onLittleExplorer,
+        ),
     ];
 
     return GridView.count(

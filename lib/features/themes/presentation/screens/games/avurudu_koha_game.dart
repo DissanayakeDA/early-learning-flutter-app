@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -26,6 +27,17 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   bool _foundKoha = false;
   final Set<int> _foundFlowers = {};
   bool _isPlayingKohaAnim = false;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
 
   late AnimationController _brainBounce;
   late AnimationController _successCtrl;
@@ -38,7 +50,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/avurudu_koha_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -77,6 +89,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _kohaBounceCtrl.dispose();
@@ -90,7 +103,11 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundKoha = true;
       _isPlayingKohaAnim = true;
     });
-    TtsHelper.speak(_speechText);
+    if (_foundFlowers.isEmpty) {
+      _playAudio('audio/avurudu_koha_found.mp3');
+    } else if (_foundFlowers.length == 1) {
+      _playAudio('audio/avurudu_koha_one_left.mp3');
+    }
     _kohaBounceCtrl.forward(from: 0).then((_) {
       if (mounted) {
         setState(() {
@@ -106,7 +123,11 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     setState(() {
       _foundFlowers.add(id);
     });
-    TtsHelper.speak(_speechText);
+    if (_foundFlowers.length == 1) {
+      _playAudio('audio/avurudu_koha_one_left.mp3');
+    } else if (_foundFlowers.length == 2 && !_foundKoha) {
+      _playAudio('audio/avurudu_koha_flowers_found.mp3');
+    }
     _checkCompletion();
   }
 
@@ -114,6 +135,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     if (_foundKoha && _foundFlowers.length == 2) {
       widget.activity.isCompleted = true;
       _successCtrl.forward();
+      _playAudio('audio/avurudu_koha_completed.mp3');
     }
   }
 
@@ -210,16 +232,23 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                             final progress = _environmentCtrl.value;
 
                             // Calculate cloud positions
-                            final cloud1X = ((progress + 0.0) % 1.0) * (width + 100) - 80;
-                            final cloud2X = ((progress + 0.3) % 1.0) * (width + 100) - 80;
-                            final cloud3X = ((progress + 0.7) % 1.0) * (width + 100) - 80;
+                            final cloud1X =
+                                ((progress + 0.0) % 1.0) * (width + 100) - 80;
+                            final cloud2X =
+                                ((progress + 0.3) % 1.0) * (width + 100) - 80;
+                            final cloud3X =
+                                ((progress + 0.7) % 1.0) * (width + 100) - 80;
 
                             // Calculate butterfly positions
-                            final bf1X = width * 0.45 + sin(progress * 2 * pi * 4) * 35;
-                            final bf1Y = height * 0.62 + cos(progress * 2 * pi * 2) * 20;
+                            final bf1X =
+                                width * 0.45 + sin(progress * 2 * pi * 4) * 35;
+                            final bf1Y =
+                                height * 0.62 + cos(progress * 2 * pi * 2) * 20;
 
-                            final bf2X = width * 0.78 + cos(progress * 2 * pi * 3) * 25;
-                            final bf2Y = height * 0.58 + sin(progress * 2 * pi * 5) * 15;
+                            final bf2X =
+                                width * 0.78 + cos(progress * 2 * pi * 3) * 25;
+                            final bf2Y =
+                                height * 0.58 + sin(progress * 2 * pi * 5) * 15;
 
                             return Stack(
                               alignment: Alignment.center,
@@ -229,16 +258,16 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                   child: ClipRRect(
                                     borderRadius: BorderRadius.circular(22),
                                     child: CustomPaint(
-                                        painter: const AvuruduGardenPainter(
-                                          showSun: true,
-                                          showKohaBird: false,
-                                          skyTopColor: Color(0xFF80DEEA),
-                                          skyMidColor: Color(0xFFE0F7FA),
-                                          skyBotColor: Color(0xFFFFF9C4),
-                                          backHillTopColor: Color(0xFFC5E1A5),
-                                          foreHillTopColor: Color(0xFF9CCC65),
-                                        ),
+                                      painter: const AvuruduGardenPainter(
+                                        showSun: true,
+                                        showKohaBird: false,
+                                        skyTopColor: Color(0xFF80DEEA),
+                                        skyMidColor: Color(0xFFE0F7FA),
+                                        skyBotColor: Color(0xFFFFF9C4),
+                                        backHillTopColor: Color(0xFFC5E1A5),
+                                        foreHillTopColor: Color(0xFF9CCC65),
                                       ),
+                                    ),
                                   ),
                                 ),
 
@@ -249,7 +278,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                   child: AnimatedBuilder(
                                     animation: _brainBounce,
                                     builder: (context, _) {
-                                      final glowScale = 1.0 + (_brainBounce.value * 0.12);
+                                      final glowScale =
+                                          1.0 + (_brainBounce.value * 0.12);
                                       return Stack(
                                         alignment: Alignment.center,
                                         children: [
@@ -260,7 +290,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                               height: 50,
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
-                                                color: Colors.orange.withValues(alpha: 0.2),
+                                                color: Colors.orange
+                                                    .withValues(alpha: 0.2),
                                               ),
                                             ),
                                           ),
@@ -271,7 +302,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                               height: 40,
                                               decoration: BoxDecoration(
                                                 shape: BoxShape.circle,
-                                                color: Colors.amber.withValues(alpha: 0.35),
+                                                color: Colors.amber
+                                                    .withValues(alpha: 0.35),
                                               ),
                                             ),
                                           ),
@@ -292,7 +324,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                   left: cloud1X,
                                   child: const Opacity(
                                     opacity: 0.85,
-                                    child: Icon(Icons.cloud_rounded, size: 50, color: Colors.white),
+                                    child: Icon(Icons.cloud_rounded,
+                                        size: 50, color: Colors.white),
                                   ),
                                 ),
                                 Positioned(
@@ -300,7 +333,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                   left: cloud2X,
                                   child: const Opacity(
                                     opacity: 0.65,
-                                    child: Icon(Icons.cloud_rounded, size: 36, color: Colors.white),
+                                    child: Icon(Icons.cloud_rounded,
+                                        size: 36, color: Colors.white),
                                   ),
                                 ),
                                 Positioned(
@@ -308,7 +342,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                   left: cloud3X,
                                   child: const Opacity(
                                     opacity: 0.75,
-                                    child: Icon(Icons.cloud_rounded, size: 42, color: Colors.white),
+                                    child: Icon(Icons.cloud_rounded,
+                                        size: 42, color: Colors.white),
                                   ),
                                 ),
 
@@ -338,7 +373,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: [Colors.green.shade500, Colors.green.shade700],
+                                        colors: [
+                                          Colors.green.shade500,
+                                          Colors.green.shade700
+                                        ],
                                       ),
                                       shape: BoxShape.circle,
                                     ),
@@ -354,7 +392,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: [Colors.green.shade400, Colors.green.shade600],
+                                        colors: [
+                                          Colors.green.shade400,
+                                          Colors.green.shade600
+                                        ],
                                       ),
                                       shape: BoxShape.circle,
                                     ),
@@ -379,22 +420,26 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                 Positioned(
                                   bottom: height * 0.17,
                                   right: width * 0.15 - 12,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 8)),
+                                  child: const Text('🌺',
+                                      style: TextStyle(fontSize: 8)),
                                 ),
                                 Positioned(
                                   bottom: height * 0.20,
                                   right: width * 0.15 + 16,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 6)),
+                                  child: const Text('🌺',
+                                      style: TextStyle(fontSize: 6)),
                                 ),
                                 Positioned(
                                   bottom: height * 0.13,
                                   right: width * 0.15 + 4,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 7)),
+                                  child: const Text('🌺',
+                                      style: TextStyle(fontSize: 7)),
                                 ),
                                 Positioned(
                                   bottom: height * 0.22,
                                   right: width * 0.15 - 20,
-                                  child: const Text('🌺', style: TextStyle(fontSize: 5)),
+                                  child: const Text('🌺',
+                                      style: TextStyle(fontSize: 5)),
                                 ),
 
                                 // --- Mango Tree (Left Tree) ---
@@ -409,7 +454,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: [Colors.green.shade500, Colors.green.shade700],
+                                        colors: [
+                                          Colors.green.shade500,
+                                          Colors.green.shade700
+                                        ],
                                       ),
                                       shape: BoxShape.circle,
                                     ),
@@ -425,7 +473,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: [Colors.green.shade600, Colors.green.shade800],
+                                        colors: [
+                                          Colors.green.shade600,
+                                          Colors.green.shade800
+                                        ],
                                       ),
                                       shape: BoxShape.circle,
                                     ),
@@ -441,7 +492,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                       gradient: LinearGradient(
                                         begin: Alignment.topCenter,
                                         end: Alignment.bottomCenter,
-                                        colors: [Colors.green.shade400, Colors.green.shade600],
+                                        colors: [
+                                          Colors.green.shade400,
+                                          Colors.green.shade600
+                                        ],
                                       ),
                                       shape: BoxShape.circle,
                                     ),
@@ -480,7 +534,9 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                             _foundKoha ? '🐦' : '🐦',
                                             style: TextStyle(
                                               fontSize: 44,
-                                              color: _foundKoha ? null : Colors.grey.shade900,
+                                              color: _foundKoha
+                                                  ? null
+                                                  : Colors.grey.shade900,
                                             ),
                                           ),
                                           if (_isPlayingKohaAnim)
@@ -501,13 +557,18 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                               top: -20,
                                               left: -10,
                                               child: Container(
-                                                padding: const EdgeInsets.symmetric(
-                                                    horizontal: 6, vertical: 3),
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                        horizontal: 6,
+                                                        vertical: 3),
                                                 decoration: BoxDecoration(
                                                   color: Colors.white,
-                                                  borderRadius: BorderRadius.circular(8),
+                                                  borderRadius:
+                                                      BorderRadius.circular(8),
                                                   boxShadow: const [
-                                                    BoxShadow(color: Colors.black12, blurRadius: 2)
+                                                    BoxShadow(
+                                                        color: Colors.black12,
+                                                        blurRadius: 2)
                                                   ],
                                                 ),
                                                 child: const Text(
@@ -543,18 +604,18 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                 ),
                                 // Flower 3 removed per request
 
-
-
                                 // Fluttering Butterflies (Animated)
                                 Positioned(
                                   top: bf1Y,
                                   left: bf1X,
-                                  child: const Text('🦋', style: TextStyle(fontSize: 18)),
+                                  child: const Text('🦋',
+                                      style: TextStyle(fontSize: 18)),
                                 ),
                                 Positioned(
                                   top: bf2Y,
                                   left: bf2X,
-                                  child: const Text('🦋', style: TextStyle(fontSize: 16)),
+                                  child: const Text('🦋',
+                                      style: TextStyle(fontSize: 16)),
                                 ),
                               ],
                             );
@@ -589,11 +650,25 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                     child: Row(
                       children: [
                         GestureDetector(
-                          onTap: () => TtsHelper.speak(_speechText),
-                          child: Image.asset('assets/images/brain_guide.png',
+                          onTap: () {
+                            if (!_foundKoha && _foundFlowers.isEmpty) {
+                              _playAudio('audio/avurudu_koha_prompt.mp3');
+                            } else if (_foundKoha && _foundFlowers.isEmpty) {
+                              _playAudio('audio/avurudu_koha_found.mp3');
+                            } else if (_foundFlowers.length == 1) {
+                              _playAudio('audio/avurudu_koha_one_left.mp3');
+                            } else if (_foundFlowers.length == 2 && !_foundKoha) {
+                              _playAudio('audio/avurudu_koha_flowers_found.mp3');
+                            } else if (_foundKoha && _foundFlowers.length == 2) {
+                              _playAudio('audio/avurudu_koha_completed.mp3');
+                            } else {
+                              TtsHelper.speak(_speechText);
+                            }
+                          },
+                          child: Image.asset('assets/images/fairy_guide.png',
                               height: 65,
                               fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧠',
+                              errorBuilder: (_, __, ___) => const Text('🧚',
                                   style: TextStyle(fontSize: 42))),
                         ),
                         const SizedBox(width: 10),
@@ -836,8 +911,9 @@ class _HillsPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF5C6BC0).withValues(alpha: 0.85), // Indigo mountain top
-          const Color(0xFF80DEEA).withValues(alpha: 0.7),  // Misty teal bottom
+          const Color(0xFF5C6BC0)
+              .withValues(alpha: 0.85), // Indigo mountain top
+          const Color(0xFF80DEEA).withValues(alpha: 0.7), // Misty teal bottom
         ],
       ).createShader(rect);
     canvas.drawPath(mountainPath, mountainPaint);
@@ -845,8 +921,10 @@ class _HillsPainter extends CustomPainter {
     // 2. Mid Hills (Soft Olive Green / Teal rolling hills)
     final midHillsPath = Path()
       ..moveTo(0, size.height * 0.65)
-      ..quadraticBezierTo(size.width * 0.3, size.height * 0.48, size.width * 0.65, size.height * 0.68)
-      ..quadraticBezierTo(size.width * 0.85, size.height * 0.78, size.width, size.height * 0.58)
+      ..quadraticBezierTo(size.width * 0.3, size.height * 0.48,
+          size.width * 0.65, size.height * 0.68)
+      ..quadraticBezierTo(
+          size.width * 0.85, size.height * 0.78, size.width, size.height * 0.58)
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
@@ -856,7 +934,8 @@ class _HillsPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFF4DB6AC).withValues(alpha: 0.9), // Soft teal-green hill top
+          const Color(0xFF4DB6AC)
+              .withValues(alpha: 0.9), // Soft teal-green hill top
           const Color(0xFF2E7D32).withValues(alpha: 0.8), // Forest green bottom
         ],
       ).createShader(rect);
@@ -865,8 +944,10 @@ class _HillsPainter extends CustomPainter {
     // 3. Foreground Grassy Slopes (Bright warm green)
     final foregroundPath = Path()
       ..moveTo(0, size.height * 0.82)
-      ..quadraticBezierTo(size.width * 0.45, size.height * 0.72, size.width * 0.85, size.height * 0.88)
-      ..quadraticBezierTo(size.width * 0.95, size.height * 0.92, size.width, size.height * 0.88)
+      ..quadraticBezierTo(size.width * 0.45, size.height * 0.72,
+          size.width * 0.85, size.height * 0.88)
+      ..quadraticBezierTo(
+          size.width * 0.95, size.height * 0.92, size.width, size.height * 0.88)
       ..lineTo(size.width, size.height)
       ..lineTo(0, size.height)
       ..close();
@@ -903,7 +984,7 @@ class _CoconutTreePainter extends CustomPainter {
       ..lineTo(cx - 9, h * 0.3)
       ..quadraticBezierTo(cx - 3, h * 0.5, cx + 4, h)
       ..close();
-    
+
     final trunkPaint = Paint()
       ..shader = LinearGradient(
         colors: const [Color(0xFF8D6E63), Color(0xFF5D4037)],
@@ -924,7 +1005,7 @@ class _CoconutTreePainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: const [Color(0xFF4CAF50), Color(0xFF2E7D32)],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
-    
+
     final leafCenter = Offset(cx - 12, h * 0.3);
 
     // Draw 5 arched leaves radiating from the top
@@ -934,32 +1015,38 @@ class _CoconutTreePainter extends CustomPainter {
     // Leaf 1: Arching left
     _drawFrond(canvas, leafCenter, -pi * 0.95, leafLen, leafHeight, leafPaint);
     // Leaf 2: Arching top-left
-    _drawFrond(canvas, leafCenter, -pi * 0.75, leafLen * 0.9, leafHeight * 0.9, leafPaint);
+    _drawFrond(canvas, leafCenter, -pi * 0.75, leafLen * 0.9, leafHeight * 0.9,
+        leafPaint);
     // Leaf 3: Arching top-right
-    _drawFrond(canvas, leafCenter, -pi * 0.25, leafLen * 0.9, leafHeight * 0.9, leafPaint);
+    _drawFrond(canvas, leafCenter, -pi * 0.25, leafLen * 0.9, leafHeight * 0.9,
+        leafPaint);
     // Leaf 4: Arching right
     _drawFrond(canvas, leafCenter, -pi * 0.05, leafLen, leafHeight, leafPaint);
     // Leaf 5: Arching slightly down-right
-    _drawFrond(canvas, leafCenter, pi * 0.1, leafLen * 0.8, leafHeight * 0.8, leafPaint);
+    _drawFrond(canvas, leafCenter, pi * 0.1, leafLen * 0.8, leafHeight * 0.8,
+        leafPaint);
 
     // ── Coconuts (Golden-yellow/brown circles at the center) ──
     final cocoPaint = Paint()..color = const Color(0xFFFFD54F);
-    canvas.drawCircle(Offset(leafCenter.dx + 2, leafCenter.dy + 4), 5, cocoPaint);
-    canvas.drawCircle(Offset(leafCenter.dx - 4, leafCenter.dy + 6), 6, cocoPaint);
+    canvas.drawCircle(
+        Offset(leafCenter.dx + 2, leafCenter.dy + 4), 5, cocoPaint);
+    canvas.drawCircle(
+        Offset(leafCenter.dx - 4, leafCenter.dy + 6), 6, cocoPaint);
   }
 
-  void _drawFrond(Canvas canvas, Offset start, double angle, double len, double height, Paint paint) {
+  void _drawFrond(Canvas canvas, Offset start, double angle, double len,
+      double height, Paint paint) {
     canvas.save();
     canvas.translate(start.dx, start.dy);
     canvas.rotate(angle);
-    
+
     final frondPath = Path()
       ..moveTo(0, 0)
       ..quadraticBezierTo(len * 0.5, -height * 0.6, len, 0)
       ..quadraticBezierTo(len * 0.5, height * 0.4, 0, 0)
       ..close();
     canvas.drawPath(frondPath, paint);
-    
+
     canvas.restore();
   }
 
@@ -1018,8 +1105,10 @@ class _TreeTrunkPainter extends CustomPainter {
       canvas.drawPath(path, trunkPaint);
 
       // Bark lines for texture
-      canvas.drawLine(Offset(cx - 5, h), Offset(cx - 3, h * 0.55), barkTexturePaint);
-      canvas.drawLine(Offset(cx + 5, h), Offset(cx + 3, h * 0.55), barkTexturePaint);
+      canvas.drawLine(
+          Offset(cx - 5, h), Offset(cx - 3, h * 0.55), barkTexturePaint);
+      canvas.drawLine(
+          Offset(cx + 5, h), Offset(cx + 3, h * 0.55), barkTexturePaint);
 
       // Left branch: curves out to left foliage
       final leftBranchPath = Path()
@@ -1064,7 +1153,6 @@ class _TreeTrunkPainter extends CustomPainter {
           ..quadraticBezierTo(cx + 5, h * 0.32, cx + 8, h * 0.2),
         branchPaint..strokeWidth = 10,
       );
-
     } else {
       // Erabadu tree trunk
       final path = Path()
@@ -1080,8 +1168,10 @@ class _TreeTrunkPainter extends CustomPainter {
       canvas.drawPath(path, trunkPaint);
 
       // Bark lines
-      canvas.drawLine(Offset(cx - 3, h), Offset(cx - 2, h * 0.5), barkTexturePaint);
-      canvas.drawLine(Offset(cx + 3, h), Offset(cx + 2, h * 0.5), barkTexturePaint);
+      canvas.drawLine(
+          Offset(cx - 3, h), Offset(cx - 2, h * 0.5), barkTexturePaint);
+      canvas.drawLine(
+          Offset(cx + 3, h), Offset(cx + 2, h * 0.5), barkTexturePaint);
 
       // Left branch
       canvas.drawPath(

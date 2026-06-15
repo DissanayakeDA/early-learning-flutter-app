@@ -31,9 +31,9 @@ void main() {
     }
 
     // Speak After Me
-    if (story.speakAfterMe != null && story.speakAfterMe!.isNotEmpty) {
+    if (story.speakAfterMe.isNotEmpty) {
       buffer.writeln('\n-- මා පසුපස කියන්න (Speak After Me) --');
-      buffer.writeln('${story.speakAfterMe}');
+      buffer.writeln(story.speakAfterMe);
     }
     buffer.writeln('\n--------------------------------------------------\n');
     activityCounter++;
@@ -52,14 +52,14 @@ void main() {
       buffer.writeln('හඳුන්වාදීම (Intro Voice): ${activity.voicePrompt}\n');
 
       // Pages
-      if (activity.gameData != null && activity.gameData!['pages'] != null) {
-        final pages = activity.gameData!['pages'] as List;
+      if (activity.gameData['pages'] != null) {
+        final pages = activity.gameData['pages'] as List;
         int pageNum = 1;
         for (final page in pages) {
           if (page['choices'] == null) {
             // Normal page
             buffer.writeln(
-                'පිටුව ${pageNum} (Page ${pageNum}): ${page['text'].toString().replaceAll('\n', ' ')}');
+                'පිටුව $pageNum (Page $pageNum): ${page['text'].toString().replaceAll('\n', ' ')}');
             pageNum++;
           } else {
             // Question page
