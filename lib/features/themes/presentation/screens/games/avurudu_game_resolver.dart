@@ -182,7 +182,7 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return DeepawaliDrawingRangoliGame(activity: activity, module: module);
     case 'deepawali_decorate_diya':
       return DeepawaliDecorateDiyaGame(activity: activity, module: module);
-    case 'deepawali_greeting_card':
+    case 'deepawali_sharing':
       return DeepawaliGreetingCardGame(activity: activity, module: module);
     default:
       return AvuruduKohaGame(activity: activity, module: module);
