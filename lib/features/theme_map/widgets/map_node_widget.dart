@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
+import 'dart:math' as math;
 import '../../../core/models/theme_model.dart';
 import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
@@ -20,10 +22,14 @@ class MapNodeWidget extends StatefulWidget {
   State<MapNodeWidget> createState() => _MapNodeWidgetState();
 }
 
-class _MapNodeWidgetState extends State<MapNodeWidget> with SingleTickerProviderStateMixin {
+class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateMixin {
   bool _isPressed = false;
   late AnimationController _pulseController;
   late Animation<double> _pulseAnimation;
+  late AnimationController _floatController;
+  late Animation<double> _floatAnimation;
+  late AnimationController _sparkleController;
+  bool _isAnimatingSparkle = false;
 
   @override
   void initState() {
@@ -39,6 +45,23 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with SingleTickerProvider
     if (!widget.isLocked) {
       _pulseController.repeat(reverse: true);
     }
+
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 3000),
+    );
+    _floatAnimation = Tween<double>(begin: -5.0, end: 5.0).animate(
+      CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
+    );
+
+    // Seed float progress to offset floating cycles across nodes
+    _floatController.value = (widget.index * 0.25) % 1.0;
+    _floatController.repeat(reverse: true);
+
+    _sparkleController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 550),
+    );
   }
 
   @override
@@ -55,6 +78,8 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with SingleTickerProvider
   @override
   void dispose() {
     _pulseController.dispose();
+    _floatController.dispose();
+    _sparkleController.dispose();
     super.dispose();
   }
 
@@ -75,18 +100,31 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with SingleTickerProvider
     final Color borderColor = widget.isLocked ? Colors.grey.shade600 : Colors.deepOrange;
 
     return GestureDetector(
-      onTapDown: widget.isLocked ? null : (_) => setState(() => _isPressed = true),
-      onTapUp: widget.isLocked ? null : (_) {
-        setState(() => _isPressed = false);
-        widget.onTap();
+      onTapDown: (widget.isLocked || _isAnimatingSparkle) ? null : (_) => setState(() => _isPressed = true),
+      onTapUp: (widget.isLocked || _isAnimatingSparkle) ? null : (_) {
+        setState(() {
+          _isPressed = false;
+          _isAnimatingSparkle = true;
+        });
+        _sparkleController.forward(from: 0.0).then((_) {
+          if (mounted) {
+            setState(() {
+              _isAnimatingSparkle = false;
+            });
+            widget.onTap();
+          }
+        });
       },
-      onTapCancel: widget.isLocked ? null : () => setState(() => _isPressed = false),
+      onTapCancel: (widget.isLocked || _isAnimatingSparkle) ? null : () => setState(() => _isPressed = false),
       child: AnimatedBuilder(
-        animation: _pulseAnimation,
+        animation: Listenable.merge([_pulseAnimation, _floatAnimation, _sparkleController]),
         builder: (context, child) {
-          return Transform.scale(
-            scale: _isPressed ? 0.95 : (widget.isLocked ? 1.0 : _pulseAnimation.value),
-            child: child,
+          return Transform.translate(
+            offset: Offset(0, _floatAnimation.value),
+            child: Transform.scale(
+              scale: _isPressed ? 0.95 : (widget.isLocked ? 1.0 : _pulseAnimation.value),
+              child: child,
+            ),
           );
         },
         child: Column(
@@ -150,26 +188,44 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with SingleTickerProvider
                         ),
                       ),
                     ),
+                    // Tap sparkle overlay
+                    if (_isAnimatingSparkle)
+                      Positioned.fill(
+                        child: CustomPaint(
+                          painter: NodeSparklePainter(progress: _sparkleController.value),
+                        ),
+                      ),
                   ],
                 ),
               ),
             ),
             const SizedBox(height: 12),
-            // Title Label
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: widget.isLocked ? Colors.grey.shade300 : Colors.orange.shade200, width: 2),
-                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
-              ),
-              child: Text(
-                _getLocalizedTitle(context, widget.theme.titleKey),
-                style: TextStyle(
-                  fontWeight: FontWeight.w900,
-                  fontSize: 16,
-                  color: widget.isLocked ? Colors.grey.shade500 : Colors.orange.shade800,
+            // Title Label (Glassmorphic)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 8.0, sigmaY: 8.0),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(widget.isLocked ? 0.6 : 0.72),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: widget.isLocked 
+                          ? Colors.grey.shade300.withOpacity(0.5) 
+                          : Colors.orange.shade200.withOpacity(0.8),
+                      width: 2,
+                    ),
+                    boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
+                  ),
+                  child: Text(
+                    _getLocalizedTitle(context, widget.theme.titleKey),
+                    style: TextStyle(
+                      fontWeight: FontWeight.w900,
+                      fontSize: 16,
+                      color: widget.isLocked ? Colors.grey.shade600 : Colors.orange.shade800,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -178,4 +234,50 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with SingleTickerProvider
       ),
     );
   }
+}
+
+// Sparkle particle burst custom painter for tap interaction
+class NodeSparklePainter extends CustomPainter {
+  final double progress;
+  NodeSparklePainter({required this.progress});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final rand = math.Random(6789); // Seeded random to keep particle directions stable
+    
+    final paint = Paint()..style = PaintingStyle.fill;
+    
+    // 12 particles radiating outward
+    for (int i = 0; i < 12; i++) {
+      final double angle = rand.nextDouble() * 2 * math.pi;
+      // Distance grows from 0 to 75 pixels
+      final double distance = progress * 75.0;
+      
+      // Radius fades out as progress increases
+      final double radius = (1.0 - progress) * 8.0;
+      if (radius <= 0) continue;
+      
+      // Colors are vibrant gold, orange, and amber accents
+      final colorVal = rand.nextInt(3);
+      if (colorVal == 0) {
+        paint.color = Colors.amberAccent.withOpacity(1.0 - progress);
+      } else if (colorVal == 1) {
+        paint.color = Colors.orangeAccent.withOpacity(1.0 - progress);
+      } else {
+        paint.color = Colors.yellow.withOpacity(1.0 - progress);
+      }
+      
+      final double x = center.dx + math.cos(angle) * distance;
+      final double y = center.dy + math.sin(angle) * distance;
+      
+      // Draw glowing particle
+      canvas.drawCircle(Offset(x, y), radius, paint);
+      // Subtle smaller inner white core
+      canvas.drawCircle(Offset(x, y), radius * 0.4, Paint()..color = Colors.white.withOpacity(1.0 - progress));
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant NodeSparklePainter oldDelegate) => oldDelegate.progress != progress;
 }

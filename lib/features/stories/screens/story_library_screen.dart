@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../good_habits/screens/good_habits_library_screen.dart';
 import '../data/stories_data.dart';
 import '../models/story_model.dart';
 import 'story_book_screen.dart';
@@ -14,10 +15,117 @@ class StoryLibraryScreen extends StatelessWidget {
       body: Column(
         children: [
           const _GalleryHeader(),
+          const _GoodHabitsBanner(),
           Expanded(
             child: _StoryCoverGrid(),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ─── Good habits banner ─────────────────────────────────────────────────────
+
+class _GoodHabitsBanner extends StatelessWidget {
+  const _GoodHabitsBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.of(context).push(
+            PageRouteBuilder(
+              pageBuilder: (_, __, ___) => const GoodHabitsLibraryScreen(),
+              transitionsBuilder: (_, anim, __, child) {
+                return FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                      CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
+                    ),
+                    child: child,
+                  ),
+                );
+              },
+              transitionDuration: const Duration(milliseconds: 380),
+            ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFCC80), Color(0xFFFF8F00)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFFF8F00).withValues(alpha: 0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Text('🌟', style: TextStyle(fontSize: 24)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'හොඳ පුරුදු වීඩියෝ',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.95),
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFF8F00),
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -33,7 +141,7 @@ class _GalleryHeader extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 8, 24, 0),
+        padding: const EdgeInsets.fromLTRB(8, 8, 16, 0),
         child: Row(
           children: [
             // Back button
@@ -43,23 +151,49 @@ class _GalleryHeader extends StatelessWidget {
               color: const Color(0xFF1A1A1A),
             ),
             const SizedBox(width: 4),
-            const Icon(
-              Icons.auto_stories_rounded,
-              color: Color(0xFF0D8B6F),
-              size: 24,
-            ),
-            const SizedBox(width: 10),
-            Text(
-              'කතා පොත',
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: const Color(0xFF1A1A1A),
+
+            // Title pill
+            Expanded(
+              child: Center(
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0D8B6F),
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF0D8B6F).withValues(alpha: 0.35),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.auto_stories_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                      const SizedBox(width: 10),
+                      Text(
+                        'කතා පොත',
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                              fontWeight: FontWeight.w900,
+                              color: Colors.white,
+                            ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            const Spacer(),
+
+            // Story count badge
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
               decoration: BoxDecoration(
                 color: const Color(0xFF0D8B6F).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
@@ -85,16 +219,26 @@ class _GalleryHeader extends StatelessWidget {
 class _StoryCoverGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        childAspectRatio: 1.75,
-        crossAxisSpacing: 14,
-        mainAxisSpacing: 14,
-      ),
-      itemCount: allStories.length,
-      itemBuilder: (context, i) => _StoryCoverCard(story: allStories[i]),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Wide screens (tablets/landscape) get more, shorter cards.
+        // Narrow phone portraits get two taller, book-like cards per row.
+        final isWide = constraints.maxWidth >= 480;
+        final crossAxisCount = isWide ? 3 : 2;
+        final childAspectRatio = isWide ? 1.75 : 0.72;
+
+        return GridView.builder(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            childAspectRatio: childAspectRatio,
+            crossAxisSpacing: 16,
+            mainAxisSpacing: 16,
+          ),
+          itemCount: allStories.length,
+          itemBuilder: (context, i) => _StoryCoverCard(story: allStories[i]),
+        );
+      },
     );
   }
 }
@@ -135,34 +279,33 @@ class _StoryCoverCard extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    stops: [0.35, 1.0],
+                    stops: [0.45, 1.0],
                     colors: [Colors.transparent, Color(0xE5000000)],
                   ),
                 ),
               ),
 
-              // Title + button at bottom
+              // Title + button at bottom, stacked for a clean fit on any card size
               Positioned(
                 left: 12,
-                right: 10,
+                right: 12,
                 bottom: 10,
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Expanded(
-                      child: Text(
-                        story.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                          height: 1.3,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                    Text(
+                      story.title,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w800,
+                        height: 1.3,
                       ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                     ),
-                    const SizedBox(width: 8),
+                    const SizedBox(height: 8),
                     _ReadButton(onTap: () => _openBook(context)),
                   ],
                 ),
@@ -173,8 +316,8 @@ class _StoryCoverCard extends StatelessWidget {
                 top: 10,
                 left: 10,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 8, vertical: 3),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.45),
                     borderRadius: BorderRadius.circular(10),
@@ -218,7 +361,8 @@ class _StoryCoverCard extends StatelessWidget {
         ),
       ),
       child: const Center(
-        child: Icon(Icons.menu_book_rounded, size: 48, color: Color(0xFF00695C)),
+        child:
+            Icon(Icons.menu_book_rounded, size: 48, color: Color(0xFF00695C)),
       ),
     );
   }
@@ -256,7 +400,8 @@ class _ReadButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0xFF0D8B6F),
           borderRadius: BorderRadius.circular(22),
@@ -268,14 +413,22 @@ class _ReadButton extends StatelessWidget {
             ),
           ],
         ),
-        child: const Text(
-          'කියවමු',
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 11,
-            fontWeight: FontWeight.w900,
-            letterSpacing: 0.2,
-          ),
+        child: const Row(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.menu_book_rounded, color: Colors.white, size: 14),
+            SizedBox(width: 6),
+            Text(
+              'කියවමු',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 12,
+                fontWeight: FontWeight.w900,
+                letterSpacing: 0.2,
+              ),
+            ),
+          ],
         ),
       ),
     );

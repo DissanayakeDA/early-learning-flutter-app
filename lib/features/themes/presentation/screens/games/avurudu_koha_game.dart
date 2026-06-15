@@ -1,5 +1,6 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -26,6 +27,17 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   bool _foundKoha = false;
   final Set<int> _foundFlowers = {};
   bool _isPlayingKohaAnim = false;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
 
   late AnimationController _brainBounce;
   late AnimationController _successCtrl;
@@ -38,7 +50,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/avurudu_koha_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -77,6 +89,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _kohaBounceCtrl.dispose();
@@ -90,7 +103,11 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundKoha = true;
       _isPlayingKohaAnim = true;
     });
-    TtsHelper.speak(_speechText);
+    if (_foundFlowers.isEmpty) {
+      _playAudio('audio/avurudu_koha_found.mp3');
+    } else if (_foundFlowers.length == 1) {
+      _playAudio('audio/avurudu_koha_one_left.mp3');
+    }
     _kohaBounceCtrl.forward(from: 0).then((_) {
       if (mounted) {
         setState(() {
@@ -106,7 +123,11 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     setState(() {
       _foundFlowers.add(id);
     });
-    TtsHelper.speak(_speechText);
+    if (_foundFlowers.length == 1) {
+      _playAudio('audio/avurudu_koha_one_left.mp3');
+    } else if (_foundFlowers.length == 2 && !_foundKoha) {
+      _playAudio('audio/avurudu_koha_flowers_found.mp3');
+    }
     _checkCompletion();
   }
 
@@ -114,6 +135,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     if (_foundKoha && _foundFlowers.length == 2) {
       widget.activity.isCompleted = true;
       _successCtrl.forward();
+      _playAudio('audio/avurudu_koha_completed.mp3');
     }
   }
 
@@ -628,7 +650,21 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                     child: Row(
                       children: [
                         GestureDetector(
-                          onTap: () => TtsHelper.speak(_speechText),
+                          onTap: () {
+                            if (!_foundKoha && _foundFlowers.isEmpty) {
+                              _playAudio('audio/avurudu_koha_prompt.mp3');
+                            } else if (_foundKoha && _foundFlowers.isEmpty) {
+                              _playAudio('audio/avurudu_koha_found.mp3');
+                            } else if (_foundFlowers.length == 1) {
+                              _playAudio('audio/avurudu_koha_one_left.mp3');
+                            } else if (_foundFlowers.length == 2 && !_foundKoha) {
+                              _playAudio('audio/avurudu_koha_flowers_found.mp3');
+                            } else if (_foundKoha && _foundFlowers.length == 2) {
+                              _playAudio('audio/avurudu_koha_completed.mp3');
+                            } else {
+                              TtsHelper.speak(_speechText);
+                            }
+                          },
                           child: Image.asset('assets/images/fairy_guide.png',
                               height: 65,
                               fit: BoxFit.contain,

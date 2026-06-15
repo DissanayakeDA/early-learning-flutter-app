@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -24,7 +25,30 @@ class AvuruduTempleGame extends StatefulWidget {
 
 class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
   int _stage = 1; // 1: Prepare Flower Tray, 2: Light Clay Lamps
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
 
   int _targetFlowerCount = 3;
   List<int> _numberOptions = [];
@@ -83,8 +107,17 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     _lampNumberOptions.shuffle();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      TtsHelper.speak(_speechText);
+      _playAudio('audio/avurudu_temple_prompt.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+        if (mounted && _stage == 1) {
+          setState(() {
+            _stage = 2;
+          });
+          _successCtrl.forward(from: 0);
+        }
+      });
     });
+
     _brainBounce = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
@@ -119,33 +152,13 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
-  void _onNumberSelected(int number) {
-    if (_stage != 1) return;
 
-    if (number == _targetFlowerCount) {
-      setState(() {
-        _stage = 2;
-        _showError = false;
-      });
-      TtsHelper.speak(_speechText);
-      _successCtrl.forward(from: 0);
-    } else {
-      setState(() {
-        _showError = true;
-        _errorMsg = '❌ අයියෝ වැරදියි! ආයෙත් ගණන් කරමු!';
-      });
-      _shakeCtrl.forward(from: 0);
-      Future.delayed(const Duration(seconds: 3), () {
-        if (mounted) {
-          setState(() {
-            _showError = false;
-          });
-        }
-      });
-    }
+  void _onNumberSelected(int number) {
+    // Disabled during auto-transition to Stage 2 after voice prompt
   }
 
   void _onLampNumberSelected(int number) {
@@ -164,7 +177,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _errorMsg = '❌ අයියෝ වැරදියි! පහන් කීයක් තියෙනවද කියලා ආයෙත් බලමු!';
       });
       _shakeCtrl.forward(from: 0);
-      TtsHelper.speak('අයියෝ වැරදියි! පහන් කීයක් තියෙනවද කියලා ආයෙත් බලමු!');
+      _playAudio('audio/avurudu_temple_wrong.mp3');
       Future.delayed(const Duration(seconds: 3), () {
         if (mounted) {
           setState(() {
@@ -177,13 +190,19 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
 
   void _checkStage2Completion() {
     if (_lampsLit[0] && _lampsLit[1] && _lampsLit[2]) {
-      setState(() {
-        _isCompleted = true;
-        widget.activity.isCompleted = true;
-        _successCtrl.forward();
+      _playAudio('audio/avurudu_temple_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 8).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+          });
+          _successCtrl.forward();
+        }
       });
     }
   }
+
 
   String _getFlowerEmoji(String id) {
     if (id == 'jasmine') return '💮';
@@ -483,7 +502,16 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                       padding: const EdgeInsets.symmetric(
                           horizontal: 14, vertical: 4),
                       child: GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (_isCompleted) {
+                            _playAudio('audio/avurudu_temple_completed.mp3');
+                          } else if (_stage == 1 || _stage == 2) {
+                            _playAudio('audio/avurudu_temple_prompt.mp3');
+                          } else {
+                            TtsHelper.speak(_speechText);
+                          }
+                        },
+
                         child: Container(
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.5),

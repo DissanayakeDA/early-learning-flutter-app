@@ -6,10 +6,8 @@ import 'features/auth/presentation/screens/auth_gate.dart';
 import 'core/services/storage_service.dart';
 import 'core/config/api_config.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
-// import 'features/dashboard/screens/teacher_theme_planner_screen.dart';
-// import 'features/dashboard/screens/teacher_assessment_screen.dart';
-// import 'features/dashboard/screens/parent_offline_activity_screen.dart';
-// import 'features/dashboard/screens/child_portfolio_screen.dart';
+
+import 'core/utils/tts_helper.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService();
@@ -21,10 +19,11 @@ void main() async {
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  ApiConfig.overrideBaseUrl = 'http://172.20.10.6:3000/api';
+  ApiConfig.overrideBaseUrl = 'http://172.20.10.2:3000/api';
   
   final storage = StorageService();
   await storage.init();
+  await TtsHelper.init();
 
   runApp(
     ProviderScope(
@@ -69,7 +68,7 @@ class EarlyLearningApp extends StatelessWidget {
 }
 
 class TestingMenuScreen extends StatelessWidget {
-  const TestingMenuScreen({Key? key}) : super(key: key);
+  const TestingMenuScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -79,10 +78,6 @@ class TestingMenuScreen extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         children: [
           _buildMenuBtn(context, "1. Kids: Theme Map World", const ThemeMapScreen()),
-          // _buildMenuBtn(context, "2. Teacher: Theme Planner", const TeacherThemePlannerScreen()),
-          // _buildMenuBtn(context, "3. Teacher: Assessment View", const TeacherAssessmentScreen()),
-          // _buildMenuBtn(context, "4. Parent: Home Activities", const ParentOfflineActivityScreen()),
-          // _buildMenuBtn(context, "5. Kids: Portfolio Gallery", const ChildPortfolioScreen()),
         ],
       ),
     );

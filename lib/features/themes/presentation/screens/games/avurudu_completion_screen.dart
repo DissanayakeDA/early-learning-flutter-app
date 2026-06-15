@@ -78,29 +78,43 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
     return Scaffold(
       body: Stack(
         children: [
-          // 1. Unified Avurudu Garden Background matching the whole theme
+          // 1. Unified Background matching the whole theme
           Positioned.fill(
-            child: CustomPaint(
-              painter: AvuruduGardenPainter(
-                showSun: widget.module.id != 'vesak',
-                showMoon: widget.module.id == 'vesak',
-                showStars: widget.module.id == 'vesak',
-                skyTopColor: widget.module.id == 'vesak'
-                    ? const Color(0xFF1D3557)
-                    : const Color(0xFFB3E5FC),
-                skyMidColor: widget.module.id == 'vesak'
-                    ? const Color(0xFF457B9D)
-                    : const Color(0xFFE1F5FE),
-                skyBotColor: widget.module.id == 'vesak'
-                    ? const Color(0xFFA8DADC)
-                    : const Color(0xFFFFF9C4),
-                backHillTopColor: widget.module.id == 'vesak'
-                    ? const Color(0xFF2E4C33)
-                    : const Color(0xFFAED581),
-                foreHillTopColor: widget.module.id == 'vesak'
-                    ? const Color(0xFF4C7B45)
-                    : const Color(0xFFC5E1A5),
-              ),
+            child: Image.asset(
+              widget.module.id == 'eid'
+                  ? 'assets/images/background/ramadan_background.png'
+                  : widget.module.id == 'vesak'
+                      ? 'assets/images/background/vesak_background.png'
+                      : widget.module.id == 'christmas'
+                          ? 'assets/images/christmas_map_bg.png'
+                          : widget.module.id == 'deepawali'
+                              ? 'assets/images/deepawali_map_bg.png'
+                              : 'assets/images/avurudu_map_bg.jpg',
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) {
+                return CustomPaint(
+                  painter: AvuruduGardenPainter(
+                    showSun: widget.module.id != 'vesak',
+                    showMoon: widget.module.id == 'vesak',
+                    showStars: widget.module.id == 'vesak',
+                    skyTopColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF1D3557)
+                        : const Color(0xFFB3E5FC),
+                    skyMidColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF457B9D)
+                        : const Color(0xFFE1F5FE),
+                    skyBotColor: widget.module.id == 'vesak'
+                        ? const Color(0xFFA8DADC)
+                        : const Color(0xFFFFF9C4),
+                    backHillTopColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF2E4C33)
+                        : const Color(0xFFAED581),
+                    foreHillTopColor: widget.module.id == 'vesak'
+                        ? const Color(0xFF4C7B45)
+                        : const Color(0xFFC5E1A5),
+                  ),
+                );
+              },
             ),
           ),
 
