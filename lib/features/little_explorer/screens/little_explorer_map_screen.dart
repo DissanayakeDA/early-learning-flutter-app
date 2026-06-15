@@ -68,8 +68,7 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen> {
                         ),
                       ),
                       Expanded(
-                          child:
-                              _ZoneGrid(zones: _zones, onChanged: _refresh)),
+                          child: _ZoneGrid(zones: _zones, onChanged: _refresh)),
                     ],
                   )
                 : Column(
@@ -80,8 +79,7 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen> {
                         progress: progress,
                       ),
                       Expanded(
-                          child:
-                              _ZoneGrid(zones: _zones, onChanged: _refresh)),
+                          child: _ZoneGrid(zones: _zones, onChanged: _refresh)),
                     ],
                   ),
           ),
@@ -112,7 +110,11 @@ class _ExplorerHeader extends StatelessWidget {
       margin: const EdgeInsets.all(16),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: const LinearGradient(
+          colors: [Color(0xFFFFFFFF), Color(0xFFEFFFF7)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
         borderRadius: BorderRadius.circular(24),
         border: Border.all(color: const Color(0xFFB2DFDB), width: 3),
         boxShadow: [
@@ -147,6 +149,11 @@ class _ExplorerHeader extends StatelessWidget {
                       bottom: -4,
                       child: Text('🔎', style: TextStyle(fontSize: 22)),
                     ),
+                    const Positioned(
+                      left: -7,
+                      top: -6,
+                      child: Text('✨', style: TextStyle(fontSize: 18)),
+                    ),
                   ],
                 ),
               ),
@@ -177,7 +184,7 @@ class _ExplorerHeader extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'ගවේෂණ ප්‍රගතිය: $completed/$total',
+            'කළ වැඩ: $completed/$total',
             style: const TextStyle(
               color: Color(0xFF1B7F5A),
               fontWeight: FontWeight.w900,
@@ -212,12 +219,18 @@ class _ZoneGrid extends StatelessWidget {
       itemBuilder: (context, index) {
         final zone = zones[index];
         final color = Color(zone.color);
-        return Card(
-          elevation: 2,
-          color: Colors.white,
-          shape: RoundedRectangleBorder(
+        return Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
             borderRadius: BorderRadius.circular(22),
-            side: BorderSide(color: color.withValues(alpha: 0.38), width: 3),
+            border: Border.all(color: color.withValues(alpha: 0.34), width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.12),
+                blurRadius: 12,
+                offset: const Offset(0, 7),
+              ),
+            ],
           ),
           child: InkWell(
             borderRadius: BorderRadius.circular(22),
@@ -236,7 +249,17 @@ class _ZoneGrid extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Text(zone.icon, style: const TextStyle(fontSize: 38)),
+                      Container(
+                        width: 50,
+                        height: 50,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(
+                          color: color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(18),
+                        ),
+                        child: Text(zone.icon,
+                            style: const TextStyle(fontSize: 32)),
+                      ),
                       const Spacer(),
                       Container(
                         padding: const EdgeInsets.symmetric(
@@ -261,11 +284,12 @@ class _ZoneGrid extends StatelessWidget {
                   const SizedBox(height: 9),
                   Text(
                     zone.title,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: color,
                       fontSize: 16,
+                      height: 1.1,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
