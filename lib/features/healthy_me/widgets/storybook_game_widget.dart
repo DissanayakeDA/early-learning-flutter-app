@@ -1,12 +1,16 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:audioplayers/audioplayers.dart';
 
 class StorybookGameWidget extends StatefulWidget {
+  final String activityId;
   final Map<String, dynamic> gameData;
   final VoidCallback onCompleted;
 
   const StorybookGameWidget({
+    required this.activityId,
     required this.gameData,
     required this.onCompleted,
     super.key,
@@ -18,6 +22,13 @@ class StorybookGameWidget extends StatefulWidget {
 
 class _StorybookGameWidgetState extends State<StorybookGameWidget>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  StreamSubscription? _durationSubscription;
+  StreamSubscription? _positionSubscription;
+  StreamSubscription? _completeSubscription;
+  bool _isUsingAudioPlayer = false;
+  Duration? _audioDuration;
+
   int _currentPageIndex = 0;
   bool _isPlayingAudio = false;
   double _audioProgress = 0.0;
@@ -43,6 +54,27 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     super.initState();
     _initTts();
     _initAnimations();
+
+    _durationSubscription = _audioPlayer.onDurationChanged.listen((duration) {
+      if (_isUsingAudioPlayer) {
+        _audioDuration = duration;
+      }
+    });
+    _positionSubscription = _audioPlayer.onPositionChanged.listen((position) {
+      if (mounted && _isUsingAudioPlayer && _audioDuration != null && _audioDuration!.inMilliseconds > 0) {
+        setState(() {
+          _audioProgress = position.inMilliseconds / _audioDuration!.inMilliseconds;
+        });
+      }
+    });
+    _completeSubscription = _audioPlayer.onPlayerComplete.listen((_) {
+      if (mounted && _isUsingAudioPlayer) {
+        setState(() {
+          _isPlayingAudio = false;
+          _audioProgress = 1.0;
+        });
+      }
+    });
   }
 
   void _initAnimations() {
@@ -124,6 +156,10 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   @override
   void dispose() {
+    _durationSubscription?.cancel();
+    _positionSubscription?.cancel();
+    _completeSubscription?.cancel();
+    _audioPlayer.dispose();
     _stopAudioTimer();
     _cancelIdleTimer();
     _flutterTts.stop();
@@ -159,13 +195,71 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _audioTimer = null;
   }
 
-  void _togglePlayPause() async {
+  Future<void> _playPageAudio(int pageIndex) async {
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
-    final pageText = pages[_currentPageIndex]['text'] as String? ?? '';
+    final pageText = pages[pageIndex]['text'] as String? ?? '';
+    final String assetPath = 'audio/${widget.activityId}_page_$pageIndex.mp3';
 
+    await _playFileOrTts(pageText, assetPath);
+  }
+
+  Future<void> _playChoiceAudio(int choiceIndex, String feedbackText) async {
+    final String assetPath = 'audio/${widget.activityId}_choice_$choiceIndex.mp3';
+
+    await _playFileOrTts(feedbackText, assetPath);
+  }
+
+  Future<void> _playFileOrTts(String text, String assetPath) async {
+    await _audioPlayer.stop();
+    await _flutterTts.stop();
+    _stopAudioTimer();
+
+    bool assetExists = false;
+    try {
+      final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
+        'AssetManifest.json',
+        (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
+      );
+      assetExists = manifest.containsKey('assets/$assetPath');
+    } catch (e) {
+      debugPrint("Error checking asset manifest: $e");
+    }
+
+    if (assetExists) {
+      setState(() {
+        _isUsingAudioPlayer = true;
+        _isPlayingAudio = true;
+        _audioDuration = null;
+        _audioProgress = 0.0;
+      });
+      try {
+        await _audioPlayer.play(AssetSource(assetPath));
+      } catch (e) {
+        debugPrint("Error playing audio: $e");
+        _playTtsFallback(text);
+      }
+    } else {
+      _playTtsFallback(text);
+    }
+  }
+
+  void _playTtsFallback(String text) async {
+    setState(() {
+      _isUsingAudioPlayer = false;
+      _isPlayingAudio = true;
+    });
+    _startAudioTimer(text);
+    await _flutterTts.speak(text);
+  }
+
+  void _togglePlayPause() async {
     if (_isPlayingAudio) {
-      await _flutterTts.stop();
-      _stopAudioTimer();
+      if (_isUsingAudioPlayer) {
+        await _audioPlayer.pause();
+      } else {
+        await _flutterTts.stop();
+        _stopAudioTimer();
+      }
       setState(() {
         _isPlayingAudio = false;
       });
@@ -175,13 +269,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           _audioProgress = 0.0;
         });
       }
-      await _flutterTts.stop();
-      await Future.delayed(const Duration(milliseconds: 100));
-      _startAudioTimer(pageText);
-      await _flutterTts.speak(pageText);
-      setState(() {
-        _isPlayingAudio = true;
-      });
+      if (_isUsingAudioPlayer && _audioProgress < 1.0) {
+        await _audioPlayer.resume();
+        setState(() {
+          _isPlayingAudio = true;
+        });
+      } else {
+        await _playPageAudio(_currentPageIndex);
+      }
     }
   }
 
@@ -372,6 +467,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   void _goToStartPage() async {
     _cancelIdleTimer();
+    await _audioPlayer.stop();
     await _flutterTts.stop();
     _stopAudioTimer();
     setState(() {
@@ -383,17 +479,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       _feedbackText = '';
     });
 
-    final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
-    final pageText = pages[0]['text'] as String? ?? '';
     await Future.delayed(const Duration(milliseconds: 300));
-    _startAudioTimer(pageText);
-    await _flutterTts.speak(pageText);
-    setState(() {
-      _isPlayingAudio = true;
-    });
+    await _playPageAudio(0);
   }
 
   void _selectChoice(int index, Map<String, dynamic> choice) async {
+    await _audioPlayer.stop();
     await _flutterTts.stop();
     _stopAudioTimer();
     _cancelIdleTimer();
@@ -420,7 +511,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     }
 
     await Future.delayed(const Duration(milliseconds: 100));
-    await _flutterTts.speak(_feedbackText);
+    await _playChoiceAudio(index, _feedbackText);
 
     if (_isCorrectChoice == false) {
       _startIdleTimer();
@@ -432,6 +523,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final newIndex = _currentPageIndex + direction;
 
     if (newIndex >= 0 && newIndex < pages.length) {
+      await _audioPlayer.stop();
       await _flutterTts.stop();
       _stopAudioTimer();
       _cancelIdleTimer();
@@ -446,9 +538,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
       final nextPage = pages[newIndex];
       if (nextPage['choices'] != null) {
-        final String questionText = nextPage['text'] as String? ?? '';
         await Future.delayed(const Duration(milliseconds: 300));
-        await _flutterTts.speak(questionText);
+        await _playPageAudio(newIndex);
         _startIdleTimer();
       }
     }
@@ -701,11 +792,18 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                 onChanged: (val) {
                   setState(() {
                     _audioProgress = val;
-                    if (_audioProgress < 1.0 && _isPlayingAudio) {
-                      _startAudioTimer(pageText);
-                    } else if (_audioProgress >= 1.0) {
-                      _isPlayingAudio = false;
-                      _stopAudioTimer();
+                    if (_isUsingAudioPlayer) {
+                      if (_audioDuration != null) {
+                        final targetMs = (val * _audioDuration!.inMilliseconds).round();
+                        _audioPlayer.seek(Duration(milliseconds: targetMs));
+                      }
+                    } else {
+                      if (_audioProgress < 1.0 && _isPlayingAudio) {
+                        _startAudioTimer(pageText);
+                      } else if (_audioProgress >= 1.0) {
+                        _isPlayingAudio = false;
+                        _stopAudioTimer();
+                      }
                     }
                   });
                 },

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
@@ -20,11 +21,34 @@ class AvuruduWorkBagGame extends StatefulWidget {
 
 class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
   int _currentStep = 1; // 1: Select healthy plate, 2: Select numbers 1-5
   bool _showError = false;
   String _errorMsg = '';
   bool _roundSuccess = false;
   bool _isCompleted = false;
+  bool _isTransitioning = false;
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
 
   // Step 1: Food Plates
   final List<Map<String, dynamic>> _plates = [
@@ -60,9 +84,12 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
     _plates.shuffle();
     _shuffledNumbers.shuffle();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_work_bag_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -93,6 +120,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -100,40 +128,47 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
     super.dispose();
   }
 
-  void _onPlateTap(Map<String, dynamic> plate) {
-    if (_roundSuccess || _currentStep != 1) return;
+  Future<void> _onPlateTap(Map<String, dynamic> plate) async {
+    if (_roundSuccess || _isTransitioning || _currentStep != 1) return;
 
     if (plate['isCorrect'] as bool) {
       setState(() {
         _roundSuccess = true;
+        _isTransitioning = true;
       });
       _successCtrl.forward(from: 0);
 
-      Future.delayed(const Duration(milliseconds: 1600), () {
-        if (!mounted) return;
-        setState(() {
-          _currentStep = 2;
-          _roundSuccess = false;
-        });
-        TtsHelper.speak(_speechText);
+      await _playAudio('audio/avurudu_work_bag_correct_plate.mp3');
+      await _waitForAudioOrTimeout(fallbackSeconds: 10);
+
+      if (!mounted) return;
+      setState(() {
+        _currentStep = 2;
+        _roundSuccess = false;
+        _isTransitioning = false;
       });
+      TtsHelper.speak(_speechText);
     } else {
       setState(() {
         _showError = true;
+        _isTransitioning = true;
         _errorMsg =
             '❌ අයියෝ! පැනිරස කෑම විතරක් සිරුරට ගුණදායක නැහැ. බත් සහ එළවළු තියෙන ගුණදායී කෑම පිඟාන තෝරන්න.';
       });
       _shakeCtrl.forward(from: 0);
-      Future.delayed(const Duration(milliseconds: 2500), () {
-        if (mounted) {
-          setState(() => _showError = false);
-        }
-      });
+      await _playAudio('audio/avurudu_work_bag_wrong.mp3');
+      await _waitForAudioOrTimeout(fallbackSeconds: 9);
+      if (mounted) {
+        setState(() {
+          _showError = false;
+          _isTransitioning = false;
+        });
+      }
     }
   }
 
   void _onNumberTap(int number) {
-    if (_isCompleted || _currentStep != 2) return;
+    if (_isCompleted || _isTransitioning || _currentStep != 2) return;
 
     final int nextCorrect = _selectedNumbers.length + 1;
     if (number == nextCorrect) {
@@ -148,6 +183,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
           widget.activity.isCompleted = true;
         });
         _successCtrl.forward(from: 0);
+        TtsHelper.speak(_speechText);
       }
     } else {
       setState(() {
@@ -156,6 +192,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
             '❌ වැරදියි! පිළිවෙළට තෝරන්නකෝ! 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.';
       });
       _shakeCtrl.forward(from: 0);
+      TtsHelper.speak(_speechText);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
           setState(() => _showError = false);
@@ -374,7 +411,14 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                               horizontal: 12, vertical: 10),
                           child: Row(children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isTransitioning) return;
+                                if (_currentStep == 1) {
+                                  _playAudio('audio/avurudu_work_bag_prompt.mp3');
+                                } else {
+                                  TtsHelper.speak(_speechText);
+                                }
+                              },
                               child: Image.asset(
                                   'assets/images/fairy_guide.png',
                                   height: 62,

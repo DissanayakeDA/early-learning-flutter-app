@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -27,6 +28,30 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   Map<String, dynamic>? _selectedPlant;
   bool _showError = false;
   String _errorMsg = '';
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isCompleted = false;
+  bool _isTransitioning = false;
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
 
   // Pots list
   final List<Map<String, dynamic>> _pots = [
@@ -107,7 +132,9 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     _pots.shuffle();
     _plants.shuffle();
     _tools.shuffle();
-    TtsHelper.speak(_speechText);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playAudio('audio/avurudu_plant_prompt.mp3');
+    });
 
     _brainCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 1100))
@@ -149,6 +176,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -159,39 +187,77 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   }
 
   void _onPotSelected(Map<String, dynamic> pot) {
-    if (_currentStep != 1) return;
+    if (_currentStep != 1 || _isTransitioning || _isCompleted) return;
     setState(() {
-      _selectedPot = pot;
-      _currentStep = 2;
+      _isTransitioning = true;
     });
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/avurudu_plant_choose_plant.mp3');
+    _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+      if (mounted) {
+        setState(() {
+          _selectedPot = pot;
+          _currentStep = 2;
+          _isTransitioning = false;
+        });
+      }
+    });
   }
 
   void _onPlantSelected(Map<String, dynamic> plant) {
-    if (_currentStep != 2) return;
+    if (_currentStep != 2 || _isTransitioning || _isCompleted) return;
     setState(() {
-      _selectedPlant = plant;
-      _currentStep = 3;
+      _isTransitioning = true;
     });
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/avurudu_plant_choose_tool.mp3');
+    _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+      if (mounted) {
+        setState(() {
+          _selectedPlant = plant;
+          _currentStep = 3;
+          _isTransitioning = false;
+        });
+      }
+    });
   }
 
   void _onToolSelected(Map<String, dynamic> tool) {
-    if (_currentStep != 3) return;
+    if (_currentStep != 3 || _isTransitioning || _isCompleted) return;
 
     if (tool['isCorrect'] as bool) {
       setState(() {
+        _isTransitioning = true;
         _currentStep = 4;
-        widget.activity.isCompleted = true;
       });
-      TtsHelper.speak(_speechText);
       _growCtrl.forward(from: 0);
       _successCtrl.forward();
+
+      _playAudio('audio/avurudu_plant_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+        if (mounted) {
+          setState(() {
+            _isCompleted = true;
+            widget.activity.isCompleted = true;
+            _isTransitioning = false;
+          });
+
+          // Automatically transition to Stage 2 UI (Completion Screen)
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
     } else {
       setState(() {
         _showError = true;
         _errorMsg = '❌ ආයෙත් බලලා උදැල්ල තෝරමු!';
       });
+      _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
@@ -306,7 +372,18 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                             horizontal: 12, vertical: 10),
                         child: Row(children: [
                           GestureDetector(
-                            onTap: () => TtsHelper.speak(_speechText),
+                            onTap: () {
+                              if (_isTransitioning) return;
+                              if (_isCompleted || _currentStep == 4) {
+                                _playAudio('audio/avurudu_plant_completed.mp3');
+                              } else if (_currentStep == 1) {
+                                _playAudio('audio/avurudu_plant_prompt.mp3');
+                              } else if (_currentStep == 2) {
+                                _playAudio('audio/avurudu_plant_choose_plant.mp3');
+                              } else if (_currentStep == 3) {
+                                _playAudio('audio/avurudu_plant_choose_tool.mp3');
+                              }
+                            },
                             child: Image.asset('assets/images/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
@@ -321,7 +398,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                               decoration: BoxDecoration(
                                 color: _showError
                                     ? const Color(0xFFFFEBEE)
-                                    : _currentStep == 4
+                                    : (_currentStep == 4 || _isCompleted)
                                         ? const Color(0xFFE8F5E9)
                                         : Colors.white,
                                 borderRadius: const BorderRadius.only(
@@ -333,7 +410,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                                 border: Border.all(
                                   color: _showError
                                       ? Colors.red.shade200
-                                      : _currentStep == 4
+                                      : (_currentStep == 4 || _isCompleted)
                                           ? Colors.green.shade300
                                           : Colors.green.shade200,
                                   width: 1.5,
@@ -346,7 +423,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                                   fontWeight: FontWeight.w700,
                                   color: _showError
                                       ? Colors.red[800]
-                                      : _currentStep == 4
+                                      : (_currentStep == 4 || _isCompleted)
                                           ? Colors.green[800]
                                           : const Color(0xFF1B5E20),
                                   height: 1.4,
@@ -573,6 +650,18 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
       );
     } else {
       // Step 4: Celebration proceed button
+      if (!_isCompleted) {
+        return const Center(
+          child: Text(
+            '🎉 පැළය සිටුවා අවසන්!',
+            style: TextStyle(
+              color: Color(0xFF1B5E20),
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+      }
       return Center(
         child: ScaleTransition(
           scale: _successAnim,
