@@ -229,34 +229,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     return '$baseDir/page_$pageIndex.mp4';
   }
 
-  Future<bool> _checkAssetExists(String assetPath) async {
-    try {
-      final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
-        'AssetManifest.json',
-        (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
-      );
-      return manifest.containsKey('assets/$assetPath');
-    } catch (e) {
-      debugPrint("Error checking asset manifest: $e");
-      return false;
-    }
-  }
-
-  Future<void> _playFileOnly(String assetPath) async {
-    setState(() {
-      _isUsingAudioPlayer = true;
-      _isPlayingAudio = true;
-      _audioDuration = null;
-      _audioProgress = 0.0;
-    });
-    try {
-      await _audioPlayer.play(AssetSource(assetPath));
-    } catch (e) {
-      debugPrint("Error playing parallel audio file: $e");
-    }
-  }
-
-  Future<void> _initVideo(String assetPath, {String? ttsTextToSpeak, bool playMuted = false}) async {
+  Future<void> _initVideo(String assetPath, {String? ttsTextToSpeak, String? tamilAudioPath}) async {
     // Release other audio locks/focus
     await _audioPlayer.stop();
     await _flutterTts.stop();
@@ -275,7 +248,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _videoController = VideoPlayerController.asset(assetPath);
     try {
       await _videoController!.initialize();
-      await _videoController!.setVolume((widget.languageCode == 'ta' || playMuted) ? 0.0 : 1.0);
+      await _videoController!.setVolume(widget.languageCode == 'ta' ? 0.0 : 1.0);
       _videoController!.addListener(_videoListener);
       setState(() {
         _isVideoInitialized = true;
@@ -284,8 +257,32 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       });
       await _videoController!.play();
 
-      if (widget.languageCode == 'ta' && ttsTextToSpeak != null) {
-        await _flutterTts.speak(ttsTextToSpeak);
+      if (widget.languageCode == 'ta') {
+        bool audioExists = false;
+        if (tamilAudioPath != null) {
+          try {
+            if (!mounted) return;
+            final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
+              'AssetManifest.json',
+              (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
+            );
+            audioExists = manifest.containsKey('assets/$tamilAudioPath');
+          } catch (e) {
+            debugPrint("Error checking Tamil audio overlay: $e");
+          }
+        }
+
+        if (audioExists) {
+          setState(() {
+            _isUsingAudioPlayer = true;
+          });
+          await _audioPlayer.play(AssetSource(tamilAudioPath!));
+        } else if (ttsTextToSpeak != null) {
+          setState(() {
+            _isUsingAudioPlayer = false;
+          });
+          await _flutterTts.speak(ttsTextToSpeak);
+        }
       }
     } catch (e) {
       debugPrint("Error initializing video: $e");
@@ -386,29 +383,15 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   Future<void> _playPageAudio(int pageIndex) async {
     if (widget.activityId == 'handwash_storybook') {
       final videoPath = _getVideoAssetPath(pageIndex);
-      final String tamilAssetPath = 'audio/${widget.activityId}_page_${pageIndex}_ta.mp3';
-      
-      bool hasTamilAudio = false;
-      if (widget.languageCode == 'ta') {
-        hasTamilAudio = await _checkAssetExists(tamilAssetPath);
-      }
-
-      if (hasTamilAudio) {
-        await _initVideo(videoPath, playMuted: true);
-        await _playFileOnly(tamilAssetPath);
-      } else {
-        final ttsText = widget.languageCode == 'ta' ? _getCurrentPageText() : null;
-        await _initVideo(videoPath, ttsTextToSpeak: ttsText);
-      }
+      final ttsText = widget.languageCode == 'ta' ? _getCurrentPageText() : null;
+      final tamilAudioPath = widget.languageCode == 'ta' ? 'audio/${widget.activityId}_ta_page_$pageIndex.mp3' : null;
+      await _initVideo(videoPath, ttsTextToSpeak: ttsText, tamilAudioPath: tamilAudioPath);
       return;
     }
 
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
     final pageText = widget.languageCode == 'ta' ? _getCurrentPageText() : (pages[pageIndex]['text'] as String? ?? '');
-    
-    final String assetPath = widget.languageCode == 'ta'
-        ? 'audio/${widget.activityId}_page_${pageIndex}_ta.mp3'
-        : 'audio/${widget.activityId}_page_$pageIndex.mp3';
+    final String assetPath = 'audio/${widget.activityId}_page_$pageIndex.mp3';
 
     await _playFileOrTts(pageText, assetPath);
   }
@@ -416,25 +399,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   Future<void> _playChoiceAudio(int choiceIndex, String feedbackText) async {
     if (widget.activityId == 'handwash_storybook') {
       final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
-      final String tamilAssetPath = 'audio/${widget.activityId}_choice_${choiceIndex}_ta.mp3';
-
-      bool hasTamilAudio = false;
-      if (widget.languageCode == 'ta') {
-        hasTamilAudio = await _checkAssetExists(tamilAssetPath);
-      }
-
-      if (hasTamilAudio) {
-        await _initVideo(videoPath, playMuted: true);
-        await _playFileOnly(tamilAssetPath);
-      } else {
-        await _initVideo(videoPath, ttsTextToSpeak: feedbackText);
-      }
+      final tamilAudioPath = widget.languageCode == 'ta' ? 'audio/${widget.activityId}_ta_choice_$choiceIndex.mp3' : null;
+      await _initVideo(videoPath, ttsTextToSpeak: feedbackText, tamilAudioPath: tamilAudioPath);
       return;
     }
 
-    final String assetPath = widget.languageCode == 'ta'
-        ? 'audio/${widget.activityId}_choice_${choiceIndex}_ta.mp3'
-        : 'audio/${widget.activityId}_choice_$choiceIndex.mp3';
+    final String assetPath = 'audio/${widget.activityId}_choice_$choiceIndex.mp3';
 
     await _playFileOrTts(feedbackText, assetPath);
   }
@@ -446,7 +416,21 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     if (!mounted) return;
 
-    bool assetExists = await _checkAssetExists(assetPath);
+    String resolvedAssetPath = assetPath;
+    if (widget.languageCode == 'ta') {
+      resolvedAssetPath = assetPath.replaceAll('_page_', '_ta_page_').replaceAll('_choice_', '_ta_choice_');
+    }
+
+    bool assetExists = false;
+    try {
+      final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
+        'AssetManifest.json',
+        (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
+      );
+      assetExists = manifest.containsKey('assets/$resolvedAssetPath');
+    } catch (e) {
+      debugPrint("Error checking asset manifest: $e");
+    }
 
     if (assetExists) {
       setState(() {
@@ -456,7 +440,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         _audioProgress = 0.0;
       });
       try {
-        await _audioPlayer.play(AssetSource(assetPath));
+        await _audioPlayer.play(AssetSource(resolvedAssetPath));
       } catch (e) {
         debugPrint("Error playing audio: $e");
         _playTtsFallback(text);
@@ -481,8 +465,11 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         if (_isPlayingAudio) {
           await _videoController!.pause();
           if (widget.languageCode == 'ta') {
-            await _flutterTts.stop();
-            await _audioPlayer.pause();
+            if (_isUsingAudioPlayer) {
+              await _audioPlayer.pause();
+            } else {
+              await _flutterTts.stop();
+            }
           }
           setState(() {
             _isPlayingAudio = false;
@@ -493,11 +480,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           }
           await _videoController!.play();
           if (widget.languageCode == 'ta') {
-            final String tamilAssetPath = _showingChoiceVideo
-                ? 'audio/${widget.activityId}_choice_${_selectedChoiceIndex}_ta.mp3'
-                : 'audio/${widget.activityId}_page_${_currentPageIndex}_ta.mp3';
-            bool hasTamilAudio = await _checkAssetExists(tamilAssetPath);
-            if (hasTamilAudio) {
+            if (_isUsingAudioPlayer) {
               await _audioPlayer.resume();
             } else {
               final resolvedText = _showingChoiceVideo ? _feedbackText : _getCurrentPageText();
