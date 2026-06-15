@@ -8,7 +8,8 @@ class MathDub {
   MathDub._();
 
   static final AudioPlayer _player = AudioPlayer()
-    ..setReleaseMode(ReleaseMode.stop);
+    ..setReleaseMode(ReleaseMode.stop)
+    ..setVolume(1.5);
 
   static Future<void> _play(String fileName) async {
     try {

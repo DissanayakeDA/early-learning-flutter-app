@@ -8,10 +8,12 @@ class SelDub {
   SelDub._();
 
   static final AudioPlayer _player = AudioPlayer()
-    ..setReleaseMode(ReleaseMode.stop);
+    ..setReleaseMode(ReleaseMode.stop)
+    ..setVolume(1.5);
 
   static final AudioPlayer _loopPlayer = AudioPlayer()
-    ..setReleaseMode(ReleaseMode.loop);
+    ..setReleaseMode(ReleaseMode.loop)
+    ..setVolume(1.5);
 
   static Future<void> _play(String fileName) async {
     try {
