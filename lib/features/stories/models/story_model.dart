@@ -10,6 +10,8 @@ class StoryModel {
     required this.speakAfterMe,
     required this.sceneDescriptions,
     required this.parentActivity,
+    this.vocabularyVideoPath,
+    this.speakAfterMeVideoPath,
   });
 
   final String id;
@@ -22,6 +24,12 @@ class StoryModel {
   final String speakAfterMe;
   final List<String> sceneDescriptions;
   final String parentActivity;
+
+  /// Video shown right after the vocabulary title page.
+  final String? vocabularyVideoPath;
+
+  /// Video shown right after the "speak after me" page.
+  final String? speakAfterMeVideoPath;
 }
 
 class StoryScriptPage {
@@ -52,8 +60,10 @@ class StoryPictureQuestion {
   const StoryPictureQuestion({
     required this.question,
     this.imagePath,
+    this.audioPath,
   });
 
   final String question;
   final String? imagePath;
+  final String? audioPath;
 }

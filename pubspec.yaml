@@ -51,9 +51,14 @@ flutter:
     - assets/images/story_04/
     - assets/images/story_05/
     - assets/images/story_06/
+    - assets/images/story_07/
+    - assets/images/story_08/
+    - assets/images/story_09/
     - assets/icons/
     - assets/audio/
     - assets/audio/story_01/
+    - assets/audio/story_01/sinhala/
+    - assets/audio/story_01/tamil/
     - assets/audio/story_02/
     - assets/lottie/
     - assets/fonts/
@@ -61,3 +66,6 @@ flutter:
     - assets/letters/sinhala_letters.json
     - assets/videos/
     - assets/videos/storybook/handwash_storybook/
+    - assets/videos/good_habits/
+    - assets/videos/story_01/
+    - assets/videos/story_02/
