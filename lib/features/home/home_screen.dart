@@ -49,6 +49,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// from the active child so switching accounts updates the greeting.
   late String _childName = widget.childName;
 
+  /// The currently signed-in user, resolved on start to pass roles and details dynamically.
+  AuthUser? _currentUser;
+
   @override
   void initState() {
     super.initState();
@@ -59,11 +62,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   /// Resolves the active child's name (nickname preferred) for the greeting.
   Future<void> _loadGreeting() async {
-    final child = await _authService.activeChild();
-    if (!mounted || child == null) return;
-    final nickname = child.nickname?.trim() ?? '';
+    final user = await _authService.me();
+    final child = await _authService.activeChild(user);
+    if (!mounted) return;
     setState(() {
-      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+      _currentUser = user;
+      if (child != null) {
+        final nickname = child.nickname?.trim() ?? '';
+        _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+      }
     });
   }
 
@@ -241,7 +248,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onSettings: () => _openFromMenu(const SettingsScreen()),
                   onChat: () => _openFromMenu(
                     ChatListScreen(
-                      currentUser: AuthUser(
+                      currentUser: _currentUser ?? AuthUser(
                         id: 'dummy',
                         name: _childName.isNotEmpty ? _childName : 'Parent',
                         email: 'demo@example.com',

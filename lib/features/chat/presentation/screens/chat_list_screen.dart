@@ -49,7 +49,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
   @override
   Widget build(BuildContext context) {
     // Only Manager or Teacher can create groups
-    final canCreate = widget.currentUser.role == 'MANAGER' ||
+    final canCreate = widget.currentUser.role == 'INSTITUTE_ADMIN' ||
         widget.currentUser.role == 'TEACHER';
 
     return Scaffold(
