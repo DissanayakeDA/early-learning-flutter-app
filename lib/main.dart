@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
 import 'features/auth/presentation/screens/auth_gate.dart';
 import 'core/services/storage_service.dart';
+import 'core/content/content_flag_service.dart';
 import 'core/config/api_config.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
 
@@ -24,6 +27,12 @@ void main() async {
   final storage = StorageService();
   await storage.init();
   await TtsHelper.init();
+
+  // Warm the super-admin content flags from local cache so the first screen
+  // already hides any disabled activities; refresh from the backend in the
+  // background (non-blocking, ignores errors when offline / signed out).
+  await ContentFlagService().loadFromCache();
+  unawaited(ContentFlagService().refresh());
 
   runApp(
     ProviderScope(
