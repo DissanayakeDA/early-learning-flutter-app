@@ -49,7 +49,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -76,9 +76,9 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
 
   String get _speechText {
     if (_cards.every((c) => c.isMatched)) {
-      return 'හරිම දක්ෂයි! ඔයා ඔක්කොම කාඩ් ගැළපුවා.';
+      return 'හරිම විශිෂ්ටයි! ඔයා මතක ක්‍රීඩාව සාර්ථකව අවසන් කළා.';
     }
-    return widget.activity.voicePrompt;
+    return 'එක වගේ කාඩ් දෙක හොයමු.';
   }
 
   void _onCardTap(int index) async {
@@ -98,15 +98,17 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        ThemeSounds.playCorrectVoice();
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
         });
 
         if (_cards.every((c) => c.isMatched)) {
+          ThemeSounds.play('audio/deepawali_memory_completed.mp3');
           widget.activity.isCompleted = true;
           _successCtrl.forward();
+        } else {
+          ThemeSounds.playCorrectVoice();
         }
 
         _firstSelectedIndex = null;
@@ -178,7 +180,13 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_memory_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_memory_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

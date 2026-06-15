@@ -62,7 +62,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_pattern_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -87,9 +87,9 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
 
   String get _speechText {
     if (_currentQuestionIndex >= _questions.length) {
-      return 'හරිම හොඳයි! ඔයා රටා ඔක්කොම සම්පූර්ණ කළා.';
+      return 'සුපිරි! ඒක හරි තැන.';
     }
-    return widget.activity.voicePrompt;
+    return 'හිස්තැනට ගැලපෙන පින්තූරය තෝරලා රටාව සම්පූර්ණ කරන්න!';
   }
 
   void _checkAnswer(String selectedAnswer) {
@@ -113,7 +113,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
-          TtsHelper.speak(_speechText);
+          ThemeSounds.play('audio/deepawali_pattern_prompt.mp3');
         }
       });
     } else {
@@ -172,7 +172,13 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.playCorrectVoice();
+                          } else {
+                            ThemeSounds.play('audio/deepawali_pattern_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
