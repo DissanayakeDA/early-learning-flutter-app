@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -36,6 +37,17 @@ class VesakFindingGame extends StatefulWidget {
 
 class _VesakFindingGameState extends State<VesakFindingGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -45,7 +57,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/vesak_finding_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -75,6 +87,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -96,11 +109,11 @@ class _VesakFindingGameState extends State<VesakFindingGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම දෙයක්ම හොයාගත්තා.');
+      _playAudio('audio/vesak_finding_correct.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරිම හොඳයි! ඒ ${item.name}. තව $remaining යි.');
+      _playAudio('audio/vesak_finding_correct.mp3');
     }
   }
 
@@ -153,7 +166,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => _playAudio('audio/vesak_finding_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

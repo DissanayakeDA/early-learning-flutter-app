@@ -218,7 +218,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         }
       });
     } else {
-      TtsHelper.speak('හොඳයි! තව කුණු තියෙනවා, ඒවාත් අතුගාන්න.');
+      // Removed TTS speak to avoid robotic voice
     }
   }
 
@@ -281,15 +281,15 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       return;
     }
     if (step == 2 && id != 'right_chair') {
-      TtsHelper.speak('දැන් දකුණු පැත්තේ පුටුව මේසය ළඟින් තියමු!');
+      // Removed TTS speak to avoid robotic voice
       return;
     }
     if (step == 3 && id != 'vase') {
-      TtsHelper.speak('ඊළඟට මල් වාස් එක මේසය මැදින් තියමු!');
+      // Removed TTS speak to avoid robotic voice
       return;
     }
     if (step == 4 && id != 'flowers') {
-      TtsHelper.speak('අන්තිමට මල් වාස් එකට මල් ටික දාමු!');
+      // Removed TTS speak to avoid robotic voice
       return;
     }
 
@@ -798,14 +798,12 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                         ? null
                                         : () {
                                             if (_paintStep != 1) {
-                                              TtsHelper.speak(
-                                                  'මුලින්ම වහලය පාට කරමු!');
+                                              _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                               return;
                                             }
                                             if (_selectedColor !=
                                                 Colors.redAccent) {
-                                              TtsHelper.speak(
-                                                  'වහලයට ගැලපෙන රතු පාට තෝරමු!');
+                                              _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                               return;
                                             }
                                             _startBrushAnimation(
@@ -846,19 +844,16 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                 ? null
                                                 : () {
                                                     if (_paintStep < 2) {
-                                                      TtsHelper.speak(
-                                                          'මුලින්ම වහලය පාට කරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     if (_paintStep != 2) {
-                                                      TtsHelper.speak(
-                                                          'දැන් බිත්ති පාට කරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     if (_selectedColor !=
                                                         Colors.amber) {
-                                                      TtsHelper.speak(
-                                                          'බිත්තිවලට කහ පාට තෝරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     _startBrushAnimation(
@@ -907,27 +902,22 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                 : () {
                                                     if (_paintStep < 4) {
                                                       if (_paintStep == 1) {
-                                                        TtsHelper.speak(
-                                                            'මුලින්ම වහලය පාට කරමු!');
+                                                        _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       } else if (_paintStep ==
                                                           2) {
-                                                        TtsHelper.speak(
-                                                            'දැන් බිත්ති පාට කරමු!');
+                                                        _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       } else {
-                                                        TtsHelper.speak(
-                                                            'දැන් දොර පාට කරමු!');
+                                                        _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       }
                                                       return;
                                                     }
                                                     if (_paintStep != 4) {
-                                                      TtsHelper.speak(
-                                                          'දැන් ජනේලය පාට කරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     if (_selectedColor !=
                                                         Colors.lightGreen) {
-                                                      TtsHelper.speak(
-                                                          'ජනේලයට කොළ පාට තෝරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     _startBrushAnimation(
@@ -990,21 +980,16 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                 ? null
                                                 : () {
                                                     if (_paintStep < 3) {
-                                                      TtsHelper.speak(_paintStep ==
-                                                              1
-                                                          ? 'මුලින්ම වහලය පාට කරමු!'
-                                                          : 'දැන් බිත්ති පාට කරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     if (_paintStep != 3) {
-                                                      TtsHelper.speak(
-                                                          'දැන් දොර පාට කරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     if (_selectedColor !=
                                                         Colors.orangeAccent) {
-                                                      TtsHelper.speak(
-                                                          'දොරට තැඹිලි පාට තෝරමු!');
+                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
                                                       return;
                                                     }
                                                     _startBrushAnimation(
@@ -1134,10 +1119,12 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                           horizontal: 14, vertical: 6),
                       child: GestureDetector(
                         onTap: () {
-                          if (_stage == 1 && _cleanedItems.isEmpty) {
-                            _playPrompt();
-                          } else {
-                            TtsHelper.speak(_speechText);
+                          if (_stage == 1) {
+                            _playAudio('audio/avurudu_prep_prompt.mp3');
+                          } else if (_stage == 2) {
+                            _playAudio('audio/avurudu_prep_arrange_start.mp3');
+                          } else if (_stage == 3) {
+                            _playAudio('audio/avurudu_prep_paint_start.mp3');
                           }
                         },
                         child: Container(
@@ -1362,7 +1349,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                             r'[^\u0D80-\u0DFF]'),
                                                         '')
                                                     .trim();
-                                                TtsHelper.speak(cleanName);
+                                                // Removed TTS speak to avoid robotic voice
                                               },
                                         child: AnimatedScale(
                                           scale: isSelected ? 1.25 : 1.0,

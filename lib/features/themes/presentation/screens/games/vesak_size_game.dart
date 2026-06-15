@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -22,6 +23,17 @@ class VesakSizeGame extends StatefulWidget {
 
 class _VesakSizeGameState extends State<VesakSizeGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -38,7 +50,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -53,6 +65,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -72,14 +85,14 @@ class _VesakSizeGameState extends State<VesakSizeGame>
       });
 
       if (_placedItems.every((item) => item != null)) {
-        TtsHelper.speak('හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.');
+        _playAudio('audio/correct.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('හරි!');
+        _playAudio('audio/correct.mp3');
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. කුඩා එකේ ඉඳන් ලොකු එකට තියන්න.');
+      _playAudio('audio/wrong.mp3');
     }
   }
 
@@ -165,7 +178,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => _playAudio('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
