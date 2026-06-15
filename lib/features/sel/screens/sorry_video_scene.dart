@@ -68,10 +68,11 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   }
 
   void _playQuizThenAnsLoop() {
-    SelDub.sorryQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
-      if (mounted && !_isCorrect) SelDub.sorryAnsLoopStart();
-    });
+    SelDub.quizThenAnsLoop(
+      quizFile: 'sorry-quiz.wav',
+      ansLoopFile: 'sorry-ans.wav',
+      isCorrect: () => _isCorrect,
+    );
   }
 
   @override
@@ -97,12 +98,12 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
         _isCorrect = true;
         _guideText = 'හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.';
         _sparkleCtrl.forward(from: 0);
-        SelDub.sorryEnd();
+        SelDub.playFile('sorry-end.wav');
       } else {
         _guideText = 'තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
         SelDub.oneMoreTime();
         Future.delayed(const Duration(milliseconds: 2500), () {
-          if (mounted && !_isCorrect) SelDub.sorryAnsLoopStart();
+          if (mounted && !_isCorrect) SelDub.playLoopFile('sorry-ans.wav');
         });
       }
     });

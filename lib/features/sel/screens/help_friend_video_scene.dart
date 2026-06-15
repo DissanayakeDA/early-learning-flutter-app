@@ -68,10 +68,11 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
   }
 
   void _playQuizThenAnsLoop() {
-    SelDub.helpQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
-      if (mounted && !_isCorrect) SelDub.helpAnsLoopStart();
-    });
+    SelDub.quizThenAnsLoop(
+      quizFile: 'help-quiz.wav',
+      ansLoopFile: 'help-ans.wav',
+      isCorrect: () => _isCorrect,
+    );
   }
 
   @override
@@ -97,12 +98,12 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
         _isCorrect = true;
         _guideText = 'හරිම හොඳයි! යාළුවාට උදව් කරන එක නියමයි.';
         _sparkleCtrl.forward(from: 0);
-        SelDub.helpEnd();
+        SelDub.playFile('help-end.wav');
       } else {
         _guideText = 'තව වරක් බලමු. යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?';
         SelDub.oneMoreTime();
         Future.delayed(const Duration(milliseconds: 2500), () {
-          if (mounted && !_isCorrect) SelDub.helpAnsLoopStart();
+          if (mounted && !_isCorrect) SelDub.playLoopFile('help-ans.wav');
         });
       }
     });

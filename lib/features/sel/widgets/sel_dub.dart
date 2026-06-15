@@ -24,6 +24,18 @@ class SelDub {
     }
   }
 
+  /// Plays [fileName] and waits until playback finishes (or fails).
+  static Future<void> _playAndWait(String fileName) async {
+    try {
+      await _player.stop();
+      final done = _player.onPlayerComplete.first;
+      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await done;
+    } catch (_) {
+      // Audio asset missing or platform audio unavailable — ignore.
+    }
+  }
+
   static Future<void> _playLoop(String fileName) async {
     try {
       await _loopPlayer.stop();
@@ -41,26 +53,31 @@ class SelDub {
     }
   }
 
-  /// Asks the child the "help a friend" question, after the video ends.
-  static Future<void> helpQuiz() => _play('help-quiz.wav');
+  /// Plays the quiz clip, waits for it to finish, then (after a short pause)
+  /// starts looping the answer-prompt clip. If [isCorrect] becomes true
+  /// before the loop would start, the loop is skipped.
+  static Future<void> quizThenAnsLoop({
+    required String quizFile,
+    required String ansLoopFile,
+    required bool Function() isCorrect,
+  }) async {
+    await _playAndWait(quizFile);
+    await Future.delayed(const Duration(seconds: 1));
+    if (!isCorrect()) _playLoop(ansLoopFile);
+  }
 
-  /// Continuously repeats the answer prompt while the child decides.
-  static Future<void> helpAnsLoopStart() => _playLoop('help-ans.wav');
+  /// Plays a one-off clip by filename (e.g. an activity's "-end" clip).
+  static Future<void> playFile(String fileName) => _play(fileName);
+
+  /// Plays a one-off clip by filename and waits until it finishes.
+  static Future<void> playFileAndWait(String fileName) =>
+      _playAndWait(fileName);
+
+  /// Starts looping a clip by filename.
+  static Future<void> playLoopFile(String fileName) => _playLoop(fileName);
 
   /// Stops the looping answer prompt (shared across all SEL activities).
   static Future<void> ansLoopStop() => _stopLoop();
-
-  /// Played when the "help a friend" activity is completed successfully.
-  static Future<void> helpEnd() => _play('help-end.wav');
-
-  /// Asks the child the "say sorry" question, after the video ends.
-  static Future<void> sorryQuiz() => _play('sorry-quiz.wav');
-
-  /// Continuously repeats the answer prompt while the child decides.
-  static Future<void> sorryAnsLoopStart() => _playLoop('sorry-ans.wav');
-
-  /// Played when the "say sorry" activity is completed successfully.
-  static Future<void> sorryEnd() => _play('sorry-end.wav');
 
   /// Played on any wrong attempt, across activities.
   static Future<void> oneMoreTime() => _play('one-more-time.wav');
