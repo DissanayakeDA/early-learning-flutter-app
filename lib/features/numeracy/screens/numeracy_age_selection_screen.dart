@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -20,6 +21,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entranceCtrl;
   late final AnimationController _floatCtrl;
+  final AudioPlayer _voicePlayer = AudioPlayer();
 
   @override
   void initState() {
@@ -32,16 +34,35 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       vsync: this,
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
+    _playWelcomeAudio();
+  }
+
+  Future<void> _playDub(String fileName) async {
+    try {
+      await _voicePlayer.stop();
+      await _voicePlayer.play(AssetSource('images/math-func/audio/$fileName'));
+    } catch (_) {
+      // Audio asset missing or platform audio unavailable — ignore.
+    }
+  }
+
+  void _playWelcomeAudio() {
+    _voicePlayer.onPlayerComplete.first.then((_) {
+      if (mounted) _playDub('select_age.wav');
+    });
+    _playDub('welcome_maths.wav');
   }
 
   @override
   void dispose() {
     _entranceCtrl.dispose();
     _floatCtrl.dispose();
+    _voicePlayer.dispose();
     super.dispose();
   }
 
-  void _navigateTo(Widget screen) {
+  void _navigateTo(Widget screen, {required String ageDubFile}) {
+    _playDub(ageDubFile);
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: screen)),
     );
@@ -129,7 +150,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             primary: const Color(0xFFFF9A3D),
             accent: const Color(0xFFFFC861),
             decorEmojis: const ['🌸', '🦋', '🌈'],
-            onTap: () => _navigateTo(const NumeracyLevelListScreen()),
+            onTap: () => _navigateTo(const NumeracyLevelListScreen(),
+                ageDubFile: 'age3-4.wav'),
           )
         : _buildAgeCard(
             title: 'අවුරුදු 4-5',
@@ -138,7 +160,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             primary: const Color(0xFF7C6FE8),
             accent: const Color(0xFF67B0EC),
             decorEmojis: const ['⭐', '🚀', '🎯'],
-            onTap: () => _navigateTo(const Age45ZoneListScreen()),
+            onTap: () => _navigateTo(const Age45ZoneListScreen(),
+                ageDubFile: 'age4-5.wav'),
           );
 
     return SlideTransition(

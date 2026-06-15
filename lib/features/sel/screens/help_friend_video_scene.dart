@@ -8,6 +8,7 @@ import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
+import '../widgets/sel_dub.dart';
 
 class HelpFriendVideoScene extends StatefulWidget {
   const HelpFriendVideoScene({super.key});
@@ -56,6 +57,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
         setState(() {
           _isVideoCompleted = true;
         });
+        _playQuizThenAnsLoop();
       }
     } else if (_isVideoCompleted) {
       // The video has restarted (e.g. after replay) — hide the overlay.
@@ -65,11 +67,19 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
     }
   }
 
+  void _playQuizThenAnsLoop() {
+    SelDub.helpQuiz();
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted && !_isCorrect) SelDub.helpAnsLoopStart();
+    });
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_videoListener);
     _controller.dispose();
     _sparkleCtrl.dispose();
+    SelDub.ansLoopStop();
     SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -80,19 +90,26 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
 
+    SelDub.ansLoopStop();
     setState(() {
       _selectedAnswer = answer;
       if (answer == 'help') {
         _isCorrect = true;
         _guideText = 'හරිම හොඳයි! යාළුවාට උදව් කරන එක නියමයි.';
         _sparkleCtrl.forward(from: 0);
+        SelDub.helpEnd();
       } else {
         _guideText = 'තව වරක් බලමු. යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?';
+        SelDub.oneMoreTime();
+        Future.delayed(const Duration(milliseconds: 2500), () {
+          if (mounted && !_isCorrect) SelDub.helpAnsLoopStart();
+        });
       }
     });
   }
 
   Future<void> _replay() async {
+    SelDub.ansLoopStop();
     setState(() {
       _isVideoCompleted = false;
       _selectedAnswer = null;
