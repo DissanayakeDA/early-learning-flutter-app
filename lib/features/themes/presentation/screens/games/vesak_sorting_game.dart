@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -21,6 +22,17 @@ class VesakSortingGame extends StatefulWidget {
 
 class _VesakSortingGameState extends State<VesakSortingGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -54,7 +66,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   void initState() {
     super.initState();
     _itemsToPlace.shuffle();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/vesak_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -69,6 +81,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -87,14 +100,14 @@ class _VesakSortingGameState extends State<VesakSortingGame>
         _placedItems[target]!.add(item);
       });
       if (_itemsToPlace.isEmpty) {
-        TtsHelper.speak('හරිම හොඳයි! ඔයා වෙසක් සිරි සම්පූර්ණ කළා.');
+        _playAudio('audio/vesak_sorting_complete.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('සුපිරි! ඒක හරි තැන.');
+        _playAudio('audio/vesak_sorting_correct.mp3');
       }
     } else {
-      TtsHelper.speak('නැවත බලමු.');
+      _playAudio('audio/vesak_sorting_wrong.mp3');
     }
   }
 
@@ -147,7 +160,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => _playAudio('audio/vesak_sorting_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

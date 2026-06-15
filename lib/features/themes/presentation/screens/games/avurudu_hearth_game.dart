@@ -206,13 +206,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
           }
         });
       } else {
-        if (type == 'firewood') {
-          TtsHelper.speak('හොඳයි! තව දර ලී තියෙනවා, ඒවත් දර කූඩයට දාමු.');
-        } else if (type == 'brick') {
-          TtsHelper.speak('හොඳයි! තව ගඩොල් තියෙනවා, ඒවත් ගඩොල් කූඩයට දාමු.');
-        } else if (type == 'milk') {
-          TtsHelper.speak('හොඳයි! තව කිරි වීදුරු තියෙනවා, ඒවත් කිරි කූඩයට දාමු.');
-        }
+        // Remain silent on intermediate item drops to avoid robotic voice
       }
     }
   }
@@ -241,7 +235,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         _showError = true;
         _errorText = '☝️ මුලින්ම මැදින් බඩුවක් තෝරන්න!';
       });
-      TtsHelper.speak('මුලින්ම මැදින් බඩුවක් තෝරන්න!');
+      // Removed TTS speak to avoid robotic voice
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -663,11 +657,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
             _showError = true;
             _errorText = wrongMsg;
           });
-          TtsHelper.speak(wrongMsg
-              .replaceAll('❌', '')
-              .replaceAll('🧱', '')
-              .replaceAll('🥛', '')
-              .replaceAll('📦', ''));
+          // Removed TTS speak to avoid robotic voice
           Future.delayed(const Duration(seconds: 2), () {
             if (mounted) {
               setState(() {

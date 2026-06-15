@@ -147,7 +147,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
         _roundSuccess = false;
         _isTransitioning = false;
       });
-      TtsHelper.speak(_speechText);
+      // Removed TTS speak to avoid robotic voice
     } else {
       setState(() {
         _showError = true;
@@ -183,7 +183,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
           widget.activity.isCompleted = true;
         });
         _successCtrl.forward(from: 0);
-        TtsHelper.speak(_speechText);
+        // Removed TTS speak to avoid robotic voice
       }
     } else {
       setState(() {
@@ -192,7 +192,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
             '❌ වැරදියි! පිළිවෙළට තෝරන්නකෝ! 1 සිට 5 දක්වා පිළිවෙළට තෝරන්න.';
       });
       _shakeCtrl.forward(from: 0);
-      TtsHelper.speak(_speechText);
+      // Removed TTS speak to avoid robotic voice
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) {
           setState(() => _showError = false);
@@ -416,7 +416,7 @@ class _AvuruduWorkBagGameState extends State<AvuruduWorkBagGame>
                                 if (_currentStep == 1) {
                                   _playAudio('audio/avurudu_work_bag_prompt.mp3');
                                 } else {
-                                  TtsHelper.speak(_speechText);
+                                  _playAudio('audio/avurudu_work_bag_prompt.mp3');
                                 }
                               },
                               child: Image.asset(

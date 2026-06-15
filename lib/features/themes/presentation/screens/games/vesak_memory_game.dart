@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'avurudu_completion_screen.dart';
 import 'dart:math';
 import '../../../models/theme_activity.dart';
@@ -35,6 +36,17 @@ class VesakMemoryGame extends StatefulWidget {
 
 class _VesakMemoryGameState extends State<VesakMemoryGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -48,7 +60,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -69,6 +81,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -97,7 +110,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        TtsHelper.speak('හරි!');
+        _playAudio('audio/correct.mp3');
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
@@ -106,14 +119,14 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
         if (_cards.every((c) => c.isMatched)) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම දක්ෂයි! ඔයා ඔක්කොම කාඩ් ගැළපුවා.');
+          _playAudio('audio/correct.mp3');
         }
 
         _firstSelectedIndex = null;
         _isProcessing = false;
       } else {
         // No match
-        TtsHelper.speak('නැවත බලමු');
+        _playAudio('audio/wrong.mp3');
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
@@ -178,7 +191,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => _playAudio('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

@@ -662,7 +662,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                             } else if (_foundKoha && _foundFlowers.length == 2) {
                               _playAudio('audio/avurudu_koha_completed.mp3');
                             } else {
-                              TtsHelper.speak(_speechText);
+                              _playAudio('audio/avurudu_koha_prompt.mp3');
                             }
                           },
                           child: Image.asset('assets/images/fairy_guide.png',
