@@ -152,7 +152,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _successCtrl.forward();
       _playAudio('audio/avurudu_koha_completed.mp3');
 
-      Future.delayed(const Duration(milliseconds: 4800)).then((_) {
+      Future.delayed(const Duration(milliseconds: 1000)).then((_) {
         if (mounted) {
           _audioPlayer.stop();
           TtsHelper.stop();
