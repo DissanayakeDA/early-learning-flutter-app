@@ -181,22 +181,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'උපවාසය අවසන් කරන්න ඉෆ්තාර් මේසයට රටඉඳි, වතුර සහ පළතුරු එකතු කරමු!',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'eid_counting',
-        title: 'ලන්තෑරුම් ගණන් කරමු',
-        description: 'ලන්තෑරුම් එකින් එක ඔබලා ගණන් කරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'ලන්තෑරුම් එකින් එක ඔබලා ගණන් කරමු.',
-        gameData: {},
-      ),
-      ThemeActivity(
-        id: 'eid_listening',
-        title: 'රාමසාන් හඬවල්',
-        description: 'රාමසාන් ශබ්දය අසලා හරි පින්තූරය තෝරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'රාමසාන් ශබ්දය අහලා හරි පින්තූරය තෝරන්න.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'eid_shadow',
         title: 'සෙවණැල්ල ගැළපෙමු',
@@ -231,14 +216,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'වෙසක් කූඩු එකින් එක ඔබලා ගණන් කරමු.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'vesak_sorting',
-        title: 'වෙසක් සිරි සම්පූර්ණ කරමු',
-        description: 'වෙසක් දේවල් හරි තැනට අදිමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'වෙසක් දේවල් හරි තැනට අදිමු.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'vesak_listening',
         title: 'වෙසක් ශබ්ද පෙට්ටිය',
