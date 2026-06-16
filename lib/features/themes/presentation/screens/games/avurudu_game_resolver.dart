@@ -18,8 +18,7 @@ import 'eid_mosque_game.dart';
 import 'eid_charity_game.dart';
 import 'eid_deeds_game.dart';
 import 'eid_iftar_game.dart';
-import 'eid_counting_game.dart';
-import 'eid_listening_game.dart';
+
 import 'eid_shadow_game.dart';
 import 'eid_memory_game.dart';
 import 'vesak_counting_game.dart';
@@ -36,7 +35,7 @@ import 'vesak_sharing_game.dart';
 import 'christmas_counting_game.dart';
 import 'christmas_drawing_game.dart';
 import 'christmas_finding_game.dart';
-import 'christmas_listening_game.dart';
+
 import 'christmas_memory_game.dart';
 import 'christmas_pattern_game.dart';
 import 'christmas_shadow_game.dart';
@@ -45,13 +44,13 @@ import 'christmas_size_game.dart';
 import 'christmas_sorting_game.dart';
 
 import 'deepawali_counting_diya_game.dart';
-import 'deepawali_counting_flower_game.dart';
+
 import 'deepawali_decorate_diya_game.dart';
 import 'deepawali_drawing_rangoli_game.dart';
 import 'deepawali_finding_diya_game.dart';
 import 'deepawali_finding_star_game.dart';
 import 'deepawali_greeting_card_game.dart';
-import 'deepawali_listening_game.dart';
+
 import 'deepawali_memory_game.dart';
 import 'deepawali_pattern_game.dart';
 import 'deepawali_rangoli_color_game.dart';
@@ -100,10 +99,7 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return EidDeedsGame(activity: activity, module: module);
     case 'eid_iftar':
       return EidIftarGame(activity: activity, module: module);
-    case 'eid_counting':
-      return EidCountingGame(activity: activity, module: module);
-    case 'eid_listening':
-      return EidListeningGame(activity: activity, module: module);
+
     case 'eid_shadow':
       return EidShadowGame(activity: activity, module: module);
     case 'eid_memory':
@@ -136,8 +132,7 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return ChristmasCountingGame(activity: activity, module: module);
     case 'christmas_sorting':
       return ChristmasSortingGame(activity: activity, module: module);
-    case 'christmas_listening':
-      return ChristmasListeningGame(activity: activity, module: module);
+
     case 'christmas_finding':
       return ChristmasFindingGame(activity: activity, module: module);
     case 'christmas_drawing':
@@ -156,16 +151,14 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
     // Deepawali
     case 'deepawali_counting_diya':
       return DeepawaliCountingDiyaGame(activity: activity, module: module);
-    case 'deepawali_counting_flower':
-      return DeepawaliCountingFlowerGame(activity: activity, module: module);
+
     case 'deepawali_sorting_diya':
       return DeepawaliSortingDiyaGame(activity: activity, module: module);
     case 'deepawali_rangoli_color':
       return DeepawaliRangoliColorGame(activity: activity, module: module);
     case 'deepawali_sweet_tray':
       return DeepawaliSweetTrayGame(activity: activity, module: module);
-    case 'deepawali_listening':
-      return DeepawaliListeningGame(activity: activity, module: module);
+
     case 'deepawali_finding_diya':
       return DeepawaliFindingDiyaGame(activity: activity, module: module);
     case 'deepawali_finding_star':
