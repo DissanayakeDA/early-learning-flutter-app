@@ -233,14 +233,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'වෙසක් රාත්රියේ හැංගිලා තියෙන දේවල් හොයාගන්න.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'vesak_drawing',
-        title: 'මගේ වෙසක් කූඩුව',
-        description: 'ඔයා කැමති පාටෙන් වෙසක් කූඩුව ලස්සන කරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'ඔයාගේ වෙසක් කූඩුව පාට කරමු.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'vesak_pattern',
         title: 'තොරණේ රටා',
