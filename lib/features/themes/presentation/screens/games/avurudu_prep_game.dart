@@ -1021,7 +1021,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                             _playAudio('audio/avurudu_prep_arrange_start.mp3');
                           } else if (_stage == 3) {
                             if (_paintStep == 4) {
-                              _playAudio('audio/avurudu_prep_window_prompt.mp4');
+                              _playAudio('audio/avurudu_prep_window_prompt.mp3');
                             } else {
                               _playAudio('audio/avurudu_prep_paint_start.mp3');
                             }
@@ -1280,7 +1280,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                     _playAudio('audio/avurudu_prep_door_painted.mp3');
                                                     await _waitForAudioOrTimeout();
                                                     if (mounted && _paintStep == 4) {
-                                                      _playAudio('audio/avurudu_prep_window_prompt.mp4');
+                                                      _playAudio('audio/avurudu_prep_window_prompt.mp3');
                                                     }
                                                   };
                                                 } else if (_paintStep == 4) {
