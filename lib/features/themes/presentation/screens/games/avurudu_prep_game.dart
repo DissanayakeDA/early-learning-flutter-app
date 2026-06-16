@@ -34,7 +34,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       await _audioPlayer.stop();
       await TtsHelper.stop();
       final actualPath = path == 'audio/avurudu_prep_wrong_color.mp3'
-          ? 'audio/fairy_try_again.mp3'
+          ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
@@ -814,32 +814,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                 children: [
                                   // Roof
                                   GestureDetector(
-                                    onTap: _isBrushAnimating
-                                        ? null
-                                        : () {
-                                            if (_paintStep != 1) {
-                                              _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                              return;
-                                            }
-                                            if (_selectedColor !=
-                                                Colors.redAccent) {
-                                              _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                              return;
-                                            }
-                                            _startBrushAnimation(
-                                              const Alignment(0.0, -0.45),
-                                              Colors.redAccent,
-                                              () {
-                                                setState(() {
-                                                  _roofColor = Colors.redAccent;
-                                                  _roofPainted = true;
-                                                  _paintStep = 2;
-                                                  _selectedColor = null;
-                                                });
-                                                _playAudio('audio/avurudu_prep_roof_painted.mp3');
-                                              },
-                                            );
-                                          },
+                                    onTap: null,
                                     child: ClipPath(
                                       clipper: TriangleClipper(),
                                       child: AnimatedContainer(
@@ -860,38 +835,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                         // Walls
                                         Positioned.fill(
                                           child: GestureDetector(
-                                            onTap: _isBrushAnimating
-                                                ? null
-                                                : () {
-                                                    if (_paintStep < 2) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    if (_paintStep != 2) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    if (_selectedColor !=
-                                                        Colors.amber) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    _startBrushAnimation(
-                                                      const Alignment(
-                                                          0.0, 0.25),
-                                                      Colors.amber,
-                                                      () {
-                                                        setState(() {
-                                                          _wallsColor =
-                                                              Colors.amber;
-                                                          _wallsPainted = true;
-                                                          _paintStep = 3;
-                                                          _selectedColor = null;
-                                                        });
-                                                        _playAudio('audio/avurudu_prep_walls_painted.mp3');
-                                                      },
-                                                    );
-                                                  },
+                                            onTap: null,
                                             child: AnimatedContainer(
                                               duration: const Duration(
                                                   milliseconds: 300),
@@ -917,44 +861,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                           top: 25,
                                           left: 25,
                                           child: GestureDetector(
-                                            onTap: _isBrushAnimating
-                                                ? null
-                                                : () {
-                                                    if (_paintStep < 4) {
-                                                      if (_paintStep == 1) {
-                                                        _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      } else if (_paintStep ==
-                                                          2) {
-                                                        _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      } else {
-                                                        _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      }
-                                                      return;
-                                                    }
-                                                    if (_paintStep != 4) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    if (_selectedColor !=
-                                                        Colors.lightGreen) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    _startBrushAnimation(
-                                                      const Alignment(
-                                                          -0.25, 0.15),
-                                                      Colors.lightGreen,
-                                                      () {
-                                                        setState(() {
-                                                          _windowColor =
-                                                              Colors.lightGreen;
-                                                          _windowPainted = true;
-                                                          _paintStep = 5;
-                                                        });
-                                                        _checkCompletion();
-                                                      },
-                                                    );
-                                                  },
+                                            onTap: null,
                                             child: AnimatedContainer(
                                               duration: const Duration(
                                                   milliseconds: 300),
@@ -996,38 +903,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                           bottom: 0,
                                           right: 25,
                                           child: GestureDetector(
-                                            onTap: _isBrushAnimating
-                                                ? null
-                                                : () {
-                                                    if (_paintStep < 3) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    if (_paintStep != 3) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    if (_selectedColor !=
-                                                        Colors.orangeAccent) {
-                                                      _playAudio('audio/avurudu_prep_wrong_color.mp3');
-                                                      return;
-                                                    }
-                                                    _startBrushAnimation(
-                                                      const Alignment(
-                                                          0.22, 0.32),
-                                                      Colors.orangeAccent,
-                                                      () {
-                                                        setState(() {
-                                                          _doorColor = Colors
-                                                              .orangeAccent;
-                                                          _doorPainted = true;
-                                                          _paintStep = 4;
-                                                          _selectedColor = null;
-                                                        });
-                                                        _playAudio('audio/avurudu_prep_door_painted.mp3');
-                                                      },
-                                                    );
-                                                  },
+                                            onTap: null,
                                             child: AnimatedContainer(
                                               duration: const Duration(
                                                   milliseconds: 300),
@@ -1355,21 +1231,76 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                           _selectedColor == color;
 
                                       return GestureDetector(
-                                        onTap: isUsed
+                                        onTap: isUsed || _isBrushAnimating
                                             ? null
                                             : () {
-                                                setState(() {
-                                                  _selectedColor = color;
-                                                });
-                                                final name =
-                                                    item['name'] as String;
-                                                final cleanName = name
-                                                    .replaceAll(
-                                                        RegExp(
-                                                            r'[^\u0D80-\u0DFF]'),
-                                                        '')
-                                                    .trim();
-                                                // Removed TTS speak to avoid robotic voice
+                                                // Find correct color and target details for current step
+                                                Color? correctColorForStep;
+                                                Alignment? targetAlignment;
+                                                VoidCallback? onComplete;
+
+                                                if (_paintStep == 1) {
+                                                  correctColorForStep = Colors.redAccent;
+                                                  targetAlignment = const Alignment(0.0, -0.45);
+                                                  onComplete = () {
+                                                    setState(() {
+                                                      _roofColor = Colors.redAccent;
+                                                      _roofPainted = true;
+                                                      _paintStep = 2;
+                                                      _selectedColor = null;
+                                                    });
+                                                    _playAudio('audio/avurudu_prep_roof_painted.mp3');
+                                                  };
+                                                } else if (_paintStep == 2) {
+                                                  correctColorForStep = Colors.amber;
+                                                  targetAlignment = const Alignment(0.0, 0.25);
+                                                  onComplete = () {
+                                                    setState(() {
+                                                      _wallsColor = Colors.amber;
+                                                      _wallsPainted = true;
+                                                      _paintStep = 3;
+                                                      _selectedColor = null;
+                                                    });
+                                                    _playAudio('audio/avurudu_prep_walls_painted.mp3');
+                                                  };
+                                                } else if (_paintStep == 3) {
+                                                  correctColorForStep = Colors.orangeAccent;
+                                                  targetAlignment = const Alignment(0.22, 0.32);
+                                                  onComplete = () {
+                                                    setState(() {
+                                                      _doorColor = Colors.orangeAccent;
+                                                      _doorPainted = true;
+                                                      _paintStep = 4;
+                                                      _selectedColor = null;
+                                                    });
+                                                    _playAudio('audio/avurudu_prep_door_painted.mp3');
+                                                  };
+                                                } else if (_paintStep == 4) {
+                                                  correctColorForStep = Colors.lightGreen;
+                                                  targetAlignment = const Alignment(-0.25, 0.15);
+                                                  onComplete = () {
+                                                    setState(() {
+                                                      _windowColor = Colors.lightGreen;
+                                                      _windowPainted = true;
+                                                      _paintStep = 5;
+                                                      _selectedColor = null;
+                                                    });
+                                                    _checkCompletion();
+                                                  };
+                                                }
+
+                                                if (correctColorForStep != null && color == correctColorForStep) {
+                                                  setState(() {
+                                                    _selectedColor = color;
+                                                  });
+                                                  _startBrushAnimation(
+                                                    targetAlignment!,
+                                                    color,
+                                                    onComplete!,
+                                                  );
+                                                } else {
+                                                  _playAudio('audio/avurudu_prep_wrong_color.mp3');
+                                                }
                                               },
                                         child: AnimatedScale(
                                           scale: isSelected ? 1.25 : 1.0,
