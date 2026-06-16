@@ -4,6 +4,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class DrawingPoint {
@@ -52,7 +53,7 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_drawing_rangoli_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -71,10 +72,15 @@ class _DeepawaliDrawingRangoliGameState
     super.dispose();
   }
 
-  String get _speechText => widget.activity.voicePrompt;
+  String get _speechText {
+    if (widget.activity.isCompleted) {
+      return 'ලස්සනයි! ඔයාගේ රංගෝලිය හරිම ලස්සනයි.';
+    }
+    return 'රංගෝලි රටාව ලස්සනට පාට කරමු.';
+  }
 
   void _completeGame() {
-    TtsHelper.speak('ලස්සනයි! ඔයාගේ රංගෝලිය හරිම ලස්සනයි.');
+    ThemeSounds.play('audio/deepawali_drawing_rangoli_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -131,7 +137,13 @@ class _DeepawaliDrawingRangoliGameState
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_drawing_rangoli_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_drawing_rangoli_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

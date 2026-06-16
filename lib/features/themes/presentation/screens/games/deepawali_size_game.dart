@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -38,7 +39,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_size_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -59,9 +60,9 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
 
   String get _speechText {
     if (_placedItems.every((item) => item != null)) {
-      return 'හරිම ලස්සනයි! ඔයා පහන් පිළිවෙළට හැදුවා.';
+      return 'සුපිරි! ඔයා ප්‍රමාණය අනුව පිළිවෙළට තැබීම සාර්ථකව නිම කළා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි පහන් කුඩාම එකේ සිට විශාලම එක දක්වා පිළිවෙළට තබන්න!';
   }
 
   void _onItemDropped(double sizeData, int targetIndex) {
@@ -72,14 +73,14 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
       });
 
       if (_placedItems.every((item) => item != null)) {
-        TtsHelper.speak('හරිම ලස්සනයි! ඔයා පහන් පිළිවෙළට හැදුවා.');
+        ThemeSounds.play('audio/deepawali_size_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. කුඩා එකේ ඉඳන් ලොකු එකට තියන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 
@@ -165,7 +166,13 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_size_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_size_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -77,14 +78,14 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
         _placedItems[target] = item;
       });
       if (_itemsToPlace.isEmpty) {
-        TtsHelper.speak('හරිම ලස්සනයි! නත්තල් ගස ලස්සනට හැඩ කළා.');
+        ThemeSounds.playCorrectVoice();
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('සුපිරි! ඒක හරි තැන.');
+        ThemeSounds.playCorrectVoice();
       }
     } else {
-      TtsHelper.speak('නැවත බලමු.');
+      ThemeSounds.playWrongVoice();
     }
   }
 

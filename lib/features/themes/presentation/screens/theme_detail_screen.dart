@@ -283,8 +283,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
         return '🍚';
       case 'avurudu_elders':
         return '🙏';
-      case 'avurudu_work':
-        return '💼';
+
       case 'avurudu_plant':
         return '🌱';
 
@@ -383,8 +382,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
         return 'assets/images/avurudu_table.jpg';
       case 'avurudu_elders':
         return 'assets/images/avurudu_elders.jpg';
-      case 'avurudu_work':
-        return 'assets/images/avurudu_work.png';
+
       case 'avurudu_plant':
         return 'assets/images/avurudu_plant.png';
       default:

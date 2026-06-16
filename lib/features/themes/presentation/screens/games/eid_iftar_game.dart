@@ -3,6 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidIftarGame extends StatefulWidget {
@@ -55,7 +56,7 @@ class _EidIftarGameState extends State<EidIftarGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_iftar_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -116,13 +117,10 @@ class _EidIftarGameState extends State<EidIftarGame>
     });
 
     if (_isCompleted) {
-      TtsHelper.speak(
-          '🎉 වාව්! නියමයි! ඉෆ්තාර් මේසය සූදානම් කරලා ඉවරයි! දැන් පවුලේ සැමට එකතු වෙලා උපවාසය අවසන් කරන්න පුළුවන්. සුබ රාමසාන් උත්සවයක් වේවා!');
+      ThemeSounds.play('audio/eid_iftar_completed.mp3');
       _successCtrl.forward();
     } else {
-      final foodItem = _iftarFoods.firstWhere((f) => f['id'] == id);
-      TtsHelper.speak(
-          'නියමයි! "${foodItem['label']}" මේසයෙන් තිබ්බා. ඊළඟ ආහාරයත් තියමු!');
+      ThemeSounds.play('audio/eid_iftar_correct.mp3');
     }
   }
 
@@ -234,7 +232,13 @@ class _EidIftarGameState extends State<EidIftarGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  ThemeSounds.play('audio/eid_iftar_completed.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/eid_iftar_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 58,

@@ -4,6 +4,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class PlacedDecoration {
@@ -39,7 +40,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_decorate_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -62,7 +63,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
     if (_placedItems.length >= 5) {
       return 'හරිම ලස්සනයි! ඔයාගේ පහන නියමයි.';
     }
-    return widget.activity.voicePrompt;
+    return 'ඔයාගේ පහන ලස්සනට සරසමු.';
   }
 
   void _onAcceptDecoration(String emoji, Offset localPosition) {
@@ -71,7 +72,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
     });
 
     if (_placedItems.length == 5) {
-      TtsHelper.speak('හරිම ලස්සනයි! ඔයාගේ පහන නියමයි.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -128,7 +129,13 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (_placedItems.length >= 5) {
+                            ThemeSounds.playCorrectVoice();
+                          } else {
+                            ThemeSounds.play('audio/deepawali_decorate_diya_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

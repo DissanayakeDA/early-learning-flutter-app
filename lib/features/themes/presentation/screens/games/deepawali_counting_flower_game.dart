@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -34,7 +35,7 @@ class _DeepawaliCountingFlowerGameState
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_counting_flower_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -55,9 +56,9 @@ class _DeepawaliCountingFlowerGameState
 
   String get _speechText {
     if (_count == _targetCount) {
-      return 'හරිම ලස්සනයි! ඔයා මල් $_targetCount ම ගණන් කළා.';
+      return 'හරිම ලස්සනයි! ඔයා මල් ගණන් කළා.';
     }
-    return widget.activity.voicePrompt;
+    return 'මල් එකින් එක ගණන් කරමු.';
   }
 
   void _onItemTapped(int index) {
@@ -73,7 +74,7 @@ class _DeepawaliCountingFlowerGameState
         widget.activity.isCompleted = true;
         _successCtrl.forward();
         Future.delayed(const Duration(milliseconds: 800), () {
-          TtsHelper.speak('හරිම ලස්සනයි! ඔයා මල් $_targetCount ම ගණන් කළා.');
+          ThemeSounds.play('audio/deepawali_counting_flower_completed.mp3');
         });
       }
     }
@@ -128,7 +129,13 @@ class _DeepawaliCountingFlowerGameState
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (_count == _targetCount) {
+                            ThemeSounds.play('audio/deepawali_counting_flower_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_counting_flower_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
