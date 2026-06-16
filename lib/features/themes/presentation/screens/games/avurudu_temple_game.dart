@@ -141,7 +141,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _stage = 3;
         _showError = false;
       });
-      // Removed TTS speak to avoid robotic voice
+      _playAudio('audio/avurudu_temple_stage3_prompt.mp3');
       _successCtrl.forward(from: 0);
     } else {
       setState(() {
