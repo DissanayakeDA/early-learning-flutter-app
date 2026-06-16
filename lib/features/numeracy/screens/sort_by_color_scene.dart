@@ -5,6 +5,7 @@ import '../models/sort_item.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
@@ -93,6 +94,8 @@ class _SortByColorSceneState extends State<SortByColorScene>
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
     });
+
+    MathDub.sortByColorIntroThenQuiz();
   }
 
   @override
@@ -107,6 +110,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
 
     _attempt.recordDrop(true);
     GameSounds.correct();
+    MathDub.partialCorrect();
 
     if (item.category == SortCategory.colorRed) {
       _redBasket.add(item);
@@ -134,6 +138,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        MathDub.sortByColorEnd();
         Future.delayed(const Duration(milliseconds: 2200), () {
           if (!mounted) return;
           setState(() => _showNextArrow = true);
@@ -189,6 +194,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
     setState(() {
       _subtitle = 'තව වරක් බලමු. මේකේ පාට මොකක්ද?';
     });
+    MathDub.sortByColorWrong();
   }
 
   @override

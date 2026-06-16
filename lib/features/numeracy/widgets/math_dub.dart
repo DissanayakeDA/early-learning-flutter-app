@@ -20,6 +20,18 @@ class MathDub {
     }
   }
 
+  /// Plays [fileName] and waits until playback finishes (or fails).
+  static Future<void> _playAndWait(String fileName) async {
+    try {
+      await _player.stop();
+      final done = _player.onPlayerComplete.first;
+      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await done;
+    } catch (_) {
+      // Audio asset missing or platform audio unavailable — ignore.
+    }
+  }
+
   /// Played when the child opens the "flower count" activity.
   static Future<void> countFlowerIntro() => _play('count_flower.wav');
 
@@ -92,4 +104,113 @@ class MathDub {
 
   /// Played when the activity-complete popup appears, across all activities.
   static Future<void> activityComplete() => _play('activity-complete.wav');
+
+  /// Plays the "counting garden" title clip, then asks the question once it finishes.
+  static Future<void> countMangoIntroThenQuiz() async {
+    await _playAndWait('dub/ganan-kirime-uyana.wav');
+    await _play('dub/dub_120.wav');
+  }
+
+  /// Played when the "count mango" activity is completed successfully.
+  static Future<void> countMangoEnd() => _play('dub/dub_123.wav');
+
+  /// Played on a wrong attempt in the "count mango" activity.
+  static Future<void> countMangoWrong() => _play('dub/dub_124.wav');
+
+  /// Played on any partial-correct step shared across multiple activities.
+  static Future<void> partialCorrect() => _play('dub/dub_122.wav');
+
+  /// Plays the "රටා මාවත" title clip, then asks the quiz question.
+  static Future<void> patternContinueIntroThenQuiz() async {
+    await _playAndWait('dub/rata-mawatha.wav');
+    await _play('dub/dub_130.wav');
+  }
+
+  /// Played when the "pattern continue" activity is completed successfully.
+  static Future<void> patternContinueEnd() => _play('dub/dub_138.wav');
+
+  /// Played on a correct attempt in the "pattern continue" activity.
+  static Future<void> patternContinueCorrect() => _play('dub/dub_131.wav');
+
+  /// Played on a wrong attempt in the "pattern continue" activity.
+  static Future<void> patternContinueWrong() => _play('dub/dub_132.wav');
+
+  /// Asks the "රටාව හරි කරමු" (pattern fix) question.
+  static Future<void> patternFixQuiz() => _play('dub/dub_104.wav');
+
+  /// Played when the "pattern fix" activity is completed successfully.
+  static Future<void> patternFixEnd() => _play('dub/dub_106.wav');
+
+  /// Played on a wrong attempt in the "pattern fix" activity.
+  static Future<void> patternFixWrong() => _play('dub/dub_107.wav');
+
+  /// Asks the "රටාව හදමු" (pattern create) question.
+  static Future<void> patternCreateQuiz() => _play('dub/dub_78.wav');
+
+  /// Played when the "pattern create" activity is completed successfully.
+  static Future<void> patternCreateEnd() => _play('dub/dub_79.wav');
+
+  /// Played on a wrong attempt in the "pattern create" activity.
+  static Future<void> patternCreateWrong() => _play('one-more-time.wav');
+
+  /// Asks the "match number to basket" question.
+  static Future<void> matchNumberQuiz() => _play('dub/dub_143.wav');
+
+  /// Played when the "match number to basket" activity is completed successfully.
+  static Future<void> matchNumberEnd() => _play('dub/dub_144.wav');
+
+  /// Played on a wrong attempt in the "match number to basket" activity.
+  static Future<void> matchNumberWrong() => _play('dub/dub_145.wav');
+
+  /// Plays the "sorting market" intro then both quiz clips once each finishes.
+  static Future<void> sortByColorIntroThenQuiz() async {
+    await _playAndWait('dub/warga-kirime-pola.wav');
+    await _playAndWait('dub/dub_111.wav');
+    await _play('dub/dub_112.wav');
+  }
+
+  /// Played when the "sort by color" activity is completed successfully.
+  static Future<void> sortByColorEnd() => _play('dub/dub_114.wav');
+
+  /// Played on a wrong attempt in the "sort by color" activity.
+  static Future<void> sortByColorWrong() => _play('dub/dub_124.wav');
+
+  /// Asks the "sort by shape" (hada anuwa warga karamu) question.
+  static Future<void> sortByShapeQuiz() => _play('dub/dub_138.wav');
+
+  /// Played on a partial-correct step in the "sort by shape" activity.
+  static Future<void> sortByShapePartialCorrect() => _play('dub/dub_122.wav');
+
+  /// Played when the "sort by shape" activity is completed successfully.
+  static Future<void> sortByShapeEnd() => _play('dub/dub_141.wav');
+
+  /// Played on a wrong attempt in the "sort by shape" activity.
+  static Future<void> sortByShapeWrong() => _play('dub/dub_140.wav');
+
+  /// Plays the "round shape find" intro then asks the question once it finishes.
+  static Future<void> roundShapeIntroThenQuiz() async {
+    await _playAndWait('dub/dub_43.wav');
+    await _play('dub/dub_44.wav');
+  }
+
+  /// Played on a correct tap in the "round shape find" activity.
+  static Future<void> roundShapeCorrect() => _play('dub/dub_60.wav');
+
+  /// Played when the "round shape find" activity is completed successfully.
+  static Future<void> roundShapeEnd() => _play('very-good-end.wav');
+
+  /// Played on a wrong tap in the "round shape find" activity.
+  static Future<void> roundShapeWrong() => _play('dub/dub_62.wav');
+
+  /// Asks the "පූසා මේසය යටට" (position under table) question.
+  static Future<void> positionUnderQuiz() => _play('dub/dub_86.wav');
+
+  /// Played when the "position under table" activity is completed successfully.
+  static Future<void> positionUnderEnd() => _play('dub/dub_88.wav');
+
+  /// Played on a wrong attempt in the "position under table" activity.
+  static Future<void> positionUnderWrong() => _play('dub/dub_89.wav');
+
+  /// Asks the "මල කොළ අතරට දාමු" (position between leaves) question.
+  static Future<void> positionBetweenQuiz() => _play('dub/dub_68.wav');
 }
