@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -46,7 +47,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_finding_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -68,6 +69,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
       HiddenItem(emoji: '🪔', name: 'පහන', position: const Offset(0.8, 0.2)),
       HiddenItem(emoji: '🪔', name: 'පහන', position: const Offset(0.4, 0.8)),
       HiddenItem(emoji: '🪔', name: 'පහන', position: const Offset(0.7, 0.6)),
+      HiddenItem(emoji: '🪔', name: 'පහන', position: const Offset(0.5, 0.45)),
     ];
   }
 
@@ -83,7 +85,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
     if (remaining == 0) {
       return 'සුපිරි! ඔයා හැම පහනක්ම හොයාගත්තා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි රාත්‍රියේ හැංගිලා තියෙන පහන් 5ක් සොයා ගන්න.';
   }
 
   void _onItemTap(HiddenItem item) {
@@ -95,11 +97,11 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම පහනක්ම හොයාගත්තා.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරිම හොඳයි! තව $remaining යි.');
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -156,7 +158,13 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.playCorrectVoice();
+                          } else {
+                            ThemeSounds.play('audio/deepawali_finding_diya_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -210,10 +218,17 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
                     child: Stack(
                       children: [
                         Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
+                          child: GestureDetector(
+                            onTap: () {
+                              if (!isCompleted) {
+                                ThemeSounds.playWrongSkyVoice();
+                              }
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
                             ),
                           ),
                         ),

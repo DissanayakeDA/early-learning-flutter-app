@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -36,7 +37,7 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_sorting_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -57,9 +58,9 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
 
   String get _speechText {
     if (_droppedCount == _totalItems) {
-      return 'හරිම දක්ෂයි! ඔයා පහන් ටික හරි තැනට දැම්මා.';
+      return 'නියමයි! ඔයා පහන් සරසන්න ඕනේ දේවල් විතරක් තෝරලා තැටියට දැම්මා.';
     }
-    return widget.activity.voicePrompt;
+    return 'පහන් ලස්සනට සරසන්න ඕනේ දේවල් විතරක් ම තෝරලා තැටියට දාමු!';
   }
 
   void _onItemDropped(int index) {
@@ -70,11 +71,11 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
       });
 
       if (_droppedCount == _totalItems) {
+        ThemeSounds.play('audio/deepawali_sorting_diya_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම දක්ෂයි! ඔයා පහන් ටික හරි තැනට දැම්මා.');
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     }
   }
@@ -130,7 +131,13 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_sorting_diya_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_sorting_diya_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

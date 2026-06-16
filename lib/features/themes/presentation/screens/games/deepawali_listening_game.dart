@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -69,7 +70,7 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_listening_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -105,7 +106,7 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
     if (_currentQuestionIndex >= _questions.length) {
       return 'හරිම හොඳයි! ඔයා හැම ශබ්දයක්ම හඳුනාගත්තා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි ශබ්දය අහලා හරි පින්තූරය තෝරන්න.';
   }
 
   void _playSound() async {
@@ -116,6 +117,7 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
     });
 
     _boxAnimCtrl.forward().then((_) => _boxAnimCtrl.reverse());
+    await ThemeSounds.stop();
     await TtsHelper.speak(_questions[_currentQuestionIndex].textToSpeak);
 
     setState(() {
@@ -128,7 +130,7 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
 
     final question = _questions[_currentQuestionIndex];
     if (selectedAnswer == question.correctAnswer) {
-      TtsHelper.speak('හරි! ඒක හරි.');
+      ThemeSounds.play('audio/deepawali_listening_correct.mp3');
       setState(() {
         _currentQuestionIndex++;
       });
@@ -136,14 +138,14 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
       if (_currentQuestionIndex >= _questions.length) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම හොඳයි! ඔයා හැම ශබ්දයක්ම හඳුනාගත්තා.');
+        ThemeSounds.play('audio/deepawali_listening_completed.mp3');
       } else {
         Future.delayed(const Duration(seconds: 2), () {
           if (mounted) _playSound();
         });
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. ආයෙත් ශබ්දය අහලා බලන්න.');
+      ThemeSounds.play('audio/deepawali_listening_wrong.mp3');
     }
   }
 
@@ -198,7 +200,13 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_listening_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_listening_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

@@ -4,6 +4,7 @@ import 'dart:math';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -48,7 +49,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -75,9 +76,9 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
 
   String get _speechText {
     if (_cards.every((c) => c.isMatched)) {
-      return 'හරිම දක්ෂයි! ඔයා ඔක්කොම කාඩ් ගැළපුවා.';
+      return 'හරිම විශිෂ්ටයි! ඔයා මතක ක්‍රීඩාව සාර්ථකව අවසන් කළා.';
     }
-    return widget.activity.voicePrompt;
+    return 'එක වගේ කාඩ් දෙක හොයමු.';
   }
 
   void _onCardTap(int index) async {
@@ -97,23 +98,24 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        TtsHelper.speak('හරි!');
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
         });
 
         if (_cards.every((c) => c.isMatched)) {
+          ThemeSounds.play('audio/deepawali_memory_completed.mp3');
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම දක්ෂයි! ඔයා ඔක්කොම කාඩ් ගැළපුවා.');
+        } else {
+          ThemeSounds.playCorrectVoice();
         }
 
         _firstSelectedIndex = null;
         _isProcessing = false;
       } else {
         // No match
-        TtsHelper.speak('නැවත බලමු');
+        ThemeSounds.playWrongVoice();
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
@@ -178,7 +180,13 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_memory_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_memory_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

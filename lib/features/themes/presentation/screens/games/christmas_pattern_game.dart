@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -100,7 +101,7 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
       setState(() {
         _selectedAnswer = selectedAnswer;
       });
-      TtsHelper.speak('හරි! ඒක හරි.');
+      ThemeSounds.playCorrectVoice();
 
       Future.delayed(const Duration(seconds: 1), () {
         if (!mounted) return;
@@ -112,13 +113,13 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
         if (_currentQuestionIndex >= _questions.length) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම හොඳයි! ඔයා රටා ඔක්කොම සම්පූර්ණ කළා.');
         } else {
+          // Play fairy guide sound or simply let the next question display
           TtsHelper.speak(_speechText);
         }
       });
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. ආයෙත් බලන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 

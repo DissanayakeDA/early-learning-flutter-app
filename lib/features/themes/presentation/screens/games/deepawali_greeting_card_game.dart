@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import 'deepawali_grand_finale_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
@@ -38,7 +39,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_greeting_card_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -61,7 +62,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
     if (_sharedItems.length == _itemsToShare.length) {
       return 'ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි සුබපැතුම් පත යාළුවාගේ අතට දෙමු.';
   }
 
   void _onItemShared(String id) {
@@ -72,7 +73,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      TtsHelper.speak('ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.');
+      ThemeSounds.play('audio/deepawali_greeting_card_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -129,7 +130,13 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_greeting_card_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_greeting_card_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

@@ -10,7 +10,6 @@ import 'avurudu_moon_game.dart';
 import 'avurudu_plant_game.dart';
 import 'avurudu_sweets_game.dart';
 import 'avurudu_temple_game.dart';
-import 'avurudu_work_bag_game.dart';
 import 'avurudu_work_game.dart';
 import 'avurudu_prep_game.dart';
 import 'eid_drawing_game.dart';
@@ -84,8 +83,7 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return AvuruduSweetsGame(activity: activity, module: module);
     case 'avurudu_elders':
       return AvuruduEldersGame(activity: activity, module: module);
-    case 'avurudu_work':
-      return AvuruduWorkBagGame(activity: activity, module: module);
+
     case 'avurudu_plant':
       return AvuruduPlantGame(activity: activity, module: module);
 
@@ -184,7 +182,7 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return DeepawaliDrawingRangoliGame(activity: activity, module: module);
     case 'deepawali_decorate_diya':
       return DeepawaliDecorateDiyaGame(activity: activity, module: module);
-    case 'deepawali_greeting_card':
+    case 'deepawali_sharing':
       return DeepawaliGreetingCardGame(activity: activity, module: module);
     default:
       return AvuruduKohaGame(activity: activity, module: module);

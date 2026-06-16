@@ -3,6 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidMoonGame extends StatefulWidget {
@@ -52,7 +53,7 @@ class _EidMoonGameState extends State<EidMoonGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_moon_prompt.mp3');
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -106,8 +107,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       _foundMoon = true;
       _showError = false;
     });
-    TtsHelper.speak(
-        '🎉 වාව්! නියමයි! ඔයා අහසේ තියෙන අඩ හඳ හොයාගත්තා! රාමසාන් මාසය ආරම්භ වෙන්නෙ මේ අඩ සඳ බැලීමෙන්!');
+    ThemeSounds.play('audio/eid_moon_completed.mp3');
     _successCtrl.forward();
   }
 
@@ -117,8 +117,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       _showError = true;
       _errorMsg = '❌ අයියෝ! ඒ "${item['label']}" නෙවෙයි! අඩ හඳ හොයමු!';
     });
-    TtsHelper.speak(
-        'අනේ වැරදියි! ඒ "${item['label']}" නෙවෙයි. අපි අඩ හඳ හොයමු බබෝ.');
+    ThemeSounds.play('audio/eid_moon_wrong.mp3');
     _shakeCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) setState(() => _showError = false);
@@ -265,7 +264,15 @@ class _EidMoonGameState extends State<EidMoonGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_foundMoon) {
+                                  ThemeSounds.play('audio/eid_moon_completed.mp3');
+                                } else if (_showError) {
+                                  ThemeSounds.play('audio/eid_moon_wrong.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/eid_moon_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 65,

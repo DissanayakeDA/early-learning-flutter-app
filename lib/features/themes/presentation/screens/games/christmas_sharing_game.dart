@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import 'christmas_grand_finale_screen.dart';
 import 'dart:math';
@@ -72,9 +73,11 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      TtsHelper.speak('ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
+    } else {
+      ThemeSounds.playCorrectVoice();
     }
   }
 

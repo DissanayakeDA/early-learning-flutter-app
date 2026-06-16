@@ -90,14 +90,7 @@ final List<ThemeModule> themesData = [
             'වැඩිහිටියන්ට බුලත් දීලා ආශිර්වාද ලබා ගමු!',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'avurudu_work',
-        title: 'වැඩට පිටත්වීම',
-        description: 'රැකියාවට යන්න ලෑස්ති වෙමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'ලස්සනට ඇඳලා වැඩට යන්න ලෑස්ති වෙමු!',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'avurudu_plant',
         title: 'පැළයක් සිටුවීම',

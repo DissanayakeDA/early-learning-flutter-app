@@ -66,6 +66,7 @@ flutter:
     - assets/placeholders/
     - assets/letters/sinhala_letters.json
     - assets/videos/
+    - assets/videos/storybook/handwash_storybook/
     - assets/videos/good_habits/
     - assets/videos/story_01/
     - assets/videos/story_02/

@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
@@ -48,7 +49,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
       _matched[key] = false;
     }
 
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -71,7 +72,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     if (_matched.values.every((m) => m)) {
       return 'සුපිරි! ඔයා හැම සෙවණැල්ලක්ම ගැළපුවා.';
     }
-    return widget.activity.voicePrompt;
+    return 'පින්තූරයට ගැළපෙන සෙවණැල්ල තෝරන්න.';
   }
 
   void _onMatch(String item) {
@@ -80,11 +81,11 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     });
 
     if (_matched.values.every((m) => m)) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම සෙවණැල්ලක්ම ගැළපුවා.');
+      ThemeSounds.play('audio/deepawali_shadow_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරි! ඒක ${_items[item]}.');
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -139,7 +140,13 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_shadow_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_shadow_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -179,6 +186,8 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                               }
                               return Draggable<String>(
                                 data: item,
+                                onDraggableCanceled: (_, __) =>
+                                    ThemeSounds.playWrongVoice(),
                                 feedback: Material(
                                   color: Colors.transparent,
                                   child: Text(item,

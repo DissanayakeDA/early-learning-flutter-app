@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -22,6 +23,17 @@ class VesakCountingGame extends StatefulWidget {
 
 class _VesakCountingGameState extends State<VesakCountingGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await TtsHelper.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
   final int targetCount = 5;
   Set<int> _countedLanterns = {};
 
@@ -36,7 +48,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/vesak_counting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -56,6 +68,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   @override
   void dispose() {
     TtsHelper.stop();
+    _audioPlayer.dispose();
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
     super.dispose();
@@ -101,11 +114,11 @@ class _VesakCountingGameState extends State<VesakCountingGame>
     });
 
     if (_countedLanterns.length == targetCount) {
-      TtsHelper.speak('හරිම හොඳයි! ඔයා හොඳට ගණන් කළා.');
+      _playAudio('audio/vesak_counting_complete.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('${_countedLanterns.length}');
+      // Remaining silent on intermediate taps to avoid robotic TTS
     }
   }
 
@@ -196,7 +209,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                     child: Row(
                       children: [
                         GestureDetector(
-                          onTap: () => TtsHelper.speak(_speechText),
+                          onTap: () => _playAudio('audio/vesak_counting_prompt.mp3'),
                           child: Image.asset('assets/images/fairy_guide.png',
                               height: 65,
                               fit: BoxFit.contain,
@@ -385,7 +398,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             ElevatedButton.icon(
-                              onPressed: () => TtsHelper.speak(_speechText),
+                              onPressed: () => _playAudio('audio/vesak_counting_prompt.mp3'),
                               icon: const Icon(Icons.volume_up_rounded),
                               label: const Text('නැවත අහන්න',
                                   style: TextStyle(fontWeight: FontWeight.bold)),

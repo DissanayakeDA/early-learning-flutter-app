@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -34,7 +35,7 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/deepawali_sweet_tray_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -55,9 +56,9 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
 
   String get _speechText {
     if (_droppedCount == _totalItems) {
-      return 'හරිම රසයි! ඔයා රසකැවිලි තැටිය ලස්සනට හැදුවා.';
+      return 'නියමයි! ඔයා දීපාවලි රසකැවිලි තැටිය සාර්ථකව සූදානම් කළා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි මේසයට ලඩ්ඩු සහ රසකැවිලි එකතු කරලා තැටිය සම්පූර්ණ කරමු.';
   }
 
   void _onItemDropped(int index) {
@@ -68,11 +69,11 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       });
 
       if (_droppedCount == _totalItems) {
+        ThemeSounds.play('audio/deepawali_sweet_tray_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම රසයි! ඔයා රසකැවිලි තැටිය ලස්සනට හැදුවා.');
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     }
   }
@@ -128,7 +129,13 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/deepawali_sweet_tray_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/deepawali_sweet_tray_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
