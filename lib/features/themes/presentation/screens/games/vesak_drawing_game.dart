@@ -58,7 +58,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/vesak_drawing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -108,7 +108,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       _initColors();
       _showError = false;
     });
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/vesak_drawing_prompt.mp3');
   }
 
   void _onColorDropped(String part, Color color) {
@@ -211,7 +211,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/vesak_drawing_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

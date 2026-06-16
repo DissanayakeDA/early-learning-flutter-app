@@ -40,7 +40,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/vesak_size_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -167,7 +167,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/vesak_size_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

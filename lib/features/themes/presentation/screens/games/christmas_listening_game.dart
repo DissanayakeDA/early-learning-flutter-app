@@ -8,11 +8,13 @@ import '../../widgets/auto_navigate_overlay.dart';
 
 class SoundQuestion {
   final String textToSpeak;
+  final String? audioPath;
   final String correctAnswer;
   final List<String> options;
 
   SoundQuestion({
     required this.textToSpeak,
+    this.audioPath,
     required this.correctAnswer,
     required this.options,
   });
@@ -46,16 +48,19 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
   final List<SoundQuestion> _questions = [
     SoundQuestion(
       textToSpeak: 'ඩිං ඩිං ඩිං... නත්තල් සීනුව',
+      audioPath: 'audio/christmas_listening_bell.mp3',
       correctAnswer: '🔔',
       options: ['🔔', '🎁', '🎵'],
     ),
     SoundQuestion(
       textToSpeak: 'චිරි චිරි... තෑගි කඩදාසිය',
+      audioPath: 'audio/christmas_listening_gift.mp3',
       correctAnswer: '🎁',
       options: ['🎁', '🚪', '🔔'],
     ),
     SoundQuestion(
       textToSpeak: 'ටොක් ටොක්... කවුද දොරට තට්ටු කරන්නේ?',
+      audioPath: 'audio/christmas_listening_knock.mp3',
       correctAnswer: '🚪',
       options: ['🚪', '🎵', '🎁'],
     ),
@@ -69,7 +74,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/christmas_listening_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -117,7 +122,13 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
     });
 
     _boxAnimCtrl.forward().then((_) => _boxAnimCtrl.reverse());
-    await TtsHelper.speak(_questions[_currentQuestionIndex].textToSpeak);
+    final q = _questions[_currentQuestionIndex];
+    if (q.audioPath != null) {
+      ThemeSounds.play(q.audioPath!);
+      await Future.delayed(const Duration(seconds: 2));
+    } else {
+      await TtsHelper.speak(q.textToSpeak);
+    }
 
     setState(() {
       _isPlayingSound = false;
@@ -129,7 +140,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
 
     final question = _questions[_currentQuestionIndex];
     if (selectedAnswer == question.correctAnswer) {
-      TtsHelper.speak('හරි! ඒක හරි.');
+      ThemeSounds.playCorrectVoice();
       setState(() {
         _currentQuestionIndex++;
       });
@@ -137,7 +148,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
       if (_currentQuestionIndex >= _questions.length) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම හොඳයි! ඔයා හැම ශබ්දයක්ම හඳුනාගත්තා.');
+        ThemeSounds.play('audio/christmas_listening_completed.mp3');
       } else {
         // Automatically play next sound after a short delay
         Future.delayed(const Duration(seconds: 2), () {
@@ -145,7 +156,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
         });
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. ආයෙත් ශබ්දය අහලා බලන්න.');
+      ThemeSounds.play('audio/christmas_listening_wrong.mp3');
     }
   }
 
@@ -201,7 +212,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => ThemeSounds.play('audio/christmas_listening_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

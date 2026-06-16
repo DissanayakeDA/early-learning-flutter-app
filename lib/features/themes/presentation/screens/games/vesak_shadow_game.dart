@@ -50,7 +50,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
       _matched[key] = false;
     }
 
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/vesak_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -141,7 +141,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/vesak_shadow_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

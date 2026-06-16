@@ -48,7 +48,7 @@ class _ChristmasGrandFinaleScreenState extends State<ChristmasGrandFinaleScreen>
   void initState() {
     super.initState();
 
-    TtsHelper.speak('සුපිරි! ඔයා නත්තල් තරු ගමන සම්පූර්ණ කළා.');
+    ThemeSounds.play('audio/christmas_completed.mp3');
 
     _trophyCtrl = AnimationController(
       vsync: this,

@@ -46,7 +46,7 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/christmas_finding_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -95,11 +95,11 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම දෙයක්ම හොයාගත්තා.');
+      ThemeSounds.play('audio/christmas_finding_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරිම හොඳයි! ඒ ${item.name}. තව $remaining යි.');
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -157,7 +157,7 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => ThemeSounds.play('audio/christmas_finding_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
