@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/tap_count_bubble.dart';
 import '../widgets/tap_hint_arrow.dart';
@@ -51,6 +52,8 @@ class _CountMangoSceneState extends State<CountMangoScene>
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
+
+    MathDub.countMangoIntroThenQuiz();
   }
 
   @override
@@ -69,6 +72,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       _countBubble[index] = _tapCount;
       _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
     });
+    MathDub.partialCorrect();
     _attempt.recordTap();
     Future.delayed(const Duration(milliseconds: 950), () {
       if (mounted) setState(() => _countBubble[index] = null);
@@ -88,6 +92,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
+      MathDub.countMangoEnd();
       Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
         setState(() => _showNextArrow = true);
@@ -97,6 +102,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       setState(() {
         _subtitle = 'තව වරක් ගණන් කරමු.';
       });
+      MathDub.countMangoWrong();
     }
   }
 

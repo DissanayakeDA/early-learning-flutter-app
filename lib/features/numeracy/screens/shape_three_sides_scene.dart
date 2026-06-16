@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
@@ -98,6 +99,8 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
+
+    MathDub.roundShapeIntroThenQuiz();
   }
 
   @override
@@ -125,10 +128,13 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       });
       if (_completed) {
         _successCtrl.forward(from: 0);
+        MathDub.roundShapeEnd();
         Future.delayed(const Duration(milliseconds: 2200), () {
           if (!mounted) return;
           setState(() => _showNextArrow = true);
         });
+      } else {
+        MathDub.roundShapeCorrect();
       }
     } else {
       _attempt.recordTap(false);
@@ -136,6 +142,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       setState(() {
         _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
       });
+      MathDub.roundShapeWrong();
     }
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
@@ -51,6 +52,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
 
     _bounceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
+
+    MathDub.patternContinueIntroThenQuiz();
   }
 
   @override
@@ -74,6 +77,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       });
       _successCtrl.forward(from: 0);
       _bounceCtrl.forward(from: 0);
+      MathDub.patternContinueCorrect();
       Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
         setState(() => _showNextArrow = true);
@@ -84,6 +88,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       setState(() {
         _subtitle = 'තව වරක් බලමු. රටාව නැවත බලන්න.';
       });
+      MathDub.patternContinueWrong();
     }
   }
 
