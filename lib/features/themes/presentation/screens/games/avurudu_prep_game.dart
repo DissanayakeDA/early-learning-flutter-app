@@ -1020,7 +1020,11 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                           } else if (_stage == 2) {
                             _playAudio('audio/avurudu_prep_arrange_start.mp3');
                           } else if (_stage == 3) {
-                            _playAudio('audio/avurudu_prep_paint_start.mp3');
+                            if (_paintStep == 4) {
+                              _playAudio('audio/avurudu_prep_window_prompt.mp4');
+                            } else {
+                              _playAudio('audio/avurudu_prep_paint_start.mp3');
+                            }
                           }
                         },
                         child: Container(
@@ -1266,7 +1270,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                 } else if (_paintStep == 3) {
                                                   correctColorForStep = Colors.orangeAccent;
                                                   targetAlignment = const Alignment(0.22, 0.32);
-                                                  onComplete = () {
+                                                  onComplete = () async {
                                                     setState(() {
                                                       _doorColor = Colors.orangeAccent;
                                                       _doorPainted = true;
@@ -1274,6 +1278,10 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _selectedColor = null;
                                                     });
                                                     _playAudio('audio/avurudu_prep_door_painted.mp3');
+                                                    await _waitForAudioOrTimeout();
+                                                    if (mounted && _paintStep == 4) {
+                                                      _playAudio('audio/avurudu_prep_window_prompt.mp4');
+                                                    }
                                                   };
                                                 } else if (_paintStep == 4) {
                                                   correctColorForStep = Colors.lightGreen;
