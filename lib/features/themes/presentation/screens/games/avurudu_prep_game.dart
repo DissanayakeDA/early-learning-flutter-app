@@ -210,11 +210,13 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     });
     if (_cleanedItems.length == _dustItems.length) {
       _playAudio('audio/avurudu_prep_cleaning_done.mp3');
-      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
+      Future.delayed(const Duration(milliseconds: 3200)).then((_) {
         if (mounted && _stage == 1) {
+          _audioPlayer.stop();
           setState(() {
             _stage = 2;
           });
+          _playAudio('audio/avurudu_prep_arrange_start.mp3');
         }
       });
     } else {
@@ -254,8 +256,10 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       });
       _successCtrl.forward();
       _playAudio('audio/avurudu_prep_completed.mp3');
-      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
+      Future.delayed(const Duration(milliseconds: 2000)).then((_) {
         if (mounted) {
+          _audioPlayer.stop();
+          TtsHelper.stop();
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -323,7 +327,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       _playAudio('audio/avurudu_prep_vase_placed.mp3');
     } else if (nextStep == 5) {
       _playAudio('audio/avurudu_prep_paint_start.mp3');
-      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
+      Future.delayed(const Duration(milliseconds: 2800)).then((_) {
         if (mounted && _stage == 2) {
           setState(() {
             _stage = 3;
@@ -637,7 +641,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   String get _speechText {
     if (_stage == 1) {
       if (_cleanedItems.length == _dustItems.length) {
-        return '🧹 නියමයි! දැන් සාලයේ මේස පුටු සකසලා මල් බඳුන තියමු!';
+        return '🧹 නියමයි! සාලය අතුගාලා ඉවරයි!';
       }
       return '🧹 ටොෆී කොළ, ටිෂූ කඩදාසි, මකුළු දැල් අතුගාමු!';
     } else if (_stage == 2) {
@@ -651,7 +655,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       } else if (step == 4) {
         return '🌸 අන්තිමට මල් වාස් එකට මල් ටික දාමු!';
       }
-      return '🎨 නියමයි! සාලය සකස් කරලා ඉවරයි. දැන් ගෙදර පාට කරමු!';
+      return '🎨 නියමයි! සාලය සකස් කරලා ඉවරයි!';
     } else {
       if (_paintStep == 1) {
         return '🎨 වහලය පාට කරමු. වහලය ළඟ තියෙන එරබදු මල් දිහා බලලා, වහලයට රතු පාට තෝරාගන්න!';
