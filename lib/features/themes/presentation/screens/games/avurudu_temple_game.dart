@@ -32,7 +32,10 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+      final actualPath = path == 'audio/avurudu_temple_wrong.mp3'
+          ? 'audio/wrong.mp3'
+          : path;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
