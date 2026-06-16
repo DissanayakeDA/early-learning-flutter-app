@@ -28,6 +28,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   final Set<int> _foundFlowers = {};
   bool _isPlayingKohaAnim = false;
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isTransitioning = false;
 
   Future<void> _playAudio(String path) async {
     try {
@@ -36,6 +37,17 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       await _audioPlayer.play(AssetSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+    }
+  }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
     }
   }
 
@@ -115,7 +127,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     if (_foundFlowers.isEmpty) {
       _playAudio('audio/avurudu_koha_found.mp3');
     } else if (_foundFlowers.length == 1) {
-      _playAudio('audio/correct.mp3');
+      _speakTts('🎶 "කෝ...හූ...!" 🐦 කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් තව එක මලක් හොයන්නකෝ!');
     }
     _kohaBounceCtrl.forward(from: 0).then((_) {
       if (mounted) {
@@ -136,7 +148,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       if (!_foundKoha) {
         _playAudio('audio/avurudu_koha_one_left.mp3');
       } else {
-        _playAudio('audio/correct.mp3');
+        _speakTts('🌸 හරි ෂෝක් බබෝ.. තව එක මලයි!');
       }
     } else if (_foundFlowers.length == 2 && !_foundKoha) {
       _playAudio('audio/avurudu_koha_flowers_found.mp3');
@@ -145,10 +157,27 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   }
 
   void _checkCompletion() {
-    if (_foundKoha && _foundFlowers.length == 2) {
+    if (_foundKoha && _foundFlowers.length == 2 && !_isTransitioning) {
+      setState(() {
+        _isTransitioning = true;
+      });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
       _playAudio('audio/avurudu_koha_completed.mp3');
+
+      _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
     }
   }
 
@@ -672,7 +701,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                               if (!_foundKoha) {
                                 _playAudio('audio/avurudu_koha_one_left.mp3');
                               } else {
-                                _speakTts(_speechText);
+                                _speakTts('🌸 හරි ෂෝක් බබෝ.. තව එක මලයි!');
                               }
                             } else if (_foundFlowers.length == 2 && !_foundKoha) {
                               _playAudio('audio/avurudu_koha_flowers_found.mp3');
@@ -748,15 +777,19 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                           child: SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
+                              onPressed: () {
+                                _audioPlayer.stop();
+                                TtsHelper.stop();
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AvuruduCompletionScreen(
+                                      completedActivity: widget.activity,
+                                      module: widget.module,
+                                    ),
                                   ),
-                                ),
-                              ),
+                                );
+                              },
                               icon: const Icon(Icons.star_rounded, size: 24),
                               label: const Text('නියමයි! ඊළඟට යමු 🎉',
                                   style: TextStyle(

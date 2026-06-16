@@ -174,6 +174,13 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
             });
             _infoPanelController.forward();
             _successController.forward(from: 0.0);
+            
+            // Auto-navigate after a 2.5s delay to allow reading/seeing the explanation
+            Future.delayed(const Duration(milliseconds: 2500), () {
+              if (mounted) {
+                _goToCompletion();
+              }
+            });
           }
         });
       } else {
@@ -206,7 +213,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
 
   void _goToCompletion() {
     if (widget.module != null) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => AvuruduCompletionScreen(

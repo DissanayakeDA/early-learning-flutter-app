@@ -198,6 +198,15 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
             widget.activity.isCompleted = true;
           });
           _successCtrl.forward();
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
         }
       });
     }

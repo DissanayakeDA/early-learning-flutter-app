@@ -176,6 +176,15 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
             widget.activity.isCompleted = true;
           });
           _successCtrl.forward();
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
         }
       });
     } else {

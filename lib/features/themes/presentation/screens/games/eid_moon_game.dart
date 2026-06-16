@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
+import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
@@ -337,40 +338,46 @@ class _EidMoonGameState extends State<EidMoonGame>
                     width: double.infinity,
                     alignment: Alignment.center,
                     child: _foundMoon
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 56,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
+                        ? Stack(
+                            children: [
+                              AutoNavigateOverlay(
+                                  activity: widget.activity, module: widget.module),
+                              ScaleTransition(
+                                scale: _successAnim,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 56,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text(
+                                      'නියමයි! ඊළඟට යමු 🎉',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
-                                  );
-                                },
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text(
-                                  'නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber.shade500,
-                                  foregroundColor: const Color(0xFF1E3C72),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.amber.shade500,
+                                      foregroundColor: const Color(0xFF1E3C72),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      elevation: 6,
+                                    ),
                                   ),
-                                  elevation: 6,
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : Container(
                             padding: const EdgeInsets.symmetric(

@@ -254,6 +254,19 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       });
       _successCtrl.forward();
       _playAudio('audio/avurudu_prep_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
+        if (mounted) {
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
     }
   }
 

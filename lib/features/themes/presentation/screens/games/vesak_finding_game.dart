@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'avurudu_completion_screen.dart';
+import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
@@ -305,39 +306,45 @@ class _VesakFindingGameState extends State<VesakFindingGame>
 
               // --- Bottom Action ---
               if (isCompleted)
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: ScaleTransition(
-                    scale: _successAnim,
-                    child: SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => AvuruduCompletionScreen(
-                                completedActivity: widget.activity,
-                                module: widget.module,
-                              ),
+                Stack(
+                  children: [
+                    AutoNavigateOverlay(
+                        activity: widget.activity, module: widget.module),
+                    Padding(
+                      padding: const EdgeInsets.all(16.0),
+                      child: ScaleTransition(
+                        scale: _successAnim,
+                        child: SizedBox(
+                          width: double.infinity,
+                          child: ElevatedButton.icon(
+                            onPressed: () {
+                              Navigator.pushReplacement(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => AvuruduCompletionScreen(
+                                    completedActivity: widget.activity,
+                                    module: widget.module,
+                                  ),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.star_rounded, size: 24),
+                            label: const Text('ඊළඟට',
+                                style: TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.bold)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFFFFD166),
+                              foregroundColor: const Color(0xFF1E1B4B),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(20)),
+                              elevation: 8,
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.star_rounded, size: 24),
-                        label: const Text('ඊළඟට',
-                            style: TextStyle(
-                                fontSize: 18, fontWeight: FontWeight.bold)),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFD166),
-                          foregroundColor: const Color(0xFF1E1B4B),
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(20)),
-                          elevation: 8,
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ),
             ],
           ),
