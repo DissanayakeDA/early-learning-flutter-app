@@ -8,6 +8,7 @@ import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
+import '../widgets/sel_dub.dart';
 
 class SorryVideoScene extends StatefulWidget {
   const SorryVideoScene({super.key});
@@ -56,6 +57,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
         setState(() {
           _isVideoCompleted = true;
         });
+        _playQuizThenAnsLoop();
       }
     } else if (_isVideoCompleted) {
       // The video has restarted (e.g. after replay) — hide the overlay.
@@ -65,11 +67,20 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
     }
   }
 
+  void _playQuizThenAnsLoop() {
+    SelDub.quizThenAnsLoop(
+      quizFile: 'sorry-quiz.wav',
+      ansLoopFile: 'sorry-ans.wav',
+      isCorrect: () => _isCorrect,
+    );
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_videoListener);
     _controller.dispose();
     _sparkleCtrl.dispose();
+    SelDub.ansLoopStop();
     SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -80,19 +91,26 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
 
+    SelDub.ansLoopStop();
     setState(() {
       _selectedAnswer = answer;
       if (answer == 'sorry') {
         _isCorrect = true;
         _guideText = 'හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.';
         _sparkleCtrl.forward(from: 0);
+        SelDub.playFile('sorry-end.wav');
       } else {
         _guideText = 'තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
+        SelDub.oneMoreTime();
+        Future.delayed(const Duration(milliseconds: 2500), () {
+          if (mounted && !_isCorrect) SelDub.playLoopFile('sorry-ans.wav');
+        });
       }
     });
   }
 
   Future<void> _replay() async {
+    SelDub.ansLoopStop();
     setState(() {
       _isVideoCompleted = false;
       _selectedAnswer = null;

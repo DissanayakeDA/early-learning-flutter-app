@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/app_localizations.dart';
 import 'features/auth/presentation/screens/auth_gate.dart';
 import 'core/services/storage_service.dart';
+import 'core/content/content_flag_service.dart';
 import 'core/config/api_config.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
 
@@ -19,11 +22,17 @@ void main() async {
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  ApiConfig.overrideBaseUrl = 'http://192.168.8.187:3000/api';
+  ApiConfig.overrideBaseUrl = 'http://172.20.10.2:3000/api';
   
   final storage = StorageService();
   await storage.init();
   await TtsHelper.init();
+
+  // Warm the super-admin content flags from local cache so the first screen
+  // already hides any disabled activities; refresh from the backend in the
+  // background (non-blocking, ignores errors when offline / signed out).
+  await ContentFlagService().loadFromCache();
+  unawaited(ContentFlagService().refresh());
 
   runApp(
     ProviderScope(

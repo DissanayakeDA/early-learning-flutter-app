@@ -4,6 +4,7 @@ import '../models/activity_attempt.dart';
 import '../widgets/biscuit_plate.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/next_arrow_button.dart';
@@ -38,6 +39,14 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       correctAnswer:
           4, // Let's use the count as the answer, or right_plate. Let's stick to int 4 for simplicity.
     );
+    _playIntroThenQuiz();
+  }
+
+  void _playIntroThenQuiz() {
+    MathDub.biscuitCompareIntro();
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) MathDub.biscuitQuiz();
+    });
   }
 
   @override
@@ -52,6 +61,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
 
     if (count == 4) {
       GameSounds.correct();
+      MathDub.biscuitEnd();
       setState(() {
         _answered = true;
         _correct = true;
@@ -65,6 +75,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       });
     } else {
       GameSounds.wrong();
+      MathDub.wrongBiscuit();
       setState(() {
         _subtitle = 'තව වරක් බලමු. වැඩි බිස්කට් තියෙන්නේ කොහෙද?';
       });
@@ -95,6 +106,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       _subtitle = 'වැඩි බිස්කට් තියෙන තැටිය තෝරන්න.';
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
+    _playIntroThenQuiz();
   }
 
   @override
