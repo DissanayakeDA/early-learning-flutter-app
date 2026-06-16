@@ -52,6 +52,11 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
   Future<void> _playPrompt() async {
     await _playAudio('audio/avurudu_prep_prompt.mp3');
+    Future.delayed(const Duration(milliseconds: 2000)).then((_) {
+      if (mounted) {
+        _audioPlayer.stop();
+      }
+    });
   }
 
   // Stage 2: Room Arranging State
@@ -639,7 +644,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       if (_cleanedItems.length == _dustItems.length) {
         return '🧹 නියමයි! දැන් සාලයේ මේස පුටු සකසලා මල් බඳුන තියමු!';
       }
-      return '🧹 ටොෆී කොළ, ටිෂූ කඩදාසි, මකුළු දැල් අතුගාමු!';
+      return '🧹 අවුරුද්දට ගෙදර පිරිසිදු කරමු!';
     } else if (_stage == 2) {
       final step = _roomStep;
       if (step == 1) {
@@ -1133,7 +1138,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                       child: GestureDetector(
                         onTap: () {
                           if (_stage == 1) {
-                            _playAudio('audio/avurudu_prep_prompt.mp3');
+                            _playPrompt();
                           } else if (_stage == 2) {
                             _playAudio('audio/avurudu_prep_arrange_start.mp3');
                           } else if (_stage == 3) {
