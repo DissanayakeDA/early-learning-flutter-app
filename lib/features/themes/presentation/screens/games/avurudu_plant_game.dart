@@ -133,7 +133,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     _plants.shuffle();
     _tools.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_plant_prompt.mp3');
+      _playAudio('audio/themes/avurudu_plant_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -191,7 +191,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     setState(() {
       _isTransitioning = true;
     });
-    _playAudio('audio/avurudu_plant_choose_plant.mp3');
+    _playAudio('audio/themes/avurudu_plant_choose_plant.mp3');
     _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
       if (mounted) {
         setState(() {
@@ -208,7 +208,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     setState(() {
       _isTransitioning = true;
     });
-    _playAudio('audio/avurudu_plant_choose_tool.mp3');
+    _playAudio('audio/themes/avurudu_plant_choose_tool.mp3');
     _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
       if (mounted) {
         setState(() {
@@ -231,7 +231,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
       _growCtrl.forward(from: 0);
       _successCtrl.forward();
 
-      _playAudio('audio/avurudu_plant_completed.mp3');
+      _playAudio('audio/themes/avurudu_plant_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
         if (mounted) {
           setState(() {
@@ -375,13 +375,13 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                             onTap: () {
                               if (_isTransitioning) return;
                               if (_isCompleted || _currentStep == 4) {
-                                _playAudio('audio/avurudu_plant_completed.mp3');
+                                _playAudio('audio/themes/avurudu_plant_completed.mp3');
                               } else if (_currentStep == 1) {
-                                _playAudio('audio/avurudu_plant_prompt.mp3');
+                                _playAudio('audio/themes/avurudu_plant_prompt.mp3');
                               } else if (_currentStep == 2) {
-                                _playAudio('audio/avurudu_plant_choose_plant.mp3');
+                                _playAudio('audio/themes/avurudu_plant_choose_plant.mp3');
                               } else if (_currentStep == 3) {
-                                _playAudio('audio/avurudu_plant_choose_tool.mp3');
+                                _playAudio('audio/themes/avurudu_plant_choose_tool.mp3');
                               }
                             },
                             child: Image.asset('assets/images/fairy_guide.png',

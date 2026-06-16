@@ -49,7 +49,7 @@ class _EidCountingGameState extends State<EidCountingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_counting_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_counting_prompt.mp3');
 
     _stars = List.generate(55, (_) => _Star(_rng));
 
@@ -134,7 +134,7 @@ class _EidCountingGameState extends State<EidCountingGame>
     });
 
     if (_countedLanterns.length == targetCount) {
-      ThemeSounds.play('audio/eid_counting_completed.mp3');
+      ThemeSounds.play('audio/themes/eid_counting_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
@@ -375,9 +375,9 @@ class _EidCountingGameState extends State<EidCountingGame>
             GestureDetector(
               onTap: () {
                 if (isCompleted) {
-                  ThemeSounds.play('audio/eid_counting_completed.mp3');
+                  ThemeSounds.play('audio/themes/eid_counting_completed.mp3');
                 } else {
-                  ThemeSounds.play('audio/eid_counting_prompt.mp3');
+                  ThemeSounds.play('audio/themes/eid_counting_prompt.mp3');
                 }
               },
               child: Image.asset(

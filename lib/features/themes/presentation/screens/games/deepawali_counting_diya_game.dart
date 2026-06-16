@@ -36,7 +36,7 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_counting_diya_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -73,7 +73,7 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
         widget.activity.isCompleted = true;
         _successCtrl.forward();
         Future.delayed(const Duration(milliseconds: 800), () {
-          ThemeSounds.play('audio/deepawali_counting_diya_completed.mp3');
+          ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
         });
       } else {
         ThemeSounds.playCorrectDing();
@@ -132,9 +132,9 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
                       GestureDetector(
                         onTap: () {
                           if (_count == _targetCount) {
-                            ThemeSounds.play('audio/deepawali_counting_diya_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_counting_diya_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

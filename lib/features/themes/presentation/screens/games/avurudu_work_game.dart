@@ -28,7 +28,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      final actualPath = path == 'audio/avurudu_work_wrong.mp3'
+      final actualPath = path == 'audio/themes/avurudu_work_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AssetSource(actualPath));
@@ -96,7 +96,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     _shuffledRight = List.from(_rightItems)..shuffle();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_work_prompt.mp3');
+      _playAudio('audio/themes/avurudu_work_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -139,7 +139,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     final allMatched = _matches.length == _leftItems.length;
 
     if (allMatched) {
-      _playAudio('audio/avurudu_work_completed.mp3');
+      _playAudio('audio/themes/avurudu_work_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -171,7 +171,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       _errorMsg = '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
     });
     _shakeCtrl.forward(from: 0);
-    _playAudio('audio/avurudu_work_wrong.mp3');
+    _playAudio('audio/themes/avurudu_work_wrong.mp3');
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
         setState(() => _showError = false);
@@ -510,9 +510,9 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                           GestureDetector(
                             onTap: () {
                               if (_isCompleted) {
-                                _playAudio('audio/avurudu_work_completed.mp3');
+                                _playAudio('audio/themes/avurudu_work_completed.mp3');
                               } else {
-                                _playAudio('audio/avurudu_work_prompt.mp3');
+                                _playAudio('audio/themes/avurudu_work_prompt.mp3');
                               }
                             },
 

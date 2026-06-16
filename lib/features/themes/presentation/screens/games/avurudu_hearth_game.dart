@@ -32,7 +32,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      final actualPath = path == 'audio/avurudu_sort_wrong.mp3'
+      final actualPath = path == 'audio/themes/avurudu_sort_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AssetSource(actualPath));
@@ -84,7 +84,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     super.initState();
     _initGame();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_sort_prompt.mp3');
+      _playAudio('audio/themes/avurudu_sort_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -171,7 +171,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     });
 
     if (allSorted) {
-      _playAudio('audio/avurudu_sort_completed.mp3');
+      _playAudio('audio/themes/avurudu_sort_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
         if (mounted) {
           setState(() {
@@ -200,13 +200,13 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
         if (type == 'firewood') {
           nextActive = 'brick';
-          audioPath = 'audio/avurudu_sort_wood_done.mp3';
+          audioPath = 'audio/themes/avurudu_sort_wood_done.mp3';
         } else if (type == 'brick') {
           nextActive = 'milk';
-          audioPath = 'audio/avurudu_sort_bricks_done.mp3';
+          audioPath = 'audio/themes/avurudu_sort_bricks_done.mp3';
         } else if (type == 'milk') {
           nextActive = 'matchbox';
-          audioPath = 'audio/avurudu_sort_milk_done.mp3';
+          audioPath = 'audio/themes/avurudu_sort_milk_done.mp3';
         }
 
         _playAudio(audioPath);
@@ -230,7 +230,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _showError = true;
       _errorText = '❌ "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!';
     });
-    _playAudio('audio/avurudu_sort_wrong.mp3');
+    _playAudio('audio/themes/avurudu_sort_wrong.mp3');
 
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
@@ -278,7 +278,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         _showError = true;
         _errorText = wrongMsg;
       });
-      _playAudio('audio/avurudu_sort_wrong.mp3');
+      _playAudio('audio/themes/avurudu_sort_wrong.mp3');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -404,17 +404,17 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                           GestureDetector(
                               onTap: () {
                                 if (_isCompleted) {
-                                  _playAudio('audio/avurudu_sort_completed.mp3');
+                                  _playAudio('audio/themes/avurudu_sort_completed.mp3');
                                 } else {
                                   final activeType = _activeSortType;
                                   if (activeType == 'firewood') {
-                                    _playAudio('audio/avurudu_sort_prompt.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_prompt.mp3');
                                   } else if (activeType == 'brick') {
-                                    _playAudio('audio/avurudu_sort_wood_done.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_wood_done.mp3');
                                   } else if (activeType == 'milk') {
-                                    _playAudio('audio/avurudu_sort_bricks_done.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_bricks_done.mp3');
                                   } else if (activeType == 'matchbox') {
-                                    _playAudio('audio/avurudu_sort_milk_done.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_milk_done.mp3');
                                   }
                                 }
                               },

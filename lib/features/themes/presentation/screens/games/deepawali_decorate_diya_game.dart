@@ -40,7 +40,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_decorate_diya_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -133,7 +133,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                           if (_placedItems.length >= 5) {
                             ThemeSounds.playCorrectVoice();
                           } else {
-                            ThemeSounds.play('audio/deepawali_decorate_diya_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

@@ -64,7 +64,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void initState() {
     super.initState();
-    _playAudio('audio/avurudu_koha_prompt.mp3');
+    _playAudio('audio/themes/avurudu_koha_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -118,7 +118,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _isPlayingKohaAnim = true;
     });
     if (_foundFlowers.length < 2) {
-      _playAudio('audio/avurudu_koha_found.mp3');
+      _playAudio('audio/themes/avurudu_koha_found.mp3');
     }
     _kohaBounceCtrl.forward(from: 0).then((_) {
       if (mounted) {
@@ -136,9 +136,9 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundFlowers.add(id);
     });
     if (_foundFlowers.length == 1) {
-      _playAudio('audio/avurudu_koha_one_left.mp3');
+      _playAudio('audio/themes/avurudu_koha_one_left.mp3');
     } else if (_foundFlowers.length == 2 && !_foundKoha) {
-      _playAudio('audio/avurudu_koha_flowers_found.mp3');
+      _playAudio('audio/themes/avurudu_koha_flowers_found.mp3');
     }
     _checkCompletion();
   }
@@ -150,7 +150,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      _playAudio('audio/avurudu_koha_completed.mp3');
+      _playAudio('audio/themes/avurudu_koha_completed.mp3');
 
       Future.delayed(const Duration(milliseconds: 1000)).then((_) {
         if (mounted) {
@@ -683,17 +683,17 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                         GestureDetector(
                           onTap: () {
                             if (!_foundKoha && _foundFlowers.isEmpty) {
-                              _playAudio('audio/avurudu_koha_prompt.mp3');
+                              _playAudio('audio/themes/avurudu_koha_prompt.mp3');
                             } else if (_foundKoha && _foundFlowers.isEmpty) {
-                              _playAudio('audio/avurudu_koha_found.mp3');
+                              _playAudio('audio/themes/avurudu_koha_found.mp3');
                             } else if (_foundFlowers.length == 1) {
-                              _playAudio('audio/avurudu_koha_one_left.mp3');
+                              _playAudio('audio/themes/avurudu_koha_one_left.mp3');
                             } else if (_foundFlowers.length == 2 && !_foundKoha) {
-                              _playAudio('audio/avurudu_koha_flowers_found.mp3');
+                              _playAudio('audio/themes/avurudu_koha_flowers_found.mp3');
                             } else if (_foundKoha && _foundFlowers.length == 2) {
-                              _playAudio('audio/avurudu_koha_completed.mp3');
+                              _playAudio('audio/themes/avurudu_koha_completed.mp3');
                             } else {
-                              _playAudio('audio/avurudu_koha_prompt.mp3');
+                              _playAudio('audio/themes/avurudu_koha_prompt.mp3');
                             }
                           },
                           child: Image.asset('assets/images/fairy_guide.png',

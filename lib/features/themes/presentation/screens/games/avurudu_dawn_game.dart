@@ -103,7 +103,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     super.initState();
     _gameItems.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_dawn_prompt.mp3');
+      _playAudio('audio/themes/avurudu_dawn_prompt.mp3');
     });
 
     _brainBounce = AnimationController(
@@ -232,7 +232,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     });
 
     if (id == 'pot') {
-      _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_pot_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -242,7 +242,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         }
       });
     } else if (id == 'wood') {
-      _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -256,7 +256,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
 
-      _playAudio('audio/avurudu_dawn_completed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
         if (mounted) {
           setState(() {
@@ -418,13 +418,13 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                               onTap: () {
                                 if (_isTransitioning) return;
                                 if (_isCompleted || _droppedItems.length == 3) {
-                                  _playAudio('audio/avurudu_dawn_completed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_completed.mp3');
                                 } else if (_currentStep == 1) {
-                                  _playAudio('audio/avurudu_dawn_prompt.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_prompt.mp3');
                                 } else if (_currentStep == 2) {
-                                  _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_pot_placed.mp3');
                                 } else if (_currentStep == 3) {
-                                  _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
                                 }
                               },
                               child: Image.asset(

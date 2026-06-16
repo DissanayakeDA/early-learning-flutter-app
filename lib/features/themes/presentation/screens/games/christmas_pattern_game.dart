@@ -62,7 +62,7 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/christmas_pattern_prompt.mp3');
+    ThemeSounds.play('audio/themes/christmas_pattern_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -115,7 +115,7 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
           _successCtrl.forward();
         } else {
           // Play fairy guide sound or simply let the next question display
-          ThemeSounds.play('audio/christmas_pattern_prompt.mp3');
+          ThemeSounds.play('audio/themes/christmas_pattern_prompt.mp3');
         }
       });
     } else {
@@ -174,7 +174,7 @@ class _ChristmasPatternGameState extends State<ChristmasPatternGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/christmas_pattern_prompt.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/christmas_pattern_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

@@ -49,7 +49,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    ThemeSounds.play('audio/deepawali_memory_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -104,7 +104,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
         });
 
         if (_cards.every((c) => c.isMatched)) {
-          ThemeSounds.play('audio/deepawali_memory_completed.mp3');
+          ThemeSounds.play('audio/themes/deepawali_memory_completed.mp3');
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
@@ -182,9 +182,9 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_memory_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_memory_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_memory_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_memory_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

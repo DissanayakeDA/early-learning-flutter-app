@@ -48,7 +48,7 @@ class _EidShadowGameState extends State<EidShadowGame>
       _matched[key] = false;
     }
 
-    ThemeSounds.play('audio/eid_shadow_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -80,11 +80,11 @@ class _EidShadowGameState extends State<EidShadowGame>
     });
 
     if (_matched.values.every((m) => m)) {
-      ThemeSounds.play('audio/eid_shadow_completed.mp3');
+      ThemeSounds.play('audio/themes/eid_shadow_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.play('audio/eid_shadow_correct.mp3');
+      ThemeSounds.play('audio/themes/eid_shadow_correct.mp3');
     }
   }
 
@@ -142,9 +142,9 @@ class _EidShadowGameState extends State<EidShadowGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/eid_shadow_completed.mp3');
+                            ThemeSounds.play('audio/themes/eid_shadow_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/eid_shadow_prompt.mp3');
+                            ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

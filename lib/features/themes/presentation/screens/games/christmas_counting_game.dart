@@ -37,7 +37,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/christmas_counting_prompt.mp3');
+    ThemeSounds.play('audio/themes/christmas_counting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -91,11 +91,11 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     });
 
     if (_countedGifts.length == targetCount) {
-      ThemeSounds.play('audio/christmas_counting_completed.mp3');
+      ThemeSounds.play('audio/themes/christmas_counting_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      ThemeSounds.play('audio/christmas_counting_correct.mp3');
+      ThemeSounds.play('audio/themes/christmas_counting_correct.mp3');
     }
   }
 
@@ -193,7 +193,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/christmas_counting_prompt.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/christmas_counting_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

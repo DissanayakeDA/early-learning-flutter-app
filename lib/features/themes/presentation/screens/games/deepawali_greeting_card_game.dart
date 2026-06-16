@@ -39,7 +39,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_greeting_card_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_greeting_card_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -73,7 +73,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      ThemeSounds.play('audio/deepawali_greeting_card_completed.mp3');
+      ThemeSounds.play('audio/themes/deepawali_greeting_card_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -132,9 +132,9 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_greeting_card_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_greeting_card_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_greeting_card_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_greeting_card_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

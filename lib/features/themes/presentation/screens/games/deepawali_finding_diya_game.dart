@@ -47,7 +47,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_finding_diya_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_finding_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -162,7 +162,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
                           if (isCompleted) {
                             ThemeSounds.playCorrectVoice();
                           } else {
-                            ThemeSounds.play('audio/deepawali_finding_diya_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_finding_diya_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

@@ -76,7 +76,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
   @override
   void initState() {
     super.initState();
-    _playAudio('audio/vesak_listening_prompt.mp3');
+    _playAudio('audio/themes/vesak_listening_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -126,11 +126,11 @@ class _VesakListeningGameState extends State<VesakListeningGame>
 
     _boxAnimCtrl.forward().then((_) => _boxAnimCtrl.reverse());
     String qText = _questions[_currentQuestionIndex].textToSpeak;
-    String audioPath = 'audio/vesak_listening_sadhu.mp3';
+    String audioPath = 'audio/themes/vesak_listening_sadhu.mp3';
     if (qText.contains('සීනුව')) {
-      audioPath = 'audio/vesak_listening_bell.mp3';
+      audioPath = 'audio/themes/vesak_listening_bell.mp3';
     } else if (qText.contains('බෙර')) {
-      audioPath = 'audio/vesak_listening_drum.mp3';
+      audioPath = 'audio/themes/vesak_listening_drum.mp3';
     }
     await _playAudio(audioPath);
 
@@ -144,7 +144,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
 
     final question = _questions[_currentQuestionIndex];
     if (selectedAnswer == question.correctAnswer) {
-      _playAudio('audio/vesak_listening_correct.mp3');
+      _playAudio('audio/themes/vesak_listening_correct.mp3');
       setState(() {
         _currentQuestionIndex++;
       });
@@ -152,7 +152,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
       if (_currentQuestionIndex >= _questions.length) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        _playAudio('audio/vesak_listening_complete.mp3');
+        _playAudio('audio/themes/vesak_listening_complete.mp3');
       } else {
         // Automatically play next sound after a short delay
         Future.delayed(const Duration(seconds: 2), () {
@@ -160,7 +160,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
         });
       }
     } else {
-      _playAudio('audio/vesak_listening_wrong.mp3');
+      _playAudio('audio/themes/vesak_listening_wrong.mp3');
     }
   }
 
@@ -211,7 +211,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => _playAudio('audio/vesak_listening_prompt.mp3'),
+                        onTap: () => _playAudio('audio/themes/vesak_listening_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

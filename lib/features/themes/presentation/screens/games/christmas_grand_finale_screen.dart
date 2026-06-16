@@ -48,7 +48,7 @@ class _ChristmasGrandFinaleScreenState extends State<ChristmasGrandFinaleScreen>
   void initState() {
     super.initState();
 
-    ThemeSounds.play('audio/christmas_completed.mp3');
+    ThemeSounds.play('audio/themes/christmas_completed.mp3');
 
     _trophyCtrl = AnimationController(
       vsync: this,

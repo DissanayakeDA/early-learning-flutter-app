@@ -58,7 +58,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   @override
   void initState() {
     super.initState();
-    _playAudio('audio/vesak_finding_prompt.mp3');
+    _playAudio('audio/themes/vesak_finding_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -110,11 +110,11 @@ class _VesakFindingGameState extends State<VesakFindingGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      _playAudio('audio/vesak_finding_correct.mp3');
+      _playAudio('audio/themes/vesak_finding_correct.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      _playAudio('audio/vesak_finding_correct.mp3');
+      _playAudio('audio/themes/vesak_finding_correct.mp3');
     }
   }
 
@@ -167,7 +167,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => _playAudio('audio/vesak_finding_prompt.mp3'),
+                        onTap: () => _playAudio('audio/themes/vesak_finding_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

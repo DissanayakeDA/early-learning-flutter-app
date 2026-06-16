@@ -67,7 +67,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   void initState() {
     super.initState();
     _itemsToPlace.shuffle();
-    _playAudio('audio/vesak_sorting_prompt.mp3');
+    _playAudio('audio/themes/vesak_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -101,14 +101,14 @@ class _VesakSortingGameState extends State<VesakSortingGame>
         _placedItems[target]!.add(item);
       });
       if (_itemsToPlace.isEmpty) {
-        _playAudio('audio/vesak_sorting_complete.mp3');
+        _playAudio('audio/themes/vesak_sorting_complete.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        _playAudio('audio/vesak_sorting_correct.mp3');
+        _playAudio('audio/themes/vesak_sorting_correct.mp3');
       }
     } else {
-      _playAudio('audio/vesak_sorting_wrong.mp3');
+      _playAudio('audio/themes/vesak_sorting_wrong.mp3');
     }
   }
 
@@ -161,7 +161,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => _playAudio('audio/vesak_sorting_prompt.mp3'),
+                        onTap: () => _playAudio('audio/themes/vesak_sorting_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

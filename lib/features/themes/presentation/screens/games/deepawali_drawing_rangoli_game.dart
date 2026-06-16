@@ -53,7 +53,7 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_drawing_rangoli_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -80,7 +80,7 @@ class _DeepawaliDrawingRangoliGameState
   }
 
   void _completeGame() {
-    ThemeSounds.play('audio/deepawali_drawing_rangoli_completed.mp3');
+    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -139,9 +139,9 @@ class _DeepawaliDrawingRangoliGameState
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_drawing_rangoli_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_drawing_rangoli_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

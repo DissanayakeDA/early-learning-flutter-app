@@ -105,7 +105,7 @@ class _EidListeningGameState extends State<EidListeningGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_listening_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_listening_prompt.mp3');
 
     _stars = List.generate(65, (_) => _NightStar(_rng));
     _lanterns = List.generate(6, (_) => _FloatingLantern(_rng));
@@ -204,7 +204,7 @@ class _EidListeningGameState extends State<EidListeningGame>
     });
 
     if (correct) {
-      ThemeSounds.play('audio/eid_listening_correct.mp3');
+      ThemeSounds.play('audio/themes/eid_listening_correct.mp3');
       await Future.delayed(const Duration(milliseconds: 700));
       if (!mounted) return;
 
@@ -221,7 +221,7 @@ class _EidListeningGameState extends State<EidListeningGame>
 
       if (_isCompleted) {
         widget.activity.isCompleted = true;
-        ThemeSounds.play('audio/eid_listening_completed.mp3');
+        ThemeSounds.play('audio/themes/eid_listening_completed.mp3');
         _successCtrl.forward();
       } else {
         _optionsCtrl.reset();
@@ -230,7 +230,7 @@ class _EidListeningGameState extends State<EidListeningGame>
         if (mounted) _playSound();
       }
     } else {
-      ThemeSounds.play('audio/eid_listening_wrong.mp3');
+      ThemeSounds.play('audio/themes/eid_listening_wrong.mp3');
       await Future.delayed(const Duration(milliseconds: 700));
       if (mounted) setState(() { _selectedOption = null; _wasCorrect = null; });
     }
@@ -410,8 +410,8 @@ class _EidListeningGameState extends State<EidListeningGame>
           children: [
             GestureDetector(
               onTap: () => _isCompleted
-                  ? ThemeSounds.play('audio/eid_listening_completed.mp3')
-                  : ThemeSounds.play('audio/eid_listening_prompt.mp3'),
+                  ? ThemeSounds.play('audio/themes/eid_listening_completed.mp3')
+                  : ThemeSounds.play('audio/themes/eid_listening_prompt.mp3'),
               child: Image.asset(
                 'assets/images/fairy_guide.png',
                 height: 56,

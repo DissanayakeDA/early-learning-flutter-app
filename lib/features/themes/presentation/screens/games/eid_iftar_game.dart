@@ -78,7 +78,7 @@ class _EidIftarGameState extends State<EidIftarGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_iftar_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
 
     _stars = List.generate(60, (_) => _StarParticle(_rng));
 
@@ -172,10 +172,10 @@ class _EidIftarGameState extends State<EidIftarGame>
       _showError = false;
     });
     if (_isCompleted) {
-      ThemeSounds.play('audio/eid_iftar_completed.mp3');
+      ThemeSounds.play('audio/themes/eid_iftar_completed.mp3');
       _successCtrl.forward();
     } else {
-      ThemeSounds.play('audio/eid_iftar_correct.mp3');
+      ThemeSounds.play('audio/themes/eid_iftar_correct.mp3');
     }
   }
 
@@ -446,9 +446,9 @@ class _EidIftarGameState extends State<EidIftarGame>
                 GestureDetector(
                   onTap: () {
                     if (_isCompleted) {
-                      ThemeSounds.play('audio/eid_iftar_completed.mp3');
+                      ThemeSounds.play('audio/themes/eid_iftar_completed.mp3');
                     } else {
-                      ThemeSounds.play('audio/eid_iftar_prompt.mp3');
+                      ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
                     }
                   },
                   child: Image.asset(

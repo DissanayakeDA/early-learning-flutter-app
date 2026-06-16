@@ -32,7 +32,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      final actualPath = path == 'audio/avurudu_temple_wrong.mp3'
+      final actualPath = path == 'audio/themes/avurudu_temple_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AssetSource(actualPath));
@@ -87,7 +87,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     _lampNumberOptions.shuffle();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_temple_prompt.mp3');
+      _playAudio('audio/themes/avurudu_temple_prompt.mp3');
     });
 
     _brainBounce = AnimationController(
@@ -141,7 +141,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _stage = 3;
         _showError = false;
       });
-      _playAudio('audio/avurudu_temple_stage3_prompt.mp3');
+      _playAudio('audio/themes/avurudu_temple_stage3_prompt.mp3');
       _successCtrl.forward(from: 0);
     } else {
       setState(() {
@@ -149,7 +149,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _errorMsg = '❌ අයියෝ වැරදියි! පහන් කීයක් තියෙනවද කියලා ආයෙත් බලමු!';
       });
       _shakeCtrl.forward(from: 0);
-      _playAudio('audio/avurudu_temple_wrong.mp3');
+      _playAudio('audio/themes/avurudu_temple_wrong.mp3');
       Future.delayed(const Duration(seconds: 3), () {
         if (mounted) {
           setState(() {
@@ -162,7 +162,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
 
   void _checkStage2Completion() {
     if (_lampsLit[0] && _lampsLit[1] && _lampsLit[2]) {
-      _playAudio('audio/avurudu_temple_completed.mp3');
+      _playAudio('audio/themes/avurudu_temple_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 8).then((_) {
         if (mounted) {
           setState(() {
@@ -377,9 +377,9 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                       child: GestureDetector(
                         onTap: () {
                           if (_isCompleted) {
-                            _playAudio('audio/avurudu_temple_completed.mp3');
+                            _playAudio('audio/themes/avurudu_temple_completed.mp3');
                           } else {
-                            _playAudio('audio/avurudu_temple_prompt.mp3');
+                            _playAudio('audio/themes/avurudu_temple_prompt.mp3');
                           }
                         },
 

@@ -27,7 +27,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      final actualPath = path == 'audio/avurudu_elders_wrong_grandma.mp3'
+      final actualPath = path == 'audio/themes/avurudu_elders_wrong_grandma.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AssetSource(actualPath));
@@ -68,7 +68,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_elders_prompt.mp3');
+      _playAudio('audio/themes/avurudu_elders_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -102,7 +102,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     });
 
     _successCtrl.forward(from: 0);
-    _playAudio('audio/avurudu_elders_give_grandma.mp3');
+    _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
     _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
       if (mounted && _currentStep == 1) {
         setState(() {
@@ -120,11 +120,11 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       setState(() {
         _offeredToAchchi = true;
       });
-      _playAudio('audio/avurudu_elders_grandma_given.mp3');
+      _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
       _successCtrl.forward(from: 0);
     } else if (grandparent == 'siya') {
       if (!_offeredToAchchi) {
-        _playAudio('audio/avurudu_elders_wrong_grandma.mp3');
+        _playAudio('audio/themes/avurudu_elders_wrong_grandma.mp3');
         return;
       }
       if (_offeredToSiya) return;
@@ -133,7 +133,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       });
 
       _successCtrl.forward(from: 0);
-      _playAudio('audio/avurudu_elders_completed.mp3');
+      _playAudio('audio/themes/avurudu_elders_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -256,14 +256,14 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                         GestureDetector(
                             onTap: () {
                               if (_isCompleted) {
-                                _playAudio('audio/avurudu_elders_completed.mp3');
+                                _playAudio('audio/themes/avurudu_elders_completed.mp3');
                               } else if (_currentStep == 1) {
-                                _playAudio('audio/avurudu_elders_prompt.mp3');
+                                _playAudio('audio/themes/avurudu_elders_prompt.mp3');
                               } else {
                                 if (!_offeredToAchchi) {
-                                  _playAudio('audio/avurudu_elders_give_grandma.mp3');
+                                  _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
                                 } else {
-                                  _playAudio('audio/avurudu_elders_grandma_given.mp3');
+                                  _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
                                 }
                               }
                             },

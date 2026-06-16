@@ -49,7 +49,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
       _matched[key] = false;
     }
 
-    ThemeSounds.play('audio/deepawali_shadow_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -81,7 +81,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     });
 
     if (_matched.values.every((m) => m)) {
-      ThemeSounds.play('audio/deepawali_shadow_completed.mp3');
+      ThemeSounds.play('audio/themes/deepawali_shadow_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
@@ -142,9 +142,9 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_shadow_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_shadow_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_shadow_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_shadow_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

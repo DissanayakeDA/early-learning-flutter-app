@@ -35,7 +35,7 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_sweet_tray_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_sweet_tray_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -69,7 +69,7 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       });
 
       if (_droppedCount == _totalItems) {
-        ThemeSounds.play('audio/deepawali_sweet_tray_completed.mp3');
+        ThemeSounds.play('audio/themes/deepawali_sweet_tray_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
@@ -131,9 +131,9 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_sweet_tray_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_sweet_tray_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_sweet_tray_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_sweet_tray_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

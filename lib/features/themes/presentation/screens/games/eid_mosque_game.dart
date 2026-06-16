@@ -49,7 +49,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_mosque_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -112,10 +112,10 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       });
 
       if (_isCompleted) {
-        ThemeSounds.play('audio/eid_mosque_completed.mp3');
+        ThemeSounds.play('audio/themes/eid_mosque_completed.mp3');
         _successCtrl.forward();
       } else {
-        ThemeSounds.play('audio/eid_mosque_placed.mp3');
+        ThemeSounds.play('audio/themes/eid_mosque_placed.mp3');
       }
     } else {
       setState(() {
@@ -255,9 +255,9 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                             GestureDetector(
                               onTap: () {
                                 if (_isCompleted) {
-                                  ThemeSounds.play('audio/eid_mosque_completed.mp3');
+                                  ThemeSounds.play('audio/themes/eid_mosque_completed.mp3');
                                 } else {
-                                  ThemeSounds.play('audio/eid_mosque_prompt.mp3');
+                                  ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
                                 }
                               },
                               child: Image.asset(

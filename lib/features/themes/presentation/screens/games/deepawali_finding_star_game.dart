@@ -48,7 +48,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/avurudu_moon_next_star.mp3');
+    ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -169,7 +169,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
                           if (remaining == 0) {
                             ThemeSounds.playCorrectVoice();
                           } else {
-                            ThemeSounds.play('audio/avurudu_moon_next_star.mp3');
+                            ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

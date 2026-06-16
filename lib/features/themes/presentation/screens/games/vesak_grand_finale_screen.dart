@@ -48,7 +48,7 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
   void initState() {
     super.initState();
 
-    ThemeSounds.play('audio/vesak_completed.mp3');
+    ThemeSounds.play('audio/themes/vesak_completed.mp3');
 
     _trophyCtrl = AnimationController(
       vsync: this,

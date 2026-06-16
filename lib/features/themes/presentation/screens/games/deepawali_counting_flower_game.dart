@@ -35,7 +35,7 @@ class _DeepawaliCountingFlowerGameState
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_counting_flower_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_counting_flower_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -74,7 +74,7 @@ class _DeepawaliCountingFlowerGameState
         widget.activity.isCompleted = true;
         _successCtrl.forward();
         Future.delayed(const Duration(milliseconds: 800), () {
-          ThemeSounds.play('audio/deepawali_counting_flower_completed.mp3');
+          ThemeSounds.play('audio/themes/deepawali_counting_flower_completed.mp3');
         });
       }
     }
@@ -131,9 +131,9 @@ class _DeepawaliCountingFlowerGameState
                       GestureDetector(
                         onTap: () {
                           if (_count == _targetCount) {
-                            ThemeSounds.play('audio/deepawali_counting_flower_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_counting_flower_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_counting_flower_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_counting_flower_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

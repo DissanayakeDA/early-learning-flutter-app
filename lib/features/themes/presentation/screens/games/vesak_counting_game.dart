@@ -49,7 +49,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   @override
   void initState() {
     super.initState();
-    _playAudio('audio/vesak_counting_prompt.mp3');
+    _playAudio('audio/themes/vesak_counting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -115,7 +115,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
     });
 
     if (_countedLanterns.length == targetCount) {
-      _playAudio('audio/vesak_counting_complete.mp3');
+      _playAudio('audio/themes/vesak_counting_complete.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
@@ -210,7 +210,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                     child: Row(
                       children: [
                         GestureDetector(
-                          onTap: () => _playAudio('audio/vesak_counting_prompt.mp3'),
+                          onTap: () => _playAudio('audio/themes/vesak_counting_prompt.mp3'),
                           child: Image.asset('assets/images/fairy_guide.png',
                               height: 65,
                               fit: BoxFit.contain,
@@ -407,7 +407,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             ElevatedButton.icon(
-                              onPressed: () => _playAudio('audio/vesak_counting_prompt.mp3'),
+                              onPressed: () => _playAudio('audio/themes/vesak_counting_prompt.mp3'),
                               icon: const Icon(Icons.volume_up_rounded),
                               label: const Text('නැවත අහන්න',
                                   style: TextStyle(fontWeight: FontWeight.bold)),

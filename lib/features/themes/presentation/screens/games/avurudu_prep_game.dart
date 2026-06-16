@@ -33,7 +33,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      final actualPath = path == 'audio/avurudu_prep_wrong_color.mp3'
+      final actualPath = path == 'audio/themes/avurudu_prep_wrong_color.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AssetSource(actualPath));
@@ -54,7 +54,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   }
 
   Future<void> _playPrompt() async {
-    await _playAudio('audio/avurudu_prep_prompt.mp4');
+    await _playAudio('audio/themes/avurudu_prep_prompt.mp4');
   }
 
   // Stage 2: Room Arranging State
@@ -212,14 +212,14 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       _cleanedItems.add(id);
     });
     if (_cleanedItems.length == _dustItems.length) {
-      _playAudio('audio/avurudu_prep_cleaning_done.mp3');
+      _playAudio('audio/themes/avurudu_prep_cleaning_done.mp3');
       Future.delayed(const Duration(milliseconds: 3200)).then((_) {
         if (mounted && _stage == 1) {
           _audioPlayer.stop();
           setState(() {
             _stage = 2;
           });
-          _playAudio('audio/avurudu_prep_arrange_start.mp3');
+          _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
         }
       });
     } else {
@@ -258,7 +258,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         widget.activity.isCompleted = true;
       });
       _successCtrl.forward();
-      _playAudio('audio/avurudu_prep_completed.mp3');
+      _playAudio('audio/themes/avurudu_prep_completed.mp3');
       Future.delayed(const Duration(milliseconds: 2000)).then((_) {
         if (mounted) {
           _audioPlayer.stop();
@@ -297,7 +297,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   void _onRoomItemPlaced(String id) {
     final step = _roomStep;
     if (step == 1 && id != 'left_chair') {
-      _playAudio('audio/avurudu_prep_arrange_start.mp3');
+      _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
       return;
     }
     if (step == 2 && id != 'right_chair') {
@@ -323,13 +323,13 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
     final nextStep = _roomStep;
     if (nextStep == 2) {
-      _playAudio('audio/avurudu_prep_left_chair_placed.mp3');
+      _playAudio('audio/themes/avurudu_prep_left_chair_placed.mp3');
     } else if (nextStep == 3) {
-      _playAudio('audio/avurudu_prep_chairs_placed.mp3');
+      _playAudio('audio/themes/avurudu_prep_chairs_placed.mp3');
     } else if (nextStep == 4) {
-      _playAudio('audio/avurudu_prep_vase_placed.mp3');
+      _playAudio('audio/themes/avurudu_prep_vase_placed.mp3');
     } else if (nextStep == 5) {
-      _playAudio('audio/avurudu_prep_paint_start.mp3');
+      _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
       Future.delayed(const Duration(milliseconds: 2800)).then((_) {
         if (mounted && _stage == 2) {
           setState(() {
@@ -1018,12 +1018,12 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                           if (_stage == 1) {
                             _playPrompt();
                           } else if (_stage == 2) {
-                            _playAudio('audio/avurudu_prep_arrange_start.mp3');
+                            _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
                           } else if (_stage == 3) {
                             if (_paintStep == 4) {
-                              _playAudio('audio/avurudu_prep_window_prompt.mp3');
+                              _playAudio('audio/themes/avurudu_prep_window_prompt.mp3');
                             } else {
-                              _playAudio('audio/avurudu_prep_paint_start.mp3');
+                              _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
                             }
                           }
                         },
@@ -1253,7 +1253,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _paintStep = 2;
                                                       _selectedColor = null;
                                                     });
-                                                    _playAudio('audio/avurudu_prep_roof_painted.mp3');
+                                                    _playAudio('audio/themes/avurudu_prep_roof_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 2) {
                                                   correctColorForStep = Colors.amber;
@@ -1265,7 +1265,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _paintStep = 3;
                                                       _selectedColor = null;
                                                     });
-                                                    _playAudio('audio/avurudu_prep_walls_painted.mp3');
+                                                    _playAudio('audio/themes/avurudu_prep_walls_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 3) {
                                                   correctColorForStep = Colors.orangeAccent;
@@ -1277,10 +1277,10 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                       _paintStep = 4;
                                                       _selectedColor = null;
                                                     });
-                                                    _playAudio('audio/avurudu_prep_door_painted.mp3');
+                                                    _playAudio('audio/themes/avurudu_prep_door_painted.mp3');
                                                     await _waitForAudioOrTimeout();
                                                     if (mounted && _paintStep == 4) {
-                                                      _playAudio('audio/avurudu_prep_window_prompt.mp3');
+                                                      _playAudio('audio/themes/avurudu_prep_window_prompt.mp3');
                                                     }
                                                   };
                                                 } else if (_paintStep == 4) {
@@ -1307,7 +1307,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                                     onComplete!,
                                                   );
                                                 } else {
-                                                  _playAudio('audio/avurudu_prep_wrong_color.mp3');
+                                                  _playAudio('audio/themes/avurudu_prep_wrong_color.mp3');
                                                 }
                                               },
                                         child: AnimatedScale(

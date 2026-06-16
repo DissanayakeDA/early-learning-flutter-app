@@ -27,7 +27,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      final actualPath = path == 'audio/avurudu_sweets_wrong.mp3'
+      final actualPath = path == 'audio/themes/avurudu_sweets_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AssetSource(actualPath));
@@ -82,7 +82,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_sweets_prompt.mp3');
+      _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -149,7 +149,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
           }
         });
       } else {
-        _playAudio('audio/avurudu_sweets_completed.mp3');
+        _playAudio('audio/themes/avurudu_sweets_completed.mp3');
         _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
           if (mounted) {
             setState(() {
@@ -178,7 +178,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         _selectedWrongAnswer = option;
       });
       _shakeCtrl.forward(from: 0);
-      _playAudio('audio/avurudu_sweets_wrong.mp3');
+      _playAudio('audio/themes/avurudu_sweets_wrong.mp3');
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           setState(() {
@@ -393,9 +393,9 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                           GestureDetector(
                             onTap: () {
                               if (_isCompleted) {
-                                _playAudio('audio/avurudu_sweets_completed.mp3');
+                                _playAudio('audio/themes/avurudu_sweets_completed.mp3');
                               } else {
-                                _playAudio('audio/avurudu_sweets_prompt.mp3');
+                                _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
                               }
                             },
                             child: Image.asset('assets/images/fairy_guide.png',

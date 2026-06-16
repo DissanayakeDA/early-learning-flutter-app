@@ -39,7 +39,7 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/christmas_sharing_prompt.mp3');
+    ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -132,7 +132,7 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/christmas_sharing_prompt.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

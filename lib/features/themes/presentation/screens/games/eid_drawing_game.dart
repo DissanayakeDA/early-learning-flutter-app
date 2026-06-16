@@ -58,7 +58,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_drawing_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -97,7 +97,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   String get _speechText => widget.activity.voicePrompt;
 
   void _completeGame() {
-    ThemeSounds.play('audio/eid_drawing_completed.mp3');
+    ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -108,7 +108,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       _initColors();
       _showError = false;
     });
-    ThemeSounds.play('audio/eid_drawing_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
   }
 
   void _onColorDropped(String part, Color color) {
@@ -125,7 +125,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       setState(() {
         _showError = true;
       });
-      ThemeSounds.play('audio/eid_drawing_wrong.mp3');
+      ThemeSounds.play('audio/themes/eid_drawing_wrong.mp3');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -146,7 +146,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      ThemeSounds.play('audio/eid_drawing_correct.mp3');
+      ThemeSounds.play('audio/themes/eid_drawing_correct.mp3');
     }
   }
 
@@ -156,7 +156,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      ThemeSounds.play('audio/eid_drawing_incomplete.mp3');
+      ThemeSounds.play('audio/themes/eid_drawing_incomplete.mp3');
     }
   }
 
@@ -213,9 +213,9 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                       GestureDetector(
                         onTap: () {
                           if (widget.activity.isCompleted) {
-                            ThemeSounds.play('audio/eid_drawing_completed.mp3');
+                            ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/eid_drawing_prompt.mp3');
+                            ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

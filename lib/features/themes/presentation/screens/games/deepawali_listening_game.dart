@@ -70,7 +70,7 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_listening_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_listening_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -130,7 +130,7 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
 
     final question = _questions[_currentQuestionIndex];
     if (selectedAnswer == question.correctAnswer) {
-      ThemeSounds.play('audio/deepawali_listening_correct.mp3');
+      ThemeSounds.play('audio/themes/deepawali_listening_correct.mp3');
       setState(() {
         _currentQuestionIndex++;
       });
@@ -138,14 +138,14 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
       if (_currentQuestionIndex >= _questions.length) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        ThemeSounds.play('audio/deepawali_listening_completed.mp3');
+        ThemeSounds.play('audio/themes/deepawali_listening_completed.mp3');
       } else {
         Future.delayed(const Duration(seconds: 2), () {
           if (mounted) _playSound();
         });
       }
     } else {
-      ThemeSounds.play('audio/deepawali_listening_wrong.mp3');
+      ThemeSounds.play('audio/themes/deepawali_listening_wrong.mp3');
     }
   }
 
@@ -202,9 +202,9 @@ class _DeepawaliListeningGameState extends State<DeepawaliListeningGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_listening_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_listening_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_listening_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_listening_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

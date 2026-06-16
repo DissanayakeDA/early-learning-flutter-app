@@ -62,7 +62,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_pattern_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -113,7 +113,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
-          ThemeSounds.play('audio/deepawali_pattern_prompt.mp3');
+          ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
         }
       });
     } else {
@@ -176,7 +176,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                           if (isCompleted) {
                             ThemeSounds.playCorrectVoice();
                           } else {
-                            ThemeSounds.play('audio/deepawali_pattern_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

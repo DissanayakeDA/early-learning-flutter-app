@@ -50,7 +50,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    ThemeSounds.play('audio/vesak_memory_prompt.mp3');
+    ThemeSounds.play('audio/themes/vesak_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -180,7 +180,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/vesak_memory_prompt.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/vesak_memory_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

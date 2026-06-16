@@ -48,7 +48,7 @@ class _EidMemoryGameState extends State<EidMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    ThemeSounds.play('audio/eid_memory_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -103,18 +103,18 @@ class _EidMemoryGameState extends State<EidMemoryGame>
         });
 
         if (_cards.every((c) => c.isMatched)) {
-          ThemeSounds.play('audio/eid_memory_completed.mp3');
+          ThemeSounds.play('audio/themes/eid_memory_completed.mp3');
           widget.activity.isCompleted = true;
           _successCtrl.forward();
         } else {
-          ThemeSounds.play('audio/eid_memory_correct.mp3');
+          ThemeSounds.play('audio/themes/eid_memory_correct.mp3');
         }
 
         _firstSelectedIndex = null;
         _isProcessing = false;
       } else {
         // No match
-        ThemeSounds.play('audio/eid_memory_wrong.mp3');
+        ThemeSounds.play('audio/themes/eid_memory_wrong.mp3');
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
@@ -182,9 +182,9 @@ class _EidMemoryGameState extends State<EidMemoryGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/eid_memory_completed.mp3');
+                            ThemeSounds.play('audio/themes/eid_memory_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/eid_memory_prompt.mp3');
+                            ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

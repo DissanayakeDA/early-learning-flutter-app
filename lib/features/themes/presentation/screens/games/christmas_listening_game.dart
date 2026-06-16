@@ -48,19 +48,19 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
   final List<SoundQuestion> _questions = [
     SoundQuestion(
       textToSpeak: 'ඩිං ඩිං ඩිං... නත්තල් සීනුව',
-      audioPath: 'audio/christmas_listening_bell.mp3',
+      audioPath: 'audio/themes/christmas_listening_bell.mp3',
       correctAnswer: '🔔',
       options: ['🔔', '🎁', '🎵'],
     ),
     SoundQuestion(
       textToSpeak: 'චිරි චිරි... තෑගි කඩදාසිය',
-      audioPath: 'audio/christmas_listening_gift.mp3',
+      audioPath: 'audio/themes/christmas_listening_gift.mp3',
       correctAnswer: '🎁',
       options: ['🎁', '🚪', '🔔'],
     ),
     SoundQuestion(
       textToSpeak: 'ටොක් ටොක්... කවුද දොරට තට්ටු කරන්නේ?',
-      audioPath: 'audio/christmas_listening_knock.mp3',
+      audioPath: 'audio/themes/christmas_listening_knock.mp3',
       correctAnswer: '🚪',
       options: ['🚪', '🎵', '🎁'],
     ),
@@ -74,7 +74,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/christmas_listening_prompt.mp3');
+    ThemeSounds.play('audio/themes/christmas_listening_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -148,7 +148,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
       if (_currentQuestionIndex >= _questions.length) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        ThemeSounds.play('audio/christmas_listening_completed.mp3');
+        ThemeSounds.play('audio/themes/christmas_listening_completed.mp3');
       } else {
         // Automatically play next sound after a short delay
         Future.delayed(const Duration(seconds: 2), () {
@@ -156,7 +156,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
         });
       }
     } else {
-      ThemeSounds.play('audio/christmas_listening_wrong.mp3');
+      ThemeSounds.play('audio/themes/christmas_listening_wrong.mp3');
     }
   }
 
@@ -212,7 +212,7 @@ class _ChristmasListeningGameState extends State<ChristmasListeningGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/christmas_listening_prompt.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/christmas_listening_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

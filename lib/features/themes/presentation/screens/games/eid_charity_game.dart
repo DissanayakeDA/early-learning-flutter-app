@@ -47,7 +47,7 @@ class _EidCharityGameState extends State<EidCharityGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_charity_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -108,10 +108,10 @@ class _EidCharityGameState extends State<EidCharityGame>
     });
 
     if (_isCompleted) {
-      ThemeSounds.play('audio/eid_charity_completed.mp3');
+      ThemeSounds.play('audio/themes/eid_charity_completed.mp3');
       _successCtrl.forward();
     } else {
-      ThemeSounds.play('audio/eid_charity_coin_instruction.mp3');
+      ThemeSounds.play('audio/themes/eid_charity_coin_instruction.mp3');
     }
   }
 
@@ -224,9 +224,9 @@ class _EidCharityGameState extends State<EidCharityGame>
                             GestureDetector(
                               onTap: () {
                                 if (_isCompleted) {
-                                  ThemeSounds.play('audio/eid_charity_completed.mp3');
+                                  ThemeSounds.play('audio/themes/eid_charity_completed.mp3');
                                 } else {
-                                  ThemeSounds.play('audio/eid_charity_prompt.mp3');
+                                  ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
                                 }
                               },
                               child: Image.asset(

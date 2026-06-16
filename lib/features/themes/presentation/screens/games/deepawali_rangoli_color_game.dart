@@ -42,7 +42,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   void initState() {
     super.initState();
     _colors.shuffle(); // Shuffle the options
-    ThemeSounds.play('audio/deepawali_rangoli_color_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -77,7 +77,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      ThemeSounds.play('audio/deepawali_rangoli_color_completed.mp3');
+      ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
     } else {
       ThemeSounds.playWrongVoice();
     }
@@ -134,9 +134,9 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                       GestureDetector(
                         onTap: () {
                           if (_isCompleted) {
-                            ThemeSounds.play('audio/deepawali_rangoli_color_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_rangoli_color_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

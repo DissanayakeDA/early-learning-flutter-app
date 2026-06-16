@@ -71,7 +71,7 @@ class _DeepawaliGrandFinaleScreenState
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_completed.mp3');
+    ThemeSounds.play('audio/themes/deepawali_completed.mp3');
 
     _confettiDots   = List.generate(90, (_) => _ConfettiParticle(_rng));
     _fireworks      = List.generate(12, (_) => _FireworkBurst(_rng));

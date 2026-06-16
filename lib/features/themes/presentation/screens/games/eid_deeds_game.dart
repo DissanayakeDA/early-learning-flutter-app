@@ -62,7 +62,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_deeds_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -115,7 +115,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
         _showError = true;
         _errorMsg = '❌ අනේ! රණ්ඩු වීම නරක පුරුද්දක්! ❌';
       });
-      ThemeSounds.play('audio/eid_deeds_wrong.mp3');
+      ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 3000), () {
         if (mounted) setState(() => _showError = false);
@@ -131,10 +131,10 @@ class _EidDeedsGameState extends State<EidDeedsGame>
     });
 
     if (_isCompleted) {
-      ThemeSounds.play('audio/eid_deeds_completed.mp3');
+      ThemeSounds.play('audio/themes/eid_deeds_completed.mp3');
       _successCtrl.forward();
     } else {
-      ThemeSounds.play('audio/eid_deeds_correct.mp3');
+      ThemeSounds.play('audio/themes/eid_deeds_correct.mp3');
     }
   }
 
@@ -300,11 +300,11 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                             GestureDetector(
                               onTap: () {
                                 if (_isCompleted) {
-                                  ThemeSounds.play('audio/eid_deeds_completed.mp3');
+                                  ThemeSounds.play('audio/themes/eid_deeds_completed.mp3');
                                 } else if (_showError) {
-                                  ThemeSounds.play('audio/eid_deeds_wrong.mp3');
+                                  ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
                                 } else {
-                                  ThemeSounds.play('audio/eid_deeds_prompt.mp3');
+                                  ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
                                 }
                               },
                               child: Image.asset(

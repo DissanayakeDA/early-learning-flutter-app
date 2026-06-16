@@ -37,7 +37,7 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_sorting_diya_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_sorting_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -71,7 +71,7 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
       });
 
       if (_droppedCount == _totalItems) {
-        ThemeSounds.play('audio/deepawali_sorting_diya_completed.mp3');
+        ThemeSounds.play('audio/themes/deepawali_sorting_diya_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
@@ -133,9 +133,9 @@ class _DeepawaliSortingDiyaGameState extends State<DeepawaliSortingDiyaGame>
                       GestureDetector(
                         onTap: () {
                           if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_sorting_diya_completed.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_sorting_diya_completed.mp3');
                           } else {
-                            ThemeSounds.play('audio/deepawali_sorting_diya_prompt.mp3');
+                            ThemeSounds.play('audio/themes/deepawali_sorting_diya_prompt.mp3');
                           }
                         },
                         child: Image.asset('assets/images/fairy_guide.png',

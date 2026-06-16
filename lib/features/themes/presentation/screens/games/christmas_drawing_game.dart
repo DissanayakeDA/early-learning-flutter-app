@@ -53,7 +53,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/christmas_drawing_prompt.mp3');
+    ThemeSounds.play('audio/themes/christmas_drawing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -75,7 +75,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
   String get _speechText => widget.activity.voicePrompt;
 
   void _completeGame() {
-    ThemeSounds.play('audio/christmas_drawing_completed.mp3');
+    ThemeSounds.play('audio/themes/christmas_drawing_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
   }
@@ -129,7 +129,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/christmas_drawing_prompt.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/christmas_drawing_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
