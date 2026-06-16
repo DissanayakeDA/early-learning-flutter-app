@@ -48,7 +48,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/avurudu_moon_next_star.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -91,7 +91,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
     if (remaining == 0) {
       return 'සුපිරි! ඔයා හැම තරුවක්ම හොයාගත්තා.';
     }
-    return widget.activity.voicePrompt;
+    return 'මුලින්ම තාරකාව හොයමු!';
   }
 
   void _onItemTap(StarHiddenItem item) {
@@ -164,7 +164,14 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          final remaining = _items.where((i) => !i.isFound).length;
+                          if (remaining == 0) {
+                            ThemeSounds.playCorrectVoice();
+                          } else {
+                            ThemeSounds.play('audio/avurudu_moon_next_star.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

@@ -69,14 +69,14 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
         _count++;
       });
 
-      TtsHelper.speak('$_count');
-
       if (_count == _targetCount) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
         Future.delayed(const Duration(milliseconds: 800), () {
           ThemeSounds.play('audio/deepawali_counting_diya_completed.mp3');
         });
+      } else {
+        ThemeSounds.playCorrectDing();
       }
     }
   }

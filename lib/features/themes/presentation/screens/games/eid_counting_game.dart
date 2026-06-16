@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
@@ -36,7 +37,7 @@ class _EidCountingGameState extends State<EidCountingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_counting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -89,7 +90,7 @@ class _EidCountingGameState extends State<EidCountingGame>
     });
 
     if (_countedLanterns.length == targetCount) {
-      TtsHelper.speak('හරිම විශිෂ්ටයි! ඔයා සාර්ථකව ගණන් කර අවසන් කළා.');
+      ThemeSounds.play('audio/eid_counting_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
@@ -190,7 +191,13 @@ class _EidCountingGameState extends State<EidCountingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/eid_counting_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/eid_counting_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

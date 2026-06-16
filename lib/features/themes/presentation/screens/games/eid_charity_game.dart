@@ -46,7 +46,7 @@ class _EidCharityGameState extends State<EidCharityGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_charity_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -107,10 +107,10 @@ class _EidCharityGameState extends State<EidCharityGame>
     });
 
     if (_isCompleted) {
-      ThemeSounds.playCorrectVoice();
+      ThemeSounds.play('audio/eid_charity_completed.mp3');
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      ThemeSounds.play('audio/eid_charity_coin_instruction.mp3');
     }
   }
 
@@ -221,7 +221,13 @@ class _EidCharityGameState extends State<EidCharityGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  ThemeSounds.play('audio/eid_charity_completed.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/eid_charity_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 58,

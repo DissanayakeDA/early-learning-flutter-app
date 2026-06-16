@@ -3,6 +3,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -69,7 +70,7 @@ class _EidListeningGameState extends State<EidListeningGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_listening_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -129,7 +130,7 @@ class _EidListeningGameState extends State<EidListeningGame>
 
     final question = _questions[_currentQuestionIndex];
     if (selectedAnswer == question.correctAnswer) {
-      TtsHelper.speak('හරි! ඒක හරි.');
+      ThemeSounds.play('audio/eid_listening_correct.mp3');
       setState(() {
         _currentQuestionIndex++;
       });
@@ -137,14 +138,14 @@ class _EidListeningGameState extends State<EidListeningGame>
       if (_currentQuestionIndex >= _questions.length) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම හොඳයි! ඔයා හැම ශබ්දයක්ම හඳුනාගත්තා.');
+        ThemeSounds.play('audio/eid_listening_completed.mp3');
       } else {
         Future.delayed(const Duration(seconds: 2), () {
           if (mounted) _playSound();
         });
       }
     } else {
-      TtsHelper.speak('ආයෙත් ශබ්දය අහලා බලන්න.');
+      ThemeSounds.play('audio/eid_listening_wrong.mp3');
     }
   }
 
@@ -200,7 +201,13 @@ class _EidListeningGameState extends State<EidListeningGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/eid_listening_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/eid_listening_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

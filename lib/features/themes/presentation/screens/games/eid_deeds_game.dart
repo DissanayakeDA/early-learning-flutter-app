@@ -61,7 +61,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_deeds_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -114,7 +114,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
         _showError = true;
         _errorMsg = '❌ අනේ! රණ්ඩු වීම නරක පුරුද්දක්! ❌';
       });
-      ThemeSounds.playWrongVoice();
+      ThemeSounds.play('audio/eid_deeds_wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 3000), () {
         if (mounted) setState(() => _showError = false);
@@ -130,10 +130,10 @@ class _EidDeedsGameState extends State<EidDeedsGame>
     });
 
     if (_isCompleted) {
-      ThemeSounds.playCorrectVoice();
+      ThemeSounds.play('audio/eid_deeds_completed.mp3');
       _successCtrl.forward();
     } else {
-      ThemeSounds.playCorrectVoice();
+      ThemeSounds.play('audio/eid_deeds_correct.mp3');
     }
   }
 
@@ -297,7 +297,15 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  ThemeSounds.play('audio/eid_deeds_completed.mp3');
+                                } else if (_showError) {
+                                  ThemeSounds.play('audio/eid_deeds_wrong.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/eid_deeds_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 60,

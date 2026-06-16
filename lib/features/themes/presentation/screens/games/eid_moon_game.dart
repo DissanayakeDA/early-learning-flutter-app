@@ -53,7 +53,7 @@ class _EidMoonGameState extends State<EidMoonGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_moon_prompt.mp3');
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -107,7 +107,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       _foundMoon = true;
       _showError = false;
     });
-    ThemeSounds.playCorrectVoice();
+    ThemeSounds.play('audio/eid_moon_completed.mp3');
     _successCtrl.forward();
   }
 
@@ -117,7 +117,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       _showError = true;
       _errorMsg = '❌ අයියෝ! ඒ "${item['label']}" නෙවෙයි! අඩ හඳ හොයමු!';
     });
-    ThemeSounds.playWrongSkyVoice();
+    ThemeSounds.play('audio/eid_moon_wrong.mp3');
     _shakeCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) setState(() => _showError = false);
@@ -264,7 +264,15 @@ class _EidMoonGameState extends State<EidMoonGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_foundMoon) {
+                                  ThemeSounds.play('audio/eid_moon_completed.mp3');
+                                } else if (_showError) {
+                                  ThemeSounds.play('audio/eid_moon_wrong.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/eid_moon_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 65,
