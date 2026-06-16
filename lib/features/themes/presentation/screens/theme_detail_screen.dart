@@ -97,23 +97,15 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                                       child: activity.id.startsWith('avurudu_')
                                           ? AvuruduNodeIcon(
                                               activityId: activity.id)
-                                          : Image.asset(
-                                              _getImagePathForActivity(
-                                                  activity.id),
-                                              fit: BoxFit.cover,
-                                              width: 140,
-                                              height: 140,
-                                              errorBuilder: (context, error,
-                                                      stackTrace) =>
-                                                  Center(
-                                                child: Text(
-                                                  _getEmojiForActivity(
+                                          : _getImagePathForActivity(activity.id).isNotEmpty
+                                              ? Image.asset(
+                                                  _getImagePathForActivity(
                                                       activity.id),
-                                                  style: const TextStyle(
-                                                      fontSize: 60),
-                                                ),
-                                              ),
-                                            ),
+                                                  fit: BoxFit.cover,
+                                                  width: 140,
+                                                  height: 140,
+                                                )
+                                              : const SizedBox.shrink(),
                                     ),
                                     // Number sequence badge
                                     Positioned(
