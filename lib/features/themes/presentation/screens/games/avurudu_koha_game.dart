@@ -51,14 +51,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     }
   }
 
-  Future<void> _speakTts(String text) async {
-    try {
-      await _audioPlayer.stop();
-      await TtsHelper.speak(text);
-    } catch (e) {
-      debugPrint("Error speaking TTS: $e");
-    }
-  }
+
 
   late AnimationController _brainBounce;
   late AnimationController _successCtrl;
@@ -124,10 +117,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundKoha = true;
       _isPlayingKohaAnim = true;
     });
-    if (_foundFlowers.isEmpty) {
+    if (_foundFlowers.length < 2) {
       _playAudio('audio/avurudu_koha_found.mp3');
-    } else if (_foundFlowers.length == 1) {
-      _speakTts('🎶 "කෝ...හූ...!" 🐦 කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් තව එක මලක් හොයන්නකෝ!');
     }
     _kohaBounceCtrl.forward(from: 0).then((_) {
       if (mounted) {
@@ -145,11 +136,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundFlowers.add(id);
     });
     if (_foundFlowers.length == 1) {
-      if (!_foundKoha) {
-        _playAudio('audio/avurudu_koha_one_left.mp3');
-      } else {
-        _speakTts('🌸 හරි ෂෝක් බබෝ.. තව එක මලයි!');
-      }
+      _playAudio('audio/avurudu_koha_one_left.mp3');
     } else if (_foundFlowers.length == 2 && !_foundKoha) {
       _playAudio('audio/avurudu_koha_flowers_found.mp3');
     }
@@ -165,7 +152,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _successCtrl.forward();
       _playAudio('audio/avurudu_koha_completed.mp3');
 
-      Future.delayed(const Duration(seconds: 2)).then((_) {
+      Future.delayed(const Duration(milliseconds: 6800)).then((_) {
         if (mounted) {
           _audioPlayer.stop();
           TtsHelper.stop();
@@ -700,11 +687,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                             } else if (_foundKoha && _foundFlowers.isEmpty) {
                               _playAudio('audio/avurudu_koha_found.mp3');
                             } else if (_foundFlowers.length == 1) {
-                              if (!_foundKoha) {
-                                _playAudio('audio/avurudu_koha_one_left.mp3');
-                              } else {
-                                _speakTts('🌸 හරි ෂෝක් බබෝ.. තව එක මලයි!');
-                              }
+                              _playAudio('audio/avurudu_koha_one_left.mp3');
                             } else if (_foundFlowers.length == 2 && !_foundKoha) {
                               _playAudio('audio/avurudu_koha_flowers_found.mp3');
                             } else if (_foundKoha && _foundFlowers.length == 2) {
