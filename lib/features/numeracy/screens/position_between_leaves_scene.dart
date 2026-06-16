@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
@@ -51,6 +52,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
         vsync: this, duration: const Duration(milliseconds: 900));
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
+
+    MathDub.positionBetweenQuiz();
   }
 
   @override

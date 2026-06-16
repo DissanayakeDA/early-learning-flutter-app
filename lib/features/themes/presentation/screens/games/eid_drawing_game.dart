@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
@@ -57,7 +58,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_drawing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -96,7 +97,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   String get _speechText => widget.activity.voicePrompt;
 
   void _completeGame() {
-    TtsHelper.speak('ලස්සනයි! ඔයාගේ ලන්තෑරුම හරිම ලස්සනයි.');
+    ThemeSounds.play('audio/eid_drawing_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -107,7 +108,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       _initColors();
       _showError = false;
     });
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_drawing_prompt.mp3');
   }
 
   void _onColorDropped(String part, Color color) {
@@ -124,7 +125,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       setState(() {
         _showError = true;
       });
-      TtsHelper.speak('අනේ වැරදියි! නියැදියේ තියෙන පාටම දාන්න.');
+      ThemeSounds.play('audio/eid_drawing_wrong.mp3');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -145,7 +146,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      TtsHelper.speak('හොඳයි! ඊළඟ කොටසත් පාට කරමු!');
+      ThemeSounds.play('audio/eid_drawing_correct.mp3');
     }
   }
 
@@ -155,7 +156,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      TtsHelper.speak('ලන්තෑරුම සම්පූර්ණයෙන්ම පාට කරන්න.');
+      ThemeSounds.play('audio/eid_drawing_incomplete.mp3');
     }
   }
 
@@ -210,7 +211,13 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (widget.activity.isCompleted) {
+                            ThemeSounds.play('audio/eid_drawing_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/eid_drawing_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -24,6 +25,7 @@ class VesakSharingGame extends StatefulWidget {
 
 class _VesakSharingGameState extends State<VesakSharingGame>
     with TickerProviderStateMixin {
+
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -38,7 +40,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -72,7 +74,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      TtsHelper.speak('ගොඩක් හොඳයි! දන්සැල් දෙන එක හරිම වටිනවා.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -129,7 +131,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

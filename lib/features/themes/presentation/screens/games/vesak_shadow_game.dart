@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -23,6 +24,7 @@ class VesakShadowGame extends StatefulWidget {
 
 class _VesakShadowGameState extends State<VesakShadowGame>
     with TickerProviderStateMixin {
+
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -48,7 +50,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
       _matched[key] = false;
     }
 
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -80,11 +82,11 @@ class _VesakShadowGameState extends State<VesakShadowGame>
     });
 
     if (_matched.values.every((m) => m)) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම සෙවණැල්ලක්ම ගැළපුවා.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරි! ඒක ${_items[item]}.');
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -139,7 +141,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

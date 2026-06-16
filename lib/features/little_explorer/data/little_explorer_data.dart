@@ -12,44 +12,49 @@ final List<ExplorerZone> littleExplorerZones = [
     activities: [
       ExplorerActivity(
         id: 'leaf_living_sort',
-        title: 'ජීවී / අජීවී වර්ග කරමු',
-        description: 'ගස, බල්ලා, ගල්, පුටුව වැනි දේ නිවැරදි කණ්ඩායමට දමමු.',
+        title: 'අපිම හදපු දේවල් හඳුනාගමු',
+        description: 'වටපිටාවේ දේවල් පොළොවෙන් ලැබෙනවාද අපි හදනවාද බලමු.',
         type: ExplorerActivityType.sorting,
-        prompt: 'මේ දේ ජීවීද? අජීවීද? හොඳින් බලලා වර්ග කරමු.',
+        prompt: 'මේ දේ පොළොවෙන් ලැබෙන දෙයක්ද? අපිම හදපු දෙයක්ද? බලලා දමමු.',
         learningArea: 'Environmental Exploration',
         subArea: 'Exploration of Natural Environment',
         evidenceTypes: ['observation', 'classification'],
         requiresAdult: false,
-        videoPath: 'assets/videos/leaf_scene.mp4',
+        videoPaths: [
+          'assets/videos/explorer/leaf_living_sort/activity_01.mp4',
+          'assets/videos/explorer/leaf_living_sort/activity_01_teaching.mp4',
+          'assets/videos/explorer/leaf_living_sort/activity_01_sorting.mp4',
+          'assets/videos/explorer/leaf_living_sort/activity_01_questioning.mp4',
+        ],
         data: {
           'videoQuestions': [
             {
-              'question': 'කොළය ජීවී දෙයක්ද?',
+              'question': 'කොළය කොහෙන් ලැබෙයිද?',
               'options': [
-                {'label': 'ජීවී', 'emoji': '🌱', 'correct': true},
-                {'label': 'අජීවී', 'emoji': '🪨', 'correct': false},
+                {'label': 'පොළොවෙන්', 'emoji': '🌱', 'correct': true},
+                {'label': 'අපි හදනවා', 'emoji': '🧱', 'correct': false},
               ],
             },
             {
-              'question': 'ගල් ජීවී දෙයක්ද?',
+              'question': 'පුටුව කොහොම ලැබෙයිද?',
               'options': [
-                {'label': 'අජීවී', 'emoji': '🪨', 'correct': true},
-                {'label': 'ජීවී', 'emoji': '🌱', 'correct': false},
+                {'label': 'අපි හදනවා', 'emoji': '🪑', 'correct': true},
+                {'label': 'පොළොවෙන්', 'emoji': '🌿', 'correct': false},
               ],
             },
           ],
-          'instruction': 'දේවල් නිවැරදි පැත්තට ඇද දමන්න.',
+          'instruction': 'දේවල් හරි කූඩයට ඇදලා දමන්න.',
           'categories': [
-            {'id': 'living', 'name': 'ජීවී දේ', 'icon': '🌱'},
-            {'id': 'non_living', 'name': 'අජීවී දේ', 'icon': '🪨'},
+            {'id': 'natural', 'name': 'පොළොවෙන් ලැබෙන දේවල්', 'icon': '🌿'},
+            {'id': 'made', 'name': 'අපිම හදපු දේවල්', 'icon': '🧱'},
           ],
           'items': [
-            {'name': 'ගස', 'emoji': '🌳', 'category': 'living'},
-            {'name': 'බල්ලා', 'emoji': '🐕', 'category': 'living'},
-            {'name': 'සමනලයා', 'emoji': '🦋', 'category': 'living'},
-            {'name': 'ගල්', 'emoji': '🪨', 'category': 'non_living'},
-            {'name': 'පුටුව', 'emoji': '🪑', 'category': 'non_living'},
-            {'name': 'වතුර', 'emoji': '💧', 'category': 'non_living'},
+            {'name': 'ගස', 'emoji': '🌳', 'category': 'natural'},
+            {'name': 'මල්', 'emoji': '🌸', 'category': 'natural'},
+            {'name': 'ගල්', 'emoji': '🪨', 'category': 'natural'},
+            {'name': 'වතුර', 'emoji': '💧', 'category': 'natural'},
+            {'name': 'පුටුව', 'emoji': '🪑', 'category': 'made'},
+            {'name': 'බස් රථය', 'emoji': '🚌', 'category': 'made'},
           ],
         },
       ),
@@ -63,7 +68,11 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Exploration of Natural Environment',
         evidenceTypes: ['observation', 'concept_check'],
         requiresAdult: false,
-        videoPath: 'assets/videos/watering_plant.mp4',
+        videoPaths: [
+          'assets/videos/explorer/plant_needs/plant_seed.mp4',
+          'assets/videos/explorer/plant_needs/plant_growing.mp4',
+          'assets/videos/explorer/plant_needs/plant.mp4',
+        ],
         data: {
           'videoQuestions': [
             {
@@ -97,15 +106,16 @@ final List<ExplorerZone> littleExplorerZones = [
       ),
       ExplorerActivity(
         id: 'wild_or_domestic',
-        title: 'වල් සතෙක්ද? ගෙදර සතෙක්ද?',
-        description: 'වීඩියෝවේ දකින සතුන් වල් සතුන්ද ගෙදර සතුන්ද කියා වර්ග කරමු.',
+        title: 'කැලෑ සතෙක්ද? සුරතල් සතෙක්ද?',
+        description:
+            'වීඩියෝවේ දකින සතුන් කැලෑ සතුන්ද සුරතල් සතුන්ද කියා වර්ග කරමු.',
         type: ExplorerActivityType.sorting,
-        prompt: 'සතුන් බලමු. ඒවා වල් සතුන්ද? ගෙදර ඉන්න සතුන්ද?',
+        prompt: 'සතුන් බලමු. ඒවා කැලෑ සතුන්ද? සුරතල් සතුන්ද?',
         learningArea: 'Environmental Exploration',
         subArea: 'Exploration of Natural Environment',
         evidenceTypes: ['observation', 'classification'],
         requiresAdult: false,
-        videoPath: 'assets/videos/animal_scene.mp4',
+        videoPaths: ['assets/videos/animal_scene.mp4'],
         data: {
           'videoQuestions': [
             {
@@ -125,8 +135,8 @@ final List<ExplorerZone> littleExplorerZones = [
           ],
           'instruction': 'සතුන් නිවැරදි පැත්තට ඇද දමන්න.',
           'categories': [
-            {'id': 'wild', 'name': 'වල් සතුන්', 'icon': '🦁'},
-            {'id': 'domestic', 'name': 'ගෙදර සතුන්', 'icon': '🐕'},
+            {'id': 'wild', 'name': 'කැලෑ සතුන්', 'icon': '🦁'},
+            {'id': 'domestic', 'name': 'සුරතල් සතුන්', 'icon': '🐕'},
           ],
           'items': [
             {'name': 'සිංහයා', 'emoji': '🦁', 'category': 'wild'},
@@ -158,6 +168,11 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Exploration of Natural Environment',
         evidenceTypes: ['weather_sticker', 'voice_description', 'teacher_note'],
         requiresAdult: true,
+        videoPaths: [
+          'assets/videos/explorer/weather_watcher/climate_intro.mp4',
+          'assets/videos/explorer/weather_watcher/climate_teaching.mp4',
+          'assets/videos/explorer/weather_watcher/climate_questioning.mp4',
+        ],
         data: {
           'question': 'අද කාලගුණය තෝරන්න.',
           'options': [
@@ -179,7 +194,7 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Inquiring Mind',
         evidenceTypes: ['observation', 'cause_effect'],
         requiresAdult: false,
-        videoPath: 'assets/videos/rain_scene.mp4',
+        videoPaths: ['assets/videos/rain_scene.mp4'],
         data: {
           'videoQuestions': [
             {
@@ -266,7 +281,11 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Inquiring Mind',
         evidenceTypes: ['prediction', 'experiment_result', 'voice_description'],
         requiresAdult: true,
-        videoPath: 'assets/videos/paper_boat_scene.mp4',
+        videoPaths: [
+          'assets/videos/explorer/water_explorer/floating_intro.mp4',
+          'assets/videos/explorer/water_explorer/floating_predection.mp4',
+          'assets/videos/explorer/water_explorer/floating_test.mp4',
+        ],
         data: {
           'videoQuestions': [
             {
@@ -314,7 +333,7 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Exploration of Natural Environment',
         evidenceTypes: ['classification', 'observation'],
         requiresAdult: false,
-        videoPath: 'assets/videos/day_night.mp4',
+        videoPaths: ['assets/videos/day_night.mp4'],
         data: {
           'videoQuestions': [
             {
@@ -360,6 +379,11 @@ final List<ExplorerZone> littleExplorerZones = [
           'creative_expression'
         ],
         requiresAdult: true,
+        videoPaths: [
+          'assets/videos/explorer/shadow_light/shado_intro.mp4',
+          'assets/videos/explorer/shadow_light/shado_get_hands.mp4',
+          'assets/videos/explorer/shadow_light/making_rabbit.mp4',
+        ],
         data: {
           'materials': ['ටෝච් එකක්', 'බිත්තියක්', 'වැඩිහිටි සහාය'],
           'steps': [
@@ -391,6 +415,14 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Man-Made Things in the World',
         evidenceTypes: ['classification', 'language'],
         requiresAdult: false,
+        videoPaths: [
+          'assets/videos/explorer/natural_or_made/makes_intro.mp4',
+          'assets/videos/explorer/natural_or_made/tree.mp4',
+          'assets/videos/explorer/natural_or_made/river.mp4',
+          'assets/videos/explorer/natural_or_made/house.mp4',
+          'assets/videos/explorer/natural_or_made/car.mp4',
+          'assets/videos/explorer/natural_or_made/makes_sorting.mp4',
+        ],
         data: {
           'instruction': 'නිවැරදි කණ්ඩායම තෝරන්න.',
           'categories': [
@@ -427,7 +459,14 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Community Awareness and Eco-Friendly Practices',
         evidenceTypes: ['matching', 'oral_language'],
         requiresAdult: false,
-        videoPath: 'assets/videos/doctor_community.mp4',
+        videoPaths: [
+          'assets/videos/explorer/community_helpers/helpers_intro.mp4',
+          'assets/videos/explorer/community_helpers/doctor.mp4',
+          'assets/videos/explorer/community_helpers/teacher.mp4',
+          'assets/videos/explorer/community_helpers/farmer.mp4',
+          'assets/videos/explorer/community_helpers/bus_driver.mp4',
+          'assets/videos/explorer/community_helpers/helpers_question.mp4',
+        ],
         data: {
           'videoQuestions': [
             {
@@ -494,7 +533,11 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Community Awareness and Eco-Friendly Practices',
         evidenceTypes: ['eco_action', 'parent_confirmation', 'teacher_note'],
         requiresAdult: true,
-        videoPath: 'assets/videos/mosquito_scene.mp4',
+        videoPaths: [
+          'assets/videos/explorer/mosquito_detective/mosquito_intro.mp4',
+          'assets/videos/explorer/mosquito_detective/mosquito_teach.mp4',
+          'assets/videos/explorer/mosquito_detective/mosquito_misson.mp4',
+        ],
         data: {
           'videoQuestions': [
             {
@@ -532,7 +575,7 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Community Awareness and Eco-Friendly Practices',
         evidenceTypes: ['eco_action', 'parent_confirmation', 'observation'],
         requiresAdult: true,
-        videoPath: 'assets/videos/cleaning_scene.mp4',
+        videoPaths: ['assets/videos/cleaning_scene.mp4'],
         data: {
           'videoQuestions': [
             {
@@ -580,7 +623,12 @@ final List<ExplorerZone> littleExplorerZones = [
         subArea: 'Inquiring Mind',
         evidenceTypes: ['photo_evidence', 'measurement', 'teacher_observation'],
         requiresAdult: true,
-        videoPath: 'assets/videos/build_bridge.mp4',
+        videoPaths: [
+          'assets/videos/explorer/build_bridge/bridge_intro.mp4',
+          'assets/videos/explorer/build_bridge/bridge_ingredients.mp4',
+          'assets/videos/explorer/build_bridge/bridge_blocks.mp4',
+          'assets/videos/explorer/build_bridge/bridge_sticks.mp4',
+        ],
         data: {
           'videoQuestions': [
             {
@@ -622,5 +670,6 @@ final List<ExplorerZone> littleExplorerZones = [
 int get totalExplorerStars => littleExplorerZones.fold<int>(
       0,
       (sum, zone) =>
-          sum + zone.activities.where((activity) => activity.isCompleted).length,
+          sum +
+          zone.activities.where((activity) => activity.isCompleted).length,
     );

@@ -4,6 +4,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidMosqueGame extends StatefulWidget {
@@ -47,7 +48,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/eid_mosque_prompt.mp3');
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -110,19 +111,17 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       });
 
       if (_isCompleted) {
-        TtsHelper.speak(
-            '🎉 වාව්! නියමයි! පල්ලිය ලස්සනට සැරසුවා! දැන් පල්ලිය ලස්සනට ආලෝකමත් වෙලා තියෙනවා!');
+        ThemeSounds.play('audio/eid_mosque_completed.mp3');
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('ලස්සනයි! ${item['label']} සවිකළා! ඊළඟ එකත් දාමු!');
+        ThemeSounds.play('audio/eid_mosque_placed.mp3');
       }
     } else {
       setState(() {
         _showError = true;
         _errorMsg = '❌ අයියෝ! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ!';
       });
-      TtsHelper.speak(
-          'අනේ වැරදියි! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ. වෙන තැනකට උත්සාහ කරමු.');
+      ThemeSounds.playWrongVoice();
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
@@ -253,7 +252,13 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  ThemeSounds.play('audio/eid_mosque_completed.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/eid_mosque_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 58,

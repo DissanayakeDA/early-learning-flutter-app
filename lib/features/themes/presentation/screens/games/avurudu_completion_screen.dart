@@ -285,7 +285,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                               ? 'ජය! 10ම ඉවරයි! 🏆'
                                               : widget.module.id == 'deepawali'
                                                   ? 'ජය! 15ම ඉවරයි! 🏆'
-                                                  : 'ජය! 12ම ඉවරයි! 🏆',
+                                                  : 'ජය! 10ම ඉවරයි! 🏆',
                                   style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.w900),

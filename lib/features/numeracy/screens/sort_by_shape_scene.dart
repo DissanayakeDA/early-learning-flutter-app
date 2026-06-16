@@ -5,6 +5,7 @@ import '../models/sort_item.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
@@ -92,6 +93,8 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
     });
+
+    MathDub.sortByShapeQuiz();
   }
 
   @override
@@ -106,6 +109,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
 
     _attempt.recordDrop(true);
     GameSounds.correct();
+    MathDub.sortByShapePartialCorrect();
 
     if (item.category == SortCategory.shapeCircle) {
       _circleBox.add(item);
@@ -133,6 +137,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        MathDub.sortByShapeEnd();
         Future.delayed(const Duration(milliseconds: 2200), () {
           if (!mounted) return;
           setState(() => _showNextArrow = true);
@@ -184,6 +189,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
     setState(() {
       _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.';
     });
+    MathDub.sortByShapeWrong();
   }
 
   @override

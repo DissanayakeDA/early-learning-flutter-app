@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/health_module.dart';
+import '../models/health_activity.dart';
 import 'activity_player_screen.dart';
 
 class ModuleDetailScreen extends StatefulWidget {
@@ -17,6 +18,137 @@ class ModuleDetailScreen extends StatefulWidget {
 }
 
 class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
+  void _showLanguageSelectionDialog(BuildContext context, HealthActivity activity) {
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32),
+            side: const BorderSide(color: Color(0xFFB2DFDB), width: 3),
+          ),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Text(
+                  '🗣️✨',
+                  style: TextStyle(fontSize: 44),
+                ),
+                const SizedBox(height: 16),
+                const Text(
+                  'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0D8B6F),
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 24),
+                Row(
+                  children: [
+                    // Sinhala Option Card
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _navigateToActivity(context, activity, 'si');
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFF80CBC4), width: 2.5),
+                          ),
+                          child: Column(
+                            children: [
+                              const Text('🇱🇰', style: TextStyle(fontSize: 48)),
+                              const SizedBox(height: 12),
+                              Text(
+                                'සිංහල',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFF004D40),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    // Tamil Option Card
+                    Expanded(
+                      child: GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).pop();
+                          _navigateToActivity(context, activity, 'ta');
+                        },
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0xFFFFB74D), width: 2.5),
+                          ),
+                          child: Column(
+                            children: [
+                              const Text('🦚', style: TextStyle(fontSize: 48)),
+                              const SizedBox(height: 12),
+                              Text(
+                                'தமிழ்',
+                                style: TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                  color: Color(0xFFE65100),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  void _navigateToActivity(BuildContext context, HealthActivity activity, String langCode) {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (context) => ActivityPlayerScreen(
+          activity: activity,
+          languageCode: langCode,
+          onCompleted: () {
+            setState(() {});
+            widget.onProgressChanged();
+          },
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     // Theme colors matching each module
@@ -148,17 +280,11 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     ),
                     child: InkWell(
                       onTap: () {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => ActivityPlayerScreen(
-                              activity: activity,
-                              onCompleted: () {
-                                setState(() {});
-                                widget.onProgressChanged();
-                              },
-                            ),
-                          ),
-                        );
+                        if (activity.gameData.containsKey('tamil')) {
+                          _showLanguageSelectionDialog(context, activity);
+                        } else {
+                          _navigateToActivity(context, activity, 'si');
+                        }
                       },
                       borderRadius: BorderRadius.circular(20),
                       child: Padding(

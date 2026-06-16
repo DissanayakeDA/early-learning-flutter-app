@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../models/theme_module.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/utils/tts_helper.dart';
 
 class VesakGrandFinaleScreen extends StatefulWidget {
@@ -47,7 +48,7 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
   void initState() {
     super.initState();
 
-    TtsHelper.speak('සුපිරි! ඔයා වෙසක් තරු ගමන සම්පූර්ණ කළා.');
+    ThemeSounds.play('audio/vesak_completed.mp3');
 
     _trophyCtrl = AnimationController(
       vsync: this,

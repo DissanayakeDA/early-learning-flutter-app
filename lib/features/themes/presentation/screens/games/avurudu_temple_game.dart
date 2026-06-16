@@ -169,7 +169,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _stage = 3;
         _showError = false;
       });
-      TtsHelper.speak(_speechText);
+      // Removed TTS speak to avoid robotic voice
       _successCtrl.forward(from: 0);
     } else {
       setState(() {
@@ -505,10 +505,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                         onTap: () {
                           if (_isCompleted) {
                             _playAudio('audio/avurudu_temple_completed.mp3');
-                          } else if (_stage == 1 || _stage == 2) {
-                            _playAudio('audio/avurudu_temple_prompt.mp3');
                           } else {
-                            TtsHelper.speak(_speechText);
+                            _playAudio('audio/avurudu_temple_prompt.mp3');
                           }
                         },
 
@@ -791,15 +789,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
             _lampsLitOrder[index] = litCount;
             _checkStage2Completion();
           });
-          // Speak count as they light them
-          final litCount = _lampsLit.where((l) => l).length;
-          if (litCount == 1) {
-            TtsHelper.speak('එකයි');
-          } else if (litCount == 2) {
-            TtsHelper.speak('දෙකයි');
-          } else if (litCount == 3) {
-            TtsHelper.speak('තුනයි! 🙏 සාධු! සාධු! ලස්සනයි! 🙏');
-          }
+          // Count speech removed to avoid robotic voice
         }
       },
       builder: (context, candidateData, rejectedData) {

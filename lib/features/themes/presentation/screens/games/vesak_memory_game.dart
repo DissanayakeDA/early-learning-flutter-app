@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
 import 'dart:math';
+import '../../../../../core/utils/theme_sounds.dart';
+import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
@@ -35,6 +36,7 @@ class VesakMemoryGame extends StatefulWidget {
 
 class _VesakMemoryGameState extends State<VesakMemoryGame>
     with TickerProviderStateMixin {
+
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -48,7 +50,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/fairy_lets_play.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -97,7 +99,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
@@ -106,14 +108,14 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
         if (_cards.every((c) => c.isMatched)) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම දක්ෂයි! ඔයා ඔක්කොම කාඩ් ගැළපුවා.');
+          ThemeSounds.playCorrectVoice();
         }
 
         _firstSelectedIndex = null;
         _isProcessing = false;
       } else {
         // No match
-        TtsHelper.speak('නැවත බලමු');
+        ThemeSounds.playWrongVoice();
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
@@ -178,7 +180,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,

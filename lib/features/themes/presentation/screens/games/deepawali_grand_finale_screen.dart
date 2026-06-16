@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 
 class DeepawaliGrandFinaleScreen extends StatefulWidget {
   final ThemeModule module;
@@ -50,7 +51,7 @@ class _DeepawaliGrandFinaleScreenState extends State<DeepawaliGrandFinaleScreen>
   void initState() {
     super.initState();
 
-    TtsHelper.speak('සුපිරි! ඔයා දීපාවලි එළිය ගමන සම්පූර්ණ කළා.');
+    ThemeSounds.play('audio/deepawali_completed.mp3');
 
     _trophyCtrl = AnimationController(
       vsync: this,
