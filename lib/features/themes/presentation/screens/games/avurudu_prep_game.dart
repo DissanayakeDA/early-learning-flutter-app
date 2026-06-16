@@ -33,7 +33,10 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     try {
       await _audioPlayer.stop();
       await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+      final actualPath = path == 'audio/avurudu_prep_wrong_color.mp3'
+          ? 'audio/fairy_try_again.mp3'
+          : path;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
