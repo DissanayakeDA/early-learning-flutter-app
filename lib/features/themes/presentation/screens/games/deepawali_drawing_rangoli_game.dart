@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class DrawingPoint {
   final Offset point;
@@ -19,10 +17,10 @@ class DeepawaliDrawingRangoliGame extends StatefulWidget {
   final ThemeModule module;
 
   const DeepawaliDrawingRangoliGame({
-    key,
+    super.key,
     required this.activity,
     required this.module,
-  }) : super(key: key);
+  });
 
   @override
   State<DeepawaliDrawingRangoliGame> createState() =>
@@ -53,7 +51,7 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/deepawali_drawing_rangoli_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -67,7 +65,6 @@ class _DeepawaliDrawingRangoliGameState
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -80,7 +77,7 @@ class _DeepawaliDrawingRangoliGameState
   }
 
   void _completeGame() {
-    ThemeSounds.play('audio/deepawali_drawing_rangoli_completed.mp3');
+    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -95,73 +92,33 @@ class _DeepawaliDrawingRangoliGameState
       appBar: AppBar(
         title: Text(widget.activity.title,
             style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+                fontWeight: FontWeight.w900,
+                fontSize: 20,
+                color: Colors.white,
+                shadows: [Shadow(color: Colors.black45, blurRadius: 4)])),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF3A0CA3), // Deep Deepawali Purple
-              Color(0xFFF72585), // Festive Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (isCompleted) {
-                            ThemeSounds.play('audio/deepawali_drawing_rangoli_completed.mp3');
-                          } else {
-                            ThemeSounds.play('audio/deepawali_drawing_rangoli_prompt.mp3');
-                          }
-                        },
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF3A0CA3),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (isCompleted) {
+                    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -187,9 +144,15 @@ class _DeepawaliDrawingRangoliGameState
                         // Rangoli placeholder
                         Center(
                           child: Opacity(
-                            opacity: 0.12,
-                            child: const Text('🪔',
-                                style: TextStyle(fontSize: 250)),
+                            opacity: 0.18,
+                            child: ColorFiltered(
+                              colorFilter: ColorFilter.mode(
+                                _selectedColor,
+                                BlendMode.srcIn,
+                              ),
+                              child: const Text('🪔',
+                                  style: TextStyle(fontSize: 250, fontFamily: 'Roboto')),
+                            ),
                           ),
                         ),
 
@@ -248,17 +211,17 @@ class _DeepawaliDrawingRangoliGameState
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.9),
+                      color: Colors.white.withValues(alpha: 0.94),
                       borderRadius: BorderRadius.circular(28),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.6),
-                        width: 1.5,
+                        color: const Color(0xFFFFB703).withValues(alpha: 0.7),
+                        width: 3.0,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.15),
-                          blurRadius: 16,
-                          offset: const Offset(0, 8),
+                          color: const Color(0xFFFFB703).withValues(alpha: 0.15),
+                          blurRadius: 12,
+                          spreadRadius: 2,
                         ),
                       ],
                     ),

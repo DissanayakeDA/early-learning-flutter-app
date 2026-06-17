@@ -17,11 +17,10 @@ import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
 import '../stories/screens/story_library_screen.dart';
 import '../sel/screens/feelings_home_screen.dart';
-import '../theme_map/screens/theme_map_screen.dart';
 import 'adventure_menu_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
-import '../themes/presentation/screens/theme_list_screen.dart';
+
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
 /// home screen is portrait so it reads like a friendly storybook cover: a full

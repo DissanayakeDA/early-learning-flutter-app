@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 import 'dart:ui' as ui;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'feedback_popup.dart';
-
 import '../../../core/models/mission_model.dart';
 import '../../theme_map/screens/theme_map_screen.dart';
-import '../screens/mission_screen.dart';
+import 'mission_instruction_card.dart';
 
 class DrawingMissionWidget extends StatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
 
-  const DrawingMissionWidget({Key? key, required this.mission, required this.onProgress}) : super(key: key);
+  const DrawingMissionWidget({super.key, required this.mission, required this.onProgress});
 
   @override
   State<DrawingMissionWidget> createState() => _DrawingMissionWidgetState();
@@ -29,7 +29,6 @@ enum DrawingMode { pen, brush, highlight, eraser }
 
 class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
   final List<DrawnPoint> _points = [];
-  bool _hasDrawn = false;
   
   Color _selectedColor = Colors.deepPurple;
   DrawingMode _mode = DrawingMode.pen;
@@ -58,7 +57,7 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
         width = 12.0;
         break;
       case DrawingMode.highlight:
-        color = _selectedColor.withOpacity(0.4);
+        color = _selectedColor.withValues(alpha: 0.4);
         width = 24.0;
         break;
       case DrawingMode.eraser:
@@ -72,7 +71,6 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
   void _onPanStart(DragStartDetails details) {
     setState(() {
       _addPoint(details.localPosition);
-      _hasDrawn = true;
     });
   }
 
@@ -93,17 +91,12 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
     });
   }
 
-  void _clearCanvas() {
-    setState(() {
-      _points.clear();
-      _hasDrawn = false;
-      widget.onProgress(0.0);
-    });
-  }
+
 
   void _finishDrawing() {
     widget.onProgress(1.0);
     Future.delayed(const Duration(milliseconds: 300), () {
+      if (!mounted) return;
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -114,10 +107,15 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
             int currentUnlocked = prefs.getInt('unlockedThemeCount') ?? 1;
             
             int completedThemeIndex = 0;
-            if (widget.mission.themeId == 'THEME_HOME') completedThemeIndex = 0;
-            else if (widget.mission.themeId == 'THEME_SCHOOL') completedThemeIndex = 1;
-            else if (widget.mission.themeId == 'THEME_VILLAGE') completedThemeIndex = 2;
-            else if (widget.mission.themeId == 'THEME_MARKET') completedThemeIndex = 3;
+            if (widget.mission.themeId == 'THEME_HOME') {
+              completedThemeIndex = 0;
+            } else if (widget.mission.themeId == 'THEME_SCHOOL') {
+              completedThemeIndex = 1;
+            } else if (widget.mission.themeId == 'THEME_VILLAGE') {
+              completedThemeIndex = 2;
+            } else if (widget.mission.themeId == 'THEME_MARKET') {
+              completedThemeIndex = 3;
+            }
 
             if (completedThemeIndex == currentUnlocked - 1) {
               await prefs.setInt('unlockedThemeCount', currentUnlocked + 1);
@@ -217,7 +215,27 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
       ),
       child: Column(
         children: [
-          const SizedBox(height: 16),
+          // Instruction card with voice
+          MissionInstructionCard(
+            themeId: widget.mission.themeId,
+            text: widget.mission.themeId == 'THEME_SCHOOL'
+                ? 'ගුරුතුමිය දෙන ලද නිර්මාණය ඇඳීමු 🏫\nඔබේ කල්පනාව භාවිතා කරන්න!'
+                : widget.mission.themeId == 'THEME_VILLAGE'
+                    ? 'ගමේ ස්වභාව සෞන්දර්යය ඇඳිමු 🌳\nඔබේ කල්පනාව භාවිතා කරන්න!'
+                    : widget.mission.themeId == 'THEME_MARKET'
+                        ? 'ගොවිපොළේ ශාකාහාර ඇඳීමු 🏪\nඔබේ කල්පනාව භාවිතා කරන්න!'
+                        : 'ගෙදර ඇති ළදරු ඡායාරූපය ඇඳිමු 🏠\nඔබේ කල්පනාව භාවිතා කරන්න!',
+            onPlayAudio: () {
+              final path = widget.mission.themeId == 'THEME_SCHOOL'
+                  ? 'audio/fairy_draw_school.mp3'
+                  : widget.mission.themeId == 'THEME_VILLAGE'
+                      ? 'audio/fairy_draw_village.mp3'
+                      : widget.mission.themeId == 'THEME_MARKET'
+                          ? 'audio/fairy_draw_market.mp3'
+                          : 'audio/fairy_draw_home.mp3';
+              AudioPlayer().play(AssetSource(path));
+            },
+          ),
           // Drawing Canvas - Expanded to take more space
           Expanded(
             child: Container(
@@ -235,10 +253,10 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                     // Hint outline of a house, bag or fruit basket
                     Center(
                       child: isMarket
-                          ? Opacity(
+                          ? const Opacity(
                               opacity: 0.12,
                               child: Stack(
-                                children: const [
+                                children: [
                                   Positioned(top: 40, left: 40, child: Text('🍎', style: TextStyle(fontSize: 80))),
                                   Positioned(top: 60, right: 40, child: Text('🍌', style: TextStyle(fontSize: 90))),
                                   Positioned(top: 200, left: 60, child: Text('🥕', style: TextStyle(fontSize: 100))),
@@ -280,7 +298,7 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0),
             decoration: BoxDecoration(
-              color: isSchool ? Colors.black.withOpacity(0.4) : Colors.white.withOpacity(0.5),
+              color: isSchool ? Colors.black.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.5),
               borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
             ),
             child: Row(

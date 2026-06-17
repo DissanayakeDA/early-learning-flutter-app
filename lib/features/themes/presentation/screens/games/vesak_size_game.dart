@@ -3,8 +3,6 @@ import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class VesakSizeGame extends StatefulWidget {
@@ -40,7 +38,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/themes/vesak_size_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -54,7 +52,6 @@ class _VesakSizeGameState extends State<VesakSizeGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -167,7 +164,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/vesak_size_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -176,8 +173,8 @@ class _VesakSizeGameState extends State<VesakSizeGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

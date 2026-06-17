@@ -4,8 +4,6 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 class AvuruduDawnGame extends StatefulWidget {
@@ -35,7 +33,6 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       await _audioPlayer.play(AssetSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -103,7 +100,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     super.initState();
     _gameItems.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_dawn_prompt.mp3');
+      _playAudio('audio/themes/avurudu_dawn_prompt.mp3');
     });
 
     _brainBounce = AnimationController(
@@ -152,7 +149,6 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
@@ -232,7 +228,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     });
 
     if (id == 'pot') {
-      _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_pot_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -242,7 +238,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         }
       });
     } else if (id == 'wood') {
-      _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -256,7 +252,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
 
-      _playAudio('audio/avurudu_dawn_completed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
         if (mounted) {
           setState(() {
@@ -418,13 +414,13 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                               onTap: () {
                                 if (_isTransitioning) return;
                                 if (_isCompleted || _droppedItems.length == 3) {
-                                  _playAudio('audio/avurudu_dawn_completed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_completed.mp3');
                                 } else if (_currentStep == 1) {
-                                  _playAudio('audio/avurudu_dawn_prompt.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_prompt.mp3');
                                 } else if (_currentStep == 2) {
-                                  _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_pot_placed.mp3');
                                 } else if (_currentStep == 3) {
-                                  _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
                                 }
                               },
                               child: Image.asset(
@@ -460,8 +456,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+                                  _speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,

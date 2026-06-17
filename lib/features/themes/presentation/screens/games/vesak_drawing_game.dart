@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class VesakDrawingGame extends StatefulWidget {
@@ -58,7 +56,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/themes/vesak_drawing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -89,7 +87,6 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -97,7 +94,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   String get _speechText => 'ඔයාගේ වෙසක් කූඩුව ලස්සනට පාට කරමු.';
 
   void _completeGame() {
-    ThemeSounds.play('audio/vesak_drawing_complete.mp3');
+    ThemeSounds.play('audio/themes/vesak_drawing_complete.mp3');
     widget.activity.isCompleted = true;
     _successCtrl.forward();
     setState(() {});
@@ -108,7 +105,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       _initColors();
       _showError = false;
     });
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/themes/vesak_drawing_prompt.mp3');
   }
 
   void _onColorDropped(String part, Color color) {
@@ -211,7 +208,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/vesak_drawing_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -220,8 +217,8 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!' : _speechText,
+                        child: Text(
+_showError ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!' : _speechText,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
