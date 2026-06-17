@@ -4,8 +4,6 @@ import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class VesakSortingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -28,7 +26,6 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       await _audioPlayer.play(AssetSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -81,7 +78,6 @@ class _VesakSortingGameState extends State<VesakSortingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
@@ -170,8 +166,8 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

@@ -58,6 +58,7 @@ flutter:
     - assets/images/story_09/
     - assets/icons/
     - assets/audio/
+    - assets/audio/themes/
     - assets/audio/story_01/
     - assets/audio/story_01/sinhala/
     - assets/audio/story_01/tamil/

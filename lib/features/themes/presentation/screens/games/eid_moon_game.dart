@@ -3,9 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -94,7 +92,6 @@ class _EidMoonGameState extends State<EidMoonGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _glowCtrl.dispose();
     _shakeCtrl.dispose();
     _brainBounce.dispose();
@@ -308,8 +305,8 @@ class _EidMoonGameState extends State<EidMoonGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,

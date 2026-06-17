@@ -4,8 +4,6 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 // 🔗 Matching Game (යා කරන්න) — Match Left New Year Items to Right Destinations
 class AvuruduWorkGame extends StatefulWidget {
@@ -27,7 +25,6 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       final actualPath = path == 'audio/themes/avurudu_work_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
@@ -121,7 +118,6 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -548,8 +544,8 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
+                              child: Text(
+_speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

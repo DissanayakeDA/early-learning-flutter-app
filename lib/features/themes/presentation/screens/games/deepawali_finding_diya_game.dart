@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class HiddenItem {
   final String emoji;
@@ -75,7 +73,6 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -116,73 +113,33 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
       appBar: AppBar(
         title: Text(widget.activity.title,
             style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+                fontWeight: FontWeight.w900,
+                fontSize: 20,
+                color: Colors.white,
+                shadows: [Shadow(color: Colors.black45, blurRadius: 4)])),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF3A0CA3), // Deep Purple
-              Color(0xFFF72585), // Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (isCompleted) {
-                            ThemeSounds.playCorrectVoice();
-                          } else {
-                            ThemeSounds.play('audio/themes/deepawali_finding_diya_prompt.mp3');
-                          }
-                        },
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (isCompleted) {
+                    ThemeSounds.playCorrectVoice();
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_finding_diya_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -191,21 +148,50 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.5),
+                      width: 2.0,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: _items.map((item) {
-                      return Opacity(
-                        opacity: item.isFound ? 1.0 : 0.3,
-                        child: Text(item.emoji,
-                            style: const TextStyle(fontSize: 40)),
-                      );
-                    }).toList(),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      const Text(
+                        'සොයන්න: ',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFFB703),
+                        ),
+                      ),
+                      ..._items.map((item) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 300),
+                            opacity: item.isFound ? 0.3 : 1.0,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: item.isFound ? Colors.transparent : Colors.white24,
+                                shape: BoxShape.circle,
+                                border: item.isFound ? null : Border.all(color: const Color(0xFFFFB703), width: 1.5),
+                              ),
+                              child: Text(item.emoji,
+                                  style: const TextStyle(fontSize: 28, fontFamily: 'Roboto')),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
               ),
@@ -226,8 +212,12 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
                             },
                             child: Container(
                               decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.1),
-                                borderRadius: BorderRadius.circular(20),
+                                color: Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  width: 2.0,
+                                ),
                               ),
                             ),
                           ),
@@ -238,65 +228,68 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
                           left: 10,
                           bottom: 20,
                           child: Opacity(
-                            opacity: 0.6,
-                            child: const Text('🕌',
-                                style: TextStyle(fontSize: 100)),
+                            opacity: 0.4,
+                            child: const Text('🛕',
+                                style: TextStyle(fontSize: 100, fontFamily: 'Roboto')),
                           ),
                         ),
                         Positioned(
                           right: -10,
                           bottom: 60,
                           child: Opacity(
-                            opacity: 0.6,
+                            opacity: 0.4,
                             child: const Text('🌺',
-                                style: TextStyle(fontSize: 120)),
+                                style: TextStyle(fontSize: 120, fontFamily: 'Roboto')),
                           ),
                         ),
                         Positioned(
                           left: 80,
                           top: 40,
                           child: Opacity(
-                            opacity: 0.6,
+                            opacity: 0.4,
                             child: const Text('🏵️',
-                                style: TextStyle(fontSize: 80)),
+                                style: TextStyle(fontSize: 80, fontFamily: 'Roboto')),
                           ),
                         ),
 
                         // Hidden Items
                         ..._items.map((item) {
                           return Positioned(
-                            left: item.position.dx *
-                                (size.width - 100), // padding
-                            top: item.position.dy *
-                                (size.height * 0.45), // safe bounds
+                            left: item.position.dx * (size.width - 120) + 10,
+                            top: item.position.dy * (size.height * 0.4) + 10,
                             child: GestureDetector(
                               onTap: () => _onItemTap(item),
                               child: AnimatedOpacity(
                                 duration: const Duration(milliseconds: 500),
-                                opacity: item.isFound
-                                    ? 1.0
-                                    : 0.7, // Slightly dim when hidden
+                                opacity: item.isFound ? 1.0 : 0.75,
                                 child: AnimatedScale(
                                   scale: item.isFound ? 1.3 : 1.0,
                                   duration: const Duration(milliseconds: 500),
                                   curve: Curves.elasticOut,
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
-                                    decoration: item.isFound
-                                        ? BoxDecoration(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.5),
-                                            shape: BoxShape.circle,
-                                            boxShadow: const [
+                                    decoration: BoxDecoration(
+                                      color: item.isFound
+                                          ? Colors.white.withValues(alpha: 0.5)
+                                          : Colors.white.withValues(alpha: 0.08),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: item.isFound
+                                            ? Colors.yellow
+                                            : Colors.white12,
+                                        width: 1.5,
+                                      ),
+                                      boxShadow: item.isFound
+                                          ? [
                                               BoxShadow(
-                                                  color: Colors.yellow,
+                                                  color: Colors.yellow.withValues(alpha: 0.6),
                                                   blurRadius: 20,
                                                   spreadRadius: 5)
-                                            ],
-                                          )
-                                        : null,
+                                            ]
+                                          : null,
+                                    ),
                                     child: Text(item.emoji,
-                                        style: const TextStyle(fontSize: 50)),
+                                        style: const TextStyle(fontSize: 44, fontFamily: 'Roboto')),
                                   ),
                                 ),
                               ),

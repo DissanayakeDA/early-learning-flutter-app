@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 
 // ═══════════════════════════════════════════════════════════
@@ -160,7 +159,6 @@ class _DeepawaliGrandFinaleScreenState
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _trophyCtrl.dispose();
     _trophyBounceCtrl.dispose();
     _confettiCtrl.dispose();

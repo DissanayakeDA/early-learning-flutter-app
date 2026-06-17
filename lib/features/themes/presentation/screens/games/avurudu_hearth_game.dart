@@ -4,8 +4,6 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🔥 Hearth Game — Sorting game where kids categorize items into baskets
@@ -31,7 +29,6 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       final actualPath = path == 'audio/themes/avurudu_sort_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
@@ -143,7 +140,6 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _audioPlayer.dispose();
@@ -450,8 +446,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
+                              child: Text(
+_speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

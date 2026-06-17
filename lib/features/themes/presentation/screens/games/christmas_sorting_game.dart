@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/christmas_decorations.dart';
 
 class ChristmasSortingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -59,7 +58,6 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -78,7 +76,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
         _placedItems[target] = item;
       });
       if (_itemsToPlace.isEmpty) {
-        ThemeSounds.playCorrectVoice();
+        ThemeSounds.play('audio/themes/christmas_sorting_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
@@ -99,22 +97,35 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
         final isHovering = candidateData.isNotEmpty;
         final placed = _placedItems[targetName];
 
-        return Container(
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
           width: 80,
           height: 80,
           decoration: BoxDecoration(
-            color: isHovering ? Colors.white54 : Colors.white24,
+            color: isHovering
+                ? Colors.white.withValues(alpha: 0.4)
+                : Colors.white.withValues(alpha: 0.12),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isHovering ? const Color(0xFFFFD166) : Colors.white60,
-              width: 3,
+              color: isHovering ? const Color(0xFFFFD166) : Colors.white54,
+              width: isHovering ? 4 : 2.5,
             ),
+            boxShadow: isHovering
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFFFFD166).withValues(alpha: 0.5),
+                      blurRadius: 12,
+                      spreadRadius: 2,
+                    )
+                  ]
+                : [],
           ),
           child: Center(
             child: placed != null
-                ? Text(placed, style: const TextStyle(fontSize: 50))
-                : const Icon(Icons.arrow_downward,
-                    color: Colors.white, size: 30),
+                ? Text(placed, style: const TextStyle(fontSize: 44))
+                : Icon(Icons.add_circle_outline_rounded,
+                    color: isHovering ? const Color(0xFFFFD166) : Colors.white38,
+                    size: 30),
           ),
         );
       },
@@ -128,70 +139,32 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+        title: Text(
+          widget.activity.title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            color: Colors.white,
+            shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1D3557), // Night Blue
-              Color(0xFF2A9D8F), // Pine Green
-              Color(0xFFE63946), // Christmas Red Base
-            ],
-          ),
-        ),
+      body: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/christmas_sorting_prompt.mp3'),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              ChristmasInstructionCard(
+                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_sorting_prompt.mp3'),
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -205,15 +178,18 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
                     alignment: Alignment.center,
                     children: [
                       // Large Tree Emoji in center
-                      const Text('🎄', style: TextStyle(fontSize: 250)),
+                      const Opacity(
+                        opacity: 0.9,
+                        child: Text('🎄', style: TextStyle(fontSize: 250)),
+                      ),
 
-                      // Drop zones
-                      Positioned(top: 20, child: _buildDropZone('Top')),
+                      // Drop zones positioned on the tree
+                      Positioned(top: 30, child: _buildDropZone('Top')),
                       Positioned(
-                          left: 40, top: 180, child: _buildDropZone('Left')),
+                          left: 60, top: 170, child: _buildDropZone('Left')),
                       Positioned(
-                          right: 40, top: 180, child: _buildDropZone('Right')),
-                      Positioned(bottom: 20, child: _buildDropZone('Bottom')),
+                          right: 60, top: 170, child: _buildDropZone('Right')),
+                      Positioned(bottom: 25, child: _buildDropZone('Bottom')),
 
                       if (isCompleted)
                         Center(
@@ -235,10 +211,19 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -258,27 +243,31 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
                                     feedback: Material(
                                       color: Colors.transparent,
                                       child: Text(item,
-                                          style: const TextStyle(fontSize: 80)),
+                                          style: const TextStyle(fontSize: 75)),
                                     ),
                                     childWhenDragging: Opacity(
                                       opacity: 0.3,
                                       child: Text(item,
-                                          style: const TextStyle(fontSize: 60)),
+                                          style: const TextStyle(fontSize: 55)),
                                     ),
                                     child: Container(
                                       padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: const Color(0xFFFFD166).withValues(alpha: 0.6),
+                                          width: 2,
+                                        ),
                                         boxShadow: const [
                                           BoxShadow(
                                               color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
+                                              blurRadius: 6,
+                                              offset: Offset(0, 3))
                                         ],
                                       ),
                                       child: Text(item,
-                                          style: const TextStyle(fontSize: 50)),
+                                          style: const TextStyle(fontSize: 48)),
                                     ),
                                   ),
                                 );

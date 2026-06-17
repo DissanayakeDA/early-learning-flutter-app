@@ -3,8 +3,6 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🌱 Plant Game (පැල සිටුවීම) — Redesigned 4-stage game
@@ -35,7 +33,6 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       await _audioPlayer.play(AssetSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -175,7 +172,6 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _brainCtrl.dispose();
     _successCtrl.dispose();
@@ -416,8 +412,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
+                              child: Text(
+_speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

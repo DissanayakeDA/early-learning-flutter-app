@@ -3,9 +3,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidCharityGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -87,7 +85,6 @@ class _EidCharityGameState extends State<EidCharityGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -263,8 +260,8 @@ class _EidCharityGameState extends State<EidCharityGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,

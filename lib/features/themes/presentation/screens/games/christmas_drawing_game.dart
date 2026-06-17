@@ -4,10 +4,9 @@ import 'avurudu_completion_screen.dart';
 import 'dart:ui';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import 'christmas_grand_finale_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/christmas_decorations.dart';
 
 class DrawingPoint {
   final Offset point;
@@ -68,7 +67,6 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -86,69 +84,32 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+        title: Text(
+          widget.activity.title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            color: Colors.white,
+            shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1D3557), // Night Blue
-              Color(0xFFBDE0FE), // Snow Blue
-            ],
-          ),
-        ),
+      body: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/christmas_drawing_prompt.mp3'),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              ChristmasInstructionCard(
+                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_drawing_prompt.mp3'),
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -160,23 +121,132 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                   child: Container(
                     decoration: BoxDecoration(
                       color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: const Color(0xFFFFD166), width: 3.5),
                       boxShadow: const [
                         BoxShadow(
                             color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 4)),
+                            blurRadius: 10,
+                            offset: Offset(0, 5)),
                       ],
                     ),
                     clipBehavior: Clip.hardEdge,
                     child: Stack(
                       children: [
-                        // Tree outline
+                        // Decorated Tree Template Guide
                         Center(
-                          child: Opacity(
-                            opacity: 0.1,
-                            child: const Text('🎄',
-                                style: TextStyle(fontSize: 250)),
+                          child: SizedBox(
+                            width: 280,
+                            height: 320,
+                            child: Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                // Pine tree body (tints with _selectedColor)
+                                Positioned(
+                                  top: 40,
+                                  child: Opacity(
+                                    opacity: 0.18,
+                                    child: ColorFiltered(
+                                      colorFilter: ColorFilter.mode(
+                                        _selectedColor,
+                                        BlendMode.srcIn,
+                                      ),
+                                      child: const Text('🌲', style: TextStyle(fontSize: 240)),
+                                    ),
+                                  ),
+                                ),
+                                
+                                // Star on top
+                                const Positioned(
+                                  top: 15,
+                                  child: Opacity(
+                                    opacity: 0.35,
+                                    child: Text('⭐', style: TextStyle(fontSize: 40)),
+                                  ),
+                                ),
+
+                                // Ornaments on branches
+                                const Positioned(
+                                  top: 115,
+                                  left: 80,
+                                  child: Opacity(
+                                    opacity: 0.3,
+                                    child: Text('🔴', style: TextStyle(fontSize: 18)),
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 125,
+                                  right: 80,
+                                  child: Opacity(
+                                    opacity: 0.3,
+                                    child: Text('🟡', style: TextStyle(fontSize: 18)),
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 175,
+                                  left: 55,
+                                  child: Opacity(
+                                    opacity: 0.3,
+                                    child: Text('🔵', style: TextStyle(fontSize: 20)),
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 185,
+                                  right: 55,
+                                  child: Opacity(
+                                    opacity: 0.3,
+                                    child: Text('🟠', style: TextStyle(fontSize: 20)),
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 145,
+                                  child: Opacity(
+                                    opacity: 0.3,
+                                    child: Text('🟢', style: TextStyle(fontSize: 16)),
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 205,
+                                  left: 105,
+                                  child: Opacity(
+                                    opacity: 0.3,
+                                    child: Text('🟣', style: TextStyle(fontSize: 18)),
+                                  ),
+                                ),
+                                const Positioned(
+                                  top: 215,
+                                  right: 105,
+                                  child: Opacity(
+                                    opacity: 0.3,
+                                    child: Text('🔴', style: TextStyle(fontSize: 18)),
+                                  ),
+                                ),
+
+                                // Gifts & Teddy Bear at the base
+                                const Positioned(
+                                  bottom: 10,
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Opacity(
+                                        opacity: 0.35,
+                                        child: Text('🎁', style: TextStyle(fontSize: 45)),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Opacity(
+                                        opacity: 0.35,
+                                        child: Text('🧸', style: TextStyle(fontSize: 50)),
+                                      ),
+                                      SizedBox(width: 8),
+                                      Opacity(
+                                        opacity: 0.35,
+                                        child: Text('🎁', style: TextStyle(fontSize: 45)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
 
@@ -232,14 +302,13 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
               Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: Colors.white.withValues(alpha: 0.92),
                     borderRadius: BorderRadius.circular(28),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      width: 1.5,
+                      color: const Color(0xFFFFD166).withValues(alpha: 0.5),
+                      width: 2.5,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -267,8 +336,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                               },
                               child: AnimatedContainer(
                                 duration: const Duration(milliseconds: 200),
-                                margin:
-                                    const EdgeInsets.symmetric(horizontal: 6),
+                                margin: const EdgeInsets.symmetric(horizontal: 6),
                                 width: isSelected ? 48 : 38,
                                 height: isSelected ? 48 : 38,
                                 decoration: BoxDecoration(
@@ -282,16 +350,12 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                                     radius: 0.7,
                                   ),
                                   border: Border.all(
-                                    color: isSelected
-                                        ? Colors.white
-                                        : Colors.black12,
-                                    width: isSelected ? 2.5 : 1,
+                                    color: isSelected ? const Color(0xFFFFD166) : Colors.black12,
+                                    width: isSelected ? 3.0 : 1,
                                   ),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: isSelected
-                                          ? color.withValues(alpha: 0.5)
-                                          : Colors.black12,
+                                      color: isSelected ? color.withValues(alpha: 0.4) : Colors.black12,
                                       blurRadius: isSelected ? 10 : 4,
                                       spreadRadius: isSelected ? 2 : 0,
                                       offset: Offset(0, isSelected ? 4 : 2),
@@ -334,20 +398,17 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                             },
                             icon: const Icon(Icons.delete_sweep_rounded, size: 20),
                             label: const Text('මකන්න',
-                                style: TextStyle(
-                                    fontWeight: FontWeight.bold, fontSize: 13)),
+                                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.transparent,
                               foregroundColor: const Color(0xFFD32F2F),
                               elevation: 0,
                               shadowColor: Colors.transparent,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 14, vertical: 10),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                               shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
                                   side: BorderSide(
-                                      color: const Color(0xFFD32F2F)
-                                          .withValues(alpha: 0.3),
+                                      color: const Color(0xFFD32F2F).withValues(alpha: 0.3),
                                       width: 2)),
                             ),
                           ),
@@ -386,33 +447,25 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
                               ),
                               borderRadius: BorderRadius.circular(16),
                               boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFE63946)
-                                      .withValues(alpha: 0.4),
+                               BoxShadow(
+                                  color: const Color(0xFFE63946).withValues(alpha: 0.4),
                                   blurRadius: 8,
                                   offset: const Offset(0, 4),
                                 ),
                               ],
                             ),
                             child: ElevatedButton.icon(
-                              onPressed: widget.activity.isCompleted
-                                  ? null
-                                  : _completeGame,
-                              icon: const Icon(Icons.check_circle_rounded,
-                                  size: 20),
+                              onPressed: widget.activity.isCompleted ? null : _completeGame,
+                              icon: const Icon(Icons.check_circle_rounded, size: 20),
                               label: const Text('හරි',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 15)),
+                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 foregroundColor: Colors.white,
                                 elevation: 0,
                                 shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 18, vertical: 10),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16)),
+                                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                               ),
                             ),
                           ),
@@ -439,16 +492,14 @@ class _DrawingPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     for (int i = 0; i < points.length - 1; i++) {
       if (points[i] != null && points[i + 1] != null) {
-        canvas.drawLine(
-            points[i]!.point, points[i + 1]!.point, points[i]!.paint);
+        canvas.drawLine(points[i]!.point, points[i + 1]!.point, points[i]!.paint);
       } else if (points[i] != null && points[i + 1] == null) {
         // Draw a single dot
-        canvas.drawPoints(
-            PointMode.points, [points[i]!.point], points[i]!.paint);
+        canvas.drawPoints(PointMode.points, [points[i]!.point], points[i]!.paint);
       }
     }
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+  bool shouldRepaint(covariant _DrawingPainter oldDelegate) => true;
 }

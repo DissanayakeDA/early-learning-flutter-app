@@ -5,8 +5,6 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class AvuruduPrepGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -32,7 +30,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       final actualPath = path == 'audio/themes/avurudu_prep_wrong_color.mp3'
           ? 'audio/wrong.mp3'
           : path;
@@ -196,7 +193,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
@@ -262,7 +258,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       Future.delayed(const Duration(milliseconds: 2000)).then((_) {
         if (mounted) {
           _audioPlayer.stop();
-          TtsHelper.stop();
           Navigator.pushReplacement(
             context,
             MaterialPageRoute(
@@ -1065,8 +1060,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                       width: 1.5,
                                     ),
                                   ),
-                                  child: HighlightedTtsText(
-                                    text: _speechText,
+                                  child: Text(
+_speechText,
                                     style: TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w700,

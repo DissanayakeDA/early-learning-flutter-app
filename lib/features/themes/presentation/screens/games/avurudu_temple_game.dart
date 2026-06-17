@@ -4,8 +4,6 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🛕 Temple Game (පන්සල් යමු) — Refactored to Flower Tray & Lamp Lighting
@@ -31,7 +29,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       final actualPath = path == 'audio/themes/avurudu_temple_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
@@ -120,7 +117,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -427,8 +423,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                       width: 1.5,
                                     ),
                                   ),
-                                  child: HighlightedTtsText(
-                                    text: _speechText,
+                                  child: Text(
+_speechText,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,

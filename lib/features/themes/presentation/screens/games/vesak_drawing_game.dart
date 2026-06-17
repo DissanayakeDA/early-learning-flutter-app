@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class VesakDrawingGame extends StatefulWidget {
@@ -89,7 +87,6 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -220,8 +217,8 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!' : _speechText,
+                        child: Text(
+_showError ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!' : _speechText,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

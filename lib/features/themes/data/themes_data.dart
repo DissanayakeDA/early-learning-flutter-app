@@ -349,14 +349,6 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'කුඩා එකෙන් ලොකු එකට පිළිවෙළට දාමු.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'christmas_sharing',
-        title: 'තෑගි බෙදා දෙමු',
-        description: 'සතුටින් තෑගි බෙදා දෙමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'සතුටින් තෑගි බෙදා දෙමු.',
-        gameData: {},
-      ),
     ],
   ),
   ThemeModule(
@@ -376,14 +368,7 @@ final List<ThemeModule> themesData = [
         gameData: {},
       ),
 
-      ThemeActivity(
-        id: 'deepawali_sorting_diya',
-        title: 'පහන් හරි තැනට දාමු',
-        description: 'පහන් හරි තැනට අදින්න',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'පහන් හරි තැනට අදින්න.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'deepawali_rangoli_color',
         title: 'රංගෝලි පාට ගැළපෙමු',

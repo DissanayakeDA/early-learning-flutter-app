@@ -39,7 +39,6 @@ import 'christmas_finding_game.dart';
 import 'christmas_memory_game.dart';
 import 'christmas_pattern_game.dart';
 import 'christmas_shadow_game.dart';
-import 'christmas_sharing_game.dart';
 import 'christmas_size_game.dart';
 import 'christmas_sorting_game.dart';
 
@@ -56,7 +55,7 @@ import 'deepawali_pattern_game.dart';
 import 'deepawali_rangoli_color_game.dart';
 import 'deepawali_shadow_game.dart';
 import 'deepawali_size_game.dart';
-import 'deepawali_sorting_diya_game.dart';
+
 import 'deepawali_sweet_tray_game.dart';
 
 Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
@@ -145,15 +144,12 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
       return ChristmasMemoryGame(activity: activity, module: module);
     case 'christmas_size':
       return ChristmasSizeGame(activity: activity, module: module);
-    case 'christmas_sharing':
-      return ChristmasSharingGame(activity: activity, module: module);
 
     // Deepawali
     case 'deepawali_counting_diya':
       return DeepawaliCountingDiyaGame(activity: activity, module: module);
 
-    case 'deepawali_sorting_diya':
-      return DeepawaliSortingDiyaGame(activity: activity, module: module);
+
     case 'deepawali_rangoli_color':
       return DeepawaliRangoliColorGame(activity: activity, module: module);
     case 'deepawali_sweet_tray':

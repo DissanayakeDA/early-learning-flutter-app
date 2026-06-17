@@ -4,8 +4,6 @@ import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class SoundQuestion {
   final String textToSpeak;
@@ -40,7 +38,6 @@ class _VesakListeningGameState extends State<VesakListeningGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       await _audioPlayer.play(AssetSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -103,7 +100,6 @@ class _VesakListeningGameState extends State<VesakListeningGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _successCtrl.dispose();
     _boxAnimCtrl.dispose();
@@ -220,8 +216,8 @@ class _VesakListeningGameState extends State<VesakListeningGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

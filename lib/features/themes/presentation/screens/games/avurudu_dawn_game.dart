@@ -4,8 +4,6 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 class AvuruduDawnGame extends StatefulWidget {
@@ -35,7 +33,6 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
       await _audioPlayer.play(AssetSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -152,7 +149,6 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
@@ -460,8 +456,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+                                  _speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,

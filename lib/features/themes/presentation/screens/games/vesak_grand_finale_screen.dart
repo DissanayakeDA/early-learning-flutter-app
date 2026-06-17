@@ -2,7 +2,6 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/utils/tts_helper.dart';
 
 class VesakGrandFinaleScreen extends StatefulWidget {
   final ThemeModule module;
@@ -117,7 +116,6 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _trophyCtrl.dispose();
     _confettiCtrl.dispose();
     _badgesCtrl.dispose();

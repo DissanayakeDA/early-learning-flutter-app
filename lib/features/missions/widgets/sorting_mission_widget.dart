@@ -5,13 +5,14 @@ import 'package:audioplayers/audioplayers.dart';
 import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
+import 'mission_instruction_card.dart';
 
 class SortingMissionWidget extends StatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
   final VoidCallback? onError;
 
-  const SortingMissionWidget({Key? key, required this.mission, required this.onProgress, this.onError}) : super(key: key);
+  const SortingMissionWidget({super.key, required this.mission, required this.onProgress, this.onError});
 
   @override
   State<SortingMissionWidget> createState() => _SortingMissionWidgetState();
@@ -25,8 +26,9 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
   late Map<String, String> _targetImages;
   late Map<String, IconData> _targetIcons;
   late List<String> _remainingItems;
-  late String _instruction;
-  
+  late String _instructionText;
+  late String _audioPromptPath;
+
   int _correctPlacements = 0;
   final AudioPlayer _sfxPlayer = AudioPlayer();
   late Map<String, bool> _correctPlacementsMap;
@@ -55,6 +57,22 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
     final isMarket = widget.mission.themeId == 'THEME_MARKET';
+
+    // Set instruction text and audio per theme
+    if (isSchool) {
+      _instructionText = 'පාසල් බඩු හරි තැනට දාමු 🏫\nඇදගෙන ගිහිල්ලා තෝරන්න!';
+      _audioPromptPath = 'audio/fairy_sort_school.mp3';
+    } else if (isVillage) {
+      _instructionText = 'ගමේ දේවල් වර්ග කරමු 🌳\nඇදගෙන ගිහිල්ලා ගොනු කරන්න!';
+      _audioPromptPath = 'audio/fairy_sort_village.mp3';
+    } else if (isMarket) {
+      _instructionText = 'ගොවිපොළේ දේ කූඩවලට දාමු 🏪\nඇදගෙන ගිහිල්ලා කූඩයට දාන්න!';
+      _audioPromptPath = 'audio/fairy_sort_market.mp3';
+    } else {
+      _instructionText = 'ගෙදර දේ හරි තැනට දාමු 🏠\nඇදගෙන ගිහිල්ලා තෝරන්න!';
+      _audioPromptPath = 'audio/fairy_sort_home.mp3';
+    }
+
     if (isSchool) {
       _items = {
         'pencil': 'pencilcase',
@@ -79,7 +97,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         'desk': 'මේසය',
       };
       _targetIcons = {};
-      _instruction = "පාසලේදී නිසි දේ නිසි තැන තියමු. අපිට පාඩම් කරන ළමයෙක්, පොත් ටිකක්, හුණු කූරක්, පැන්සලක් දීලා තියෙනවා. ඒවා හරි තැනට දාන්න. ඇඟිල්ලෙන් ඇදගෙන ගිහින් හරි තැනට දාන්න.";
+
       _targetImages = {
         'pencilcase': 'assets/images/pencil_case_real.png',
         'bag': 'assets/images/school_bag_real.png',
@@ -120,7 +138,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         'veg_basket': 'assets/images/target_veg_basket.png',
       };
       _targetIcons = {};
-      _instruction = "පළතුරු සහ එළවළු වෙන් කරමු.";
+
     } else if (isVillage) {
       _items = {
         'cow': 'animals',
@@ -150,7 +168,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         'nature': Icons.park_rounded,
         'home': Icons.house_rounded,
       };
-      _instruction = "ගමේ දේවල් හරි කූඩයට දාමු.";
+
     } else {
       _items = {
         'apple': 'fruitbowl',
@@ -183,7 +201,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         'toy': 'assets/images/home_sort_car.png',
       };
       _targetIcons = {};
-      _instruction = "දේවල් නිසි තැන තියන්න පුරුදු වෙමු. මේවා හරි තැන තියන්න උත්සාහ කරමු.";
+
     }
     
     _remainingItems = _items.keys.toList();
@@ -287,9 +305,9 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
         children: [
           if (isSchool)
             Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [const Color(0xFF0D47A1), const Color(0xFF1B5E20), Colors.black],
+                  colors: [Color(0xFF0D47A1), Color(0xFF1B5E20), Colors.black],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
@@ -299,7 +317,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.green.shade900.withOpacity(0.6), Colors.teal.shade900.withOpacity(0.6), Colors.black.withOpacity(0.4)],
+                  colors: [Colors.green.shade900.withValues(alpha: 0.6), Colors.teal.shade900.withValues(alpha: 0.6), Colors.black.withValues(alpha: 0.4)],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
@@ -309,18 +327,23 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
             Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Colors.orange.withOpacity(0.25), Colors.amberAccent.withOpacity(0.15)],
+                  colors: [Colors.orange.withValues(alpha: 0.25), Colors.amberAccent.withValues(alpha: 0.15)],
                   begin: Alignment.topRight,
                   end: Alignment.bottomLeft,
                 ),
               ),
             )
           else
-            Container(color: Colors.black.withOpacity(0.3)),
+            Container(color: Colors.black.withValues(alpha: 0.3)),
           
           Column(
             children: [
-              const SizedBox(height: 20),
+              // Instruction Card with voice
+              MissionInstructionCard(
+                themeId: widget.mission.themeId,
+                text: _instructionText,
+                onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+              ),
               
               Expanded(
                 child: Padding(
@@ -334,8 +357,8 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                               // Left: Fruit Basket Target
                               Expanded(
                                 child: DragTarget<String>(
-                                  onWillAccept: (data) => true,
-                                  onAccept: (data) => _onItemDropped(data, 'fruit_basket'),
+                                  onWillAcceptWithDetails: (details) => true,
+                                  onAcceptWithDetails: (details) => _onItemDropped(details.data, 'fruit_basket'),
                                   builder: (context, candidateData, rejectedData) {
                                     final isHovered = candidateData.isNotEmpty;
                                     return MarketBasketTargetWidget(
@@ -361,8 +384,8 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                               // Right: Veg Basket Target
                               Expanded(
                                 child: DragTarget<String>(
-                                  onWillAccept: (data) => true,
-                                  onAccept: (data) => _onItemDropped(data, 'veg_basket'),
+                                  onWillAcceptWithDetails: (details) => true,
+                                  onAcceptWithDetails: (details) => _onItemDropped(details.data, 'veg_basket'),
                                   builder: (context, candidateData, rejectedData) {
                                     final isHovered = candidateData.isNotEmpty;
                                     return MarketBasketTargetWidget(
@@ -386,8 +409,8 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                             physics: const NeverScrollableScrollPhysics(),
                             children: _targetLabels.keys.map((targetId) {
                               return DragTarget<String>(
-                                onWillAccept: (data) => true,
-                                onAccept: (data) => _onItemDropped(data, targetId),
+                                onWillAcceptWithDetails: (details) => true,
+                                onAcceptWithDetails: (details) => _onItemDropped(details.data, targetId),
                                 builder: (context, candidateData, rejectedData) {
                                   final isHovered = candidateData.isNotEmpty;
                                   
@@ -401,12 +424,12 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(24),
                                             border: Border.all(
-                                              color: isHovered ? Colors.yellowAccent : const Color(0xFF0D47A1).withOpacity(0.8),
+                                              color: isHovered ? Colors.yellowAccent : const Color(0xFF0D47A1).withValues(alpha: 0.8),
                                               width: isHovered ? 6 : 3,
                                             ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: isHovered ? Colors.yellowAccent.withOpacity(0.8) : const Color(0xFF0D47A1).withOpacity(0.2),
+                                                color: isHovered ? Colors.yellowAccent.withValues(alpha: 0.8) : const Color(0xFF0D47A1).withValues(alpha: 0.2),
                                                 blurRadius: isHovered ? 20 : 10,
                                               )
                                             ],
@@ -427,12 +450,12 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                           decoration: BoxDecoration(
                                             borderRadius: BorderRadius.circular(24),
                                             border: Border.all(
-                                              color: isHovered ? Colors.yellowAccent : const Color(0xFF0D47A1).withOpacity(0.8),
+                                              color: isHovered ? Colors.yellowAccent : const Color(0xFF0D47A1).withValues(alpha: 0.8),
                                               width: isHovered ? 6 : 3,
                                             ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: isHovered ? Colors.yellowAccent.withOpacity(0.8) : const Color(0xFF0D47A1).withOpacity(0.2),
+                                                color: isHovered ? Colors.yellowAccent.withValues(alpha: 0.8) : const Color(0xFF0D47A1).withValues(alpha: 0.2),
                                                 blurRadius: isHovered ? 20 : 10,
                                               )
                                             ],
@@ -460,7 +483,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                             ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: isHovered ? Colors.greenAccent.withOpacity(0.8) : Colors.green.shade900.withOpacity(0.2),
+                                                color: isHovered ? Colors.greenAccent.withValues(alpha: 0.8) : Colors.green.shade900.withValues(alpha: 0.2),
                                                 blurRadius: isHovered ? 20 : 10,
                                               )
                                             ],
@@ -486,7 +509,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                             ),
                                             boxShadow: [
                                               BoxShadow(
-                                                color: isHovered ? Colors.greenAccent.withOpacity(0.8) : Colors.green.shade900.withOpacity(0.2),
+                                                color: isHovered ? Colors.greenAccent.withValues(alpha: 0.8) : Colors.green.shade900.withValues(alpha: 0.2),
                                                 blurRadius: isHovered ? 20 : 10,
                                               )
                                             ],
@@ -507,26 +530,26 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                     child: AnimatedContainer(
                                       duration: const Duration(milliseconds: 300),
                                       decoration: BoxDecoration(
-                                        color: isSchool ? Colors.white.withOpacity(0.1) : null,
+                                        color: isSchool ? Colors.white.withValues(alpha: 0.1) : null,
                                         borderRadius: BorderRadius.circular(24),
                                         border: Border.all(
                                           color: isHovered 
                                               ? (isSchool ? Colors.yellowAccent : Colors.amberAccent) 
                                               : (isSchool
-                                                  ? const Color(0xFF0D47A1).withOpacity(0.8) // High contrast blue border
+                                                  ? const Color(0xFF0D47A1).withValues(alpha: 0.8) // High contrast blue border
                                                   : (!isSchool && !isVillage && !isMarket 
-                                                      ? const Color(0xFF8D6E63).withOpacity(0.8) // Wooden frame
-                                                      : Colors.purpleAccent.withOpacity(0.5))), 
+                                                      ? const Color(0xFF8D6E63).withValues(alpha: 0.8) // Wooden frame
+                                                      : Colors.purpleAccent.withValues(alpha: 0.5))), 
                                           width: isHovered ? 6 : 3,
                                         ),
                                         boxShadow: [
                                           BoxShadow(
                                             color: isHovered 
-                                                ? (isSchool ? Colors.yellowAccent.withOpacity(0.8) : Colors.amberAccent.withOpacity(0.8)) 
+                                                ? (isSchool ? Colors.yellowAccent.withValues(alpha: 0.8) : Colors.amberAccent.withValues(alpha: 0.8)) 
                                                 : (isSchool 
-                                                    ? const Color(0xFF0D47A1).withOpacity(0.2)
+                                                    ? const Color(0xFF0D47A1).withValues(alpha: 0.2)
                                                     : (!isSchool && !isVillage && !isMarket 
-                                                        ? const Color(0xFF5D4037).withOpacity(0.25)
+                                                        ? const Color(0xFF5D4037).withValues(alpha: 0.25)
                                                         : Colors.black26)),
                                             blurRadius: isHovered ? 20 : 10,
                                             spreadRadius: isHovered ? 5 : 0,
@@ -539,7 +562,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                             ? null
                                             : (isHovered 
                                                 ? null 
-                                                : ColorFilter.mode(Colors.black.withOpacity(0.2), BlendMode.darken)),
+                                                : ColorFilter.mode(Colors.black.withValues(alpha: 0.2), BlendMode.darken)),
                                         ) : null,
                                       ),
                                       child: Stack(
@@ -549,7 +572,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                             Icon(
                                               _targetIcons[targetId]!,
                                               size: 64,
-                                              color: isVillage ? Colors.greenAccent.withOpacity(0.6) : Colors.purpleAccent.withOpacity(0.4),
+                                              color: isVillage ? Colors.greenAccent.withValues(alpha: 0.6) : Colors.purpleAccent.withValues(alpha: 0.4),
                                             ),
                                           Positioned(
                                             bottom: 0, left: 0, right: 0,
@@ -560,12 +583,12 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                                 child: Container(
                                                   padding: const EdgeInsets.symmetric(vertical: 8),
                                                   color: isVillage 
-                                                      ? Colors.green.shade900.withOpacity(0.8) 
+                                                      ? Colors.green.shade900.withValues(alpha: 0.8) 
                                                       : (isSchool 
-                                                          ? const Color(0xFF0D47A1).withOpacity(0.85) // Blue banner for school
+                                                          ? const Color(0xFF0D47A1).withValues(alpha: 0.85) // Blue banner for school
                                                           : (!isMarket 
-                                                              ? Colors.amber.shade100.withOpacity(0.9) // Cozy warm banner
-                                                              : Colors.white.withOpacity(0.7))),
+                                                              ? Colors.amber.shade100.withValues(alpha: 0.9) // Cozy warm banner
+                                                              : Colors.white.withValues(alpha: 0.7))),
                                                   child: Text(
                                                     _targetLabels[targetId]!,
                                                     textAlign: TextAlign.center,
@@ -606,10 +629,10 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                       padding: const EdgeInsets.fromLTRB(20, 30, 20, 20), // Natural padding
                       decoration: BoxDecoration(
                         color: isSchool
-                            ? const Color(0xFFE0F2F1).withOpacity(0.92) // Turquoise desk drawer desk tray
+                            ? const Color(0xFFE0F2F1).withValues(alpha: 0.92) // Turquoise desk drawer desk tray
                             : ((!isSchool && !isVillage && !isMarket) 
-                                ? const Color(0xFFFFF8E1).withOpacity(0.92) // Cozy wicker basket color
-                                : Colors.white.withOpacity(0.85)),
+                                ? const Color(0xFFFFF8E1).withValues(alpha: 0.92) // Cozy wicker basket color
+                                : Colors.white.withValues(alpha: 0.85)),
                         borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
                         border: Border(
                           top: BorderSide(
@@ -617,16 +640,16 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                 ? const Color(0xFF00796B) // Dark turquoise border
                                 : ((!isSchool && !isVillage && !isMarket)
                                     ? const Color(0xFF8D6E63) // Wooden top border
-                                    : Colors.purpleAccent.withOpacity(0.5)), 
+                                    : Colors.purpleAccent.withValues(alpha: 0.5)), 
                             width: 3,
                           ),
                         ),
                         boxShadow: [
                           BoxShadow(
                             color: isSchool
-                                ? const Color(0xFF004D40).withOpacity(0.12)
+                                ? const Color(0xFF004D40).withValues(alpha: 0.12)
                                 : ((!isSchool && !isVillage && !isMarket)
-                                    ? const Color(0xFF8D6E63).withOpacity(0.15)
+                                    ? const Color(0xFF8D6E63).withValues(alpha: 0.15)
                                     : Colors.black12), 
                             blurRadius: 20, 
                             offset: const Offset(0, -5),
@@ -696,7 +719,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
           ? [BoxShadow(
               color: (isSchool 
                   ? Colors.cyanAccent 
-                  : (isVillage || isMarket ? Colors.purpleAccent : Colors.amberAccent)).withOpacity(0.8), 
+                  : (isVillage || isMarket ? Colors.purpleAccent : Colors.amberAccent)).withValues(alpha: 0.8), 
               blurRadius: 15, 
               spreadRadius: 4,
             )]
@@ -718,7 +741,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
 
 // Drag and Drop Hand Icon Widget
 class DragAndDropIcon extends StatefulWidget {
-  const DragAndDropIcon({Key? key}) : super(key: key);
+  const DragAndDropIcon({super.key});
 
   @override
   State<DragAndDropIcon> createState() => _DragAndDropIconState();
@@ -770,11 +793,11 @@ class SchoolBagTargetWidget extends StatefulWidget {
   final VoidCallback onPlacedAnimationComplete;
 
   const SchoolBagTargetWidget({
-    Key? key,
+    super.key,
     required this.isHovered,
     required this.isPlaced,
     required this.onPlacedAnimationComplete,
-  }) : super(key: key);
+  });
 
   @override
   State<SchoolBagTargetWidget> createState() => _SchoolBagTargetWidgetState();
@@ -849,7 +872,7 @@ class _SchoolBagTargetWidgetState extends State<SchoolBagTargetWidget> with Sing
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
-            color: (widget.isHovered || widget.isPlaced) ? null : Colors.black.withOpacity(0.15),
+            color: (widget.isHovered || widget.isPlaced) ? null : Colors.black.withValues(alpha: 0.15),
             colorBlendMode: (widget.isHovered || widget.isPlaced) ? null : BlendMode.darken,
           ),
         ),
@@ -962,11 +985,11 @@ class BlackboardTargetWidget extends StatefulWidget {
   final VoidCallback onPlacedAnimationComplete;
 
   const BlackboardTargetWidget({
-    Key? key,
+    super.key,
     required this.isHovered,
     required this.isPlaced,
     required this.onPlacedAnimationComplete,
-  }) : super(key: key);
+  });
 
   @override
   State<BlackboardTargetWidget> createState() => _BlackboardTargetWidgetState();
@@ -1052,7 +1075,7 @@ class _BlackboardTargetWidgetState extends State<BlackboardTargetWidget> with Si
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
-            color: (widget.isHovered || widget.isPlaced) ? null : Colors.black.withOpacity(0.15),
+            color: (widget.isHovered || widget.isPlaced) ? null : Colors.black.withValues(alpha: 0.15),
             colorBlendMode: (widget.isHovered || widget.isPlaced) ? null : BlendMode.darken,
           ),
           
@@ -1088,7 +1111,7 @@ class BlackboardDrawingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2 - 10);
     
     final chalkPaint = Paint()
-      ..color = Colors.white.withOpacity(0.9)
+      ..color = Colors.white.withValues(alpha: 0.9)
       ..strokeWidth = 3.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -1129,7 +1152,7 @@ class BlackboardDrawingPainter extends CustomPainter {
         text: TextSpan(
           text: 'අ ආ ඇ',
           style: TextStyle(
-            color: Colors.white.withOpacity(textOpacity * 0.9),
+            color: Colors.white.withValues(alpha: textOpacity * 0.9),
             fontSize: 16,
             fontWeight: FontWeight.bold,
           ),
@@ -1144,7 +1167,7 @@ class BlackboardDrawingPainter extends CustomPainter {
       double opacity = 1.0 - drawProgress;
       
       for (int i = 0; i < particles.length; i++) {
-        dustPaint.color = Colors.white.withOpacity(opacity * (0.6 + 0.4 * (i % 2)));
+        dustPaint.color = Colors.white.withValues(alpha: opacity * (0.6 + 0.4 * (i % 2)));
         double pSize = 1.5 + (i % 3) * 1.0;
         canvas.drawCircle(center + particles[i], pSize, dustPaint);
       }
@@ -1167,11 +1190,11 @@ class VillageAnimalsTargetWidget extends StatefulWidget {
   final String bouncingAnimal;
 
   const VillageAnimalsTargetWidget({
-    Key? key,
+    super.key,
     required this.isHovered,
     required this.isPlaced,
     required this.bouncingAnimal,
-  }) : super(key: key);
+  });
 
   @override
   State<VillageAnimalsTargetWidget> createState() => _VillageAnimalsTargetWidgetState();
@@ -1272,7 +1295,7 @@ class _VillageAnimalsTargetWidgetState extends State<VillageAnimalsTargetWidget>
             child: Icon(
               Icons.pets_rounded,
               size: 56,
-              color: Colors.greenAccent.shade700.withOpacity(0.15),
+              color: Colors.greenAccent.shade700.withValues(alpha: 0.15),
             ),
           ),
         ),
@@ -1325,10 +1348,10 @@ class VillageHomeTargetWidget extends StatefulWidget {
   final bool isPlaced;
 
   const VillageHomeTargetWidget({
-    Key? key,
+    super.key,
     required this.isHovered,
     required this.isPlaced,
-  }) : super(key: key);
+  });
 
   @override
   State<VillageHomeTargetWidget> createState() => _VillageHomeTargetWidgetState();
@@ -1453,7 +1476,7 @@ class WaterSplashPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2 + 10);
     final paint = Paint()
-      ..color = Colors.lightBlueAccent.shade200.withOpacity(0.8)
+      ..color = Colors.lightBlueAccent.shade200.withValues(alpha: 0.8)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2;
 
@@ -1463,7 +1486,7 @@ class WaterSplashPainter extends CustomPainter {
     );
     canvas.drawOval(
       Rect.fromCenter(center: center, width: 50 * progress, height: 20 * progress),
-      paint..color = Colors.blueAccent.withOpacity(0.5 * (1.0 - progress)),
+      paint..color = Colors.blueAccent.withValues(alpha: 0.5 * (1.0 - progress)),
     );
 
     final dropPaint = Paint()
@@ -1485,7 +1508,7 @@ class WaterSplashPainter extends CustomPainter {
 class MarketWeighingScaleWidget extends StatefulWidget {
   final String droppedSide; // 'left', 'right', or 'none'
   final int triggerCounter;
-  const MarketWeighingScaleWidget({Key? key, required this.droppedSide, required this.triggerCounter}) : super(key: key);
+  const MarketWeighingScaleWidget({super.key, required this.droppedSide, required this.triggerCounter});
 
   @override
   State<MarketWeighingScaleWidget> createState() => _MarketWeighingScaleWidgetState();
@@ -1575,7 +1598,7 @@ class WeighingScalePainter extends CustomPainter {
     
     // Draw shadows first
     final shadowPaint = Paint()
-      ..color = Colors.black.withOpacity(0.1)
+      ..color = Colors.black.withValues(alpha: 0.1)
       ..style = PaintingStyle.fill;
     canvas.drawOval(Rect.fromCenter(center: Offset(center.dx, size.height - 5), width: 70, height: 10), shadowPaint);
 
@@ -1672,13 +1695,13 @@ class MarketBasketTargetWidget extends StatelessWidget {
   final List<String> placedItems;
 
   const MarketBasketTargetWidget({
-    Key? key,
+    super.key,
     required this.targetId,
     required this.label,
     required this.isHovered,
     required this.isPlaced,
     required this.placedItems,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -1705,7 +1728,7 @@ class MarketBasketTargetWidget extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: isHovered ? Colors.orangeAccent.withOpacity(0.6) : Colors.black12,
+              color: isHovered ? Colors.orangeAccent.withValues(alpha: 0.6) : Colors.black12,
               blurRadius: isHovered ? 20 : 8,
             )
           ],
@@ -1751,7 +1774,7 @@ class MarketBasketTargetWidget extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.brown.shade800.withOpacity(0.95),
+                  color: Colors.brown.shade800.withValues(alpha: 0.95),
                   borderRadius: const BorderRadius.vertical(bottom: Radius.circular(20)),
                 ),
                 child: Text(
@@ -1781,7 +1804,7 @@ class WickerBasketPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     final fillPaint = Paint()
-      ..color = Colors.orange.shade50.withOpacity(0.9) // interior base
+      ..color = Colors.orange.shade50.withValues(alpha: 0.9) // interior base
       ..style = PaintingStyle.fill;
     
     // Draw rounded background
@@ -1793,7 +1816,7 @@ class WickerBasketPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final weavePaint = Paint()
-      ..color = isHovered ? Colors.orange.shade900.withOpacity(0.3) : Colors.brown.shade800.withOpacity(0.35)
+      ..color = isHovered ? Colors.orange.shade900.withValues(alpha: 0.3) : Colors.brown.shade800.withValues(alpha: 0.35)
       ..strokeWidth = 2.0
       ..style = PaintingStyle.stroke;
 

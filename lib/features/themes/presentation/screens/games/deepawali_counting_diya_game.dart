@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class DeepawaliCountingDiyaGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -50,7 +48,6 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -88,73 +85,33 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
       appBar: AppBar(
         title: Text(widget.activity.title,
             style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+                fontWeight: FontWeight.w900,
+                fontSize: 20,
+                color: Colors.white,
+                shadows: [Shadow(color: Colors.black45, blurRadius: 4)])),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF2B2D42), // Deep Night Blue
-              Color(0xFFD90429), // Festive Red
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (_count == _targetCount) {
-                            ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
-                          } else {
-                            ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
-                          }
-                        },
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (_count == _targetCount) {
+                    ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -181,9 +138,15 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
                                 ..translate(0.0, isTapped ? -10.0 : 0.0),
                               decoration: BoxDecoration(
                                 color: isTapped
-                                    ? Colors.white.withValues(alpha: 0.2)
-                                    : Colors.transparent,
-                                borderRadius: BorderRadius.circular(50),
+                                    ? Colors.white.withValues(alpha: 0.25)
+                                    : Colors.white.withValues(alpha: 0.08),
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: isTapped
+                                      ? const Color(0xFFFFB703)
+                                      : Colors.white24,
+                                  width: 2.0,
+                                ),
                                 boxShadow: isTapped
                                     ? [
                                         BoxShadow(
@@ -195,13 +158,13 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
                                       ]
                                     : [],
                               ),
-                              padding: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(12),
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
                                   // The item emoji
                                   const Text('🪔',
-                                      style: TextStyle(fontSize: 80)),
+                                      style: TextStyle(fontSize: 80, fontFamily: 'Roboto')),
                                   // Checkmark overlay if tapped
                                   if (isTapped)
                                     Positioned(
