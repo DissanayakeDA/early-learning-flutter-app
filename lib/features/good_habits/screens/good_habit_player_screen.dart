@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
 import '../models/good_habit_model.dart';
 
@@ -226,7 +227,7 @@ class _TopBar extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    habit.title,
+                    habit.title.of(context),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -393,7 +394,7 @@ class _QuizCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              habit.storyIdea,
+              habit.storyIdea.of(context),
               style: const TextStyle(
                 color: Color(0xFF6D4C41),
                 fontSize: 13,
@@ -414,7 +415,7 @@ class _QuizCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      habit.question,
+                      habit.question.of(context),
                       style: const TextStyle(
                         color: Color(0xFF5D4037),
                         fontWeight: FontWeight.w800,
@@ -430,7 +431,7 @@ class _QuizCard extends StatelessWidget {
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: _OptionButton(
-                  text: habit.options[i],
+                  text: habit.options[i].of(context),
                   state: _optionState(i),
                   onTap: () => onSelect(i),
                 ),
@@ -447,10 +448,10 @@ class _QuizCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 4),
-              const Center(
+              Center(
                 child: Text(
-                  'හරි උත්තරේ! 🎉',
-                  style: TextStyle(
+                  AppLocalizations.of(context)!.correctAnswer,
+                  style: const TextStyle(
                     color: Color(0xFF2E7D32),
                     fontWeight: FontWeight.w900,
                     fontSize: 16,
@@ -478,7 +479,9 @@ class _QuizCard extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        isLast ? 'ආයෙත් මුල සිට' : 'ඊළඟ පුරුද්ද',
+                        isLast
+                            ? AppLocalizations.of(context)!.startOver
+                            : AppLocalizations.of(context)!.nextHabit,
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w900,
