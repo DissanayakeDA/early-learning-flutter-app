@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
 import '../models/sel_summary.dart';
@@ -43,24 +44,23 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
   Future<void> _openAskScene() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => const VideoQuestionScene(
+        builder: (_) => VideoQuestionScene(
           activityId: 'kind-words-ask',
           videoAsset: 'assets/images/math-func/videos/asking.mp4',
-          questionText: 'ඔයාට යාළුවෙක්ගේ දෙයක් ඕනේ උනොත් ඔයා මොකද කරන්නේ?',
-          correctFeedbackText: 'හරිම හොඳයි! යාළුවාගෙන් අහලා ගන්න එක නියමයි.',
-          incorrectFeedbackText:
-              'තව වරක් බලමු. ඔයාට යාළුවෙක්ගේ දෙයක් ඕනේ උනොත් ඔයා මොකද කරන්නේ?',
+          questionText: const LocalizedText('ඔයාට යාළුවෙක්ගේ දෙයක් ඕනේ උනොත් ඔයා මොකද කරන්නේ?', ta: 'உனக்கு நண்பனின் பொருள் தேவைப்பட்டால் நீ என்ன செய்வாய்?').current,
+          correctFeedbackText: const LocalizedText('හරිම හොඳයි! යාළුවාගෙන් අහලා ගන්න එක නියමයි.', ta: 'மிகவும் நன்று! நண்பனிடம் கேட்டு வாங்குவது அருமை.').current,
+          incorrectFeedbackText: const LocalizedText('තව වරක් බලමු. ඔයාට යාළුවෙක්ගේ දෙයක් ඕනේ උනොත් ඔයා මොකද කරන්නේ?', ta: 'மீண்டும் பாருங்கள். உனக்கு நண்பனின் பொருள் தேவைப்பட்டால் நீ என்ன செய்வாய்?').current,
           answers: [
             VideoQuestionAnswer(
               key: 'stole',
               imageAsset: 'assets/images/math-func/ask-stole.png',
-              label: 'හොරෙන් ගන්නවා',
+              label: const LocalizedText('හොරෙන් ගන්නවා', ta: 'திருடுவேன்').current,
               isCorrect: false,
             ),
             VideoQuestionAnswer(
               key: 'ask',
               imageAsset: 'assets/images/math-func/ask-before.png',
-              label: 'යාළුවාගෙන් අහලා ගන්නවා',
+              label: const LocalizedText('යාළුවාගෙන් අහලා ගන්නවා', ta: 'நண்பனிடம் கேட்டு வாங்குவேன்').current,
               isCorrect: true,
             ),
           ],
@@ -76,30 +76,30 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
   Future<void> _openThanksScene() async {
     await Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => const VideoQuestionScene(
+        builder: (_) => VideoQuestionScene(
           activityId: 'kind-words-thanks',
           videoAsset: 'assets/images/math-func/videos/thanks.mp4',
-          questionText: 'යාළුවෙක් ඔයාට දෙයක් දුන්නොත් මොකද කියන්නේ?',
-          correctFeedbackText: 'හරිම හොඳයි! ස්තූතියි කියන එක නියමයි.',
-          incorrectFeedbackText:
-              'තව වරක් බලමු. යාළුවෙක් ඔයාට දෙයක් දුන්නොත් මොකද කියන්නේ?',
+          questionText: const LocalizedText('යාළුවෙක් ඔයාට දෙයක් දුන්නොත් මොකද කියන්නේ?', ta: 'நண்பன் உனக்கு ஒரு பொருள் கொடுத்தால் என்ன சொல்வாய்?').current,
+          correctFeedbackText: const LocalizedText('හරිම හොඳයි! ස්තූතියි කියන එක නියමයි.', ta: 'மிகவும் நன்று! நன்றி சொல்வது அருமை.').current,
+          incorrectFeedbackText: const LocalizedText('තව වරක් බලමු. යාළුවෙක් ඔයාට දෙයක් දුන්නොත් මොකද කියන්නේ?', ta: 'மீண்டும் பாருங்கள். நண்பன் உனக்கு ஒரு பொருள் கொடுத்தால் என்ன சொல்வாய்?').current,
           answers: [
             VideoQuestionAnswer(
               key: 'thanks',
               imageAsset: 'assets/images/math-func/thanks.png',
-              label: 'ස්තූතියි',
+              label: const LocalizedText('ස්තූතියි', ta: 'நன்றி').current,
               isCorrect: true,
             ),
             VideoQuestionAnswer(
               key: 'reject',
               imageAsset: 'assets/images/math-func/reject.png',
-              label: 'මට එපා',
+              label: const LocalizedText('මට එපා', ta: 'எனக்கு வேண்டாம்').current,
               isCorrect: false,
             ),
           ],
           quizAudio: 'thanks-quiz.wav',
           ansLoopAudio: 'thanks-ans.wav',
           endAudio: 'thanks-end.wav',
+          tamilQuizAudio: 'thanks.mp3',
         ),
       ),
     );
@@ -125,11 +125,11 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                     iconSize: 32,
                     color: const Color(0xFFE65100),
                   ),
-                  const Expanded(
+                  Expanded(
                     child: Center(
                       child: Text(
-                        'කරුණාවන්ත වචන',
-                        style: TextStyle(
+                        const LocalizedText('කරුණාවන්ත වචන', ta: 'அன்பான வார்த்தைகள்').current,
+                        style: const TextStyle(
                           fontSize: 36,
                           fontWeight: FontWeight.w900,
                           color: Color(0xFFE65100),
@@ -148,8 +148,8 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     _KindWordsCard(
-                      emoji: '🙋',
-                      title: 'අහලා ඉමු',
+                      emoji: '\u{1F64B}',
+                      title: const LocalizedText('අහලා ඉමු', ta: 'கேட்போம்').current,
                       colors: const [Color(0xFFFFAB91), Color(0xFFE64A19)],
                       shadowColor: Colors.deepOrange,
                       onTap: _openAskScene,
@@ -157,7 +157,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                     const SizedBox(width: 24),
                     _KindWordsCard(
                       emoji: '🙏',
-                      title: 'ස්තූතියි කියමු',
+                      title: const LocalizedText('ස්තූතියි කියමු', ta: 'நன்றி சொல்வோம்').current,
                       colors: const [Color(0xFF80CBC4), Color(0xFF00897B)],
                       shadowColor: Colors.teal,
                       onTap: _openThanksScene,

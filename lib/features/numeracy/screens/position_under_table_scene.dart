@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -13,6 +14,27 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
+
+const _kInstructionText = LocalizedText(
+  'පූසා මේසය යටට දාන්න.',
+  ta: 'பூனையை மேசைக்கு அடியில் வையுங்கள்.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! පූසා මේසය යටයි.',
+  ta: 'மிகவும் நன்று! பூனை மேசைக்கு அடியில் உள்ளது.',
+);
+const _kWrongText = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. යට කියන්නේ මේසයට පහළින්.',
+  ta: 'மீண்டும் முயற்சிப்போம். அடியில் என்றால் மேசைக்குக் கீழே.',
+);
+const _kHeaderTitle = LocalizedText(
+  '🐱 යටට දාමු',
+  ta: '🐱 அடியில் வைப்போம்',
+);
+const _kDropHintLabel = LocalizedText(
+  'යට',
+  ta: 'அடியில்',
+);
 
 class PositionUnderTableScene extends StatefulWidget {
   const PositionUnderTableScene({super.key});
@@ -31,7 +53,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
   bool _completed = false;
   bool _hasInteracted = false;
   bool _showNextArrow = false;
-  String _subtitle = 'පූසා මේසය යටට දාන්න.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
@@ -69,7 +91,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     GameSounds.correct();
     setState(() {
       _completed = true;
-      _subtitle = 'හරිම හොඳයි! පූසා මේසය යටයි.';
+      _subtitle = _kSuccessText.current;
       _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       _showSparkle = true;
     });
@@ -110,7 +132,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
       _attempt.wrongDrops = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'පූසා මේසය යටට දාන්න.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -123,7 +145,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     _attempt.recordDrop(false);
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. යට කියන්නේ මේසයට පහළින්.';
+      _subtitle = _kWrongText.current;
     });
     MathDub.positionUnderWrong();
   }
@@ -150,7 +172,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                      title: '🐱 යටට දාමු', accentColor: _kThemeColor),
+                      title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                   Expanded(
@@ -213,8 +235,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                                               if (_completed)
                                                 _buildCatImage()
                                               else if (!isHovering)
-                                                const Text('යට',
-                                                    style: TextStyle(
+                                                Text(_kDropHintLabel.current,
+                                                    style: const TextStyle(
                                                         fontSize: 24,
                                                         color: Colors.black38,
                                                         fontWeight:

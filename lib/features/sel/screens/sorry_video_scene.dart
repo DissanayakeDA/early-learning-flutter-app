@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
@@ -19,11 +20,12 @@ class SorryVideoScene extends StatefulWidget {
 
 class _SorryVideoSceneState extends State<SorryVideoScene>
     with TickerProviderStateMixin {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = 'ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
+  String _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?').current;
   late final AnimationController _sparkleCtrl;
 
   @override
@@ -68,11 +70,15 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   }
 
   void _playQuizThenAnsLoop() {
-    SelDub.quizThenAnsLoop(
-      quizFile: 'sorry-quiz.wav',
-      ansLoopFile: 'sorry-ans.wav',
-      isCorrect: () => _isCorrect,
-    );
+    if (_isTamil) {
+      SelDub.playTamilFeeling('sorry.mp3');
+    } else {
+      SelDub.quizThenAnsLoop(
+        quizFile: 'sorry-quiz.wav',
+        ansLoopFile: 'sorry-ans.wav',
+        isCorrect: () => _isCorrect,
+      );
+    }
   }
 
   @override
@@ -96,14 +102,18 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       _selectedAnswer = answer;
       if (answer == 'sorry') {
         _isCorrect = true;
-        _guideText = 'හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.';
+        _guideText = const LocalizedText('හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.', ta: 'மிகவும் நன்று! மன்னிப்பு கேட்பது அருமை.').current;
         _sparkleCtrl.forward(from: 0);
-        SelDub.playFile('sorry-end.wav');
+        if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else {
+          SelDub.playFile('sorry-end.wav');
+        }
       } else {
-        _guideText = 'තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
+        _guideText = const LocalizedText('තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'மீண்டும் பாருங்கள். நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?').current;
         SelDub.oneMoreTime();
         Future.delayed(const Duration(milliseconds: 2500), () {
-          if (mounted && !_isCorrect) SelDub.playLoopFile('sorry-ans.wav');
+          if (mounted && !_isCorrect && !_isTamil) SelDub.playLoopFile('sorry-ans.wav');
         });
       }
     });
@@ -115,7 +125,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       _isVideoCompleted = false;
       _selectedAnswer = null;
       _isCorrect = false;
-      _guideText = 'ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
+      _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?').current;
       _sparkleCtrl.reset();
     });
     await _controller.seekTo(Duration.zero);
@@ -213,7 +223,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                                     PhotoAnswerCard(
                                       imageAsset:
                                           'assets/images/math-func/block-sorry.png',
-                                      label: 'සමාව ඉල්ලනවා',
+                                      label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்').current,
                                       isSelected: _selectedAnswer == 'sorry',
                                       onTap: () => _onAnswerSelected('sorry'),
                                       width: 180,
@@ -240,7 +250,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                                 PhotoAnswerCard(
                                   imageAsset:
                                       'assets/images/math-func/block-laugh.png',
-                                  label: 'හිනා වෙනවා',
+                                  label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்').current,
                                   isSelected: _selectedAnswer == 'laugh',
                                   onTap: () => _onAnswerSelected('laugh'),
                                   width: 180,

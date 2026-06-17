@@ -146,7 +146,7 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
             curve: Curves.easeOut,
             child: IgnorePointer(
               ignoring: !_showLoading,
-              child: const MathLoadingScreen(),
+              child: MathLoadingScreen(),
             ),
           ),
         ],

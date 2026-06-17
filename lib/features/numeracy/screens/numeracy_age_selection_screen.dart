@@ -5,9 +5,23 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
+import '../../../core/localization/localized_text.dart';
+import '../../../core/utils/english_tts.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
+
+const _kHeaderTitle = LocalizedText('🌼  වයස තෝරන්න  🌼', ta: '🌼  வயதைத் தேர்ந்தெடுங்கள்  🌼', en: '🌼  Choose Your Age  🌼');
+const _kAge34Title = LocalizedText('අවුරුදු 3-4', ta: 'வயது 3-4', en: 'Ages 3-4');
+const _kAge34Subtitle = LocalizedText('පුංචි ඉගෙනුම් ක්‍රීඩා', ta: 'சிறிய கற்றல் விளையாட்டுகள்', en: 'Little learning games');
+const _kAge45Title = LocalizedText('අවුරුදු 4-5', ta: 'வயது 4-5', en: 'Ages 4-5');
+const _kAge45Subtitle = LocalizedText('තවත් අභියෝගාත්මක ක්‍රීඩා', ta: 'மேலும் சவாலான விளையாட்டுகள்', en: 'More challenging games');
+const _kStartButton = LocalizedText('ආරම්භ කරමු', ta: 'தொடங்குவோம்', en: "Let's start");
+const _kWelcomeText = LocalizedText(
+  'ආයුබෝවන්! අපි එකට ගණිත චාරිකාවක් යමුද? 🎉',
+  ta: 'வணக்கம்! நாம் ஒன்றாக கணித பயணம் செல்லலாமா? 🎉',
+  en: 'Hello! Shall we go on a math adventure together? 🎉',
+);
 
 class NumeracyAgeSelectionScreen extends StatefulWidget {
   const NumeracyAgeSelectionScreen({super.key});
@@ -37,20 +51,27 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     _playWelcomeAudio();
   }
 
-  Future<void> _playDub(String fileName) async {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
+
+  Future<void> _playDub(String assetPath) async {
     try {
       await _voicePlayer.stop();
-      await _voicePlayer.play(AssetSource('images/math-func/audio/$fileName'));
-    } catch (_) {
-      // Audio asset missing or platform audio unavailable — ignore.
-    }
+      await _voicePlayer.play(AssetSource(assetPath));
+    } catch (_) {}
   }
 
   void _playWelcomeAudio() {
-    _voicePlayer.onPlayerComplete.first.then((_) {
-      if (mounted) _playDub('select_age.wav');
-    });
-    _playDub('welcome_maths.wav');
+    if (_isEnglish) {
+      EnglishTts.speak('Hello! Shall we go on a math adventure together? Choose your age.');
+    } else if (_isTamil) {
+      _playDub('images/math-func/audio-tamil/activities/age-selection.mp4');
+    } else {
+      _voicePlayer.onPlayerComplete.first.then((_) {
+        if (mounted) _playDub('images/math-func/audio/select_age.wav');
+      });
+      _playDub('images/math-func/audio/welcome_maths.wav');
+    }
   }
 
   @override
@@ -62,7 +83,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   }
 
   void _navigateTo(Widget screen, {required String ageDubFile}) {
-    _playDub(ageDubFile);
+    if (!_isTamil) _playDub('images/math-func/audio/$ageDubFile');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: screen)),
     );
@@ -118,7 +139,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     return Column(
       children: [
         const SizedBox(height: 8),
-        const MathHeaderBar(title: '🌼  වයස තෝරන්න  🌼'),
+        MathHeaderBar(title: _kHeaderTitle.current),
         const SizedBox(height: 18),
         Expanded(
           child: Padding(
@@ -144,8 +165,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   Widget _animatedCard({required bool first}) {
     final card = first
         ? _buildAgeCard(
-            title: 'අවුරුදු 3-4',
-            subtitle: 'පුංචි ඉගෙනුම් ක්‍රීඩා',
+            title: _kAge34Title.current,
+            subtitle: _kAge34Subtitle.current,
             emoji: '🧒',
             primary: const Color(0xFFFF9A3D),
             accent: const Color(0xFFFFC861),
@@ -154,8 +175,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                 ageDubFile: 'age3-4.wav'),
           )
         : _buildAgeCard(
-            title: 'අවුරුදු 4-5',
-            subtitle: 'තවත් අභියෝගාත්මක ක්‍රීඩා',
+            title: _kAge45Title.current,
+            subtitle: _kAge45Subtitle.current,
             emoji: '🏆',
             primary: const Color(0xFF7C6FE8),
             accent: const Color(0xFF67B0EC),
@@ -334,19 +355,19 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                                       ),
                                     ],
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'ආරම්භ කරමු',
-                                        style: TextStyle(
+                                        _kStartButton.current,
+                                        style: const TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w800,
                                           color: Colors.white,
                                         ),
                                       ),
-                                      SizedBox(width: 6),
-                                      Icon(Icons.arrow_forward_rounded,
+                                      const SizedBox(width: 6),
+                                      const Icon(Icons.arrow_forward_rounded,
                                           size: 17, color: Colors.white),
                                     ],
                                   ),
@@ -419,7 +440,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                 ],
               ),
               child: Text(
-                'ආයුබෝවන්! අපි එකට ගණිත චාරිකාවක් යමුද? 🎉',
+                _kWelcomeText.current,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

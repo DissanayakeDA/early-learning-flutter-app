@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
 import '../widgets/completion_popup.dart';
@@ -12,6 +13,32 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFF81D4FA);
+
+const _kInstructionText = LocalizedText(
+  'හැඩ හරි තැනට ගැළෙමු.',
+  ta: 'வடிவங்களை சரியான இடத்தில் பொருத்துவோம்.',
+  en: "Let's match shapes in the right place.",
+);
+const _kCorrectText = LocalizedText(
+  'හොඳයි! දිගටම ගැළෙමු!',
+  ta: 'நன்று! தொடர்ந்து பொருத்துவோம்!',
+  en: 'Good! Keep matching!',
+);
+const _kCompletedText = LocalizedText(
+  'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා.',
+  ta: 'மிகவும் நன்று! நான்கு வடிவங்களையும் சரியான இடத்தில் பொருத்தினீர்கள்.',
+  en: 'Very good! All four shapes matched correctly.',
+);
+const _kWrongText = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.',
+  ta: 'மீண்டும் முயற்சிப்போம். அதே வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: "Let's try again. Find the same shape.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🧩 හැඩ ගැලපෙමු',
+  ta: '🧩 வடிவங்களைப் பொருத்துவோம்',
+  en: '🧩 Match Shapes',
+);
 
 class ShapePuzzleScene extends StatefulWidget {
   const ShapePuzzleScene({super.key});
@@ -32,7 +59,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
 
   bool _completed = false;
   bool _showNextArrow = false;
-  String _subtitle = 'හැඩ හරි තැනට ගැළෙමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -71,7 +98,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     GameSounds.correct();
     setState(() {
       _matched.add(type);
-      _subtitle = 'හොඳයි! දිගටම ගැළෙමු!';
+      _subtitle = _kCorrectText.current;
     });
     if (_matched.length == ShapeType.values.length) {
       _attempt.recordCompletion();
@@ -79,7 +106,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා.';
+          _subtitle = _kCompletedText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -113,7 +140,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
       _attempt.wrongDrops = 0;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
-      _subtitle = 'හැඩ හරි තැනට ගැළෙමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -128,7 +155,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     _attempt.wrongDrops++;
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.';
+      _subtitle = _kWrongText.current;
     });
   }
 
@@ -171,7 +198,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           children: [
             const SizedBox(height: 4),
             MathHeaderBar(
-              title: '🧩 හැඩ ගැලපෙමු',
+              title: _kHeaderTitle.current,
               accentColor: _kThemeColor,
             ),
             const SizedBox(height: 8),

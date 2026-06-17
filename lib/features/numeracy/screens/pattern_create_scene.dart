@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -12,6 +13,27 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
+
+const _kInstructionText = LocalizedText(
+  'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.',
+  ta: 'பொருட்களைத் தேர்ந்தெடுத்து உங்கள் சொந்த வடிவமைப்பை உருவாக்குவோம்.',
+);
+const _kCompletedText = LocalizedText(
+  'හරිම හොඳයි! ඔයා ලස්සන රටාවක් හැදුවා.',
+  ta: 'மிகவும் நன்று! அழகான வடிவமைப்பை உருவாக்கினீர்கள்.',
+);
+const _kWrongPatternText = LocalizedText(
+  'මේක රටාවක් නෙවෙයි. එකක් ඇර එකක් තියමු.',
+  ta: 'இது வடிவமைப்பு அல்ல. ஒன்று விட்டு ஒன்று வையுங்கள்.',
+);
+const _kPartialText = LocalizedText(
+  'ඉතුරු තැන්වලටත් දේවල් දාමු.',
+  ta: 'மீதமுள்ள இடங்களிலும் பொருட்களை வையுங்கள்.',
+);
+const _kHeaderTitle = LocalizedText(
+  '🎨 රටාව හදමු',
+  ta: '🎨 வடிவமைப்பை உருவாக்குவோம்',
+);
 
 class PatternCreateScene extends StatefulWidget {
   const PatternCreateScene({super.key});
@@ -28,7 +50,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
 
   bool _completed = false;
   bool _showNextArrow = false;
-  String _subtitle = 'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
   int _mistakes = 0;
@@ -98,7 +120,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
         GameSounds.correct();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා ලස්සන රටාවක් හැදුවා.';
+          _subtitle = _kCompletedText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
           _showSparkle = true;
         });
@@ -117,7 +139,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
         _mistakes++;
         GameSounds.wrong();
         setState(() {
-          _subtitle = 'මේක රටාවක් නෙවෙයි. එකක් ඇර එකක් තියමු.';
+          _subtitle = _kWrongPatternText.current;
         });
         MathDub.patternCreateWrong();
       }
@@ -125,7 +147,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
       // Not full yet — each slot fill is a correct step
       MathDub.partialCorrect();
       setState(() {
-        _subtitle = 'ඉතුරු තැන්වලටත් දේවල් දාමු.';
+        _subtitle = _kPartialText.current;
       });
     }
   }
@@ -157,7 +179,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
       _attempt.wrongActions = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -178,7 +200,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                      title: '🎨 රටාව හදමු', accentColor: _kThemeColor),
+                      title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                   const Spacer(flex: 2),

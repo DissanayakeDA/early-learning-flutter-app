@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
@@ -17,11 +18,12 @@ class ShareToyVideoScene extends StatefulWidget {
 
 class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
     with TickerProviderStateMixin {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = 'සතුටු මුහුණ කොයිකද? තෝරන්න.';
+  String _guideText = const LocalizedText('සතුටු මුහුණ කොයිකද? තෝරන්න.', ta: 'மகிழ்ச்சியான முகம் எது? தேர்ந்தெடுங்கள்.').current;
   late final AnimationController _sparkleCtrl;
 
   @override
@@ -47,7 +49,11 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
         setState(() {
           _isVideoCompleted = true;
         });
-        SelDub.playFile('happy-face.wav');
+        if (_isTamil) {
+          SelDub.playTamilFeeling('select happy face.mp3');
+        } else {
+          SelDub.playFile('happy-face.wav');
+        }
       }
     }
   }
@@ -71,11 +77,15 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
       _selectedAnswer = answer;
       if (answer == 'happy') {
         _isCorrect = true;
-        _guideText = 'හරිම හොඳයි! මේක තමයි සතුටු මුහුණ.';
+        _guideText = const LocalizedText('හරිම හොඳයි! මේක තමයි සතුටු මුහුණ.', ta: 'மிகவும் நன்று! இதுதான் மகிழ்ச்சியான முகம்.').current;
         _sparkleCtrl.forward(from: 0);
-        SelDub.playFile('happy-face-ans.wav');
+        if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else {
+          SelDub.playFile('happy-face-ans.wav');
+        }
       } else {
-        _guideText = 'තව වරක් බලමු. සතුටු මුහුණ කොයිකද?';
+        _guideText = const LocalizedText('තව වරක් බලමු. සතුටු මුහුණ කොයිකද?', ta: 'மீண்டும் பாருங்கள். மகிழ்ச்சியான முகம் எது?').current;
         SelDub.oneMoreTime();
       }
     });
@@ -86,7 +96,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
       _isVideoCompleted = false;
       _selectedAnswer = null;
       _isCorrect = false;
-      _guideText = 'සතුටු මුහුණ කොයිකද? තෝරන්න.';
+      _guideText = const LocalizedText('සතුටු මුහුණ කොයිකද? තෝරන්න.', ta: 'மகிழ்ச்சியான முகம் எது? தேர்ந்தெடுங்கள்.').current;
       _sparkleCtrl.reset();
     });
     await _controller.seekTo(Duration.zero);
@@ -182,7 +192,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
                                   PhotoAnswerCard(
                                     imageAsset:
                                         'assets/images/math-func/happy.jpg',
-                                    label: 'සතුටුයි',
+                                    label: const LocalizedText('සතුටුයි', ta: 'மகிழ்ச்சி').current,
                                     isSelected: _selectedAnswer == 'happy',
                                     onTap: () => _onAnswerSelected('happy'),
                                     showLabel: _selectedAnswer == 'happy',
@@ -207,14 +217,14 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
                               ),
                               PhotoAnswerCard(
                                 imageAsset: 'assets/images/math-func/sad.jpg',
-                                label: 'දුකයි',
+                                label: const LocalizedText('දුකයි', ta: 'வருத்தம்').current,
                                 isSelected: _selectedAnswer == 'sad',
                                 onTap: () => _onAnswerSelected('sad'),
                                 showLabel: false,
                               ),
                               PhotoAnswerCard(
                                 imageAsset: 'assets/images/math-func/angry.jpg',
-                                label: 'තරහයි',
+                                label: const LocalizedText('තරහයි', ta: 'கோபம்').current,
                                 isSelected: _selectedAnswer == 'angry',
                                 onTap: () => _onAnswerSelected('angry'),
                                 showLabel: false,
@@ -222,7 +232,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
                               PhotoAnswerCard(
                                 imageAsset:
                                     'assets/images/math-func/scared.jpg',
-                                label: 'බයයි',
+                                label: const LocalizedText('බයයි', ta: 'பயம்').current,
                                 isSelected: _selectedAnswer == 'scared',
                                 onTap: () => _onAnswerSelected('scared'),
                                 showLabel: false,

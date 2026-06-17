@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
 import '../widgets/completion_popup.dart';
@@ -15,11 +16,32 @@ import '../widgets/math_theme.dart';
 const Color _kThemeColor = Color(0xFFF48FB1);
 
 const _kOutlineLabels = {
-  ShapeType.triangle: 'සරුංගල් වහල',
-  ShapeType.rectangle: 'සරුංගල් පාදම',
-  ShapeType.circle: 'රෝදය',
-  ShapeType.square: 'සෙල්ලම් කුට්ටිය',
+  ShapeType.triangle: LocalizedText('සරුංගල් වහල', ta: 'கூடார மேற்கூரை'),
+  ShapeType.rectangle: LocalizedText('සරුංගල් පාදම', ta: 'கூடார அடிப்பகுதி'),
+  ShapeType.circle: LocalizedText('රෝදය', ta: 'சக்கரம்'),
+  ShapeType.square: LocalizedText('සෙල්ලම් කුට්ටිය', ta: 'விளையாட்டு குடிசை'),
 };
+
+const _kInstructionText = LocalizedText(
+  'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.',
+  ta: 'வடிவங்களை சரியான இடத்தில் வைத்து விளையாட்டு மைதானம் உருவாக்குவோம்.',
+);
+const _kCorrectText = LocalizedText(
+  'හොඳයි! දිගටම හදමු.',
+  ta: 'நன்று! தொடர்ந்து உருவாக்குவோம்.',
+);
+const _kCompletedText = LocalizedText(
+  'හරිම හොඳයි! ඔයා හැඩ වලින් ලස්සන ක්‍රීඩා පිටියක් හැදුවා.',
+  ta: 'மிகவும் நன்று! வடிவங்களால் அழகான விளையாட்டு மைதானம் உருவாக்கினீர்கள்.',
+);
+const _kWrongText = LocalizedText(
+  'එකම හැඩය තියෙන තැනට දාමු.',
+  ta: 'அதே வடிவம் உள்ள இடத்தில் வையுங்கள்.',
+);
+const _kHeaderTitle = LocalizedText(
+  '🛝 ක්‍රීඩා පිටිය හදමු',
+  ta: '🛝 விளையாட்டு மைதானம் உருவாக்குவோம்',
+);
 
 const _kOutlineOrder = [
   ShapeType.triangle,
@@ -48,7 +70,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
 
   bool _completed = false;
   bool _showNextArrow = false;
-  String _subtitle = 'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -89,14 +111,14 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     GameSounds.correct();
     setState(() {
       _placed.add(type);
-      _subtitle = 'හොඳයි! දිගටම හදමු.';
+      _subtitle = _kCorrectText.current;
     });
     if (_placed.length == ShapeType.values.length) {
       Future.delayed(const Duration(milliseconds: 350), () {
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා හැඩ වලින් ලස්සන ක්‍රීඩා පිටියක් හැදුවා.';
+          _subtitle = _kCompletedText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -128,7 +150,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
       _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
-      _subtitle = 'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -143,7 +165,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     _attempt.recordDrop(false);
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'එකම හැඩය තියෙන තැනට දාමු.';
+      _subtitle = _kWrongText.current;
     });
   }
 
@@ -176,7 +198,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                        title: '🛝 ක්‍රීඩා පිටිය හදමු',
+                        title: _kHeaderTitle.current,
                         accentColor: _kThemeColor,
                       ),
                       const SizedBox(height: 8),
@@ -209,7 +231,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      _kOutlineLabels[type]!,
+                                      _kOutlineLabels[type]!.current,
                                       style: const TextStyle(
                                         fontSize: 13,
                                         fontWeight: FontWeight.bold,

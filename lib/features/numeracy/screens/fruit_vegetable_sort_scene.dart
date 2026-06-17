@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
 import '../widgets/completion_popup.dart';
@@ -14,6 +15,33 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFA5D6A7);
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.',
+  ta: 'பழங்களை ஒரு கூடையிலும், காய்கறிகளை மற்றொரு கூடையிலும் வையுங்கள்.',
+  en: 'Put fruits in one basket and vegetables in another.',
+);
+const _kGoodContinueText = LocalizedText(
+  'හොඳයි! දිගටම කරමු.',
+  ta: 'நன்று! தொடர்வோம்.',
+  en: 'Good! Keep going.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! පලතුරු සහ එළවළු හරි ලෙස වෙන් කළා.',
+  ta: 'மிகவும் நன்று! பழங்களையும் காய்கறிகளையும் சரியாகப் பிரித்தீர்கள்.',
+  en: 'Very good! You sorted fruits and vegetables correctly.',
+);
+const _kTryAgainText = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. මේක යන්නේ වෙන කූඩයට.',
+  ta: 'மீண்டும் முயற்சிப்போம். இது வேறு கூடைக்கு போகும்.',
+  en: "Let's try again. This goes in another basket.",
+);
+const _kHeaderText = LocalizedText(
+  '🍎 පලතුරු - එළවළු',
+  ta: '🍎 பழங்கள் - காய்கறிகள்',
+  en: '🍎 Fruits - Vegetables',
+);
 
 const List<SortItem> _allItems = [
   SortItem(
@@ -71,7 +99,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   bool _completed = false;
   bool _celebrating = false;
   bool _showNextArrow = false;
-  String _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -159,7 +187,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
-      _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -186,7 +214,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     }
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු.';
+      _subtitle = _kGoodContinueText.current;
     });
     Future.delayed(const Duration(milliseconds: 320), () {
       if (!mounted) return;
@@ -198,7 +226,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
         _attempt.recordCompletion();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! පලතුරු සහ එළවළු හරි ලෙස වෙන් කළා.';
+          _subtitle = _kSuccessText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -213,7 +241,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     GameSounds.wrong();
     MathDub.wrongFruitSmall();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. මේක යන්නේ වෙන කූඩයට.';
+      _subtitle = _kTryAgainText.current;
     });
   }
 
@@ -242,7 +270,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                        title: '🍎 පලතුරු - එළවළු',
+                        title: _kHeaderText.current,
                         accentColor: _kThemeColor,
                       ),
                       const SizedBox(height: 8),

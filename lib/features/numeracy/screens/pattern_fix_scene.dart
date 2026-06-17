@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -13,6 +14,23 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
+
+const _kInstructionText = LocalizedText(
+  'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.',
+  ta: 'உடைந்த வடிவமைப்பில் விடுபட்டதை சரியான இடத்தில் வையுங்கள்.',
+);
+const _kSuccessText = LocalizedText(
+  'නියමයි! කැඩුණු රටාව හරි කළා.',
+  ta: 'அருமை! உடைந்த வடிவமைப்பை சரிசெய்தீர்கள்.',
+);
+const _kWrongText = LocalizedText(
+  'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු.',
+  ta: 'வடிவமைப்பு தொடர சரியான வடிவத்தைத் தேர்ந்தெடுப்போம்.',
+);
+const _kHeaderTitle = LocalizedText(
+  '🧩 රටාව හරි කරමු',
+  ta: '🧩 வடிவமைப்பை சரிசெய்வோம்',
+);
 
 class PatternFixScene extends StatefulWidget {
   const PatternFixScene({super.key});
@@ -30,7 +48,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
   bool _completed = false;
   bool _hasInteracted = false;
   bool _showNextArrow = false;
-  String _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
@@ -69,7 +87,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'නියමයි! කැඩුණු රටාව හරි කළා.';
+        _subtitle = _kSuccessText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         _showSparkle = true;
       });
@@ -89,7 +107,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
       _attempt.recordAction(false);
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු.';
+        _subtitle = _kWrongText.current;
       });
       MathDub.patternFixWrong();
     }
@@ -119,7 +137,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
       _attempt.wrongActions = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -148,7 +166,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                      title: '🧩 රටාව හරි කරමු', accentColor: _kThemeColor),
+                      title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                   const Spacer(flex: 2),

@@ -1,11 +1,22 @@
 import 'package:audioplayers/audioplayers.dart';
 
-/// Plays Sinhala voice-over clips ("dubs") for the numeracy activities.
+import '../../../core/localization/localized_text.dart';
+import '../../../core/utils/english_tts.dart';
+
+/// Plays voice-over clips ("dubs") for the numeracy activities.
 ///
-/// Files live under `assets/images/math-func/audio/`. Missing files are
-/// swallowed silently so gameplay never breaks if a dub hasn't been added.
+/// Sinhala files live under `assets/images/math-func/audio/`.
+/// Tamil files live under `assets/images/math-func/audio-tamil/activities/`.
+/// English uses text-to-speech via [EnglishTts].
+/// Missing files are swallowed silently so gameplay never breaks.
 class MathDub {
   MathDub._();
+
+  static bool get _isTamil => AppLanguageScope.code == 'ta';
+  static bool get _isEnglish => AppLanguageScope.code == 'en';
+
+  static Future<void> _tts(String text) => EnglishTts.speak(text);
+  static Future<void> _ttsWait(String text) => EnglishTts.speakAndWait(text);
 
   static final AudioPlayer _player = AudioPlayer()
     ..setReleaseMode(ReleaseMode.stop)
@@ -15,6 +26,15 @@ class MathDub {
     try {
       await _player.stop();
       await _player.play(AssetSource('images/math-func/audio/$fileName'));
+    } catch (_) {
+      // Audio asset missing or platform audio unavailable — ignore.
+    }
+  }
+
+  static Future<void> _playTamil(String fileName) async {
+    try {
+      await _player.stop();
+      await _player.play(AssetSource('images/math-func/audio-tamil/activities/$fileName'));
     } catch (_) {
       // Audio asset missing or platform audio unavailable — ignore.
     }
@@ -32,185 +52,267 @@ class MathDub {
     }
   }
 
-  /// Played when the child opens the "flower count" activity.
-  static Future<void> countFlowerIntro() => _play('count_flower.wav');
+  static Future<void> _playAndWaitTamil(String fileName) async {
+    try {
+      await _player.stop();
+      final done = _player.onPlayerComplete.first;
+      await _player.play(AssetSource('images/math-func/audio-tamil/activities/$fileName'));
+      await done;
+    } catch (_) {
+      // Audio asset missing or platform audio unavailable — ignore.
+    }
+  }
 
-  /// Asks the child the flower-counting question.
-  static Future<void> flowerQuiz() => _play('flower-quiz.wav');
+  // ── Age 3-4 activities ────────────────────────────────────────────────
 
-  /// Played when the flower-count activity is completed successfully.
-  static Future<void> flowerEnd() => _play('flower-end.wav');
+  static Future<void> countFlowerIntro() =>
+      _isEnglish ? _tts("Let's count the flowers! How many flowers are there?")
+      : _isTamil ? _playTamil('count-flowers.m4a') : _play('count_flower.wav');
 
-  /// Played when the child opens the "bird feeding" activity.
-  static Future<void> birdFeedIntro() => _play('bird-feed.wav');
+  static Future<void> flowerQuiz() =>
+      (_isTamil || _isEnglish) ? Future.value() : _play('flower-quiz.wav');
 
-  /// Asks the child the bird-feeding question.
-  static Future<void> birdFeedQuiz() => _play('bird-feed-quiz.wav');
+  static Future<void> flowerEnd() =>
+      _isEnglish ? _tts('Very good! Three flowers!')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('flower-end.wav');
 
-  /// Played when the bird-feeding activity is completed successfully.
-  static Future<void> birdFeedEnd() => _play('bird-feed-end.wav');
+  static Future<void> birdFeedIntro() =>
+      _isEnglish ? _tts('Give one food to each bird.')
+      : _isTamil ? _playTamil('bird-feed.mp3') : _play('bird-feed.wav');
 
-  /// Played when the child opens the "biscuit compare" activity.
-  static Future<void> biscuitCompareIntro() => _play('biscuit-compare.wav');
+  static Future<void> birdFeedQuiz() =>
+      (_isTamil || _isEnglish) ? Future.value() : _play('bird-feed-quiz.wav');
 
-  /// Asks the child the biscuit-compare question.
-  static Future<void> biscuitQuiz() => _play('biscuit-quiz.wav');
+  static Future<void> birdFeedEnd() =>
+      _isEnglish ? _tts('Very good! All three birds got their food.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('bird-feed-end.wav');
 
-  /// Played on a wrong attempt in the biscuit-compare activity.
-  static Future<void> wrongBiscuit() => _play('wrong-biscuit.wav');
+  static Future<void> biscuitCompareIntro() =>
+      _isEnglish ? _tts('Pick the plate with more biscuits.')
+      : _isTamil ? _playTamil('more-biscuits.m4a') : _play('biscuit-compare.wav');
 
-  /// Played when the biscuit-compare activity is completed successfully.
-  static Future<void> biscuitEnd() => _play('biscuit-end.wav');
+  static Future<void> biscuitQuiz() =>
+      (_isTamil || _isEnglish) ? Future.value() : _play('biscuit-quiz.wav');
 
-  /// Played when the child opens the "fruit/vegetable sort" activity.
-  static Future<void> fruitVegIntro() => _play('fruit-veg.wav');
+  static Future<void> wrongBiscuit() =>
+      _isEnglish ? _tts("Let's try again. Where are more biscuits?")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-biscuit.wav');
 
-  /// Asks the child the fruit/vegetable-sort question.
-  static Future<void> fruitVegQuiz() => _play('fruit-veg-quiz.wav');
+  static Future<void> biscuitEnd() =>
+      _isEnglish ? _tts('Very good! This plate has more biscuits.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('biscuit-end.wav');
 
-  /// Played on a wrong attempt in the fruit/vegetable-sort activity.
-  static Future<void> wrongFruitSmall() => _play('wrong-fruit-small.wav');
+  static Future<void> fruitVegIntro() =>
+      _isEnglish ? _tts('Put fruits in one basket and vegetables in another basket.')
+      : _isTamil ? _playTamil('sort-fruit-veg.m4a') : _play('fruit-veg.wav');
 
-  /// Played when the fruit/vegetable-sort activity is completed successfully.
-  static Future<void> veryGoodEnd() => _play('very-good-end.wav');
+  static Future<void> fruitVegQuiz() =>
+      (_isTamil || _isEnglish) ? Future.value() : _play('fruit-veg-quiz.wav');
 
-  /// Played when the child opens the "big/small sort" activity.
-  static Future<void> bigSmallIntro() => _play('big-small-sort.wav');
+  static Future<void> wrongFruitSmall() =>
+      _isEnglish ? _tts("Let's try again. This goes in the other basket.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-fruit-small.wav');
 
-  /// Asks the child the big/small-sort question.
-  static Future<void> bigSmallQuiz() => _play('big-small-quiz.wav');
+  static Future<void> veryGoodEnd() =>
+      _isEnglish ? _tts('Very good! You sorted the fruits and vegetables correctly.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('very-good-end.wav');
 
-  /// Played on a wrong attempt in the big/small-sort activity.
-  static Future<void> wrongBigSmall() => _play('wrong-big-small.wav');
+  static Future<void> bigSmallIntro() =>
+      _isEnglish ? _tts('Put big things in the big basket and small things in the small basket.')
+      : _isTamil ? _playTamil('big-small.mp3') : _play('big-small-sort.wav');
 
-  /// Played when the big/small-sort activity is completed successfully.
-  static Future<void> bigSmallEnd() => _play('big-small-end.wav');
+  static Future<void> bigSmallQuiz() =>
+      (_isTamil || _isEnglish) ? Future.value() : _play('big-small-quiz.wav');
 
-  /// Played when the child opens the "cat shape build" activity.
-  static Future<void> catShapeIntro() => _play('cat-shape.wav');
+  static Future<void> wrongBigSmall() =>
+      _isEnglish ? _tts("Let's look again. Is this big or small?")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('wrong-big-small.wav');
 
-  /// Asks the child the cat-shape-build question.
-  static Future<void> catShapeQuiz() => _play('cat-shape-quiz.wav');
+  static Future<void> bigSmallEnd() =>
+      _isEnglish ? _tts('Very good! You sorted big and small things correctly.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('big-small-end.wav');
 
-  /// Played when the cat-shape-build activity is completed successfully.
-  static Future<void> catShapeEnd() => _play('cat-shape-end.wav');
+  static Future<void> catShapeIntro() =>
+      _isEnglish ? _tts("Let's build the cat's face! Put shapes in the right places.")
+      : _isTamil ? _playTamil('shape-cat.mp3') : _play('cat-shape.wav');
 
-  /// Played on any wrong attempt, across all activities.
-  static Future<void> tryAgain() => _play('try-again.wav');
+  static Future<void> catShapeQuiz() =>
+      (_isTamil || _isEnglish) ? Future.value() : _play('cat-shape-quiz.wav');
 
-  /// Played on any correct step (before the activity is fully complete),
-  /// across all activities.
-  static Future<void> goodContinue() => _play('good-continue.wav');
+  static Future<void> catShapeEnd() =>
+      _isEnglish ? _tts("You built the cat's face! Very beautiful!")
+      : _isTamil ? _playTamil('very-good.mp3') : _play('cat-shape-end.wav');
 
-  /// Played when the activity-complete popup appears, across all activities.
-  static Future<void> activityComplete() => _play('activity-complete.wav');
+  // ── Common feedback ─────────────────────────────────────────────────
 
-  /// Plays the "counting garden" title clip, then asks the question once it finishes.
+  static Future<void> tryAgain() =>
+      _isEnglish ? _tts("Let's try again!")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('try-again.wav');
+
+  static Future<void> goodContinue() =>
+      _isEnglish ? _tts('Good job! Keep going!')
+      : _isTamil ? _playTamil('good-continue.mp3') : _play('good-continue.wav');
+
+  static Future<void> activityComplete() =>
+      _isEnglish ? _tts('Wonderful! You completed the activity!')
+      : _isTamil ? _playTamil('lesson-complete.mp3') : _play('activity-complete.wav');
+
+  // ── Age 4-5 activities ────────────────────────────────────────────────
+
   static Future<void> countMangoIntroThenQuiz() async {
-    await _playAndWait('dub/ganan-kirime-uyana.wav');
-    await _play('dub/dub_120.wav');
+    if (_isEnglish) {
+      await _ttsWait("Let's count the mangoes. How many mangoes are there?");
+    } else if (_isTamil) {
+      await _playTamil('mango-count.mp3');
+    } else {
+      await _playAndWait('dub/ganan-kirime-uyana.wav');
+      await _play('dub/dub_120.wav');
+    }
   }
 
-  /// Played when the "count mango" activity is completed successfully.
-  static Future<void> countMangoEnd() => _play('dub/dub_123.wav');
+  static Future<void> countMangoEnd() =>
+      _isEnglish ? _tts('Very good! Seven mangoes!')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_123.wav');
 
-  /// Played on a wrong attempt in the "count mango" activity.
-  static Future<void> countMangoWrong() => _play('dub/dub_124.wav');
+  static Future<void> countMangoWrong() =>
+      _isEnglish ? _tts("Let's count again.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_124.wav');
 
-  /// Played on any partial-correct step shared across multiple activities.
-  static Future<void> partialCorrect() => _play('dub/dub_122.wav');
+  static Future<void> partialCorrect() =>
+      _isEnglish ? _tts('Good job! Keep going!')
+      : _isTamil ? _playTamil('good-continue.mp3') : _play('dub/dub_122.wav');
 
-  /// Plays the "රටා මාවත" title clip, then asks the quiz question.
   static Future<void> patternContinueIntroThenQuiz() async {
-    await _playAndWait('dub/rata-mawatha.wav');
-    await _play('dub/dub_130.wav');
+    if (_isEnglish) {
+      await _ttsWait('Look at the pattern and choose what comes next.');
+    } else if (_isTamil) {
+      await _playTamil('pattern1.mp3');
+    } else {
+      await _playAndWait('dub/rata-mawatha.wav');
+      await _play('dub/dub_130.wav');
+    }
   }
 
-  /// Played when the "pattern continue" activity is completed successfully.
-  static Future<void> patternContinueEnd() => _play('dub/dub_138.wav');
+  static Future<void> patternContinueEnd() =>
+      _isEnglish ? _tts('Very good! The pattern is complete.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_138.wav');
 
-  /// Played on a correct attempt in the "pattern continue" activity.
-  static Future<void> patternContinueCorrect() => _play('dub/dub_131.wav');
+  static Future<void> patternContinueCorrect() =>
+      _isEnglish ? _tts('Good job! Keep going!')
+      : _isTamil ? _playTamil('good-continue.mp3') : _play('dub/dub_131.wav');
 
-  /// Played on a wrong attempt in the "pattern continue" activity.
-  static Future<void> patternContinueWrong() => _play('dub/dub_132.wav');
+  static Future<void> patternContinueWrong() =>
+      _isEnglish ? _tts("Let's look again. Check the pattern.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_132.wav');
 
-  /// Asks the "රටාව හරි කරමු" (pattern fix) question.
-  static Future<void> patternFixQuiz() => _play('dub/dub_104.wav');
+  static Future<void> patternFixQuiz() =>
+      _isEnglish ? _tts('Put the missing piece in the right place to fix the broken pattern.')
+      : _isTamil ? _playTamil('pattern-fix-broken.mp3') : _play('dub/dub_104.wav');
 
-  /// Played when the "pattern fix" activity is completed successfully.
-  static Future<void> patternFixEnd() => _play('dub/dub_106.wav');
+  static Future<void> patternFixEnd() =>
+      _isEnglish ? _tts('Great! You fixed the broken pattern.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_106.wav');
 
-  /// Played on a wrong attempt in the "pattern fix" activity.
-  static Future<void> patternFixWrong() => _play('dub/dub_107.wav');
+  static Future<void> patternFixWrong() =>
+      _isEnglish ? _tts("Let's choose the right shape for the pattern to continue.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_107.wav');
 
-  /// Asks the "රටාව හදමු" (pattern create) question.
-  static Future<void> patternCreateQuiz() => _play('dub/dub_78.wav');
+  static Future<void> patternCreateQuiz() =>
+      _isEnglish ? _tts('Choose items and create your own pattern.')
+      : _isTamil ? _playTamil('your-own-pattern.m4a') : _play('dub/dub_78.wav');
 
-  /// Played when the "pattern create" activity is completed successfully.
-  static Future<void> patternCreateEnd() => _play('dub/dub_79.wav');
+  static Future<void> patternCreateEnd() =>
+      _isEnglish ? _tts('Very good! You created a beautiful pattern.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_79.wav');
 
-  /// Played on a wrong attempt in the "pattern create" activity.
-  static Future<void> patternCreateWrong() => _play('one-more-time.wav');
+  static Future<void> patternCreateWrong() =>
+      _isEnglish ? _tts("That's not a pattern. Place them one after another.")
+      : _isTamil ? _playTamil('if-pattern-incorrect.mp3') : _play('one-more-time.wav');
 
-  /// Asks the "match number to basket" question.
-  static Future<void> matchNumberQuiz() => _play('dub/dub_143.wav');
+  static Future<void> matchNumberQuiz() =>
+      _isEnglish ? _tts('Put in the basket that matches number 5.')
+      : _isTamil ? _playTamil('five-banana.mp3') : _play('dub/dub_143.wav');
 
-  /// Played when the "match number to basket" activity is completed successfully.
-  static Future<void> matchNumberEnd() => _play('dub/dub_144.wav');
+  static Future<void> matchNumberEnd() =>
+      _isEnglish ? _tts('Very good! The number matches the bananas.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_144.wav');
 
-  /// Played on a wrong attempt in the "match number to basket" activity.
-  static Future<void> matchNumberWrong() => _play('dub/dub_145.wav');
+  static Future<void> matchNumberWrong() =>
+      _isEnglish ? _tts("Let's count again. Pick the basket with the right number.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_145.wav');
 
-  /// Plays the "sorting market" intro then both quiz clips once each finishes.
   static Future<void> sortByColorIntroThenQuiz() async {
-    await _playAndWait('dub/warga-kirime-pola.wav');
-    await _playAndWait('dub/dub_111.wav');
-    await _play('dub/dub_112.wav');
+    if (_isEnglish) {
+      await _ttsWait('Put red, yellow, and green things in the right circles.');
+    } else if (_isTamil) {
+      await _playTamil('sort-by-color.m4a');
+    } else {
+      await _playAndWait('dub/warga-kirime-pola.wav');
+      await _playAndWait('dub/dub_111.wav');
+      await _play('dub/dub_112.wav');
+    }
   }
 
-  /// Played when the "sort by color" activity is completed successfully.
-  static Future<void> sortByColorEnd() => _play('dub/dub_114.wav');
+  static Future<void> sortByColorEnd() =>
+      _isEnglish ? _tts('Very good! You sorted by color correctly.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_114.wav');
 
-  /// Played on a wrong attempt in the "sort by color" activity.
-  static Future<void> sortByColorWrong() => _play('dub/dub_124.wav');
+  static Future<void> sortByColorWrong() =>
+      _isEnglish ? _tts("Let's look again. What color is this?")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_124.wav');
 
-  /// Asks the "sort by shape" (hada anuwa warga karamu) question.
-  static Future<void> sortByShapeQuiz() => _play('dub/dub_138.wav');
+  static Future<void> sortByShapeQuiz() =>
+      _isEnglish ? _tts('Look at the shapes carefully and put them in the right box.')
+      : _isTamil ? _playTamil('sort-by-shape.mp3') : _play('dub/dub_138.wav');
 
-  /// Played on a partial-correct step in the "sort by shape" activity.
-  static Future<void> sortByShapePartialCorrect() => _play('dub/dub_122.wav');
+  static Future<void> sortByShapePartialCorrect() =>
+      _isEnglish ? _tts('Good job! Keep going!')
+      : _isTamil ? _playTamil('good-continue.mp3') : _play('dub/dub_122.wav');
 
-  /// Played when the "sort by shape" activity is completed successfully.
-  static Future<void> sortByShapeEnd() => _play('dub/dub_141.wav');
+  static Future<void> sortByShapeEnd() =>
+      _isEnglish ? _tts('Very good! You sorted by shape correctly.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_141.wav');
 
-  /// Played on a wrong attempt in the "sort by shape" activity.
-  static Future<void> sortByShapeWrong() => _play('dub/dub_140.wav');
+  static Future<void> sortByShapeWrong() =>
+      _isEnglish ? _tts("Let's try again. Find the same shape.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_140.wav');
 
-  /// Plays the "round shape find" intro then asks the question once it finishes.
   static Future<void> roundShapeIntroThenQuiz() async {
-    await _playAndWait('dub/dub_43.wav');
-    await _play('dub/dub_44.wav');
+    if (_isEnglish) {
+      await _ttsWait('Find three round things and tap them.');
+    } else if (_isTamil) {
+      await _playTamil('three-rounds.m4a');
+    } else {
+      await _playAndWait('dub/dub_43.wav');
+      await _play('dub/dub_44.wav');
+    }
   }
 
-  /// Played on a correct tap in the "round shape find" activity.
-  static Future<void> roundShapeCorrect() => _play('dub/dub_60.wav');
+  static Future<void> roundShapeCorrect() =>
+      _isEnglish ? _tts('Good job! Keep going!')
+      : _isTamil ? _playTamil('good-continue.mp3') : _play('dub/dub_60.wav');
 
-  /// Played when the "round shape find" activity is completed successfully.
-  static Future<void> roundShapeEnd() => _play('very-good-end.wav');
+  static Future<void> roundShapeEnd() =>
+      _isEnglish ? _tts('Very good! You found all three round shapes!')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('very-good-end.wav');
 
-  /// Played on a wrong tap in the "round shape find" activity.
-  static Future<void> roundShapeWrong() => _play('dub/dub_62.wav');
+  static Future<void> roundShapeWrong() =>
+      _isEnglish ? _tts("Let's look again. Find the round shape.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_62.wav');
 
-  /// Asks the "පූසා මේසය යටට" (position under table) question.
-  static Future<void> positionUnderQuiz() => _play('dub/dub_86.wav');
+  static Future<void> positionUnderQuiz() =>
+      _isEnglish ? _tts('Put the cat under the table.')
+      : _isTamil ? _playTamil('cat-under-table.mp3') : _play('dub/dub_86.wav');
 
-  /// Played when the "position under table" activity is completed successfully.
-  static Future<void> positionUnderEnd() => _play('dub/dub_88.wav');
+  static Future<void> positionUnderEnd() =>
+      _isEnglish ? _tts('Very good! The cat is under the table.')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('dub/dub_88.wav');
 
-  /// Played on a wrong attempt in the "position under table" activity.
-  static Future<void> positionUnderWrong() => _play('dub/dub_89.wav');
+  static Future<void> positionUnderWrong() =>
+      _isEnglish ? _tts("Let's try again. Under means below the table.")
+      : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_89.wav');
 
-  /// Asks the "මල කොළ අතරට දාමු" (position between leaves) question.
-  static Future<void> positionBetweenQuiz() => _play('dub/dub_68.wav');
+  static Future<void> positionBetweenQuiz() =>
+      _isEnglish ? _tts('Put the flower between the two leaves.')
+      : _isTamil ? _playTamil('flower-between.mp3') : _play('dub/dub_68.wav');
 }

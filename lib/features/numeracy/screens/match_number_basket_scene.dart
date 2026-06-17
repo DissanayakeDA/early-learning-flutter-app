@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -13,6 +14,17 @@ import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
 
+const _kIntroSubtitle = LocalizedText(
+  'අංක 5 ගැලපෙන කූඩයට දාමු.',
+  ta: 'எண் 5 பொருந்தும் கூடையில் வையுங்கள்.',
+  en: 'Put in the basket matching number 5.',
+);
+const _kHeaderTitle = LocalizedText(
+  '🍌 අංකයට ගැලපෙමු',
+  ta: '🍌 எண்ணுடன் பொருத்துவோம்',
+  en: '🍌 Match the Number',
+);
+
 class MatchNumberBasketScene extends StatefulWidget {
   const MatchNumberBasketScene({super.key});
 
@@ -25,7 +37,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   final int _targetNumber = 5;
   final List<int> _basketCounts = [3, 5, 7];
 
-  String _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
+  String _subtitle = _kIntroSubtitle.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
   bool _hasInteracted = false;
@@ -73,8 +85,11 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle =
-            'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා.';
+        _subtitle = LocalizedText(
+          'හරිම හොඳයි! අංක $_targetNumber කෙසෙල් ${_targetNumber}කට ගැලපෙනවා.',
+          ta: 'மிகவும் நன்று! எண் $_targetNumber ${_targetNumber} வாழைப்பழங்களுடன் பொருந்துகிறது.',
+          en: 'Very good! Number $_targetNumber matches $_targetNumber bananas.',
+        ).current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
@@ -86,8 +101,11 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
     } else {
       GameSounds.wrong();
       setState(() {
-        _subtitle =
-            'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.';
+        _subtitle = LocalizedText(
+          'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.',
+          ta: 'மீண்டும் எண்ணுவோம். $_targetNumber வாழைப்பழங்கள் உள்ள கூடையைத் தேர்ந்தெடுங்கள்.',
+          en: "Let's count again. Choose the basket with $_targetNumber.",
+        ).current;
       });
       MathDub.matchNumberWrong();
     }
@@ -115,7 +133,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
       _attempt.wrongDrops = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'අංක 5 ගැලපෙන කූඩයට දාමු.';
+      _subtitle = _kIntroSubtitle.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -136,7 +154,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                    title: '🍌 අංකයට ගැලපෙමු',
+                    title: _kHeaderTitle.current,
                     accentColor: _kThemeColor,
                   ),
                   const SizedBox(height: 8),

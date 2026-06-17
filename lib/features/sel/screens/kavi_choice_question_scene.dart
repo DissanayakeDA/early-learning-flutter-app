@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
@@ -20,9 +21,13 @@ class KaviChoiceQuestionScene extends StatefulWidget {
 
 class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
     with TickerProviderStateMixin {
+  static const _hideCar = LocalizedText('කාර් එක සඟවන්න', ta: 'காரை மறைப்பது');
+  static const _playTogether = LocalizedText('සමගියෙන් සෙල්ලම් කරන්න', ta: 'ஒற்றுமையாக விளையாடுவது');
+  static const _shoutAmali = LocalizedText('අමාලිට කෑ ගහන්න', ta: 'அமாலியிடம் கத்துவது');
+
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = 'කවි මොකක් කරන්න හොඳද?';
+  String _guideText = const LocalizedText('කවි මොකක් කරන්න හොඳද?', ta: 'கவி என்ன செய்ய வேண்டும்?').current;
   late final AnimationController _sparkleCtrl;
   int _phase = 0; // 0: scene2, 1: zoom scene2, 2: question2, 3: reveal UI
 
@@ -34,26 +39,32 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
     _runSequence();
   }
 
+  bool get _isTamil => AppLanguageScope.code == 'ta';
+
   Future<void> _runSequence() async {
-    // Phase 0 -> 1: Wait a moment, then zoom in
     await Future.delayed(const Duration(seconds: 1));
     if (!mounted) return;
     setState(() => _phase = 1);
 
-    // Phase 1 -> 2: Wait for zoom to finish, then crossfade to question2
     await Future.delayed(const Duration(milliseconds: 1500));
     if (!mounted) return;
     setState(() => _phase = 2);
 
-    // Phase 2 -> 3: Wait for crossfade, then reveal UI
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
     setState(() => _phase = 3);
 
-    // Ask the question, then play the answer prompt once it finishes
-    await SelDub.playFileAndWait('feelings-quiz2.mp3');
-    if (!mounted) return;
-    SelDub.playFile('feelings-ans.mp3');
+    if (_isTamil) {
+      await SelDub.playTamilFeelingAndWait('feelings/what_should_kavi_do.mp3');
+      if (!mounted) return;
+      await SelDub.playTamilFeelingAndWait('feelings/hide_car.mp3');
+      if (!mounted) return;
+      SelDub.playTamilFeeling('feelings/play_peace.mp3');
+    } else {
+      await SelDub.playFileAndWait('feelings-quiz2.mp3');
+      if (!mounted) return;
+      SelDub.playFile('feelings-ans.mp3');
+    }
   }
 
   @override
@@ -67,16 +78,20 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
 
     setState(() {
       _selectedAnswer = answer;
-      if (answer == 'සමගියෙන් සෙල්ලම් කරන්න') {
+      if (answer == _playTogether.current) {
         _isCorrect = true;
-        _guideText = 'නියමයි! යාළුවන්ට සමගියෙන් සෙල්ලම් කරන්න පුළුවන්.';
+        _guideText = const LocalizedText('නියමයි! යාළුවන්ට සමගියෙන් සෙල්ලම් කරන්න පුළුවන්.', ta: 'அருமை! நண்பர்களுடன் ஒற்றுமையாக விளையாடலாம்.').current;
         widget.attempt.recordChoiceAttempt('share', true);
         _sparkleCtrl.forward(from: 0);
-        SelDub.playFile('feelings-end.mp3');
+        if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else {
+          SelDub.playFile('feelings-end.mp3');
+        }
       } else {
-        _guideText = 'තව වරක් හිතමු. යාළුවාට කරුණාවෙන් උදව් කරමු.';
+        _guideText = const LocalizedText('තව වරක් හිතමු. යාළුවාට කරුණාවෙන් උදව් කරමු.', ta: 'மீண்டும் யோசிப்போம். நண்பனுக்கு அன்பாக உதவுவோம்.').current;
         widget.attempt.recordChoiceAttempt(
-            answer == 'කාර් එක සඟවන්න' ? 'hide' : 'shout', false);
+            answer == _hideCar.current ? 'hide' : 'shout', false);
         SelDub.oneMoreTime();
       }
     });
@@ -201,9 +216,9 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
                         children: [
                           PhotoAnswerCard(
                             imageAsset: 'assets/images/math-func/answer1.svg',
-                            label: 'කාර් එක සඟවන්න',
-                            isSelected: _selectedAnswer == 'කාර් එක සඟවන්න',
-                            onTap: () => _onAnswerSelected('කාර් එක සඟවන්න'),
+                            label: _hideCar.current,
+                            isSelected: _selectedAnswer == _hideCar.current,
+                            onTap: () => _onAnswerSelected(_hideCar.current),
                           ),
                           const SizedBox(width: 24),
                           Stack(
@@ -213,11 +228,11 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
                               PhotoAnswerCard(
                                 imageAsset:
                                     'assets/images/math-func/answer2.svg',
-                                label: 'සමගියෙන් සෙල්ලම් කරන්න',
+                                label: _playTogether.current,
                                 isSelected:
-                                    _selectedAnswer == 'සමගියෙන් සෙල්ලම් කරන්න',
+                                    _selectedAnswer == _playTogether.current,
                                 onTap: () =>
-                                    _onAnswerSelected('සමගියෙන් සෙල්ලම් කරන්න'),
+                                    _onAnswerSelected(_playTogether.current),
                               ),
                               if (_isCorrect)
                                 AnimatedBuilder(
@@ -235,13 +250,15 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
                                 ),
                             ],
                           ),
-                          const SizedBox(width: 24),
-                          PhotoAnswerCard(
-                            imageAsset: 'assets/images/math-func/answer3.svg',
-                            label: 'අමාලිට කෑ ගහන්න',
-                            isSelected: _selectedAnswer == 'අමාලිට කෑ ගහන්න',
-                            onTap: () => _onAnswerSelected('අමාලිට කෑ ගහන්න'),
-                          ),
+                          if (!_isTamil) ...[
+                            const SizedBox(width: 24),
+                            PhotoAnswerCard(
+                              imageAsset: 'assets/images/math-func/answer3.svg',
+                              label: _shoutAmali.current,
+                              isSelected: _selectedAnswer == _shoutAmali.current,
+                              onTap: () => _onAnswerSelected(_shoutAmali.current),
+                            ),
+                          ],
                         ],
                       ),
                     ),

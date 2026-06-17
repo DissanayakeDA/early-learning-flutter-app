@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -11,6 +12,37 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
+
+const _kIntroSubtitle = LocalizedText(
+  'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.',
+  ta: 'வட்ட வடிவப் பொருட்கள் மூன்றைக் கண்டுபிடித்துத் தட்டுங்கள்.',
+  en: 'Find three round things and tap them.',
+);
+const _kSuccessSubtitle = LocalizedText(
+  'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා!',
+  ta: 'மிகவும் நன்று! மூன்று வட்ட வடிவங்களையும் கண்டுபிடித்தீர்கள்!',
+  en: 'Very good! You found all three round shapes!',
+);
+const _kPartialCorrectSubtitle = LocalizedText(
+  'සුපිරි! තවත් රවුම් හැඩයක් හොයමු.',
+  ta: 'அருமை! இன்னொரு வட்ட வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: 'Great! Find another round shape.',
+);
+const _kRetrySubtitle = LocalizedText(
+  'තව වරක් බලමු. රවුම් හැඩය හොයමු.',
+  ta: 'மீண்டும் பாருங்கள். வட்ட வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: "Let's look again. Find the round shape.",
+);
+const _kHeaderTitle = LocalizedText(
+  '⭕ රවුම් හැඩ',
+  ta: '⭕ வட்ட வடிவம்',
+  en: '⭕ Round Shapes',
+);
+const _kFindThreeLabel = LocalizedText(
+  'රවුම් හැඩ 3ක් හොයාගන්න!',
+  ta: '3 வட்ட வடிவங்களைக் கண்டுபிடியுங்கள்!',
+  en: 'Find 3 round shapes!',
+);
 
 class _SceneObject {
   final String asset;
@@ -84,7 +116,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   final Set<int> _foundIndexes = {};
   bool _completed = false;
   bool _showNextArrow = false;
-  String _subtitle = 'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.';
+  String _subtitle = _kIntroSubtitle.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -120,10 +152,10 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
         _foundIndexes.add(index);
         if (_foundIndexes.length >= 3) {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා!';
+          _subtitle = _kSuccessSubtitle.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         } else {
-          _subtitle = 'සුපිරි! තවත් රවුම් හැඩයක් හොයමු.';
+          _subtitle = _kPartialCorrectSubtitle.current;
         }
       });
       if (_completed) {
@@ -140,7 +172,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       _attempt.recordTap(false);
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
+        _subtitle = _kRetrySubtitle.current;
       });
       MathDub.roundShapeWrong();
     }
@@ -168,7 +200,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       _attempt.wrongTaps = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.';
+      _subtitle = _kIntroSubtitle.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -194,7 +226,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                          title: '⭕ රවුම් හැඩ', accentColor: _kThemeColor),
+                          title: _kHeaderTitle.current, accentColor: _kThemeColor),
                       const SizedBox(height: 8),
                       const SizedBox(height: 10),
                       SizedBox(
@@ -204,7 +236,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'රවුම් හැඩ 3ක් හොයාගන්න!',
+                        _kFindThreeLabel.current,
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           fontSize: 18,

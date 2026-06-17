@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
@@ -38,6 +39,8 @@ class VideoQuestionScene extends StatefulWidget {
     this.quizAudio,
     this.ansLoopAudio,
     this.endAudio,
+    this.tamilQuizAudio,
+    this.tamilQuizAudio2,
   });
 
   final String videoAsset;
@@ -58,12 +61,20 @@ class VideoQuestionScene extends StatefulWidget {
   final String? ansLoopAudio;
   final String? endAudio;
 
+  /// Tamil quiz audio clip (filename under the Tamil feelings folder).
+  /// Played via [SelDub.playTamilFeeling] when Tamil is the active language.
+  final String? tamilQuizAudio;
+
+  /// Optional second Tamil quiz audio clip, played after [tamilQuizAudio].
+  final String? tamilQuizAudio2;
+
   @override
   State<VideoQuestionScene> createState() => _VideoQuestionSceneState();
 }
 
 class _VideoQuestionSceneState extends State<VideoQuestionScene>
     with TickerProviderStateMixin {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -105,6 +116,14 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   }
 
   void _playQuizThenAnsLoop() {
+    if (_isTamil && widget.tamilQuizAudio != null) {
+      SelDub.playTamilFeelingAndWait(widget.tamilQuizAudio!).then((_) {
+        if (widget.tamilQuizAudio2 != null && mounted && !_isCorrect) {
+          SelDub.playTamilFeeling(widget.tamilQuizAudio2!);
+        }
+      });
+      return;
+    }
     final quizFile = widget.quizAudio;
     final ansLoopFile = widget.ansLoopAudio;
     if (quizFile == null || ansLoopFile == null) return;
@@ -139,7 +158,9 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         _isCorrect = true;
         _guideText = widget.correctFeedbackText;
         _sparkleCtrl.forward(from: 0);
-        if (hasDub && widget.endAudio != null) {
+        if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else if (hasDub && widget.endAudio != null) {
           SelDub.playFile(widget.endAudio!);
         }
       } else {
@@ -147,7 +168,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         if (hasDub) {
           SelDub.oneMoreTime();
           Future.delayed(const Duration(milliseconds: 2500), () {
-            if (mounted && !_isCorrect) {
+            if (mounted && !_isCorrect && !_isTamil) {
               SelDub.playLoopFile(widget.ansLoopAudio!);
             }
           });

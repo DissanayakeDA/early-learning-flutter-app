@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/size_item.dart';
+
+const _kBigLabel = LocalizedText('ලොකු', ta: 'பெரியது');
+const _kSmallLabel = LocalizedText('කුඩා', ta: 'சிறியது');
 
 class SizeSortingBasket extends StatefulWidget {
   const SizeSortingBasket({
@@ -118,7 +122,7 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                       ),
                       child: Center(
                         child: Text(
-                          _isBig ? 'ලොකු' : 'කුඩා',
+                          _isBig ? _kBigLabel.current : _kSmallLabel.current,
                           style: TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.bold,

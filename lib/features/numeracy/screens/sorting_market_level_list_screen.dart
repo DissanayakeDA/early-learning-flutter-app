@@ -1,5 +1,6 @@
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import '../../../core/localization/localized_text.dart';
 import '../widgets/game_background.dart';
 
 import '../widgets/level_card.dart';
@@ -13,8 +14,8 @@ class SortingMarketLevelListScreen extends StatelessWidget {
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text(
-          'වර්ග කිරීමේ පොළ',
+        title: Text(
+          LocalizedText('වර්ග කිරීමේ පොළ', ta: 'வகைப்படுத்தும் சந்தை').current,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -68,8 +69,8 @@ class SortingMarketLevelListScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(left: 20),
                       child: LevelCard(
-                        title: 'පාට අනුව වෙන් කරමු',
-                        subtitle: 'රතු, කහ, කොළ පාට දේවල් වෙන් කරන්න',
+                        title: LocalizedText('පාට අනුව වෙන් කරමු', ta: 'நிறத்தின் படி பிரிப்போம்').current,
+                        subtitle: LocalizedText('රතු, කහ, කොළ පාට දේවල් වෙන් කරන්න', ta: 'சிவப்பு, மஞ்சள், பச்சை நிற பொருட்களைப் பிரியுங்கள்').current,
                         levelNumber: 1,
                         onStart: () {
                           Navigator.of(context).push(
@@ -98,8 +99,8 @@ class SortingMarketLevelListScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(right: 20),
                       child: LevelCard(
-                        title: 'හැඩ අනුව වෙන් කරමු',
-                        subtitle: 'රවුම්, චතුරස්ර, ත්රිකෝණ හැඩ වෙන් කරන්න',
+                        title: LocalizedText('හැඩ අනුව වෙන් කරමු', ta: 'வடிவத்தின் படி பிரிப்போம்').current,
+                        subtitle: LocalizedText('රවුම්, චතුරස්ර, ත්රිකෝණ හැඩ වෙන් කරන්න', ta: 'வட்டம், சதுரம், முக்கோணம் வடிவங்களைப் பிரியுங்கள்').current,
                         levelNumber: 2,
                         onStart: () {
                           // The second level doesn't need to be immediately clickable if it's locked, but for now we'll allow it.
