@@ -1,7 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
+
 /// A single "good habit" lesson: a short video plus a quick picture/word
 /// question that checks if the child understood the habit.
+///
+/// All child-facing copy is [LocalizedText] (Sinhala-first, with Tamil/English
+/// filled in as translations land). Resolve it at render time with
+/// `field.of(context)` so it follows the app's active language.
 class GoodHabitModel {
   const GoodHabitModel({
     required this.id,
@@ -18,8 +24,8 @@ class GoodHabitModel {
   /// Stable identifier, also used as the asset file name (without extension).
   final String id;
 
-  /// Short Sinhala title shown on the card and player screen.
-  final String title;
+  /// Short title shown on the card and player screen.
+  final LocalizedText title;
 
   /// A single emoji used as the cute card icon (no extra image assets needed).
   final String emoji;
@@ -31,13 +37,13 @@ class GoodHabitModel {
   final String videoPath;
 
   /// A one or two sentence story used as the intro/caption.
-  final String storyIdea;
+  final LocalizedText storyIdea;
 
   /// The follow-up question shown after the video.
-  final String question;
+  final LocalizedText question;
 
   /// Answer choices; [correctIndex] points at the correct one.
-  final List<String> options;
+  final List<LocalizedText> options;
 
   /// Index into [options] that is the correct answer.
   final int correctIndex;

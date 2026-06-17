@@ -6,6 +6,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../core/content/content_flag_service.dart';
 import '../../core/content/content_keys.dart';
+import '../../l10n/app_localizations.dart';
 import '../admin/content_admin_screen.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
@@ -297,6 +298,7 @@ class _CornerMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.end,
       mainAxisSize: MainAxisSize.min,
@@ -349,14 +351,14 @@ class _CornerMenu extends StatelessWidget {
                     children: [
                       _MenuAction(
                         icon: Icons.person_rounded,
-                        label: 'ගිණුම',
+                        label: l.menuAccount,
                         colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
                         onTap: onProfile,
                       ),
                       const SizedBox(height: 10),
                       _MenuAction(
                         icon: Icons.settings_rounded,
-                        label: 'සැකසුම්',
+                        label: l.settingsTitle,
                         colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
                         onTap: onSettings,
                       ),
@@ -364,7 +366,7 @@ class _CornerMenu extends StatelessWidget {
                         const SizedBox(height: 10),
                         _MenuAction(
                           icon: Icons.tune_rounded,
-                          label: 'අන්තර්ගත පාලනය',
+                          label: l.menuContentControl,
                           colors: const [Color(0xFF845EF7), Color(0xFF5F3DC4)],
                           onTap: onAdmin,
                         ),
@@ -439,6 +441,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final name = childName.trim();
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),
@@ -460,7 +463,7 @@ class _Header extends StatelessWidget {
               if (name.isNotEmpty) ...[
                 const SizedBox(width: 6),
                 Flexible(
-                  child: _SpeechBubble(text: 'හායි, $name!'),
+                  child: _SpeechBubble(text: l.homeGreeting(name)),
                 ),
               ],
             ],
@@ -468,7 +471,7 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 14),
           // Playful title with a soft shadow so it pops off the artwork.
           Text(
-            'ආයුබෝවන්!',
+            l.homeWelcome,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 34,
@@ -486,7 +489,7 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'අද අපි මොනවද ඉගෙන ගන්නේ..??',
+            l.homeQuestion,
             textAlign: TextAlign.center,
             style: TextStyle(
               fontSize: 15,
@@ -589,13 +592,14 @@ class _ActivityGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     // Each tile is shown only when its category is enabled by the super admin.
     final tiles = <Widget>[
       if (ContentFlagService.isEnabled(ContentKeys.categoryStories))
         _ActivityTile(
           emoji: '📖',
-          title: 'කතා පොත',
-          subtitle: 'කතන්දර',
+          title: l.tileStoriesTitle,
+          subtitle: l.tileStoriesSubtitle,
           colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
           phase: 0.0,
           delayMs: 0,
@@ -604,8 +608,8 @@ class _ActivityGrid extends StatelessWidget {
       if (ContentFlagService.isEnabled(ContentKeys.categoryLetters))
         _ActivityTile(
           emoji: '✏️',
-          title: 'අකුරු',
-          subtitle: 'ලියමු',
+          title: l.tileLettersTitle,
+          subtitle: l.tileLettersSubtitle,
           colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
           phase: 0.5,
           delayMs: 120,
@@ -614,8 +618,8 @@ class _ActivityGrid extends StatelessWidget {
       if (ContentFlagService.isEnabled(ContentKeys.categoryNumeracy))
         _ActivityTile(
           emoji: '🔢',
-          title: 'ගණිත',
-          subtitle: 'ගණන්',
+          title: l.tileMathsTitle,
+          subtitle: l.tileMathsSubtitle,
           colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
           phase: 1.0,
           delayMs: 240,
@@ -624,8 +628,8 @@ class _ActivityGrid extends StatelessWidget {
       if (ContentFlagService.isEnabled(ContentKeys.categoryHealthyMe))
         _ActivityTile(
           emoji: '🥗',
-          title: 'සුවැති දිවිය',
-          subtitle: 'සෙල්ලම්',
+          title: l.tileHealthyTitle,
+          subtitle: l.tileHealthySubtitle,
           colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
           phase: 1.5,
           delayMs: 360,
@@ -634,7 +638,7 @@ class _ActivityGrid extends StatelessWidget {
       if (ContentFlagService.isEnabled(ContentKeys.categoryFeelings))
         _ActivityTile(
           emoji: '🤗',
-          title: 'මගේ හිත',
+          title: l.tileFeelingsTitle,
           subtitle: '',
           colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
           phase: 2.5,
@@ -644,8 +648,8 @@ class _ActivityGrid extends StatelessWidget {
       if (ContentFlagService.isEnabled(ContentKeys.categoryAdventure))
         _ActivityTile(
           emoji: '🗺️',
-          title: 'වික්‍රමය',
-          subtitle: 'ලෝකය',
+          title: l.tileAdventureTitle,
+          subtitle: l.tileAdventureSubtitle,
           colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
           phase: 3.0,
           delayMs: 720,
@@ -654,8 +658,8 @@ class _ActivityGrid extends StatelessWidget {
       if (ContentFlagService.isEnabled(ContentKeys.categoryLittleExplorer))
         _ActivityTile(
           emoji: '🔎',
-          title: 'පුංචි ගවේෂකයා',
-          subtitle: 'පරිසරය සහ STEAM',
+          title: l.tileExplorerTitle,
+          subtitle: l.tileExplorerSubtitle,
           colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
           phase: 3.5,
           delayMs: 840,
