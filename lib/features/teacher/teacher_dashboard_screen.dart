@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
+import '../teacher_dashboard/presentation/screens/student_analysis_screen.dart';
 import 'teacher_roster_screen.dart';
 
 /// Professional, commercial-style home screen for TEACHER accounts.
@@ -96,6 +97,14 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     );
   }
 
+  void _openAnalysis() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => StudentAnalysisScreen(authService: _authService),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     await _authService.logout();
     if (!mounted) return;
@@ -124,6 +133,10 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       drawer: _SideNav(
         teacher: _teacher,
         onDashboard: () => Navigator.of(context).pop(),
+        onAnalysis: () {
+          Navigator.of(context).pop();
+          _openAnalysis();
+        },
         onRoster: () {
           Navigator.of(context).pop();
           _openRoster();
@@ -209,6 +222,14 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
         const _SectionLabel(label: 'Quick actions', sinhala: 'ක්‍රියා'),
         const SizedBox(height: 10),
         _ActionTile(
+          icon: Icons.insights_rounded,
+          color: _T.primary,
+          title: 'Student analysis',
+          subtitle: 'සිසු විශ්ලේෂණය — progress by framework',
+          onTap: _openAnalysis,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
           icon: Icons.groups_2_rounded,
           color: _T.primary,
           title: 'Student roster',
@@ -259,6 +280,7 @@ class _SideNav extends StatelessWidget {
   const _SideNav({
     required this.teacher,
     required this.onDashboard,
+    required this.onAnalysis,
     required this.onRoster,
     required this.onEditCapacity,
     required this.onLogout,
@@ -266,6 +288,7 @@ class _SideNav extends StatelessWidget {
 
   final Teacher? teacher;
   final VoidCallback onDashboard;
+  final VoidCallback onAnalysis;
   final VoidCallback onRoster;
   final VoidCallback onEditCapacity;
   final VoidCallback onLogout;
@@ -329,6 +352,11 @@ class _SideNav extends StatelessWidget {
             label: 'Dashboard',
             selected: true,
             onTap: onDashboard,
+          ),
+          _NavItem(
+            icon: Icons.insights_rounded,
+            label: 'Student analysis',
+            onTap: onAnalysis,
           ),
           _NavItem(
             icon: Icons.groups_2_rounded,

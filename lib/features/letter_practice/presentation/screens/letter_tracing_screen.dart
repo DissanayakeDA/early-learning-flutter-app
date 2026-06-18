@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 
+import '../../../../core/services/learning_progress_service.dart';
 import '../../data/models/sinhala_letter_model.dart';
 import '../painters/letter_tracing_painter.dart';
 import '../utils/letter_tracing_geometry.dart';
@@ -237,6 +238,14 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
       } catch (_) {}
     }
     setState(() => _phase = _TracePhase.success);
+    // Letter tracing is pre-writing fine-motor work — sync to the teacher
+    // dashboard (Physical Development & Fine Motor).
+    recordLearningCompletion(
+      source: 'letter_practice',
+      gameActivityId: 'letter_tracing',
+      domainId: LearningDomains.physicalFineMotor,
+      title: 'අකුරු තීරණය',
+    );
   }
 
   // ── UI ────────────────────────────────────────────────────────────────────

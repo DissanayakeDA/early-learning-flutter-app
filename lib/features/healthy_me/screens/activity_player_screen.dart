@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/learning_progress_service.dart';
 import '../models/health_activity.dart';
 import '../widgets/completion_celebration.dart';
 import '../widgets/sequence_game_widget.dart';
@@ -148,6 +149,13 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
               child: CompletionCelebration(
                 onNext: () {
                   widget.activity.isCompleted = true;
+                  // Sync to the teacher dashboard (Health, Safety & Self-Care).
+                  recordLearningCompletion(
+                    source: 'healthy_me',
+                    gameActivityId: widget.activity.id,
+                    domainId: LearningDomains.healthSafety,
+                    title: widget.activity.title,
+                  );
                   widget.onCompleted();
                   Navigator.of(context).pop();
                 },

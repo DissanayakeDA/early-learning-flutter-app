@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/services/learning_progress_service.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../widgets/explorer_background.dart';
@@ -202,6 +203,17 @@ class _ExplorerActivityPlayerScreenState
 
   void _finish() {
     widget.activity.isCompleted = true;
+    // Sub-area "Inquiring Mind" rolls up to Inquiry; everything else to
+    // Understanding the World (matches the backend tracked-activity catalog).
+    final domainId = widget.activity.subArea == 'Inquiring Mind'
+        ? LearningDomains.inquiry
+        : LearningDomains.understandingWorld;
+    recordLearningCompletion(
+      source: 'little_explorer',
+      gameActivityId: widget.activity.id,
+      domainId: domainId,
+      title: widget.activity.title,
+    );
     Navigator.of(context).pop();
   }
 }
