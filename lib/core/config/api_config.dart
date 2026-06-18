@@ -22,6 +22,7 @@ class ApiConfig {
   static String get baseUrl {
     if (overrideBaseUrl != null) return overrideBaseUrl!;
 
+    // Using 10.0.2.2 since it's the standard emulator loopback and avoids firewall issues.
     final host = !kIsWeb && Platform.isAndroid ? '10.0.2.2' : 'localhost';
     return 'http://$host:$_port/api';
   }
