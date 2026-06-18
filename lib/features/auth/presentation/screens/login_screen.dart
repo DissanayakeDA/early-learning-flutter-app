@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../data/models/auth_models.dart';
@@ -149,7 +150,73 @@ class _LoginScreenState extends State<LoginScreen> {
                   loading: _loading,
                   onPressed: _submit,
                 ),
-                const SizedBox(height: 18),
+                const SizedBox(height: 16),
+                if (kDebugMode) ...[
+                  Wrap(
+                    spacing: 12,
+                    runSpacing: 8,
+                    alignment: WrapAlignment.center,
+                    children: [
+                      InkWell(
+                        onTap: () {
+                          setState(() {
+                            _emailController.text = 'parent@example.com';
+                            _passwordController.text = 'Password123';
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0D8B6F).withAlpha(20),
+                            border: Border.all(
+                              color: const Color(0xFF0D8B6F).withAlpha(50),
+                              width: 1.5,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Text(
+                            'Fill Parent',
+                            style: TextStyle(
+                              color: Color(0xFF0D8B6F),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () {
+                          setState(() {
+                            _emailController.text = 'superadmin@example.com';
+                            _passwordController.text = 'Admin123!';
+                          });
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0D8B6F).withAlpha(20),
+                            border: Border.all(
+                              color: const Color(0xFF0D8B6F).withAlpha(50),
+                              width: 1.5,
+                            ),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: const Text(
+                            'Fill Admin',
+                            style: TextStyle(
+                              color: Color(0xFF0D8B6F),
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 18),
+                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
@@ -46,6 +47,8 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   bool _busy = false; // an add/delete is in flight
   String? _error;
   int _unreadCount = 0;
+  bool _loadFailed = false;
+
 
   @override
   void initState() {
@@ -56,13 +59,13 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   Future<void> _load() async {
     setState(() {
       _loading = true;
-      _error = null;
+      _loadFailed = false;
     });
     final user = await _authService.me();
     if (!mounted) return;
     if (user == null) {
       setState(() {
-        _error = 'තොරතුරු පූරණය කළ නොහැක. (Could not load your profile.)';
+        _loadFailed = true;
         _loading = false;
       });
       return;
@@ -90,6 +93,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
 
   Future<void> _addChild() async {
     if (_busy) return;
+    final l = AppLocalizations.of(context)!;
     final child = await Navigator.of(context).push<ChildProfile>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -97,31 +101,29 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
       ),
     );
     if (child == null || !mounted) return;
-    _snack('${_displayName(child)} එක් කරන ලදී');
+    _snack(l.childAdded(_displayName(child)));
     await _load();
   }
 
   Future<void> _confirmDelete(ChildProfile child) async {
     if (_busy) return;
+    final l = AppLocalizations.of(context)!;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('දරුවා ඉවත් කරන්නද?'),
-        content: Text(
-          '${_displayName(child)} සහ ඔහුගේ/ඇයගේ ප්‍රගතිය මකා දැමේ. '
-          '(This removes the child and their progress.)',
-        ),
+        title: Text(l.removeChildTitle),
+        content: Text(l.removeChildBody(_displayName(child))),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
+            child: Text(l.cancelButton),
           ),
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(true),
             style:
                 TextButton.styleFrom(foregroundColor: const Color(0xFFD7263D)),
-            child: const Text('ඉවත් කරන්න'),
+            child: Text(l.remove),
           ),
         ],
       ),
@@ -132,7 +134,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     try {
       await _authService.deleteChild(child.id);
       if (!mounted) return;
-      _snack('${_displayName(child)} ඉවත් කරන ලදී');
+      _snack(l.childRemoved(_displayName(child)));
       await _load();
     } on AuthException catch (e) {
       _snack(e.message, error: true);
@@ -167,10 +169,11 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: _T.bg,
       drawer: _SideNav(
-        name: _user?.name ?? 'Parent',
+        name: _user?.name ?? l.parent,
         onDashboard: () => Navigator.of(context).pop(),
         onAddChild: () {
           Navigator.of(context).pop();
@@ -191,9 +194,9 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         surfaceTintColor: _T.surface,
-        title: const Text(
-          'Dashboard',
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        title: Text(
+          l.dashboard,
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         actions: [
           Stack(
@@ -241,21 +244,21 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             ],
           ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: l.refresh,
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
           const SizedBox(width: 4),
         ],
       ),
-      floatingActionButton: (_loading || _error != null)
+      floatingActionButton: (_loading || _loadFailed)
           ? null
           : FloatingActionButton.extended(
               backgroundColor: _T.accent,
               onPressed: _addChild,
               icon: const Icon(Icons.person_add_alt_1_rounded),
-              label: const Text('Child',
-                  style: TextStyle(fontWeight: FontWeight.w800)),
+              label: Text(l.childLabel,
+                  style: const TextStyle(fontWeight: FontWeight.w800)),
             ),
       body: _loading
           ? const Center(
@@ -263,8 +266,9 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                 valueColor: AlwaysStoppedAnimation(_T.primary),
               ),
             )
-          : _error != null
-              ? _ErrorView(message: _error!, onRetry: _load)
+          : _loadFailed
+              ? _ErrorView(
+                  message: l.couldNotLoadProfile, onRetry: _load)
               : Stack(
                   children: [
                     RefreshIndicator(
@@ -289,6 +293,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   }
 
   Widget _buildContent() {
+    final l = AppLocalizations.of(context)!;
     final user = _user!;
     final children = user.children;
     final activeChild = children.isEmpty
@@ -308,7 +313,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
       children: [
         _ProfileHeader(name: user.name),
         const SizedBox(height: 18),
-        const _SectionLabel(label: 'Overview', sinhala: 'සාරාංශය'),
+        _SectionLabel(label: l.overview),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -318,7 +323,7 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                 iconColor: _T.accent,
                 iconBg: _T.accentSoft,
                 value: '${children.length}',
-                label: 'Children • දරුවන්',
+                label: l.children,
                 onTap: _addChild,
               ),
             ),
@@ -329,37 +334,37 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
                 iconColor: _T.primary,
                 iconBg: const Color(0xFFDDF3EC),
                 value: activeName,
-                label: 'Active child • සක්‍රීය',
+                label: l.activeChild,
                 onTap: _switchChild,
               ),
             ),
           ],
         ),
         const SizedBox(height: 22),
-        const _SectionLabel(label: 'Quick actions', sinhala: 'ක්‍රියා'),
+        _SectionLabel(label: l.quickActions),
         const SizedBox(height: 10),
         _ActionTile(
           icon: Icons.person_add_alt_1_rounded,
           color: _T.accent,
-          title: 'Add child',
-          subtitle: 'දරුවෙක් එක් කරන්න — new profile',
+          title: l.addChild,
+          subtitle: l.addChildSubtitle,
           onTap: _addChild,
         ),
         const SizedBox(height: 12),
         _ActionTile(
           icon: Icons.swap_horiz_rounded,
           color: _T.primary,
-          title: 'Switch child',
-          subtitle: 'ගිණුම මාරු කරන්න — choose active child',
+          title: l.switchChild,
+          subtitle: l.switchChildSubtitle,
           onTap: _switchChild,
         ),
         const SizedBox(height: 22),
-        const _SectionLabel(label: 'Children', sinhala: 'දරුවන්'),
+        _SectionLabel(label: l.children),
         const SizedBox(height: 10),
         if (children.isEmpty)
-          const _EmptyCard(
+          _EmptyCard(
             icon: Icons.child_care_rounded,
-            text: 'No children yet.\nTap “Add child” to create one.',
+            text: l.noChildrenYet,
           )
         else
           for (final child in children) ...[
@@ -374,20 +379,20 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
             const SizedBox(height: 12),
           ],
         const SizedBox(height: 10),
-        const _SectionLabel(label: 'Contact details', sinhala: 'විස්තර'),
+        _SectionLabel(label: l.contactDetails),
         const SizedBox(height: 10),
         _InfoCard(
           children: [
             _InfoRow(
               icon: Icons.email_rounded,
-              label: 'Email',
+              label: l.email,
               value: user.email,
             ),
             if (user.phone != null && user.phone!.isNotEmpty) ...[
               const _Divider(),
               _InfoRow(
                 icon: Icons.phone_rounded,
-                label: 'Phone',
+                label: l.phone,
                 value: user.phone!,
               ),
             ],
@@ -416,6 +421,7 @@ class _SideNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Drawer(
       backgroundColor: _T.surface,
       child: Column(
@@ -456,7 +462,7 @@ class _SideNav extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  'Parent • මාපියා',
+                  l.parent,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 12.5,
@@ -469,25 +475,25 @@ class _SideNav extends StatelessWidget {
           const SizedBox(height: 8),
           _NavItem(
             icon: Icons.dashboard_rounded,
-            label: 'Dashboard',
+            label: l.dashboard,
             selected: true,
             onTap: onDashboard,
           ),
           _NavItem(
             icon: Icons.person_add_alt_1_rounded,
-            label: 'Add child',
+            label: l.addChild,
             onTap: onAddChild,
           ),
           _NavItem(
             icon: Icons.swap_horiz_rounded,
-            label: 'Switch child',
+            label: l.switchChild,
             onTap: onSwitchChild,
           ),
           const Spacer(),
           const Divider(height: 1, color: _T.line),
           _NavItem(
             icon: Icons.logout_rounded,
-            label: 'Log out',
+            label: l.logout,
             danger: true,
             onTap: onLogout,
           ),
@@ -559,6 +565,7 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
@@ -589,7 +596,7 @@ class _ProfileHeader extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Welcome back,',
+                  l.welcomeBack,
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 13,
@@ -615,9 +622,9 @@ class _ProfileHeader extends StatelessWidget {
                     color: Colors.white.withValues(alpha: 0.18),
                     borderRadius: BorderRadius.circular(20),
                   ),
-                  child: const Text(
-                    'Parent • මාපියා',
-                    style: TextStyle(
+                  child: Text(
+                    l.parent,
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
@@ -645,14 +652,12 @@ class _ChildTile extends StatelessWidget {
   final bool active;
   final VoidCallback? onDelete;
 
-  String _genderLabel(String gender) =>
-      gender == 'FEMALE' ? 'ගැහැණු' : 'පිරිමි';
-
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final subtitle = <String>[
-      _genderLabel(child.gender),
-      if (child.age != null) '${child.age} අවුරුදු',
+      child.gender == 'FEMALE' ? l.genderFemale : l.genderMale,
+      if (child.age != null) l.ageYears(child.age!),
       child.gradeLevel,
     ].join(' · ');
 
@@ -708,9 +713,9 @@ class _ChildTile extends StatelessWidget {
                 color: const Color(0xFFDDF3EC),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: const Text(
-                'සක්‍රීයයි',
-                style: TextStyle(
+              child: Text(
+                l.activeBadge,
+                style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   fontSize: 12.5,
                   color: _T.primaryDark,
@@ -722,7 +727,7 @@ class _ChildTile extends StatelessWidget {
               icon: const Icon(Icons.delete_outline_rounded,
                   color: Color(0xFFB0BEC5)),
               onPressed: onDelete,
-              tooltip: 'Remove',
+              tooltip: l.remove,
             ),
         ],
       ),
@@ -732,35 +737,21 @@ class _ChildTile extends StatelessWidget {
 
 // ── Reusable building blocks ────────────────────────────────────────────────
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.label, required this.sinhala});
+  const _SectionLabel({required this.label});
 
   final String label;
-  final String sinhala;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: _T.ink,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            sinhala,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: _T.inkSoft,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          color: _T.ink,
+        ),
       ),
     );
   }
@@ -1025,6 +1016,7 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(32),
@@ -1039,7 +1031,7 @@ class _ErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry  •  නැවත'),
+              label: Text(l.retry),
               style: FilledButton.styleFrom(
                 backgroundColor: _T.primary,
                 minimumSize: const Size(160, 48),

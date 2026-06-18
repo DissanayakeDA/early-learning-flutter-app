@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/christmas_decorations.dart';
 
 class ChristmasCountingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -28,7 +28,6 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
-  late AnimationController _snowCtrl;
 
   // To store random positions for gifts
   List<Offset> _giftPositions = [];
@@ -37,7 +36,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/christmas_counting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -47,18 +46,11 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
       parent: _successCtrl,
       curve: Curves.elasticOut,
     );
-
-    _snowCtrl = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 4),
-    )..repeat();
   }
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
-    _snowCtrl.dispose();
     super.dispose();
   }
 
@@ -70,7 +62,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     // Distribute gifts around the screen
     for (int i = 0; i < targetCount; i++) {
       double x = 0.1 + random.nextDouble() * 0.7;
-      double y = 0.2 + random.nextDouble() * 0.6;
+      double y = 0.15 + random.nextDouble() * 0.6;
       _giftPositions.add(Offset(x, y));
     }
   }
@@ -91,11 +83,11 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     });
 
     if (_countedGifts.length == targetCount) {
-      TtsHelper.speak('හරිම හොඳයි! ඔයා හොඳට ගණන් කළා.');
+      ThemeSounds.play('audio/themes/christmas_counting_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('${_countedGifts.length}');
+      ThemeSounds.play('audio/themes/christmas_counting_correct.mp3');
     }
   }
 
@@ -108,35 +100,26 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+        title: Text(
+          widget.activity.title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            color: Colors.white,
+            shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1D3557), // Night Blue
-              Color(0xFF2A9D8F), // Pine Green transition
-              Color(0xFFBDE0FE), // Snow Blue horizon
-            ],
-            stops: [0.0, 0.5, 1.0],
-          ),
-        ),
+      body: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Top Progress Bar ---
               Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -144,28 +127,26 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
                       children: List.generate(targetCount, (index) {
                         bool filled = index < _countedGifts.length;
                         return Icon(
-                          filled
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color:
-                              filled ? const Color(0xFFFFD166) : Colors.white54,
-                          size: 32,
+                          filled ? Icons.star_rounded : Icons.star_outline_rounded,
+                          color: filled ? const Color(0xFFFFD166) : Colors.white38,
+                          size: 34,
                         );
                       }),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(16),
+                        color: Colors.black.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(color: Colors.white24, width: 1.5),
                       ),
                       child: Text(
                         '🎁 ${_countedGifts.length} / $targetCount',
                         style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold),
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w900,
+                        ),
                       ),
                     ),
                   ],
@@ -173,45 +154,14 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
               ),
 
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              ChristmasInstructionCard(
+                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_counting_prompt.mp3'),
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -224,34 +174,6 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
                     child: Stack(
                       children: [
                         Positioned.fill(child: const SizedBox()),
-                        // Background snow
-                        AnimatedBuilder(
-                          animation: _snowCtrl,
-                          builder: (context, _) {
-                            return SizedBox.expand(
-                              child: Stack(
-                                children: [
-                                  Positioned.fill(child: const SizedBox()),
-                                  ...List.generate(20, (index) {
-                                    final rand = Random(index);
-                                    final fall =
-                                        (_snowCtrl.value + rand.nextDouble()) %
-                                            1.0;
-                                    return Positioned(
-                                      left: rand.nextDouble() * size.width,
-                                      top: fall * size.height * 0.6,
-                                      child: Opacity(
-                                        opacity: 0.8,
-                                        child: const Text('❄️',
-                                            style: TextStyle(fontSize: 14)),
-                                      ),
-                                    );
-                                  }),
-                                ],
-                              ),
-                            );
-                          },
-                        ),
 
                         // Gifts
                         ...List.generate(_giftPositions.length, (index) {
@@ -264,36 +186,66 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
                             child: GestureDetector(
                               onTap: () => _tapGift(index),
                               child: AnimatedScale(
-                                scale: isCounted ? 1.2 : 1.0,
-                                duration: const Duration(milliseconds: 300),
+                                scale: isCounted ? 1.25 : 1.0,
+                                duration: const Duration(milliseconds: 400),
                                 curve: Curves.elasticOut,
                                 child: Stack(
                                   alignment: Alignment.center,
                                   clipBehavior: Clip.none,
                                   children: [
-                                    Opacity(
-                                      opacity: isCounted ? 0.5 : 1.0,
-                                      child: const Text('🎁',
-                                          style: TextStyle(fontSize: 60)),
+                                    // Premium frosted glass ornament card around gift
+                                    AnimatedContainer(
+                                      duration: const Duration(milliseconds: 300),
+                                      width: 80,
+                                      height: 80,
+                                      decoration: BoxDecoration(
+                                        color: isCounted
+                                            ? Colors.white.withValues(alpha: 0.12)
+                                            : Colors.white.withValues(alpha: 0.2),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: isCounted
+                                              ? const Color(0xFFFFD166).withValues(alpha: 0.4)
+                                              : Colors.white.withValues(alpha: 0.4),
+                                          width: 3.5,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: isCounted
+                                                ? Colors.transparent
+                                                : const Color(0xFFFFD166).withValues(alpha: 0.2),
+                                            blurRadius: 12,
+                                            spreadRadius: 1,
+                                          )
+                                        ],
+                                      ),
+                                      child: Center(
+                                        child: Opacity(
+                                          opacity: isCounted ? 0.4 : 1.0,
+                                          child: const Text('🎁', style: TextStyle(fontSize: 46)),
+                                        ),
+                                      ),
                                     ),
                                     if (isCounted)
                                       Positioned(
-                                        top: -10,
-                                        right: -10,
+                                        top: -6,
+                                        right: -6,
                                         child: Container(
-                                          padding: const EdgeInsets.all(6),
+                                          padding: const EdgeInsets.all(7),
                                           decoration: BoxDecoration(
                                             color: const Color(0xFFFFD166),
                                             shape: BoxShape.circle,
-                                            border: Border.all(
-                                                color: Colors.white, width: 2),
+                                            border: Border.all(color: Colors.white, width: 2),
+                                            boxShadow: const [
+                                              BoxShadow(color: Colors.black26, blurRadius: 4)
+                                            ],
                                           ),
                                           child: Text(
                                             '${_countedGifts.toList().indexOf(index) + 1}',
                                             style: const TextStyle(
-                                              color: Color(0xFFE63946),
-                                              fontWeight: FontWeight.bold,
-                                              fontSize: 16,
+                                              color: Color(0xFF49111C),
+                                              fontWeight: FontWeight.w900,
+                                              fontSize: 15,
                                             ),
                                           ),
                                         ),

@@ -8,6 +8,7 @@ import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
+import '../widgets/sel_dub.dart';
 
 class VideoQuestionAnswer {
   const VideoQuestionAnswer({
@@ -34,6 +35,9 @@ class VideoQuestionScene extends StatefulWidget {
     required this.incorrectFeedbackText,
     required this.answers,
     required this.activityId,
+    this.quizAudio,
+    this.ansLoopAudio,
+    this.endAudio,
   });
 
   final String videoAsset;
@@ -44,6 +48,15 @@ class VideoQuestionScene extends StatefulWidget {
 
   /// SEL activity id used to record heart-point progress on completion.
   final String activityId;
+
+  /// Optional dub clips (filenames under `assets/images/math-func/audio/`).
+  /// When provided, [quizAudio] plays once the video ends, then after a
+  /// short pause [ansLoopAudio] loops until an answer is selected. A wrong
+  /// answer plays `one-more-time.wav` before the loop resumes; the correct
+  /// answer plays [endAudio].
+  final String? quizAudio;
+  final String? ansLoopAudio;
+  final String? endAudio;
 
   @override
   State<VideoQuestionScene> createState() => _VideoQuestionSceneState();
@@ -86,8 +99,20 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         setState(() {
           _isVideoCompleted = true;
         });
+        _playQuizThenAnsLoop();
       }
     }
+  }
+
+  void _playQuizThenAnsLoop() {
+    final quizFile = widget.quizAudio;
+    final ansLoopFile = widget.ansLoopAudio;
+    if (quizFile == null || ansLoopFile == null) return;
+    SelDub.quizThenAnsLoop(
+      quizFile: quizFile,
+      ansLoopFile: ansLoopFile,
+      isCorrect: () => _isCorrect,
+    );
   }
 
   @override
@@ -95,6 +120,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     _controller.removeListener(_videoListener);
     _controller.dispose();
     _sparkleCtrl.dispose();
+    if (widget.ansLoopAudio != null) SelDub.ansLoopStop();
     SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -105,19 +131,33 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   void _onAnswerSelected(VideoQuestionAnswer answer) {
     if (_isCorrect) return;
 
+    final hasDub = widget.quizAudio != null && widget.ansLoopAudio != null;
+    if (hasDub) SelDub.ansLoopStop();
     setState(() {
       _selectedAnswer = answer.key;
       if (answer.isCorrect) {
         _isCorrect = true;
         _guideText = widget.correctFeedbackText;
         _sparkleCtrl.forward(from: 0);
+        if (hasDub && widget.endAudio != null) {
+          SelDub.playFile(widget.endAudio!);
+        }
       } else {
         _guideText = widget.incorrectFeedbackText;
+        if (hasDub) {
+          SelDub.oneMoreTime();
+          Future.delayed(const Duration(milliseconds: 2500), () {
+            if (mounted && !_isCorrect) {
+              SelDub.playLoopFile(widget.ansLoopAudio!);
+            }
+          });
+        }
       }
     });
   }
 
   Future<void> _replay() async {
+    if (widget.ansLoopAudio != null) SelDub.ansLoopStop();
     setState(() {
       _isVideoCompleted = false;
       _selectedAnswer = null;
@@ -129,11 +169,21 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     await _controller.play();
   }
 
+  /// "kind-words-ask" and "kind-words-thanks" live inside the kind words hub
+  /// (කරුණාවන්ත වචන), so they return there instead of the feelings carousel.
+  void _goBack(BuildContext context) {
+    if (widget.activityId.startsWith('kind-words-')) {
+      backToKindWordsHome(context);
+    } else {
+      backToFeelingsHome(context);
+    }
+  }
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: widget.activityId,
-      onBackToHome: () => backToFeelingsHome(context),
+      onBackToHome: () => _goBack(context),
     );
   }
 
@@ -168,7 +218,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
             left: 16,
             child: SafeArea(
               child: GestureDetector(
-                onTap: () => backToFeelingsHome(context),
+                onTap: () => _goBack(context),
                 child: Container(
                   width: 48,
                   height: 48,

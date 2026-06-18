@@ -68,7 +68,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
       title: 'කරුණාවන්ත වචන',
       colors: const [Color(0xFFFFF59D), Color(0xFFFBC02D)],
       shadowColor: Colors.amber,
-      onTap: () => _openActivity(const KindWordsHomeScene()),
+      onTap: () => _openActivity(const KindWordsHomeScene(),
+          routeName: '/kind-words-home'),
     ),
     _ActivityCardData(
       slug: 'garu-karamu',
@@ -97,6 +98,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
             isCorrect: false,
           ),
         ],
+        quizAudio: 'culture-quiz.wav',
+        ansLoopAudio: 'culture-ans.wav',
+        endAudio: 'culture-end.wav',
       )),
     ),
     _ActivityCardData(
@@ -126,6 +130,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
             isCorrect: false,
           ),
         ],
+        quizAudio: 'i-can-quiz.wav',
+        ansLoopAudio: 'i-can-ans.wav',
+        endAudio: 'i-can-end.wav',
       )),
     ),
     _ActivityCardData(
@@ -157,6 +164,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
             isCorrect: true,
           ),
         ],
+        quizAudio: 'good-words-quiz.wav',
+        ansLoopAudio: 'good-words-ans.wav',
+        endAudio: 'good-words-end.wav',
       )),
     ),
   ];
@@ -199,9 +209,12 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
     super.dispose();
   }
 
-  Future<void> _openActivity(Widget scene) async {
+  Future<void> _openActivity(Widget scene, {String? routeName}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => scene),
+      MaterialPageRoute(
+        builder: (_) => scene,
+        settings: RouteSettings(name: routeName),
+      ),
     );
     _loadSummary();
   }

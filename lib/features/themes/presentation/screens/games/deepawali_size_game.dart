@@ -2,9 +2,9 @@ import 'package:flutter/material.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class DeepawaliSizeGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -28,6 +28,9 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
   // The 3 sizes of the item (small to big)
   final List<double> _sizes = [50.0, 90.0, 140.0];
 
+  // Labels for the sizes to help children
+  final List<String> _sizeLabels = ['පොඩි', 'මැද', 'ලොකු'];
+
   // The shuffled draggables we still need to place
   List<double> _itemsToPlace = [];
 
@@ -38,7 +41,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/deepawali_size_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -52,16 +55,15 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
 
   String get _speechText {
     if (_placedItems.every((item) => item != null)) {
-      return 'හරිම ලස්සනයි! ඔයා පහන් පිළිවෙළට හැදුවා.';
+      return 'සුපිරි! ඔයා ප්‍රමාණය අනුව පිළිවෙළට තැබීම සාර්ථකව නිම කළා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි පහන් කුඩාම එකේ සිට විශාලම එක දක්වා පිළිවෙළට තබන්න!';
   }
 
   void _onItemDropped(double sizeData, int targetIndex) {
@@ -72,19 +74,21 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
       });
 
       if (_placedItems.every((item) => item != null)) {
-        TtsHelper.speak('හරිම ලස්සනයි! ඔයා පහන් පිළිවෙළට හැදුවා.');
+        ThemeSounds.play('audio/themes/deepawali_size_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. කුඩා එකේ ඉඳන් ලොකු එකට තියන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 
   Widget _buildDropZone(int index) {
     final placedSize = _placedItems[index];
+    // Scale container size proportionally for visual cue
+    final double zoneSize = 100.0 + (index * 30.0);
 
     return DragTarget<double>(
       onWillAcceptWithDetails: (details) => placedSize == null,
@@ -92,23 +96,77 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
 
-        return Container(
-          width: 140, // max width to accommodate the biggest diya
-          height: 180,
-          alignment: Alignment.bottomCenter,
-          decoration: BoxDecoration(
-            color: isHovering ? Colors.white54 : Colors.transparent,
-            border: Border(
-                bottom: BorderSide(
-                    color: const Color(0xFFFFBE0B), width: isHovering ? 5 : 2)),
-          ),
-          child: placedSize != null
-              ? Text('🪔', style: TextStyle(fontSize: placedSize))
-              : const Padding(
-                  padding: EdgeInsets.only(bottom: 20),
-                  child: Icon(Icons.arrow_downward,
-                      color: Colors.white54, size: 40),
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: zoneSize,
+              height: zoneSize,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: isHovering 
+                    ? const Color(0xFFFFB703).withValues(alpha: 0.3)
+                    : Colors.white.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isHovering 
+                      ? const Color(0xFFFB5607) 
+                      : const Color(0xFFFFB703).withValues(alpha: 0.6),
+                  width: isHovering ? 4 : 2,
+                  style: placedSize != null ? BorderStyle.none : BorderStyle.solid,
                 ),
+                boxShadow: isHovering 
+                    ? [
+                        BoxShadow(
+                          color: const Color(0xFFFFB703).withValues(alpha: 0.5),
+                          blurRadius: 12,
+                          spreadRadius: 2,
+                        )
+                      ]
+                    : [],
+              ),
+              child: placedSize != null
+                  ? Center(
+                      child: Text(
+                        '🪔',
+                        style: TextStyle(
+                          fontSize: placedSize * 0.9, 
+                          fontFamily: 'Roboto',
+                        ),
+                      ),
+                    )
+                  : Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(
+                          Icons.add,
+                          color: Colors.white.withValues(alpha: 0.5),
+                          size: 24 + (index * 6),
+                        ),
+                      ],
+                    ),
+            ),
+            const SizedBox(height: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              decoration: BoxDecoration(
+                color: const Color(0xFF3A0CA3).withValues(alpha: 0.6),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: const Color(0xFFFFB703).withValues(alpha: 0.4),
+                  width: 1,
+                ),
+              ),
+              child: Text(
+                _sizeLabels[index],
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
+              ),
+            ),
+          ],
         );
       },
     );
@@ -121,69 +179,37 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+        title: Text(
+          widget.activity.title,
+          style: const TextStyle(
+            fontWeight: FontWeight.bold,
+            fontSize: 18,
+            color: Colors.white,
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF8338EC), // Purple
-              Color(0xFFFF006E), // Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (isCompleted) {
+                    ThemeSounds.play('audio/themes/deepawali_size_completed.mp3');
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_size_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -198,7 +224,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
                     children: [
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        crossAxisAlignment: CrossAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.center,
                         children: [
                           _buildDropZone(0), // Small
                           _buildDropZone(1), // Medium
@@ -209,8 +235,13 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
                         Center(
                           child: ScaleTransition(
                             scale: _successAnim,
-                            child: const Text('✨',
-                                style: TextStyle(fontSize: 150)),
+                            child: const Text(
+                              '✨',
+                              style: TextStyle(
+                                fontSize: 150,
+                                fontFamily: 'Roboto',
+                              ),
+                            ),
                           ),
                         ),
                     ],
@@ -225,41 +256,107 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.6),
+                      width: 2.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      )
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
-                          activity: widget.activity, module: widget.module)
+                          activity: widget.activity, 
+                          module: widget.module,
+                        )
                       : Center(
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: _itemsToPlace.map((sizeData) {
                                 return Padding(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 16.0),
+                                    horizontal: 16.0,
+                                  ),
                                   child: Draggable<double>(
                                     data: sizeData,
                                     feedback: Material(
                                       color: Colors.transparent,
-                                      child: Text('🪔',
-                                          style: TextStyle(fontSize: sizeData)),
+                                      child: Container(
+                                        width: sizeData + 20,
+                                        height: sizeData + 20,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFFFE5D9).withValues(alpha: 0.9),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: const Color(0xFFFFB703),
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          '🪔',
+                                          style: TextStyle(
+                                            fontSize: sizeData * 0.8,
+                                            fontFamily: 'Roboto',
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                     childWhenDragging: Opacity(
                                       opacity: 0.3,
-                                      child: Text('🪔',
-                                          style: TextStyle(fontSize: sizeData)),
+                                      child: Container(
+                                        width: sizeData + 20,
+                                        height: sizeData + 20,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.2),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Text(
+                                          '🪔',
+                                          style: TextStyle(
+                                            fontSize: sizeData * 0.8,
+                                            fontFamily: 'Roboto',
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                     child: Container(
-                                      padding: const EdgeInsets.all(12),
-                                      child: Text('🪔',
-                                          style: TextStyle(fontSize: sizeData)),
+                                      width: sizeData + 20,
+                                      height: sizeData + 20,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white.withValues(alpha: 0.95),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: const Color(0xFFFFB703),
+                                          width: 3,
+                                        ),
+                                        boxShadow: [
+                                          BoxShadow(
+                                            color: Colors.black.withValues(alpha: 0.1),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 2),
+                                          )
+                                        ],
+                                      ),
+                                      child: Text(
+                                        '🪔',
+                                        style: TextStyle(
+                                          fontSize: sizeData * 0.8,
+                                          fontFamily: 'Roboto',
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 );

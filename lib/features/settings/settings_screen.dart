@@ -1,42 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/localization/language_controller.dart';
+import '../../l10n/app_localizations.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/kid_button.dart';
 
-/// App settings for the grown-up: a little app info and the way out of the
-/// session. Kept portrait to match the home screen it's opened from.
-class SettingsScreen extends StatefulWidget {
+/// App settings for the grown-up: app info, the language switcher, and the way
+/// out of the session. Kept portrait to match the home screen it's opened from.
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key, this.authService});
 
   /// Injectable for tests; defaults to a fresh [AuthService] in app usage.
   final AuthService? authService;
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
 
   bool _loggingOut = false;
 
   Future<void> _confirmLogout() async {
+    final l10n = AppLocalizations.of(context)!;
     final shouldLogout = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: const Color(0xFFFFF8E8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-        title: const Text(
-          'ඉවත් වෙන්නද?',
-          style: TextStyle(
+        title: Text(
+          l10n.logoutConfirmTitle,
+          style: const TextStyle(
             color: Color(0xFF0D5C49),
             fontWeight: FontWeight.w900,
           ),
         ),
-        content: const Text(
-          'ඔබට නැවත පිවිසීමට අවශ්‍ය වනු ඇත.\n(You\'ll need to sign in again.)',
-          style: TextStyle(
+        content: Text(
+          l10n.logoutConfirmBody,
+          style: const TextStyle(
             color: Color(0xFF1A6B57),
             fontWeight: FontWeight.w600,
           ),
@@ -44,9 +48,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(false),
-            child: const Text(
-              'නැහැ',
-              style: TextStyle(
+            child: Text(
+              l10n.cancel,
+              style: const TextStyle(
                 color: Color(0xFF0D5C49),
                 fontWeight: FontWeight.w800,
               ),
@@ -54,9 +58,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           TextButton(
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text(
-              'ඔව්, ඉවත් වෙන්න',
-              style: TextStyle(
+            child: Text(
+              l10n.confirmLogout,
+              style: const TextStyle(
                 color: Color(0xFFD9480F),
                 fontWeight: FontWeight.w800,
               ),
@@ -80,17 +84,73 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _pickLanguage() async {
+    final current = ref.read(languageControllerProvider).languageCode;
+    final selected = await showModalBottomSheet<AppLanguage>(
+      context: context,
+      backgroundColor: const Color(0xFFFFF8E8),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+      ),
+      builder: (context) {
+        final l10n = AppLocalizations.of(context)!;
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 14),
+              Container(
+                width: 44,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF12B886).withValues(alpha: 0.35),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Text(
+                l10n.chooseLanguage,
+                style: const TextStyle(
+                  color: Color(0xFF0D5C49),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 8),
+              for (final language in AppLanguage.values)
+                _LanguageTile(
+                  language: language,
+                  selected: language.code == current,
+                  onTap: () => Navigator.of(context).pop(language),
+                ),
+              const SizedBox(height: 16),
+            ],
+          ),
+        );
+      },
+    );
+
+    if (selected != null) {
+      await ref.read(languageControllerProvider.notifier).setLanguage(selected);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    // Rebuilds whenever the language changes so the "selected" label updates.
+    final activeLanguage =
+        AppLanguage.fromCode(ref.watch(languageControllerProvider).languageCode);
+
     return Scaffold(
       backgroundColor: const Color(0xFFFFF3D6),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF0D5C49),
-        title: const Text(
-          'සැකසුම්',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
+        title: Text(
+          l10n.settingsTitle,
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
         ),
       ),
       body: SafeArea(
@@ -98,30 +158,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            const _InfoCard(
+            _InfoCard(
               children: [
                 _InfoRow(
                   emoji: '📚',
-                  label: 'යෙදුම',
+                  label: l10n.appLabel,
                   value: 'Sinhala First Learning',
                 ),
-                Divider(height: 24),
+                const Divider(height: 24),
                 _InfoRow(
                   emoji: '🔖',
-                  label: 'අනුවාදය (Version)',
+                  label: l10n.versionLabel,
                   value: '0.1.0',
                 ),
-                Divider(height: 24),
+                const Divider(height: 24),
+                // Tap to switch language — the whole app re-localizes instantly.
                 _InfoRow(
                   emoji: '🗣️',
-                  label: 'භාෂාව (Language)',
-                  value: 'සිංහල',
+                  label: l10n.languageLabel,
+                  value: activeLanguage.nativeName,
+                  onTap: _pickLanguage,
                 ),
               ],
             ),
             const SizedBox(height: 28),
             KidButton(
-              label: 'ඉවත් වන්න (Log out)',
+              label: l10n.logout,
               icon: Icons.logout_rounded,
               loading: _loggingOut,
               colors: const [Color(0xFFFF6B6B), Color(0xFFD9480F)],
@@ -130,6 +192,47 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ],
         ),
       ),
+    );
+  }
+}
+
+// ─── Language picker tile ───────────────────────────────────────────────────
+
+class _LanguageTile extends StatelessWidget {
+  const _LanguageTile({
+    required this.language,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final AppLanguage language;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      onTap: onTap,
+      title: Text(
+        language.nativeName,
+        style: const TextStyle(
+          color: Color(0xFF0D5C49),
+          fontSize: 17,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
+      subtitle: language.nativeName == language.englishName
+          ? null
+          : Text(
+              language.englishName,
+              style: const TextStyle(
+                color: Color(0xFF1A6B57),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+      trailing: selected
+          ? const Icon(Icons.check_circle_rounded, color: Color(0xFF12B886))
+          : const Icon(Icons.circle_outlined, color: Color(0x331A6B57)),
     );
   }
 }
@@ -168,15 +271,19 @@ class _InfoRow extends StatelessWidget {
     required this.emoji,
     required this.label,
     required this.value,
+    this.onTap,
   });
 
   final String emoji;
   final String label;
   final String value;
 
+  /// When set, the row becomes tappable (used by the language switcher).
+  final VoidCallback? onTap;
+
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final row = Row(
       children: [
         Text(emoji, style: const TextStyle(fontSize: 22)),
         const SizedBox(width: 14),
@@ -198,7 +305,21 @@ class _InfoRow extends StatelessWidget {
             fontWeight: FontWeight.w800,
           ),
         ),
+        if (onTap != null) ...[
+          const SizedBox(width: 6),
+          const Icon(Icons.chevron_right_rounded, color: Color(0xFF1A6B57)),
+        ],
       ],
+    );
+
+    if (onTap == null) return row;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 4),
+        child: row,
+      ),
     );
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
 import '../models/good_habit_model.dart';
 import 'good_habit_player_screen.dart';
@@ -77,7 +78,7 @@ class _HabitsHeader extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'හොඳ පුරුදු',
+                        AppLocalizations.of(context)!.goodHabitsTitle,
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
@@ -95,7 +96,7 @@ class _HabitsHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '${goodHabits.length} පාඩම්',
+                AppLocalizations.of(context)!.lessonsCount(goodHabits.length),
                 style: const TextStyle(
                   color: Color(0xFFE65100),
                   fontWeight: FontWeight.w800,
@@ -203,7 +204,7 @@ class _HabitCard extends StatelessWidget {
               right: 10,
               bottom: 14,
               child: Text(
-                habit.title,
+                habit.title.of(context),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

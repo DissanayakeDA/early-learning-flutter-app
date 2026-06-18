@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'math_dub.dart';
 import 'math_theme.dart';
 
 /// Small completion popup shown when a numeracy activity is finished.
@@ -26,6 +27,7 @@ class CompletionPopup extends StatelessWidget {
     String title = 'හරිම හොඳයි! 🎉',
     String subtitle = 'ක්‍රියාකාරකම සම්පූර්ණයි!',
   }) {
+    MathDub.activityComplete();
     return showDialog<void>(
       context: context,
       barrierDismissible: false,

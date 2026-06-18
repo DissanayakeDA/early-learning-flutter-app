@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class EidShadowGame extends StatefulWidget {
@@ -47,7 +46,7 @@ class _EidShadowGameState extends State<EidShadowGame>
       _matched[key] = false;
     }
 
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -61,7 +60,6 @@ class _EidShadowGameState extends State<EidShadowGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -79,11 +77,11 @@ class _EidShadowGameState extends State<EidShadowGame>
     });
 
     if (_matched.values.every((m) => m)) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම සෙවණැල්ලක්ම ගැළපුවා.');
+      ThemeSounds.play('audio/themes/eid_shadow_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරි! ඒක ${_items[item]}.');
+      ThemeSounds.play('audio/themes/eid_shadow_correct.mp3');
     }
   }
 
@@ -139,7 +137,13 @@ class _EidShadowGameState extends State<EidShadowGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/themes/eid_shadow_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -148,8 +152,8 @@ class _EidShadowGameState extends State<EidShadowGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -177,6 +181,8 @@ class _EidShadowGameState extends State<EidShadowGame>
                               }
                               return Draggable<String>(
                                 data: item,
+                                onDraggableCanceled: (_, __) =>
+                                    ThemeSounds.playWrongVoice(),
                                 feedback: Material(
                                   color: Colors.transparent,
                                   child: Text(item,

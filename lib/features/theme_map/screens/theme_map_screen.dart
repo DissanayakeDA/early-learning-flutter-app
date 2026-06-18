@@ -22,7 +22,7 @@ final themeListProvider = Provider<List<ThemeModel>>((ref) {
 });
 
 class ThemeMapScreen extends ConsumerStatefulWidget {
-  const ThemeMapScreen({Key? key}) : super(key: key);
+  const ThemeMapScreen({super.key});
 
   @override
   ConsumerState<ThemeMapScreen> createState() => _ThemeMapScreenState();
@@ -222,7 +222,7 @@ class MapPathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.9)
+      ..color = Colors.white.withValues(alpha: 0.9)
       ..strokeWidth = 16
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
@@ -246,7 +246,7 @@ class MapPathPainter extends CustomPainter {
     canvas.drawPath(
       dashedPath, 
       Paint()
-        ..color = Colors.amberAccent.withOpacity(0.5)
+        ..color = Colors.amberAccent.withValues(alpha: 0.5)
         ..strokeWidth = 24
         ..style = PaintingStyle.stroke
         ..strokeCap = StrokeCap.round
@@ -278,12 +278,12 @@ class GlassmorphicContainer extends StatelessWidget {
   final BoxBorder? border;
 
   const GlassmorphicContainer({
-    Key? key,
+    super.key,
     required this.borderRadius,
     required this.child,
     this.padding,
     this.border,
-  }) : super(key: key);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -294,10 +294,10 @@ class GlassmorphicContainer extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.62),
+            color: Colors.white.withValues(alpha: 0.62),
             borderRadius: BorderRadius.circular(borderRadius),
             border: border ?? Border.all(
-              color: Colors.white.withOpacity(0.45),
+              color: Colors.white.withValues(alpha: 0.45),
               width: 1.8,
             ),
           ),
@@ -311,7 +311,7 @@ class GlassmorphicContainer extends StatelessWidget {
 // Drifting Magical Particles Widget
 class DriftingParticlesWidget extends StatelessWidget {
   final Animation<double> animation;
-  const DriftingParticlesWidget({Key? key, required this.animation}) : super(key: key);
+  const DriftingParticlesWidget({super.key, required this.animation});
 
   @override
   Widget build(BuildContext context) {
@@ -347,17 +347,17 @@ class DriftPainter extends CustomPainter {
       final double opacity = 0.3 + 0.5 * math.sin(progress * math.pi * 4 + i).abs();
       
       final Paint glowPaint = Paint()
-        ..color = Colors.amberAccent.withOpacity(opacity)
+        ..color = Colors.amberAccent.withValues(alpha: opacity)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5)
         ..style = PaintingStyle.fill;
         
       canvas.drawCircle(Offset(xBase + driftX, yBase + driftY), 5.0, glowPaint);
-      canvas.drawCircle(Offset(xBase + driftX, yBase + driftY), 2.0, Paint()..color = Colors.white.withOpacity(opacity)..style = PaintingStyle.fill);
+      canvas.drawCircle(Offset(xBase + driftX, yBase + driftY), 2.0, Paint()..color = Colors.white.withValues(alpha: opacity)..style = PaintingStyle.fill);
     }
 
     // Draw falling green leaves/petals in the lower section
     final leafPaint = Paint()
-      ..color = Colors.green.shade400.withOpacity(0.55)
+      ..color = Colors.green.shade400.withValues(alpha: 0.55)
       ..style = PaintingStyle.fill;
       
     for (int i = 0; i < 8; i++) {
@@ -392,7 +392,7 @@ class DriftPainter extends CustomPainter {
 // Drifting clouds overlay widget
 class DriftingCloudsWidget extends StatelessWidget {
   final Animation<double> animation;
-  const DriftingCloudsWidget({Key? key, required this.animation}) : super(key: key);
+  const DriftingCloudsWidget({super.key, required this.animation});
 
   @override
   Widget build(BuildContext context) {
@@ -422,26 +422,26 @@ class CloudPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.38)
+      ..color = Colors.white.withValues(alpha: 0.38)
       ..style = PaintingStyle.fill;
 
     // Cloud 1: Slow, large
     {
-      final double cloudWidth = 140.0;
+      const double cloudWidth = 140.0;
       final double x = ((progress + 0.0) % 1.0 * (size.width + cloudWidth)) - (cloudWidth / 2);
       _drawCloud(canvas, Offset(x, 75), 38, paint);
     }
 
     // Cloud 2: Medium speed, medium size
     {
-      final double cloudWidth = 100.0;
+      const double cloudWidth = 100.0;
       final double x = ((progress + 0.45) % 1.0 * (size.width + cloudWidth)) - (cloudWidth / 2);
       _drawCloud(canvas, Offset(x, 150), 28, paint);
     }
 
     // Cloud 3: Fast, small
     {
-      final double cloudWidth = 80.0;
+      const double cloudWidth = 80.0;
       final double x = ((progress + 0.75) % 1.0 * (size.width + cloudWidth)) - (cloudWidth / 2);
       _drawCloud(canvas, Offset(x, 230), 20, paint);
     }
@@ -453,7 +453,7 @@ class CloudPainter extends CustomPainter {
 
 // Custom physics for smooth and soft momentum scrolling
 class SmoothScrollPhysics extends ScrollPhysics {
-  const SmoothScrollPhysics({ScrollPhysics? parent}) : super(parent: parent);
+  const SmoothScrollPhysics({super.parent});
 
   @override
   SmoothScrollPhysics applyTo(ScrollPhysics? ancestor) {
@@ -483,7 +483,7 @@ class SmoothScrollPhysics extends ScrollPhysics {
 
 // Custom Widget to render cover-fitted background image and waterfalls overlay perfectly
 class StaticBackgroundWithWaterfall extends StatefulWidget {
-  const StaticBackgroundWithWaterfall({Key? key}) : super(key: key);
+  const StaticBackgroundWithWaterfall({super.key});
 
   @override
   State<StaticBackgroundWithWaterfall> createState() => _StaticBackgroundWithWaterfallState();
@@ -590,7 +590,7 @@ class MapBackgroundPainter extends CustomPainter {
       
       final paint = Paint()
         ..color = Color.lerp(Colors.white, Colors.cyan.shade200, rand.nextDouble())!
-            .withOpacity(0.3 + 0.5 * math.sin(streamProgress * math.pi))
+            .withValues(alpha: 0.3 + 0.5 * math.sin(streamProgress * math.pi))
         ..strokeWidth = 1.5 + rand.nextDouble() * 2.5
         ..strokeCap = StrokeCap.round
         ..style = PaintingStyle.stroke;
@@ -604,7 +604,7 @@ class MapBackgroundPainter extends CustomPainter {
     
     // Draw splashing foam at the bottom of the waterfall
     final splashPaint = Paint()
-      ..color = Colors.white.withOpacity(0.65)
+      ..color = Colors.white.withValues(alpha: 0.65)
       ..style = PaintingStyle.fill;
       
     for (int i = 0; i < 12; i++) {
@@ -634,7 +634,7 @@ class MapBackgroundPainter extends CustomPainter {
       
     for (int i = 0; i < 3; i++) {
       final double rippleProgress = (progress + i / 3.0) % 1.0;
-      ripplePaint.color = Colors.white.withOpacity((1.0 - rippleProgress) * 0.4);
+      ripplePaint.color = Colors.white.withValues(alpha: (1.0 - rippleProgress) * 0.4);
       
       final double rippleWidth = rippleProgress * wfWidth * 1.6;
       final double rippleHeight = rippleProgress * 8.0;

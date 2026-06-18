@@ -4,6 +4,7 @@ import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/kid_text_field.dart';
+import 'content_admin_screen.dart';
 
 /// Home screen for SUPER_ADMIN accounts: onboard institutes. Each institute is
 /// created together with its first admin login; that institute admin then signs
@@ -84,6 +85,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     }
   }
 
+  void _openContentControl() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => const ContentAdminScreen()),
+    );
+  }
+
   Future<void> _logout() async {
     await _authService.logout();
     if (!mounted) return;
@@ -126,6 +133,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             onTap: () {
               Navigator.of(context).pop();
               _addInstitute();
+            },
+          ),
+          _NavEntry(
+            icon: Icons.tune_rounded,
+            label: 'Content control',
+            onTap: () {
+              Navigator.of(context).pop();
+              _openContentControl();
             },
           ),
         ],
@@ -222,6 +237,14 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           title: 'New institute',
           subtitle: 'නව ආයතනය — create with its first admin',
           onTap: _addInstitute,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.tune_rounded,
+          color: const Color(0xFF5F3DC4),
+          title: 'Content control',
+          subtitle: 'අන්තර්ගත පාලනය — ක්‍රියාකාරකම්, කතා සහ තේමා සක්‍රිය/අක්‍රිය කරන්න',
+          onTap: _openContentControl,
         ),
         const SizedBox(height: 22),
         const _SectionLabel(label: 'Institutes', sinhala: 'ආයතන'),

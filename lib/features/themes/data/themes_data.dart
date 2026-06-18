@@ -90,14 +90,7 @@ final List<ThemeModule> themesData = [
             'වැඩිහිටියන්ට බුලත් දීලා ආශිර්වාද ලබා ගමු!',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'avurudu_work',
-        title: 'වැඩට පිටත්වීම',
-        description: 'රැකියාවට යන්න ලෑස්ති වෙමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'ලස්සනට ඇඳලා වැඩට යන්න ලෑස්ති වෙමු!',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'avurudu_plant',
         title: 'පැළයක් සිටුවීම',
@@ -188,22 +181,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'උපවාසය අවසන් කරන්න ඉෆ්තාර් මේසයට රටඉඳි, වතුර සහ පළතුරු එකතු කරමු!',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'eid_counting',
-        title: 'ලන්තෑරුම් ගණන් කරමු',
-        description: 'ලන්තෑරුම් එකින් එක ඔබලා ගණන් කරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'ලන්තෑරුම් එකින් එක ඔබලා ගණන් කරමු.',
-        gameData: {},
-      ),
-      ThemeActivity(
-        id: 'eid_listening',
-        title: 'රාමසාන් හඬවල්',
-        description: 'රාමසාන් ශබ්දය අසලා හරි පින්තූරය තෝරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'රාමසාන් ශබ්දය අහලා හරි පින්තූරය තෝරන්න.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'eid_shadow',
         title: 'සෙවණැල්ල ගැළපෙමු',
@@ -238,14 +216,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'වෙසක් කූඩු එකින් එක ඔබලා ගණන් කරමු.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'vesak_sorting',
-        title: 'වෙසක් සිරි සම්පූර්ණ කරමු',
-        description: 'වෙසක් දේවල් හරි තැනට අදිමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'වෙසක් දේවල් හරි තැනට අදිමු.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'vesak_listening',
         title: 'වෙසක් ශබ්ද පෙට්ටිය',
@@ -262,14 +233,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'වෙසක් රාත්රියේ හැංගිලා තියෙන දේවල් හොයාගන්න.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'vesak_drawing',
-        title: 'මගේ වෙසක් කූඩුව',
-        description: 'ඔයා කැමති පාටෙන් වෙසක් කූඩුව ලස්සන කරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'ඔයාගේ වෙසක් කූඩුව පාට කරමු.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'vesak_pattern',
         title: 'තොරණේ රටා',
@@ -336,14 +300,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'නත්තල් සැරසිලි හරි තැනට අදින්න.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'christmas_listening',
-        title: 'නත්තල් ශබ්දය අහමු',
-        description: 'නත්තල් ශබ්දය අහලා හරි පින්තූරය තෝරන්න',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'නත්තල් ශබ්දය අහලා හරි පින්තූරය තෝරන්න.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'christmas_finding',
         title: 'හැංගිලා තියෙන තෑගි හොයමු',
@@ -392,14 +349,6 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'කුඩා එකෙන් ලොකු එකට පිළිවෙළට දාමු.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'christmas_sharing',
-        title: 'තෑගි බෙදා දෙමු',
-        description: 'සතුටින් තෑගි බෙදා දෙමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'සතුටින් තෑගි බෙදා දෙමු.',
-        gameData: {},
-      ),
     ],
   ),
   ThemeModule(
@@ -418,22 +367,8 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'පහන් එකින් එක ඔබලා ගණන් කරමු.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'deepawali_counting_flower',
-        title: 'මල් ගණන් කරමු',
-        description: 'මල් එකින් එක ඔබලා ගණන් කරමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'මල් එකින් එක ඔබලා ගණන් කරමු.',
-        gameData: {},
-      ),
-      ThemeActivity(
-        id: 'deepawali_sorting_diya',
-        title: 'පහන් හරි තැනට දාමු',
-        description: 'පහන් හරි තැනට අදින්න',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'පහන් හරි තැනට අදින්න.',
-        gameData: {},
-      ),
+
+
       ThemeActivity(
         id: 'deepawali_rangoli_color',
         title: 'රංගෝලි පාට ගැළපෙමු',
@@ -450,14 +385,7 @@ final List<ThemeModule> themesData = [
         voicePrompt: 'රසකැවිලි තැටියට අදින්න.',
         gameData: {},
       ),
-      ThemeActivity(
-        id: 'deepawali_listening',
-        title: 'දීපාවලි ශබ්දය අහමු',
-        description: 'ශබ්දය අහලා හරි පින්තූරය තෝරන්න',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'ශබ්දය අහලා හරි පින්තූරය තෝරන්න.',
-        gameData: {},
-      ),
+
       ThemeActivity(
         id: 'deepawali_finding_diya',
         title: 'හැංගිලා තියෙන පහන් හොයමු',

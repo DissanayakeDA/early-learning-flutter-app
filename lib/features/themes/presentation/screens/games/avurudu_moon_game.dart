@@ -5,8 +5,6 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class AvuruduMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -26,8 +24,10 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+      final actualPath = path == 'audio/themes/avurudu_moon_wrong.mp3'
+          ? 'audio/wrong.mp3'
+          : path;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -79,7 +79,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_moon_prompt.mp3');
+      _playAudio('audio/themes/avurudu_moon_prompt.mp3');
     });
 
     // Generate random stars
@@ -135,7 +135,6 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _starController.dispose();
     _moonGlowController.dispose();
     _infoPanelController.dispose();
@@ -164,7 +163,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
       });
 
       if (_foundSkyItems.length == _totalSkyItems) {
-        _playAudio('audio/avurudu_moon_completed.mp3');
+        _playAudio('audio/themes/avurudu_moon_completed.mp3');
         _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
           if (mounted) {
             setState(() {
@@ -174,13 +173,20 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
             });
             _infoPanelController.forward();
             _successController.forward(from: 0.0);
+            
+            // Auto-navigate after a 2.5s delay to allow reading/seeing the explanation
+            Future.delayed(const Duration(milliseconds: 2500), () {
+              if (mounted) {
+                _goToCompletion();
+              }
+            });
           }
         });
       } else {
         if (item['name'] == 'තරු') {
-          _playAudio('audio/avurudu_moon_choose_moon.mp3');
+          _playAudio('audio/themes/avurudu_moon_choose_moon.mp3');
         } else if (item['name'] == 'හඳ') {
-          _playAudio('audio/avurudu_moon_choose_clouds.mp3');
+          _playAudio('audio/themes/avurudu_moon_choose_clouds.mp3');
         }
       }
     } else {
@@ -188,7 +194,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         _showError = true;
         _lastErrorItem = item['label'];
       });
-      _playAudio('audio/avurudu_moon_wrong.mp3');
+      _playAudio('audio/themes/avurudu_moon_wrong.mp3');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _showError = false);
       });
@@ -206,7 +212,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
 
   void _goToCompletion() {
     if (widget.module != null) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => AvuruduCompletionScreen(
@@ -605,14 +611,14 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                     child: GestureDetector(
                       onTap: () {
                         if (_stage == 2) {
-                          _playAudio('audio/avurudu_moon_completed.mp3');
+                          _playAudio('audio/themes/avurudu_moon_completed.mp3');
                         } else {
                           if (!_foundSkyItems.contains('තරු')) {
-                            _playAudio('audio/avurudu_moon_next_star.mp3');
+                            _playAudio('audio/themes/avurudu_moon_next_star.mp3');
                           } else if (!_foundSkyItems.contains('හඳ')) {
-                            _playAudio('audio/avurudu_moon_next_moon.mp3');
+                            _playAudio('audio/themes/avurudu_moon_next_moon.mp3');
                           } else {
-                            _playAudio('audio/avurudu_moon_next_cloud.mp3');
+                            _playAudio('audio/themes/avurudu_moon_next_cloud.mp3');
                           }
                         }
                       },
@@ -674,8 +680,8 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                     ),
                                   ],
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,

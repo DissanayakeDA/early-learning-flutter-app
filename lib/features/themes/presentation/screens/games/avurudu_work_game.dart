@@ -4,8 +4,6 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 // 🔗 Matching Game (යා කරන්න) — Match Left New Year Items to Right Destinations
 class AvuruduWorkGame extends StatefulWidget {
@@ -27,8 +25,10 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+      final actualPath = path == 'audio/themes/avurudu_work_wrong.mp3'
+          ? 'audio/wrong.mp3'
+          : path;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -93,7 +93,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     _shuffledRight = List.from(_rightItems)..shuffle();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_work_prompt.mp3');
+      _playAudio('audio/themes/avurudu_work_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -118,7 +118,6 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -136,7 +135,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     final allMatched = _matches.length == _leftItems.length;
 
     if (allMatched) {
-      _playAudio('audio/avurudu_work_completed.mp3');
+      _playAudio('audio/themes/avurudu_work_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -168,7 +167,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       _errorMsg = '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
     });
     _shakeCtrl.forward(from: 0);
-    _playAudio('audio/avurudu_work_wrong.mp3');
+    _playAudio('audio/themes/avurudu_work_wrong.mp3');
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
         setState(() => _showError = false);
@@ -507,9 +506,9 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                           GestureDetector(
                             onTap: () {
                               if (_isCompleted) {
-                                _playAudio('audio/avurudu_work_completed.mp3');
+                                _playAudio('audio/themes/avurudu_work_completed.mp3');
                               } else {
-                                _playAudio('audio/avurudu_work_prompt.mp3');
+                                _playAudio('audio/themes/avurudu_work_prompt.mp3');
                               }
                             },
 
@@ -545,8 +544,8 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
+                              child: Text(
+_speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

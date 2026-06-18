@@ -6,6 +6,7 @@ import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
+import '../widgets/sel_dub.dart';
 
 class ShareToyVideoScene extends StatefulWidget {
   const ShareToyVideoScene({super.key});
@@ -46,6 +47,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
         setState(() {
           _isVideoCompleted = true;
         });
+        SelDub.playFile('happy-face.wav');
       }
     }
   }
@@ -71,8 +73,10 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
         _isCorrect = true;
         _guideText = 'හරිම හොඳයි! මේක තමයි සතුටු මුහුණ.';
         _sparkleCtrl.forward(from: 0);
+        SelDub.playFile('happy-face-ans.wav');
       } else {
         _guideText = 'තව වරක් බලමු. සතුටු මුහුණ කොයිකද?';
+        SelDub.oneMoreTime();
       }
     });
   }

@@ -5,6 +5,7 @@ import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
+import '../widgets/sel_dub.dart';
 import 'share_toy_happy_ending_scene.dart';
 
 class KaviChoiceQuestionScene extends StatefulWidget {
@@ -48,6 +49,11 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
     setState(() => _phase = 3);
+
+    // Ask the question, then play the answer prompt once it finishes
+    await SelDub.playFileAndWait('feelings-quiz2.mp3');
+    if (!mounted) return;
+    SelDub.playFile('feelings-ans.mp3');
   }
 
   @override
@@ -66,10 +72,12 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
         _guideText = 'නියමයි! යාළුවන්ට සමගියෙන් සෙල්ලම් කරන්න පුළුවන්.';
         widget.attempt.recordChoiceAttempt('share', true);
         _sparkleCtrl.forward(from: 0);
+        SelDub.playFile('feelings-end.mp3');
       } else {
         _guideText = 'තව වරක් හිතමු. යාළුවාට කරුණාවෙන් උදව් කරමු.';
         widget.attempt.recordChoiceAttempt(
             answer == 'කාර් එක සඟවන්න' ? 'hide' : 'shout', false);
+        SelDub.oneMoreTime();
       }
     });
   }

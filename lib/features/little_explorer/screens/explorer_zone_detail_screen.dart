@@ -52,8 +52,7 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
             child: isLandscape
                 ? Row(
                     children: [
-                      SizedBox(
-                          width: 320, child: _ZoneHero(zone: widget.zone)),
+                      SizedBox(width: 320, child: _ZoneHero(zone: widget.zone)),
                       Expanded(
                           child: _ActivityList(
                               zone: widget.zone, onDone: _refresh)),
@@ -94,11 +93,15 @@ class _ZoneHero extends StatelessWidget {
           padding: EdgeInsets.all(compact ? 14 : 20),
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              colors: [color, _darken(color, 0.15)],
+              colors: [
+                color.withValues(alpha: 0.94),
+                _darken(color, 0.12),
+              ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: Colors.white, width: 2),
             boxShadow: [
               BoxShadow(
                 color: color.withValues(alpha: 0.28),
@@ -111,8 +114,19 @@ class _ZoneHero extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(zone.icon,
-                  style: TextStyle(fontSize: compact ? 40 : 62)),
+              Container(
+                width: compact ? 58 : 76,
+                height: compact ? 58 : 76,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.2),
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  zone.icon,
+                  style: TextStyle(fontSize: compact ? 34 : 48),
+                ),
+              ),
               SizedBox(height: compact ? 6 : 10),
               Text(
                 zone.title,
@@ -143,8 +157,7 @@ class _ZoneHero extends StatelessWidget {
                   value: zone.progress,
                   minHeight: compact ? 8 : 10,
                   backgroundColor: Colors.black.withValues(alpha: 0.16),
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Colors.white),
+                  valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               ),
             ],
@@ -197,12 +210,22 @@ class _ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
+    return Container(
       margin: const EdgeInsets.only(bottom: 14),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: zoneColor.withValues(alpha: 0.14), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: zoneColor.withValues(alpha: 0.11),
+            blurRadius: 12,
+            offset: const Offset(0, 7),
+          ),
+        ],
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         onTap: () async {
           await Navigator.of(context).push(
             MaterialPageRoute(
@@ -227,7 +250,13 @@ class _ActivityCard extends StatelessWidget {
                   color: activity.isCompleted
                       ? const Color(0xFFE8F5E9)
                       : zoneColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(
+                    color: activity.isCompleted
+                        ? Colors.green.shade200
+                        : zoneColor.withValues(alpha: 0.22),
+                    width: 2,
+                  ),
                 ),
                 child: Icon(
                   activity.isCompleted
@@ -247,6 +276,7 @@ class _ActivityCard extends StatelessWidget {
                       activity.title,
                       style: const TextStyle(
                         fontSize: 16,
+                        height: 1.15,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
@@ -268,7 +298,7 @@ class _ActivityCard extends StatelessWidget {
                         _TinyChip(text: activity.subArea, color: zoneColor),
                         if (activity.requiresAdult)
                           const _TinyChip(
-                            text: 'වැඩිහිටි සහාය',
+                            text: 'ලොකු කෙනෙක් සමඟ',
                             color: Color(0xFFE65100),
                           ),
                       ],

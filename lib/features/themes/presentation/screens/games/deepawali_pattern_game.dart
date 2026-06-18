@@ -1,10 +1,9 @@
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class PatternQuestion {
   final List<String> pattern;
@@ -61,7 +60,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -79,16 +78,15 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
 
   String get _speechText {
     if (_currentQuestionIndex >= _questions.length) {
-      return 'හරිම හොඳයි! ඔයා රටා ඔක්කොම සම්පූර්ණ කළා.';
+      return 'සුපිරි! ඒක හරි තැන.';
     }
-    return widget.activity.voicePrompt;
+    return 'හිස්තැනට ගැලපෙන පින්තූරය තෝරලා රටාව සම්පූර්ණ කරන්න!';
   }
 
   void _checkAnswer(String selectedAnswer) {
@@ -99,7 +97,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
       setState(() {
         _selectedAnswer = selectedAnswer;
       });
-      TtsHelper.speak('හරි! ඒක හරි.');
+      ThemeSounds.playCorrectVoice();
 
       Future.delayed(const Duration(seconds: 1), () {
         if (!mounted) return;
@@ -111,13 +109,12 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
         if (_currentQuestionIndex >= _questions.length) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම හොඳයි! ඔයා රටා ඔක්කොම සම්පූර්ණ කළා.');
         } else {
-          TtsHelper.speak(_speechText);
+          ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
         }
       });
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. ආයෙත් බලන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 
@@ -130,67 +127,33 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
       appBar: AppBar(
         title: Text(widget.activity.title,
             style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+                fontWeight: FontWeight.w900,
+                fontSize: 20,
+                color: Colors.white,
+                shadows: [Shadow(color: Colors.black45, blurRadius: 4)])),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF8338EC), // Purple
-              Color(0xFFFF006E), // Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (isCompleted) {
+                    ThemeSounds.playCorrectVoice();
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_pattern_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -205,11 +168,8 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                     return Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8.0),
                       child: Icon(
-                        passed
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        color:
-                            passed ? const Color(0xFFFFB703) : Colors.white54,
+                        passed ? Icons.star_rounded : Icons.star_outline_rounded,
+                        color: passed ? const Color(0xFFFFB703) : Colors.white54,
                         size: 40,
                       ),
                     );
@@ -219,32 +179,34 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
 
               // --- Pattern Display Area ---
               Expanded(
-                flex: 2,
+                flex: 3,
                 child: Center(
                   child: isCompleted
                       ? ScaleTransition(
                           scale: _successAnim,
-                          child:
-                              const Text('🎉', style: TextStyle(fontSize: 120)),
+                          child: const Text('🎉', style: TextStyle(fontSize: 120)),
                         )
                       : Container(
                           padding: const EdgeInsets.symmetric(
                               vertical: 30, horizontal: 16),
                           margin: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF8F0),
-                            borderRadius: BorderRadius.circular(24),
+                            color: Colors.white.withValues(alpha: 0.94),
+                            borderRadius: BorderRadius.circular(28),
                             border: Border.all(
-                                color: const Color(0xFFFFB703), width: 5),
-                            boxShadow: const [
+                                color: const Color(0xFFFFB703).withValues(alpha: 0.8),
+                                width: 4),
+                            boxShadow: [
                               BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 10,
-                                  offset: Offset(0, 5))
+                                color: const Color(0xFFFFB703).withValues(alpha: 0.15),
+                                blurRadius: 12,
+                                spreadRadius: 2,
+                              ),
                             ],
                           ),
                           child: Wrap(
                             alignment: WrapAlignment.center,
+                            crossAxisAlignment: WrapCrossAlignment.center,
                             spacing: 12,
                             runSpacing: 12,
                             children: [
@@ -252,50 +214,62 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                                   .pattern
                                   .map((item) {
                                 return Container(
-                                  padding: const EdgeInsets.all(8),
+                                  width: 76,
+                                  height: 76,
                                   decoration: BoxDecoration(
                                     color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
+                                    shape: BoxShape.circle,
                                     border: Border.all(
-                                        color: Colors.black12, width: 2),
+                                        color: const Color(0xFFFFB703).withValues(alpha: 0.4),
+                                        width: 2.0),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                          color: Colors.black12,
+                                          blurRadius: 6,
+                                          offset: Offset(0, 3))
+                                    ],
                                   ),
-                                  child: Text(item,
-                                      style: const TextStyle(fontSize: 50)),
+                                  child: Center(
+                                    child: Text(item,
+                                        style: const TextStyle(
+                                            fontSize: 40, fontFamily: 'Roboto')),
+                                  ),
                                 );
                               }),
                               // The empty slot to fill
                               Container(
-                                padding: const EdgeInsets.all(8),
-                                width: 80,
-                                height: 80,
+                                width: 76,
+                                height: 76,
                                 decoration: BoxDecoration(
                                   color: _selectedAnswer != null
                                       ? Colors.white
-                                      : Colors.grey.shade200,
-                                  borderRadius: BorderRadius.circular(16),
+                                      : const Color(0xFFFFB703).withValues(alpha: 0.1),
+                                  shape: BoxShape.circle,
                                   border: Border.all(
                                     color: _selectedAnswer != null
-                                        ? const Color(0xFF8338EC)
-                                        : Colors.grey.shade400,
+                                        ? const Color(0xFFFFB703)
+                                        : const Color(0xFFFFB703).withValues(alpha: 0.5),
                                     width: 3,
                                   ),
                                   boxShadow: _selectedAnswer != null
                                       ? const [
                                           BoxShadow(
                                               color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
+                                              blurRadius: 6,
+                                              offset: Offset(0, 3))
                                         ]
                                       : null,
                                 ),
                                 child: Center(
                                   child: _selectedAnswer != null
                                       ? Text(_selectedAnswer!,
-                                          style: const TextStyle(fontSize: 50))
+                                          style: const TextStyle(
+                                              fontSize: 40, fontFamily: 'Roboto'))
                                       : const Text('?',
                                           style: TextStyle(
-                                              fontSize: 40,
-                                              color: Colors.grey)),
+                                              fontSize: 34,
+                                              fontWeight: FontWeight.bold,
+                                              color: Color(0xFFFFB703))),
                                 ),
                               ),
                             ],
@@ -311,10 +285,19 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
+                      width: 3.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -322,7 +305,7 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                       : Center(
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: _questions[_currentQuestionIndex]
@@ -333,24 +316,25 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
                                   child: Container(
                                     margin: const EdgeInsets.symmetric(
                                         horizontal: 10),
-                                    width: 90,
-                                    height: 90,
+                                    width: 76,
+                                    height: 76,
                                     decoration: BoxDecoration(
                                       color: Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
+                                      shape: BoxShape.circle,
                                       border: Border.all(
                                           color: const Color(0xFFFFB703),
                                           width: 2),
                                       boxShadow: const [
                                         BoxShadow(
                                             color: Colors.black12,
-                                            blurRadius: 4,
-                                            offset: Offset(0, 2))
+                                            blurRadius: 6,
+                                            offset: Offset(0, 3))
                                       ],
                                     ),
                                     child: Center(
                                       child: Text(option,
-                                          style: const TextStyle(fontSize: 60)),
+                                          style: const TextStyle(
+                                              fontSize: 40, fontFamily: 'Roboto')),
                                     ),
                                   ),
                                 );

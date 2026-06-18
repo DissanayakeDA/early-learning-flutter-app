@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class PatternQuestion {
@@ -34,6 +33,7 @@ class VesakPatternGame extends StatefulWidget {
 
 class _VesakPatternGameState extends State<VesakPatternGame>
     with TickerProviderStateMixin {
+
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -61,7 +61,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/vesak_pattern_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -79,7 +79,6 @@ class _VesakPatternGameState extends State<VesakPatternGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -99,7 +98,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
       setState(() {
         _selectedAnswer = selectedAnswer;
       });
-      TtsHelper.speak('හරි! ඒක හරි.');
+      ThemeSounds.playCorrectVoice();
 
       Future.delayed(const Duration(seconds: 1), () {
         if (!mounted) return;
@@ -111,13 +110,13 @@ class _VesakPatternGameState extends State<VesakPatternGame>
         if (_currentQuestionIndex >= _questions.length) {
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම හොඳයි! ඔයා රටා ඔක්කොම සම්පූර්ණ කළා.');
+          ThemeSounds.playCorrectVoice();
         } else {
-          TtsHelper.speak(_speechText);
+          ThemeSounds.play('audio/themes/vesak_pattern_prompt.mp3');
         }
       });
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. ආයෙත් බලන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 
@@ -172,7 +171,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => ThemeSounds.play('audio/themes/vesak_pattern_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -181,8 +180,8 @@ class _VesakPatternGameState extends State<VesakPatternGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

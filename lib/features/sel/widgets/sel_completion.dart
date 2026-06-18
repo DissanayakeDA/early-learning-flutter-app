@@ -48,3 +48,10 @@ void backToFeelingsHome(BuildContext context) {
   Navigator.of(context)
       .popUntil((route) => route.settings.name == '/feelings-home');
 }
+
+/// Pops every route pushed on top of the kind words hub (`/kind-words-home`),
+/// returning the user to the "ahala ඉමු" / "ස්තූතියි කියමු" cards.
+void backToKindWordsHome(BuildContext context) {
+  Navigator.of(context)
+      .popUntil((route) => route.settings.name == '/kind-words-home');
+}

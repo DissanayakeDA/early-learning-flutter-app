@@ -17,8 +17,70 @@ class ThemeDetailScreen extends StatefulWidget {
 }
 
 class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
+  ThemeColors _getThemeColors() {
+    final themeId = widget.module.id;
+    if (themeId == 'THEME_VESAK') {
+      return const ThemeColors(
+        appBarBg: Color(0xFF1D3557), // Deep navy
+        appBarFg: Color(0xFFFFD166), // Gold
+        scaffoldBg: Color(0xFF101B2B),
+        progressCardBg: Color(0xFFFFF8E7), // Warm cream
+        progressCardBorder: Color(0xFFFFD166),
+        progressText: Color(0xFF1D3557),
+        progressVal: Color(0xFFFFB703),
+        pathArrowColor: Color(0xFFFFB703),
+      );
+    } else if (themeId == 'THEME_DEEPAWALI') {
+      return const ThemeColors(
+        appBarBg: Color(0xFF3A0CA3), // Deep purple
+        appBarFg: Color(0xFFFFB703), // Gold
+        scaffoldBg: Color(0xFF1A0B36),
+        progressCardBg: Color(0xFFFFF0D6),
+        progressCardBorder: Color(0xFFFFB703),
+        progressText: Color(0xFF3A0CA3),
+        progressVal: Color(0xFFF72585), // Festive pink
+        pathArrowColor: Color(0xFFFB5607),
+      );
+    } else if (themeId == 'THEME_CHRISTMAS') {
+      return const ThemeColors(
+        appBarBg: Color(0xFF0F3627), // Deep spruce green
+        appBarFg: Color(0xFFFFD166), // Gold
+        scaffoldBg: Color(0xFF0A1F16),
+        progressCardBg: Color(0xFFFFF5F5), // Crimson/white tint
+        progressCardBorder: Color(0xFFE63946),
+        progressText: Color(0xFF0F3627),
+        progressVal: Color(0xFFE63946), // Red
+        pathArrowColor: Color(0xFFE63946),
+      );
+    } else if (themeId == 'eid') {
+      return const ThemeColors(
+        appBarBg: Color(0xFF0F2027), // Dark teal/emerald
+        appBarFg: Color(0xFFFFD166), // Gold
+        scaffoldBg: Color(0xFF071115),
+        progressCardBg: Color(0xFFFFFBF0),
+        progressCardBorder: Color(0xFFFFB703),
+        progressText: Color(0xFF0F2027),
+        progressVal: Color(0xFFFFB703),
+        pathArrowColor: Color(0xFFFFB703),
+      );
+    } else {
+      // Default / Avurudu
+      return const ThemeColors(
+        appBarBg: Color(0xFFE76F51), // Orange/terracotta
+        appBarFg: Colors.white,
+        scaffoldBg: Color(0xFFE8F5E9),
+        progressCardBg: Color(0xFFFFF8F0),
+        progressCardBorder: Color(0xFFF4A261),
+        progressText: Color(0xFF264653),
+        progressVal: Color(0xFF2A9D8F),
+        pathArrowColor: Color(0xFFE76F51),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final colors = _getThemeColors();
     int completedCount =
         widget.module.activities.where((a) => a.isCompleted).length;
     double progress = widget.module.activities.isEmpty
@@ -26,13 +88,38 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
         : completedCount / widget.module.activities.length;
 
     return Scaffold(
-      backgroundColor: Colors.green[50],
+      backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
-        title: Text(widget.module.sinhalaTitle,
-            style: const TextStyle(fontWeight: FontWeight.bold)),
-        backgroundColor: Colors.green[400],
-        foregroundColor: Colors.white,
+        title: Text(
+          widget.module.sinhalaTitle,
+          style: TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 22,
+            color: colors.appBarFg,
+            letterSpacing: 0.5,
+            shadows: const [
+              Shadow(
+                color: Colors.black26,
+                blurRadius: 4,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+        ),
+        centerTitle: true,
+        backgroundColor: colors.appBarBg,
+        foregroundColor: colors.appBarFg,
         elevation: 0,
+        flexibleSpace: Container(
+          decoration: BoxDecoration(
+            border: Border(
+              bottom: BorderSide(
+                color: colors.progressCardBorder.withValues(alpha: 0.4),
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
       ),
       body: Stack(
         children: [
@@ -42,7 +129,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
               widget.module.background ?? 'assets/images/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
-                return Container(color: const Color(0xFFE8F5E9));
+                return Container(color: colors.scaffoldBg);
               },
             ),
           ),
@@ -53,7 +140,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
 
           // Activity nodes on the map
           ListView.builder(
-            padding: const EdgeInsets.fromLTRB(16.0, 90.0, 16.0, 40.0),
+            padding: const EdgeInsets.fromLTRB(16.0, 95.0, 16.0, 40.0),
             itemCount: widget.module.activities.length,
             itemBuilder: (context, index) {
               final activity = widget.module.activities[index];
@@ -77,43 +164,83 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Container(
+                               Container(
                                 width: 140,
                                 height: 140,
                                 decoration: BoxDecoration(
-                                  color: Colors.transparent,
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: const [
+                                  gradient: RadialGradient(
+                                    colors: [
+                                      colors.progressCardBg.withValues(alpha: 0.98),
+                                      colors.progressCardBg.withValues(alpha: 0.90),
+                                    ],
+                                  ),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: colors.progressCardBorder,
+                                    width: 3.5,
+                                  ),
+                                  boxShadow: [
                                     BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 10,
-                                        offset: Offset(0, 5))
+                                      color: colors.progressVal.withValues(alpha: 0.45),
+                                      blurRadius: 12,
+                                      spreadRadius: 2,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                    const BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 6,
+                                      offset: Offset(0, 3),
+                                    ),
                                   ],
                                 ),
                                 clipBehavior: Clip.hardEdge,
                                 child: Stack(
                                   children: [
                                     Positioned.fill(
+                                      child: Container(
+                                        decoration: BoxDecoration(
+                                          shape: BoxShape.circle,
+                                          gradient: RadialGradient(
+                                            colors: [
+                                              colors.progressCardBorder.withValues(alpha: 0.15),
+                                              Colors.transparent,
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    Positioned.fill(
                                       child: activity.id.startsWith('avurudu_')
                                           ? AvuruduNodeIcon(
                                               activityId: activity.id)
-                                          : Image.asset(
-                                              _getImagePathForActivity(
-                                                  activity.id),
-                                              fit: BoxFit.cover,
-                                              width: 140,
-                                              height: 140,
-                                              errorBuilder: (context, error,
-                                                      stackTrace) =>
-                                                  Center(
-                                                child: Text(
-                                                  _getEmojiForActivity(
+                                          : _getImagePathForActivity(activity.id).isNotEmpty
+                                              ? Image.asset(
+                                                  _getImagePathForActivity(
                                                       activity.id),
-                                                  style: const TextStyle(
-                                                      fontSize: 60),
+                                                  fit: BoxFit.cover,
+                                                  width: 140,
+                                                  height: 140,
+                                                  errorBuilder: (context, error,
+                                                          stackTrace) =>
+                                                      Center(
+                                                    child: Text(
+                                                      _getEmojiForActivity(
+                                                          activity.id),
+                                                      style: const TextStyle(
+                                                          fontSize: 60,
+                                                          fontFamily: 'Roboto'),
+                                                    ),
+                                                  ),
+                                                )
+                                              : Center(
+                                                  child: Text(
+                                                    _getEmojiForActivity(
+                                                        activity.id),
+                                                    style: const TextStyle(
+                                                        fontSize: 60,
+                                                        fontFamily: 'Roboto'),
+                                                  ),
                                                 ),
-                                              ),
-                                            ),
                                     ),
                                     // Number sequence badge
                                     Positioned(
@@ -123,7 +250,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                                         padding: const EdgeInsets.symmetric(
                                             horizontal: 10, vertical: 5),
                                         decoration: BoxDecoration(
-                                          color: Colors.orange.shade700,
+                                          color: colors.pathArrowColor,
                                           borderRadius:
                                               BorderRadius.circular(12),
                                           boxShadow: const [
@@ -164,20 +291,31 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               Container(
                                 padding: const EdgeInsets.symmetric(
-                                    horizontal: 8, vertical: 4),
+                                    horizontal: 10, vertical: 5),
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.85),
-                                  borderRadius: BorderRadius.circular(8),
+                                  color: colors.progressCardBg.withValues(alpha: 0.95),
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: colors.progressCardBorder.withValues(alpha: 0.5),
+                                    width: 1.5,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                      color: Colors.black12,
+                                      blurRadius: 4,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
                                 ),
                                 child: Text(
                                   activity.title,
-                                  style: const TextStyle(
-                                    fontSize: 12,
+                                  style: TextStyle(
+                                    fontSize: 13,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.black87,
+                                    color: colors.progressText,
                                   ),
                                   textAlign: TextAlign.center,
                                 ),
@@ -189,7 +327,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                     ),
                   ),
                   if (index < widget.module.activities.length - 1)
-                    MapPathConnector(fromLeftToRight: isLeft),
+                    MapPathConnector(fromLeftToRight: isLeft, colors: colors),
                 ],
               );
             },
@@ -210,13 +348,18 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.92),
-                borderRadius: BorderRadius.circular(20),
-                boxShadow: const [
+                color: colors.progressCardBg.withValues(alpha: 0.95),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(
+                  color: colors.progressCardBorder.withValues(alpha: 0.6),
+                  width: 2.0,
+                ),
+                boxShadow: [
                   BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 8,
-                      offset: Offset(0, 4))
+                    color: Colors.black.withValues(alpha: 0.15),
+                    blurRadius: 12,
+                    offset: const Offset(0, 6),
+                  )
                 ],
               ),
               child: Column(
@@ -228,17 +371,17 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                       Text(
                         'අවසන් කළ චාරිත්‍ර',
                         style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.green[800],
+                          fontSize: 14,
+                          fontWeight: FontWeight.w800,
+                          color: colors.progressText,
                         ),
                       ),
                       Text(
                         '$completedCount / ${widget.module.activities.length}',
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 15,
                           fontWeight: FontWeight.w900,
-                          color: Colors.green[950],
+                          color: colors.progressText,
                         ),
                       ),
                     ],
@@ -249,9 +392,9 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                     child: LinearProgressIndicator(
                       value: progress,
                       minHeight: 10,
-                      backgroundColor: Colors.grey[300],
+                      backgroundColor: colors.progressCardBorder.withValues(alpha: 0.15),
                       valueColor:
-                          AlwaysStoppedAnimation<Color>(Colors.green[600]!),
+                          AlwaysStoppedAnimation<Color>(colors.progressVal),
                     ),
                   ),
                 ],
@@ -283,8 +426,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
         return '🍚';
       case 'avurudu_elders':
         return '🙏';
-      case 'avurudu_work':
-        return '💼';
+
       case 'avurudu_plant':
         return '🌱';
 
@@ -336,12 +478,11 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
       case 'christmas_shadow': return '🌓';
       case 'christmas_memory': return '🧠';
       case 'christmas_size': return '📏';
-      case 'christmas_sharing': return '💝';
 
       // Deepawali Emojis
       case 'deepawali_counting_diya': return '🪔';
       case 'deepawali_counting_flower': return '🌺';
-      case 'deepawali_sorting_diya': return '📥';
+
       case 'deepawali_rangoli_color': return '🎨';
       case 'deepawali_sweet_tray': return '🥮';
       case 'deepawali_listening': return '🔔';
@@ -383,8 +524,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
         return 'assets/images/avurudu_table.jpg';
       case 'avurudu_elders':
         return 'assets/images/avurudu_elders.jpg';
-      case 'avurudu_work':
-        return 'assets/images/avurudu_work.png';
+
       case 'avurudu_plant':
         return 'assets/images/avurudu_plant.png';
       default:
@@ -444,8 +584,13 @@ class PageCurlRoute<T> extends PageRouteBuilder<T> {
 
 class MapPathConnector extends StatelessWidget {
   final bool fromLeftToRight;
+  final ThemeColors colors;
 
-  const MapPathConnector({super.key, required this.fromLeftToRight});
+  const MapPathConnector({
+    super.key,
+    required this.fromLeftToRight,
+    required this.colors,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -454,7 +599,10 @@ class MapPathConnector extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 50),
       child: CustomPaint(
-        painter: PathPainter(fromLeftToRight: fromLeftToRight),
+        painter: PathPainter(
+          fromLeftToRight: fromLeftToRight,
+          arrowColor: colors.pathArrowColor,
+        ),
       ),
     );
   }
@@ -462,8 +610,9 @@ class MapPathConnector extends StatelessWidget {
 
 class PathPainter extends CustomPainter {
   final bool fromLeftToRight;
+  final Color arrowColor;
 
-  PathPainter({required this.fromLeftToRight});
+  PathPainter({required this.fromLeftToRight, required this.arrowColor});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -513,7 +662,7 @@ class PathPainter extends CustomPainter {
 
     // Draw arrowhead at the end
     final arrowPaint = Paint()
-      ..color = Colors.orange.shade600
+      ..color = arrowColor
       ..style = PaintingStyle.fill;
 
     if (fromLeftToRight) {
@@ -535,4 +684,27 @@ class PathPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ── ThemeColors container class ──────────────────────────────────────
+class ThemeColors {
+  final Color appBarBg;
+  final Color appBarFg;
+  final Color scaffoldBg;
+  final Color progressCardBg;
+  final Color progressCardBorder;
+  final Color progressText;
+  final Color progressVal;
+  final Color pathArrowColor;
+
+  const ThemeColors({
+    required this.appBarBg,
+    required this.appBarFg,
+    required this.scaffoldBg,
+    required this.progressCardBg,
+    required this.progressCardBorder,
+    required this.progressText,
+    required this.progressVal,
+    required this.pathArrowColor,
+  });
 }

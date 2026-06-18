@@ -6,6 +6,7 @@ import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
+import '../widgets/sel_dub.dart';
 import 'kavi_choice_question_scene.dart';
 
 class ShareToyStoryScene extends StatefulWidget {
@@ -43,8 +44,8 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
   }
 
   Future<void> _runSequence() async {
-    // Phase 0 -> 1: Wait a bit while the child reads, then start zooming
-    await Future.delayed(const Duration(seconds: 3));
+    // Phase 0 -> 1: Wait for the scene narration to finish, then start zooming
+    await SelDub.playFileAndWait('feelings.mp3');
     if (!mounted) return;
     setState(() => _phase = 1);
 
@@ -55,6 +56,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
       _phase = 2;
       _guideText = 'අමාලිට කොහොම දැනෙනවාද?'; // Change text to the question
     });
+    SelDub.playFile('feelings-quiz1.mp3');
 
     // Phase 2 -> 3: Wait for crossfade, then reveal UI
     await Future.delayed(const Duration(milliseconds: 800));
@@ -78,10 +80,12 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
         _guideText = 'හරිම හොඳයි! අමාලිට දුකයි.';
         _attempt.recordEmotionAttempt('sad', true);
         _sparkleCtrl.forward(from: 0);
+        SelDub.playFile('feelings-q1ans.mp3');
       } else {
         _guideText = 'තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.';
         _attempt.recordEmotionAttempt(
             answer == 'සතුටුයි' ? 'happy' : 'angry', false);
+        SelDub.oneMoreTime();
       }
     });
   }

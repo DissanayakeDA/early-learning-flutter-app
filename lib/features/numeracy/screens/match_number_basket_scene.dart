@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
@@ -52,6 +53,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
+
+    MathDub.matchNumberQuiz();
   }
 
   @override
@@ -75,6 +78,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
+      MathDub.matchNumberEnd();
       Future.delayed(const Duration(milliseconds: 2200), () {
         if (!mounted) return;
         setState(() => _showNextArrow = true);
@@ -85,6 +89,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
         _subtitle =
             'තව වරක් ගණන් කරමු. කෙසෙල් $_targetNumber තියෙන කූඩය තෝරන්න.';
       });
+      MathDub.matchNumberWrong();
     }
   }
 

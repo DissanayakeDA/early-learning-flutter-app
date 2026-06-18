@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import 'share_toy_video_scene.dart';
@@ -82,27 +81,7 @@ class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene> {
             ),
           ),
 
-          // 3. UI Layer
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(width: 16),
-                    const MascotGuide(
-                      text: 'මෙන්න මෙහෙමයි යාළුවෝ දෙන්නා සමගියෙන් සෙල්ලම් කළේ',
-                      imageAsset: null, // No bunny
-                    ),
-                    const SizedBox(width: 16),
-                  ],
-                ),
-              ],
-            ),
-          ),
-
-          // 4. Small finish button
+          // 3. Small finish button
           if (_showReward)
             Positioned(
               bottom: 24,

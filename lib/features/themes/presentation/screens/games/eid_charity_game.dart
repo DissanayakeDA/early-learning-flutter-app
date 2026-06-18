@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../widgets/auto_navigate_overlay.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 
 class EidCharityGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -45,7 +45,7 @@ class _EidCharityGameState extends State<EidCharityGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -85,7 +85,6 @@ class _EidCharityGameState extends State<EidCharityGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -106,13 +105,10 @@ class _EidCharityGameState extends State<EidCharityGame>
     });
 
     if (_isCompleted) {
-      TtsHelper.speak(
-          '🎉 වාව්! නියමයි! ඔයා ගොඩක් අයට උදව් කළා! සදකා දීමෙන් අපිට ගොඩක් පින් ලැබෙනවා. සුබ රාමසාන් උත්සවයක් වේවා!');
+      ThemeSounds.play('audio/themes/eid_charity_completed.mp3');
       _successCtrl.forward();
     } else {
-      final item = _charityItems.firstWhere((f) => f['id'] == id);
-      TtsHelper.speak(
-          'නියමයි! "${item['label']}" පෙට්ටියට දැම්මා. තව උදව් කරමු!');
+      ThemeSounds.play('audio/themes/eid_charity_coin_instruction.mp3');
     }
   }
 
@@ -223,7 +219,13 @@ class _EidCharityGameState extends State<EidCharityGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  ThemeSounds.play('audio/themes/eid_charity_completed.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 58,
@@ -258,8 +260,8 @@ class _EidCharityGameState extends State<EidCharityGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -295,40 +297,46 @@ class _EidCharityGameState extends State<EidCharityGame>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 52,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
+                        ? Stack(
+                            children: [
+                              AutoNavigateOverlay(
+                                  activity: widget.activity, module: widget.module),
+                              ScaleTransition(
+                                scale: _successAnim,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 52,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text(
+                                      'නියමයි! ඊළඟට යමු 🎉',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
-                                  );
-                                },
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text(
-                                  'නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.teal.shade500,
-                                  foregroundColor: Colors.white,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.teal.shade500,
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      elevation: 6,
+                                    ),
                                   ),
-                                  elevation: 6,
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

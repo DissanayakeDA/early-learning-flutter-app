@@ -9,6 +9,8 @@ import 'fruit_vegetable_sort_scene.dart';
 import 'big_small_sort_scene.dart';
 import 'build_shape_house_scene.dart';
 
+import '../../../core/content/content_flag_service.dart';
+import '../../../core/content/content_keys.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
 import '../models/math_level_progress.dart';
@@ -33,10 +35,10 @@ const List<String> _kLevelTitles = [
   'බිස්කට් සංසන්දනය',
   'පළතුරු සහ එළවළු වර්ග කරමු',
   'ලොකු - පොඩි වර්ග කරමු',
-  'හැඩතල වලින් ගෙයක්',
+  'හැඩතල වලින් පූසෙක්',
 ];
 
-const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🏠'];
+const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🐱'];
 
 const List<Color> _kLevelColors = [
   Color(0xFFFF6B6B),
@@ -72,6 +74,21 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   List<MathLevelProgress> _progress = const [];
   MathSummary? _summary;
 
+  /// Indices into the const level lists that the super admin has left enabled.
+  /// Everything the screen renders is driven through this filter so a disabled
+  /// level simply disappears (and the next visible one unlocks in its place).
+  late final List<int> _shown = [
+    for (var i = 0; i < _kLevelSlugs.length; i++)
+      if (ContentFlagService.isEnabled(ContentKeys.numeracy34(_kLevelSlugs[i])))
+        i,
+  ];
+
+  List<String> get _slugs => [for (final i in _shown) _kLevelSlugs[i]];
+  List<String> get _titles => [for (final i in _shown) _kLevelTitles[i]];
+  List<String> get _emojis => [for (final i in _shown) _kLevelEmojis[i]];
+  List<Color> get _colors => [for (final i in _shown) _kLevelColors[i]];
+  Widget Function() _builderAt(int i) => _sceneBuilders[_shown[i]];
+
   @override
   void initState() {
     super.initState();
@@ -104,11 +121,11 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   }
 
   Future<bool> _onLevelTap(int index) async {
-    if (index >= _kLevelSlugs.length) return false;
+    if (index >= _slugs.length) return false;
 
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => MathLoadingTransition(child: _sceneBuilders[index]()),
+        builder: (_) => MathLoadingTransition(child: _builderAt(index)()),
       ),
     );
 
@@ -116,7 +133,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
 
     // Optimistically mark this level (and unlock the next) immediately so
     // the level map updates without waiting on the network.
-    final slug = _kLevelSlugs[index];
+    final slug = _slugs[index];
     setState(() {
       _progress = _progress.map((p) {
         if (p.slug == slug) {
@@ -130,8 +147,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
             stars: p.stars,
           );
         }
-        if (index + 1 < _kLevelSlugs.length &&
-            p.slug == _kLevelSlugs[index + 1]) {
+        if (index + 1 < _slugs.length && p.slug == _slugs[index + 1]) {
           return MathLevelProgress(
             activityId: p.activityId,
             slug: p.slug,
@@ -166,8 +182,12 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final levels = List.generate(_kLevelSlugs.length, (i) {
-      final slug = _kLevelSlugs[i];
+    final slugs = _slugs;
+    final titles = _titles;
+    final emojis = _emojis;
+    final colors = _colors;
+    final levels = List.generate(slugs.length, (i) {
+      final slug = slugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
             (prog) => prog?.slug == slug,
             orElse: () => null,
@@ -175,7 +195,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
 
       bool prevCompleted = false;
       if (i > 0) {
-        final prevSlug = _kLevelSlugs[i - 1];
+        final prevSlug = slugs[i - 1];
         final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
               (prog) => prog?.slug == prevSlug,
               orElse: () => null,
@@ -187,9 +207,9 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
 
       return BrightStepsNodeData(
         id: i + 1,
-        title: p?.title.isNotEmpty == true ? p!.title : _kLevelTitles[i],
-        emoji: _kLevelEmojis[i],
-        color: _kLevelColors[i],
+        title: p?.title.isNotEmpty == true ? p!.title : titles[i],
+        emoji: emojis[i],
+        color: colors[i],
         completed: p?.completed ?? false,
         unlocked: isUnlocked,
       );
