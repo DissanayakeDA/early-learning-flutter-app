@@ -1,3 +1,4 @@
+import '../../../core/localization/localized_text.dart';
 import 'explorer_activity.dart';
 
 class ExplorerZone {
@@ -12,10 +13,10 @@ class ExplorerZone {
   });
 
   final String id;
-  final String title;
+  final LocalizedText title;
   final String englishTitle;
   final String icon;
-  final String description;
+  final LocalizedText description;
   final int color;
   final List<ExplorerActivity> activities;
 
