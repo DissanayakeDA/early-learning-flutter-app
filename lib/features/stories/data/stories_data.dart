@@ -98,29 +98,29 @@ const story02 = StoryModel(
     StoryScriptPage(
       text: 'නෙතු අද අම්මා එක්ක පොළට ගියා.',
       imagePath: 'assets/images/story_02/page_01.jpg',
-      audioPath: 'assets/audio/story_02/pg_01_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'පොළේ පලතුරු ගොඩක් තිබුණා.',
       imagePath: 'assets/images/story_02/page_02.jpg',
-      audioPath: 'assets/audio/story_02/pg_02_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු ලස්සන කහ පාට අඹ දැක්කා.\n',
       imagePath: 'assets/images/story_02/page_04.jpg',
-      audioPath: 'assets/audio/story_02/pg_03_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text:'ඇය කෙසෙල් ගොඩක් ද දැක්කා.',
       imagePath: 'assets/images/story_02/page_03.jpg',
-      audioPath: 'assets/audio/story_02/pg_04_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text:'"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
           'අම්මා සිනාසී කිව්වා,'
           '"ඔව් නෙතු. අපි පලතුරු කූඩයට දාමු."',
       imagePath: 'assets/images/story_02/page_05.jpg',
-      audioPath: 'assets/audio/story_02/pg_05_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/pg_05_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු අඹ තුනක් අරගෙන කූඩයට දැම්මා.\n'
@@ -129,7 +129,7 @@ const story02 = StoryModel(
           'නෙතුත් සිනාසී කිව්වා,'
           '"ස්තුතියි."',
       imagePath: 'assets/images/story_02/page_06.jpg',
-      audioPath: 'assets/audio/story_02/pg_06_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/pg_06_sin.mp3',
     ),
     StoryScriptPage(
       text: 'අම්මා කිව්වා,\n'
@@ -137,7 +137,7 @@ const story02 = StoryModel(
           'නෙතු සතුටින් කූඩය අරගෙන'
           'අම්මා එක්ක ගෙදර ගියා.',
       imagePath: 'assets/images/story_02/page_07.jpg',
-      audioPath: 'assets/audio/story_02/pg_07_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/pg_07_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -166,17 +166,17 @@ const story02 = StoryModel(
     StoryPictureQuestion(
       question: 'නෙතු අද කොහෙට ගියාද?',
       imagePath: 'assets/images/story_02/page_01.jpg',
-      audioPath: 'assets/audio/story_02/q_01_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'නෙතු පොළේ දැක්කේ කුමන පාට අඹද?',
       imagePath: 'assets/images/story_02/page_04.jpg',
-      audioPath: 'assets/audio/story_02/q_02_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'නෙතු කූඩයට දැම්මේ මොනවාද?',
       imagePath: 'assets/images/story_02/page_06.jpg',
-      audioPath: 'assets/audio/story_02/q_03_sin.mp3',
+      audioPath: 'assets/audio/story_02/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'පලතුරු තෝරමු.',
@@ -202,36 +202,36 @@ const story03 = StoryModel(
     StoryScriptPage(
       text: 'බිනු ගෙදර සෙල්ලම් කරමින් හිටියා',
       imagePath: 'assets/images/story_03/page_01.jpg',
-      audioPath: 'assets/audio/story_03/page_01.mp3',
+      audioPath: 'assets/audio/story_03/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text:'ඔහු විදුලි පේනුවක් දැක්කා.',
       imagePath: 'assets/images/story_03/page_02.jpg',
-      audioPath: 'assets/audio/story_03/page_02.mp3',
+      audioPath: 'assets/audio/story_03/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'බිනු ඒ ළඟට ගියා.',
       imagePath: 'assets/images/story_03/page_03.jpg',
-      audioPath: 'assets/audio/story_03/page_03.mp3',
+      audioPath: 'assets/audio/story_03/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text:'සීයා කිව්වා,\n'
           '"බිනු, විදුලි පේනු අල්ලන්න එපා.'
           'ඒක අනතුරුදායකයි."',
       imagePath: 'assets/images/story_03/page_04.jpg',
-      audioPath: 'assets/audio/story_03/page_04.mp3',
+      audioPath: 'assets/audio/story_03/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text: 'බිනු පසුපසට ගියා.\n'
           'ඔහු කිව්වා,'
           '"මම වැඩිහිටියෙකුට කියනවා."',
       imagePath: 'assets/images/story_03/page_05.jpg',
-      audioPath: 'assets/audio/story_03/page_05.mp3',
+      audioPath: 'assets/audio/story_03/sinhala/pg_05_sin.mp3',
     ),
     StoryScriptPage(
       text: 'සීයා බිනුට ආදරයෙන් සිනාසුණා.',
       imagePath: 'assets/images/story_03/page_05.jpg',
-      audioPath: 'assets/audio/story_03/page_05.mp3',
+      audioPath: 'assets/audio/story_03/sinhala/pg_06_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -255,14 +255,17 @@ const story03 = StoryModel(
     StoryPictureQuestion(
       question: 'බිනු අල්ලන්න ගියේ මොකක්ද?',
       imagePath: 'assets/images/story_03/page_01.jpg',
+      audioPath: 'assets/audio/story_03/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'සීයා බිනුට කිව්වේ මොනවාද?',
       imagePath: 'assets/images/story_03/page_02.jpg',
+      audioPath: 'assets/audio/story_03/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'බිනු අනතුරක් දැක්කාම කළේ කුමක්ද?',
       imagePath: 'assets/images/story_03/page_03.jpg',
+      audioPath: 'assets/audio/story_03/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'අනතුරක් නම් වැඩිහිටියෙකුට කියනවා.',
@@ -275,6 +278,8 @@ const story03 = StoryModel(
       'ගෙදර ඇති ආරක්ෂිත සහ අනතුරුදායක දේවල් දරුවාට පෙන්වන්න.\n'
       'විදුලි පේනු, කත්තරිය, ගිනිකූරු වැනි දේවල් ළඟ නොයන්නේ ඇයිද කියා කතා කරන්න.\n'
       '"අනතුරක් නම් කාට කියන්නද?" කියා දරුවාගෙන් අහන්න.',
+  vocabularyVideoPath: 'assets/videos/story_03/vocabulary.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_03/speak_after_me.mp4',
 );
 
 const story04 = StoryModel(
@@ -286,46 +291,46 @@ const story04 = StoryModel(
     StoryScriptPage(
       text: 'රවි පාසලට ආවා.',
       imagePath: 'assets/images/story_04/page_01.jpg',
-      audioPath: 'assets/audio/story_04/page_01.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'එයා ටිකක් දුකින් හිටියා.',
       imagePath: 'assets/images/story_04/page_02.jpg',
-      audioPath: 'assets/audio/story_04/page_02.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'කවි රවි ළඟට ආවා.',
       imagePath: 'assets/images/story_04/page_03.jpg',
-      audioPath: 'assets/audio/story_04/page_03.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text:'කවි ඇහුවා,'
           '"ඔයා දුකින්ද?"',
       imagePath: 'assets/images/story_04/page_04.jpg',
-      audioPath: 'assets/audio/story_04/page_04.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text: 'රවි කිව්වා,'
           '"මගේ සෙල්ලම් බෝලය නැතිවුණා."',
       imagePath: 'assets/images/story_04/page_05.jpg',
-      audioPath: 'assets/audio/story_04/page_05.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_05_sin.mp3',
     ),
     StoryScriptPage(
       text: 'කවි කිව්වා,'
           '"අපි එකට සොයමු."',
       imagePath: 'assets/images/story_04/page_06.jpg',
-      audioPath: 'assets/audio/story_04/page_06.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_06_sin.mp3',
     ),
     StoryScriptPage(
       text: 'දෙන්නා බෝලය සොයාගත්තා.',
       imagePath: 'assets/images/story_04/page_07.jpg',
-      audioPath: 'assets/audio/story_04/page_07.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_07_sin.mp3',
     ),
     StoryScriptPage(
       text:'රවි සතුටු වුණා.'
           'කවි හොඳ මිතුරෙක් වුණා.',
       imagePath: 'assets/images/story_04/page_08.jpg',
-      audioPath: 'assets/audio/story_04/page_08.mp3',
+      audioPath: 'assets/audio/story_04/sinhala/pg_08_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -354,14 +359,17 @@ const story04 = StoryModel(
     StoryPictureQuestion(
       question: 'රවි දුකින් හිටියේ ඇයි?',
       imagePath: 'assets/images/story_04/page_01.jpg',
+      audioPath: 'assets/audio/story_04/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'කවි රවිට උදව් කළේ කෙසේද?',
       imagePath: 'assets/images/story_04/page_03.jpg',
+      audioPath: 'assets/audio/story_04/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'දවස අවසානයේ රවි කෙසේ සිටියාද?',
       imagePath: 'assets/images/story_04/page_04.jpg',
+      audioPath: 'assets/audio/story_04/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'මම මිතුරාට උදව් කරනවා.',
@@ -375,6 +383,8 @@ const story04 = StoryModel(
       'දරුවා සමඟ හැඟීම් ගැන කතා කරන්න.\n'
       '"ඔයා දුකින් ඉන්නකොට කාට කියනවාද?" කියා අහන්න.\n'
       'දරුවාගේ මිතුරෙකු ගැන කතා කර, "ඔයාගේ යාළුවා දුකින් ඉන්නකොට ඔයා මොනවා කරනවාද?" යැයි විමසන්න.',
+  vocabularyVideoPath: 'assets/videos/story_04/vocabulary.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_04/speak_after_me.mp4',
 );
 
 const story05 = StoryModel(
@@ -387,39 +397,39 @@ const story05 = StoryModel(
       text: 'අද උදේ අහස අඳුරු වුණා.'
           'පුංචි වැස්සක් වැටුණා.',
       imagePath: 'assets/images/story_05/page_01.jpg',
-      audioPath: 'assets/audio/story_05/page_01.mp3',
+      audioPath: 'assets/audio/story_05/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු ජනේලයෙන් පිටත බැලුවා.',
       imagePath: 'assets/images/story_05/page_01.jpg',
-      audioPath: 'assets/audio/story_05/page_01.mp3',
+      audioPath: 'assets/audio/story_05/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text:'ඇය කිව්වා,'
           '"අම්මා, වැස්ස වැටෙනවා."',
       imagePath: 'assets/images/story_05/page_02.jpg',
-      audioPath: 'assets/audio/story_05/page_02.mp3',
+      audioPath: 'assets/audio/story_05/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text: 'අම්මා කිව්වා,'
           '"වැස්සට අපි කුඩයක් ගන්නවා."',
       imagePath: 'assets/images/story_05/page_03.jpg',
-      audioPath: 'assets/audio/story_05/page_03.mp3',
+      audioPath: 'assets/audio/story_05/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු කුඩය අරගෙන අම්මා එක්ක ගියා.',
       imagePath: 'assets/images/story_05/page_04.jpg',
-      audioPath: 'assets/audio/story_05/page_04.mp3',
+      audioPath: 'assets/audio/story_05/sinhala/pg_05_sin.mp3',
     ),
     StoryScriptPage(
       text: 'පාරේ වතුර බිංදු දිලිසුණා.',
       imagePath: 'assets/images/story_05/page_05.jpg',
-      audioPath: 'assets/audio/story_05/page_05.mp3',
+      audioPath: 'assets/audio/story_05/sinhala/pg_06_sin.mp3',
     ),
     StoryScriptPage(
       text:'නෙතු වැස්ස හඬ අහලා සතුටු වුණා.',
       imagePath: 'assets/images/story_05/page_06.jpg',
-      audioPath: 'assets/audio/story_05/page_06.mp3',
+      audioPath: 'assets/audio/story_05/sinhala/pg_07_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -448,14 +458,17 @@ const story05 = StoryModel(
     StoryPictureQuestion(
       question: 'වැස්සට අපි මොකක් ගන්නවාද?',
       imagePath: 'assets/images/story_05/page_03.jpg',
+      audioPath: 'assets/audio/story_05/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'නෙතු ජනේලයෙන් දැක්කේ මොකක්ද?',
       imagePath: 'assets/images/story_05/page_02.jpg',
+      audioPath: 'assets/audio/story_05/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'නෙතු සතුටු වුණේ ඇයි?',
       imagePath: 'assets/images/story_05/page_04.jpg',
+      audioPath: 'assets/audio/story_05/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'වැස්සට මම කුඩයක් ගන්නවා.',
@@ -469,6 +482,8 @@ const story05 = StoryModel(
       'වැස්ස දවසක ජනේලය ළඟ දරුවා සමඟ ඉඳ, "ඔයාට ඇහෙනවාද?" කියා අහන්න.\n'
       'වැස්ස හඬ, ගිගුරුම, වතුර ගලා යාම ගැන කතා කරන්න.\n'
       '"වැස්සට ගෙදරින් යනකොට අපි මොනවා ගන්නවාද?" කියා දරුවාගෙන් අහන්න.',
+  vocabularyVideoPath: 'assets/videos/story_05/vocabulary.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_05/speak_after_me.mp4',
 );
 
 const story06 = StoryModel(
@@ -481,31 +496,31 @@ const story06 = StoryModel(
       text: 'සනු අද පළමු වතාවට පාසලට ආවා.'
           'එයාට ටිකක් බය හිතුණා.',
       imagePath: 'assets/images/story_06/page_01.jpg',
-      audioPath: 'assets/audio/story_06/page_01.mp3',
+      audioPath: 'assets/audio/story_06/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'ගුරුවරිය සිනාසී කිව්වා,'
           '"ආයුබෝවන් සනු."\n'
           'සනුත් සිනාසුණා.',
       imagePath: 'assets/images/story_06/page_02.jpg',
-      audioPath: 'assets/audio/story_06/page_02.mp3',
+      audioPath: 'assets/audio/story_06/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'පාසලේ ළමයි ගීයක් ගැයුවා.'
           'සනුත් අත් තට්ටු කළා.',
       imagePath: 'assets/images/story_06/page_03.jpg',
-      audioPath: 'assets/audio/story_06/page_03.mp3',
+      audioPath: 'assets/audio/story_06/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text:'සනුත් අත් තට්ටු කළා.',
       imagePath: 'assets/images/story_06/page_04.jpg',
-      audioPath: 'assets/audio/story_06/page_04.mp3',
+      audioPath: 'assets/audio/story_06/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text: 'දවස අවසානයේ සනු කිව්වා,'
           '"මට පාසලට එන්න කැමතියි."',
       imagePath: 'assets/images/story_06/page_06.jpg',
-      audioPath: 'assets/audio/story_06/page_06.mp3',
+      audioPath: 'assets/audio/story_06/sinhala/pg_05_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -534,14 +549,17 @@ const story06 = StoryModel(
     StoryPictureQuestion(
       question: 'සනුට ආයුබෝවන් කිව්වේ කවුද?',
       imagePath: 'assets/images/story_06/page_02.jpg',
+      audioPath: 'assets/audio/story_06/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'සනු පාසලේ දී කළේ කුමක්ද?',
       imagePath: 'assets/images/story_06/page_03.jpg',
+      audioPath: 'assets/audio/story_06/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'දවස අවසානයේ සනු කිව්වේ කුමක්ද?',
       imagePath: 'assets/images/story_06/page_04.jpg',
+      audioPath: 'assets/audio/story_06/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'මට පාසලට එන්න කැමතියි.',
@@ -555,6 +573,8 @@ const story06 = StoryModel(
       'දරුවා සමඟ පාසල ගැන කතා කරන්න.\n'
       '"ඔයාගේ ගුරුවරියගේ නම මොකද?" "ඔයාගේ යාළුවෝ කවුද?" කියා අහන්න.\n'
       'පාසලේ ළමයෙකුගේ දෙස, ගුරුවරිය, පාසල යන පින්තූර ඇඟිල්ලෙන් පෙන්නන්නට කියන්න.',
+  vocabularyVideoPath: 'assets/videos/story_06/vocabulary.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_06/speak_after_me.mp4',
 );
 
 const story07 = StoryModel(
@@ -566,38 +586,38 @@ const story07 = StoryModel(
     StoryScriptPage(
       text: 'පුංචි කුරුල්ලා ගසක ඉඳගෙන හිටියා.',
       imagePath: 'assets/images/story_07/page_01.jpg',
-      audioPath: 'assets/audio/story_07/page_01.mp3',
+      audioPath: 'assets/audio/story_07/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'එයාට සෙල්ලම් කරන්න මිතුරෙක් ඕන වුණා.',
       imagePath: 'assets/images/story_07/page_02.jpg',
-      audioPath: 'assets/audio/story_07/page_02.mp3',
+      audioPath: 'assets/audio/story_07/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'එතකොට පුංචි හාවා වත්තට ආවා.',
       imagePath: 'assets/images/story_07/page_03.jpg',
-      audioPath: 'assets/audio/story_07/page_03.mp3',
+      audioPath: 'assets/audio/story_07/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text: 'කුරුල්ලා කිව්වා, "ආයුබෝවන් හාවෝ."\n'
           'හාවා කිව්වා, "අපි එකට සෙල්ලම් කරමු."',
       imagePath: 'assets/images/story_07/page_04.jpg',
-      audioPath: 'assets/audio/story_07/page_04.mp3',
+      audioPath: 'assets/audio/story_07/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text: 'කුරුල්ලා ගීයක් ගැයුවා.',
       imagePath: 'assets/images/story_07/page_05.jpg',
-      audioPath: 'assets/audio/story_07/page_05.mp3',
+      audioPath: 'assets/audio/story_07/sinhala/pg_05_sin.mp3',
     ),
     StoryScriptPage(
       text: 'හාවා සතුටින් නැටුවා.',
       imagePath: 'assets/images/story_07/page_06.jpg',
-      audioPath: 'assets/audio/story_07/page_06.mp3',
+      audioPath: 'assets/audio/story_07/sinhala/pg_06_sin.mp3',
     ),
     StoryScriptPage(
       text: 'දෙන්නා හොඳ මිතුරෝ වුණා.',
       imagePath: 'assets/images/story_07/page_07.jpg',
-      audioPath: 'assets/audio/story_07/page_07.mp3',
+      audioPath: 'assets/audio/story_07/sinhala/pg_07_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -626,14 +646,17 @@ const story07 = StoryModel(
     StoryPictureQuestion(
       question: 'කුරුල්ලාට හමුවුණේ කවුද?',
       imagePath: 'assets/images/story_07/page_04.jpg',
+      audioPath: 'assets/audio/story_07/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'කුරුල්ලා මොකක් කළාද?',
       imagePath: 'assets/images/story_07/page_05.jpg',
+      audioPath: 'assets/audio/story_07/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'හාවා සතුටින් මොකක් කළාද?',
       imagePath: 'assets/images/story_07/page_06.jpg',
+      audioPath: 'assets/audio/story_07/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'ඔයා මගේ මිතුරා.',
@@ -647,6 +670,8 @@ const story07 = StoryModel(
       'සතුන්ගේ හඬවලින් සෙල්ලමක් කරමු.\n'
       '"කිවි කිවි" කියලා කුරුල්ලාගේ හඬ කියලා, ඒ හඬට ගැලපෙන කුරුල්ලාගේ පින්තූරය දරුවාට පෙන්වන්න කියන්න.\n'
       'ඊට පස්සේ හාවාගේ පින්තූරය පෙන්නලා, "හාවා මොන හඬක් දෙයිද?" කියා දරුවාගෙන් අහන්න.',
+  vocabularyVideoPath: 'assets/videos/story_07/vocabulary.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_07/speak_after_me.mp4',
 );
 
 const story08 = StoryModel(
@@ -658,33 +683,33 @@ const story08 = StoryModel(
     StoryScriptPage(
       text: 'බිනු වත්තේ කොළ වැටී තිබෙනවා දැක්කා.',
       imagePath: 'assets/images/story_08/page_01.jpg',
-      audioPath: 'assets/audio/story_08/page_01.mp3',
+      audioPath: 'assets/audio/story_08/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'ඔහු අම්මාට කිව්වා, "වත්ත අපිරිසිදුයි."',
       imagePath: 'assets/images/story_08/page_02.jpg',
-      audioPath: 'assets/audio/story_08/page_02.mp3',
+      audioPath: 'assets/audio/story_08/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'අම්මා කිව්වා, "අපි එකට පිරිසිදු කරමු."',
       imagePath: 'assets/images/story_08/page_03.jpg',
-      audioPath: 'assets/audio/story_08/page_03.mp3',
+      audioPath: 'assets/audio/story_08/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text: 'බිනු කොළ ටික කූඩයට දැම්මා.',
       imagePath: 'assets/images/story_08/page_04.jpg',
-      audioPath: 'assets/audio/story_08/page_04.mp3',
+      audioPath: 'assets/audio/story_08/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text: 'අම්මා මල් පැළයට වතුර දැම්මා.',
       imagePath: 'assets/images/story_08/page_05.jpg',
-      audioPath: 'assets/audio/story_08/page_05.mp3',
+      audioPath: 'assets/audio/story_08/sinhala/pg_05_sin.mp3',
     ),
     StoryScriptPage(
       text: 'වත්ත ලස්සන වුණා.\n'
           'බිනු කිව්වා, "මම වත්තට ආදරෙයි."',
       imagePath: 'assets/images/story_08/page_06.jpg',
-      audioPath: 'assets/audio/story_08/page_06.mp3',
+      audioPath: 'assets/audio/story_08/sinhala/pg_06_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -708,14 +733,17 @@ const story08 = StoryModel(
     StoryPictureQuestion(
       question: 'බිනු කොළ දැම්මේ කොහෙටද?',
       imagePath: 'assets/images/story_08/page_04.jpg',
+      audioPath: 'assets/audio/story_08/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'අම්මා මොකටද වතුර දැම්මේ?',
       imagePath: 'assets/images/story_08/page_05.jpg',
+      audioPath: 'assets/audio/story_08/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'වත්ත අන්තිමේ කොහොමද වුණේ?',
       imagePath: 'assets/images/story_08/page_06.jpg',
+      audioPath: 'assets/audio/story_08/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'මම වත්ත පිරිසිදු කරනවා.',
@@ -729,6 +757,8 @@ const story08 = StoryModel(
       'කොළ, මල් පැළ සහ කසළ පින්තූර කපාගෙන වර්ග කරමු.\n'
       '"මේක කූඩයට දාන්න ඕනේද, නැත්නම් වතුර දාන්න ඕනේද?" කියා දරුවාගෙන් අහන්න.\n'
       'ඊට පස්සේ දරුවා සමඟ ගෙදර වත්තේ පුංචි පිරිසිදු කිරීමේ වැඩක් කරන්න.',
+  vocabularyVideoPath: 'assets/videos/story_08/vocabulary.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_08/speak_after_me.mp4',
 );
 
 const story09 = StoryModel(
@@ -741,29 +771,29 @@ const story09 = StoryModel(
       text: 'නෙතුට අඹ දෙකක් තිබුණා.\n'
           'රවිට අඹ තිබුණේ නැහැ.',
       imagePath: 'assets/images/story_09/page_01.jpg',
-      audioPath: 'assets/audio/story_09/page_01.mp3',
+      audioPath: 'assets/audio/story_09/sinhala/pg_01_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු රවි දිහා බැලුවා.\n'
           'රවි ටිකක් නිහඬව හිටියා.',
       imagePath: 'assets/images/story_09/page_02.jpg',
-      audioPath: 'assets/audio/story_09/page_02.mp3',
+      audioPath: 'assets/audio/story_09/sinhala/pg_02_sin.mp3',
     ),
     StoryScriptPage(
       text: 'නෙතු කිව්වා, "රවි, මේ අඹ එක ඔයාට."',
       imagePath: 'assets/images/story_09/page_03.jpg',
-      audioPath: 'assets/audio/story_09/page_03.mp3',
+      audioPath: 'assets/audio/story_09/sinhala/pg_03_sin.mp3',
     ),
     StoryScriptPage(
       text: 'රවි සතුටින් කිව්වා, "ස්තුතියි නෙතු."',
       imagePath: 'assets/images/story_09/page_04.jpg',
-      audioPath: 'assets/audio/story_09/page_04.mp3',
+      audioPath: 'assets/audio/story_09/sinhala/pg_04_sin.mp3',
     ),
     StoryScriptPage(
       text: 'දෙන්නා එකට අඹ කෑවා.\n'
           'බෙදාගන්න එක හොඳ දෙයක්.',
       imagePath: 'assets/images/story_09/page_05.jpg',
-      audioPath: 'assets/audio/story_09/page_05.mp3',
+      audioPath: 'assets/audio/story_09/sinhala/pg_05_sin.mp3',
     ),
   ],
   vocabulary: [
@@ -782,14 +812,17 @@ const story09 = StoryModel(
     StoryPictureQuestion(
       question: 'නෙතුට මුලින් තිබුණේ මොනවාද?',
       imagePath: 'assets/images/story_09/page_01.jpg',
+      audioPath: 'assets/audio/story_09/sinhala/q_01_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'නෙතු රවිට මොකක් දුන්නාද?',
       imagePath: 'assets/images/story_09/page_03.jpg',
+      audioPath: 'assets/audio/story_09/sinhala/q_02_sin.mp3',
     ),
     StoryPictureQuestion(
       question: 'දෙන්නා අන්තිමේ මොකද කළේ?',
       imagePath: 'assets/images/story_09/page_05.jpg',
+      audioPath: 'assets/audio/story_09/sinhala/q_03_sin.mp3',
     ),
   ],
   speakAfterMe: 'මම මගේ මිතුරා සමඟ බෙදාගන්නවා.',
@@ -803,6 +836,8 @@ const story09 = StoryModel(
       'හොඳ ක්‍රියාවක් සහ නරක ක්‍රියාවක් පෙන්වන පින්තූර දෙකක් දරුවාට පෙන්වන්න.\n'
       '"කුමන එකද හොඳ ක්‍රියාව?" කියා දරුවාගෙන් අහන්න.\n'
       'දරුවා මොකක් හරි බෙදාගත් අවස්ථාවක් මතක් කරලා, "ඔයා බෙදාගත්තාම ඔයාටත් යාළුවාටත් සතුටුද?" කියා කතා කරන්න.',
+  vocabularyVideoPath: 'assets/videos/story_09/vocabulary.mp4',
+  speakAfterMeVideoPath: 'assets/videos/story_09/speak_after_me.mp4',
 );
 
 const allStories = [

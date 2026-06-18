@@ -152,6 +152,10 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     final page = _pages[_currentPage];
     final isStory = page.type == _PageType.story;
     final isLast = _currentPage == _pages.length - 1;
+    final safePadding = MediaQuery.paddingOf(context);
+    final floatingTop = safePadding.top + 10;
+    final floatingLeft = safePadding.left + 10;
+    final floatingRight = safePadding.right + 10;
 
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
@@ -163,265 +167,261 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
             'assets/images/background/bg_01.jpg',
             fit: BoxFit.cover,
           ),
-          Container(color: Colors.white.withValues(alpha: 0.35)),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              child: Stack(
-                children: [
-                  // ── Animated page spread (book-style page turn) ───────
-                  Positioned.fill(
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 750),
-                      // Both the outgoing and incoming pages swing around a
-                      // shared vertical hinge, just like a real storybook
-                      // page being turned in 3D.
-                      layoutBuilder: (currentChild, previousChildren) {
-                        return Stack(
-                          fit: StackFit.expand,
-                          children: [
-                            ...previousChildren,
-                            if (currentChild != null) currentChild,
-                          ],
-                        );
-                      },
-                      transitionBuilder: (child, animation) {
-                        final isIncoming =
-                            (child.key as ValueKey<int>).value == _currentPage;
+          Padding(
+            padding: EdgeInsets.zero,
+            child: Stack(
+              children: [
+                // ── Animated page spread (book-style page turn) ───────
+                Positioned.fill(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 750),
+                    // Both the outgoing and incoming pages swing around a
+                    // shared vertical hinge, just like a real storybook
+                    // page being turned in 3D.
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ...previousChildren,
+                          if (currentChild != null) currentChild,
+                        ],
+                      );
+                    },
+                    transitionBuilder: (child, animation) {
+                      final isIncoming =
+                          (child.key as ValueKey<int>).value == _currentPage;
 
-                        // Forward turns flip toward the left (hinge on the
-                        // left edge); backward turns flip toward the right.
-                        final pivot = _goingForward
-                            ? Alignment.centerLeft
-                            : Alignment.centerRight;
+                      // Forward turns flip toward the left (hinge on the
+                      // left edge); backward turns flip toward the right.
+                      final pivot = _goingForward
+                          ? Alignment.centerLeft
+                          : Alignment.centerRight;
 
-                        return AnimatedBuilder(
-                          animation: animation,
-                          child: child,
-                          builder: (context, builtChild) {
-                            final value = animation.value;
-                            double angle;
-                            if (isIncoming) {
-                              // Swings in from edge-on (hidden behind the
-                              // hinge) to flat and facing the viewer.
-                              final start =
-                                  _goingForward ? math.pi / 2 : -math.pi / 2;
-                              angle = start * (1 - value);
-                            } else {
-                              // Swings away from flat, folding edge-on
-                              // behind the hinge.
-                              final end =
-                                  _goingForward ? -math.pi / 2 : math.pi / 2;
-                              angle = end * (1 - value);
-                            }
-                            // Avoid an exactly edge-on (degenerate) matrix.
-                            angle = angle.clamp(
-                              -math.pi / 2 + 0.001,
-                              math.pi / 2 - 0.001,
-                            );
+                      return AnimatedBuilder(
+                        animation: animation,
+                        child: child,
+                        builder: (context, builtChild) {
+                          final value = animation.value;
+                          double angle;
+                          if (isIncoming) {
+                            // Swings in from edge-on (hidden behind the
+                            // hinge) to flat and facing the viewer.
+                            final start =
+                                _goingForward ? math.pi / 2 : -math.pi / 2;
+                            angle = start * (1 - value);
+                          } else {
+                            // Swings away from flat, folding edge-on
+                            // behind the hinge.
+                            final end =
+                                _goingForward ? -math.pi / 2 : math.pi / 2;
+                            angle = end * (1 - value);
+                          }
+                          // Avoid an exactly edge-on (degenerate) matrix.
+                          angle = angle.clamp(
+                            -math.pi / 2 + 0.001,
+                            math.pi / 2 - 0.001,
+                          );
 
-                            final transform = Matrix4.identity()
-                              ..setEntry(3, 2, 0.0015)
-                              ..rotateY(angle);
+                          final transform = Matrix4.identity()
+                            ..setEntry(3, 2, 0.0015)
+                            ..rotateY(angle);
 
-                            // Soft shadow on the folding edge, deepening the
-                            // further the page rotates from flat.
-                            final shadowOpacity =
-                                (angle.abs() / (math.pi / 2)).clamp(0.0, 1.0) *
-                                    0.45;
-                            final freeEdge = pivot == Alignment.centerLeft
-                                ? Alignment.centerRight
-                                : Alignment.centerLeft;
+                          // Soft shadow on the folding edge, deepening the
+                          // further the page rotates from flat.
+                          final shadowOpacity =
+                              (angle.abs() / (math.pi / 2)).clamp(0.0, 1.0) *
+                                  0.45;
+                          final freeEdge = pivot == Alignment.centerLeft
+                              ? Alignment.centerRight
+                              : Alignment.centerLeft;
 
-                            return Transform(
-                              alignment: pivot,
-                              transform: transform,
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  builtChild!,
-                                  IgnorePointer(
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius:
-                                            BorderRadius.circular(24),
-                                        gradient: LinearGradient(
-                                          begin: freeEdge,
-                                          end: pivot,
-                                          stops: const [0.0, 0.65],
-                                          colors: [
-                                            Colors.black.withValues(
-                                                alpha: shadowOpacity),
-                                            Colors.transparent,
-                                          ],
-                                        ),
+                          return Transform(
+                            alignment: pivot,
+                            transform: transform,
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                builtChild!,
+                                IgnorePointer(
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.zero,
+                                      gradient: LinearGradient(
+                                        begin: freeEdge,
+                                        end: pivot,
+                                        stops: const [0.0, 0.65],
+                                        colors: [
+                                          Colors.black
+                                              .withValues(alpha: shadowOpacity),
+                                          Colors.transparent,
+                                        ],
                                       ),
                                     ),
                                   ),
-                                ],
+                                ),
+                              ],
+                            ),
+                          );
+                        },
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: ValueKey(_currentPage),
+                      child: _buildBookSpread(context, page),
+                    ),
+                  ),
+                ),
+
+                // ── Left tap zone ─────────────────────────────────────
+                Positioned(
+                  left: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 64,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: _handleTapLeft,
+                    child: AnimatedOpacity(
+                      opacity: _currentPage > 0 ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 200),
+                      child: Center(
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
                               ),
-                            );
-                          },
-                        );
-                      },
-                      child: KeyedSubtree(
-                        key: ValueKey(_currentPage),
-                        child: _buildBookSpread(context, page),
-                      ),
-                    ),
-                  ),
-
-                  // ── Left tap zone ─────────────────────────────────────
-                  Positioned(
-                    left: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 64,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: _handleTapLeft,
-                      child: AnimatedOpacity(
-                        opacity: _currentPage > 0 ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Center(
-                          child: Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.15),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.chevron_left_rounded,
-                              color: Color(0xFF0D8B6F),
-                              size: 28,
-                            ),
+                            ],
+                          ),
+                          child: const Icon(
+                            Icons.chevron_left_rounded,
+                            color: Color(0xFF0D8B6F),
+                            size: 28,
                           ),
                         ),
                       ),
                     ),
                   ),
+                ),
 
-                  // ── Right tap zone ────────────────────────────────────
-                  Positioned(
-                    right: 0,
-                    top: 0,
-                    bottom: 0,
-                    width: 64,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.translucent,
-                      onTap: _handleTapRight,
-                      child: AnimatedOpacity(
-                        opacity: isLast ? 0.0 : 1.0,
-                        duration: const Duration(milliseconds: 200),
-                        child: Center(
-                          child: Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.15),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              isStory && !_audioFinished
-                                  ? Icons.volume_up_rounded
-                                  : Icons.chevron_right_rounded,
-                              color: isStory && !_audioFinished
-                                  ? const Color(0xFFFF8F00)
-                                  : const Color(0xFF0D8B6F),
-                              size: 26,
-                            ),
+                // ── Right tap zone ────────────────────────────────────
+                Positioned(
+                  right: 0,
+                  top: 0,
+                  bottom: 0,
+                  width: 64,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.translucent,
+                    onTap: _handleTapRight,
+                    child: AnimatedOpacity(
+                      opacity: isLast ? 0.0 : 1.0,
+                      duration: const Duration(milliseconds: 200),
+                      child: Center(
+                        child: Container(
+                          width: 42,
+                          height: 42,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 10,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            isStory && !_audioFinished
+                                ? Icons.volume_up_rounded
+                                : Icons.chevron_right_rounded,
+                            color: isStory && !_audioFinished
+                                ? const Color(0xFFFF8F00)
+                                : const Color(0xFF0D8B6F),
+                            size: 26,
                           ),
                         ),
                       ),
                     ),
                   ),
+                ),
 
-                  // ── Floating close button (top-right) ─────────────────
-                  Positioned(
-                    top: 10,
-                    right: 10,
-                    child: GestureDetector(
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: const Color(0xFFFFCCBC), width: 2),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.close_rounded,
-                          color: Color(0xFFFF7043),
-                          size: 22,
-                        ),
-                      ),
-                    ),
-                  ),
-
-                  // ── Floating page counter (top-left) ──────────────────
-                  Positioned(
-                    top: 10,
-                    left: 10,
+                // ── Floating close button (top-right) ─────────────────
+                Positioned(
+                  top: floatingTop,
+                  right: floatingRight,
+                  child: GestureDetector(
+                    onTap: () => Navigator.of(context).pop(),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
+                      width: 38,
+                      height: 38,
                       decoration: BoxDecoration(
                         color: Colors.white,
-                        borderRadius: BorderRadius.circular(18),
+                        shape: BoxShape.circle,
                         border: Border.all(
-                            color: const Color(0xFFFFD54F), width: 2),
+                            color: const Color(0xFFFFCCBC), width: 2),
                         boxShadow: [
                           BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 8,
+                            color: Colors.black.withValues(alpha: 0.15),
+                            blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
                         ],
                       ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(Icons.star_rounded,
-                              color: Color(0xFFFFB300), size: 16),
-                          const SizedBox(width: 4),
-                          Text(
-                            '${_currentPage + 1} / ${_pages.length}',
-                            style: const TextStyle(
-                              color: Color(0xFF5D4037),
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
+                      child: const Icon(
+                        Icons.close_rounded,
+                        color: Color(0xFFFF7043),
+                        size: 22,
                       ),
                     ),
                   ),
-                ],
-              ),
+                ),
+
+                // ── Floating page counter (top-left) ──────────────────
+                Positioned(
+                  top: floatingTop,
+                  left: floatingLeft,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border:
+                          Border.all(color: const Color(0xFFFFD54F), width: 2),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.12),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(Icons.star_rounded,
+                            color: Color(0xFFFFB300), size: 16),
+                        const SizedBox(width: 4),
+                        Text(
+                          '${_currentPage + 1} / ${_pages.length}',
+                          style: const TextStyle(
+                            color: Color(0xFF5D4037),
+                            fontSize: 12,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -465,41 +465,25 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       );
     }
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Row(
-          children: [
-            Expanded(child: _buildLeftPage(context, page)),
-            Container(
-              width: 6,
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFFFD54F),
-                    Color(0xFF81D4FA),
-                    Color(0xFFFFD54F),
-                  ],
-                ),
-              ),
+    return Row(
+      children: [
+        Expanded(child: _buildLeftPage(context, page)),
+        Container(
+          width: 6,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Color(0xFFFFD54F),
+                Color(0xFF81D4FA),
+                Color(0xFFFFD54F),
+              ],
             ),
-            Expanded(child: _buildRightPage(context, page)),
-          ],
+          ),
         ),
-      ),
+        Expanded(child: _buildRightPage(context, page)),
+      ],
     );
   }
 
@@ -507,160 +491,148 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   Widget _buildStorySpread(_BookPage page) {
     final sp = widget.story.scriptPages[page.index];
     final totalStoryPages = widget.story.scriptPages.length;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // ── Full-width story illustration ──────────────────────
-            sp.imagePath != null
-                ? Image.asset(
-                    sp.imagePath!,
-                    fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => _storyPlaceholder(),
-                  )
-                : _storyPlaceholder(),
+    return ColoredBox(
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // ── Full-width story illustration ──────────────────────
+          sp.imagePath != null
+              ? Image.asset(
+                  sp.imagePath!,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => _storyPlaceholder(),
+                )
+              : _storyPlaceholder(),
 
-            // ── Bottom gradient fade behind subtitle ───────────────
-            Positioned(
-              left: 0,
-              right: 0,
-              bottom: 0,
-              child: Container(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.transparent,
-                      Colors.black.withValues(alpha: 0.82),
-                    ],
-                  ),
+          // ── Bottom gradient fade behind subtitle ───────────────
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.82),
+                  ],
                 ),
-                padding: const EdgeInsets.fromLTRB(20, 28, 20, 14),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Subtitle text
-                    Text(
-                      sp.text,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        height: 1.55,
-                        shadows: [
-                          Shadow(
-                            color: Colors.black,
-                            blurRadius: 6,
-                            offset: Offset(0, 1),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-
-                    // Controls row
-                    Row(
-                      children: [
-                        // Audio button
-                        GestureDetector(
-                          onTap: _startAudio,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 8),
-                            decoration: BoxDecoration(
-                              color: _audioPlaying
-                                  ? const Color(0xFFFF8F00)
-                                  : const Color(0xFF0D8B6F),
-                              borderRadius: BorderRadius.circular(24),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _audioPlaying
-                                      ? Icons.pause_rounded
-                                      : Icons.volume_up_rounded,
-                                  color: Colors.white,
-                                  size: 18,
-                                ),
-                                const SizedBox(width: 6),
-                                Text(
-                                  _audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 13,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
+              ),
+              padding: EdgeInsets.fromLTRB(20, 28, 20, 14 + bottomPadding),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Subtitle text
+                  Text(
+                    sp.text,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      height: 1.55,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black,
+                          blurRadius: 6,
+                          offset: Offset(0, 1),
                         ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
 
-                        const Spacer(),
-
-                        // Listened confirmation
-                        if (_audioFinished)
-                          const Row(
+                  // Controls row
+                  Row(
+                    children: [
+                      // Audio button
+                      GestureDetector(
+                        onTap: _startAudio,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: _audioPlaying
+                                ? const Color(0xFFFF8F00)
+                                : const Color(0xFF0D8B6F),
+                            borderRadius: BorderRadius.circular(24),
+                          ),
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Icon(Icons.check_circle_rounded,
-                                  color: Color(0xFF81C784), size: 20),
-                              SizedBox(width: 5),
+                              Icon(
+                                _audioPlaying
+                                    ? Icons.pause_rounded
+                                    : Icons.volume_up_rounded,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 6),
                               Text(
-                                'ඉදිරියට යන්න!',
-                                style: TextStyle(
-                                  color: Color(0xFF81C784),
-                                  fontSize: 13,
+                                _audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
+                                style: const TextStyle(
+                                  color: Colors.white,
                                   fontWeight: FontWeight.w700,
+                                  fontSize: 13,
                                 ),
                               ),
                             ],
                           ),
+                        ),
+                      ),
 
-                        const SizedBox(width: 12),
+                      const Spacer(),
 
-                        // Page counter
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
-                          decoration: BoxDecoration(
-                            color: Colors.black54,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            'පිටුව ${page.index + 1} / $totalStoryPages',
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
+                      // Listened confirmation
+                      if (_audioFinished)
+                        const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.check_circle_rounded,
+                                color: Color(0xFF81C784), size: 20),
+                            SizedBox(width: 5),
+                            Text(
+                              'ඉදිරියට යන්න!',
+                              style: TextStyle(
+                                color: Color(0xFF81C784),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w700,
+                              ),
                             ),
+                          ],
+                        ),
+
+                      const SizedBox(width: 12),
+
+                      // Page counter
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.black54,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          'පිටුව ${page.index + 1} / $totalStoryPages',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -1474,66 +1446,49 @@ class _VocabWordSpread extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = _accents[index % _accents.length];
 
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            Image.asset(
-              'assets/images/background/bg_01.jpg',
-              fit: BoxFit.cover,
-            ),
-            Container(color: Colors.white.withValues(alpha: 0.55)),
-            Padding(
-              padding: const EdgeInsets.all(14),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final isLandscape =
-                      constraints.maxWidth > constraints.maxHeight;
-                  final imageCard = _VocabImageCard(word: word, accent: accent);
-                  final wordCard = _VocabWordCard(
-                    word: word,
-                    accent: accent,
-                    index: index,
-                    total: total,
-                  );
-
-                  if (isLandscape) {
-                    return Row(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Expanded(flex: 5, child: imageCard),
-                        const SizedBox(width: 14),
-                        Expanded(flex: 4, child: wordCard),
-                      ],
-                    );
-                  }
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Expanded(flex: 5, child: imageCard),
-                      const SizedBox(height: 14),
-                      Expanded(flex: 4, child: wordCard),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          'assets/images/background/bg_01.jpg',
+          fit: BoxFit.cover,
         ),
-      ),
+        Container(color: Colors.white.withValues(alpha: 0.55)),
+        Padding(
+          padding: const EdgeInsets.all(14),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isLandscape = constraints.maxWidth > constraints.maxHeight;
+              final imageCard = _VocabImageCard(word: word, accent: accent);
+              final wordCard = _VocabWordCard(
+                word: word,
+                accent: accent,
+                index: index,
+                total: total,
+              );
+
+              if (isLandscape) {
+                return Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(flex: 5, child: imageCard),
+                    const SizedBox(width: 14),
+                    Expanded(flex: 4, child: wordCard),
+                  ],
+                );
+              }
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(flex: 5, child: imageCard),
+                  const SizedBox(height: 14),
+                  Expanded(flex: 4, child: wordCard),
+                ],
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
@@ -1749,8 +1704,8 @@ class _QuestionPageState extends State<_QuestionPage> {
               GestureDetector(
                 onTap: widget.onPlay,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 14, vertical: 7),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                   decoration: BoxDecoration(
                     color: widget.audioPlaying
                         ? const Color(0xFFFF8F00)
@@ -2164,112 +2119,95 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
   @override
   Widget build(BuildContext context) {
     return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 5),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.18),
-            blurRadius: 20,
-            offset: const Offset(0, 8),
+      color: Colors.black,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: _controller,
+            builder: (context, value, child) {
+              if (!value.isInitialized) {
+                return const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                );
+              }
+              return Center(
+                child: AspectRatio(
+                  aspectRatio: value.aspectRatio,
+                  child: VideoPlayer(_controller),
+                ),
+              );
+            },
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Container(
-          color: Colors.black,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              ValueListenableBuilder<VideoPlayerValue>(
-                valueListenable: _controller,
-                builder: (context, value, child) {
-                  if (!value.isInitialized) {
-                    return const Center(
-                      child: CircularProgressIndicator(color: Colors.white),
-                    );
-                  }
-                  return Center(
-                    child: AspectRatio(
-                      aspectRatio: value.aspectRatio,
-                      child: VideoPlayer(_controller),
-                    ),
-                  );
-                },
-              ),
 
-              // Title badge
-              Positioned(
-                top: 12,
-                left: 12,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(
-                    color: widget.color,
-                    borderRadius: BorderRadius.circular(16),
+          // Title badge
+          Positioned(
+            top: 12,
+            left: 12,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: widget.color,
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(widget.icon, color: Colors.white, size: 16),
+                  const SizedBox(width: 6),
+                  Text(
+                    widget.label,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(widget.icon, color: Colors.white, size: 16),
-                      const SizedBox(width: 6),
-                      Text(
-                        widget.label,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 12,
-                          fontWeight: FontWeight.w800,
-                        ),
+                ],
+              ),
+            ),
+          ),
+
+          // Play/pause control
+          ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: _controller,
+            builder: (context, value, child) {
+              if (!value.isInitialized) return const SizedBox.shrink();
+              return Positioned(
+                bottom: 16,
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: GestureDetector(
+                    onTap: _togglePlay,
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.25),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                    ],
+                      child: Icon(
+                        value.isPlaying
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        color: widget.color,
+                        size: 32,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-
-              // Play/pause control
-              ValueListenableBuilder<VideoPlayerValue>(
-                valueListenable: _controller,
-                builder: (context, value, child) {
-                  if (!value.isInitialized) return const SizedBox.shrink();
-                  return Positioned(
-                    bottom: 16,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: GestureDetector(
-                        onTap: _togglePlay,
-                        child: Container(
-                          width: 56,
-                          height: 56,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.25),
-                                blurRadius: 10,
-                                offset: const Offset(0, 3),
-                              ),
-                            ],
-                          ),
-                          child: Icon(
-                            value.isPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            color: widget.color,
-                            size: 32,
-                          ),
-                        ),
-                      ),
-                    ),
-                  );
-                },
-              ),
-            ],
+              );
+            },
           ),
-        ),
+        ],
       ),
     );
   }
