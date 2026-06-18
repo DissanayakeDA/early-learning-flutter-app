@@ -6,6 +6,8 @@ class ChatRoom {
     required this.id,
     required this.name,
     this.description,
+    this.profileImageUrl,
+    this.isGroup = true,
     required this.createdAt,
     required this.updatedAt,
     this.members = const [],
@@ -15,6 +17,8 @@ class ChatRoom {
   final String id;
   final String name;
   final String? description;
+  final String? profileImageUrl;
+  final bool isGroup;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<ChatMember> members;
@@ -25,6 +29,8 @@ class ChatRoom {
       id: json['id'] as String,
       name: json['name'] as String,
       description: json['description'] as String?,
+      profileImageUrl: json['profileImageUrl'] as String?,
+      isGroup: json['isGroup'] as bool? ?? true,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       members: (json['members'] as List<dynamic>?)

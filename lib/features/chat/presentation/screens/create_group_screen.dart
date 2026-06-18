@@ -4,7 +4,9 @@ import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 
 class CreateGroupScreen extends StatefulWidget {
-  const CreateGroupScreen({super.key});
+  const CreateGroupScreen({super.key, required this.currentUser});
+
+  final AuthUser currentUser;
 
   @override
   State<CreateGroupScreen> createState() => _CreateGroupScreenState();
@@ -16,23 +18,28 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
   final _descController = TextEditingController();
   final _chatService = ChatService();
 
-  List<AuthUser> _parents = [];
-  final Set<String> _selectedParentIds = {};
+  List<AuthUser> _members = [];
+  final Set<String> _selectedMemberIds = {};
   bool _loading = true;
   bool _submitting = false;
 
   @override
   void initState() {
     super.initState();
-    _fetchParents();
+    _fetchPotentialMembers();
   }
 
-  Future<void> _fetchParents() async {
+  Future<void> _fetchPotentialMembers() async {
     try {
-      final parents = await _chatService.getParents();
+      final List<AuthUser> members;
+      if (widget.currentUser.role == 'INSTITUTE_ADMIN') {
+        members = await _chatService.getPotentialTeachers();
+      } else {
+        members = await _chatService.getPotentialParents();
+      }
       if (mounted) {
         setState(() {
-          _parents = parents;
+          _members = members;
           _loading = false;
         });
       }
@@ -40,7 +47,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load parents: $e')),
+          SnackBar(content: Text('Failed to load potential members: $e')),
         );
       }
     }
@@ -48,9 +55,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
-    if (_selectedParentIds.isEmpty) {
+    if (_selectedMemberIds.isEmpty) {
+      final label = widget.currentUser.role == 'INSTITUTE_ADMIN' ? 'teacher' : 'parent';
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please select at least one parent')),
+        SnackBar(content: Text('Please select at least one $label')),
       );
       return;
     }
@@ -60,7 +68,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
       await _chatService.createGroup(
         name: _nameController.text,
         description: _descController.text,
-        memberUserIds: _selectedParentIds.toList(),
+        memberUserIds: _selectedMemberIds.toList(),
       );
       if (mounted) {
         Navigator.pop(context, true); // true indicates success
@@ -78,6 +86,10 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isAdmin = widget.currentUser.role == 'INSTITUTE_ADMIN';
+    final selectionLabel = isAdmin ? 'Select Teachers' : 'Select Parents';
+    final emptyLabel = isAdmin ? 'No teachers found.' : 'No parents found.';
+
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create Chat Group'),
@@ -122,31 +134,32 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                     child: Align(
                       alignment: Alignment.centerLeft,
                       child: Text(
-                        'Select Parents (${_selectedParentIds.length} selected)',
+                        '$selectionLabel (${_selectedMemberIds.length} selected)',
                         style: const TextStyle(
                             fontSize: 16, fontWeight: FontWeight.bold),
                       ),
                     ),
                   ),
                   Expanded(
-                    child: _parents.isEmpty
-                        ? const Center(child: Text('No parents found.'))
+                    child: _members.isEmpty
+                        ? Center(child: Text(emptyLabel))
                         : ListView.builder(
-                            itemCount: _parents.length,
+                            itemCount: _members.length,
                             itemBuilder: (context, index) {
-                              final parent = _parents[index];
+                              final member = _members[index];
                               final isSelected =
-                                  _selectedParentIds.contains(parent.id);
+                                  _selectedMemberIds.contains(member.id);
+                              final displayName = member.chatNickname ?? member.name;
                               return CheckboxListTile(
                                 value: isSelected,
-                                title: Text(parent.name),
-                                subtitle: Text(parent.email),
+                                title: Text(displayName),
+                                subtitle: Text(member.email),
                                 onChanged: (val) {
                                   setState(() {
                                     if (val == true) {
-                                      _selectedParentIds.add(parent.id);
+                                      _selectedMemberIds.add(member.id);
                                     } else {
-                                      _selectedParentIds.remove(parent.id);
+                                      _selectedMemberIds.remove(member.id);
                                     }
                                   });
                                 },

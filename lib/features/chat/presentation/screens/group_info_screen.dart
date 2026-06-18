@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 
+import '../../../../core/config/api_config.dart';
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/chat_room.dart';
@@ -86,6 +88,356 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
     }
   }
 
+  Future<void> _showAddMembersSheet({required bool addingTeachers}) async {
+    setState(() => _loading = true);
+    List<AuthUser> potentialList = [];
+    try {
+      if (addingTeachers) {
+        potentialList = await _chatService.getPotentialTeachers();
+      } else {
+        potentialList = await _chatService.getPotentialParents();
+      }
+      
+      // Filter out users who are already in the group
+      final currentMemberIds = _chatRoom?.members.map((m) => m.userId).toSet() ?? {};
+      potentialList = potentialList.where((u) => !currentMemberIds.contains(u.id)).toList();
+
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to load contacts: $e')),
+        );
+      }
+      setState(() => _loading = false);
+      return;
+    }
+
+    setState(() => _loading = false);
+
+    if (potentialList.isEmpty) {
+      if (mounted) {
+        showDialog(
+          context: context,
+          builder: (context) => AlertDialog(
+            title: const Text('Add Members'),
+            content: Text(addingTeachers
+                ? 'No new teachers available to add.'
+                : 'No new parents available to add.'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: const Text('OK'),
+              ),
+            ],
+          ),
+        );
+      }
+      return;
+    }
+
+    final selectedIds = <String>{};
+    if (mounted) {
+      final label = addingTeachers ? 'Teachers' : 'Parents';
+      await showModalBottomSheet(
+        context: context,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        ),
+        builder: (sheetContext) {
+          return StatefulBuilder(
+            builder: (context, setSheetState) {
+              return SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Add $label to Group',
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: potentialList.length,
+                          itemBuilder: (context, index) {
+                            final user = potentialList[index];
+                            final isSelected = selectedIds.contains(user.id);
+                            final displayName = user.chatNickname ?? user.name;
+                            return CheckboxListTile(
+                              value: isSelected,
+                              title: Text(displayName),
+                              subtitle: Text(user.email),
+                              onChanged: (val) {
+                                setSheetState(() {
+                                  if (val == true) {
+                                    selectedIds.add(user.id);
+                                  } else {
+                                    selectedIds.remove(user.id);
+                                  }
+                                });
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 50,
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF0D8B6F),
+                            foregroundColor: Colors.white,
+                          ),
+                           onPressed: selectedIds.isEmpty
+                              ? null
+                              : () async {
+                                  final messenger = ScaffoldMessenger.of(context);
+                                  Navigator.pop(sheetContext); // Close sheet
+                                  setState(() => _loading = true);
+                                  try {
+                                    await _chatService.addGroupMembers(
+                                      widget.chatRoomId,
+                                      selectedIds.toList(),
+                                    );
+                                    await _fetchInfo();
+                                    if (mounted) {
+                                      messenger.showSnackBar(
+                                        const SnackBar(
+                                          content: Text('Members added successfully.'),
+                                          backgroundColor: Color(0xFF0D8B6F),
+                                        ),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      messenger.showSnackBar(
+                                        SnackBar(content: Text('Failed to add members: $e')),
+                                      );
+                                    }
+                                    setState(() => _loading = false);
+                                  }
+                                },
+                          child: const Text(
+                            'Add Selected',
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          );
+        },
+      );
+    }
+  }
+
+  Future<void> _editGroupDetails() async {
+    final nameController = TextEditingController(text: _chatRoom?.name);
+    final descController = TextEditingController(text: _chatRoom?.description);
+    bool saving = false;
+
+    await showDialog(
+      context: context,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return AlertDialog(
+              backgroundColor: const Color(0xFF1E293B),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+              title: const Text(
+                'Edit Group Details',
+                style: TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.bold),
+              ),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  TextField(
+                    controller: nameController,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: const InputDecoration(
+                      labelText: 'Group Name',
+                      labelStyle: TextStyle(color: Color(0xFF38BDF8)),
+                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF38BDF8))),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: descController,
+                    style: const TextStyle(color: Colors.white),
+                    decoration: const InputDecoration(
+                      labelText: 'Description (Optional)',
+                      labelStyle: TextStyle(color: Color(0xFF38BDF8)),
+                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
+                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF38BDF8))),
+                    ),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+                ),
+                if (saving)
+                  const CircularProgressIndicator(color: Color(0xFF38BDF8))
+                else
+                  TextButton(
+                    onPressed: () async {
+                      final messenger = ScaffoldMessenger.of(context);
+                      final navigator = Navigator.of(dialogContext);
+                      final name = nameController.text.trim();
+                      if (name.isEmpty) {
+                        messenger.showSnackBar(
+                          const SnackBar(content: Text('Group name is required.')),
+                        );
+                        return;
+                      }
+
+                      setModalState(() {
+                        saving = true;
+                      });
+
+                      try {
+                        await _chatService.updateGroupInfo(
+                          widget.chatRoomId,
+                          name,
+                          descController.text.trim(),
+                        );
+                        await _fetchInfo();
+                        if (mounted) {
+                          navigator.pop();
+                        }
+                      } catch (e) {
+                        setModalState(() {
+                          saving = false;
+                        });
+                        if (mounted) {
+                          messenger.showSnackBar(
+                            SnackBar(content: Text('Failed to update group: $e')),
+                          );
+                        }
+                      }
+                    },
+                    child: const Text('Save', style: TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.bold)),
+                  ),
+              ],
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _deleteGroup() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Delete Group'),
+        content: const Text('Are you sure you want to permanently delete this group chat? This will remove all messages and members.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    setState(() => _loading = true);
+    try {
+      await _chatService.deleteGroup(widget.chatRoomId);
+      if (mounted) {
+        Navigator.pop(context);
+        Navigator.pop(context, true);
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to delete group: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _pickAndUploadProfileImage() async {
+    final picker = ImagePicker();
+    final XFile? file = await picker.pickImage(source: ImageSource.gallery);
+
+    if (file == null) return;
+
+    setState(() => _loading = true);
+    try {
+      final url = await _chatService.uploadMedia(
+        filepath: file.path,
+        filename: file.name,
+      );
+      
+      await _chatService.updateGroupProfileImage(widget.chatRoomId, url);
+      await _fetchInfo();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to update image: $e')),
+        );
+      }
+      setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _removeMember(AuthUser user) async {
+    final displayName = user.chatNickname ?? user.name;
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Remove Member'),
+        content: Text('Are you sure you want to remove $displayName from this group?'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm != true) return;
+
+    setState(() => _loading = true);
+    try {
+      await _chatService.removeGroupMember(widget.chatRoomId, user.id);
+      await _fetchInfo();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Successfully removed $displayName')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _loading = false);
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Failed to remove member: $e')),
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -98,19 +450,52 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
           ? const Center(child: CircularProgressIndicator())
           : _chatRoom == null
               ? const Center(child: Text('Group not found'))
-              : Column(
-                  children: [
-                    const SizedBox(height: 24),
-                    const CircleAvatar(
-                      radius: 40,
-                      backgroundColor: Color(0xFF0D8B6F),
-                      child: Icon(Icons.group, size: 40, color: Colors.white),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      _chatRoom!.name,
-                      style: const TextStyle(
-                          fontSize: 24, fontWeight: FontWeight.bold),
+              : (() {
+                  return Column(
+                    children: [
+                      const SizedBox(height: 24),
+                      Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: 40,
+                            backgroundColor: const Color(0xFF0D8B6F),
+                            backgroundImage: _chatRoom!.profileImageUrl != null
+                                ? NetworkImage('${ApiConfig.baseUrl.replaceAll('/api', '')}${_chatRoom!.profileImageUrl}')
+                                : null,
+                            child: _chatRoom!.profileImageUrl == null
+                                ? const Icon(Icons.group, size: 40, color: Colors.white)
+                                : null,
+                          ),
+                          if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: GestureDetector(
+                                onTap: _pickAndUploadProfileImage,
+                                child: const CircleAvatar(
+                                  radius: 14,
+                                  backgroundColor: Color(0xFFFF8F00),
+                                  child: Icon(Icons.camera_alt, size: 16, color: Colors.white),
+                                ),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: 16),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          _chatRoom!.name,
+                          style: const TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.bold),
+                        ),
+                        if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
+                          IconButton(
+                            icon: const Icon(Icons.edit, size: 18, color: Color(0xFF0D8B6F)),
+                            onPressed: _editGroupDetails,
+                          ),
+                      ],
                     ),
                     if (_chatRoom!.description != null)
                       Padding(
@@ -123,6 +508,46 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                       ),
                     const SizedBox(height: 24),
                     const Divider(),
+                    if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            if (widget.currentUser.role == 'INSTITUTE_ADMIN')
+                              Expanded(
+                                child: Padding(
+                                  padding: const EdgeInsets.only(right: 8.0),
+                                  child: OutlinedButton.icon(
+                                    icon: const Icon(Icons.add, size: 16),
+                                    label: const Text('Add Teacher', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: const Color(0xFF0D8B6F),
+                                      side: const BorderSide(color: Color(0xFF0D8B6F)),
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                    ),
+                                    onPressed: () => _showAddMembersSheet(addingTeachers: true),
+                                  ),
+                                ),
+                              ),
+                            Expanded(
+                              child: Padding(
+                                padding: EdgeInsets.only(left: widget.currentUser.role == 'INSTITUTE_ADMIN' ? 8.0 : 0.0),
+                                child: OutlinedButton.icon(
+                                  icon: const Icon(Icons.add, size: 16),
+                                  label: const Text('Add Member', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
+                                  style: OutlinedButton.styleFrom(
+                                    foregroundColor: const Color(0xFF0D8B6F),
+                                    side: const BorderSide(color: Color(0xFF0D8B6F)),
+                                    padding: const EdgeInsets.symmetric(vertical: 12),
+                                  ),
+                                  onPressed: () => _showAddMembersSheet(addingTeachers: false),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     Padding(
                       padding: const EdgeInsets.all(16.0),
                       child: Align(
@@ -143,45 +568,94 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                           if (user == null) return const SizedBox.shrink();
 
                           final isMe = user.id == widget.currentUser.id;
+                          final displayName = user.chatNickname ?? user.name;
+                          final canRemove = !isMe && (
+                            (widget.currentUser.role == 'INSTITUTE_ADMIN' &&
+                                (user.role == 'TEACHER' || user.role == 'PARENT')) ||
+                            (widget.currentUser.role == 'TEACHER' &&
+                                user.role == 'PARENT')
+                          );
                           return ListTile(
                             leading: CircleAvatar(
-                              child: Text(user.name[0].toUpperCase()),
+                              child: Text(displayName[0].toUpperCase()),
                             ),
-                            title: Text(isMe ? 'You' : user.name),
+                            title: Text(isMe ? 'You' : displayName),
                             subtitle: Text(user.role),
-                            trailing: member.role == 'ADMIN'
-                                ? const Chip(
-                                    label: Text('Admin',
-                                        style: TextStyle(fontSize: 10)),
-                                    backgroundColor: Color(0xFFE8F5E9),
-                                  )
-                                : null,
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Chip(
+                                  label: Text(
+                                    user.role == 'PARENT' ? 'Member' : 'Admin',
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      color: user.role == 'PARENT' ? Colors.blue : Colors.orange,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  backgroundColor: user.role == 'PARENT' ? Colors.blue.withValues(alpha: 0.1) : Colors.orange.withValues(alpha: 0.1),
+                                  side: BorderSide.none,
+                                  padding: EdgeInsets.zero,
+                                ),
+                                if (canRemove)
+                                  IconButton(
+                                    icon: const Icon(Icons.remove_circle_outline, color: Colors.red),
+                                    onPressed: () => _removeMember(user),
+                                  ),
+                              ],
+                            ),
                           );
                         },
                       ),
                     ),
                     Padding(
                       padding: const EdgeInsets.all(16.0),
-                      child: SizedBox(
-                        width: double.infinity,
-                        height: 50,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red[50],
-                            foregroundColor: Colors.red,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (widget.currentUser.role == 'INSTITUTE_ADMIN') ...[
+                            SizedBox(
+                              width: double.infinity,
+                              height: 50,
+                              child: ElevatedButton.icon(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: Colors.red[900],
+                                  foregroundColor: Colors.white,
+                                ),
+                                icon: const Icon(Icons.delete_forever),
+                                label: const Text(
+                                  'Delete Group',
+                                  style: TextStyle(
+                                      fontSize: 16, fontWeight: FontWeight.bold),
+                                ),
+                                onPressed: _deleteGroup,
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                          ],
+                          SizedBox(
+                            width: double.infinity,
+                            height: 50,
+                            child: ElevatedButton.icon(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.red[50],
+                                foregroundColor: Colors.red,
+                              ),
+                              icon: const Icon(Icons.exit_to_app),
+                              label: const Text(
+                                'Leave Group',
+                                style: TextStyle(
+                                    fontSize: 16, fontWeight: FontWeight.bold),
+                              ),
+                              onPressed: _leaveGroup,
+                            ),
                           ),
-                          icon: const Icon(Icons.exit_to_app),
-                          label: const Text(
-                            'Leave Group',
-                            style: TextStyle(
-                                fontSize: 16, fontWeight: FontWeight.bold),
-                          ),
-                          onPressed: _leaveGroup,
-                        ),
+                        ],
                       ),
                     ),
                   ],
-                ),
+                );
+              })(),
     );
   }
 }
