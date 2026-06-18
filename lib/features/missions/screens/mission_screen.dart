@@ -6,13 +6,17 @@ import '../widgets/finding_mission_widget.dart';
 import '../widgets/sorting_mission_widget.dart';
 import '../widgets/counting_mission_widget.dart';
 import '../widgets/drawing_mission_widget.dart';
-import '../widgets/gamification_overlay.dart';
+import '../widgets/memory_mission_widget.dart';
+import '../widgets/pattern_mission_widget.dart';
+import '../widgets/shadow_mission_widget.dart';
+import '../widgets/size_mission_widget.dart';
+import '../widgets/sharing_mission_widget.dart';
 import '../../themes/presentation/widgets/fairy_instruction.dart';
 
 class MissionScreen extends StatefulWidget {
   final MissionModel mission;
   
-  const MissionScreen({Key? key, required this.mission}) : super(key: key);
+  const MissionScreen({super.key, required this.mission});
 
   @override
   State<MissionScreen> createState() => _MissionScreenState();
@@ -20,7 +24,6 @@ class MissionScreen extends StatefulWidget {
 
 class _MissionScreenState extends State<MissionScreen> {
   double _progress = 0.0;
-  bool _isComplete = false;
   final GlobalKey<FairyInstructionState> _fairyKey = GlobalKey<FairyInstructionState>();
 
   String? _getInstructionAudio() {
@@ -70,39 +73,30 @@ class _MissionScreenState extends State<MissionScreen> {
         if (widget.mission.themeId == 'THEME_MARKET') {
           return 'audio/fairy_draw_market.mp3';
         }
-        return 'audio/fairy_draw_home.mp3'; // Fallback
+        return 'audio/fairy_draw_home.mp3';
+      case 'memory_game':
+        return 'audio/fairy_lets_play.mp3';
+      case 'pattern_game':
+        return 'audio/fairy_lets_play.mp3';
+      case 'shadow_game':
+        return 'audio/fairy_lets_play.mp3';
+      case 'size_game':
+        return 'audio/fairy_lets_play.mp3';
+      case 'sharing_game':
+        return 'audio/fairy_lets_play.mp3';
       default:
-        return 'audio/fairy_welcome_map.mp3'; // fallback
+        return 'audio/fairy_welcome_map.mp3';
     }
   }
 
   void _onProgressUpdated(double progress) {
-    if (_isComplete) return;
-    
     setState(() {
       _progress = progress;
     });
     // Removed auto-complete logic so individual missions can show their own popups
   }
 
-  void _onMissionComplete() {
-    setState(() {
-      _isComplete = true;
-    });
-    
-    // Show the success overlay with a small delay for dramatic effect
-    Future.delayed(const Duration(milliseconds: 500), () {
-      showDialog(
-        context: context,
-        barrierDismissible: false,
-        barrierColor: Colors.black54,
-        builder: (_) => const GamificationOverlay(),
-      ).then((_) {
-        // Return to map after overlay is dismissed
-        Navigator.of(context).pop();
-      });
-    });
-  }
+
 
   @override
   Widget build(BuildContext context) {
@@ -180,10 +174,10 @@ class _MissionScreenState extends State<MissionScreen> {
                                 color: Colors.amber,
                                 shape: BoxShape.circle,
                                 boxShadow: [
-                                  BoxShadow(color: Colors.black12, blurRadius: 6, offset: const Offset(0, 3)),
+                                  const BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
                                   if (value > 0)
                                     BoxShadow(
-                                      color: Colors.amberAccent.withOpacity(value), 
+                                      color: Colors.amberAccent.withValues(alpha: value), 
                                       blurRadius: 15 * value, 
                                       spreadRadius: 5 * value
                                     ),
@@ -253,6 +247,16 @@ class _MissionScreenState extends State<MissionScreen> {
         return CountingMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated, onError: () => _fairyKey.currentState?.playCustomAudio('audio/fairy_try_again.mp3'));
       case 'drawing_game':
         return DrawingMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated);
+      case 'memory_game':
+        return MemoryMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated, onError: () => _fairyKey.currentState?.playCustomAudio('audio/fairy_try_again.mp3'));
+      case 'pattern_game':
+        return PatternMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated, onError: () => _fairyKey.currentState?.playCustomAudio('audio/fairy_try_again.mp3'));
+      case 'shadow_game':
+        return ShadowMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated, onError: () => _fairyKey.currentState?.playCustomAudio('audio/fairy_try_again.mp3'));
+      case 'size_game':
+        return SizeMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated, onError: () => _fairyKey.currentState?.playCustomAudio('audio/fairy_try_again.mp3'));
+      case 'sharing_game':
+        return SharingMissionWidget(mission: widget.mission, onProgress: _onProgressUpdated);
       default:
         return Center(
           child: Column(

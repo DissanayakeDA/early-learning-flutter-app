@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
+import 'dart:math' as math;
 
+import '../../../core/localization/localized_text.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
@@ -38,25 +42,47 @@ class _ExplorerActivityPlayerScreenState
   late _ActivityPhase _phase;
   late final FlutterTts _tts;
 
+  void _setLandscape() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  void _setPortrait() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  }
+
   @override
   void initState() {
     super.initState();
     _phase = widget.activity.videoPaths.isNotEmpty
         ? _ActivityPhase.videoIntro
         : _ActivityPhase.mainActivity;
+    if (_phase == _ActivityPhase.videoIntro) {
+      _setLandscape();
+    } else {
+      _setPortrait();
+    }
     _tts = FlutterTts();
     _initTts();
   }
 
   Future<void> _initTts() async {
+    final lang = AppLanguageScope.code;
+    final ttsLang = switch (lang) {
+      'ta' => 'ta-IN',
+      'en' => 'en-US',
+      _ => 'si-LK',
+    };
     try {
-      final available = await _tts.isLanguageAvailable('si-LK');
-      await _tts.setLanguage(available ? 'si-LK' : 'si');
-    } catch (_) {
-      // Sinhala voice not available on this device - speak() will use
-      // whatever the platform default is.
-    }
-    await _tts.setSpeechRate(0.42);
+      final available = await _tts.isLanguageAvailable(ttsLang);
+      await _tts.setLanguage(available ? ttsLang : lang);
+    } catch (_) {}
+    await _tts.setSpeechRate(lang == 'si' ? 0.42 : 0.45);
     await _tts.setPitch(1.0);
     _tts.setCompletionHandler(() {
       if (mounted) setState(() => _speaking = false);
@@ -69,13 +95,18 @@ class _ExplorerActivityPlayerScreenState
       if (mounted) setState(() => _speaking = false);
     } else {
       setState(() => _speaking = true);
-      await _tts.speak(widget.activity.prompt);
+      await _tts.speak(widget.activity.prompt.current);
     }
   }
 
   @override
   void dispose() {
     _tts.stop();
+    // Restore portrait when returning to the zone list screen.
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 
@@ -85,6 +116,7 @@ class _ExplorerActivityPlayerScreenState
       setState(() => _videoIndex++);
       return;
     }
+    _setPortrait();
     final questions = widget.activity.data['videoQuestions'] as List?;
     setState(() {
       _phase = (questions != null && questions.isNotEmpty)
@@ -97,12 +129,15 @@ class _ExplorerActivityPlayerScreenState
 
   @override
   Widget build(BuildContext context) {
+    final resolved = resolveLocalizedData(widget.activity.data, context)
+        as Map<String, dynamic>;
+
     if (_phase == _ActivityPhase.videoIntro) {
       final videos = widget.activity.videoPaths;
       return _VideoIntroScreen(
         key: ValueKey(_videoIndex),
         videoPath: videos[_videoIndex],
-        title: widget.activity.title,
+        title: widget.activity.title.of(context),
         color: widget.color,
         stepIndex: _videoIndex,
         stepCount: videos.length,
@@ -112,8 +147,7 @@ class _ExplorerActivityPlayerScreenState
 
     if (_phase == _ActivityPhase.videoQuiz) {
       return _VideoQuizScreen(
-        questions: List<Map<String, dynamic>>.from(
-            widget.activity.data['videoQuestions']),
+        questions: List<Map<String, dynamic>>.from(resolved['videoQuestions']),
         color: widget.color,
         onDone: _onQuizDone,
       );
@@ -140,10 +174,10 @@ class _ExplorerActivityPlayerScreenState
                     onBack: () => Navigator.of(context).pop(),
                     onSpeak: _toggleSpeak,
                   ),
-                  Expanded(child: _activityBody()),
+                  Expanded(child: _activityBody(resolved)),
                   if (!isLandscape)
                     _ExplorerMascotBar(
-                      text: widget.activity.prompt,
+                      text: widget.activity.prompt.of(context),
                       color: widget.color,
                     ),
                 ],
@@ -156,41 +190,41 @@ class _ExplorerActivityPlayerScreenState
     );
   }
 
-  Widget _activityBody() {
+  Widget _activityBody(Map<String, dynamic> data) {
     switch (widget.activity.type) {
       case ExplorerActivityType.predictionExperiment:
         return _PredictionExperiment(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.sorting:
         return _SortingActivity(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.observationJournal:
         return _ObservationJournal(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.communityMatch:
         return _CommunityMatch(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.steamChallenge:
         return _SteamChallenge(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
       case ExplorerActivityType.ecoMission:
         return _EcoMission(
-          data: widget.activity.data,
+          data: data,
           color: widget.color,
           onCompleted: _showCompleted,
         );
@@ -198,6 +232,7 @@ class _ExplorerActivityPlayerScreenState
   }
 
   void _showCompleted() {
+    _ExplorerAudio.playActivityDone();
     setState(() => _completed = true);
   }
 
@@ -258,6 +293,9 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
     _controller = VideoPlayerController.asset(widget.videoPath);
     _initFuture = _controller.initialize().then((_) {
       _controller.addListener(_onUpdate);
+      if (AppLanguageScope.code != 'si') {
+        _controller.setVolume(0);
+      }
       if (mounted) {
         setState(() {});
         _controller.play();
@@ -323,7 +361,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
                           color: Colors.white54, size: 48),
                       const SizedBox(height: 12),
                       Text(
-                        'වීඩියෝව load වුණේ නැහැ\n${snap.error ?? ''}',
+                        '${_Ui.videoLoadFailed.of(context)}\n${snap.error ?? ''}',
                         textAlign: TextAlign.center,
                         style: const TextStyle(
                             color: Colors.white54, fontSize: 13),
@@ -333,7 +371,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
                 );
               }
               return GestureDetector(
-                onTap: _videoEnded ? null : _togglePlay,
+                onTap: _togglePlay,
                 child: SizedBox.expand(
                   child: FittedBox(
                     fit: BoxFit.cover,
@@ -366,21 +404,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
               ),
             ),
 
-          // Thin progress bar at bottom edge
-          if (initialized && !_videoEnded)
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 5,
-                backgroundColor: Colors.white24,
-                valueColor: AlwaysStoppedAnimation<Color>(widget.color),
-              ),
-            ),
-
-          // Small back button - top left
+          // Small back button — top left
           SafeArea(
             child: Align(
               alignment: Alignment.topLeft,
@@ -403,7 +427,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
             ),
           ),
 
-          // Step badge - top right (only shown for video sequences)
+          // Step badge — top right
           if (widget.stepCount > 1)
             SafeArea(
               child: Align(
@@ -430,46 +454,50 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
               ),
             ),
 
-          // Forward button - appears only after video ends
-          if (_videoEnded)
-            Center(
+          // Progress bar at bottom edge
+          if (initialized)
+            Positioned(
+              bottom: 0,
+              left: 0,
+              right: 0,
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 4,
+                backgroundColor: Colors.white24,
+                valueColor: AlwaysStoppedAnimation<Color>(widget.color),
+              ),
+            ),
+
+          // Circular next button — bottom left (covers Gemini overlay)
+          Positioned(
+            bottom: 2,
+            right: 52,
+            child: SafeArea(
               child: GestureDetector(
                 onTap: widget.onFinished,
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 36, vertical: 18),
+                  width: 56,
+                  height: 56,
                   decoration: BoxDecoration(
-                    color: widget.color,
-                    borderRadius: BorderRadius.circular(50),
+                    color: Colors.white,
+                    shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: widget.color.withValues(alpha: 0.55),
-                        blurRadius: 28,
-                        spreadRadius: 4,
+                        color: Colors.black.withValues(alpha: 0.25),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
                       ),
                     ],
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        widget.stepIndex < widget.stepCount - 1
-                            ? 'ඊළඟ වීඩියෝව'
-                            : 'ඉදිරියට යමු',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      const Icon(Icons.arrow_forward_rounded,
-                          color: Colors.white, size: 26),
-                    ],
+                  child: Icon(
+                    Icons.arrow_forward_rounded,
+                    color: widget.color,
+                    size: 28,
                   ),
                 ),
               ),
             ),
+          ),
         ],
       ),
     );
@@ -502,6 +530,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
     if (_advancing) return;
     setState(() => _correct = correct);
     if (correct) {
+      _ExplorerAudio.playCorrectBeep();
       _advancing = true;
       Future.delayed(const Duration(milliseconds: 900), () {
         if (!mounted) return;
@@ -512,11 +541,12 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
             _advancing = false;
           });
         } else {
+          _ExplorerAudio.playTaskDone();
           widget.onDone();
         }
       });
     } else {
-      // Wrong: show red feedback briefly, then unlock so kid can retry
+      _ExplorerAudio.playWrongBeep();
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (mounted) setState(() => _correct = null);
       });
@@ -539,7 +569,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
         automaticallyImplyLeading: false,
         toolbarHeight: isLandscape ? 48 : kToolbarHeight,
         title: ExplorerTitlePill(
-          text: 'වීඩියෝ ප්‍රශ්නය ${_index + 1}/${widget.questions.length}',
+          text: _Ui.videoQuestion(_index, widget.questions.length, context),
           color: widget.color,
           decoration: '🎬',
         ),
@@ -755,7 +785,7 @@ class _QuizQuestionGarden extends StatelessWidget {
                           borderRadius: BorderRadius.circular(999),
                         ),
                         child: Text(
-                          'ප්‍රශ්නය ${index + 1}/$total',
+                          _Ui.questionBadge(index, total, context),
                           style: TextStyle(
                             color: color,
                             fontSize: compact ? 11 : 12,
@@ -1009,8 +1039,8 @@ class _QuizFeedbackBubble extends StatelessWidget {
       ),
       child: Text(
         correct
-            ? '🌟 නියමයි! හරියටම හිතුවා!'
-            : '💛 තව ටිකක් හිතමු. නැවත උත්සාහ කරමු!',
+            ? _Ui.quizCorrect.of(context)
+            : _Ui.quizWrong.of(context),
         textAlign: TextAlign.center,
         style: TextStyle(
           color: color,
@@ -1118,7 +1148,7 @@ class _ExplorerTopBar extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              activity.title,
+              activity.title.of(context),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
@@ -1380,12 +1410,14 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
               ),
               _PrimaryButton(
                 color: widget.color,
-                label: done ? 'සාක්ෂි සුරකින්න' : 'ඊළඟ පරීක්ෂණය',
+                label: done ? _Ui.saveEvidence.of(context) : _Ui.nextExperiment.of(context),
                 enabled: _prediction != null && _observed != null,
                 onTap: () {
                   _evidence.add('${object['name']}: $_prediction → $_observed');
                   if (_index == objects.length - 1) {
-                    widget.onCompleted();
+                    _ExplorerAudio.playTaskDone();
+                    Future.delayed(
+                        const Duration(milliseconds: 1300), widget.onCompleted);
                   } else {
                     setState(() {
                       _index++;
@@ -1430,21 +1462,21 @@ class _ChoiceRow extends StatelessWidget {
           children: [
             Expanded(
               child: _PillChoice(
-                label: 'පාවෙයි',
+                label: _Ui.floatLabel.of(context),
                 emoji: '🛟',
-                selected: selected == 'පාවෙයි',
+                selected: selected == 'float',
                 color: color,
-                onTap: onSelected == null ? null : () => onSelected!('පාවෙයි'),
+                onTap: onSelected == null ? null : () => onSelected!('float'),
               ),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: _PillChoice(
-                label: 'ගිලෙයි',
+                label: _Ui.sinkLabel.of(context),
                 emoji: '⬇️',
-                selected: selected == 'ගිලෙයි',
+                selected: selected == 'sink',
                 color: color,
-                onTap: onSelected == null ? null : () => onSelected!('ගිලෙයි'),
+                onTap: onSelected == null ? null : () => onSelected!('sink'),
               ),
             ),
           ],
@@ -1501,17 +1533,22 @@ class _SortingActivityState extends State<_SortingActivity> {
           onAcceptWithDetails: (details) {
             final item = details.data;
             if (item['category'] == category['id']) {
+              _ExplorerAudio.playCorrectBeep();
               setState(() {
                 _sorted.add(item['_index'] as int);
-                _feedback = 'නියමයි! ${item['name']} හරි තැනට ගියා.';
+                _feedback = _Ui.sortCorrect(item['name'], context);
               });
               if (_sorted.length == _items.length) {
+                Future.delayed(const Duration(milliseconds: 500), () {
+                  _ExplorerAudio.playTaskDone();
+                });
                 Future.delayed(
-                    const Duration(milliseconds: 600), widget.onCompleted);
+                    const Duration(milliseconds: 1800), widget.onCompleted);
               }
             } else {
+              _ExplorerAudio.playWrongBeep();
               setState(() {
-                _feedback = 'තව ටිකක් හිතමු. ${item['name']} වෙන තැනකට යයි.';
+                _feedback = _Ui.sortWrong(item['name'], context);
               });
             }
           },
@@ -1595,8 +1632,8 @@ class _SortingActivityState extends State<_SortingActivity> {
     }
 
     final draggableChild = current == null
-        ? const Text('සියල්ල වර්ග කර අවසන්! 🌟',
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900))
+        ? Text(_Ui.allSorted.of(context),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900))
         : Draggable<Map<String, dynamic>>(
             data: {...current, '_index': currentIndex},
             feedback: Material(
@@ -1666,7 +1703,7 @@ class _SortingActivityState extends State<_SortingActivity> {
                           _DragPracticeHint(
                             color: widget.color,
                             compact: true,
-                            label: 'ඇදලා දමමු',
+                            label: _Ui.dragDrop.of(context),
                           ),
                           const SizedBox(height: 8),
                           Flexible(child: Center(child: draggableChild)),
@@ -1693,7 +1730,7 @@ class _SortingActivityState extends State<_SortingActivity> {
             _DragPracticeHint(
               color: widget.color,
               compact: constraints.maxHeight < 520,
-              label: 'කාඩ් එක අල්ලා කූඩයට ඇදන්න',
+              label: _Ui.dragHint.of(context),
             ),
             Expanded(child: Center(child: draggableChild)),
             SizedBox(
@@ -1942,7 +1979,7 @@ class _ObservationJournalState extends State<_ObservationJournal> {
               borderRadius: BorderRadius.circular(18),
             ),
             child: Text(
-              'දිනපොත: ${widget.data['reflection']}',
+              '${_Ui.diaryPrefix.of(context)} ${widget.data['reflection']}',
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
             ),
@@ -1950,9 +1987,13 @@ class _ObservationJournalState extends State<_ObservationJournal> {
           const SizedBox(height: 12),
           _PrimaryButton(
             color: widget.color,
-            label: 'නිරීක්ෂණය සුරකින්න',
+            label: _Ui.saveObservation.of(context),
             enabled: _selected != null,
-            onTap: widget.onCompleted,
+            onTap: () {
+              _ExplorerAudio.playTaskDone();
+              Future.delayed(
+                  const Duration(milliseconds: 1300), widget.onCompleted);
+            },
           ),
         ],
       ),
@@ -2016,12 +2057,17 @@ class _CommunityMatchState extends State<_CommunityMatch> {
           const SizedBox(height: 18),
           _PrimaryButton(
             color: widget.color,
-            label: _index == pairs.length - 1 ? 'සුරකින්න' : 'ඊළඟ',
+            label: _index == pairs.length - 1 ? _Ui.save.of(context) : _Ui.next.of(context),
             enabled: _selected != null,
             onTap: () {
               if (_selected == pair['place']) {
+                _ExplorerAudio.playCorrectBeep();
                 if (_index == pairs.length - 1) {
-                  widget.onCompleted();
+                  Future.delayed(const Duration(milliseconds: 500), () {
+                    _ExplorerAudio.playTaskDone();
+                  });
+                  Future.delayed(
+                      const Duration(milliseconds: 1800), widget.onCompleted);
                 } else {
                   setState(() {
                     _index++;
@@ -2029,8 +2075,9 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                   });
                 }
               } else {
+                _ExplorerAudio.playWrongBeep();
                 ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('නැවත උත්සාහ කරමු.')),
+                  SnackBar(content: Text(_Ui.tryAgain.of(context))),
                 );
               }
             },
@@ -2060,7 +2107,7 @@ class _SteamChallenge extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         _SectionCard(
-          title: 'අවශ්‍ය දේ',
+          title: _Ui.materialsTitle.of(context),
           icon: '🧰',
           children: materials.map((item) => '• $item').toList(),
         ),
@@ -2079,9 +2126,13 @@ class _SteamChallenge extends StatelessWidget {
         const SizedBox(height: 18),
         _PrimaryButton(
           color: color,
-          label: 'අභියෝගය සම්පූර්ණයි',
+          label: _Ui.challengeDone.of(context),
           enabled: true,
-          onTap: onCompleted,
+          onTap: () {
+            _ExplorerAudio.playTaskDone();
+            Future.delayed(
+                const Duration(milliseconds: 1300), onCompleted);
+          },
         ),
       ],
     );
@@ -2153,16 +2204,20 @@ class _EcoMissionState extends State<_EcoMission> {
             ),
           ),
           Text(
-            'පොරොන්දුව: ${widget.data['promise']}',
+            '${_Ui.promisePrefix.of(context)} ${widget.data['promise']}',
             textAlign: TextAlign.center,
             style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
           ),
           const SizedBox(height: 12),
           _PrimaryButton(
             color: widget.color,
-            label: 'පරිසර මෙහෙයුම සුරකින්න',
+            label: _Ui.saveEcoMission.of(context),
             enabled: _selectedUnsafe.containsAll(unsafeLabels),
-            onTap: widget.onCompleted,
+            onTap: () {
+              _ExplorerAudio.playTaskDone();
+              Future.delayed(
+                  const Duration(milliseconds: 1300), widget.onCompleted);
+            },
           ),
         ],
       ),
@@ -2412,14 +2467,14 @@ class _CompletionOverlay extends StatelessWidget {
                       const Text('🌟', style: TextStyle(fontSize: 70)),
                 ),
                 const SizedBox(height: 10),
-                const Text(
-                  'ගවේෂණ සාක්ෂි සුරැකුණා!',
+                Text(
+                  _Ui.evidenceSaved.of(context),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 8),
-                const Text(
-                  'නිරීක්ෂණය, අනුමානය සහ ක්‍රියාවලිය ප්‍රගතියට එක් වුණා.',
+                Text(
+                  _Ui.evidenceBody.of(context),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Color(0xFF5D6F68),
@@ -2431,7 +2486,7 @@ class _CompletionOverlay extends StatelessWidget {
                 const SizedBox(height: 18),
                 _PrimaryButton(
                   color: const Color(0xFF1B7F5A),
-                  label: 'හරි',
+                  label: _Ui.ok.of(context),
                   enabled: true,
                   onTap: onClose,
                 ),
@@ -2443,6 +2498,113 @@ class _CompletionOverlay extends StatelessWidget {
     );
   }
 }
+
+// ── Translated UI strings ─────────────────────────────────────────────────────
+
+class _Ui {
+  _Ui._();
+  static const quizCorrect = LocalizedText(
+    '🌟 නියමයි! හරියටම හිතුවා!',
+    ta: '🌟 அருமை! சரியாக யோசித்தீர்கள்!',
+    en: '🌟 Great! You got it right!',
+  );
+  static const quizWrong = LocalizedText(
+    '💛 තව ටිකක් හිතමු. නැවත උත්සාහ කරමු!',
+    ta: '💛 இன்னும் யோசிப்போம். மீண்டும் முயற்சிப்போம்!',
+    en: '💛 Let\'s think more. Try again!',
+  );
+  static const saveEvidence = LocalizedText('සාක්ෂි සුරකින්න', ta: 'சான்றுகளை சேமி', en: 'Save evidence');
+  static const nextExperiment = LocalizedText('ඊළඟ පරීක්ෂණය', ta: 'அடுத்த பரிசோதனை', en: 'Next experiment');
+  static const allSorted = LocalizedText('සියල්ල වර්ග කර අවසන්! 🌟', ta: 'எல்லாம் வகைப்படுத்தப்பட்டது! 🌟', en: 'All sorted! 🌟');
+  static const dragDrop = LocalizedText('ඇදලා දමමු', ta: 'இழுத்து போடு', en: 'Drag & drop');
+  static const dragHint = LocalizedText('කාඩ් එක අල්ලා කූඩයට ඇදන්න', ta: 'கார்டைப் பிடித்து கூடையில் இழுங்கள்', en: 'Hold the card and drag to the basket');
+  static const saveObservation = LocalizedText('නිරීක්ෂණය සුරකින්න', ta: 'அவதானிப்பை சேமி', en: 'Save observation');
+  static const save = LocalizedText('සුරකින්න', ta: 'சேமி', en: 'Save');
+  static const next = LocalizedText('ඊළඟ', ta: 'அடுத்தது', en: 'Next');
+  static const tryAgain = LocalizedText('නැවත උත්සාහ කරමු.', ta: 'மீண்டும் முயற்சிப்போம்.', en: 'Let\'s try again.');
+  static const challengeDone = LocalizedText('අභියෝගය සම්පූර්ණයි', ta: 'சவால் முடிந்தது', en: 'Challenge complete');
+  static const saveEcoMission = LocalizedText('පරිසර මෙහෙයුම සුරකින්න', ta: 'சுற்றுச்சூழல் பணியை சேமி', en: 'Save eco mission');
+  static const evidenceSaved = LocalizedText('ගවේෂණ සාක්ෂි සුරැකුණා!', ta: 'ஆய்வு சான்றுகள் சேமிக்கப்பட்டன!', en: 'Explorer evidence saved!');
+  static const evidenceBody = LocalizedText(
+    'නිරීක්ෂණය, අනුමානය සහ ක්‍රියාවලිය ප්‍රගතියට එක් වුණා.',
+    ta: 'அவதானிப்பு, ஊகம் மற்றும் செயல்முறை முன்னேற்றத்தில் சேர்ந்தன.',
+    en: 'Observation, prediction and process added to your progress.',
+  );
+  static const ok = LocalizedText('හරි', ta: 'சரி', en: 'OK');
+  static const videoLoadFailed = LocalizedText('වීඩියෝව load වුණේ නැහැ', ta: 'வீடியோ ஏற்றப்படவில்லை', en: 'Video failed to load');
+  static const diaryPrefix = LocalizedText('දිනපොත:', ta: 'நாட்குறிப்பு:', en: 'Diary:');
+  static const promisePrefix = LocalizedText('පොරොන්දුව:', ta: 'உறுதிமொழி:', en: 'Promise:');
+  static const materialsTitle = LocalizedText('අවශ්‍ය දේ', ta: 'தேவையானவை', en: 'Materials needed');
+  static const floatLabel = LocalizedText('පාවෙයි', ta: 'மிதக்கும்', en: 'Floats');
+  static const sinkLabel = LocalizedText('ගිලෙයි', ta: 'மூழ்கும்', en: 'Sinks');
+
+  static String videoQuestion(int index, int total, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'வீடியோ கேள்வி ${index + 1}/$total',
+      'en' => 'Video question ${index + 1}/$total',
+      _ => 'වීඩියෝ ප්‍රශ්නය ${index + 1}/$total',
+    };
+  }
+
+  static String questionBadge(int index, int total, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'கேள்வி ${index + 1}/$total',
+      'en' => 'Question ${index + 1}/$total',
+      _ => 'ප්‍රශ්නය ${index + 1}/$total',
+    };
+  }
+
+  static String sortCorrect(String name, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'அருமை! $name சரியான இடத்திற்கு சென்றது.',
+      'en' => 'Great! $name went to the right place.',
+      _ => 'නියමයි! $name හරි තැනට ගියා.',
+    };
+  }
+
+  static String sortWrong(String name, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'இன்னும் யோசிப்போம். $name வேறு இடத்திற்கு செல்லும்.',
+      'en' => 'Let\'s think more. $name goes somewhere else.',
+      _ => 'තව ටිකක් හිතමු. $name වෙන තැනකට යයි.',
+    };
+  }
+}
+
+// ── Explorer Audio Helper ─────────────────────────────────────────────────────
+
+class _ExplorerAudio {
+  static final _player = AudioPlayer();
+  static final _rand = math.Random();
+
+  // Tier 1 — quick beep for individual question right/wrong
+  static void playCorrectBeep() => _play('audio/correct.mp3');
+  static void playWrongBeep() => _play('audio/wrong.mp3');
+
+  // Tier 2 — celebratory voice when a full task is completed
+  //          (all items sorted, all quiz Qs answered, all pairs matched, etc.)
+  static const _taskDoneFiles = [
+    'audio/correct_ans_feed_01.mp3',
+  ];
+  static void playTaskDone() =>
+      _play(_taskDoneFiles[_rand.nextInt(_taskDoneFiles.length)]);
+
+  // Tier 3 — big celebration when the whole activity is finished
+  static void playActivityDone() => _play('audio/explorer_happy_feed.mp3');
+
+  static Future<void> _play(String assetPath) async {
+    try {
+      await _player.stop();
+      await _player.play(AssetSource(assetPath));
+    } catch (_) {}
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
 
 Color _darken(Color color, [double amount = 0.2]) {
   final hsv = HSVColor.fromColor(color);

@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
+import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidDeedsGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -61,7 +60,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_deeds_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -93,7 +92,6 @@ class _EidDeedsGameState extends State<EidDeedsGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -114,7 +112,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
         _showError = true;
         _errorMsg = '❌ අනේ! රණ්ඩු වීම නරක පුරුද්දක්! ❌';
       });
-      ThemeSounds.play('audio/eid_deeds_wrong.mp3');
+      ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 3000), () {
         if (mounted) setState(() => _showError = false);
@@ -130,10 +128,10 @@ class _EidDeedsGameState extends State<EidDeedsGame>
     });
 
     if (_isCompleted) {
-      ThemeSounds.play('audio/eid_deeds_completed.mp3');
+      ThemeSounds.play('audio/themes/eid_deeds_completed.mp3');
       _successCtrl.forward();
     } else {
-      ThemeSounds.play('audio/eid_deeds_correct.mp3');
+      ThemeSounds.play('audio/themes/eid_deeds_correct.mp3');
     }
   }
 
@@ -299,11 +297,11 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                             GestureDetector(
                               onTap: () {
                                 if (_isCompleted) {
-                                  ThemeSounds.play('audio/eid_deeds_completed.mp3');
+                                  ThemeSounds.play('audio/themes/eid_deeds_completed.mp3');
                                 } else if (_showError) {
-                                  ThemeSounds.play('audio/eid_deeds_wrong.mp3');
+                                  ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
                                 } else {
-                                  ThemeSounds.play('audio/eid_deeds_prompt.mp3');
+                                  ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
                                 }
                               },
                               child: Image.asset(
@@ -340,8 +338,8 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -370,40 +368,46 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                     width: double.infinity,
                     alignment: Alignment.center,
                     child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 52,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
+                        ? Stack(
+                            children: [
+                              AutoNavigateOverlay(
+                                  activity: widget.activity, module: widget.module),
+                              ScaleTransition(
+                                scale: _successAnim,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 52,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text(
+                                      'නියමයි! ඊළඟට යමු 🎉',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
-                                  );
-                                },
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text(
-                                  'නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber.shade500,
-                                  foregroundColor: const Color(0xFF311B92),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.amber.shade500,
+                                      foregroundColor: const Color(0xFF311B92),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      elevation: 6,
+                                    ),
                                   ),
-                                  elevation: 6,
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : Container(
                             padding: const EdgeInsets.symmetric(

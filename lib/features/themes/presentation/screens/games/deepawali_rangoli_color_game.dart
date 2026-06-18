@@ -1,11 +1,9 @@
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class DeepawaliRangoliColorGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -42,7 +40,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   void initState() {
     super.initState();
     _colors.shuffle(); // Shuffle the options
-    ThemeSounds.play('audio/deepawali_rangoli_color_prompt.mp3');
+    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -56,7 +54,6 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -77,7 +74,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      ThemeSounds.play('audio/deepawali_rangoli_color_completed.mp3');
+      ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
     } else {
       ThemeSounds.playWrongVoice();
     }
@@ -90,73 +87,33 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       appBar: AppBar(
         title: Text(widget.activity.title,
             style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+                fontWeight: FontWeight.w900,
+                fontSize: 20,
+                color: Colors.white,
+                shadows: [Shadow(color: Colors.black45, blurRadius: 4)])),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF8338EC), // Purple
-              Color(0xFFFF006E), // Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (_isCompleted) {
-                            ThemeSounds.play('audio/deepawali_rangoli_color_completed.mp3');
-                          } else {
-                            ThemeSounds.play('audio/deepawali_rangoli_color_prompt.mp3');
-                          }
-                        },
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (_isCompleted) {
+                    ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -168,11 +125,16 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Rangoli icon
-                      Icon(
-                        Icons.filter_vintage,
-                        size: 200,
-                        color: _isCompleted ? targetColor : Colors.white54,
+                      // Beautiful flower mandala emoji representing Rangoli
+                      ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          _isCompleted ? targetColor : Colors.white60,
+                          BlendMode.srcIn,
+                        ),
+                        child: const Text(
+                          '🏵️',
+                          style: TextStyle(fontSize: 200, fontFamily: 'Roboto'),
+                        ),
                       ),
                       if (_isCompleted)
                         ScaleTransition(
@@ -193,10 +155,19 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
+                      width: 3.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
                   child: _isCompleted
                       ? AutoNavigateOverlay(
@@ -208,18 +179,18 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                             return GestureDetector(
                               onTap: () => _onColorSelected(color),
                               child: Container(
-                                width: 80,
-                                height: 80,
+                                width: 76,
+                                height: 76,
                                 decoration: BoxDecoration(
                                   color: color,
                                   shape: BoxShape.circle,
                                   border:
-                                      Border.all(color: Colors.white, width: 4),
+                                      Border.all(color: Colors.white, width: 3.5),
                                   boxShadow: const [
                                     BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 8,
-                                        offset: Offset(0, 4))
+                                        color: Colors.black12,
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3))
                                   ],
                                 ),
                               ),

@@ -96,8 +96,59 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
 
   @override
   Widget build(BuildContext context) {
-    final Color mainColor = widget.isLocked ? Colors.grey.shade400 : Colors.orangeAccent;
-    final Color borderColor = widget.isLocked ? Colors.grey.shade600 : Colors.deepOrange;
+    final String themeId = widget.theme.themeId;
+
+    // Theme-specific colors and gradients
+    List<Color> gradientColors;
+    Color activeBorderColor;
+    Color labelTextColor;
+    Color labelBorderColor;
+    Color glowColor;
+
+    if (widget.isLocked) {
+      gradientColors = [Colors.grey.shade400, Colors.grey.shade500];
+      activeBorderColor = Colors.grey.shade600;
+      labelTextColor = Colors.grey.shade600;
+      labelBorderColor = Colors.grey.shade300.withValues(alpha: 0.5);
+      glowColor = Colors.black26;
+    } else {
+      switch (themeId) {
+        case 'THEME_HOME':
+          gradientColors = [const Color(0xFFFF7E5F), const Color(0xFFFEB47B)];
+          activeBorderColor = const Color(0xFFFF5722);
+          labelTextColor = const Color(0xFFD84315);
+          labelBorderColor = const Color(0xFFFFA07A).withValues(alpha: 0.8);
+          glowColor = const Color(0xFFFF7E5F).withValues(alpha: 0.65);
+          break;
+        case 'THEME_SCHOOL':
+          gradientColors = [const Color(0xFF2193B0), const Color(0xFF6DD5ED)];
+          activeBorderColor = const Color(0xFF0083B0);
+          labelTextColor = const Color(0xFF0083B0);
+          labelBorderColor = const Color(0xFF4DD0E1).withValues(alpha: 0.8);
+          glowColor = const Color(0xFF2193B0).withValues(alpha: 0.65);
+          break;
+        case 'THEME_VILLAGE':
+          gradientColors = [const Color(0xFF11998E), const Color(0xFF38EF7D)];
+          activeBorderColor = const Color(0xFF0F9B0F);
+          labelTextColor = const Color(0xFF0F9B0F);
+          labelBorderColor = const Color(0xFF81C784).withValues(alpha: 0.8);
+          glowColor = const Color(0xFF11998E).withValues(alpha: 0.65);
+          break;
+        case 'THEME_MARKET':
+          gradientColors = [const Color(0xFFF9D423), const Color(0xFFFF4E50)];
+          activeBorderColor = const Color(0xFFD32F2F);
+          labelTextColor = const Color(0xFFD32F2F);
+          labelBorderColor = const Color(0xFFFF8A80).withValues(alpha: 0.8);
+          glowColor = const Color(0xFFE91E63).withValues(alpha: 0.65);
+          break;
+        default:
+          gradientColors = [const Color(0xFFFFD54F), const Color(0xFFFF8A65)];
+          activeBorderColor = Colors.deepOrange;
+          labelTextColor = Colors.orange.shade800;
+          labelBorderColor = Colors.orange.shade200.withValues(alpha: 0.8);
+          glowColor = Colors.amber.withValues(alpha: 0.65);
+      }
+    }
 
     return GestureDetector(
       onTapDown: (widget.isLocked || _isAnimatingSparkle) ? null : (_) => setState(() => _isPressed = true),
@@ -132,51 +183,106 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
           children: [
             // Node Bubble
             Container(
-              width: 100,
-              height: 100,
+              width: 105,
+              height: 105,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: widget.isLocked ? Colors.grey.shade300 : Colors.white,
                 boxShadow: [
                   BoxShadow(
-                    color: widget.isLocked ? Colors.black26 : Colors.amber.withOpacity(0.6),
-                    blurRadius: widget.isLocked ? 10 : 20,
-                    spreadRadius: widget.isLocked ? 0 : 6,
+                    color: glowColor,
+                    blurRadius: widget.isLocked ? 10 : 22,
+                    spreadRadius: widget.isLocked ? 0 : 5,
                     offset: _isPressed ? const Offset(0, 2) : const Offset(0, 6),
                   ),
                 ],
-                gradient: widget.isLocked 
-                  ? null 
-                  : const LinearGradient(
-                      colors: [Color(0xFFFFD54F), Color(0xFFFF8A65)],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
+                gradient: LinearGradient(
+                  colors: gradientColors,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
               ),
               child: Container(
-                margin: EdgeInsets.all(widget.isLocked ? 6 : 8),
-                decoration: BoxDecoration(
+                margin: const EdgeInsets.all(6),
+                decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: widget.isLocked ? Colors.grey.shade200 : Colors.white,
+                  color: Colors.white,
                 ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
-                    // Icon
-                    Icon(
-                      widget.isLocked ? Icons.lock_rounded : Icons.star_rounded,
-                      size: 50,
-                      color: mainColor,
-                    ),
+                    // Icon / Image
+                    widget.isLocked
+                        ? Opacity(
+                            opacity: 0.45,
+                            child: ColorFiltered(
+                              colorFilter: const ColorFilter.matrix(<double>[
+                                0.2126, 0.7152, 0.0722, 0, 0,
+                                0.2126, 0.7152, 0.0722, 0, 0,
+                                0.2126, 0.7152, 0.0722, 0, 0,
+                                0,      0,      0,      1, 0,
+                              ]), // Grayscale filter
+                              child: Padding(
+                                padding: const EdgeInsets.all(8.0),
+                                child: Image.asset(
+                                  widget.theme.iconPath ?? '',
+                                  width: 58,
+                                  height: 58,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => Icon(
+                                    Icons.lock_rounded,
+                                    size: 45,
+                                    color: Colors.grey.shade500,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          )
+                        : Padding(
+                            padding: const EdgeInsets.all(8.0),
+                            child: Image.asset(
+                              widget.theme.iconPath ?? '',
+                              width: 62,
+                              height: 62,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.star_rounded,
+                                size: 55,
+                                color: Colors.amber,
+                              ),
+                            ),
+                          ),
+
+                    // Locked overlay badge
+                    if (widget.isLocked)
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.lock_rounded,
+                          size: 26,
+                          color: Colors.white,
+                        ),
+                      ),
+
                     // Level Indicator Badge
                     Positioned(
                       bottom: 0,
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                         decoration: BoxDecoration(
-                          color: borderColor,
+                          color: activeBorderColor,
                           borderRadius: BorderRadius.circular(12),
-                          boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black26, 
+                              blurRadius: 4, 
+                              offset: Offset(0, 2),
+                            )
+                          ],
                         ),
                         child: Text(
                           '${widget.index + 1}',
@@ -188,6 +294,7 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                         ),
                       ),
                     ),
+
                     // Tap sparkle overlay
                     if (_isAnimatingSparkle)
                       Positioned.fill(
@@ -208,12 +315,10 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                   decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(widget.isLocked ? 0.6 : 0.72),
+                    color: Colors.white.withValues(alpha: widget.isLocked ? 0.6 : 0.88),
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: widget.isLocked 
-                          ? Colors.grey.shade300.withOpacity(0.5) 
-                          : Colors.orange.shade200.withOpacity(0.8),
+                      color: labelBorderColor,
                       width: 2,
                     ),
                     boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
@@ -223,7 +328,7 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                     style: TextStyle(
                       fontWeight: FontWeight.w900,
                       fontSize: 16,
-                      color: widget.isLocked ? Colors.grey.shade600 : Colors.orange.shade800,
+                      color: labelTextColor,
                     ),
                   ),
                 ),
@@ -261,11 +366,11 @@ class NodeSparklePainter extends CustomPainter {
       // Colors are vibrant gold, orange, and amber accents
       final colorVal = rand.nextInt(3);
       if (colorVal == 0) {
-        paint.color = Colors.amberAccent.withOpacity(1.0 - progress);
+        paint.color = Colors.amberAccent.withValues(alpha: 1.0 - progress);
       } else if (colorVal == 1) {
-        paint.color = Colors.orangeAccent.withOpacity(1.0 - progress);
+        paint.color = Colors.orangeAccent.withValues(alpha: 1.0 - progress);
       } else {
-        paint.color = Colors.yellow.withOpacity(1.0 - progress);
+        paint.color = Colors.yellow.withValues(alpha: 1.0 - progress);
       }
       
       final double x = center.dx + math.cos(angle) * distance;
@@ -274,7 +379,7 @@ class NodeSparklePainter extends CustomPainter {
       // Draw glowing particle
       canvas.drawCircle(Offset(x, y), radius, paint);
       // Subtle smaller inner white core
-      canvas.drawCircle(Offset(x, y), radius * 0.4, Paint()..color = Colors.white.withOpacity(1.0 - progress));
+      canvas.drawCircle(Offset(x, y), radius * 0.4, Paint()..color = Colors.white.withValues(alpha: 1.0 - progress));
     }
   }
 

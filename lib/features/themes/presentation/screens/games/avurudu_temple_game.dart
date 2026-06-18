@@ -4,8 +4,6 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🛕 Temple Game (පන්සල් යමු) — Refactored to Flower Tray & Lamp Lighting
@@ -26,13 +24,15 @@ class AvuruduTempleGame extends StatefulWidget {
 class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
-  int _stage = 1; // 1: Prepare Flower Tray, 2: Light Clay Lamps
+  int _stage = 2; // 2: Light Clay Lamps
 
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+      final actualPath = path == 'audio/themes/avurudu_temple_wrong.mp3'
+          ? 'audio/wrong.mp3'
+          : path;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -50,9 +50,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   }
 
 
-  int _targetFlowerCount = 3;
-  List<int> _numberOptions = [];
-  final List<Map<String, dynamic>> _flowers = [];
+
 
   // Stage 2: Clay Lamps lighting state
   final List<bool> _lampsLit = [false, false, false];
@@ -74,27 +72,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   void initState() {
     super.initState();
     final random = math.Random();
-    _targetFlowerCount = random.nextInt(4) + 3; // 3 to 6
-    _numberOptions = [_targetFlowerCount];
-    while (_numberOptions.length < 3) {
-      int option = random.nextInt(6) + 2; // 2 to 7
-      if (!_numberOptions.contains(option)) {
-        _numberOptions.add(option);
-      }
-    }
-    _numberOptions.shuffle();
-
-    final flowerTypes = ['jasmine', 'lotus', 'araliya'];
-    final double radius = 70.0;
-    for (int i = 0; i < _targetFlowerCount; i++) {
-      final double angle =
-          (i * 2 * math.pi) / _targetFlowerCount - (math.pi / 2);
-      _flowers.add({
-        'type': flowerTypes[random.nextInt(flowerTypes.length)],
-        'angle': angle,
-        'radius': radius,
-      });
-    }
 
     // Initialize lamp count options
     _lampNumberOptions = [3];
@@ -107,15 +84,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     _lampNumberOptions.shuffle();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_temple_prompt.mp3');
-      _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
-        if (mounted && _stage == 1) {
-          setState(() {
-            _stage = 2;
-          });
-          _successCtrl.forward(from: 0);
-        }
-      });
+      _playAudio('audio/themes/avurudu_temple_prompt.mp3');
     });
 
     _brainBounce = AnimationController(
@@ -148,7 +117,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -169,7 +137,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _stage = 3;
         _showError = false;
       });
-      // Removed TTS speak to avoid robotic voice
+      _playAudio('audio/themes/avurudu_temple_stage3_prompt.mp3');
       _successCtrl.forward(from: 0);
     } else {
       setState(() {
@@ -177,7 +145,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         _errorMsg = '❌ අයියෝ වැරදියි! පහන් කීයක් තියෙනවද කියලා ආයෙත් බලමු!';
       });
       _shakeCtrl.forward(from: 0);
-      _playAudio('audio/avurudu_temple_wrong.mp3');
+      _playAudio('audio/themes/avurudu_temple_wrong.mp3');
       Future.delayed(const Duration(seconds: 3), () {
         if (mounted) {
           setState(() {
@@ -190,7 +158,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
 
   void _checkStage2Completion() {
     if (_lampsLit[0] && _lampsLit[1] && _lampsLit[2]) {
-      _playAudio('audio/avurudu_temple_completed.mp3');
+      _playAudio('audio/themes/avurudu_temple_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 8).then((_) {
         if (mounted) {
           setState(() {
@@ -198,6 +166,15 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
             widget.activity.isCompleted = true;
           });
           _successCtrl.forward();
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
         }
       });
     }
@@ -217,9 +194,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     if (_showError) {
       return _errorMsg;
     }
-    if (_stage == 1) {
-      return '🪷 මල් වට්ටියේ මල් කීයක් තියෙනවද ගණන් කරමු!';
-    } else if (_stage == 2) {
+    if (_stage == 2) {
       return '🪔 මේසය උඩ පහන් කීයක් තියෙනවද කියලා ගණන් කරලා, නිවැරදි අංකය තෝරන්න!';
     } else {
       return '🪔 නියමයි! පහන් තුනයි! දැන් ඉටිපන්දමෙන් පහන් පත්තු කරමු!';
@@ -276,111 +251,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                       child: Stack(
                         alignment: Alignment.center,
                         children: [
-                          if (_stage == 1) ...[
-                            // Stage 1: Wicker Flower Tray Preparing
-                            Positioned(
-                              top: 8,
-                              child: const Text(
-                                '🪷',
-                                style: TextStyle(fontSize: 32),
-                              ),
-                            ),
-
-                            // The Wicker Tray (මල් වට්ටිය)
-                            Positioned(
-                              top: 35,
-                              bottom: 10,
-                              left: 10,
-                              right: 10,
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: const RadialGradient(
-                                    colors: [
-                                      Color(0xFFF5F5F5),
-                                      Color(0xFFE0D4C3),
-                                      Color(0xFFD2B48C)
-                                    ],
-                                  ),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: const Color(0xFF8D6E63),
-                                      width: 6.0),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.15),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 5),
-                                    )
-                                  ],
-                                ),
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  children: [
-                                    // Inner wicker weave ring 1
-                                    Center(
-                                      child: Container(
-                                        width: size.width * 0.55,
-                                        height: size.width * 0.55,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: const Color(0xFF8D6E63)
-                                                .withValues(alpha: 0.25),
-                                            width: 2.0,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    // Inner wicker weave ring 2
-                                    Center(
-                                      child: Container(
-                                        width: size.width * 0.35,
-                                        height: size.width * 0.35,
-                                        decoration: BoxDecoration(
-                                          shape: BoxShape.circle,
-                                          border: Border.all(
-                                            color: const Color(0xFF8D6E63)
-                                                .withValues(alpha: 0.15),
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    // Scattered flowers in the tray
-                                    Positioned.fill(
-                                      child: Stack(
-                                        alignment: Alignment.center,
-                                        children: [
-                                          for (final flower in _flowers)
-                                            Transform.translate(
-                                              offset: Offset(
-                                                math.cos(flower['angle']
-                                                        as double) *
-                                                    (flower['radius']
-                                                        as double),
-                                                math.sin(flower['angle']
-                                                        as double) *
-                                                    (flower['radius']
-                                                        as double),
-                                              ),
-                                              child: Text(
-                                                _getFlowerEmoji(
-                                                    flower['type'] as String),
-                                                style: const TextStyle(
-                                                    fontSize: 70),
-                                              ),
-                                            ),
-                                        ],
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ] else ...[
-                            // Stage 2: Lighting Lamps
-
                             // Altar table with lamps
                             Positioned(
                               bottom: 15,
@@ -478,7 +348,6 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                 ),
                               ),
                             ),
-                          ],
                         ],
                       ),
                     ),
@@ -504,9 +373,9 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                       child: GestureDetector(
                         onTap: () {
                           if (_isCompleted) {
-                            _playAudio('audio/avurudu_temple_completed.mp3');
+                            _playAudio('audio/themes/avurudu_temple_completed.mp3');
                           } else {
-                            _playAudio('audio/avurudu_temple_prompt.mp3');
+                            _playAudio('audio/themes/avurudu_temple_prompt.mp3');
                           }
                         },
 
@@ -554,8 +423,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                       width: 1.5,
                                     ),
                                   ),
-                                  child: HighlightedTtsText(
-                                    text: _speechText,
+                                  child: Text(
+_speechText,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
@@ -626,13 +495,14 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                               ),
                             ),
                           )
-                        : _stage == 1
+                        : _stage == 2
                             ? Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
-                                children: _numberOptions
+                                children: _lampNumberOptions
                                     .map((num) => GestureDetector(
-                                          onTap: () => _onNumberSelected(num),
+                                          onTap: () =>
+                                              _onLampNumberSelected(num),
                                           child: Container(
                                             width: 70,
                                             height: 70,
@@ -640,7 +510,8 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                               color: Colors.white,
                                               shape: BoxShape.circle,
                                               border: Border.all(
-                                                  color: Colors.purple.shade200,
+                                                  color:
+                                                      Colors.amber.shade300,
                                                   width: 3),
                                               boxShadow: const [
                                                 BoxShadow(
@@ -653,50 +524,15 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                             child: Text('$num',
                                                 style: const TextStyle(
                                                     fontSize: 32,
-                                                    fontWeight: FontWeight.bold,
-                                                    color: Color(0xFF4A148C))),
+                                                    fontWeight:
+                                                        FontWeight.bold,
+                                                    color:
+                                                        Color(0xFF4A148C))),
                                           ),
                                         ))
                                     .toList(),
                               )
-                            : _stage == 2
-                                ? Row(
-                                    mainAxisAlignment:
-                                        MainAxisAlignment.spaceEvenly,
-                                    children: _lampNumberOptions
-                                        .map((num) => GestureDetector(
-                                              onTap: () =>
-                                                  _onLampNumberSelected(num),
-                                              child: Container(
-                                                width: 70,
-                                                height: 70,
-                                                decoration: BoxDecoration(
-                                                  color: Colors.white,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                      color:
-                                                          Colors.amber.shade300,
-                                                      width: 3),
-                                                  boxShadow: const [
-                                                    BoxShadow(
-                                                        color: Colors.black12,
-                                                        blurRadius: 4,
-                                                        offset: Offset(0, 3)),
-                                                  ],
-                                                ),
-                                                alignment: Alignment.center,
-                                                child: Text('$num',
-                                                    style: const TextStyle(
-                                                        fontSize: 32,
-                                                        fontWeight:
-                                                            FontWeight.bold,
-                                                        color:
-                                                            Color(0xFF4A148C))),
-                                              ),
-                                            ))
-                                        .toList(),
-                                  )
-                                : Column(
+                            : Column(
                                     children: [
                                       const SizedBox.shrink(),
                                       Expanded(

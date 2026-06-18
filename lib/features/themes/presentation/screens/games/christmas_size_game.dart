@@ -2,10 +2,9 @@ import 'package:flutter/material.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/christmas_decorations.dart';
 
 class ChristmasSizeGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -39,7 +38,7 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/christmas_size_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -53,7 +52,6 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -73,7 +71,7 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
       });
 
       if (_placedItems.every((item) => item != null)) {
-        ThemeSounds.playCorrectVoice();
+        ThemeSounds.play('audio/themes/christmas_size_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
@@ -93,22 +91,31 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
 
-        return Container(
-          width: 140, // max width to accommodate the biggest gift
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 110, // max width to accommodate the biggest gift nicely
           height: 180,
           alignment: Alignment.bottomCenter,
           decoration: BoxDecoration(
-            color: isHovering ? Colors.white54 : Colors.transparent,
+            color: isHovering ? Colors.white.withValues(alpha: 0.25) : Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
             border: Border(
-                bottom: BorderSide(
-                    color: const Color(0xFFFFD166), width: isHovering ? 5 : 2)),
+              bottom: BorderSide(
+                color: isHovering ? const Color(0xFFFFD166) : Colors.white60,
+                width: isHovering ? 5 : 2.5,
+              ),
+            ),
           ),
           child: placedSize != null
-              ? Text('🎁', style: TextStyle(fontSize: placedSize))
-              : const Padding(
-                  padding: EdgeInsets.only(bottom: 20),
+              ? Padding(
+                  padding: const EdgeInsets.only(bottom: 12.0),
+                  child: Text('🎁', style: TextStyle(fontSize: placedSize * 0.7)),
+                )
+              : Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
                   child: Icon(Icons.arrow_downward,
-                      color: Colors.white54, size: 40),
+                      color: isHovering ? const Color(0xFFFFD166) : Colors.white38,
+                      size: 34),
                 ),
         );
       },
@@ -122,69 +129,32 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+        title: Text(
+          widget.activity.title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            color: Colors.white,
+            shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF2A9D8F), // Pine Green
-              Color(0xFF1D3557), // Night Blue
-            ],
-          ),
-        ),
+      body: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              ChristmasInstructionCard(
+                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_size_prompt.mp3'),
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -210,8 +180,7 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
                         Center(
                           child: ScaleTransition(
                             scale: _successAnim,
-                            child: const Text('✨',
-                                style: TextStyle(fontSize: 150)),
+                            child: const Text('✨', style: TextStyle(fontSize: 150)),
                           ),
                         ),
                     ],
@@ -226,10 +195,19 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -240,25 +218,38 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
                             padding: const EdgeInsets.symmetric(horizontal: 20),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                              crossAxisAlignment: CrossAxisAlignment.center,
                               children: _itemsToPlace.map((sizeData) {
                                 return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16.0),
+                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                                   child: Draggable<double>(
                                     data: sizeData,
                                     feedback: Material(
                                       color: Colors.transparent,
-                                      child: Text('🎁',
-                                          style: TextStyle(fontSize: sizeData)),
+                                      child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.9)),
                                     ),
                                     childWhenDragging: Opacity(
                                       opacity: 0.3,
-                                      child: Text('🎁',
-                                          style: TextStyle(fontSize: sizeData)),
+                                      child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.7)),
                                     ),
-                                    child: Text('🎁',
-                                        style: TextStyle(fontSize: sizeData)),
+                                    child: Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: const Color(0xFFFFD166).withValues(alpha: 0.6),
+                                          width: 2,
+                                        ),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                              color: Colors.black12,
+                                              blurRadius: 6,
+                                              offset: Offset(0, 3))
+                                        ],
+                                      ),
+                                      child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.7)),
+                                    ),
                                   ),
                                 );
                               }).toList(),

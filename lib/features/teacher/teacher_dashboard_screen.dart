@@ -3,8 +3,14 @@ import 'package:flutter/material.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
+import '../auth/presentation/widgets/auth_background.dart';
+import '../auth/presentation/widgets/auth_card.dart';
+import '../auth/presentation/widgets/kid_button.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 import '../teacher_dashboard/presentation/screens/student_analysis_screen.dart';
 import 'teacher_roster_screen.dart';
+import '../chat/data/services/chat_service.dart';
+import '../chat/presentation/screens/notifications_screen.dart';
 
 /// Professional, commercial-style home screen for TEACHER accounts.
 ///
@@ -36,10 +42,12 @@ class _T {
 
 class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
+  final _chatService = ChatService();
 
   Teacher? _teacher;
   bool _loading = true;
   String? _error;
+  int _unreadCount = 0;
 
   @override
   void initState() {
@@ -55,8 +63,17 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     try {
       final teacher = await _authService.teacherMe();
       if (!mounted) return;
+
+      int unread = 0;
+      try {
+        unread = await _chatService.getUnreadNotificationCount();
+      } catch (e) {
+        debugPrint('Failed to load notification count: $e');
+      }
+
       setState(() {
         _teacher = teacher;
+        _unreadCount = unread;
         _loading = false;
       });
     } on AuthException catch (e) {
@@ -161,6 +178,57 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         actions: [
+          Stack(
+            children: [
+              IconButton(
+                tooltip: 'Notifications',
+                icon: const Icon(Icons.notifications_rounded),
+                onPressed: _loading || _teacher == null
+                    ? null
+                    : () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => NotificationsScreen(
+                              currentUser: AuthUser(
+                                id: _teacher!.id,
+                                name: _teacher!.name,
+                                email: _teacher!.email,
+                                role: 'TEACHER',
+                              ),
+                            ),
+                          ),
+                        );
+                        _load(); // Refresh unread count on pop
+                      },
+              ),
+              if (_unreadCount > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      '$_unreadCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             tooltip: 'Refresh',
             onPressed: _loading ? null : _load,
@@ -243,6 +311,25 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
           title: 'Edit capacity',
           subtitle: 'දරුවන් ගණන — set children you manage',
           onTap: _editChildren,
+        ),
+        const SizedBox(height: 16),
+        KidButton(
+          label: 'Group Chat  •  කතාබස්',
+          icon: Icons.chat_bubble_rounded,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatListScreen(
+                  currentUser: AuthUser(
+                    id: teacher.id,
+                    name: teacher.name,
+                    email: teacher.email,
+                    role: 'TEACHER',
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 22),
         const _SectionLabel(label: 'Contact details', sinhala: 'විස්තර'),

@@ -4,6 +4,7 @@ import 'dart:math';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
+import 'mission_instruction_card.dart';
 
 class HiddenItem {
   final String id;
@@ -30,7 +31,7 @@ class FindingMissionWidget extends StatefulWidget {
   final Function(double) onProgress;
   final Function(String)? playFairyAudio;
 
-  const FindingMissionWidget({Key? key, required this.mission, required this.onProgress, this.playFairyAudio}) : super(key: key);
+  const FindingMissionWidget({super.key, required this.mission, required this.onProgress, this.playFairyAudio});
 
   @override
   State<FindingMissionWidget> createState() => _FindingMissionWidgetState();
@@ -39,7 +40,6 @@ class FindingMissionWidget extends StatefulWidget {
 class _FindingMissionWidgetState extends State<FindingMissionWidget> {
   late List<HiddenItem> _items;
   late String _backgroundImage;
-  late String _instruction;
   double _globeTurns = 0.0;
   bool _isGlobeSpinning = false;
   bool _isBoatFloating = false;
@@ -58,7 +58,6 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
   void initState() {
     super.initState();
     if (widget.mission.themeId == 'THEME_SCHOOL') {
-      _instruction = "හැංගිලා තියෙන දේවල් හොයමු.";
       _backgroundImage = 'assets/images/finding_classroom.png';
       _items = [
         HiddenItem(id: 'pen', icon: Icons.edit_rounded, name: 'පෑන', position: const Offset(0.3, 0.5)),
@@ -69,7 +68,6 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
         HiddenItem(id: 'lamp', icon: Icons.light_rounded, name: 'ලාම්පුව', position: const Offset(0.8, 0.6)),
       ];
     } else if (widget.mission.themeId == 'THEME_VILLAGE') {
-      _instruction = "ගමේ හැංගිලා තියෙන දේවල් හොයාගන්න.";
       _backgroundImage = 'assets/images/village_finding_bg.png';
       _items = [
         HiddenItem(id: 'boat', emoji: '⛵', name: 'බෝට්ටුව', position: const Offset(0.88, 0.88)), // Moved to bottom right corner
@@ -80,7 +78,6 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
         HiddenItem(id: 'bucket', emoji: '🪣', name: 'බාල්දිය', position: const Offset(0.50, 0.70)),
       ];
     } else if (widget.mission.themeId == 'THEME_MARKET') {
-      _instruction = "පොළේ හැංගිලා තියෙන දේවල් හොයාගන්න.";
       _backgroundImage = 'assets/images/market_finding_bg.png';
       _items = [
         HiddenItem(id: 'fish', icon: Icons.set_meal_rounded, name: 'මාළු', position: const Offset(0.25, 0.68)),
@@ -90,7 +87,6 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
         HiddenItem(id: 'greens', icon: Icons.grass_rounded, name: 'පළා මිටිය', position: const Offset(0.38, 0.68)),
       ];
     } else {
-      _instruction = "දැන් හොඳින් බලලා දේවල් අඳුරගමු. රූපයේ හොයන්න දීලා තියෙන දේවල් ඔයා දැක්කා නම් විතරක් ඒවා උඩ ඔබන්න.";
       _backgroundImage = 'assets/images/cluttered_room_pink.png';
       _items = [
         HiddenItem(id: 'rabbit', imagePath: 'assets/images/home_find_rabbit.png', name: 'හාවා', position: const Offset(0.8, 0.1)),
@@ -100,6 +96,29 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
         HiddenItem(id: 'pen', imagePath: 'assets/images/home_find_pen.png', name: 'පෑන', position: const Offset(0.5, 0.6)),
       ];
     }
+  }
+
+  String get _instructionText {
+    switch (widget.mission.themeId) {
+      case 'THEME_SCHOOL':
+        return 'පන්ති කාමරේ හංගිලා ඇති දේ හොයමු 🏫\nහංගිලා තියෙන දේ ස්පර්ශ කරන්න!';
+      case 'THEME_VILLAGE':
+        return 'ගමේ හංගිලා ඇති දේ හොයමු 🌳\nහංගිලා තියෙන දේ ස්පර්ශ කරන්න!';
+      case 'THEME_MARKET':
+        return 'ගොවිපොළේ හංගිලා ඇති දේ හොයමු 🏪\nහංගිලා තියෙන දේ ස්පර්ශ කරන්න!';
+      default:
+        return 'කාමරේ හංගිලා ඇති දේ හොයමු 🏠\nහංගිලා තියෙන දේ ස්පර්ශ කරන්න!';
+    }
+  }
+
+  String get _audioPromptPath {
+    if (widget.mission.themeId == 'THEME_HOME' || 
+        (widget.mission.themeId != 'THEME_SCHOOL' && 
+         widget.mission.themeId != 'THEME_VILLAGE' && 
+         widget.mission.themeId != 'THEME_MARKET')) {
+      return 'audio/fairy_find_home_start.mp3';
+    }
+    return 'audio/fairy_finding_mission.mp3';
   }
 
   void _handleTap(int index) {
@@ -239,6 +258,17 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
               top: 0,
               child: MarketRoofAndGarlandOverlay(),
             ),
+          // Instruction card overlay at top
+          Positioned(
+            top: 0,
+            left: 0,
+            right: 0,
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            ),
+          ),
           LayoutBuilder(
             builder: (context, constraints) {
               return Stack(
@@ -255,22 +285,22 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: isSchool
-                          ? const Color(0xFF0D47A1).withOpacity(0.82) // Deep chalkboard blue sticker back
+                          ? const Color(0xFF0D47A1).withValues(alpha: 0.82) // Deep chalkboard blue sticker back
                           : ((isSchool || isMarket) 
-                              ? Colors.black.withOpacity(0.6) 
+                              ? Colors.black.withValues(alpha: 0.6) 
                               : (!isVillage 
-                                  ? Colors.amber.shade50.withOpacity(0.92) // Cozy warm background for Home
-                                  : Colors.white.withOpacity(0.9))),
+                                  ? Colors.amber.shade50.withValues(alpha: 0.92) // Cozy warm background for Home
+                                  : Colors.white.withValues(alpha: 0.9))),
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
                           color: isSchool 
-                              ? Colors.cyanAccent.withOpacity(0.9) // Glowing cyan sticker outline
+                              ? Colors.cyanAccent.withValues(alpha: 0.9) // Glowing cyan sticker outline
                               : (isMarket 
-                                  ? Colors.orangeAccent.withOpacity(0.8) 
+                                  ? Colors.orangeAccent.withValues(alpha: 0.8) 
                                   : (!isVillage 
-                                      ? const Color(0xFFFFB74D).withOpacity(0.75) // Golden glow
-                                      : Colors.pinkAccent.withOpacity(0.8))),
+                                      ? const Color(0xFFFFB74D).withValues(alpha: 0.75) // Golden glow
+                                      : Colors.pinkAccent.withValues(alpha: 0.8))),
                           blurRadius: 15,
                           spreadRadius: 2,
                         )
@@ -366,11 +396,11 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                                 height: size,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.9),
+                                  color: Colors.white.withValues(alpha: 0.9),
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.pinkAccent.withOpacity(0.8),
+                                      color: Colors.pinkAccent.withValues(alpha: 0.8),
                                       blurRadius: 15,
                                       spreadRadius: 2,
                                     )
@@ -484,10 +514,10 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                 decoration: BoxDecoration(
                   color: isSchool
-                      ? const Color(0xFF263238).withOpacity(0.92) // Blackboard slate plaque
+                      ? const Color(0xFF263238).withValues(alpha: 0.92) // Blackboard slate plaque
                       : ((isSchool || isVillage || isMarket) 
-                          ? const Color(0xFF1A237E).withOpacity(0.85) 
-                          : const Color(0xFF8D6E63).withOpacity(0.92)), // Wooden board counter for Home
+                          ? const Color(0xFF1A237E).withValues(alpha: 0.85) 
+                          : const Color(0xFF8D6E63).withValues(alpha: 0.92)), // Wooden board counter for Home
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(
                       color: isSchool
@@ -501,7 +531,7 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                         color: isSchool
                             ? Colors.black38
                             : ((isSchool || isVillage || isMarket) 
-                                ? Colors.cyanAccent.withOpacity(0.5) 
+                                ? Colors.cyanAccent.withValues(alpha: 0.5) 
                                 : Colors.black38), 
                         blurRadius: 10, 
                         spreadRadius: 2, 
@@ -533,7 +563,7 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
 // School theme custom classroom window with parallax clouds/birds
 
 class ClassroomWindowWithParallax extends StatefulWidget {
-  const ClassroomWindowWithParallax({Key? key}) : super(key: key);
+  const ClassroomWindowWithParallax({super.key});
 
   @override
   State<ClassroomWindowWithParallax> createState() => _ClassroomWindowWithParallaxState();
@@ -610,9 +640,9 @@ class _ClassroomWindowWithParallaxState extends State<ClassroomWindowWithParalla
                   Positioned(
                     left: cloud1X,
                     top: 10,
-                    child: Opacity(
+                    child: const Opacity(
                       opacity: 0.85,
-                      child: const Icon(Icons.cloud_rounded, color: Colors.white, size: 32),
+                      child: Icon(Icons.cloud_rounded, color: Colors.white, size: 32),
                     ),
                   ),
                   // Cloud 2
@@ -621,7 +651,7 @@ class _ClassroomWindowWithParallaxState extends State<ClassroomWindowWithParalla
                     top: 35,
                     child: Opacity(
                       opacity: 0.7,
-                      child: Icon(Icons.cloud_rounded, color: Colors.white.withOpacity(0.9), size: 22),
+                      child: Icon(Icons.cloud_rounded, color: Colors.white.withValues(alpha: 0.9), size: 22),
                     ),
                   ),
                   // Bird
@@ -679,12 +709,12 @@ class _ClassroomWindowWithParallaxState extends State<ClassroomWindowWithParalla
 // Gold coins sparkle dispersion animation
 class CoinSparkleWidget extends StatelessWidget {
   final double progress; // 0.0 to 1.0
-  const CoinSparkleWidget({Key? key, required this.progress}) : super(key: key);
+  const CoinSparkleWidget({super.key, required this.progress});
 
   @override
   Widget build(BuildContext context) {
     // 8 coins radiating outwards
-    final count = 8;
+    const count = 8;
     return Stack(
       clipBehavior: Clip.none,
       children: List.generate(count, (i) {
@@ -717,11 +747,11 @@ class CoinSparkleWidget extends StatelessWidget {
 
 // Market thatched roof and mango garland overlay
 class MarketRoofAndGarlandOverlay extends StatelessWidget {
-  const MarketRoofAndGarlandOverlay({Key? key}) : super(key: key);
+  const MarketRoofAndGarlandOverlay({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       height: 60,
       width: double.infinity,
       child: CustomPaint(
@@ -761,7 +791,7 @@ class MarketRoofPainter extends CustomPainter {
 
     // Draw some straw texture lines inside the roof canopy
     final strawPaint = Paint()
-      ..color = const Color(0xFFCD853F).withOpacity(0.4)
+      ..color = const Color(0xFFCD853F).withValues(alpha: 0.4)
       ..strokeWidth = 1.5;
     for (double x = 10; x < size.width; x += 15) {
       canvas.drawLine(Offset(x, 0), Offset(x - 5, 18), strawPaint);

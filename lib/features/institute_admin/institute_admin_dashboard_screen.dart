@@ -4,7 +4,11 @@ import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/kid_text_field.dart';
+import '../auth/presentation/widgets/kid_button.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 import '../teacher/teacher_roster_screen.dart';
+import '../chat/data/services/chat_service.dart';
+import '../chat/presentation/screens/notifications_screen.dart';
 
 /// Home screen for INSTITUTE_ADMIN accounts: onboard teachers for their own
 /// institute and manage the student roster (the spreadsheet a super admin used
@@ -40,11 +44,13 @@ class _T {
 class _InstituteAdminDashboardScreenState
     extends State<InstituteAdminDashboardScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
+  final _chatService = ChatService();
 
   AuthUser? _admin;
   List<Teacher>? _teachers;
   bool _loading = true;
   String? _error;
+  int _unreadCount = 0;
 
   @override
   void initState() {
@@ -60,10 +66,19 @@ class _InstituteAdminDashboardScreenState
     try {
       final admin = await _authService.me();
       final teachers = await _authService.listTeachers();
+      
+      int unread = 0;
+      try {
+        unread = await _chatService.getUnreadNotificationCount();
+      } catch (e) {
+        debugPrint('Failed to load notification count: $e');
+      }
+
       if (!mounted) return;
       setState(() {
         _admin = admin;
         _teachers = teachers;
+        _unreadCount = unread;
         _loading = false;
       });
     } on AuthException catch (e) {
@@ -166,6 +181,50 @@ class _InstituteAdminDashboardScreenState
           style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         actions: [
+          Stack(
+            children: [
+              IconButton(
+                tooltip: 'Notifications',
+                icon: const Icon(Icons.notifications_rounded),
+                onPressed: _loading || _admin == null
+                    ? null
+                    : () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => NotificationsScreen(currentUser: _admin!),
+                          ),
+                        );
+                        _load(); // Refresh unread count on pop
+                      },
+              ),
+              if (_unreadCount > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      '$_unreadCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             tooltip: 'Refresh',
             onPressed: _loading ? null : _load,
@@ -251,6 +310,20 @@ class _InstituteAdminDashboardScreenState
           title: 'Student roster',
           subtitle: 'සිසු ලැයිස්තුව — upload & view enrolment',
           onTap: _openRoster,
+        ),
+        const SizedBox(height: 16),
+        KidButton(
+          label: 'Group Chat  •  කතාබස්',
+          icon: Icons.chat_bubble_rounded,
+          onPressed: () {
+            if (_admin != null) {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => ChatListScreen(currentUser: _admin!),
+                ),
+              );
+            }
+          },
         ),
         const SizedBox(height: 22),
         const _SectionLabel(label: 'Teachers', sinhala: 'ගුරුවරු'),

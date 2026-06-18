@@ -17,7 +17,7 @@ dependencies:
   vibration: ^2.0.0
   flutter_svg: ^2.0.10
   http: ^1.2.2
-  shared_preferences: ^2.3.2
+  shared_preferences: ^2.5.5
   lottie: ^3.3.3
   video_player: ^2.11.1
   isar: ^3.1.0+1
@@ -28,6 +28,8 @@ dependencies:
   audioplayers: ^6.7.1
   file_picker: ^11.0.2
   confetti: ^0.8.0
+  socket_io_client: ^3.1.6
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -58,6 +60,7 @@ flutter:
     - assets/images/story_09/
     - assets/icons/
     - assets/audio/
+    - assets/audio/themes/
     - assets/audio/story_01/
     - assets/audio/story_01/sinhala/
     - assets/audio/story_01/tamil/

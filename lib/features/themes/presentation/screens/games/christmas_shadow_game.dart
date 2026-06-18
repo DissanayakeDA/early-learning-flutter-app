@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/christmas_decorations.dart';
 
 class ChristmasShadowGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -49,7 +48,7 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
       _matched[key] = false;
     }
 
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/christmas_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -63,7 +62,6 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -81,7 +79,7 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
     });
 
     if (_matched.values.every((m) => m)) {
-      ThemeSounds.playCorrectVoice();
+      ThemeSounds.play('audio/themes/christmas_shadow_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
@@ -96,186 +94,142 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
+        title: Text(
+          widget.activity.title,
+          style: const TextStyle(
+            fontWeight: FontWeight.w900,
+            fontSize: 20,
+            color: Colors.white,
+            shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
+          ),
+        ),
         backgroundColor: Colors.transparent,
         elevation: 0,
         iconTheme: const IconThemeData(color: Colors.white),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF2A9D8F), // Pine Green
-              Color(0xFF1D3557), // Night Blue
-            ],
-          ),
-        ),
+      body: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
+              ChristmasInstructionCard(
+                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_shadow_prompt.mp3'),
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
+                ),
+              ),
+
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
                   child: Row(
                     children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
+                      // Draggables (Colored items)
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: _shuffledDraggables.map((item) {
+                            if (_matched[item]!) {
+                              return const SizedBox(height: 70, width: 70); // Empty space if matched
+                            }
+                            return Draggable<String>(
+                              data: item,
+                              onDraggableCanceled: (_, __) => ThemeSounds.playWrongVoice(),
+                              feedback: Material(
+                                color: Colors.transparent,
+                                child: Text(item, style: const TextStyle(fontSize: 80)),
+                              ),
+                              childWhenDragging: Opacity(
+                                opacity: 0.2,
+                                child: Text(item, style: const TextStyle(fontSize: 60)),
+                              ),
+                              child: Container(
+                                width: 74,
+                                height: 74,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: const Color(0xFFFFD166),
+                                    width: 2.5,
+                                  ),
+                                  boxShadow: const [
+                                    BoxShadow(
+                                        color: Colors.black26,
+                                        blurRadius: 8,
+                                        offset: Offset(0, 4))
+                                  ],
+                                ),
+                                child: Center(
+                                  child: Text(item, style: const TextStyle(fontSize: 44)),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+
+                      // DragTargets (Shadows)
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: _shuffledTargets.map((item) {
+                            final isMatched = _matched[item]!;
+                            return DragTarget<String>(
+                              onWillAcceptWithDetails: (details) => details.data == item,
+                              onAcceptWithDetails: (details) => _onMatch(item),
+                              builder: (context, candidateData, rejectedData) {
+                                final isHovering = candidateData.isNotEmpty;
+                                return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 200),
+                                  width: 74,
+                                  height: 74,
+                                  decoration: BoxDecoration(
+                                    color: isMatched
+                                        ? Colors.white
+                                        : Colors.black.withValues(alpha: isHovering ? 0.65 : 0.4),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(
+                                      color: isMatched
+                                          ? const Color(0xFFFFD166)
+                                          : (isHovering ? Colors.white : Colors.white30),
+                                      width: isMatched || isHovering ? 3.5 : 2,
+                                    ),
+                                    boxShadow: isMatched
+                                        ? [
+                                            BoxShadow(
+                                                color: const Color(0xFFFFD166).withValues(alpha: 0.6),
+                                                blurRadius: 12,
+                                                spreadRadius: 1)
+                                          ]
+                                        : [],
+                                  ),
+                                  child: Center(
+                                    child: isMatched
+                                        ? Text(item, style: const TextStyle(fontSize: 44))
+                                        : ColorFiltered(
+                                            colorFilter: const ColorFilter.mode(
+                                              Colors.black,
+                                              BlendMode.srcIn,
+                                            ),
+                                            child: Text(item, style: const TextStyle(fontSize: 44)),
+                                          ),
+                                  ),
+                                );
+                              },
+                            );
+                          }).toList(),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-
-              Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      children: [
-                        // Draggables (Colored items)
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: _shuffledDraggables.map((item) {
-                              if (_matched[item]!) {
-                                return const SizedBox(
-                                    height: 80,
-                                    width: 80); // Empty space if matched
-                              }
-                              return Draggable<String>(
-                                data: item,
-                                onDraggableCanceled: (_, __) =>
-                                    ThemeSounds.playWrongVoice(),
-                                feedback: Material(
-                                  color: Colors.transparent,
-                                  child: Text(item,
-                                      style: const TextStyle(fontSize: 80)),
-                                ),
-                                childWhenDragging: Opacity(
-                                  opacity: 0.3,
-                                  child: Text(item,
-                                      style: const TextStyle(fontSize: 70)),
-                                ),
-                                child: Container(
-                                  width: 80,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 8,
-                                          offset: Offset(0, 4))
-                                    ],
-                                  ),
-                                  child: Center(
-                                    child: Text(item,
-                                        style: const TextStyle(fontSize: 50)),
-                                  ),
-                                ),
-                              );
-                            }).toList(),
-                          ),
-                        ),
-
-                        // DragTargets (Shadows)
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            children: _shuffledTargets.map((item) {
-                              final isMatched = _matched[item]!;
-                              return DragTarget<String>(
-                                onWillAcceptWithDetails: (details) =>
-                                    details.data == item,
-                                onAcceptWithDetails: (details) =>
-                                    _onMatch(item),
-                                builder:
-                                    (context, candidateData, rejectedData) {
-                                  return Container(
-                                    width: 80,
-                                    height: 80,
-                                    decoration: BoxDecoration(
-                                      color: isMatched
-                                          ? Colors.white
-                                          : Colors.black.withValues(alpha: 0.4),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: isMatched
-                                            ? const Color(0xFFFFD166)
-                                            : Colors.white24,
-                                        width: 3,
-                                      ),
-                                      boxShadow: isMatched
-                                          ? const [
-                                              BoxShadow(
-                                                  color: Color(0xFFFFD166),
-                                                  blurRadius: 10)
-                                            ]
-                                          : [],
-                                    ),
-                                    child: Center(
-                                      child: isMatched
-                                          ? Text(item,
-                                              style:
-                                                  const TextStyle(fontSize: 50))
-                                          : ColorFiltered(
-                                              colorFilter:
-                                                  const ColorFilter.mode(
-                                                Colors.black,
-                                                BlendMode.srcIn,
-                                              ),
-                                              child: Text(item,
-                                                  style: const TextStyle(
-                                                      fontSize: 50)),
-                                            ),
-                                    ),
-                                  );
-                                },
-                              );
-                            }).toList(),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
               if (isCompleted)
                 AutoNavigateOverlay(
                   activity: widget.activity,

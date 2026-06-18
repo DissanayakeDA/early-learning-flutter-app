@@ -2,9 +2,8 @@ import 'package:flutter/material.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
+import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class EidMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -53,7 +52,7 @@ class _EidMoonGameState extends State<EidMoonGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/eid_moon_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -93,7 +92,6 @@ class _EidMoonGameState extends State<EidMoonGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _glowCtrl.dispose();
     _shakeCtrl.dispose();
     _brainBounce.dispose();
@@ -107,7 +105,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       _foundMoon = true;
       _showError = false;
     });
-    ThemeSounds.play('audio/eid_moon_completed.mp3');
+    ThemeSounds.play('audio/themes/eid_moon_completed.mp3');
     _successCtrl.forward();
   }
 
@@ -117,7 +115,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       _showError = true;
       _errorMsg = '❌ අයියෝ! ඒ "${item['label']}" නෙවෙයි! අඩ හඳ හොයමු!';
     });
-    ThemeSounds.play('audio/eid_moon_wrong.mp3');
+    ThemeSounds.play('audio/themes/eid_moon_wrong.mp3');
     _shakeCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) setState(() => _showError = false);
@@ -266,11 +264,11 @@ class _EidMoonGameState extends State<EidMoonGame>
                             GestureDetector(
                               onTap: () {
                                 if (_foundMoon) {
-                                  ThemeSounds.play('audio/eid_moon_completed.mp3');
+                                  ThemeSounds.play('audio/themes/eid_moon_completed.mp3');
                                 } else if (_showError) {
-                                  ThemeSounds.play('audio/eid_moon_wrong.mp3');
+                                  ThemeSounds.play('audio/themes/eid_moon_wrong.mp3');
                                 } else {
-                                  ThemeSounds.play('audio/eid_moon_prompt.mp3');
+                                  ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
                                 }
                               },
                               child: Image.asset(
@@ -307,8 +305,8 @@ class _EidMoonGameState extends State<EidMoonGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -337,40 +335,46 @@ class _EidMoonGameState extends State<EidMoonGame>
                     width: double.infinity,
                     alignment: Alignment.center,
                     child: _foundMoon
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 56,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
+                        ? Stack(
+                            children: [
+                              AutoNavigateOverlay(
+                                  activity: widget.activity, module: widget.module),
+                              ScaleTransition(
+                                scale: _successAnim,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 56,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text(
+                                      'නියමයි! ඊළඟට යමු 🎉',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
-                                  );
-                                },
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text(
-                                  'නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber.shade500,
-                                  foregroundColor: const Color(0xFF1E3C72),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.amber.shade500,
+                                      foregroundColor: const Color(0xFF1E3C72),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      elevation: 6,
+                                    ),
                                   ),
-                                  elevation: 6,
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : Container(
                             padding: const EdgeInsets.symmetric(

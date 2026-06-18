@@ -3,8 +3,6 @@ import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import 'vesak_grand_finale_screen.dart';
 import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
@@ -40,7 +38,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/fairy_lets_play.mp3');
+    ThemeSounds.play('audio/themes/vesak_sharing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -54,7 +52,6 @@ class _VesakSharingGameState extends State<VesakSharingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -131,7 +128,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/fairy_lets_play.mp3'),
+                        onTap: () => ThemeSounds.play('audio/themes/vesak_sharing_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -140,8 +137,8 @@ class _VesakSharingGameState extends State<VesakSharingGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
