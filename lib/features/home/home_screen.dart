@@ -243,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onLittleExplorer: () => _open(
                           const LittleExplorerMapScreen(),
-                          landscape: true,
+                          landscape: false,
                         ),
                       ),
                     ),

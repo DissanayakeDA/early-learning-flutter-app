@@ -57,6 +57,23 @@ extension LocalizedTextList on List<LocalizedText> {
       map((t) => t.of(context)).toList(growable: false);
 }
 
+/// Recursively walks a nested data structure (Map / List / LocalizedText) and
+/// resolves every [LocalizedText] to a plain [String] for the current locale.
+/// Non-LocalizedText leaves (bool, int, String, etc.) pass through unchanged.
+dynamic resolveLocalizedData(dynamic value, BuildContext context) {
+  if (value is LocalizedText) return value.of(context);
+  if (value is Map) {
+    return <String, dynamic>{
+      for (final e in value.entries)
+        e.key.toString(): resolveLocalizedData(e.value, context),
+    };
+  }
+  if (value is List) {
+    return value.map((v) => resolveLocalizedData(v, context)).toList();
+  }
+  return value;
+}
+
 /// Process-wide holder for the active language code, so non-widget code can
 /// resolve [LocalizedText] without a [BuildContext]. The single writer is the
 /// language controller (and app startup); never mutate this from UI code.
