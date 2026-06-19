@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -15,6 +16,27 @@ import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
 
+const _kIntroSubtitle = LocalizedText(
+  'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?',
+  ta: 'மாம்பழங்களை எண்ணுவோம். எத்தனை மாம்பழங்கள் இருக்கின்றன?',
+  en: "Let's count the mangoes. How many mangoes are there?",
+);
+const _kSuccessSubtitle = LocalizedText(
+  'හරිම හොඳයි! අඹ හතයි.',
+  ta: 'மிகவும் நன்று! ஏழு மாம்பழங்கள்.',
+  en: 'Very good! Seven mangoes.',
+);
+const _kRetrySubtitle = LocalizedText(
+  'තව වරක් ගණන් කරමු.',
+  ta: 'மீண்டும் எண்ணுவோம்.',
+  en: "Let's count again.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🥭 අඹ ගණන් කරමු',
+  ta: '🥭 மாம்பழங்களை எண்ணுவோம்',
+  en: '🥭 Count Mangoes',
+);
+
 class CountMangoScene extends StatefulWidget {
   const CountMangoScene({super.key});
 
@@ -25,7 +47,7 @@ class CountMangoScene extends StatefulWidget {
 class _CountMangoSceneState extends State<CountMangoScene>
     with TickerProviderStateMixin {
   final int _correctCount = 7;
-  String _subtitle = 'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?';
+  String _subtitle = _kIntroSubtitle.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
   bool _showNextArrow = false;
@@ -53,7 +75,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       duration: const Duration(milliseconds: 1000),
     );
 
-    MathDub.countMangoIntroThenQuiz();
+    MathDub.countMangoQuiz();
   }
 
   @override
@@ -70,7 +92,11 @@ class _CountMangoSceneState extends State<CountMangoScene>
     setState(() {
       _tappedMangoes[index] = true;
       _countBubble[index] = _tapCount;
-      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
+      _subtitle = LocalizedText(
+        'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!',
+        ta: 'சரி! $_tapCount ஐ எண்ணினோம். தொடர்வோம்!',
+        en: 'Right! Counted $_tapCount. Keep going!',
+      ).current;
     });
     MathDub.partialCorrect();
     _attempt.recordTap();
@@ -88,7 +114,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! අඹ හතයි.';
+        _subtitle = _kSuccessSubtitle.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
@@ -100,7 +126,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
     } else {
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් ගණන් කරමු.';
+        _subtitle = _kRetrySubtitle.current;
       });
       MathDub.countMangoWrong();
     }
@@ -136,7 +162,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       _attempt.tappedCount = 0;
       _attempt.wrongAnswers = 0;
       _attempt.status = AttemptStatus.emerging;
-      _subtitle = 'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?';
+      _subtitle = _kIntroSubtitle.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -156,7 +182,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                    title: '🥭 අඹ ගණන් කරමු',
+                    title: _kHeaderTitle.current,
                     accentColor: _kThemeColor,
                   ),
                   const SizedBox(height: 8),
@@ -195,6 +221,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
         borderColor: _kThemeColor,
         radius: 32,
         padding: const EdgeInsets.all(24),
+        onReplayVoice: () => MathDub.countMangoQuiz(),
         child: Wrap(
           alignment: WrapAlignment.center,
           spacing: 16,

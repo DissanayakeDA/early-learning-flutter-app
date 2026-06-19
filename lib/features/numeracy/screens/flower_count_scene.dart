@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/answer_button.dart';
 import '../widgets/completion_popup.dart';
@@ -18,6 +19,34 @@ import '../widgets/next_arrow_button.dart';
 /// This activity's theme color — drives the header pill, content card
 /// border and background tint so each activity reads as a distinct color.
 const Color _kThemeColor = kMathPastelPeach;
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?',
+  ta: 'பூக்களை எண்ணுவோம். எத்தனை பூக்கள் இருக்கின்றன?',
+  en: "Let's count the flowers. How many flowers are there?",
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! මල් තුනයි!',
+  ta: 'மிகவும் நன்று! மூன்று பூக்கள்!',
+  en: 'Very good! Three flowers!',
+);
+const _kTryAgainText = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. මල් ගණන් කරමු!',
+  ta: 'மீண்டும் முயற்சிப்போம். பூக்களை எண்ணுவோம்!',
+  en: "Let's try again. Let's count the flowers!",
+);
+const _kHeaderText = LocalizedText(
+  '🌸 මල් ගණන් කරමු',
+  ta: '🌸 பூக்களை எண்ணுவோம்',
+  en: '🌸 Count Flowers',
+);
+
+String _countingProgressText(int count) => LocalizedText(
+      'හරි! $count ක් ගණන් කළා. දිගටම කරමු!',
+      ta: 'சரி! $count ஐ எண்ணினோம். தொடர்வோம்!',
+      en: 'Right! Counted $count. Keep going!',
+    ).current;
 
 class FlowerCountScene extends StatefulWidget {
   const FlowerCountScene({super.key});
@@ -47,7 +76,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   bool _correct = false;
   bool _celebrating = false;
   bool _showNextArrow = false;
-  String _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -91,7 +120,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.countFlowerIntro();
+    MathDub.flowerQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.flowerQuiz();
     });
@@ -147,7 +176,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       _showNextArrow = false;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
-      _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successController.reset();
@@ -167,7 +196,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       _isAwake[index] = true;
       _showSparkle[index] = true;
       _countBubble[index] = _tapCount;
-      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
+      _subtitle = _countingProgressText(_tapCount);
     });
     _bounceControllers[index].forward(from: 0);
     Future.delayed(const Duration(milliseconds: 700), () {
@@ -188,7 +217,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       setState(() {
         _answered = true;
         _correct = true;
-        _subtitle = 'හරිම හොඳයි! මල් තුනයි!';
+        _subtitle = _kSuccessText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successController.forward(from: 0);
@@ -197,7 +226,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       GameSounds.wrong();
       MathDub.tryAgain();
       setState(() {
-        _subtitle = 'තව වරක් උත්සාහ කරමු. මල් ගණන් කරමු!';
+        _subtitle = _kTryAgainText.current;
       });
     }
   }
@@ -216,7 +245,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                    title: '🌸 මල් ගණන් කරමු',
+                    title: _kHeaderText.current,
                     accentColor: _kThemeColor,
                   ),
                   const SizedBox(height: 8),
@@ -247,6 +276,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 12),
+        onReplayVoice: () => MathDub.flowerQuiz(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(_flowerCount, (i) {

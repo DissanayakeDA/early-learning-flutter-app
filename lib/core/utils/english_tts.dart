@@ -1,0 +1,230 @@
+import 'dart:async';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+
+/// Child-friendly English text-to-speech for math and feelings activities.
+/// Auto-selects the best available female voice with a playful, cartoon-like
+/// tone suitable for young children (ages 3-5).
+///
+/// Resilient to Android TTS engine bind failures: recreates the underlying
+/// [FlutterTts] instance when the engine is not available and retries.
+class EnglishTts {
+  EnglishTts._();
+
+  static FlutterTts? _tts;
+  static bool _ready = false;
+  static Completer<void>? _initCompleter;
+
+  /// Returns a working [FlutterTts], creating a fresh instance if needed.
+  static Future<FlutterTts> _engine() async {
+    if (_ready && _tts != null) return _tts!;
+
+    // Prevent parallel init attempts.
+    if (_initCompleter != null) {
+      await _initCompleter!.future;
+      return _tts!;
+    }
+
+    _initCompleter = Completer<void>();
+    try {
+      await _doInit();
+    } finally {
+      _initCompleter!.complete();
+      _initCompleter = null;
+    }
+    return _tts!;
+  }
+
+  static Future<void> _doInit() async {
+    _ready = false;
+
+    // Dispose any prior instance so Android releases the old engine binding.
+    if (_tts != null) {
+      try {
+        await _tts!.stop();
+      } catch (_) {}
+      _tts = null;
+    }
+
+    _tts = FlutterTts();
+    final tts = _tts!;
+
+    // The Android TTS service can take up to a few seconds to bind after the
+    // FlutterTts instance is created.  Poll until getLanguages succeeds,
+    // which proves the engine is connected.
+    bool bound = false;
+    for (var attempt = 0; attempt < 8; attempt++) {
+      try {
+        final langs = await tts.getLanguages;
+        if (langs != null && (langs as List).isNotEmpty) {
+          bound = true;
+          break;
+        }
+      } catch (_) {}
+      await Future.delayed(Duration(milliseconds: 400 * (attempt + 1)));
+    }
+
+    if (!bound) {
+      debugPrint('EnglishTts: TTS engine failed to bind after retries');
+    }
+
+    try { await tts.setLanguage('en-US'); } catch (_) {}
+    try { await tts.setSpeechRate(0.38); } catch (_) {}
+    try { await tts.setPitch(1.45); } catch (_) {}
+    try { await tts.setVolume(1.0); } catch (_) {}
+    // awaitSpeakCompletion is controlled per-call in _speakInternal.
+
+    await _pickBestVoice(tts);
+
+    _ready = true;
+    debugPrint('EnglishTts: engine initialised (bound=$bound)');
+  }
+
+  static Future<void> _pickBestVoice(FlutterTts tts) async {
+    try {
+      final voicesRaw = await tts.getVoices;
+      if (voicesRaw == null) return;
+      final List<dynamic> voices = List.from(voicesRaw as Iterable);
+
+      final englishVoices = voices
+          .where((v) {
+            final locale =
+                (v['locale'] ?? v['language'] ?? '').toString().toLowerCase();
+            return locale.startsWith('en');
+          })
+          .toList();
+
+      if (englishVoices.isEmpty) return;
+
+      Map<String, dynamic>? best;
+      int bestScore = -1;
+
+      for (final v in englishVoices) {
+        final name = (v['name'] ?? '').toString().toLowerCase();
+        final locale =
+            (v['locale'] ?? v['language'] ?? '').toString().toLowerCase();
+        int score = 0;
+
+        if (name.contains('female') ||
+            name.contains('samantha') ||
+            name.contains('zira') ||
+            name.contains('hazel') ||
+            name.contains('susan') ||
+            name.contains('karen') ||
+            name.contains('moira') ||
+            name.contains('fiona') ||
+            name.contains('tessa') ||
+            name.contains('sfg') ||
+            name.contains('iol')) {
+          score += 30;
+        }
+
+        if (name.contains('male') && !name.contains('female') ||
+            name.contains('james') ||
+            name.contains('daniel') ||
+            name.contains('david') ||
+            name.contains('tpd') ||
+            name.contains('tpc')) {
+          score -= 20;
+        }
+
+        if (name.contains('enhanced') ||
+            name.contains('premium') ||
+            name.contains('hq') ||
+            name.contains('network')) {
+          score += 15;
+        }
+
+        if (name.contains('local')) {
+          score += 5;
+        }
+
+        if (locale.contains('en-us') || locale.contains('en_us')) {
+          score += 10;
+        }
+
+        if (score > bestScore) {
+          bestScore = score;
+          best = Map<String, dynamic>.from(v as Map);
+        }
+      }
+
+      if (best != null) {
+        await tts.setVoice({
+          'name': best['name'].toString(),
+          'locale':
+              (best['locale'] ?? best['language'] ?? 'en-US').toString(),
+        });
+        debugPrint(
+            'EnglishTts: selected voice "${best['name']}" (${best['locale']})');
+      }
+    } catch (e) {
+      debugPrint('EnglishTts: voice selection failed: $e');
+    }
+  }
+
+  /// Speak [text] and return immediately.
+  static Future<void> speak(String text) async {
+    await _speakInternal(text, wait: false);
+  }
+
+  /// Speak [text] and wait until playback finishes.
+  static Future<void> speakAndWait(String text) async {
+    await _speakInternal(text, wait: true);
+  }
+
+  static Completer<void>? _speaking;
+
+  static Future<void> _speakInternal(String text, {required bool wait}) async {
+    for (var attempt = 0; attempt < 2; attempt++) {
+      try {
+        final tts = await _engine();
+        await tts.stop();
+        _speaking?.complete();
+        _speaking = null;
+
+        if (wait) {
+          _speaking = Completer<void>();
+          tts.setCompletionHandler(() {
+            _speaking?.complete();
+            _speaking = null;
+          });
+          tts.setCancelHandler(() {
+            _speaking?.complete();
+            _speaking = null;
+          });
+          tts.setErrorHandler((_) {
+            _speaking?.complete();
+            _speaking = null;
+          });
+        }
+
+        final result = await tts.speak(text);
+        if (result == 1) {
+          if (wait) await _speaking?.future;
+          return;
+        }
+
+        debugPrint(
+            'EnglishTts: speak returned $result, reinitialising (attempt $attempt)');
+        _ready = false;
+        _speaking?.complete();
+        _speaking = null;
+      } catch (e) {
+        debugPrint(
+            'EnglishTts: speak error: $e, reinitialising (attempt $attempt)');
+        _ready = false;
+        _speaking?.complete();
+        _speaking = null;
+      }
+    }
+    debugPrint('EnglishTts: speech failed after retries for "$text"');
+  }
+
+  /// Stop any current speech.
+  static Future<void> stop() async {
+    try {
+      await _tts?.stop();
+    } catch (_) {}
+  }
+}

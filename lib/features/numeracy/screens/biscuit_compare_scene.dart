@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/biscuit_plate.dart';
 import '../widgets/completion_popup.dart';
@@ -11,6 +12,28 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'වැඩි බිස්කට් තියෙන තැටිය තෝරන්න.',
+  ta: 'அதிக பிஸ்கட் உள்ள தட்டைத் தேர்ந்தெடுங்கள்.',
+  en: 'Pick the plate with more biscuits.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! මේ තැටියේ බිස්කට් වැඩියි.',
+  ta: 'மிகவும் நன்று! இந்தத் தட்டில் அதிக பிஸ்கட் உள்ளன.',
+  en: 'Very good! This plate has more biscuits.',
+);
+const _kTryAgainText = LocalizedText(
+  'තව වරක් බලමු. වැඩි බිස්කට් තියෙන්නේ කොහෙද?',
+  ta: 'மீண்டும் பாருங்கள். அதிக பிஸ்கட் எங்கே உள்ளன?',
+  en: "Let's look again. Where are more biscuits?",
+);
+const _kHeaderText = LocalizedText(
+  '🍪 වැඩි බිස්කට්',
+  ta: '🍪 அதிக பிஸ்கட்',
+  en: '🍪 Biscuit Comparison',
+);
 
 class BiscuitCompareScene extends StatefulWidget {
   const BiscuitCompareScene({super.key});
@@ -26,7 +49,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   bool _correct = false;
   bool _showNextArrow = false;
   int? _choice;
-  String _subtitle = 'වැඩි බිස්කට් තියෙන තැටිය තෝරන්න.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -43,7 +66,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   }
 
   void _playIntroThenQuiz() {
-    MathDub.biscuitCompareIntro();
+    MathDub.biscuitQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.biscuitQuiz();
     });
@@ -66,7 +89,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
         _answered = true;
         _correct = true;
         _choice = count;
-        _subtitle = 'හරිම හොඳයි! මේ තැටියේ බිස්කට් වැඩියි.';
+        _subtitle = _kSuccessText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       Future.delayed(const Duration(milliseconds: 2200), () {
@@ -77,7 +100,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       GameSounds.wrong();
       MathDub.wrongBiscuit();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. වැඩි බිස්කට් තියෙන්නේ කොහෙද?';
+        _subtitle = _kTryAgainText.current;
       });
     }
   }
@@ -103,7 +126,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       _choice = null;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
-      _subtitle = 'වැඩි බිස්කට් තියෙන තැටිය තෝරන්න.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _playIntroThenQuiz();
@@ -123,7 +146,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                    title: '🍪 වැඩි බිස්කට්',
+                    title: _kHeaderText.current,
                     accentColor: _kThemeColor,
                   ),
                   const SizedBox(height: 8),
@@ -138,6 +161,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                       borderColor: _kThemeColor,
                       padding: const EdgeInsets.symmetric(
                           vertical: 20, horizontal: 12),
+                      onReplayVoice: () => MathDub.biscuitQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
 import '../widgets/completion_popup.dart';
@@ -13,6 +14,32 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
+
+const _kIntroSubtitle = LocalizedText(
+  'හැඩ හොඳින් බලලා හරි පෙට්ටියට දාමු.',
+  ta: 'வடிவங்களை நன்கு பார்த்து சரியான பெட்டியில் வையுங்கள்.',
+  en: 'Look at shapes carefully and put in the right box.',
+);
+const _kPartialCorrectSubtitle = LocalizedText(
+  'හොඳයි! දිගටම කරමු.',
+  ta: 'நன்று! தொடர்வோம்.',
+  en: 'Good! Keep going.',
+);
+const _kSuccessSubtitle = LocalizedText(
+  'හරිම හොඳයි! හැඩ අනුව වෙන් කළා.',
+  ta: 'மிகவும் நன்று! வடிவத்தின் படி பிரித்தீர்கள்.',
+  en: 'Very good! Sorted by shape.',
+);
+const _kRetrySubtitle = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.',
+  ta: 'மீண்டும் முயற்சிப்போம். அதே வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: "Let's try again. Find the same shape.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🔷 හැඩ අනුව වෙන් කරමු',
+  ta: '🔷 வடிவத்தின் படி பிரிப்போம்',
+  en: '🔷 Sort by Shape',
+);
 
 const List<SortItem> _allItems = [
   SortItem(
@@ -65,7 +92,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
 
   bool _completed = false;
   bool _showNextArrow = false;
-  String _subtitle = 'හැඩ හොඳින් බලලා හරි පෙට්ටියට දාමු.';
+  String _subtitle = _kIntroSubtitle.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -121,7 +148,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
 
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු.';
+      _subtitle = _kPartialCorrectSubtitle.current;
     });
 
     Future.delayed(const Duration(milliseconds: 320), () {
@@ -133,7 +160,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
       if (_sortedIds.length == _allItems.length) {
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! හැඩ අනුව වෙන් කළා.';
+          _subtitle = _kSuccessSubtitle.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -172,7 +199,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
       _attempt.wrongDrops = 0;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
-      _subtitle = 'හැඩ හොඳින් බලලා හරි පෙට්ටියට දාමු.';
+      _subtitle = _kIntroSubtitle.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -187,7 +214,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
     _attempt.recordDrop(false);
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.';
+      _subtitle = _kRetrySubtitle.current;
     });
     MathDub.sortByShapeWrong();
   }
@@ -217,7 +244,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                        title: '🔷 හැඩ අනුව වෙන් කරමු',
+                        title: _kHeaderTitle.current,
                         accentColor: _kThemeColor,
                       ),
                       const SizedBox(height: 8),
@@ -252,6 +279,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        onReplayVoice: () => MathDub.sortByShapeQuiz(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [

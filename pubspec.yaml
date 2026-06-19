@@ -46,9 +46,16 @@ flutter:
     - assets/images/background/
     - assets/images/login-signup/
     - assets/images/math-func/
+    - assets/images/math-func/animals/
     - assets/images/math-func/videos/
+    - assets/images/math-func/videos/tamil/
+    - assets/images/math-func/videos/englsih/
     - assets/images/math-func/audio/
     - assets/images/math-func/audio/dub/
+    - assets/images/math-func/audio-tamil/activities/
+    - assets/images/math-func/audio-tamil/feelings/
+    - assets/images/math-func/audio-tamil/feelings/feelings/
+    - assets/images/math-func/audio-tamil/feelings/friends-art/
     - assets/images/story_01/
     - assets/images/story_02/
     - assets/images/story_03/

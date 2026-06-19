@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
@@ -18,11 +19,15 @@ class ShareToyStoryScene extends StatefulWidget {
 
 class _ShareToyStorySceneState extends State<ShareToyStoryScene>
     with TickerProviderStateMixin {
+  static const _happy = LocalizedText('සතුටුයි', ta: 'மகிழ்ச்சி', en: 'Happy');
+  static const _sad = LocalizedText('දුකයි', ta: 'வருத்தம்', en: 'Sad');
+  static const _angry = LocalizedText('තරහයි', ta: 'கோபம்', en: 'Angry');
+
   late final SelAttempt _attempt;
   String? _selectedAnswer;
   bool _isCorrect = false;
   String _guideText =
-      'කවි රතු කාර් එකෙන් සෙල්ලම් කරනවා. අමාලිටත් ඒකෙන් සෙල්ලම් කරන්න ඕනේ.';
+      const LocalizedText('කවි රතු කාර් එකෙන් සෙල්ලම් කරනවා. අමාලිටත් ඒකෙන් සෙල්ලම් කරන්න ඕනේ.', ta: 'கவி சிவப்பு காரில் விளையாடுகிறான். அமாலிக்கும் அதில் விளையாட வேண்டும்.', en: 'Kavi is playing with the red car. Amali also wants to play with it.').current;
   late final AnimationController _sparkleCtrl;
   int _phase = 0; // 0: scene1, 1: zoom scene1, 2: question1, 3: reveal UI
 
@@ -43,22 +48,34 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
     _runSequence();
   }
 
+  bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
+
   Future<void> _runSequence() async {
-    // Phase 0 -> 1: Wait for the scene narration to finish, then start zooming
-    await SelDub.playFileAndWait('feelings.mp3');
+    if (_isEnglish) {
+      await SelDub.englishSpeakAndWait('Kavi is playing with the red car. Amali also wants to play with it.');
+    } else if (_isTamil) {
+      await SelDub.playTamilFeelingAndWait('feelings/initial.mp3');
+    } else {
+      await SelDub.playFileAndWait('feelings.mp3');
+    }
     if (!mounted) return;
     setState(() => _phase = 1);
 
-    // Phase 1 -> 2: Wait for zoom to finish, then crossfade to question1
     await Future.delayed(const Duration(milliseconds: 2500));
     if (!mounted) return;
     setState(() {
       _phase = 2;
-      _guideText = 'අමාලිට කොහොම දැනෙනවාද?'; // Change text to the question
+      _guideText = const LocalizedText('අමාලිට කොහොම දැනෙනවාද?', ta: 'அமாலிக்கு எப்படி உணர்கிறாள்?', en: 'How does Amali feel?').current;
     });
-    SelDub.playFile('feelings-quiz1.mp3');
+    if (_isEnglish) {
+      SelDub.englishSpeak('How does Amali feel?');
+    } else if (_isTamil) {
+      SelDub.playTamilFeeling('feelings/how_amali_feels.mp3');
+    } else {
+      SelDub.playFile('feelings-quiz1.mp3');
+    }
 
-    // Phase 2 -> 3: Wait for crossfade, then reveal UI
     await Future.delayed(const Duration(milliseconds: 800));
     if (!mounted) return;
     setState(() => _phase = 3);
@@ -75,17 +92,27 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
 
     setState(() {
       _selectedAnswer = answer;
-      if (answer == 'දුකයි') {
+      if (answer == _sad.current) {
         _isCorrect = true;
-        _guideText = 'හරිම හොඳයි! අමාලිට දුකයි.';
+        _guideText = const LocalizedText('හරිම හොඳයි! අමාලිට දුකයි.', ta: 'மிகவும் நன்று! அமாலிக்கு வருத்தம்.', en: 'Very good! Amali is sad.').current;
         _attempt.recordEmotionAttempt('sad', true);
         _sparkleCtrl.forward(from: 0);
-        SelDub.playFile('feelings-q1ans.mp3');
+        if (_isEnglish) {
+          SelDub.englishSpeak('Very good! Amali is sad.');
+        } else if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else {
+          SelDub.playFile('feelings-q1ans.mp3');
+        }
       } else {
-        _guideText = 'තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.';
+        _guideText = const LocalizedText('තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.', ta: 'மீண்டும் பாருங்கள். அமாலியின் முகத்தைப் பாருங்கள்.', en: "Let's look again. Look at Amali's face.").current;
         _attempt.recordEmotionAttempt(
-            answer == 'සතුටුයි' ? 'happy' : 'angry', false);
-        SelDub.oneMoreTime();
+            answer == _happy.current ? 'happy' : 'angry', false);
+        if (_isEnglish) {
+          SelDub.englishSpeak("Let's look again. Look at Amali's face.");
+        } else {
+          SelDub.oneMoreTime();
+        }
       }
     });
   }
@@ -173,13 +200,13 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
 
                 // Perfectly resized center animated image (question1) without border
                 Expanded(
-                  flex: 3,
+                  flex: 2,
                   child: AnimatedOpacity(
                     opacity: _phase >= 2 ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 500),
                     child: Center(
                       child: AspectRatio(
-                        aspectRatio: 16 / 9, // Wider, larger aspect ratio
+                        aspectRatio: 16 / 9,
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
@@ -199,7 +226,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
 
                 // Bottom answer cards
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: AnimatedOpacity(
                     opacity: _phase == 3 ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 500),
@@ -210,9 +237,9 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
                         children: [
                           PhotoAnswerCard(
                             imageAsset: null,
-                            label: 'සතුටුයි 😄',
-                            isSelected: _selectedAnswer == 'සතුටුයි',
-                            onTap: () => _onAnswerSelected('සතුටුයි'),
+                            label: '${_happy.current} \u{1F604}',
+                            isSelected: _selectedAnswer == _happy.current,
+                            onTap: () => _onAnswerSelected(_happy.current),
                           ),
                           const SizedBox(width: 24),
                           Stack(
@@ -221,9 +248,9 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
                             children: [
                               PhotoAnswerCard(
                                 imageAsset: null,
-                                label: 'දුකයි 😢',
-                                isSelected: _selectedAnswer == 'දුකයි',
-                                onTap: () => _onAnswerSelected('දුකයි'),
+                                label: '${_sad.current} \u{1F622}',
+                                isSelected: _selectedAnswer == _sad.current,
+                                onTap: () => _onAnswerSelected(_sad.current),
                               ),
                               if (_isCorrect)
                                 AnimatedBuilder(
@@ -244,9 +271,9 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
                           const SizedBox(width: 24),
                           PhotoAnswerCard(
                             imageAsset: null,
-                            label: 'තරහයි 😠',
-                            isSelected: _selectedAnswer == 'තරහයි',
-                            onTap: () => _onAnswerSelected('තරහයි'),
+                            label: '${_angry.current} \u{1F620}',
+                            isSelected: _selectedAnswer == _angry.current,
+                            onTap: () => _onAnswerSelected(_angry.current),
                           ),
                         ],
                       ),
