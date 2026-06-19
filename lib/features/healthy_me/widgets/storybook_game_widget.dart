@@ -995,7 +995,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                     pageText,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 14,
+                      fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF5D4037),
                       height: 1.5,
@@ -1021,7 +1021,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
               pageText,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 14,
+                fontSize: 10,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF5D4037),
                 height: 1.5,
@@ -1041,7 +1041,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   pageText,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 13,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF0D8B6F),
                     height: 1.3,
@@ -1067,7 +1067,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
             pageText,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 13,
+              fontSize: 10,
               fontWeight: FontWeight.bold,
               color: Color(0xFF0D8B6F),
               height: 1.3,
