@@ -4,10 +4,10 @@ import '../../models/theme_activity.dart';
 class ThemeGameScreen extends StatefulWidget {
   final ThemeActivity activity;
 
-  const ThemeGameScreen({Key? key, required this.activity}) : super(key: key);
+  const ThemeGameScreen({super.key, required this.activity});
 
   @override
-  _ThemeGameScreenState createState() => _ThemeGameScreenState();
+  State<ThemeGameScreen> createState() => _ThemeGameScreenState();
 }
 
 class _ThemeGameScreenState extends State<ThemeGameScreen> {
@@ -45,153 +45,197 @@ class _ThemeGameScreenState extends State<ThemeGameScreen> {
       appBar: AppBar(
         title: Text(widget.activity.title),
         backgroundColor: Colors.orange,
+        foregroundColor: Colors.white,
+        centerTitle: true,
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16.0),
-            child: Text(
-              widget.activity.voicePrompt,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-          ),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _items.map((item) {
-                if (item['isDropped'] == true) {
-                  return const SizedBox(width: 100, height: 100);
-                }
-                return Draggable<Map<String, dynamic>>(
-                  data: item,
-                  feedback: Material(
-                    color: Colors.transparent,
-                    child: Container(
-                      width: 120,
-                      height: 120,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [
-                          BoxShadow(color: Colors.black26, blurRadius: 10)
-                        ],
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(item['name'],
-                          style: const TextStyle(fontSize: 20)),
-                    ),
-                  ),
-                  childWhenDragging: Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.grey[300],
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: Colors.orange, width: 2),
-                    ),
-                    alignment: Alignment.center,
-                    child: Text(item['name'],
-                        style: const TextStyle(
-                            fontSize: 18, fontWeight: FontWeight.bold)),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          Expanded(
-            child: Center(
-              child: DragTarget<Map<String, dynamic>>(
-                onAccept: _onItemDropped,
-                builder: (context, candidateData, rejectedData) {
-                  return Container(
-                    width: 250,
-                    height: 250,
-                    decoration: BoxDecoration(
-                      color: candidateData.isNotEmpty
-                          ? Colors.orange[200]
-                          : Colors.orange[100],
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.orange, width: 4),
-                    ),
-                    alignment: Alignment.center,
-                    child: _isCompleted
-                        ? const Icon(Icons.star, color: Colors.amber, size: 100)
-                        : Text(
-                            _target['name'] ?? 'Target',
-                            style: const TextStyle(
-                                fontSize: 24, fontWeight: FontWeight.bold),
-                          ),
-                  );
-                },
-              ),
-            ),
-          ),
-          if (_isCompleted) ...[
-            if (widget.activity.gameData['explanation'] != null)
-              Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Container(
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.orange[100],
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.orange[800]!, width: 2.5),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 8)
-                    ],
-                  ),
-                  child: Column(
-                    children: [
-                      Text(
-                        widget.activity.title.split('. ').last,
+      body: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final double height = constraints.maxHeight;
+            final double width = constraints.maxWidth;
+
+            // Compute responsive item and target sizes
+            final double itemSize = (width / (_items.length + 1.8)).clamp(60.0, 110.0);
+            final double targetSize = (height * 0.32).clamp(130.0, 230.0);
+
+            return Center(
+              child: Container(
+                constraints: const BoxConstraints(maxWidth: 800),
+                padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12.0),
+                      child: Text(
+                        widget.activity.voicePrompt,
                         style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.orange[900]),
+                          fontSize: (width > 600) ? 22 : 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.orange[900],
+                        ),
                         textAlign: TextAlign.center,
                       ),
-                      const SizedBox(height: 8),
-                      Text(
-                        widget.activity.gameData['explanation']!,
-                        style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Colors.black87),
-                        textAlign: TextAlign.center,
+                    ),
+                    // Draggable Items Row
+                    SizedBox(
+                      height: itemSize + 20,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                        children: _items.map((item) {
+                          if (item['isDropped'] == true) {
+                            return SizedBox(width: itemSize, height: itemSize);
+                          }
+                          return Draggable<Map<String, dynamic>>(
+                            data: item,
+                            feedback: Material(
+                              color: Colors.transparent,
+                              child: Container(
+                                width: itemSize * 1.15,
+                                height: itemSize * 1.15,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: Colors.orange, width: 2),
+                                  boxShadow: const [
+                                    BoxShadow(color: Colors.black26, blurRadius: 10)
+                                  ],
+                                ),
+                                alignment: Alignment.center,
+                                child: Text(
+                                  item['name'],
+                                  style: TextStyle(
+                                    fontSize: (itemSize * 0.18).clamp(12.0, 20.0),
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            childWhenDragging: Container(
+                              width: itemSize,
+                              height: itemSize,
+                              decoration: BoxDecoration(
+                                color: Colors.grey[300],
+                                borderRadius: BorderRadius.circular(16),
+                              ),
+                            ),
+                            child: Container(
+                              width: itemSize,
+                              height: itemSize,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(color: Colors.orange, width: 2),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.orange.withOpacity(0.1),
+                                    blurRadius: 4,
+                                    offset: const Offset(0, 2),
+                                  )
+                                ],
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                item['name'],
+                                style: TextStyle(
+                                  fontSize: (itemSize * 0.16).clamp(11.0, 18.0),
+                                  fontWeight: FontWeight.bold,
+                                  color: Colors.orange[900],
+                                ),
+                                textAlign: TextAlign.center,
+                              ),
+                            ),
+                          );
+                        }).toList(),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 12),
+                    // Drag Target
+                    Expanded(
+                      child: Center(
+                        child: DragTarget<Map<String, dynamic>>(
+                          onAccept: _onItemDropped,
+                          builder: (context, candidateData, rejectedData) {
+                            return Container(
+                              width: targetSize,
+                              height: targetSize,
+                              decoration: BoxDecoration(
+                                color: candidateData.isNotEmpty
+                                    ? Colors.orange[200]
+                                    : Colors.orange[100],
+                                shape: BoxShape.circle,
+                                border: Border.all(color: Colors.orange, width: 4),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.orange.withOpacity(0.2),
+                                    blurRadius: 12,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              alignment: Alignment.center,
+                              child: _isCompleted
+                                  ? const Icon(Icons.star, color: Colors.amber, size: 80)
+                                  : Text(
+                                      _target['name'] ?? 'Target',
+                                      style: TextStyle(
+                                        fontSize: (targetSize * 0.12).clamp(16.0, 24.0),
+                                        fontWeight: FontWeight.bold,
+                                        color: Colors.orange[900],
+                                      ),
+                                      textAlign: TextAlign.center,
+                                    ),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    if (_isCompleted) ...[
+                      const SizedBox(height: 12),
+                      if (widget.activity.gameData['explanation'] != null)
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.orange[100],
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.orange[800]!, width: 2),
+                          ),
+                          child: Text(
+                            widget.activity.gameData['explanation']!,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.black87,
+                            ),
+                            textAlign: TextAlign.center,
+                          ),
+                        ),
+                      Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16.0),
+                        child: ElevatedButton.icon(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.check_circle_rounded),
+                          label: const Text(
+                            'නියමයි! ඊළඟට යමු',
+                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.green,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ] else
+                      const SizedBox(height: 20),
+                  ],
                 ),
               ),
-            Padding(
-              padding: const EdgeInsets.all(24.0),
-              child: ElevatedButton.icon(
-                onPressed: () => Navigator.pop(context),
-                icon: const Icon(Icons.check_circle_rounded),
-                label: const Text('නියමයි! ඊළඟට යමු',
-                    style: TextStyle(fontSize: 20)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30)),
-                ),
-              ),
-            ),
-          ],
-        ],
+            );
+          },
+        ),
       ),
     );
   }
