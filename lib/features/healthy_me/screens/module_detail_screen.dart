@@ -323,11 +323,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                         activity: activity,
                         themeColor: themeColor,
                         onTap: () {
-                          if (activity.gameData.containsKey('tamil')) {
-                            _showLanguageSelectionDialog(context, activity);
-                          } else {
-                            _navigateToActivity(context, activity, 'si');
-                          }
+                          _showLanguageSelectionDialog(context, activity);
                         },
                       );
                     },

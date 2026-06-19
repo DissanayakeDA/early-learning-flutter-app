@@ -86,14 +86,18 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           _isPlayingAudio = false;
           _audioProgress = 1.0;
         });
+        if (_videoController != null && _isVideoInitialized) {
+          _videoController!.pause();
+        }
+        _handleVideoCompleted();
       }
     });
   }
 
   Future<void> _updateMediaExistence(int pageIndex) async {
+    final bundle = DefaultAssetBundle.of(context);
     final videoPath = _getVideoAssetPath(pageIndex);
     bool videoExists = false;
-    final bundle = DefaultAssetBundle.of(context);
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(bundle);
       videoExists = manifest.listAssets().contains(videoPath);
@@ -101,7 +105,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       debugPrint("Error checking video asset: $e");
     }
 
-    final audioPath = 'audio/${widget.activityId}_page_$pageIndex.mp3';
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final audioPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
     bool audioExists = false;
     try {
       final manifest = await AssetManifest.loadFromAssetBundle(bundle);
@@ -186,7 +191,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     return '$baseDir/page_$pageIndex.mp4';
   }
 
-  Future<void> _initVideo(String assetPath) async {
+  Future<void> _initVideo(String assetPath, {String? audioPath}) async {
+    final bundle = DefaultAssetBundle.of(context);
     // Release other audio locks/focus
     await _audioPlayer.stop();
 
@@ -199,18 +205,36 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       await _videoController!.dispose();
       _videoController = null;
     }
+    bool useAudio = false;
+    if (audioPath != null) {
+      try {
+        final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+        useAudio = manifest.listAssets().contains('assets/$audioPath');
+      } catch (e) {
+        debugPrint("Error checking Tamil audio existence: $e");
+      }
+    }
 
     _videoController = VideoPlayerController.asset(assetPath);
     try {
       await _videoController!.initialize();
-      await _videoController!.setVolume(1.0);
+      if (useAudio) {
+        await _videoController!.setVolume(0.0);
+      } else {
+        await _videoController!.setVolume(1.0);
+      }
       _videoController!.addListener(_videoListener);
       setState(() {
         _isVideoInitialized = true;
         _isPlayingAudio = true;
         _audioProgress = 0.0;
+        _audioDuration = null;
+        _isUsingAudioPlayer = useAudio;
       });
       await _videoController!.play();
+      if (useAudio) {
+        await _audioPlayer.play(AssetSource(audioPath!));
+      }
     } catch (e) {
       debugPrint("Error initializing video: $e");
     }
@@ -222,19 +246,21 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final position = _videoController!.value.position;
     final duration = _videoController!.value.duration;
     
-    if (duration.inMilliseconds > 0) {
-      setState(() {
-        _audioProgress = position.inMilliseconds / duration.inMilliseconds;
-        _isPlayingAudio = _videoController!.value.isPlaying;
-      });
-    }
-    
-    if (_videoController!.value.position >= _videoController!.value.duration && !_videoController!.value.isPlaying) {
-      setState(() {
-        _isPlayingAudio = false;
-        _audioProgress = 1.0;
-      });
-      _handleVideoCompleted();
+    if (!_isUsingAudioPlayer) {
+      if (duration.inMilliseconds > 0) {
+        setState(() {
+          _audioProgress = position.inMilliseconds / duration.inMilliseconds;
+          _isPlayingAudio = _videoController!.value.isPlaying;
+        });
+      }
+      
+      if (_videoController!.value.position >= _videoController!.value.duration && !_videoController!.value.isPlaying) {
+        setState(() {
+          _isPlayingAudio = false;
+          _audioProgress = 1.0;
+        });
+        _handleVideoCompleted();
+      }
     }
   }
 
@@ -311,11 +337,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     await _updateMediaExistence(pageIndex);
     if (_pageVideoExists) {
       final videoPath = _getVideoAssetPath(pageIndex);
-      await _initVideo(videoPath);
+      final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+      final String audioPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
+      await _initVideo(videoPath, audioPath: widget.languageCode == 'ta' ? audioPath : null);
       return;
     }
 
-    final String assetPath = 'audio/${widget.activityId}_page_$pageIndex.mp3';
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final String assetPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
     await _playFile(assetPath);
   }
 
@@ -323,11 +352,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final hasChoiceVideo = await _checkChoiceVideoExists(choiceIndex);
     if (hasChoiceVideo) {
       final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
-      await _initVideo(videoPath);
+      final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+      final String audioPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
+      await _initVideo(videoPath, audioPath: widget.languageCode == 'ta' ? audioPath : null);
       return;
     }
 
-    final String assetPath = 'audio/${widget.activityId}_choice_$choiceIndex.mp3';
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final String assetPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
     await _playFile(assetPath);
   }
 
@@ -341,6 +373,15 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   Future<void> _playFile(String assetPath) async {
     await _audioPlayer.stop();
+    if (_videoController != null && _isVideoInitialized) {
+      _videoController!.removeListener(_videoListener);
+      await _videoController!.pause();
+      await _videoController!.dispose();
+      _videoController = null;
+      setState(() {
+        _isVideoInitialized = false;
+      });
+    }
 
     if (!mounted) return;
 
@@ -377,29 +418,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   void _togglePlayPause() async {
-    if (_isCurrentlyPlayingVideo) {
-      if (_videoController != null && _isVideoInitialized) {
-        if (_isPlayingAudio) {
-          await _videoController!.pause();
-          setState(() {
-            _isPlayingAudio = false;
-          });
-        } else {
-          if (_audioProgress >= 1.0) {
-            await _videoController!.seekTo(Duration.zero);
-          }
-          await _videoController!.play();
-          setState(() {
-            _isPlayingAudio = true;
-          });
-        }
-      }
-      return;
-    }
-
     if (_isPlayingAudio) {
       if (_isUsingAudioPlayer) {
         await _audioPlayer.pause();
+      }
+      if (_videoController != null && _isVideoInitialized) {
+        await _videoController!.pause();
       }
       setState(() {
         _isPlayingAudio = false;
@@ -409,15 +433,22 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         setState(() {
           _audioProgress = 0.0;
         });
+        if (_isUsingAudioPlayer) {
+          await _audioPlayer.seek(Duration.zero);
+        }
+        if (_videoController != null && _isVideoInitialized) {
+          await _videoController!.seekTo(Duration.zero);
+        }
       }
-      if (_isUsingAudioPlayer && _audioProgress < 1.0) {
+      if (_isUsingAudioPlayer) {
         await _audioPlayer.resume();
-        setState(() {
-          _isPlayingAudio = true;
-        });
-      } else {
-        await _playPageAudio(_currentPageIndex);
       }
+      if (_videoController != null && _isVideoInitialized) {
+        await _videoController!.play();
+      }
+      setState(() {
+        _isPlayingAudio = true;
+      });
     }
   }
 
@@ -611,6 +642,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   void _goToStartPage() async {
     _cancelIdleTimer();
     await _audioPlayer.stop();
+    if (_videoController != null && _isVideoInitialized) {
+      await _videoController!.pause();
+    }
     setState(() {
       _currentPageIndex = 0;
       _isPlayingAudio = false;
@@ -627,6 +661,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   void _selectChoice(int index, Map<String, dynamic> choice) async {
     await _audioPlayer.stop();
+    if (_videoController != null && _isVideoInitialized) {
+      await _videoController!.pause();
+    }
     _cancelIdleTimer();
     final isCorrect = choice['isCorrect'] as bool? ?? false;
     final choiceVideoExists = await _checkChoiceVideoExists(index);
@@ -669,6 +706,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     if (newIndex >= 0 && newIndex < pages.length) {
       await _audioPlayer.stop();
+      if (_videoController != null && _isVideoInitialized) {
+        await _videoController!.pause();
+      }
       _cancelIdleTimer();
       setState(() {
         _currentPageIndex = newIndex;
