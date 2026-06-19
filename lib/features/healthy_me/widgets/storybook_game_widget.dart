@@ -93,8 +93,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   Future<void> _updateMediaExistence(int pageIndex) async {
     final videoPath = _getVideoAssetPath(pageIndex);
     bool videoExists = false;
+    final bundle = DefaultAssetBundle.of(context);
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
       videoExists = manifest.listAssets().contains(videoPath);
     } catch (e) {
       debugPrint("Error checking video asset: $e");
@@ -103,7 +104,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final audioPath = 'audio/${widget.activityId}_page_$pageIndex.mp3';
     bool audioExists = false;
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
       audioExists = manifest.listAssets().contains('assets/$audioPath');
     } catch (e) {
       debugPrint("Error checking audio asset: $e");
@@ -120,8 +121,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   Future<bool> _checkChoiceVideoExists(int choiceIndex) async {
     final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
     bool exists = false;
+    final bundle = DefaultAssetBundle.of(context);
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
       exists = manifest.listAssets().contains(videoPath);
     } catch (e) {
       debugPrint("Error checking choice video: $e");

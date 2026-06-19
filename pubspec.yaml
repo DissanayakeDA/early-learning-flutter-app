@@ -73,6 +73,8 @@ flutter:
     - assets/videos/storybook/handwash_storybook/
     - assets/videos/storybook/handwash_dirty_hands_storybook/
     - assets/videos/storybook/brush_teeth_storybook/
+    - assets/videos/storybook/brush_teeth_dentist_storybook/
+    - assets/videos/storybook/handwash_steps_sequence/
     - assets/videos/good_habits/
     - assets/videos/story_01/
     - assets/videos/story_02/
