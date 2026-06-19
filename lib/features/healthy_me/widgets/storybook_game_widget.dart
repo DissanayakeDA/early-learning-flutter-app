@@ -635,6 +635,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     if (isCorrect) {
       _correctPulseController.forward(from: 0.0);
     } else {
+      HapticFeedback.vibrate();
       // After 1.2s show correct answer automatically
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (mounted) {
