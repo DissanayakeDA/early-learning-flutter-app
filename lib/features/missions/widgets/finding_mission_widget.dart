@@ -68,7 +68,7 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
         HiddenItem(id: 'lamp', icon: Icons.light_rounded, name: 'ලාම්පුව', position: const Offset(0.8, 0.6)),
       ];
     } else if (widget.mission.themeId == 'THEME_VILLAGE') {
-      _backgroundImage = 'assets/images/village_finding_bg.png';
+      _backgroundImage = 'assets/images/village_hidden_objects_bg.png';
       _items = [
         HiddenItem(id: 'boat', emoji: '⛵', name: 'බෝට්ටුව', position: const Offset(0.88, 0.88)), // Moved to bottom right corner
         HiddenItem(id: 'bridge', emoji: '🌉', name: 'පාලම', position: const Offset(0.15, 0.72)),
@@ -80,11 +80,11 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
     } else if (widget.mission.themeId == 'THEME_MARKET') {
       _backgroundImage = 'assets/images/market_finding_bg.png';
       _items = [
-        HiddenItem(id: 'fish', icon: Icons.set_meal_rounded, name: 'මාළු', position: const Offset(0.25, 0.68)),
-        HiddenItem(id: 'scale', icon: Icons.scale_rounded, name: 'තරාදිය', position: const Offset(0.68, 0.48)),
-        HiddenItem(id: 'money', icon: Icons.monetization_on_rounded, name: 'සල්ලි', position: const Offset(0.22, 0.55)),
-        HiddenItem(id: 'papaya', icon: Icons.eco_rounded, name: 'පැපොල්', position: const Offset(0.72, 0.58)),
-        HiddenItem(id: 'greens', icon: Icons.grass_rounded, name: 'පළා මිටිය', position: const Offset(0.38, 0.68)),
+        HiddenItem(id: 'fish', icon: Icons.set_meal_rounded, name: 'මාළු', position: const Offset(0.18, 0.80)),
+        HiddenItem(id: 'scale', icon: Icons.scale_rounded, name: 'තරාදිය', position: const Offset(0.50, 0.35)),
+        HiddenItem(id: 'money', icon: Icons.monetization_on_rounded, name: 'සල්ලි', position: const Offset(0.80, 0.52)),
+        HiddenItem(id: 'papaya', icon: Icons.eco_rounded, name: 'පැපොල්', position: const Offset(0.85, 0.80)),
+        HiddenItem(id: 'greens', icon: Icons.grass_rounded, name: 'පළා මිටිය', position: const Offset(0.40, 0.60)),
       ];
     } else {
       _backgroundImage = 'assets/images/cluttered_room_pink.png';

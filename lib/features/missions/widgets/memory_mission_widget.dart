@@ -38,7 +38,7 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
   late String _audioPromptPath;
 
   int? _firstFlippedIndex;
-  bool _checking = false;
+  int? _secondFlippedIndex;
   int _matchedCount = 0;
 
   late List<AnimationController> _flipControllers;
@@ -53,7 +53,26 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
 
     // Build card list: each pair appears twice
     final List<_CardPair> cards = [..._pairs, ..._pairs];
-    cards.shuffle();
+    
+    // Shuffle ensuring no adjacent matches in a 3-column grid
+    bool hasAdjacentMatch = true;
+    while (hasAdjacentMatch) {
+      cards.shuffle();
+      hasAdjacentMatch = false;
+      for (int i = 0; i < cards.length; i++) {
+        // Check right (horizontal)
+        if (i % 3 != 2 && i + 1 < cards.length && cards[i].emoji == cards[i+1].emoji) {
+          hasAdjacentMatch = true;
+          break;
+        }
+        // Check bottom (vertical)
+        if (i + 3 < cards.length && cards[i].emoji == cards[i+3].emoji) {
+          hasAdjacentMatch = true;
+          break;
+        }
+      }
+    }
+
     _isFlipped = List.generate(cards.length, (_) => false);
     _isMatched = List.generate(cards.length, (_) => false);
 
@@ -87,18 +106,14 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
           _CardPair('📐', 'ත්‍රිකෝණය'),
           _CardPair('📚', 'පොත'),
         ];
-        _instructionText = 'පාසල් බඩු දෙකෙක් දෙකෙක් ගලපමු 🏫\nපින්තූර ඔබලා යාලූ කරන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_VILLAGE':
         _pairs = const [
           _CardPair('🏡', 'ගෙදර'),
-          _CardPair('🌾', 'කෙහෙල්'),
+          _CardPair('🌾', 'වී'),
           _CardPair('🐓', 'කුකුළා'),
           _CardPair('🌴', 'පොල්ගස'),
         ];
-        _instructionText = 'ගමේ දේවල් දෙකෙක් දෙකෙක් ගලපමු 🌳\nකාඩ් ඔබලා ගලපන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_MARKET':
         _pairs = const [
@@ -107,19 +122,25 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
           _CardPair('🐟', 'මාළු'),
           _CardPair('🪙', 'කාසිය'),
         ];
-        _instructionText = 'ගොවිපොළේ දේවල් ගලපමු 🏪\nකාඩ් ඔබලා ගලපන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       default: // THEME_HOME
         _pairs = const [
           _CardPair('🛋️', 'සෝෆා'),
-          _CardPair('🖼️', 'ළිත්ත'),
+          _CardPair('🖼️', 'පින්තූරය'),
           _CardPair('🪴', 'පැළය'),
           _CardPair('🕯️', 'පන්දම'),
         ];
-        _instructionText = 'ගෙදර දේවල් දෙකෙක් දෙකෙක් ගලපමු 🏠\nකාඩ් ඔබලා ගලපන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
     }
+    
+    if (widget.mission.themeId == 'THEME_SCHOOL') {
+      _instructionText = 'පාසලේදී උදව් වෙන දේවල් වල සමාන පින්තූර සොයමු';
+    } else if (widget.mission.themeId == 'THEME_VILLAGE') {
+      _instructionText = 'ගමේ දේවල් වල සමාන රූප දෙක එකවර තෝරාගන්න';
+    } else {
+      _instructionText = 'සමාන රූප ගලපමු, දිනමු, කාඩ් ඔබලා තෝරන්න';
+    }
+    
+    _audioPromptPath = 'audio/fairy_lets_play.mp3';
   }
 
   @override
@@ -132,7 +153,17 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
   }
 
   void _onCardTap(int index) {
-    if (_checking || _isFlipped[index] || _isMatched[index]) return;
+    if (_isFlipped[index] || _isMatched[index]) return;
+
+    // Auto-close previous unmatched pair on 3rd click
+    if (_firstFlippedIndex != null && _secondFlippedIndex != null) {
+      _flipControllers[_firstFlippedIndex!].reverse();
+      _flipControllers[_secondFlippedIndex!].reverse();
+      _isFlipped[_firstFlippedIndex!] = false;
+      _isFlipped[_secondFlippedIndex!] = false;
+      _firstFlippedIndex = null;
+      _secondFlippedIndex = null;
+    }
 
     _flipControllers[index].forward();
     setState(() {
@@ -144,19 +175,21 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
       _firstFlippedIndex = index;
     } else {
       final first = _firstFlippedIndex!;
-      _firstFlippedIndex = null;
-      _checking = true;
+      final second = index;
+      _secondFlippedIndex = second;
 
       // Check if same emoji
-      if (_pairs[first].emoji == _pairs[index].emoji) {
+      if (_pairs[first].emoji == _pairs[second].emoji) {
         // Match!
+        _firstFlippedIndex = null;
+        _secondFlippedIndex = null;
+        
         Future.delayed(const Duration(milliseconds: 500), () {
           if (!mounted) return;
           setState(() {
             _isMatched[first] = true;
-            _isMatched[index] = true;
+            _isMatched[second] = true;
             _matchedCount++;
-            _checking = false;
           });
           _sfxPlayer.play(AssetSource('audio/correct.mp3'));
           final progress = _matchedCount / (_pairs.length / 2);
@@ -189,17 +222,21 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
         });
       } else {
         // No match — flip back
-        Future.delayed(const Duration(milliseconds: 800), () {
+        Future.delayed(const Duration(milliseconds: 1000), () {
           if (!mounted) return;
-          _flipControllers[first].reverse();
-          _flipControllers[index].reverse();
-          setState(() {
-            _isFlipped[first] = false;
-            _isFlipped[index] = false;
-            _checking = false;
-          });
-          _sfxPlayer.play(AssetSource('audio/wrong.mp3'));
-          widget.onError?.call();
+          // Only flip back if not already handled by a 3rd click
+          if (_firstFlippedIndex == first && _secondFlippedIndex == second) {
+            _flipControllers[first].reverse();
+            _flipControllers[second].reverse();
+            setState(() {
+              _isFlipped[first] = false;
+              _isFlipped[second] = false;
+              _firstFlippedIndex = null;
+              _secondFlippedIndex = null;
+            });
+            _sfxPlayer.play(AssetSource('audio/wrong.mp3'));
+            widget.onError?.call();
+          }
         });
       }
     }
@@ -314,10 +351,10 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 4,
-                    mainAxisSpacing: 10,
-                    crossAxisSpacing: 10,
-                    childAspectRatio: 0.85,
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 12,
+                    crossAxisSpacing: 12,
+                    childAspectRatio: 1.0,
                   ),
                   itemCount: _pairs.length,
                   itemBuilder: (ctx, index) =>

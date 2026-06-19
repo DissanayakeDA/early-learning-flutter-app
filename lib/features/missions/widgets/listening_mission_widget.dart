@@ -16,7 +16,8 @@ import 'mission_instruction_card.dart';
 class _ListenOption {
   final String emoji;
   final String label;
-  const _ListenOption(this.emoji, this.label);
+  final String? imagePath;
+  const _ListenOption(this.emoji, this.label, {this.imagePath});
 }
 
 class ListeningMissionWidget extends ConsumerStatefulWidget {
@@ -89,11 +90,14 @@ class _ListeningMissionWidgetState
 
       default: // THEME_HOME
         _options = const [
-          _ListenOption('🚪', 'දොර'),
-          _ListenOption('🛋️', 'පුටුව'),
-          _ListenOption('📺', 'රූපවාහිනිය'),
+          _ListenOption('🚪', 'දොර',
+              imagePath: 'assets/images/home_listen_door.png'),
+          _ListenOption('🛋️', 'සෝෆාව',
+              imagePath: 'assets/images/home_listen_sofa.png'),
+          _ListenOption('🗄️', 'අල්මාරිය',
+              imagePath: 'assets/images/home_listen_wardrobe.png'),
         ];
-        _correctAnswerIndex = 0; // Door knock
+        _correctAnswerIndex = 2; // Wardrobe / almariya
         _soundAudioPath = 'audio/almariya.mp3';
         _instructionText = 'ශබ්දය ශ්‍රවණය කර හරි දේ තෝරන්න 👂\nකුමන ශබ්දයක්ද?';
         _roundTwoInstructionText = '';
@@ -425,10 +429,21 @@ class _ListeningMissionWidgetState
                             child: Column(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                Text(
-                                  opt.emoji,
-                                  style: const TextStyle(fontSize: 48),
-                                ),
+                                if (opt.imagePath != null)
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.asset(
+                                      opt.imagePath!,
+                                      width: 64,
+                                      height: 64,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  )
+                                else
+                                  Text(
+                                    opt.emoji,
+                                    style: const TextStyle(fontSize: 48),
+                                  ),
                                 const SizedBox(height: 6),
                                 Text(
                                   opt.label,

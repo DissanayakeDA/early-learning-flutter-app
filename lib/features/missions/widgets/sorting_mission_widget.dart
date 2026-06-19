@@ -59,17 +59,15 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
     final isMarket = widget.mission.themeId == 'THEME_MARKET';
 
     // Set instruction text and audio per theme
+    _instructionText = 'ගැලපෙන දේවල් ගැලපෙන තැනට දාමු, ඇදගෙන ගිහින් තෝරන්න.';
+    
     if (isSchool) {
-      _instructionText = 'පාසල් බඩු හරි තැනට දාමු 🏫\nඇදගෙන ගිහිල්ලා තෝරන්න!';
       _audioPromptPath = 'audio/fairy_sort_school.mp3';
     } else if (isVillage) {
-      _instructionText = 'ගමේ දේවල් වර්ග කරමු 🌳\nඇදගෙන ගිහිල්ලා ගොනු කරන්න!';
       _audioPromptPath = 'audio/fairy_sort_village.mp3';
     } else if (isMarket) {
-      _instructionText = 'ගොවිපොළේ දේ කූඩවලට දාමු 🏪\nඇදගෙන ගිහිල්ලා කූඩයට දාන්න!';
       _audioPromptPath = 'audio/fairy_sort_market.mp3';
     } else {
-      _instructionText = 'ගෙදර දේ හරි තැනට දාමු 🏠\nඇදගෙන ගිහිල්ලා තෝරන්න!';
       _audioPromptPath = 'audio/fairy_sort_home.mp3';
     }
 
@@ -92,7 +90,7 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
       };
       _targetLabels = {
         'pencilcase': 'පෙන්සල් පෙට්ටිය',
-        'bag': 'පාසල් බෑගය',
+        'bag': 'පොත් බෑගය',
         'board': 'කලු ලෑල්ල',
         'desk': 'මේසය',
       };
@@ -434,10 +432,40 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                               )
                                             ],
                                           ),
-                                          child: BlackboardTargetWidget(
-                                            isHovered: isHovered,
-                                            isPlaced: _correctPlacementsMap['board'] ?? false,
-                                            onPlacedAnimationComplete: () {},
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: [
+                                              ClipRRect(
+                                                borderRadius: BorderRadius.circular(21),
+                                                child: BlackboardTargetWidget(
+                                                  isHovered: isHovered,
+                                                  isPlaced: _correctPlacementsMap['board'] ?? false,
+                                                  onPlacedAnimationComplete: () {},
+                                                ),
+                                              ),
+                                              Positioned(
+                                                bottom: 0, left: 0, right: 0,
+                                                child: ClipRRect(
+                                                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(21)),
+                                                  child: BackdropFilter(
+                                                    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(vertical: 8),
+                                                      color: const Color(0xFF0D47A1).withValues(alpha: 0.85),
+                                                      child: Text(
+                                                        _targetLabels['board']!,
+                                                        textAlign: TextAlign.center,
+                                                        style: const TextStyle(
+                                                          fontSize: 18,
+                                                          fontWeight: FontWeight.bold,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       );
@@ -460,10 +488,40 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                                               )
                                             ],
                                           ),
-                                          child: SchoolBagTargetWidget(
-                                            isHovered: isHovered && candidateData.contains('book'),
-                                            isPlaced: _correctPlacementsMap['bag'] ?? false,
-                                            onPlacedAnimationComplete: () {},
+                                          child: Stack(
+                                            fit: StackFit.expand,
+                                            children: [
+                                              ClipRRect(
+                                                borderRadius: BorderRadius.circular(21),
+                                                child: SchoolBagTargetWidget(
+                                                  isHovered: isHovered && candidateData.contains('book'),
+                                                  isPlaced: _correctPlacementsMap['bag'] ?? false,
+                                                  onPlacedAnimationComplete: () {},
+                                                ),
+                                              ),
+                                              Positioned(
+                                                bottom: 0, left: 0, right: 0,
+                                                child: ClipRRect(
+                                                  borderRadius: const BorderRadius.vertical(bottom: Radius.circular(21)),
+                                                  child: BackdropFilter(
+                                                    filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                                                    child: Container(
+                                                      padding: const EdgeInsets.symmetric(vertical: 8),
+                                                      color: const Color(0xFF0D47A1).withValues(alpha: 0.85),
+                                                      child: Text(
+                                                        _targetLabels['bag']!,
+                                                        textAlign: TextAlign.center,
+                                                        style: const TextStyle(
+                                                          fontSize: 18,
+                                                          fontWeight: FontWeight.bold,
+                                                          color: Colors.white,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
                                         ),
                                       );

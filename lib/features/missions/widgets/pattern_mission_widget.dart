@@ -96,7 +96,7 @@ class _PatternMissionWidgetState extends State<PatternMissionWidget>
             answerLabel: 'සීනුව',
           ),
         ];
-        _instructionText = 'රටාව බලලා හිස් තැන පුරවන්න 🏫\nඊළඟ emoji එක කුමක්ද?';
+        _instructionText = 'රටාව හොඳින් හඳුනාගෙන, ඊළඟට එන රූපය පහළින් තෝරන්න';
         _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
 
@@ -121,7 +121,7 @@ class _PatternMissionWidgetState extends State<PatternMissionWidget>
             answerLabel: 'ගෙදර',
           ),
         ];
-        _instructionText = 'ගමේ රටාව සම්පූර්ණ කරන්න 🌳\nහිස් තැනට ගැලපෙන emoji එක!';
+        _instructionText = 'රටාව හොඳින් හඳුනාගෙන, ඊළඟට එන රූපය පහළින් තෝරන්න';
         _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
 
@@ -146,7 +146,7 @@ class _PatternMissionWidgetState extends State<PatternMissionWidget>
             answerLabel: 'කාසිය',
           ),
         ];
-        _instructionText = 'ගොවිපොළේ රටාව සම්පූර්ණ කරන්න 🏪\nහිස් තැනට ගැලපෙන emoji!';
+        _instructionText = 'රටාව හොඳින් හඳුනාගෙන, ඊළඟට එන රූපය පහළින් තෝරන්න';
         _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
 
@@ -171,7 +171,7 @@ class _PatternMissionWidgetState extends State<PatternMissionWidget>
             answerLabel: 'ළිත්ත',
           ),
         ];
-        _instructionText = 'ගෙදර රටාව සම්පූර්ණ කරන්න 🏠\nහිස් තැනට ගැලපෙන emoji!';
+        _instructionText = 'රටාව හොඳින් හඳුනාගෙන, ඊළඟට එන රූපය පහළින් තෝරන්න';
         _audioPromptPath = 'audio/fairy_lets_play.mp3';
     }
   }
