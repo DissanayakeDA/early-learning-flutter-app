@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
@@ -34,6 +35,10 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
+  bool _pageVideoExists = false;
+
+  bool get _isCurrentlyPlayingVideo =>
+      _showingChoiceVideo || (_pageVideoExists && _selectedChoiceIndex == null);
 
   int _currentPageIndex = 0;
   bool _isPlayingAudio = false;
@@ -62,11 +67,10 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _initTts();
     _initAnimations();
 
-    if (widget.activityId == 'handwash_storybook') {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        _playPageAudio(0);
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      await _checkPageVideoExists(0);
+      _playPageAudio(0);
+    });
 
     _durationSubscription = _audioPlayer.onDurationChanged.listen((duration) {
       if (_isUsingAudioPlayer) {
@@ -88,6 +92,34 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         });
       }
     });
+  }
+
+  Future<void> _checkPageVideoExists(int pageIndex) async {
+    final videoPath = _getVideoAssetPath(pageIndex);
+    bool exists = false;
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      exists = manifest.listAssets().contains(videoPath);
+    } catch (e) {
+      debugPrint("Error checking video asset: $e");
+    }
+    if (mounted) {
+      setState(() {
+        _pageVideoExists = exists;
+      });
+    }
+  }
+
+  Future<bool> _checkChoiceVideoExists(int choiceIndex) async {
+    final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
+    bool exists = false;
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      exists = manifest.listAssets().contains(videoPath);
+    } catch (e) {
+      debugPrint("Error checking choice video: $e");
+    }
+    return exists;
   }
 
   void _initAnimations() {
@@ -222,7 +254,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   String _getVideoAssetPath(int pageIndex, {int? choiceIndex}) {
-    const String baseDir = 'assets/videos/storybook/handwash_storybook';
+    final String baseDir = 'assets/videos/storybook/${widget.activityId}';
     if (choiceIndex != null) {
       return '$baseDir/choice_$choiceIndex.mp4';
     }
@@ -357,7 +389,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   Future<void> _playPageAudio(int pageIndex) async {
-    if (widget.activityId == 'handwash_storybook') {
+    await _checkPageVideoExists(pageIndex);
+    if (_pageVideoExists) {
       final videoPath = _getVideoAssetPath(pageIndex);
       final ttsText = widget.languageCode == 'ta' ? _getCurrentPageText() : null;
       await _initVideo(videoPath, ttsTextToSpeak: ttsText);
@@ -372,7 +405,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   Future<void> _playChoiceAudio(int choiceIndex, String feedbackText) async {
-    if (widget.activityId == 'handwash_storybook') {
+    final hasChoiceVideo = await _checkChoiceVideoExists(choiceIndex);
+    if (hasChoiceVideo) {
       final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
       await _initVideo(videoPath, ttsTextToSpeak: feedbackText);
       return;
@@ -397,11 +431,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     bool assetExists = false;
     try {
-      final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
-        'AssetManifest.json',
-        (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
-      );
-      assetExists = manifest.containsKey('assets/$assetPath');
+      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      assetExists = manifest.listAssets().contains('assets/$assetPath');
     } catch (e) {
       debugPrint("Error checking asset manifest: $e");
     }
@@ -434,7 +465,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   void _togglePlayPause() async {
-    if (widget.activityId == 'handwash_storybook') {
+    if (_isCurrentlyPlayingVideo) {
       if (_videoController != null && _isVideoInitialized) {
         if (_isPlayingAudio) {
           await _videoController!.pause();
@@ -700,13 +731,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _stopAudioTimer();
     _cancelIdleTimer();
     final isCorrect = choice['isCorrect'] as bool? ?? false;
+    final choiceVideoExists = await _checkChoiceVideoExists(index);
     setState(() {
       _selectedChoiceIndex = index;
       _isCorrectChoice = isCorrect;
       _feedbackText = choice['feedback'] as String? ?? '';
       _isPlayingAudio = false;
       _audioProgress = 0.0;
-      if (widget.activityId == 'handwash_storybook') {
+      if (choiceVideoExists) {
         _showingChoiceVideo = true;
       }
     });
@@ -956,7 +988,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         border: Border.all(color: const Color(0xFFD4E157), width: 2),
       ),
       alignment: Alignment.center,
-      child: (widget.activityId == 'handwash_storybook')
+      child: _pageVideoExists
           ? ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: _isVideoInitialized && _videoController != null
@@ -1227,10 +1259,13 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        children: [
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 950),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: Column(
+            children: [
           // Storybook Page Card
           Expanded(
             child: Card(
@@ -1417,6 +1452,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           const SizedBox(height: 12),
         ],
       ),
-    );
-  }
+    ),
+  ),
+);
+}
 }

@@ -4,10 +4,10 @@ import '../../models/theme_activity.dart';
 class ThemeStoryScreen extends StatefulWidget {
   final ThemeActivity activity;
 
-  const ThemeStoryScreen({Key? key, required this.activity}) : super(key: key);
+  const ThemeStoryScreen({super.key, required this.activity});
 
   @override
-  _ThemeStoryScreenState createState() => _ThemeStoryScreenState();
+  State<ThemeStoryScreen> createState() => _ThemeStoryScreenState();
 }
 
 class _ThemeStoryScreenState extends State<ThemeStoryScreen> {
@@ -18,7 +18,6 @@ class _ThemeStoryScreenState extends State<ThemeStoryScreen> {
   void initState() {
     super.initState();
     _pageController = PageController();
-    // Here we would normally play the audio for the first page
   }
 
   @override
@@ -35,7 +34,6 @@ class _ThemeStoryScreenState extends State<ThemeStoryScreen> {
         curve: Curves.easeInOut,
       );
     } else {
-      // Mark as completed and go back
       widget.activity.isCompleted = true;
       Navigator.pop(context);
     }
@@ -50,67 +48,86 @@ class _ThemeStoryScreenState extends State<ThemeStoryScreen> {
       appBar: AppBar(
         title: Text(widget.activity.title),
         backgroundColor: Colors.orange,
+        foregroundColor: Colors.white,
+        centerTitle: true,
       ),
-      body: PageView.builder(
-        controller: _pageController,
-        onPageChanged: (index) {
-          setState(() {
-            _currentPage = index;
-          });
-          // Normally trigger audio here for the new page
-        },
-        itemCount: pages.length,
-        itemBuilder: (context, index) {
-          final page = pages[index];
-          return Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.asset(
-                page['imagePath'],
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Center(
-                    child: Icon(Icons.image_not_supported,
-                        color: Colors.white, size: 100),
-                  );
-                },
-              ),
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
-                child: Container(
-                  padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.bottomCenter,
-                      end: Alignment.topCenter,
-                      colors: [
-                        Colors.black.withOpacity(0.9),
-                        Colors.transparent,
-                      ],
+      body: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 800),
+          child: PageView.builder(
+            controller: _pageController,
+            onPageChanged: (index) {
+              setState(() {
+                _currentPage = index;
+              });
+            },
+            itemCount: pages.length,
+            itemBuilder: (context, index) {
+              final page = pages[index];
+              return Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.asset(
+                    page['imagePath'],
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return const Center(
+                        child: Icon(Icons.image_not_supported,
+                            color: Colors.white, size: 100),
+                      );
+                    },
+                  ),
+                  // Frosted / dark gradient background for text
+                  Positioned(
+                    bottom: 0,
+                    left: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.fromLTRB(24, 60, 24, 32),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.topCenter,
+                          colors: [
+                            Colors.black.withOpacity(0.9),
+                            Colors.black.withOpacity(0.5),
+                            Colors.transparent,
+                          ],
+                        ),
+                      ),
+                      child: Text(
+                        page['text'],
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.bold,
+                          height: 1.4,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black54,
+                              blurRadius: 4,
+                              offset: Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
                     ),
                   ),
-                  child: Text(
-                    page['text'],
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 24,
-                      fontWeight: FontWeight.bold,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                ),
-              ),
-            ],
-          );
-        },
+                ],
+              );
+            },
+          ),
+        ),
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _nextPage,
         backgroundColor: Colors.orange,
+        foregroundColor: Colors.white,
         label: Text(
-            _currentPage == pages.length - 1 ? 'ඉවරයි (Done)' : 'ඊළඟ (Next)'),
+          _currentPage == pages.length - 1 ? 'ඉවරයි (Done)' : 'ඊළඟ (Next)',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+        ),
         icon: Icon(_currentPage == pages.length - 1
             ? Icons.check
             : Icons.arrow_forward),
