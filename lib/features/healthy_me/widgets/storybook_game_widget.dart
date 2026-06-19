@@ -995,7 +995,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                     pageText,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 10,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF5D4037),
                       height: 1.5,
@@ -1004,7 +1004,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                 ),
                 const SizedBox(width: 8),
                 IconButton(
-                  icon: const Icon(Icons.volume_up_rounded),
+                  icon: const Icon(Icons.replay_rounded),
                   color: const Color(0xFF0D8B6F),
                   iconSize: 24,
                   onPressed: _replayCurrentAudio,
@@ -1021,7 +1021,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
               pageText,
               textAlign: TextAlign.center,
               style: const TextStyle(
-                fontSize: 16,
+                fontSize: 10,
                 fontWeight: FontWeight.bold,
                 color: Color(0xFF5D4037),
                 height: 1.5,
@@ -1041,7 +1041,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   pageText,
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 10,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF0D8B6F),
                     height: 1.3,
@@ -1050,7 +1050,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
               ),
               const SizedBox(width: 8),
               IconButton(
-                icon: const Icon(Icons.volume_up_rounded),
+                icon: const Icon(Icons.replay_rounded),
                 color: const Color(0xFF0D8B6F),
                 iconSize: 20,
                 onPressed: _replayCurrentAudio,
@@ -1067,7 +1067,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
             pageText,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 10,
               fontWeight: FontWeight.bold,
               color: Color(0xFF0D8B6F),
               height: 1.3,
@@ -1291,7 +1291,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                         : Column(
                             children: [
                               Expanded(
-                                flex: 4,
+                                flex: 5,
                                 child: illustrationContainer,
                               ),
                               if (showAudioController) ...[
@@ -1300,7 +1300,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                               ],
                               const SizedBox(height: 16),
                               Expanded(
-                                flex: 3,
+                                flex: 2,
                                 child: storyTextContainer,
                               ),
                             ],
