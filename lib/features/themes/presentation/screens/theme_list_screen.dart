@@ -333,7 +333,7 @@ class _ThemeCardState extends State<_ThemeCard>
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xFF370617),
-                            fontSize: 16,
+                            fontSize: 12,
                             fontWeight: FontWeight.w900,
                             height: 1.15,
                           ),
@@ -346,7 +346,7 @@ class _ThemeCardState extends State<_ThemeCard>
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xFF6A040F),
-                            fontSize: 11,
+                            fontSize: 9,
                             fontWeight: FontWeight.w700,
                           ),
                           maxLines: 1,

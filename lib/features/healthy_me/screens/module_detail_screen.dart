@@ -51,6 +51,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
       context: context,
       barrierDismissible: true,
       builder: (BuildContext context) {
+        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
         return BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
           child: Dialog(
@@ -60,61 +61,68 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
               side: BorderSide(color: themeColor.withOpacity(0.4), width: 3),
             ),
             child: Container(
-              padding: const EdgeInsets.all(24),
-              constraints: const BoxConstraints(maxWidth: 400),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text(
-                    '🗣️✨',
-                    style: TextStyle(fontSize: 44),
-                  ),
-                  const SizedBox(height: 16),
-                  Text(
-                    'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.bold,
-                      color: themeColor.darken(0.15),
-                      height: 1.3,
+              padding: EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: isLandscape ? 12 : 24,
+              ),
+              constraints: BoxConstraints(maxWidth: isLandscape ? 450 : 400),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '🗣️✨',
+                      style: TextStyle(fontSize: isLandscape ? 32 : 44),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Row(
-                    children: [
-                      // Sinhala Option Card
-                      Expanded(
-                        child: _LanguageCard(
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            _navigateToActivity(context, activity, 'si');
-                          },
-                          emoji: '🇱🇰',
-                          title: 'සිංහල',
-                          titleColor: const Color(0xFF004D40),
-                          gradientColors: const [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
-                          borderColor: const Color(0xFF80CBC4),
-                        ),
+                    SizedBox(height: isLandscape ? 8 : 16),
+                    Text(
+                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: isLandscape ? 18 : 22,
+                        fontWeight: FontWeight.bold,
+                        color: themeColor.darken(0.15),
+                        height: 1.3,
                       ),
-                      const SizedBox(width: 16),
-                      // Tamil Option Card
-                      Expanded(
-                        child: _LanguageCard(
-                          onTap: () {
-                            Navigator.of(context).pop();
-                            _navigateToActivity(context, activity, 'ta');
-                          },
-                          emoji: '🦚',
-                          title: 'தமிழ்',
-                          titleColor: const Color(0xFFE65100),
-                          gradientColors: const [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
-                          borderColor: const Color(0xFFFFB74D),
+                    ),
+                    SizedBox(height: isLandscape ? 12 : 24),
+                    Row(
+                      children: [
+                        // Sinhala Option Card
+                        Expanded(
+                          child: _LanguageCard(
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              _navigateToActivity(context, activity, 'si');
+                            },
+                            emoji: '🇱🇰',
+                            title: 'සිංහල',
+                            titleColor: const Color(0xFF004D40),
+                            gradientColors: const [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
+                            borderColor: const Color(0xFF80CBC4),
+                            compact: isLandscape,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
+                        const SizedBox(width: 16),
+                        // Tamil Option Card
+                        Expanded(
+                          child: _LanguageCard(
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              _navigateToActivity(context, activity, 'ta');
+                            },
+                            emoji: '🦚',
+                            title: 'தமிழ்',
+                            titleColor: const Color(0xFFE65100),
+                            gradientColors: const [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
+                            borderColor: const Color(0xFFFFB74D),
+                            compact: isLandscape,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -423,6 +431,7 @@ class _LanguageCard extends StatefulWidget {
   final Color titleColor;
   final List<Color> gradientColors;
   final Color borderColor;
+  final bool compact;
 
   const _LanguageCard({
     required this.onTap,
@@ -431,6 +440,7 @@ class _LanguageCard extends StatefulWidget {
     required this.titleColor,
     required this.gradientColors,
     required this.borderColor,
+    this.compact = false,
   });
 
   @override
@@ -468,31 +478,41 @@ class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderS
       child: ScaleTransition(
         scale: _controller,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+          padding: EdgeInsets.symmetric(
+            vertical: widget.compact ? 10 : 20,
+            horizontal: 12,
+          ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: widget.gradientColors,
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
-            borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: widget.borderColor, width: 3),
+            borderRadius: BorderRadius.circular(widget.compact ? 18 : 24),
+            border: Border.all(
+              color: widget.borderColor,
+              width: widget.compact ? 2 : 3,
+            ),
             boxShadow: [
               BoxShadow(
                 color: widget.borderColor.withOpacity(0.3),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
+                blurRadius: widget.compact ? 5 : 8,
+                offset: Offset(0, widget.compact ? 2 : 4),
               ),
             ],
           ),
           child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Text(widget.emoji, style: const TextStyle(fontSize: 48)),
-              const SizedBox(height: 12),
+              Text(
+                widget.emoji,
+                style: TextStyle(fontSize: widget.compact ? 36 : 48),
+              ),
+              SizedBox(height: widget.compact ? 6 : 12),
               Text(
                 widget.title,
                 style: TextStyle(
-                  fontSize: 18,
+                  fontSize: widget.compact ? 15 : 18,
                   fontWeight: FontWeight.bold,
                   color: widget.titleColor,
                 ),
