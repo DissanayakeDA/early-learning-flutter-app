@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/tr.dart';
 import '../../good_habits/screens/good_habits_library_screen.dart';
 import '../data/stories_data.dart';
 import '../models/story_model.dart';
@@ -90,9 +91,9 @@ class _GoodHabitsBanner extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'හොඳ පුරුදු වීඩියෝ',
-                      style: TextStyle(
+                    Text(
+                      tr(context, 'හොඳ පුරුදු වීඩියෝ', ta: 'நல்ல பழக்க வீடியோ', en: 'Good habits videos'),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
                         fontSize: 15,
@@ -100,7 +101,7 @@ class _GoodHabitsBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු',
+                      tr(context, 'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු', ta: 'சிறிய வீடியோக்களைப் பார்த்து நல்ல பழக்கங்களைக் கற்றுக்கொள்வோம்', en: 'Watch short videos and learn good habits'),
                       style: TextStyle(
                         color: Colors.white.withValues(alpha: 0.95),
                         fontSize: 11.5,
@@ -179,7 +180,7 @@ class _GalleryHeader extends StatelessWidget {
                       ),
                       const SizedBox(width: 10),
                       Text(
-                        'කතා පොත',
+                        tr(context, 'කතා පොත', ta: 'கதை புத்தகம்', en: 'Story book'),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w900,
                               color: Colors.white,
@@ -199,7 +200,7 @@ class _GalleryHeader extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                '${allStories.length} කතා',
+                '${allStories.length} ${tr(context, 'කතා', ta: 'கதைகள்', en: 'stories')}',
                 style: const TextStyle(
                   color: Color(0xFF0D8B6F),
                   fontWeight: FontWeight.w800,
@@ -295,7 +296,7 @@ class _StoryCoverCard extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      story.title,
+                      story.title.of(context),
                       style: const TextStyle(
                         color: Colors.white,
                         fontSize: 13,
@@ -323,7 +324,7 @@ class _StoryCoverCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    story.theme,
+                    story.theme.of(context),
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 9,
@@ -413,15 +414,15 @@ class _ReadButton extends StatelessWidget {
             ),
           ],
         ),
-        child: const Row(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.menu_book_rounded, color: Colors.white, size: 14),
-            SizedBox(width: 6),
+            const Icon(Icons.menu_book_rounded, color: Colors.white, size: 14),
+            const SizedBox(width: 6),
             Text(
-              'කියවමු',
-              style: TextStyle(
+              tr(context, 'කියවමු', ta: 'படிப்போம்', en: 'Read'),
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 12,
                 fontWeight: FontWeight.w900,
