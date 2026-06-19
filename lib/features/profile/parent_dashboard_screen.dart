@@ -7,6 +7,7 @@ import '../auth/presentation/screens/auth_gate.dart';
 import 'add_child_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import '../chat/presentation/screens/notifications_screen.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 
 /// Professional, commercial-style dashboard for PARENT accounts.
 ///
@@ -182,6 +183,16 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         onSwitchChild: () {
           Navigator.of(context).pop();
           _switchChild();
+        },
+        onChat: () {
+          Navigator.of(context).pop();
+          if (_user != null) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatListScreen(currentUser: _user!),
+              ),
+            );
+          }
         },
         onLogout: () {
           Navigator.of(context).pop();
@@ -410,6 +421,7 @@ class _SideNav extends StatelessWidget {
     required this.onDashboard,
     required this.onAddChild,
     required this.onSwitchChild,
+    required this.onChat,
     required this.onLogout,
   });
 
@@ -417,6 +429,7 @@ class _SideNav extends StatelessWidget {
   final VoidCallback onDashboard;
   final VoidCallback onAddChild;
   final VoidCallback onSwitchChild;
+  final VoidCallback onChat;
   final VoidCallback onLogout;
 
   @override
@@ -488,6 +501,11 @@ class _SideNav extends StatelessWidget {
             icon: Icons.swap_horiz_rounded,
             label: l.switchChild,
             onTap: onSwitchChild,
+          ),
+          _NavItem(
+            icon: Icons.chat_bubble_rounded,
+            label: 'Chat / කතාබස්',
+            onTap: onChat,
           ),
           const Spacer(),
           const Divider(height: 1, color: _T.line),
