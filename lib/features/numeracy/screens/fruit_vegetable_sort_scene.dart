@@ -136,7 +136,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.fruitVegIntro();
+    MathDub.fruitVegQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.fruitVegQuiz();
     });
@@ -310,6 +310,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        onReplayVoice: () => MathDub.fruitVegQuiz(),
         child: Row(
           children: [
             Expanded(

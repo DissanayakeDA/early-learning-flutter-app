@@ -94,7 +94,7 @@ class LevelCard extends StatelessWidget {
                   elevation: 3,
                 ),
                 onPressed: onStart,
-                child: Text(LocalizedText('ආරම්භ කරමු', ta: 'தொடங்குவோம்').current),
+                child: Text(LocalizedText('ආරම්භ කරමු', ta: 'தொடங்குவோம்', en: "Let's start").current),
               ),
             ),
           ],

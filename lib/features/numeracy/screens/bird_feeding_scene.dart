@@ -89,7 +89,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.birdFeedIntro();
+    MathDub.birdFeedQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.birdFeedQuiz();
     });
@@ -234,6 +234,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        onReplayVoice: () => MathDub.birdFeedQuiz(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(

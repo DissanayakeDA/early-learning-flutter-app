@@ -66,7 +66,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   }
 
   void _playIntroThenQuiz() {
-    MathDub.biscuitCompareIntro();
+    MathDub.biscuitQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.biscuitQuiz();
     });
@@ -161,6 +161,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                       borderColor: _kThemeColor,
                       padding: const EdgeInsets.symmetric(
                           vertical: 20, horizontal: 12),
+                      onReplayVoice: () => MathDub.biscuitQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [

@@ -11,36 +11,42 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/shape_drop_outline.dart';
 import 'shape_hunt_scene.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
 
 const _kOutlineLabels = {
-  ShapeType.triangle: LocalizedText('සරුංගල් වහල', ta: 'கூடார மேற்கூரை'),
-  ShapeType.rectangle: LocalizedText('සරුංගල් පාදම', ta: 'கூடார அடிப்பகுதி'),
-  ShapeType.circle: LocalizedText('රෝදය', ta: 'சக்கரம்'),
-  ShapeType.square: LocalizedText('සෙල්ලම් කුට්ටිය', ta: 'விளையாட்டு குடிசை'),
+  ShapeType.triangle: LocalizedText('සරුංගල් වහල', ta: 'கூடார மேற்கூரை', en: 'Tent roof'),
+  ShapeType.rectangle: LocalizedText('සරුංගල් පාදම', ta: 'கூடார அடிப்பகுதி', en: 'Tent base'),
+  ShapeType.circle: LocalizedText('රෝදය', ta: 'சக்கரம்', en: 'Wheel'),
+  ShapeType.square: LocalizedText('සෙල්ලම් කුට්ටිය', ta: 'விளையாட்டு குடிசை', en: 'Play hut'),
 };
 
 const _kInstructionText = LocalizedText(
   'හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු.',
   ta: 'வடிவங்களை சரியான இடத்தில் வைத்து விளையாட்டு மைதானம் உருவாக்குவோம்.',
+  en: 'Put shapes in the right place to build the playground.',
 );
 const _kCorrectText = LocalizedText(
   'හොඳයි! දිගටම හදමු.',
   ta: 'நன்று! தொடர்ந்து உருவாக்குவோம்.',
+  en: 'Good! Keep building.',
 );
 const _kCompletedText = LocalizedText(
   'හරිම හොඳයි! ඔයා හැඩ වලින් ලස්සන ක්‍රීඩා පිටියක් හැදුවා.',
   ta: 'மிகவும் நன்று! வடிவங்களால் அழகான விளையாட்டு மைதானம் உருவாக்கினீர்கள்.',
+  en: 'Very good! You built a beautiful playground with shapes.',
 );
 const _kWrongText = LocalizedText(
   'එකම හැඩය තියෙන තැනට දාමු.',
   ta: 'அதே வடிவம் உள்ள இடத்தில் வையுங்கள்.',
+  en: 'Put in the place with the same shape.',
 );
 const _kHeaderTitle = LocalizedText(
   '🛝 ක්‍රීඩා පිටිය හදමු',
   ta: '🛝 விளையாட்டு மைதானம் உருவாக்குவோம்',
+  en: '🛝 Build Playground',
 );
 
 const _kOutlineOrder = [
@@ -215,6 +221,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                             borderColor: _kThemeColor,
                             padding: const EdgeInsets.symmetric(
                                 vertical: 20, horizontal: 12),
+                            onReplayVoice: () => MathDub.catShapeQuiz(),
                             child: Wrap(
                               alignment: WrapAlignment.center,
                               spacing: 18,

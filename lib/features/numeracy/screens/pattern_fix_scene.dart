@@ -18,18 +18,22 @@ const Color _kThemeColor = Color(0xFFCE93D8);
 const _kInstructionText = LocalizedText(
   'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.',
   ta: 'உடைந்த வடிவமைப்பில் விடுபட்டதை சரியான இடத்தில் வையுங்கள்.',
+  en: 'Put the missing piece in the right place in the broken pattern.',
 );
 const _kSuccessText = LocalizedText(
   'නියමයි! කැඩුණු රටාව හරි කළා.',
   ta: 'அருமை! உடைந்த வடிவமைப்பை சரிசெய்தீர்கள்.',
+  en: 'Great! You fixed the broken pattern.',
 );
 const _kWrongText = LocalizedText(
   'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු.',
   ta: 'வடிவமைப்பு தொடர சரியான வடிவத்தைத் தேர்ந்தெடுப்போம்.',
+  en: 'Choose the right shape for the pattern to continue.',
 );
 const _kHeaderTitle = LocalizedText(
   '🧩 රටාව හරි කරමු',
   ta: '🧩 வடிவமைப்பை சரிசெய்வோம்',
+  en: '🧩 Fix Pattern',
 );
 
 class PatternFixScene extends StatefulWidget {
@@ -178,6 +182,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
                       borderColor: _kThemeColor,
                       padding: const EdgeInsets.symmetric(
                           vertical: 24, horizontal: 16),
+                      onReplayVoice: () => MathDub.patternFixQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [

@@ -44,7 +44,10 @@ flutter:
     - assets/images/background/
     - assets/images/login-signup/
     - assets/images/math-func/
+    - assets/images/math-func/animals/
     - assets/images/math-func/videos/
+    - assets/images/math-func/videos/tamil/
+    - assets/images/math-func/videos/englsih/
     - assets/images/math-func/audio/
     - assets/images/math-func/audio/dub/
     - assets/images/math-func/audio-tamil/activities/

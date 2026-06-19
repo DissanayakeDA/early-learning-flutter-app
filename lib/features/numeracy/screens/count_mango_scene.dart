@@ -75,7 +75,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       duration: const Duration(milliseconds: 1000),
     );
 
-    MathDub.countMangoIntroThenQuiz();
+    MathDub.countMangoQuiz();
   }
 
   @override
@@ -221,6 +221,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
         borderColor: _kThemeColor,
         radius: 32,
         padding: const EdgeInsets.all(24),
+        onReplayVoice: () => MathDub.countMangoQuiz(),
         child: Wrap(
           alignment: WrapAlignment.center,
           spacing: 16,

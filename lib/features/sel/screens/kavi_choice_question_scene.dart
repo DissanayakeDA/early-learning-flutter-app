@@ -21,13 +21,13 @@ class KaviChoiceQuestionScene extends StatefulWidget {
 
 class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
     with TickerProviderStateMixin {
-  static const _hideCar = LocalizedText('කාර් එක සඟවන්න', ta: 'காரை மறைப்பது');
-  static const _playTogether = LocalizedText('සමගියෙන් සෙල්ලම් කරන්න', ta: 'ஒற்றுமையாக விளையாடுவது');
-  static const _shoutAmali = LocalizedText('අමාලිට කෑ ගහන්න', ta: 'அமாலியிடம் கத்துவது');
+  static const _hideCar = LocalizedText('කාර් එක සඟවන්න', ta: 'காரை மறைப்பது', en: 'Hide the car');
+  static const _playTogether = LocalizedText('සමගියෙන් සෙල්ලම් කරන්න', ta: 'ஒற்றுமையாக விளையாடுவது', en: 'Play together peacefully');
+  static const _shoutAmali = LocalizedText('අමාලිට කෑ ගහන්න', ta: 'அமாலியிடம் கத்துவது', en: 'Shout at Amali');
 
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = const LocalizedText('කවි මොකක් කරන්න හොඳද?', ta: 'கவி என்ன செய்ய வேண்டும்?').current;
+  String _guideText = const LocalizedText('කවි මොකක් කරන්න හොඳද?', ta: 'கவி என்ன செய்ய வேண்டும்?', en: 'What should Kavi do?').current;
   late final AnimationController _sparkleCtrl;
   int _phase = 0; // 0: scene2, 1: zoom scene2, 2: question2, 3: reveal UI
 
@@ -40,6 +40,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
   }
 
   bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
 
   Future<void> _runSequence() async {
     await Future.delayed(const Duration(seconds: 1));
@@ -60,6 +61,12 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
       await SelDub.playTamilFeelingAndWait('feelings/hide_car.mp3');
       if (!mounted) return;
       SelDub.playTamilFeeling('feelings/play_peace.mp3');
+    } else if (_isEnglish) {
+      await SelDub.englishSpeakAndWait('What should Kavi do?');
+      if (!mounted) return;
+      await SelDub.englishSpeakAndWait('Hide the car');
+      if (!mounted) return;
+      SelDub.englishSpeak('Play together peacefully');
     } else {
       await SelDub.playFileAndWait('feelings-quiz2.mp3');
       if (!mounted) return;
@@ -80,19 +87,25 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
       _selectedAnswer = answer;
       if (answer == _playTogether.current) {
         _isCorrect = true;
-        _guideText = const LocalizedText('නියමයි! යාළුවන්ට සමගියෙන් සෙල්ලම් කරන්න පුළුවන්.', ta: 'அருமை! நண்பர்களுடன் ஒற்றுமையாக விளையாடலாம்.').current;
+        _guideText = const LocalizedText('නියමයි! යාළුවන්ට සමගියෙන් සෙල්ලම් කරන්න පුළුවන්.', ta: 'அருமை! நண்பர்களுடன் ஒற்றுமையாக விளையாடலாம்.', en: 'Great! Friends can play together peacefully.').current;
         widget.attempt.recordChoiceAttempt('share', true);
         _sparkleCtrl.forward(from: 0);
-        if (_isTamil) {
+        if (_isEnglish) {
+          SelDub.englishSpeak('Great! Friends can play together peacefully.');
+        } else if (_isTamil) {
           SelDub.tamilVeryGood();
         } else {
           SelDub.playFile('feelings-end.mp3');
         }
       } else {
-        _guideText = const LocalizedText('තව වරක් හිතමු. යාළුවාට කරුණාවෙන් උදව් කරමු.', ta: 'மீண்டும் யோசிப்போம். நண்பனுக்கு அன்பாக உதவுவோம்.').current;
+        _guideText = const LocalizedText('තව වරක් හිතමු. යාළුවාට කරුණාවෙන් උදව් කරමු.', ta: 'மீண்டும் யோசிப்போம். நண்பனுக்கு அன்பாக உதவுவோம்.', en: "Let's think again. Let's help our friend kindly.").current;
         widget.attempt.recordChoiceAttempt(
             answer == _hideCar.current ? 'hide' : 'shout', false);
-        SelDub.oneMoreTime();
+        if (_isEnglish) {
+          SelDub.englishSpeak("Let's think again. Let's help our friend kindly.");
+        } else {
+          SelDub.oneMoreTime();
+        }
       }
     });
   }
@@ -179,13 +192,13 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
 
                 // Perfectly resized center animated image (question2) without border
                 Expanded(
-                  flex: 3,
+                  flex: 2,
                   child: AnimatedOpacity(
                     opacity: _phase >= 2 ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 500),
                     child: Center(
                       child: AspectRatio(
-                        aspectRatio: 16 / 9, // Wider, larger aspect ratio
+                        aspectRatio: 16 / 9,
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
@@ -205,7 +218,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
 
                 // Bottom answer cards
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: AnimatedOpacity(
                     opacity: _phase == 3 ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 500),

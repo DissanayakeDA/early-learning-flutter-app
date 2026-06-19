@@ -9,6 +9,7 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/tappable_shape_object.dart';
 import 'shape_house_level_list_screen.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
@@ -202,6 +203,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                             borderColor: _kThemeColor,
                             padding: const EdgeInsets.symmetric(
                                 vertical: 20, horizontal: 12),
+                            onReplayVoice: () => MathDub.roundShapeQuiz(),
                             child: LayoutBuilder(
                               builder: (context, sceneConstraints) {
                                 final double w = sceneConstraints.maxWidth;

@@ -122,7 +122,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       if (mounted) _entranceCtrl.forward();
     });
 
-    MathDub.sortByColorIntroThenQuiz();
+    MathDub.sortByColorQuiz();
   }
 
   @override
@@ -284,6 +284,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        onReplayVoice: () => MathDub.sortByColorQuiz(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [

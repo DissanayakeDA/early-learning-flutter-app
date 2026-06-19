@@ -210,6 +210,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
                             vertical: 20, horizontal: 12),
+                        onReplayVoice: () => MathDub.matchNumberQuiz(),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           crossAxisAlignment: CrossAxisAlignment.stretch,

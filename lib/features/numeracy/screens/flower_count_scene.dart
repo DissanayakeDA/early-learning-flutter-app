@@ -120,7 +120,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.countFlowerIntro();
+    MathDub.flowerQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.flowerQuiz();
     });
@@ -276,6 +276,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 12),
+        onReplayVoice: () => MathDub.flowerQuiz(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(_flowerCount, (i) {

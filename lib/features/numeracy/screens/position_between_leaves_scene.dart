@@ -17,22 +17,27 @@ const Color _kThemeColor = Color(0xFFCE93D8);
 const _kInstructionText = LocalizedText(
   'මල කොළ දෙක අතරට දාන්න.',
   ta: 'பூவை இரண்டு இலைகளுக்கு இடையில் வையுங்கள்.',
+  en: 'Put the flower between the two leaves.',
 );
 const _kSuccessText = LocalizedText(
   'හරිම හොඳයි! මල කොළ දෙක අතරයි.',
   ta: 'மிகவும் நன்று! பூ இரண்டு இலைகளுக்கு இடையில் உள்ளது.',
+  en: 'Very good! The flower is between the two leaves.',
 );
 const _kWrongText = LocalizedText(
   'තව වරක් බලමු. මල කොළ දෙක අතරට දාමු.',
   ta: 'மீண்டும் பாருங்கள். பூவை இரண்டு இலைகளுக்கு இடையில் வையுங்கள்.',
+  en: "Let's look again. Put the flower between the two leaves.",
 );
 const _kHeaderTitle = LocalizedText(
   '🍃 අතරට දාමු',
   ta: '🍃 இடையில் வைப்போம்',
+  en: '🍃 Put Between',
 );
 const _kDropHintLabel = LocalizedText(
   'අතර',
   ta: 'இடையில்',
+  en: 'Between',
 );
 
 class PositionBetweenLeavesScene extends StatefulWidget {
@@ -89,6 +94,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     _hasInteracted = true;
     _attempt.recordDrop(true);
     GameSounds.correct();
+    MathDub.positionBetweenEnd();
     setState(() {
       _completed = true;
       _subtitle = _kSuccessText.current;
@@ -171,6 +177,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                           horizontal: 12, vertical: 28),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
+                        onReplayVoice: () => MathDub.positionBetweenQuiz(),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [

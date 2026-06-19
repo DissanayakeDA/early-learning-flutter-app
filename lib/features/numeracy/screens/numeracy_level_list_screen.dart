@@ -108,13 +108,15 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
         });
         return;
       }
-      final progress = await _mathService.fetchProgress(childId);
-      final summary = await _mathService.fetchSummary(childId);
+      final results = await Future.wait([
+        _mathService.fetchProgress(childId),
+        _mathService.fetchSummary(childId),
+      ]);
       if (!mounted) return;
       setState(() {
         _childId = childId;
-        _progress = progress;
-        _summary = summary;
+        _progress = results[0] as List<MathLevelProgress>;
+        _summary = results[1] as MathSummary;
       });
     } catch (_) {
       // Ignore — level map renders with defaults/optimistic state.
@@ -217,7 +219,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
     });
 
     return BrightStepsLevelMap(
-      title: const LocalizedText('අංක සෙල්ලම් පිටිය', ta: 'எண் விளையாட்டு மைதானம்', en: 'Number Playground').current,
+      title: const LocalizedText('පළමු වටය සෙල්ලම් පිටිය', ta: 'நிலை 1 விளையாட்டு மைதானம்', en: 'Level 1 Play Area').current,
       levels: levels,
       onLevelTap: _onLevelTap,
       childName: _summary?.childName,

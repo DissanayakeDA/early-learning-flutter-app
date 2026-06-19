@@ -14,7 +14,7 @@ class ShapeHouseLevelListScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(
-          LocalizedText('හැඩ ගෙදර', ta: 'வடிவ வீடு').current,
+          LocalizedText('හැඩ ගෙදර', ta: 'வடிவ வீடு', en: 'Shape House').current,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -63,7 +63,7 @@ class ShapeHouseLevelListScreen extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 20),
                     child: Text(
-                      LocalizedText('හැඩ හොඳින් බලලා සෙල්ලම් කරමු', ta: 'வடிவங்களை நன்கு பார்த்து விளையாடுவோம்').current,
+                      LocalizedText('හැඩ හොඳින් බලලා සෙල්ලම් කරමු', ta: 'வடிவங்களை நன்கு பார்த்து விளையாடுவோம்', en: 'Look at shapes carefully and play').current,
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 18,
@@ -74,8 +74,8 @@ class ShapeHouseLevelListScreen extends StatelessWidget {
                     ),
                   ),
                   LevelCard(
-                    title: LocalizedText('පැති තුනේ හැඩය', ta: 'மூன்று பக்க வடிவம்').current,
-                    subtitle: LocalizedText('පැති තුනක් තියෙන හැඩය හොයමු', ta: 'மூன்று பக்கங்கள் உள்ள வடிவத்தைக் கண்டுபிடிப்போம்').current,
+                    title: LocalizedText('පැති තුනේ හැඩය', ta: 'மூன்று பக்க வடிவம்', en: 'Three-sided shape').current,
+                    subtitle: LocalizedText('පැති තුනක් තියෙන හැඩය හොයමු', ta: 'மூன்று பக்கங்கள் உள்ள வடிவத்தைக் கண்டுபிடிப்போம்', en: 'Find the shape with three sides').current,
                     levelNumber: 1,
                     onStart: () {
                       Navigator.of(context).push(
@@ -88,15 +88,15 @@ class ShapeHouseLevelListScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   LevelCard(
-                    title: LocalizedText('හැඩ වලින් ක්‍රීඩා පිටියක් හදමු', ta: 'வடிவங்களால் விளையாட்டு மைதானம் உருவாக்குவோம்').current,
-                    subtitle: LocalizedText('හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු', ta: 'வடிவங்களை சரியான இடத்தில் வைத்து விளையாட்டு மைதானம் உருவாக்குவோம்').current,
+                    title: LocalizedText('හැඩ වලින් ක්‍රීඩා පිටියක් හදමු', ta: 'வடிவங்களால் விளையாட்டு மைதானம் உருவாக்குவோம்', en: 'Build a playground with shapes').current,
+                    subtitle: LocalizedText('හැඩ හරි තැනට දාලා ක්‍රීඩා පිටිය හදමු', ta: 'வடிவங்களை சரியான இடத்தில் வைத்து விளையாட்டு மைதானம் உருவாக்குவோம்', en: 'Put shapes in the right place to build a playground').current,
                     levelNumber: 2,
                     onStart: () {},
                   ),
                   const SizedBox(height: 16),
                   LevelCard(
-                    title: LocalizedText('හැඩ හොයමු', ta: 'வடிவங்களைக் கண்டுபிடிப்போம்').current,
-                    subtitle: LocalizedText('පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න', ta: 'படத்தில் 3 வட்டங்களைக் கண்டுபிடித்துத் தேர்ந்தெடுங்கள்').current,
+                    title: LocalizedText('හැඩ හොයමු', ta: 'வடிவங்களைக் கண்டுபிடிப்போம்', en: 'Find shapes').current,
+                    subtitle: LocalizedText('පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න', ta: 'படத்தில் 3 வட்டங்களைக் கண்டுபிடித்துத் தேர்ந்தெடுங்கள்', en: 'Find and select 3 circles in the picture').current,
                     levelNumber: 3,
                     onStart: () {},
                   ),

@@ -44,9 +44,9 @@ class CompletionPopup extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolvedTitle = title ??
-        LocalizedText('හරිම හොඳයි! 🎉', ta: 'மிகவும் நன்று! 🎉').current;
+        LocalizedText('හරිම හොඳයි! 🎉', ta: 'மிகவும் நன்று! 🎉', en: 'Very good! 🎉').current;
     final resolvedSubtitle = subtitle ??
-        LocalizedText('ක්‍රියාකාරකම සම්පූර්ණයි!', ta: 'செயல்பாடு முடிந்தது!').current;
+        LocalizedText('ක්‍රියාකාරකම සම්පූර්ණයි!', ta: 'செயல்பாடு முடிந்தது!', en: 'Activity complete!').current;
 
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
@@ -97,7 +97,7 @@ class CompletionPopup extends StatelessWidget {
                     ),
                     onPressed: onReplay,
                     icon: const Icon(Icons.replay_rounded),
-                    label: Text(LocalizedText('ආයෙත්', ta: 'மீண்டும்').current),
+                    label: Text(LocalizedText('ආයෙත්', ta: 'மீண்டும்', en: 'Again').current),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -114,7 +114,7 @@ class CompletionPopup extends StatelessWidget {
                     ),
                     onPressed: onNext,
                     icon: const Icon(Icons.arrow_forward_rounded),
-                    label: Text(LocalizedText('ඊළඟට', ta: 'அடுத்து').current),
+                    label: Text(LocalizedText('ඊළඟට', ta: 'அடுத்து', en: 'Next').current),
                   ),
                 ),
               ],

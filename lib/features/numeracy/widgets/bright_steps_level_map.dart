@@ -128,7 +128,7 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        _buildRoad(width, height, positions),
+                        _buildRoad(width, height, positions, widget.levels),
                         ..._buildDecorations(height),
                         ..._buildNodes(positions),
                       ],
@@ -180,10 +180,17 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
               ),
       );
 
-  Widget _buildRoad(double width, double height, List<Offset> positions) =>
+  Widget _buildRoad(double width, double height, List<Offset> positions,
+          List<BrightStepsNodeData> levels) =>
       CustomPaint(
         size: Size(width, height),
-        painter: _RoadPainter(points: positions),
+        painter: _RoadPainter(
+          points: positions,
+          completedSegments: [
+            for (int i = 0; i < levels.length - 1; i++)
+              levels[i].completed,
+          ],
+        ),
       );
 
   List<Widget> _buildDecorations(double h) {
@@ -263,7 +270,8 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
 
 class _RoadPainter extends CustomPainter {
   final List<Offset> points;
-  const _RoadPainter({required this.points});
+  final List<bool> completedSegments;
+  const _RoadPainter({required this.points, this.completedSegments = const []});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -301,6 +309,30 @@ class _RoadPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
+    // Draw green fill on completed segments
+    if (completedSegments.isNotEmpty && points.length >= 2) {
+      final metric = path.computeMetrics().first;
+      final totalLen = metric.length;
+      final segCount = points.length - 1;
+
+      for (int i = 0; i < completedSegments.length && i < segCount; i++) {
+        if (!completedSegments[i]) continue;
+        final start = (i / segCount) * totalLen;
+        final end = ((i + 1) / segCount) * totalLen;
+        final segPath = metric.extractPath(start, end);
+
+        canvas.drawPath(
+          segPath,
+          Paint()
+            ..color = const Color(0xFF66BB6A)
+            ..strokeWidth = 30
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round,
+        );
+      }
+    }
+
     final metric = path.computeMetrics().first;
     double dist = 0;
     const dashLen = 18.0, gapLen = 15.0;
@@ -337,7 +369,8 @@ class _RoadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RoadPainter old) => old.points != points;
+  bool shouldRepaint(_RoadPainter old) =>
+      old.points != points || old.completedSegments != completedSegments;
 }
 
 // ─── Level node ──────────────────────────────────────────────────────────────

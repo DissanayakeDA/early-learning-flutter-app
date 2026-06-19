@@ -102,14 +102,15 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
         });
         return;
       }
-      final progress =
-          await _mathService.fetchProgress(childId, track: _kTrack);
-      final summary = await _mathService.fetchSummary(childId);
+      final results = await Future.wait([
+        _mathService.fetchProgress(childId, track: _kTrack),
+        _mathService.fetchSummary(childId),
+      ]);
       if (!mounted) return;
       setState(() {
         _childId = childId;
-        _progress = progress;
-        _summary = summary;
+        _progress = results[0] as List<MathLevelProgress>;
+        _summary = results[1] as MathSummary;
       });
     } catch (e, st) {
       debugPrint('[Age45] _loadProgress failed: $e\n$st');
@@ -210,7 +211,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     });
 
     return BrightStepsLevelMap(
-      title: LocalizedText('වයස 4-5 ක්‍රීඩා මාවත', ta: 'வயது 4-5 விளையாட்டு பாதை', en: 'Ages 4-5 Game Path').current,
+      title: LocalizedText('දෙවන වටය ක්‍රීඩා මාවත', ta: 'நிலை 2 விளையாட்டு பாதை', en: 'Level 2 Game Path').current,
       levels: levels,
       onLevelTap: _onZoneTap,
       childName: _summary?.childName,

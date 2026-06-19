@@ -49,8 +49,8 @@ const _kHeaderText = LocalizedText(
 
 // Head circle
 const double _kHeadCX = 0.50; // fraction of W
-const double _kHeadCY = 0.56; // fraction of H
-const double _kHeadR = 0.40; // fraction of W
+const double _kHeadCY = 0.54; // fraction of H
+const double _kHeadR = 0.38; // fraction of W
 
 // Ears (triangles) – left and right, near the top of the head
 const double _kEarW = 0.30; // fraction of W (each ear triangle width)
@@ -257,6 +257,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
                 child: mathGlassCard(
                   borderColor: _kThemeColor,
                   padding: const EdgeInsets.all(12),
+                  onReplayVoice: () => MathDub.catShapeQuiz(),
                   child: _buildCatFaceWidget(finalW),
                 ),
               ),

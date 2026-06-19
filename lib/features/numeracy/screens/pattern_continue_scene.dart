@@ -17,18 +17,22 @@ const Color _kThemeColor = Color(0xFF81D4FA);
 const _kInstructionText = LocalizedText(
   'රටාව බලලා ඊළඟට එන දේ තෝරන්න.',
   ta: 'வடிவமைப்பைப் பார்த்து அடுத்து வருவதைத் தேர்ந்தெடுங்கள்.',
+  en: 'Look at the pattern and choose what comes next.',
 );
 const _kCompletedText = LocalizedText(
   'හරිම හොඳයි! රටාව සම්පූර්ණයි.',
   ta: 'மிகவும் நன்று! வடிவமைப்பு நிறைவானது.',
+  en: 'Very good! Pattern is complete.',
 );
 const _kWrongText = LocalizedText(
   'තව වරක් බලමු. රටාව නැවත බලන්න.',
   ta: 'மீண்டும் பாருங்கள். வடிவமைப்பை மீண்டும் பாருங்கள்.',
+  en: "Let's look again. Check the pattern.",
 );
 const _kHeaderTitle = LocalizedText(
   '🔁 රටාව දිගටම',
   ta: '🔁 வடிவமைப்பை தொடர்வோம்',
+  en: '🔁 Continue Pattern',
 );
 
 class PatternContinueScene extends StatefulWidget {
@@ -71,7 +75,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
     _bounceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
 
-    MathDub.patternContinueIntroThenQuiz();
+    MathDub.patternContinueQuiz();
   }
 
   @override
@@ -173,6 +177,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                       borderColor: _kThemeColor,
                       padding: const EdgeInsets.symmetric(
                           vertical: 20, horizontal: 12),
+                      onReplayVoice: () => MathDub.patternContinueQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [

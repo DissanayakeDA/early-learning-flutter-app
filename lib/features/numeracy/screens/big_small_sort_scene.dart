@@ -125,7 +125,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.bigSmallIntro();
+    MathDub.bigSmallQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.bigSmallQuiz();
     });
@@ -301,6 +301,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+        onReplayVoice: () => MathDub.bigSmallQuiz(),
         child: Row(
           // Bottom-align: baskets sit on the same "ground"
           crossAxisAlignment: CrossAxisAlignment.end,

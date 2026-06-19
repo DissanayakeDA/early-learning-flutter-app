@@ -17,22 +17,27 @@ const Color _kThemeColor = Color(0xFFF48FB1);
 const _kInstructionText = LocalizedText(
   'දේවල් තෝරලා ඔයාගේම රටාවක් හදමු.',
   ta: 'பொருட்களைத் தேர்ந்தெடுத்து உங்கள் சொந்த வடிவமைப்பை உருவாக்குவோம்.',
+  en: 'Choose items and create your own pattern.',
 );
 const _kCompletedText = LocalizedText(
   'හරිම හොඳයි! ඔයා ලස්සන රටාවක් හැදුවා.',
   ta: 'மிகவும் நன்று! அழகான வடிவமைப்பை உருவாக்கினீர்கள்.',
+  en: 'Very good! You created a beautiful pattern.',
 );
 const _kWrongPatternText = LocalizedText(
   'මේක රටාවක් නෙවෙයි. එකක් ඇර එකක් තියමු.',
   ta: 'இது வடிவமைப்பு அல்ல. ஒன்று விட்டு ஒன்று வையுங்கள்.',
+  en: "That's not a pattern. Place one after another.",
 );
 const _kPartialText = LocalizedText(
   'ඉතුරු තැන්වලටත් දේවල් දාමු.',
   ta: 'மீதமுள்ள இடங்களிலும் பொருட்களை வையுங்கள்.',
+  en: 'Put items in the remaining places too.',
 );
 const _kHeaderTitle = LocalizedText(
   '🎨 රටාව හදමු',
   ta: '🎨 வடிவமைப்பை உருவாக்குவோம்',
+  en: '🎨 Create Pattern',
 );
 
 class PatternCreateScene extends StatefulWidget {
@@ -212,6 +217,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                       borderColor: _kThemeColor,
                       padding: const EdgeInsets.symmetric(
                           vertical: 20, horizontal: 12),
+                      onReplayVoice: () => MathDub.patternCreateQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children:

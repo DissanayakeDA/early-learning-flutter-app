@@ -75,6 +75,7 @@ class VideoQuestionScene extends StatefulWidget {
 class _VideoQuestionSceneState extends State<VideoQuestionScene>
     with TickerProviderStateMixin {
   bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -92,7 +93,12 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     ]);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
-    _controller = VideoPlayerController.asset(widget.videoAsset)
+    final resolvedVideo = _isEnglish
+        ? widget.videoAsset.replaceFirst('videos/', 'videos/englsih/')
+        : _isTamil
+            ? widget.videoAsset.replaceFirst('videos/', 'videos/tamil/')
+            : widget.videoAsset;
+    _controller = VideoPlayerController.asset(resolvedVideo)
       ..initialize().then((_) {
         // Ensure the first frame is shown after the video is initialized
         setState(() {});
@@ -158,14 +164,18 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         _isCorrect = true;
         _guideText = widget.correctFeedbackText;
         _sparkleCtrl.forward(from: 0);
-        if (_isTamil) {
+        if (_isEnglish) {
+          SelDub.englishSpeak(widget.correctFeedbackText);
+        } else if (_isTamil) {
           SelDub.tamilVeryGood();
         } else if (hasDub && widget.endAudio != null) {
           SelDub.playFile(widget.endAudio!);
         }
       } else {
         _guideText = widget.incorrectFeedbackText;
-        if (hasDub) {
+        if (_isEnglish) {
+          SelDub.englishSpeak(widget.incorrectFeedbackText);
+        } else if (hasDub) {
           SelDub.oneMoreTime();
           Future.delayed(const Duration(milliseconds: 2500), () {
             if (mounted && !_isCorrect && !_isTamil) {

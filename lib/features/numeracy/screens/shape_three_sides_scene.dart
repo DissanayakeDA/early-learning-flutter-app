@@ -132,7 +132,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
 
-    MathDub.roundShapeIntroThenQuiz();
+    MathDub.roundShapeQuiz();
   }
 
   @override
@@ -255,6 +255,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                             borderColor: _kThemeColor,
                             radius: 32,
                             padding: EdgeInsets.zero,
+                            onReplayVoice: () => MathDub.roundShapeQuiz(),
                             child: Container(
                               decoration: BoxDecoration(
                                 color: Colors.black.withOpacity(0.55),

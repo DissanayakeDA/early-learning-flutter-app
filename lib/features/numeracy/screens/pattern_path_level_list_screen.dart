@@ -15,7 +15,7 @@ class PatternPathLevelListScreen extends StatelessWidget {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         title: Text(
-          LocalizedText('රටා මාවත', ta: 'வடிவமைப்பு பாதை').current,
+          LocalizedText('රටා මාවත', ta: 'வடிவமைப்பு பாதை', en: 'Pattern Path').current,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -69,8 +69,8 @@ class PatternPathLevelListScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(left: 20),
                       child: LevelCard(
-                        title: LocalizedText('රටාව සම්පූර්ණ කරමු', ta: 'வடிவமைப்பை நிறைவு செய்வோம்').current,
-                        subtitle: LocalizedText('ඊළඟට එන දේ තෝරන්න', ta: 'அடுத்து வருவதைத் தேர்ந்தெடுங்கள்').current,
+                        title: LocalizedText('රටාව සම්පූර්ණ කරමු', ta: 'வடிவமைப்பை நிறைவு செய்வோம்', en: 'Complete the pattern').current,
+                        subtitle: LocalizedText('ඊළඟට එන දේ තෝරන්න', ta: 'அடுத்து வருவதைத் தேர்ந்தெடுங்கள்', en: 'Choose what comes next').current,
                         levelNumber: 1,
                         onStart: () {
                           Navigator.of(context).push(
@@ -97,8 +97,8 @@ class PatternPathLevelListScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(right: 20),
                       child: LevelCard(
-                        title: LocalizedText('කැඩුණු රටාව හදමු', ta: 'உடைந்த வடிவமைப்பை சரிசெய்வோம்').current,
-                        subtitle: LocalizedText('අඩු හැඩය හරි තැනට දාන්න', ta: 'விடுபட்ட வடிவத்தை சரியான இடத்தில் வையுங்கள்').current,
+                        title: LocalizedText('කැඩුණු රටාව හදමු', ta: 'உடைந்த வடிவமைப்பை சரிசெய்வோம்', en: 'Fix broken pattern').current,
+                        subtitle: LocalizedText('අඩු හැඩය හරි තැනට දාන්න', ta: 'விடுபட்ட வடிவத்தை சரியான இடத்தில் வையுங்கள்', en: 'Put missing shape in the right place').current,
                         levelNumber: 2,
                         onStart: () {
                           // Unlocked for testing
@@ -119,8 +119,8 @@ class PatternPathLevelListScreen extends StatelessWidget {
                     child: Padding(
                       padding: const EdgeInsets.only(left: 20),
                       child: LevelCard(
-                        title: LocalizedText('මගේ රටාව හදමු', ta: 'என் வடிவமைப்பை உருவாக்குவோம்').current,
-                        subtitle: LocalizedText('ඔයාගේම රටාවක් හදන්න', ta: 'உங்கள் சொந்த வடிவமைப்பை உருவாக்குங்கள்').current,
+                        title: LocalizedText('මගේ රටාව හදමු', ta: 'என் வடிவமைப்பை உருவாக்குவோம்', en: 'Create my pattern').current,
+                        subtitle: LocalizedText('ඔයාගේම රටාවක් හදන්න', ta: 'உங்கள் சொந்த வடிவமைப்பை உருவாக்குங்கள்', en: 'Create your own pattern').current,
                         levelNumber: 3,
                         onStart: () {
                           // Unlocked for testing

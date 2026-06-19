@@ -10,6 +10,7 @@ import '../widgets/mascot_guide.dart';
 import '../widgets/next_arrow_button.dart';
 import '../widgets/shape_drop_outline.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFF81D4FA);
@@ -213,6 +214,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
                     borderColor: _kThemeColor,
                     padding: const EdgeInsets.symmetric(
                         vertical: 20, horizontal: 12),
+                    onReplayVoice: () => MathDub.sortByShapeQuiz(),
                     child: _buildOutlinesGrid(clampedCell),
                   ),
                 ),

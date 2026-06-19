@@ -98,7 +98,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
         _attempt.recordEmotionAttempt('sad', true);
         _sparkleCtrl.forward(from: 0);
         if (_isEnglish) {
-          SelDub.englishSpeak('Very good!');
+          SelDub.englishSpeak('Very good! Amali is sad.');
         } else if (_isTamil) {
           SelDub.tamilVeryGood();
         } else {
@@ -108,7 +108,11 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
         _guideText = const LocalizedText('තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.', ta: 'மீண்டும் பாருங்கள். அமாலியின் முகத்தைப் பாருங்கள்.', en: "Let's look again. Look at Amali's face.").current;
         _attempt.recordEmotionAttempt(
             answer == _happy.current ? 'happy' : 'angry', false);
-        SelDub.oneMoreTime();
+        if (_isEnglish) {
+          SelDub.englishSpeak("Let's look again. Look at Amali's face.");
+        } else {
+          SelDub.oneMoreTime();
+        }
       }
     });
   }
@@ -196,13 +200,13 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
 
                 // Perfectly resized center animated image (question1) without border
                 Expanded(
-                  flex: 3,
+                  flex: 2,
                   child: AnimatedOpacity(
                     opacity: _phase >= 2 ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 500),
                     child: Center(
                       child: AspectRatio(
-                        aspectRatio: 16 / 9, // Wider, larger aspect ratio
+                        aspectRatio: 16 / 9,
                         child: Container(
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(24),
@@ -222,7 +226,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
 
                 // Bottom answer cards
                 Expanded(
-                  flex: 2,
+                  flex: 3,
                   child: AnimatedOpacity(
                     opacity: _phase == 3 ? 1.0 : 0.0,
                     duration: const Duration(milliseconds: 500),

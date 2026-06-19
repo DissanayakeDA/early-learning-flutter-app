@@ -18,22 +18,27 @@ const Color _kThemeColor = Color(0xFFCE93D8);
 const _kInstructionText = LocalizedText(
   'පූසා මේසය යටට දාන්න.',
   ta: 'பூனையை மேசைக்கு அடியில் வையுங்கள்.',
+  en: 'Put the cat under the table.',
 );
 const _kSuccessText = LocalizedText(
   'හරිම හොඳයි! පූසා මේසය යටයි.',
   ta: 'மிகவும் நன்று! பூனை மேசைக்கு அடியில் உள்ளது.',
+  en: 'Very good! The cat is under the table.',
 );
 const _kWrongText = LocalizedText(
   'තව වරක් උත්සාහ කරමු. යට කියන්නේ මේසයට පහළින්.',
   ta: 'மீண்டும் முயற்சிப்போம். அடியில் என்றால் மேசைக்குக் கீழே.',
+  en: "Let's try again. Under means below the table.",
 );
 const _kHeaderTitle = LocalizedText(
   '🐱 යටට දාමු',
   ta: '🐱 அடியில் வைப்போம்',
+  en: '🐱 Put Under',
 );
 const _kDropHintLabel = LocalizedText(
   'යට',
   ta: 'அடியில்',
+  en: 'Under',
 );
 
 class PositionUnderTableScene extends StatefulWidget {
@@ -181,6 +186,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                           horizontal: 12, vertical: 28),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
+                        onReplayVoice: () => MathDub.positionUnderQuiz(),
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [

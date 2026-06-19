@@ -9,6 +9,7 @@ import 'math_theme.dart';
 const _kLoadingMessage = LocalizedText(
   'සූදානම් වෙමින්... 🎈',
   ta: 'தயாராகிறது... 🎈',
+  en: 'Getting ready... 🎈',
 );
 
 class MathLoadingScreen extends StatefulWidget {
