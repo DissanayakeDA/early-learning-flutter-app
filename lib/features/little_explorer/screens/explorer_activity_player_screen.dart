@@ -247,7 +247,7 @@ class _ExplorerActivityPlayerScreenState
       source: 'little_explorer',
       gameActivityId: widget.activity.id,
       domainId: domainId,
-      title: widget.activity.title,
+      title: widget.activity.title.of(context),
     );
     Navigator.of(context).pop();
   }

@@ -14,7 +14,16 @@ class AuthService {
   final http.Client _client;
 
   static const _tokenKey = 'auth.accessToken';
-  static const _activeChildKey = 'auth.activeChildId';
+
+  /// Prefs key holding the id of the child the app is currently acting for.
+  /// Exposed so other features (e.g. screen-time) can read the active child
+  /// without duplicating the literal.
+  static const activeChildIdPrefsKey = 'auth.activeChildId';
+  static const _activeChildKey = activeChildIdPrefsKey;
+
+  /// Prefs key caching the signed-in account's email, so flows that run while
+  /// the app is locked (the screen-time PIN recovery) can prefill it.
+  static const accountEmailPrefsKey = 'screentime.account.email';
 
   Map<String, String> get _jsonHeaders => const {
         'Content-Type': 'application/json',
@@ -55,6 +64,13 @@ class AuthService {
     } else {
       await prefs.setString(_activeChildKey, childId);
     }
+  }
+
+  /// Cache the account email locally so the screen-time PIN-recovery form can
+  /// prefill it (recovery itself still verifies the password against the server).
+  Future<void> _cacheAccountEmail(String email) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(accountEmailPrefsKey, email);
   }
 
   Future<void> logout() async {
@@ -103,12 +119,14 @@ class AuthService {
     if (email.trim() == _demoEmail && password == _demoPassword) {
       final result = _demoAuthResult();
       await _saveToken(result.accessToken);
+      await _cacheAccountEmail(result.user.email);
       return result;
     }
     final body = {'email': email.trim(), 'password': password};
     final json = await _post('/auth/login', body);
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _cacheAccountEmail(result.user.email);
     await _seedActiveChild(result.user);
     return result;
   }
@@ -165,8 +183,26 @@ class AuthService {
     final json = await _post('/auth/register-parent', body);
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _cacheAccountEmail(result.user.email);
     await _seedActiveChild(result.user);
     return result;
+  }
+
+  /// Verifies the account login [password] against the server **without**
+  /// touching the saved session token. Used by the screen-time lock's
+  /// "forgot PIN" recovery so confirming identity does not disrupt the current
+  /// (possibly child-scoped) token. Returns true when the credentials are valid.
+  Future<bool> verifyPassword({
+    required String email,
+    required String password,
+  }) async {
+    if (email.trim() == _demoEmail && password == _demoPassword) return true;
+    try {
+      await _post('/auth/login', {'email': email.trim(), 'password': password});
+      return true;
+    } on AuthException {
+      return false;
+    }
   }
 
   /// GET /auth/me — used to validate a stored token on app start.

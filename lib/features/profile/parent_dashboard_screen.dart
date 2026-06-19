@@ -7,6 +7,7 @@ import '../auth/presentation/screens/auth_gate.dart';
 import 'add_child_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import '../chat/presentation/screens/notifications_screen.dart';
+import '../screen_time/presentation/screen_time_settings_screen.dart';
 
 /// Professional, commercial-style dashboard for PARENT accounts.
 ///
@@ -90,6 +91,15 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
 
   /// Back to the account swap page (the child list) to choose the active child.
   void _switchChild() => Navigator.of(context).pop();
+
+  /// Opens the per-child screen-time limits + PIN setup.
+  void _openScreenTime() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ScreenTimeSettingsScreen(authService: _authService),
+      ),
+    );
+  }
 
   Future<void> _addChild() async {
     if (_busy) return;
@@ -182,6 +192,10 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         onSwitchChild: () {
           Navigator.of(context).pop();
           _switchChild();
+        },
+        onScreenTime: () {
+          Navigator.of(context).pop();
+          _openScreenTime();
         },
         onLogout: () {
           Navigator.of(context).pop();
@@ -358,6 +372,14 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
           subtitle: l.switchChildSubtitle,
           onTap: _switchChild,
         ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.timelapse_rounded,
+          color: _T.accent,
+          title: 'තිර කාලය',
+          subtitle: 'දිනකට සෙල්ලම් කාලය සීමා කරන්න (Screen time)',
+          onTap: _openScreenTime,
+        ),
         const SizedBox(height: 22),
         _SectionLabel(label: l.children),
         const SizedBox(height: 10),
@@ -410,6 +432,7 @@ class _SideNav extends StatelessWidget {
     required this.onDashboard,
     required this.onAddChild,
     required this.onSwitchChild,
+    required this.onScreenTime,
     required this.onLogout,
   });
 
@@ -417,6 +440,7 @@ class _SideNav extends StatelessWidget {
   final VoidCallback onDashboard;
   final VoidCallback onAddChild;
   final VoidCallback onSwitchChild;
+  final VoidCallback onScreenTime;
   final VoidCallback onLogout;
 
   @override
@@ -488,6 +512,11 @@ class _SideNav extends StatelessWidget {
             icon: Icons.swap_horiz_rounded,
             label: l.switchChild,
             onTap: onSwitchChild,
+          ),
+          _NavItem(
+            icon: Icons.timelapse_rounded,
+            label: 'තිර කාලය',
+            onTap: onScreenTime,
           ),
           const Spacer(),
           const Divider(height: 1, color: _T.line),

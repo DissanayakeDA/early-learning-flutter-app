@@ -10,6 +10,7 @@ import 'core/services/storage_service.dart';
 import 'core/content/content_flag_service.dart';
 import 'core/localization/language_controller.dart';
 import 'core/config/api_config.dart';
+import 'features/screen_time/presentation/screen_time_gate.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
 
 import 'core/utils/tts_helper.dart';
@@ -24,7 +25,7 @@ void main() async {
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  ApiConfig.overrideBaseUrl = 'http://172.20.10.2:3000/api';
+  ApiConfig.overrideBaseUrl = 'https://brightsteps.duckdns.org/api';
 
   final storage = StorageService();
   await storage.init();
@@ -84,6 +85,10 @@ class EarlyLearningApp extends ConsumerWidget {
         Locale('id'),
       ],
       locale: locale,
+      // Wrap every route in the screen-time gate so the daily-limit lock can be
+      // painted over the live navigator without tearing down the current
+      // activity (the child resumes exactly where they were once unlocked).
+      builder: (context, child) => ScreenTimeGate(child: child!),
       home: const AuthGate(),
     );
   }
