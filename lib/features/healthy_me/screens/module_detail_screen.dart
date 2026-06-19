@@ -260,9 +260,9 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                       Text(
                         widget.module.description,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
-                          color: Colors.white90,
+                          color: Colors.white.withOpacity(0.9),
                           height: 1.45,
                         ),
                       ),
