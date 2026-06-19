@@ -76,8 +76,11 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
         ? _items[_currentIndex]
         : null;
 
-    return Column(
-      children: [
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 850),
+        child: Column(
+          children: [
         // Feedback Bar
         Container(
           width: double.infinity,
@@ -258,8 +261,9 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
+          ],
         ),
-      ],
+      ),
     );
   }
 

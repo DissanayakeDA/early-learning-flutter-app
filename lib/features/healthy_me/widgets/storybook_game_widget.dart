@@ -1267,10 +1267,13 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       ),
     );
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-      child: Column(
-        children: [
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 950),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
+          child: Column(
+            children: [
           // Storybook Page Card
           Expanded(
             child: Card(
@@ -1457,6 +1460,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           const SizedBox(height: 12),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 }
