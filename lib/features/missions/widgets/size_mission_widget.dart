@@ -79,24 +79,18 @@ class _SizeMissionWidgetState extends State<SizeMissionWidget>
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
         _baseEmoji = '📚';
-        _instructionText = 'පොත් ප්‍රමාණය අනුව ගලපමු 🏫\nකුඩා, මධ්‍යම, ලොකු ලෙස!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_VILLAGE':
         _baseEmoji = '🌴';
-        _instructionText = 'ගස් ප්‍රමාණය අනුව ගලපමු 🌳\nකුඩා, මධ්‍යම, ලොකු ලෙස!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_MARKET':
         _baseEmoji = '🎃';
-        _instructionText = 'කිබෙල් ප්‍රමාණය අනුව ගලපමු 🏪\nකුඩා, මධ්‍යම, ලොකු ලෙස!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       default: // HOME
         _baseEmoji = '🛋️';
-        _instructionText = 'කොට්ට ප්‍රමාණය අනුව ගලපමු 🏠\nකුඩා, මධ්‍යම, ලොකු ලෙස!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
     }
+    _instructionText = 'හරියටම ප්‍රමාණය හඳුනාගෙන හරිම තැනට ඇදගෙන ගිහින් දාන්න';
+    _audioPromptPath = 'audio/fairy_lets_play.mp3';
 
     _draggableItems = [
       _SizeItem(_baseEmoji, 'small', 36),
