@@ -65,6 +65,21 @@ flutter:
     - assets/audio/story_01/sinhala/
     - assets/audio/story_01/tamil/
     - assets/audio/story_02/
+    - assets/audio/story_02/sinhala/
+    - assets/audio/story_03/
+    - assets/audio/story_03/sinhala/
+    - assets/audio/story_04/
+    - assets/audio/story_04/sinhala/
+    - assets/audio/story_05/
+    - assets/audio/story_05/sinhala/
+    - assets/audio/story_06/
+    - assets/audio/story_06/sinhala/
+    - assets/audio/story_07/
+    - assets/audio/story_07/sinhala/
+    - assets/audio/story_08/
+    - assets/audio/story_08/sinhala/
+    - assets/audio/story_09/
+    - assets/audio/story_09/sinhala/
     - assets/lottie/
     - assets/fonts/
     - assets/placeholders/
@@ -78,6 +93,13 @@ flutter:
     - assets/videos/good_habits/
     - assets/videos/story_01/
     - assets/videos/story_02/
+    - assets/videos/story_03/
+    - assets/videos/story_04/
+    - assets/videos/story_05/
+    - assets/videos/story_06/
+    - assets/videos/story_07/
+    - assets/videos/story_08/
+    - assets/videos/story_09/
     - assets/videos/explorer/leaf_living_sort/
     - assets/videos/explorer/plant_needs/
     - assets/videos/explorer/weather_watcher/
