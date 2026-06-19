@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
@@ -97,11 +98,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final videoPath = _getVideoAssetPath(pageIndex);
     bool exists = false;
     try {
-      final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
-        'AssetManifest.json',
-        (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
-      );
-      exists = manifest.containsKey(videoPath);
+      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      exists = manifest.listAssets().contains(videoPath);
     } catch (e) {
       debugPrint("Error checking video asset: $e");
     }
@@ -116,11 +114,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
     bool exists = false;
     try {
-      final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
-        'AssetManifest.json',
-        (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
-      );
-      exists = manifest.containsKey(videoPath);
+      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      exists = manifest.listAssets().contains(videoPath);
     } catch (e) {
       debugPrint("Error checking choice video: $e");
     }
@@ -436,11 +431,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     bool assetExists = false;
     try {
-      final manifest = await DefaultAssetBundle.of(context).loadStructuredData<Map<String, dynamic>>(
-        'AssetManifest.json',
-        (String manifestJson) async => json.decode(manifestJson) as Map<String, dynamic>,
-      );
-      assetExists = manifest.containsKey('assets/$assetPath');
+      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      assetExists = manifest.listAssets().contains('assets/$assetPath');
     } catch (e) {
       debugPrint("Error checking asset manifest: $e");
     }
