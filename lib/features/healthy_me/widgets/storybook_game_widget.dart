@@ -1,8 +1,6 @@
 import 'dart:async';
-import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
 
@@ -36,6 +34,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
   bool _pageVideoExists = false;
+  bool _pageAudioExists = false;
 
   bool get _isCurrentlyPlayingVideo =>
       _showingChoiceVideo || (_pageVideoExists && _selectedChoiceIndex == null);
@@ -43,9 +42,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   int _currentPageIndex = 0;
   bool _isPlayingAudio = false;
   double _audioProgress = 0.0;
-  Timer? _audioTimer;
   Timer? _idleTimer;
-  late FlutterTts _flutterTts;
 
   // Question/Interaction States
   int? _selectedChoiceIndex;
@@ -64,11 +61,10 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   @override
   void initState() {
     super.initState();
-    _initTts();
     _initAnimations();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _checkPageVideoExists(0);
+      await _updateMediaExistence(0);
       _playPageAudio(0);
     });
 
@@ -90,22 +86,39 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           _isPlayingAudio = false;
           _audioProgress = 1.0;
         });
+        if (_videoController != null && _isVideoInitialized) {
+          _videoController!.pause();
+        }
+        _handleVideoCompleted();
       }
     });
   }
 
-  Future<void> _checkPageVideoExists(int pageIndex) async {
+  Future<void> _updateMediaExistence(int pageIndex) async {
+    final bundle = DefaultAssetBundle.of(context);
     final videoPath = _getVideoAssetPath(pageIndex);
-    bool exists = false;
+    bool videoExists = false;
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
-      exists = manifest.listAssets().contains(videoPath);
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+      videoExists = manifest.listAssets().contains(videoPath);
     } catch (e) {
       debugPrint("Error checking video asset: $e");
     }
+
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final audioPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
+    bool audioExists = false;
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+      audioExists = manifest.listAssets().contains('assets/$audioPath');
+    } catch (e) {
+      debugPrint("Error checking audio asset: $e");
+    }
+
     if (mounted) {
       setState(() {
-        _pageVideoExists = exists;
+        _pageVideoExists = videoExists;
+        _pageAudioExists = audioExists;
       });
     }
   }
@@ -113,8 +126,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   Future<bool> _checkChoiceVideoExists(int choiceIndex) async {
     final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
     bool exists = false;
+    final bundle = DefaultAssetBundle.of(context);
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
+      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
       exists = manifest.listAssets().contains(videoPath);
     } catch (e) {
       debugPrint("Error checking choice video: $e");
@@ -152,62 +166,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     );
   }
 
-  void _initTts() async {
-    _flutterTts = FlutterTts();
-
-    try {
-      if (widget.languageCode == 'ta') {
-        bool isTamilAvailable = await _flutterTts.isLanguageAvailable("ta-LK");
-        if (isTamilAvailable) {
-          await _flutterTts.setLanguage("ta-LK");
-        } else {
-          await _flutterTts.setLanguage("ta");
-        }
-      } else {
-        bool isSinhalaAvailable = await _flutterTts.isLanguageAvailable("si-LK");
-        if (isSinhalaAvailable) {
-          await _flutterTts.setLanguage("si-LK");
-        } else {
-          await _flutterTts.setLanguage("si");
-        }
-      }
-    } catch (e) {
-      debugPrint("TTS Language Setup Error: $e");
-    }
-
-    await _flutterTts.setSpeechRate(0.40);
-    await _flutterTts.setPitch(1.0);
-    await _flutterTts.setVolume(1.0);
-
-    _flutterTts.setStartHandler(() {
-      setState(() {
-        _isPlayingAudio = true;
-      });
-    });
-
-    _flutterTts.setCompletionHandler(() {
-      setState(() {
-        _isPlayingAudio = false;
-        _audioProgress = 1.0;
-        _stopAudioTimer();
-      });
-    });
-
-    _flutterTts.setErrorHandler((msg) {
-      setState(() {
-        _isPlayingAudio = false;
-        _stopAudioTimer();
-      });
-      debugPrint("TTS error: $msg");
-    });
-
-    _flutterTts.setPauseHandler(() {
-      setState(() {
-        _isPlayingAudio = false;
-      });
-    });
-  }
-
   @override
   void dispose() {
     _durationSubscription?.cancel();
@@ -218,39 +176,11 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       _videoController!.removeListener(_videoListener);
       _videoController!.dispose();
     }
-    _stopAudioTimer();
     _cancelIdleTimer();
-    _flutterTts.stop();
     _bounceController.dispose();
     _floatController.dispose();
     _correctPulseController.dispose();
     super.dispose();
-  }
-
-  void _startAudioTimer(String text) {
-    _audioTimer?.cancel();
-    final wordCount = text.split(RegExp(r'\s+')).length;
-    final double estimatedSeconds = (wordCount * 0.65).clamp(2.5, 25.0);
-    const intervalMs = 100;
-    final totalSteps = (estimatedSeconds * 1000) / intervalMs;
-    final increment = 1.0 / totalSteps;
-
-    _audioTimer =
-        Timer.periodic(const Duration(milliseconds: intervalMs), (timer) {
-      setState(() {
-        if (_audioProgress < 1.0) {
-          _audioProgress += increment;
-          if (_audioProgress >= 1.0) {
-            _audioProgress = 1.0;
-          }
-        }
-      });
-    });
-  }
-
-  void _stopAudioTimer() {
-    _audioTimer?.cancel();
-    _audioTimer = null;
   }
 
   String _getVideoAssetPath(int pageIndex, {int? choiceIndex}) {
@@ -261,11 +191,10 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     return '$baseDir/page_$pageIndex.mp4';
   }
 
-  Future<void> _initVideo(String assetPath, {String? ttsTextToSpeak}) async {
+  Future<void> _initVideo(String assetPath, {String? audioPath}) async {
+    final bundle = DefaultAssetBundle.of(context);
     // Release other audio locks/focus
     await _audioPlayer.stop();
-    await _flutterTts.stop();
-    _stopAudioTimer();
 
     setState(() {
       _isVideoInitialized = false;
@@ -276,21 +205,35 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       await _videoController!.dispose();
       _videoController = null;
     }
+    bool useAudio = false;
+    if (audioPath != null) {
+      try {
+        final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+        useAudio = manifest.listAssets().contains('assets/$audioPath');
+      } catch (e) {
+        debugPrint("Error checking Tamil audio existence: $e");
+      }
+    }
 
     _videoController = VideoPlayerController.asset(assetPath);
     try {
       await _videoController!.initialize();
-      await _videoController!.setVolume(widget.languageCode == 'ta' ? 0.0 : 1.0);
+      if (useAudio) {
+        await _videoController!.setVolume(0.0);
+      } else {
+        await _videoController!.setVolume(1.0);
+      }
       _videoController!.addListener(_videoListener);
       setState(() {
         _isVideoInitialized = true;
         _isPlayingAudio = true;
         _audioProgress = 0.0;
+        _audioDuration = null;
+        _isUsingAudioPlayer = useAudio;
       });
       await _videoController!.play();
-
-      if (widget.languageCode == 'ta' && ttsTextToSpeak != null) {
-        await _flutterTts.speak(ttsTextToSpeak);
+      if (useAudio) {
+        await _audioPlayer.play(AssetSource(audioPath!));
       }
     } catch (e) {
       debugPrint("Error initializing video: $e");
@@ -303,19 +246,21 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final position = _videoController!.value.position;
     final duration = _videoController!.value.duration;
     
-    if (duration.inMilliseconds > 0) {
-      setState(() {
-        _audioProgress = position.inMilliseconds / duration.inMilliseconds;
-        _isPlayingAudio = _videoController!.value.isPlaying;
-      });
-    }
-    
-    if (_videoController!.value.position >= _videoController!.value.duration && !_videoController!.value.isPlaying) {
-      setState(() {
-        _isPlayingAudio = false;
-        _audioProgress = 1.0;
-      });
-      _handleVideoCompleted();
+    if (!_isUsingAudioPlayer) {
+      if (duration.inMilliseconds > 0) {
+        setState(() {
+          _audioProgress = position.inMilliseconds / duration.inMilliseconds;
+          _isPlayingAudio = _videoController!.value.isPlaying;
+        });
+      }
+      
+      if (_videoController!.value.position >= _videoController!.value.duration && !_videoController!.value.isPlaying) {
+        setState(() {
+          _isPlayingAudio = false;
+          _audioProgress = 1.0;
+        });
+        _handleVideoCompleted();
+      }
     }
   }
 
@@ -389,45 +334,56 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   Future<void> _playPageAudio(int pageIndex) async {
-    await _checkPageVideoExists(pageIndex);
+    await _updateMediaExistence(pageIndex);
     if (_pageVideoExists) {
       final videoPath = _getVideoAssetPath(pageIndex);
-      final ttsText = widget.languageCode == 'ta' ? _getCurrentPageText() : null;
-      await _initVideo(videoPath, ttsTextToSpeak: ttsText);
+      final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+      final String audioPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
+      await _initVideo(videoPath, audioPath: widget.languageCode == 'ta' ? audioPath : null);
       return;
     }
 
-    final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
-    final pageText = widget.languageCode == 'ta' ? _getCurrentPageText() : (pages[pageIndex]['text'] as String? ?? '');
-    final String assetPath = 'audio/${widget.activityId}_page_$pageIndex.mp3';
-
-    await _playFileOrTts(pageText, assetPath);
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final String assetPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
+    await _playFile(assetPath);
   }
 
   Future<void> _playChoiceAudio(int choiceIndex, String feedbackText) async {
     final hasChoiceVideo = await _checkChoiceVideoExists(choiceIndex);
     if (hasChoiceVideo) {
       final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
-      await _initVideo(videoPath, ttsTextToSpeak: feedbackText);
+      final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+      final String audioPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
+      await _initVideo(videoPath, audioPath: widget.languageCode == 'ta' ? audioPath : null);
       return;
     }
 
-    final String assetPath = 'audio/${widget.activityId}_choice_$choiceIndex.mp3';
-
-    await _playFileOrTts(feedbackText, assetPath);
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final String assetPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
+    await _playFile(assetPath);
   }
 
-  Future<void> _playFileOrTts(String text, String assetPath) async {
+  void _replayCurrentAudio() {
+    if (_selectedChoiceIndex != null) {
+      _playChoiceAudio(_selectedChoiceIndex!, _feedbackText);
+    } else {
+      _playPageAudio(_currentPageIndex);
+    }
+  }
+
+  Future<void> _playFile(String assetPath) async {
     await _audioPlayer.stop();
-    await _flutterTts.stop();
-    _stopAudioTimer();
+    if (_videoController != null && _isVideoInitialized) {
+      _videoController!.removeListener(_videoListener);
+      await _videoController!.pause();
+      await _videoController!.dispose();
+      _videoController = null;
+      setState(() {
+        _isVideoInitialized = false;
+      });
+    }
 
     if (!mounted) return;
-
-    if (widget.languageCode == 'ta') {
-      _playTtsFallback(text);
-      return;
-    }
 
     bool assetExists = false;
     try {
@@ -448,56 +404,26 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         await _audioPlayer.play(AssetSource(assetPath));
       } catch (e) {
         debugPrint("Error playing audio: $e");
-        _playTtsFallback(text);
+        setState(() {
+          _isPlayingAudio = false;
+        });
       }
     } else {
-      _playTtsFallback(text);
+      setState(() {
+        _isUsingAudioPlayer = false;
+        _isPlayingAudio = false;
+        _audioProgress = 0.0;
+      });
     }
-  }
-
-  void _playTtsFallback(String text) async {
-    setState(() {
-      _isUsingAudioPlayer = false;
-      _isPlayingAudio = true;
-    });
-    _startAudioTimer(text);
-    await _flutterTts.speak(text);
   }
 
   void _togglePlayPause() async {
-    if (_isCurrentlyPlayingVideo) {
-      if (_videoController != null && _isVideoInitialized) {
-        if (_isPlayingAudio) {
-          await _videoController!.pause();
-          if (widget.languageCode == 'ta') {
-            await _flutterTts.stop();
-          }
-          setState(() {
-            _isPlayingAudio = false;
-          });
-        } else {
-          if (_audioProgress >= 1.0) {
-            await _videoController!.seekTo(Duration.zero);
-          }
-          await _videoController!.play();
-          if (widget.languageCode == 'ta') {
-            final resolvedText = _showingChoiceVideo ? _feedbackText : _getCurrentPageText();
-            await _flutterTts.speak(resolvedText);
-          }
-          setState(() {
-            _isPlayingAudio = true;
-          });
-        }
-      }
-      return;
-    }
-
     if (_isPlayingAudio) {
       if (_isUsingAudioPlayer) {
         await _audioPlayer.pause();
-      } else {
-        await _flutterTts.stop();
-        _stopAudioTimer();
+      }
+      if (_videoController != null && _isVideoInitialized) {
+        await _videoController!.pause();
       }
       setState(() {
         _isPlayingAudio = false;
@@ -507,15 +433,22 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         setState(() {
           _audioProgress = 0.0;
         });
+        if (_isUsingAudioPlayer) {
+          await _audioPlayer.seek(Duration.zero);
+        }
+        if (_videoController != null && _isVideoInitialized) {
+          await _videoController!.seekTo(Duration.zero);
+        }
       }
-      if (_isUsingAudioPlayer && _audioProgress < 1.0) {
+      if (_isUsingAudioPlayer) {
         await _audioPlayer.resume();
-        setState(() {
-          _isPlayingAudio = true;
-        });
-      } else {
-        await _playPageAudio(_currentPageIndex);
       }
+      if (_videoController != null && _isVideoInitialized) {
+        await _videoController!.play();
+      }
+      setState(() {
+        _isPlayingAudio = true;
+      });
     }
   }
 
@@ -593,7 +526,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                     Expanded(
                       child: GestureDetector(
                         onTap: () {
-                          _flutterTts.stop();
                           Navigator.of(context).pop();
                           _goToStartPage();
                         },
@@ -636,6 +568,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                                   color: Color(0xFF004D40),
                                 ),
                                 textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -647,7 +580,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                     Expanded(
                       child: GestureDetector(
                         onTap: () {
-                          _flutterTts.stop();
                           Navigator.of(context).pop();
                           _startIdleTimer();
                         },
@@ -690,6 +622,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                                   color: Color(0xFFE65100),
                                 ),
                                 textAlign: TextAlign.center,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ],
                           ),
@@ -709,8 +642,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   void _goToStartPage() async {
     _cancelIdleTimer();
     await _audioPlayer.stop();
-    await _flutterTts.stop();
-    _stopAudioTimer();
+    if (_videoController != null && _isVideoInitialized) {
+      await _videoController!.pause();
+    }
     setState(() {
       _currentPageIndex = 0;
       _isPlayingAudio = false;
@@ -727,8 +661,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   void _selectChoice(int index, Map<String, dynamic> choice) async {
     await _audioPlayer.stop();
-    await _flutterTts.stop();
-    _stopAudioTimer();
+    if (_videoController != null && _isVideoInitialized) {
+      await _videoController!.pause();
+    }
     _cancelIdleTimer();
     final isCorrect = choice['isCorrect'] as bool? ?? false;
     final choiceVideoExists = await _checkChoiceVideoExists(index);
@@ -747,6 +682,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     if (isCorrect) {
       _correctPulseController.forward(from: 0.0);
     } else {
+      HapticFeedback.vibrate();
       // After 1.2s show correct answer automatically
       Future.delayed(const Duration(milliseconds: 1200), () {
         if (mounted) {
@@ -770,8 +706,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     if (newIndex >= 0 && newIndex < pages.length) {
       await _audioPlayer.stop();
-      await _flutterTts.stop();
-      _stopAudioTimer();
+      if (_videoController != null && _isVideoInitialized) {
+        await _videoController!.pause();
+      }
       _cancelIdleTimer();
       setState(() {
         _currentPageIndex = newIndex;
@@ -974,21 +911,27 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
+    final showAudioController = _pageVideoExists || _pageAudioExists;
+    final showReplayButton = _pageVideoExists || _pageAudioExists || (_selectedChoiceIndex != null);
+
     // Animated Illustration
+    final showVideo = _pageVideoExists || _showingChoiceVideo;
     final illustrationContainer = Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF0FFF4), Color(0xFFF9FBE7)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFD4E157), width: 2),
-      ),
+      decoration: showVideo
+          ? null // No border or background when playing video
+          : BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF0FFF4), Color(0xFFF9FBE7)],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFD4E157), width: 2),
+            ),
       alignment: Alignment.center,
-      child: _pageVideoExists
+      child: showVideo
           ? ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: _isVideoInitialized && _videoController != null
@@ -1061,12 +1004,11 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                         final targetMs = (val * _audioDuration!.inMilliseconds).round();
                         _audioPlayer.seek(Duration(milliseconds: targetMs));
                       }
-                    } else {
-                      if (_audioProgress < 1.0 && _isPlayingAudio) {
-                        _startAudioTimer(pageText);
-                      } else if (_audioProgress >= 1.0) {
-                        _isPlayingAudio = false;
-                        _stopAudioTimer();
+                    } else if (_isCurrentlyPlayingVideo && _videoController != null && _isVideoInitialized) {
+                      final duration = _videoController!.value.duration;
+                      if (duration.inMilliseconds > 0) {
+                        final targetMs = (val * duration.inMilliseconds).round();
+                        _videoController!.seekTo(Duration(milliseconds: targetMs));
                       }
                     }
                   });
@@ -1082,29 +1024,95 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     // Story Text
     final storyTextContainer = SingleChildScrollView(
-      child: Text(
-        pageText,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.bold,
-          color: Color(0xFF5D4037),
-          height: 1.5,
-        ),
-      ),
+      child: showReplayButton
+          ? Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                const SizedBox(width: 48),
+                Expanded(
+                  child: Text(
+                    pageText,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 10,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF5D4037),
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                IconButton(
+                  icon: const Icon(Icons.replay_rounded),
+                  color: const Color(0xFF0D8B6F),
+                  iconSize: 24,
+                  onPressed: _replayCurrentAudio,
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xFFE0F2F1),
+                    padding: const EdgeInsets.all(6),
+                    shape: const CircleBorder(),
+                  ),
+                  tooltip: widget.languageCode == 'ta' ? 'மீண்டும் இயக்கு' : 'නැවත අහන්න',
+                ),
+              ],
+            )
+          : Text(
+              pageText,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.bold,
+                color: Color(0xFF5D4037),
+                height: 1.5,
+              ),
+            ),
     );
 
     // Question Header
-    final questionHeader = Text(
-      pageText,
-      textAlign: TextAlign.center,
-      style: const TextStyle(
-        fontSize: 15,
-        fontWeight: FontWeight.bold,
-        color: Color(0xFF0D8B6F),
-        height: 1.3,
-      ),
-    );
+    final questionHeader = showReplayButton
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              const SizedBox(width: 40),
+              Expanded(
+                child: Text(
+                  pageText,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF0D8B6F),
+                    height: 1.3,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              IconButton(
+                icon: const Icon(Icons.replay_rounded),
+                color: const Color(0xFF0D8B6F),
+                iconSize: 20,
+                onPressed: _replayCurrentAudio,
+                style: IconButton.styleFrom(
+                  backgroundColor: const Color(0xFFE0F2F1),
+                  padding: const EdgeInsets.all(4),
+                  shape: const CircleBorder(),
+                ),
+                tooltip: widget.languageCode == 'ta' ? 'மீண்டும் இயக்கு' : 'නැවත අහන්න',
+              ),
+            ],
+          )
+        : Text(
+            pageText,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF0D8B6F),
+              height: 1.3,
+            ),
+          );
 
     final hasImageChoices =
         choices.isNotEmpty && choices.every((c) => c['imagePath'] != null);
@@ -1310,8 +1318,10 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                                   crossAxisAlignment:
                                       CrossAxisAlignment.stretch,
                                   children: [
-                                    audioPlayerContainer,
-                                    const SizedBox(height: 12),
+                                    if (showAudioController) ...[
+                                      audioPlayerContainer,
+                                      const SizedBox(height: 12),
+                                    ],
                                     Expanded(child: storyTextContainer),
                                   ],
                                 ),
@@ -1321,14 +1331,16 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                         : Column(
                             children: [
                               Expanded(
-                                flex: 4,
+                                flex: 5,
                                 child: illustrationContainer,
                               ),
-                              const SizedBox(height: 16),
-                              audioPlayerContainer,
+                              if (showAudioController) ...[
+                                const SizedBox(height: 16),
+                                audioPlayerContainer,
+                              ],
                               const SizedBox(height: 16),
                               Expanded(
-                                flex: 3,
+                                flex: 2,
                                 child: storyTextContainer,
                               ),
                             ],

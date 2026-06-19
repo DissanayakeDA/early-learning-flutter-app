@@ -99,9 +99,8 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget>
         break;
       case 'THEME_MARKET':
         _targetCount = 4;
-        _totalItems = 5;
+        _totalItems = 4;
         _items = const [
-          _CountItem('🍎', 'ඇපල්'),
           _CountItem('🍎', 'ඇපල්'),
           _CountItem('🍎', 'ඇපල්'),
           _CountItem('🍎', 'ඇපල්'),
@@ -113,9 +112,8 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget>
         break;
       case 'THEME_VILLAGE':
         _targetCount = 4;
-        _totalItems = 5;
+        _totalItems = 4;
         _items = const [
-          _CountItem('🏡', 'ගෙවල්'),
           _CountItem('🏡', 'ගෙවල්'),
           _CountItem('🏡', 'ගෙවල්'),
           _CountItem('🏡', 'ගෙවල්'),
@@ -254,7 +252,7 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget>
           itemSelectedLabelColor: Colors.white,
           confirmGradient: [Colors.orange, Colors.deepOrange],
           confirmShadow: Colors.deepOrange,
-          bgImagePath: 'assets/images/market_count_fruits_4.png',
+          bgImagePath: 'assets/images/market_4_apples.png',
         );
       case 'THEME_VILLAGE':
         return _ThemeColors(
@@ -270,7 +268,7 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget>
           itemSelectedLabelColor: Colors.black87,
           confirmGradient: [Colors.greenAccent, Colors.teal.shade700],
           confirmShadow: Colors.teal.shade700,
-          bgImagePath: 'assets/images/village_counting_bg.png',
+          bgImagePath: 'assets/images/village_4_houses.png',
         );
       default: // THEME_HOME
         return _ThemeColors(

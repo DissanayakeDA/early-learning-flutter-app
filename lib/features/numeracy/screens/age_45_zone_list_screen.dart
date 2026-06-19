@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import 'count_mango_scene.dart';
 import 'sort_by_color_scene.dart';
 import 'shape_three_sides_scene.dart';
@@ -27,12 +28,12 @@ const List<String> _kZoneSlugs = [
   'position-under-table',
 ];
 
-const List<String> _kZoneTitles = [
-  'ගණන් කිරීමේ උයන',
-  'වර්ග කිරීමේ පොළ',
-  'හැඩ ගෙදර',
-  'රටා මාවත',
-  'තැන සහ දිශාව',
+const List<LocalizedText> _kZoneTitles = [
+  LocalizedText('ගණන් කිරීමේ උයන', ta: 'எண்ணும் தோட்டம்', en: 'Counting Garden'),
+  LocalizedText('වර්ග කිරීමේ පොළ', ta: 'வகைப்படுத்தும் சந்தை', en: 'Sorting Market'),
+  LocalizedText('හැඩ ගෙදර', ta: 'வடிவ வீடு', en: 'Shape House'),
+  LocalizedText('රටා මාවත', ta: 'வடிவமைப்பு பாதை', en: 'Pattern Path'),
+  LocalizedText('තැන සහ දිශාව', ta: 'இடம் மற்றும் திசை', en: 'Place and Direction'),
 ];
 
 const List<String> _kZoneEmojis = ['🥭', '🎨', '🏠', '🧩', '🧭'];
@@ -78,7 +79,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   ];
 
   List<String> get _slugs => [for (final i in _shown) _kZoneSlugs[i]];
-  List<String> get _titles => [for (final i in _shown) _kZoneTitles[i]];
+  List<String> get _titles => [for (final i in _shown) _kZoneTitles[i].current];
   List<String> get _emojis => [for (final i in _shown) _kZoneEmojis[i]];
   List<Color> get _colors => [for (final i in _shown) _kZoneColors[i]];
   Widget Function() _builderAt(int i) => _sceneBuilders[_shown[i]];
@@ -101,14 +102,15 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
         });
         return;
       }
-      final progress =
-          await _mathService.fetchProgress(childId, track: _kTrack);
-      final summary = await _mathService.fetchSummary(childId);
+      final results = await Future.wait([
+        _mathService.fetchProgress(childId, track: _kTrack),
+        _mathService.fetchSummary(childId),
+      ]);
       if (!mounted) return;
       setState(() {
         _childId = childId;
-        _progress = progress;
-        _summary = summary;
+        _progress = results[0] as List<MathLevelProgress>;
+        _summary = results[1] as MathSummary;
       });
     } catch (e, st) {
       debugPrint('[Age45] _loadProgress failed: $e\n$st');
@@ -200,7 +202,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
 
       return BrightStepsNodeData(
         id: i + 1,
-        title: p?.title.isNotEmpty == true ? p!.title : titles[i],
+        title: titles[i],
         emoji: emojis[i],
         color: colors[i],
         completed: p?.completed ?? false,
@@ -209,7 +211,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     });
 
     return BrightStepsLevelMap(
-      title: 'වයස 4-5 ක්‍රීඩා මාවත',
+      title: LocalizedText('දෙවන වටය ක්‍රීඩා මාවත', ta: 'நிலை 2 விளையாட்டு பாதை', en: 'Level 2 Game Path').current,
       levels: levels,
       onLevelTap: _onZoneTap,
       childName: _summary?.childName,

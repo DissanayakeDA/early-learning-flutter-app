@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -12,6 +13,27 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFF81D4FA);
+
+const _kInstructionText = LocalizedText(
+  'රටාව බලලා ඊළඟට එන දේ තෝරන්න.',
+  ta: 'வடிவமைப்பைப் பார்த்து அடுத்து வருவதைத் தேர்ந்தெடுங்கள்.',
+  en: 'Look at the pattern and choose what comes next.',
+);
+const _kCompletedText = LocalizedText(
+  'හරිම හොඳයි! රටාව සම්පූර්ණයි.',
+  ta: 'மிகவும் நன்று! வடிவமைப்பு நிறைவானது.',
+  en: 'Very good! Pattern is complete.',
+);
+const _kWrongText = LocalizedText(
+  'තව වරක් බලමු. රටාව නැවත බලන්න.',
+  ta: 'மீண்டும் பாருங்கள். வடிவமைப்பை மீண்டும் பாருங்கள்.',
+  en: "Let's look again. Check the pattern.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🔁 රටාව දිගටම',
+  ta: '🔁 வடிவமைப்பை தொடர்வோம்',
+  en: '🔁 Continue Pattern',
+);
 
 class PatternContinueScene extends StatefulWidget {
   const PatternContinueScene({super.key});
@@ -29,7 +51,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   bool _completed = false;
   bool _hasInteracted = false;
   bool _showNextArrow = false;
-  String _subtitle = 'රටාව බලලා ඊළඟට එන දේ තෝරන්න.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   // AB pattern: leaf, flower, leaf, flower, leaf.
@@ -53,7 +75,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
     _bounceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
 
-    MathDub.patternContinueIntroThenQuiz();
+    MathDub.patternContinueQuiz();
   }
 
   @override
@@ -72,7 +94,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! රටාව සම්පූර්ණයි.';
+        _subtitle = _kCompletedText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward(from: 0);
@@ -86,7 +108,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       _attempt.recordAction(false);
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. රටාව නැවත බලන්න.';
+        _subtitle = _kWrongText.current;
       });
       MathDub.patternContinueWrong();
     }
@@ -114,7 +136,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       _attempt.wrongActions = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'රටාව බලලා ඊළඟට එන දේ තෝරන්න.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -143,7 +165,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                      title: '🔁 රටාව දිගටම', accentColor: _kThemeColor),
+                      title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                   const Spacer(flex: 2),
@@ -155,6 +177,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                       borderColor: _kThemeColor,
                       padding: const EdgeInsets.symmetric(
                           vertical: 20, horizontal: 12),
+                      onReplayVoice: () => MathDub.patternContinueQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
