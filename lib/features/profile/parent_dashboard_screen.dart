@@ -5,6 +5,8 @@ import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import 'add_child_screen.dart';
+import '../chat/data/services/chat_service.dart';
+import '../chat/presentation/screens/notifications_screen.dart';
 
 /// Professional, commercial-style dashboard for PARENT accounts.
 ///
@@ -37,12 +39,16 @@ class _T {
 
 class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
+  final _chatService = ChatService();
 
   AuthUser? _user;
   String? _activeChildId;
   bool _loading = true;
   bool _busy = false; // an add/delete is in flight
+  String? _error;
+  int _unreadCount = 0;
   bool _loadFailed = false;
+
 
   @override
   void initState() {
@@ -66,9 +72,18 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     }
     final activeId = await _authService.activeChildId(user);
     if (!mounted) return;
+
+    int unread = 0;
+    try {
+      unread = await _chatService.getUnreadNotificationCount();
+    } catch (e) {
+      debugPrint('Failed to load notification count: $e');
+    }
+
     setState(() {
       _user = user;
       _activeChildId = activeId;
+      _unreadCount = unread;
       _loading = false;
     });
   }
@@ -184,6 +199,50 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
           style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         actions: [
+          Stack(
+            children: [
+              IconButton(
+                tooltip: 'Notifications',
+                icon: const Icon(Icons.notifications_rounded),
+                onPressed: _loading || _user == null
+                    ? null
+                    : () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => NotificationsScreen(currentUser: _user!),
+                          ),
+                        );
+                        _load(); // Refresh unread count on pop
+                      },
+              ),
+              if (_unreadCount > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      '$_unreadCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
           IconButton(
             tooltip: l.refresh,
             onPressed: _loading ? null : _load,
