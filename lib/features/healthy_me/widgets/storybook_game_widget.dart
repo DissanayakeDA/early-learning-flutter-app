@@ -1461,6 +1461,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         ],
       ),
     ),
-  );
+  ),
+);
 }
 }

@@ -261,10 +261,11 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
                   const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
             ),
           ),
-          ],
         ),
-      ),
-    );
+      ],
+    ),
+  ),
+);
   }
 
   Widget _buildItemCard(Map<String, dynamic> item, {bool dragging = false}) {
