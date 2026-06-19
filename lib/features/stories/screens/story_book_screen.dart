@@ -2,7 +2,9 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
+import 'package:audioplayers/audioplayers.dart';
 import '../../../core/services/audio_playback_service.dart';
 import '../models/story_model.dart';
 
@@ -87,23 +89,52 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     return null;
   }
 
-  void _startAudio() {
+  Future<String> _getLocalizedAudioPath(String originalPath, AssetBundle bundle, String languageCode) async {
+    if (languageCode == 'ta') {
+      final tamilPath = originalPath
+          .replaceAll('/sinhala/', '/tamil/')
+          .replaceAll('_sin.mp3', '_tamil.mp3');
+      try {
+        final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+        if (manifest.listAssets().contains(tamilPath)) {
+          return tamilPath;
+        }
+      } catch (e) {
+        debugPrint('Error checking asset manifest: $e');
+      }
+    }
+    return originalPath;
+  }
+
+  Future<void> _startAudio() async {
     if (_audioPlaying) {
       _audioTimer?.cancel();
-      _audioService.stop();
-      setState(() => _audioPlaying = false);
+      await _audioService.stop();
+      if (mounted) {
+        setState(() => _audioPlaying = false);
+      }
       return;
     }
     final narration = _narrationForCurrentPage();
+    if (narration == null) return;
+
     final duration = Duration(
-        seconds: ((narration?.textLength ?? 0) / 10).ceil().clamp(3, 15));
-    setState(() {
-      _audioPlaying = true;
-      _audioFinished = false;
-    });
-    if (narration?.audioPath != null) {
-      _audioService.playAssetAudio(narration!.audioPath!);
+        seconds: ((narration.textLength) / 10).ceil().clamp(3, 15));
+    
+    final bundle = DefaultAssetBundle.of(context);
+    final languageCode = Localizations.localeOf(context).languageCode;
+    
+    if (mounted) {
+      setState(() {
+        _audioPlaying = true;
+        _audioFinished = false;
+      });
     }
+    if (narration.audioPath != null) {
+      final resolvedPath = await _getLocalizedAudioPath(narration.audioPath!, bundle, languageCode);
+      await _audioService.playAssetAudio(resolvedPath);
+    }
+    _audioTimer?.cancel();
     _audioTimer = Timer(duration, () {
       if (mounted) {
         setState(() {
@@ -447,21 +478,37 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
 
     // Vocabulary video page: full-width video player
     if (page.type == _PageType.vocabularyVideo) {
+      final languageCode = Localizations.localeOf(context).languageCode;
+      final labelText = languageCode == 'ta'
+          ? 'புதிய சொற்கள் வீடியோ'
+          : (languageCode == 'en' ? 'Vocabulary Video' : 'නව වචන වීඩියෝව');
+      final audioPath = languageCode == 'ta'
+          ? 'assets/audio/${widget.story.id}/tamil/vocabulary_tamil.mp3'
+          : null;
       return _StoryVideoSpread(
         videoPath: widget.story.vocabularyVideoPath!,
-        label: 'නව වචන වීඩියෝව',
+        label: labelText,
         icon: Icons.local_florist_rounded,
         color: const Color(0xFF43A047),
+        audioPath: audioPath,
       );
     }
 
     // Speak-after-me video page: full-width video player
     if (page.type == _PageType.speakAfterMeVideo) {
+      final languageCode = Localizations.localeOf(context).languageCode;
+      final labelText = languageCode == 'ta'
+          ? 'என்னைப் பின்தொடர்ந்து சொல்லுங்கள் வீடியோ'
+          : (languageCode == 'en' ? 'Speak After Me Video' : 'මා පසුපස කියමු වීඩියෝව');
+      final audioPath = languageCode == 'ta'
+          ? 'assets/audio/${widget.story.id}/tamil/speak_after_me_tamil.mp3'
+          : null;
       return _StoryVideoSpread(
         videoPath: widget.story.speakAfterMeVideoPath!,
-        label: 'මා පසුපස කියමු වීඩියෝව',
+        label: labelText,
         icon: Icons.record_voice_over_rounded,
         color: const Color(0xFF6A1B9A),
+        audioPath: audioPath,
       );
     }
 
@@ -492,6 +539,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     final sp = widget.story.scriptPages[page.index];
     final totalStoryPages = widget.story.scriptPages.length;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final languageCode = Localizations.localeOf(context).languageCode;
 
     return ColoredBox(
       color: Colors.black,
@@ -547,7 +595,6 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                   ),
                   const SizedBox(height: 10),
 
-                  // Controls row
                   Row(
                     children: [
                       // Audio button
@@ -574,7 +621,11 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                               ),
                               const SizedBox(width: 6),
                               Text(
-                                _audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
+                                languageCode == 'ta'
+                                    ? (_audioPlaying ? 'நிறுத்து' : 'கேட்போம்')
+                                    : (languageCode == 'en'
+                                        ? (_audioPlaying ? 'Stop' : 'Listen')
+                                        : (_audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු')),
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w700,
@@ -590,15 +641,17 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
 
                       // Listened confirmation
                       if (_audioFinished)
-                        const Row(
+                        Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.check_circle_rounded,
+                            const Icon(Icons.check_circle_rounded,
                                 color: Color(0xFF81C784), size: 20),
-                            SizedBox(width: 5),
+                            const SizedBox(width: 5),
                             Text(
-                              'ඉදිරියට යන්න!',
-                              style: TextStyle(
+                              languageCode == 'ta'
+                                  ? 'முன்னேறிச் செல்லுங்கள்!'
+                                  : (languageCode == 'en' ? 'Go Forward!' : 'ඉදිරියට යන්න!'),
+                              style: const TextStyle(
                                 color: Color(0xFF81C784),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -618,7 +671,11 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Text(
-                          'පිටුව ${page.index + 1} / $totalStoryPages',
+                          languageCode == 'ta'
+                              ? 'பக்கம் ${page.index + 1} / $totalStoryPages'
+                              : (languageCode == 'en'
+                                  ? 'Page ${page.index + 1} / $totalStoryPages'
+                                  : 'පිටුව ${page.index + 1} / $totalStoryPages'),
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,
@@ -647,6 +704,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   }
 
   Widget _buildLeftPage(BuildContext context, _BookPage page) {
+    final languageCode = Localizations.localeOf(context).languageCode;
     switch (page.type) {
       case _PageType.cover:
         return _CoverLeftPage(story: widget.story);
@@ -654,11 +712,11 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
         final sp = widget.story.scriptPages[page.index];
         return _ImagePage(imagePath: sp.imagePath, pageNumber: page.index + 1);
       case _PageType.vocabulary:
-        return const _SectionIconPage(
+        return _SectionIconPage(
           icon: Icons.local_florist_rounded,
-          label: 'නව වචන',
-          subtitle: 'අලුත් වචන ඉගෙනගනිමු',
-          color: Color(0xFF43A047),
+          label: languageCode == 'ta' ? 'புதிய சொற்கள்' : (languageCode == 'en' ? 'New Words' : 'නව වචන'),
+          subtitle: languageCode == 'ta' ? 'புதிய சொற்களைக் கற்போம்' : (languageCode == 'en' ? 'Let\'s learn new words' : 'අලුත් වචන ඉගෙනගනිමු'),
+          color: const Color(0xFF43A047),
         );
       case _PageType.vocabWord:
         // Rendered as a full spread by _buildBookSpread.
@@ -668,27 +726,30 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
         return const SizedBox.shrink();
       case _PageType.question:
         final q = widget.story.questions[page.index];
+        final labelText = languageCode == 'ta'
+            ? 'கேள்வி ${page.index + 1}'
+            : (languageCode == 'en' ? 'Question ${page.index + 1}' : 'ප්‍රශ්නය ${page.index + 1}');
         return _ImagePage(
           imagePath: q.imagePath,
           pageNumber: null,
-          label: 'ප්‍රශ්නය ${page.index + 1}',
+          label: labelText,
         );
       case _PageType.speakAfterMe:
-        return const _SectionIconPage(
+        return _SectionIconPage(
           icon: Icons.record_voice_over_rounded,
-          label: 'මා පසුපස කියමු',
-          subtitle: 'ශබ්දය අහලා නැවත කියන්න',
-          color: Color(0xFF6A1B9A),
+          label: languageCode == 'ta' ? 'என்னைப் பின்தொடர்ந்து சொல்லுங்கள்' : (languageCode == 'en' ? 'Repeat after me' : 'මා පසුපස කියමු'),
+          subtitle: languageCode == 'ta' ? 'ஒலியைக் கேட்டு மீண்டும் சொல்லுங்கள்' : (languageCode == 'en' ? 'Listen to the sound and repeat' : 'ශබ්දය අහලා නැවත කියන්න'),
+          color: const Color(0xFF6A1B9A),
         );
       case _PageType.speakAfterMeVideo:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
       case _PageType.parentActivity:
-        return const _SectionIconPage(
+        return _SectionIconPage(
           icon: Icons.home_rounded,
-          label: 'ගෙදර කාර්යය',
-          subtitle: 'දෙමාපියන් සමඟ කරමු',
-          color: Color(0xFFE65100),
+          label: languageCode == 'ta' ? 'வீட்டுச் செயல்பாடு' : (languageCode == 'en' ? 'Home Activity' : 'ගෙදර කාර්යය'),
+          subtitle: languageCode == 'ta' ? 'பெற்றோருடன் செய்வோம்' : (languageCode == 'en' ? 'Let\'s do with parents' : 'දෙමාපියන් සමඟ කරමු'),
+          color: const Color(0xFFE65100),
         );
     }
   }
@@ -1109,6 +1170,20 @@ class _StoryTextPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final pageLabel = languageCode == 'ta'
+        ? 'பக்கம் $pageNumber / $totalPages'
+        : (languageCode == 'en' ? 'Page $pageNumber / $totalPages' : 'පිටුව $pageNumber / $totalPages');
+    final buttonLabel = audioPlaying
+        ? (languageCode == 'ta' ? 'நிறுத்து' : (languageCode == 'en' ? 'Stop' : 'නතර කරන්න'))
+        : (languageCode == 'ta' ? 'கேட்போம்' : (languageCode == 'en' ? 'Listen' : 'සවන් දෙමු'));
+    final finishedLabel = languageCode == 'ta'
+        ? 'இப்போது நீங்கள் முன்னேறலாம்!'
+        : (languageCode == 'en' ? 'You can now go forward!' : 'ඉදිරියට යන්නත් දැන් පුළුවන්!');
+    final notStartedLabel = languageCode == 'ta'
+        ? 'கேட்ட பின் முன்னேறவும்'
+        : (languageCode == 'en' ? 'Listen to go forward' : 'ඇසීම් කිරීමෙන් ඉදිරියට යන්න');
+
     return Container(
       color: const Color(0xFFFFFDE7),
       padding: const EdgeInsets.all(28),
@@ -1116,7 +1191,7 @@ class _StoryTextPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'පිටුව $pageNumber / $totalPages',
+            pageLabel,
             style: TextStyle(
               color: Colors.grey[500],
               fontSize: 12,
@@ -1163,7 +1238,7 @@ class _StoryTextPage extends StatelessWidget {
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
+                        buttonLabel,
                         style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w700,
@@ -1181,7 +1256,7 @@ class _StoryTextPage extends StatelessWidget {
                         color: Color(0xFF43A047), size: 20),
                     const SizedBox(width: 4),
                     Text(
-                      'ඉදිරියට යන්නත් දැන් පුළුවන්!',
+                      finishedLabel,
                       style: TextStyle(
                           color: Colors.grey[600],
                           fontSize: 12,
@@ -1191,7 +1266,7 @@ class _StoryTextPage extends StatelessWidget {
                 )
               else if (!audioPlaying)
                 Text(
-                  'ඇසීම් කිරීමෙන් ඉදිරියට යන්න',
+                  notStartedLabel,
                   style: TextStyle(color: Colors.grey[500], fontSize: 12),
                 ),
             ],
@@ -1320,6 +1395,17 @@ class _VocabIntroPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final countLabel = languageCode == 'ta'
+        ? '$count சொற்கள்'
+        : (languageCode == 'en' ? '$count Words' : 'වචන $count ක්');
+    final learnLabel = languageCode == 'ta'
+        ? 'கற்போம்!'
+        : (languageCode == 'en' ? 'Let\'s Learn!' : 'ඉගෙනගනිමු!');
+    final actionLabel = languageCode == 'ta'
+        ? 'படத்தைப் பார்த்து\nவார்த்தையைச் சொல்லுங்கள்'
+        : (languageCode == 'en' ? 'Look at the picture\nand say the word' : 'පින්තූරය බලා\nවචනය කියන්න');
+
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -1373,7 +1459,7 @@ class _VocabIntroPage extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    'වචන $count ක්',
+                    countLabel,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 26,
@@ -1383,9 +1469,9 @@ class _VocabIntroPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 12),
 
-                const Text(
-                  'ඉගෙනගනිමු!',
-                  style: TextStyle(
+                Text(
+                  learnLabel,
+                  style: const TextStyle(
                     fontSize: 22,
                     fontWeight: FontWeight.w900,
                     color: Color(0xFF2E7D32),
@@ -1402,9 +1488,9 @@ class _VocabIntroPage extends StatelessWidget {
                     border:
                         Border.all(color: const Color(0xFFFFE0B2), width: 1.5),
                   ),
-                  child: const Text(
-                    'පින්තූරය බලා\nවචනය කියන්න',
-                    style: TextStyle(
+                  child: Text(
+                    actionLabel,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: Color(0xFF6D4C41),
                       fontWeight: FontWeight.w700,
@@ -1688,6 +1774,20 @@ class _QuestionPageState extends State<_QuestionPage> {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final questionLabel = languageCode == 'ta'
+        ? 'கேள்வி ${widget.questionNumber} / ${widget.total}'
+        : (languageCode == 'en' ? 'Question ${widget.questionNumber} / ${widget.total}' : 'ප්‍රශ්නය ${widget.questionNumber} / ${widget.total}');
+    final playBtnLabel = widget.audioPlaying
+        ? (languageCode == 'ta' ? 'நிறுத்து' : (languageCode == 'en' ? 'Stop' : 'නතර කරන්න'))
+        : (languageCode == 'ta' ? 'கேட்போம்' : (languageCode == 'en' ? 'Listen' : 'සවන් දෙමු'));
+    final answerBtnLabel = languageCode == 'ta'
+        ? 'பதில்'
+        : (languageCode == 'en' ? 'Answer' : 'පිළිතුර');
+    final feedLabel = languageCode == 'ta'
+        ? 'படத்தைப் பார்த்து உங்கள் பதிலைச் சொல்லுங்கள்!'
+        : (languageCode == 'en' ? 'Look at the picture and say your answer!' : 'චිත්‍රය දෙස බලලා ඔයාගේ පිළිතුර කියන්න!');
+
     return Container(
       color: const Color(0xFFFFF3E0),
       padding: const EdgeInsets.all(28),
@@ -1697,7 +1797,7 @@ class _QuestionPageState extends State<_QuestionPage> {
           Row(
             children: [
               Text(
-                'ප්‍රශ්නය ${widget.questionNumber} / ${widget.total}',
+                questionLabel,
                 style: TextStyle(color: Colors.grey[500], fontSize: 12),
               ),
               const Spacer(),
@@ -1724,7 +1824,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                       ),
                       const SizedBox(width: 6),
                       Text(
-                        widget.audioPlaying ? 'නතර කරන්න' : 'සවන් දෙමු',
+                        playBtnLabel,
                         style: const TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
@@ -1760,7 +1860,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                 ),
                 onPressed: () => setState(() => _answered = true),
                 icon: const Icon(Icons.lightbulb_rounded),
-                label: const Text('පිළිතුර'),
+                label: Text(answerBtnLabel),
               ),
             )
           else
@@ -1777,7 +1877,7 @@ class _QuestionPageState extends State<_QuestionPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'චිත්‍රය දෙස බලලා ඔයාගේ පිළිතුර කියන්න!',
+                      feedLabel,
                       style: TextStyle(
                           color: Colors.grey[700], fontWeight: FontWeight.w600),
                     ),
@@ -1805,6 +1905,17 @@ class _SpeakAfterMePageState extends State<_SpeakAfterMePage> {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final headerText = languageCode == 'ta'
+        ? 'என்னைப் பின்தொடர்ந்து சொல்லுங்கள்'
+        : (languageCode == 'en' ? 'Repeat After Me' : 'මා පසුපස කියමු');
+    final playBtnLabel = _playing
+        ? (languageCode == 'ta' ? 'நிறுத்து' : (languageCode == 'en' ? 'Stop' : 'නතර'))
+        : (languageCode == 'ta' ? 'கேட்போம்' : (languageCode == 'en' ? 'Listen' : 'ඇසෙමු'));
+    final recBtnLabel = _recorded
+        ? (languageCode == 'ta' ? 'மிக நன்று!' : (languageCode == 'en' ? 'Great!' : 'හොඳයි!'))
+        : (languageCode == 'ta' ? 'பேசுங்கள்' : (languageCode == 'en' ? 'Speak' : 'කියන්න'));
+
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -1831,9 +1942,9 @@ class _SpeakAfterMePageState extends State<_SpeakAfterMePage> {
                     size: 18, color: Colors.white),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'මා පසුපස කියමු',
-                style: TextStyle(
+              Text(
+                headerText,
+                style: const TextStyle(
                   color: Color(0xFF6A1B9A),
                   fontWeight: FontWeight.w900,
                   fontSize: 15,
@@ -1894,7 +2005,7 @@ class _SpeakAfterMePageState extends State<_SpeakAfterMePage> {
                   icon: Icon(
                       _playing ? Icons.pause_rounded : Icons.volume_up_rounded,
                       size: 18),
-                  label: Text(_playing ? 'නතර' : 'ඇසෙමු',
+                  label: Text(playBtnLabel,
                       style: const TextStyle(fontSize: 13)),
                 ),
               ),
@@ -1913,7 +2024,7 @@ class _SpeakAfterMePageState extends State<_SpeakAfterMePage> {
                   icon: Icon(
                       _recorded ? Icons.check_rounded : Icons.mic_rounded,
                       size: 18),
-                  label: Text(_recorded ? 'හොඳයි!' : 'කියන්න',
+                  label: Text(recBtnLabel,
                       style: const TextStyle(fontSize: 13)),
                 ),
               ),
@@ -1931,6 +2042,17 @@ class _ParentActivityPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final languageCode = Localizations.localeOf(context).languageCode;
+    final headerText = languageCode == 'ta'
+        ? 'வீட்டுச் செயல்பாடு'
+        : (languageCode == 'en' ? 'Home Activity' : 'ගෙදර කාර්යය');
+    final subText = languageCode == 'ta'
+        ? 'பெற்றோருடன் சேர்ந்து செய்யும் செயல்பாடு'
+        : (languageCode == 'en' ? 'Activity to do with parents' : 'දෙමාපියන් සමඟ කරන ක්‍රියාකාරකම');
+    final doneText = languageCode == 'ta'
+        ? 'மிக நன்று! நீங்கள் கதையை முடித்துவிட்டீர்கள்.'
+        : (languageCode == 'en' ? 'Well done! You have completed the story.' : 'ඉතා හොඳ! ඔබ කතාව නිමා කළා.');
+
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
@@ -1971,16 +2093,16 @@ class _ParentActivityPage extends StatelessWidget {
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'ගෙදර කාර්යය',
-                          style: TextStyle(
+                        Text(
+                          headerText,
+                          style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             color: Color(0xFFBF360C),
                           ),
                         ),
                         Text(
-                          'දෙමාපියන් සමඟ කරන ක්‍රියාකාරකම',
+                          subText,
                           style: TextStyle(
                             fontSize: 10,
                             color: Colors.grey[500],
@@ -2040,15 +2162,15 @@ class _ParentActivityPage extends StatelessWidget {
                     border: Border.all(
                         color: const Color(0xFFFF8F00).withValues(alpha: 0.30)),
                   ),
-                  child: const Row(
+                  child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.star_rounded,
+                      const Icon(Icons.star_rounded,
                           color: Color(0xFFFF8F00), size: 18),
-                      SizedBox(width: 6),
+                      const SizedBox(width: 6),
                       Text(
-                        'ඉතා හොඳ! ඔබ කතාව නිමා කළා.',
-                        style: TextStyle(
+                        doneText,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: Color(0xFFE65100),
@@ -2074,46 +2196,111 @@ class _StoryVideoSpread extends StatefulWidget {
     required this.label,
     required this.icon,
     required this.color,
+    this.audioPath,
   });
 
   final String videoPath;
   final String label;
   final IconData icon;
   final Color color;
+  final String? audioPath;
 
   @override
   State<_StoryVideoSpread> createState() => _StoryVideoSpreadState();
 }
 
 class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
-  late final VideoPlayerController _controller;
+  VideoPlayerController? _controller;
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _useAudio = false;
+  StreamSubscription? _audioCompleteSub;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset(widget.videoPath)
-      ..initialize().then((_) {
-        if (!mounted) return;
-        setState(() {});
-        _controller.play();
+    _initMedia();
+  }
+
+  Future<void> _initMedia() async {
+    final bundle = DefaultAssetBundle.of(context);
+    bool hasAudio = false;
+    if (widget.audioPath != null) {
+      try {
+        final manifest = await AssetManifest.loadFromAssetBundle(bundle);
+        hasAudio = manifest.listAssets().contains(widget.audioPath);
+      } catch (e) {
+        debugPrint('Error checking Tamil audio for video: $e');
+      }
+    }
+
+    final controller = VideoPlayerController.asset(widget.videoPath);
+    _controller = controller;
+    try {
+      await controller.initialize();
+      if (!mounted) return;
+
+      setState(() {
+        _useAudio = hasAudio;
       });
+
+      if (hasAudio) {
+        await controller.setVolume(0.0);
+        _audioCompleteSub = _audioPlayer.onPlayerComplete.listen((_) {
+          if (mounted) {
+            controller.seekTo(Duration.zero);
+            controller.pause();
+            _audioPlayer.seek(Duration.zero);
+            _audioPlayer.pause();
+            setState(() {});
+          }
+        });
+        await _audioPlayer.play(AssetSource(widget.audioPath!.replaceFirst('assets/', '')));
+      } else {
+        await controller.setVolume(1.0);
+      }
+
+      controller.addListener(_videoListener);
+      await controller.play();
+    } catch (e) {
+      debugPrint('Error initializing media: $e');
+    }
+  }
+
+  void _videoListener() {
+    if (!mounted) return;
+    setState(() {});
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _audioCompleteSub?.cancel();
+    _audioPlayer.dispose();
+    _controller?.removeListener(_videoListener);
+    _controller?.dispose();
     super.dispose();
   }
 
   void _togglePlay() {
-    if (_controller.value.isPlaying) {
-      _controller.pause();
-    } else {
-      if (_controller.value.position >= _controller.value.duration) {
-        _controller.seekTo(Duration.zero);
+    final c = _controller;
+    if (c == null) return;
+    if (c.value.isPlaying) {
+      c.pause();
+      if (_useAudio) {
+        _audioPlayer.pause();
       }
-      _controller.play();
+    } else {
+      if (c.value.position >= c.value.duration) {
+        c.seekTo(Duration.zero);
+        if (_useAudio) {
+          _audioPlayer.seek(Duration.zero);
+        }
+      }
+      c.play();
+      if (_useAudio) {
+        _audioPlayer.resume();
+      }
     }
+    setState(() {});
   }
 
   @override
@@ -2123,8 +2310,11 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          if (_controller == null)
+            const Center(child: CircularProgressIndicator(color: Colors.white))
+          else
           ValueListenableBuilder<VideoPlayerValue>(
-            valueListenable: _controller,
+            valueListenable: _controller!,
             builder: (context, value, child) {
               if (!value.isInitialized) {
                 return const Center(
@@ -2134,7 +2324,7 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
               return Center(
                 child: AspectRatio(
                   aspectRatio: value.aspectRatio,
-                  child: VideoPlayer(_controller),
+                  child: VideoPlayer(_controller!),
                 ),
               );
             },
@@ -2169,8 +2359,9 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
           ),
 
           // Play/pause control
+          if (_controller != null)
           ValueListenableBuilder<VideoPlayerValue>(
-            valueListenable: _controller,
+            valueListenable: _controller!,
             builder: (context, value, child) {
               if (!value.isInitialized) return const SizedBox.shrink();
               return Positioned(

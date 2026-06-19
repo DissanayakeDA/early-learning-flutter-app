@@ -1,0 +1,2475 @@
+{
+  "handwash_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/handwash_storybook_intro.mp3",
+      "text": "පැටියෝ, අපි අද සෙල්ලම් කරන්න ගිහින් ආවම අත් හෝදන්න අමතක වුණ හාවා පැටියාගේ කතන්දරය කියවමුද?"
+    },
+    {
+      "type": "video"
+    }
+  ],
+  "handwash_dirty_hands_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_intro.mp3",
+      "text": "පැටියෝ, සෙෙල්ලම් කරලා ඇවිත් අත් නොසෝදා කෑම කාපු බනී පැටියාට සිද්ධ වුණු දේ අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_page_0.mp3",
+      "text": "චූටි බනී පැටියා අක්කා එක්ක මිදුලේ පස් කඳු හාරමින් බෝල සෙල්ලම් කළා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_page_1.mp3",
+      "text": "බනී පැටියාගේ අත්වල පස් සහ අඳුරු විෂබීජ ගොඩක් ගෑවිලා තිබුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_page_2.mp3",
+      "text": "බනී පැටියා අත් හෝදන්නේ නැතුව සාලේ තිබුණු සැන්ඩ්විච් එකක් කන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_page_3.mp3",
+      "text": "අක්කා බනීගේ අතින් අල්ලගෙන සබන් සහ වතුර දාලා හොඳින් සෝදා හැරියා. දැන් අත් පිරිසිදුයි!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_page_4.mp3",
+      "text": "අපිරිසිදු අත්වලින් කෑම කෑවොත් අපට මොන වගේ ලෙඩක් හැදෙන්න පුළුවන්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! අපිරිසිදු අත්වල ඇති විෂබීජ බඩට ගොස් බඩේ අමාරු හැදෙන්න පුළුවන්."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/handwash_dirty_hands_storybook_choice_1.mp3",
+      "text": "නැහැ පැටියෝ, අපිරිසිදු අත්වලින් කෑවොත් හැදෙන්නේ බඩේ අමාරුවක්."
+    }
+  ],
+  "brush_teeth_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/brush_teeth_storybook_intro.mp3",
+      "text": "පැටියෝ, දත් මදින්න කම්මැලි වෙලා දතක් රිදුණු සිංහ පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/brush_teeth_storybook_page_0.mp3",
+      "text": "සිංහ පැටියා හැමදාම රෑට පැණිරස ටොෆි කාලා දත් මදින්නේ නැතුව නිදි යන්න පුරුදු වෙලා හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/brush_teeth_storybook_page_1.mp3",
+      "text": "දවසක් උදේ සිංහ පැටියා ඇහැරෙනකොට දතක් පණුවෝ කාලා තදින් රිදෙන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/brush_teeth_storybook_page_2.mp3",
+      "text": "දොස්තර අලි මාමා කිව්වා, \"උදේ සහ රෑට දත් මැද්දොත් දත් රිදෙන්නේ නැහැ\" කියලා දත් මදින හැටි කියා දුන්නා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/brush_teeth_storybook_page_3.mp3",
+      "text": "එදා ඉඳන් සිංහ පැටියා උදේ සහ රෑට නොවරදවාම දත් මැද්දා. දැන් එයාට ලස්සන සුදු දත් තියෙනවා!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/brush_teeth_storybook_page_4.mp3",
+      "text": "අපේ දත් නීරෝගීව සහ ශක්තිමත්ව තියාගන්න දිනකට කී පාරක් දත් මදින්න ඕනෙද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/brush_teeth_storybook_choice_0.mp3",
+      "text": "නැහැ පැටියෝ, දවසකට එක පාරක් විතරක් මදි. හොඳින් දත් ආරක්ෂා කරන්න තව පාරක් මදින්න ඕනේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/brush_teeth_storybook_choice_1.mp3",
+      "text": "නියමයි! හැමදාම උදේ අවදි වූ පසු සහ රෑ නින්දට පෙර දත් මැදිය යුතුමයි."
+    }
+  ],
+  "brush_teeth_dentist_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_intro.mp3",
+      "text": "පැටියෝ, දත් මදින්න අදිමදි කරලා දතක් රිදුණු රෝසි හාවා පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_page_0.mp3",
+      "text": "රෝසි හාවා පැටියා හැමදාම කැරට් කන්න ආස වුණත් දත් මදින්න කම්මැලි කළා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_page_1.mp3",
+      "text": "දවසක් කැරට් හපද්දී රෝසිගේ දතක් තදින් රිදෙන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_page_2.mp3",
+      "text": "අම්මා රෝසිව දන්ත වෛද්‍ය බකමූණා ළඟට එක්ක ගියා. වෛද්‍යතුමා දත පිරිසිදු කර බේත් දැම්මා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_page_3.mp3",
+      "text": "වෛද්‍යතුමා කිව්වා දිනපතා දෙවරක් දත් මැද්දොත් දත් ශක්තිමත් වෙනවා කියලා. රෝසි සතුටින් දත් මැද්දා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_page_4.mp3",
+      "text": "නිතරම පැණිරස ටොෆි, චොක්ලට් කෑවොත් අපේ දත්වලට මොකද වෙන්නේ?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_choice_0.mp3",
+      "text": "නැහැ පැටියෝ, පැණිරස කෑමවලින් දත් සුදු වෙන්නේ නැහැ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/brush_teeth_dentist_storybook_choice_1.mp3",
+      "text": "නියමයි! පැණිරස කෑමවලින් දත් දිරා යන නිසා දවසට දෙපාරක් දත් මදින්න ඕනේ."
+    }
+  ],
+  "healthy_food_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/healthy_food_storybook_intro.mp3",
+      "text": "පැටියෝ, පැණිරස කෑම විතරක් කන්න ගිහින් බඩේ අමාරුවක් හැදුණු මී පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/healthy_food_storybook_page_0.mp3",
+      "text": "චූටි මී පැටියා හැමදාම පැණිරස ඩෝනට්ස්, චොක්ලට් සහ පැණි බීම ජාති විතරක් කන්න ආස කලා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/healthy_food_storybook_page_1.mp3",
+      "text": "එයා අම්මා හදන එළවළු, පළතුරු සහ ගුණදායක බත් කන්න අකමැති වෙලා හැමවෙලේම මඟ හැරියා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/healthy_food_storybook_page_2.mp3",
+      "text": "එක් දවසක් රෑ වෙද්දී මී පැටියට දරුණු බඩේ අමාරුවක් හැදිලා බඩ පිපිලා අඬන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/healthy_food_storybook_page_3.mp3",
+      "text": "දොස්තර මාමා කිව්වා ගුණදායක කෑම කන්න කියලා. එදා ඉඳන් මී පැටියා පළතුරු, කිරි සහ එළවළු කෑවා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/healthy_food_storybook_page_4.mp3",
+      "text": "අපේ ඇඟ ශක්තිමත් වෙලා නීරෝගීව වැඩෙන්න අපි වැඩියෙන්ම කන්න ඕනේ මොන වගේ කෑමද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/healthy_food_storybook_choice_0.mp3",
+      "text": "නැහැ, ඒවා නිතරම කෑවොත් දත් නරක් වෙනවා වගේම බඩේ අමාරු හැදෙනවා."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/healthy_food_storybook_choice_1.mp3",
+      "text": "හරිම ශෝක්! එළවළු, පළතුරු සහ කිරි අපේ ඇඟ ශක්තිමත් කරනවා."
+    }
+  ],
+  "healthy_food_fruits_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_intro.mp3",
+      "text": "පැටියෝ, පැණිරස කෑම වෙනුවට ගුණදායක පලතුරු කූඩයක් කෑව මිකී වඳුරු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_page_0.mp3",
+      "text": "මිකී වඳුරු පැටියා හැමදාම අම්මා දෙන පලතුරු කන්න අකමැති වෙලා ටොෆි ඉල්ලුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_page_1.mp3",
+      "text": "ටොෆි සහ චොක්ලට් ගොඩක් කෑව නිසා මිකීගේ බඩ රිදෙන්න ගත්තා, ඇඟට පණ නැති වුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_page_2.mp3",
+      "text": "අම්මා මිකීට රසවත් කෙසෙල්, ඇපල් සහ දොඩම් පිරුණු පලතුරු කූඩයක් දුන්නා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_page_3.mp3",
+      "text": "පලතුරු කෑවට පස්සේ මිකීට ගොඩක් ශක්තිය ලැබුණා. එයා සන්තෝසෙන් සෙල්ලම් කළා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_page_4.mp3",
+      "text": "පලතුරු සහ එළවළු නිතර ආහාරයට ගැනීමෙන් අපට ලැබෙන වාසිය මොකක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! නැවුම් පළතුරු සහ එළවළු අපිට නීරෝගී ශක්තියක් ලබා දී ලෙඩ රෝගවලින් ආරක්ෂා කරයි."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/healthy_food_fruits_storybook_choice_1.mp3",
+      "text": "නැහැ පැටියෝ, පළතුරු සහ එළවළු කෑමෙන් අපට ලැබෙන්නේ නැවුම් ප්‍රබෝධයක්."
+    }
+  ],
+  "good_manners_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/good_manners_storybook_intro.mp3",
+      "text": "පැටියෝ, කෑම කනකොට කතා කරන්න ගිහින් උගුරේ කෑම හිරවුණු වඳුරු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/good_manners_storybook_page_0.mp3",
+      "text": "වඳුරු පැටියා කෑම කනකොට හැමවෙලේම කටේ කෑම පුරවාගෙන කෑගසමින් කතා කරන්න පුරුදු වෙලා හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/good_manners_storybook_page_1.mp3",
+      "text": "දවසක් කෑම කද්දී හයියෙන් කතා කරන්න ගිහින් වඳුරු පැටියාගේ උගුරේ කෑම හිරවෙලා හොඳටම කැස්සා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/good_manners_storybook_page_2.mp3",
+      "text": "අම්මා වඳුරු පැටියාගේ පිටට තට්ටු කරලා බේරගෙන කිව්වා, \"කෑම කනකොට ශබ්ද නොකර හිමින් හපන්න\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/good_manners_storybook_page_3.mp3",
+      "text": "එදා ඉඳන් වඳුරු පැටියා කෑම මේසයේදී නිශ්ශබ්දව, හොඳින් හපලා කෑම කන්න පුරුදු වුණා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/good_manners_storybook_page_4.mp3",
+      "text": "කෑම කන වෙලාවට අපි නිවැරදිව හැසිරෙන්න ඕනේ කොහොමද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/good_manners_storybook_choice_0.mp3",
+      "text": "අපොයි නැහැ, එහෙම කලොත් කෑම හුස්ම හිරවෙන්න පුළුවන්."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/good_manners_storybook_choice_1.mp3",
+      "text": "ඉතාම නිවැරදියි! ශබ්ද නොකර, වාඩිවෙලා හිමින් හපලා කන්න ඕනේ."
+    }
+  ],
+  "good_manners_sharing_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_intro.mp3",
+      "text": "පැටියෝ, තමන් ළඟ තිබුණු කෑම යාළුවා එක්ක බෙදාගෙන කාපු ලේන් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_page_0.mp3",
+      "text": "චිප්පි ලේන් පැටියා ළඟ රසවත් ඇපල් ගෙඩියක් තිබුණා. එයා ඒක තනියම කන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_page_1.mp3",
+      "text": "එතනට ආපු එයාගේ යාළුවා ටිප්පි බලාගෙන හිටියේ හරිම කණගාටුවෙන්."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_page_2.mp3",
+      "text": "චිප්පිට යාළුවා ගැන දුක හිතිලා ඇපල් ගෙඩියෙන් බාගයක් ටිප්පිට ආදරයෙන් බෙදා දුන්නා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_page_3.mp3",
+      "text": "දෙන්නත් එක්ක සතුටින් ඇපල් කෑවා. බෙදාගෙන කනකොට සතුට දෙගුණ වෙනවා!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_page_4.mp3",
+      "text": "අප ළඟ කෑමක් හෝ සෙල්ලම් බඩුවක් ඇති විට යාළුවන් සමඟ කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_choice_0.mp3",
+      "text": "නැහැ පැටියෝ, තනියම හැමදේම තබා ගැනීම හොඳ පුරුද්දක් නොවේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/good_manners_sharing_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! බෙදා හදා ගැනීම ඉතාමත් උතුම් යහපත් පුරුද්දකි."
+    }
+  ],
+  "safe_home_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/safe_home_storybook_intro.mp3",
+      "text": "පැටියෝ, නිවසේදී අනතුරුදායක දේවල් අල්ලන්න ගිය ලේන් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/safe_home_storybook_page_0.mp3",
+      "text": "ලේන් පැටියා ගෙදර ඇතුලේ දුවලා සෙල්ලම් කරන්න හරිම ආසයි."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/safe_home_storybook_page_1.mp3",
+      "text": "දවසක් එයා සාලේ තිබුණු මුවහත් කතුරක් සහ ගිනිපෙට්ටියක් අරන් සෙල්ලම් කරන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/safe_home_storybook_page_2.mp3",
+      "text": "අක්කා ඒක දැකලා දිව ඇවිත් කිව්වා, \"ලේන් පැටියෝ, කතුරෙන් ඇඟ කැපෙන්න පුළුවන්, ගිනිකූරෙන් පිච්චෙන්න පුළුවන්\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/safe_home_storybook_page_3.mp3",
+      "text": "ලේන් පැටියා කතුර තියලා සෙල්ලම් වලහා අරන් සෙල්ලම් කළා. දැන් එයා අනතුරක් නැතිව සතුටින් ඉන්නවා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/safe_home_storybook_page_4.mp3",
+      "text": "අපිට තනිවම අල්ලලා සෙල්ලම් කරන්න සුදුසු ආරක්ෂිත දේ මොකක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/safe_home_storybook_choice_0.mp3",
+      "text": "නැහැ, ඒවා අනතුරුදායකයි. ඇඟ කැපෙන්න හෝ ගිනි ගන්න පුළුවන්."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/safe_home_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! සෙල්ලම් වලහා අපිට සෙල්ලම් කරන්න සම්පූර්ණයෙන්ම ආරක්ෂිතයි."
+    }
+  ],
+  "safe_home_knife_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/safe_home_knife_storybook_intro.mp3",
+      "text": "පැටියෝ, මේසය උඩ තිබුණු පිහියක් අල්ලන්න ගිය කිටී බළල් පැටියා බේරුණු හැටි අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/safe_home_knife_storybook_page_0.mp3",
+      "text": "කිටී බළල් පැටියා කුස්සියට වෙලා අම්මා ඇපල් කපන දිහා බලාගෙන හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/safe_home_knife_storybook_page_1.mp3",
+      "text": "අම්මා එළියට ගිය වෙලාවේ මේසය උඩ තිබුණු මුවහත් පිහිය කිටී අතට ගන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/safe_home_knife_storybook_page_2.mp3",
+      "text": "අම්මා දුව ඇවිත් පිහිය උදුරාගෙන කිව්වා, \"පිහිය හරිම මුවහත්, ඇඟ කැපෙන්න පුළුවන්\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/safe_home_knife_storybook_page_3.mp3",
+      "text": "කිටී පිහිය පැත්තකින් තියලා එයාගේ පාට පැන්සල් අරන් චිත්‍ර අඳින්න ගත්තා. දැන් එයා ආරක්ෂිතයි!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/safe_home_knife_storybook_page_4.mp3",
+      "text": "කුස්සියේ ඇති මුවහත් පිහි සහ කතුරු වැනි දේවල් කුඩා දරුවන් වන අප විසින් කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/safe_home_knife_storybook_choice_0.mp3",
+      "text": "නියමයි! මුවහත් ආයුධ දරුවන්ට අනතුරුදායක බැවින් කිසිවිටක අත නොතැබිය යුතුය."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/safe_home_knife_storybook_choice_1.mp3",
+      "text": "අපොයි අනතුරක් විය හැක! තියුණු දේවලින් අත් කැපී තුවාල සිදුවිය හැක."
+    }
+  ],
+  "medicine_safety_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/medicine_safety_storybook_intro.mp3",
+      "text": "පැටියෝ, පාට පාට බේත් පෙති පැණිරස රසකැවිලි කියලා හිතලා බොන්න ගිය වලස් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/medicine_safety_storybook_page_0.mp3",
+      "text": "වලස් පැටියා මේසය උඩ තිබුණු පාට පාට බේත් පෙති වගයක් දැකලා, ඒවා ටොෆි කියලා හිතුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/medicine_safety_storybook_page_1.mp3",
+      "text": "වලස් පැටියා ඒවා කන්න හදද්දීම අම්මා දුවගෙන ඇවිත් කිව්වා, \"වලස් පැටියෝ, ඕවා ටොෆි නෙමෙයි, බෙහෙත් පෙති\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/medicine_safety_storybook_page_2.mp3",
+      "text": "අම්මා කිව්වා, \"අසනීප වුණාම අම්මා හෝ තාත්තා දෙන බෙහෙත් විතරයි අපි බොන්න ඕනේ\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/medicine_safety_storybook_page_3.mp3",
+      "text": "වලස් පැටියා එදා ඉඳන් අම්මාගෙන් අහන්නේ නැතුව කිසිම බෙහෙතක් අල්ලන්න ගියේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/medicine_safety_storybook_page_4.mp3",
+      "text": "අපිට අසනීප වුණාම ඖෂධ ලබාගත යුත්තේ කාගෙන්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/medicine_safety_storybook_choice_0.mp3",
+      "text": "නැහැ, තනියම බෙහෙත් බීම ඉතා භයානකයි, ලෙඩේ වැඩි වෙන්න පුළුවන්."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/medicine_safety_storybook_choice_1.mp3",
+      "text": "නිවැරදියි! වැඩිහිටියන් දෙන බෙහෙත් පමණක් නිවැරදි මාත්‍රාවෙන් ගත යුතුයි."
+    }
+  ],
+  "medicine_safety_syrup_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_intro.mp3",
+      "text": "පැටියෝ, තනිවම කැස්ස සිරප් බෝතලයක් බොන්න ගිය බිම්බා මුවන් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_page_0.mp3",
+      "text": "බිම්බා මුවන් පැටියාට දවසක් තදින්ම කැස්ස හැදුණා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_page_1.mp3",
+      "text": "එයා මේසය උඩ තිබුණු පැණිරස කැස්ස සිරප් බෝතලයක් තනියම බොන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_page_2.mp3",
+      "text": "තාත්තා දැකලා බෝතලය අරන් කිව්වා, \"බේත් තනියම බොන්න එපා, මාත්‍රාව වැරදුනොත් ලෙඩ වෙනවා\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_page_3.mp3",
+      "text": "තාත්තා නිවැරදි ප්‍රමාණය හැන්දකට මැනලා බිම්බාට දුන්නා. බිම්බාගේ කැස්ස සුව වුණා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_page_4.mp3",
+      "text": "වැඩිහිටියන්ගේ අවසරයකින් තොරව තනිවම ඖෂධ හෝ පැණිරස සිරප් බීම සුදුසුද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_choice_0.mp3",
+      "text": "ඉතාමත් නිවැරදියි! වැරදි මාත්‍රාවක් ශරීරගත වීමෙන් අනතුරු විය හැකි බැවින් තනිවම බෙහෙත් නොබිය යුතුය."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/medicine_safety_syrup_storybook_choice_1.mp3",
+      "text": "අපොයි නැහැ! වැඩිහිටියන් නොමැතිව කිසිම බෙහෙතක් අල්ලන්නවත් හොඳ නැත."
+    }
+  ],
+  "electricity_safety_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/electricity_safety_storybook_intro.mp3",
+      "text": "පැටියෝ, තෙත අත්වලින් විදුලි ස්විච් දාන්න ගිය කුතුහලයෙන් පිරුණු පූස් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/electricity_safety_storybook_page_0.mp3",
+      "text": "චූටි පූස් පැටියා නාලා ඇවිත් තෙත අත්පිටින්ම බිත්තියේ තිබුණ ලස්සන ස්විච් එකක් දාන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/electricity_safety_storybook_page_1.mp3",
+      "text": "තාත්තා දැකලා බෝතලය වගේම වේගයෙන් දුවලා ඇවිත් කිව්වා, \"පූස් පැටියෝ! තෙත අත්වලින් විදුලි ප්ලග් අල්ලන්න එපා\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/electricity_safety_storybook_page_2.mp3",
+      "text": "තෙත අතින් ඇල්ලුවොත් කරන්ට් එක වැදිලා ලොකු අනතුරක් වෙන්න පුළුවන් කියලා තාත්තා කියා දුන්නා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/electricity_safety_storybook_page_3.mp3",
+      "text": "පූස් පැටියා තුවායෙන් අත් හොඳින් පිහිදාගෙන වියලි අතින් සෙල්ලම් කළා. දැන් එයා ආරක්ෂිතයි!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/electricity_safety_storybook_page_4.mp3",
+      "text": "අපේ අත් තෙත වෙලාවට විදුලි උපකරණ හෝ ස්විච් ස්පර්ශ කිරීම සුදුසුද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/electricity_safety_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! තෙත වතුරෙන් විදුලිය ගමන් කරන නිසා හැමවිටම අත් වියලිව තියෙන්න ඕනේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/electricity_safety_storybook_choice_1.mp3",
+      "text": "අපොයි නැහැ! තෙත අතින් ඇල්ලුවොත් කරන්ට් එක වැදී අනතුරක් විය හැක."
+    }
+  ],
+  "electricity_safety_wire_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_intro.mp3",
+      "text": "පැටියෝ, කුණාටුවෙන් පසු බිම වැටුණු විදුලි කම්බියක් අල්ලන්න ගිය කුරුළු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_page_0.mp3",
+      "text": "ස්පාරි කුරුළු පැටියා වත්තේ ගහක් උඩ ලස්සන කූඩුවක් හදාගෙන හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_page_1.mp3",
+      "text": "දවසක් කුණාටුවකට පස්සේ ගහ ළඟින් ගිය විදුලි කම්බියක් කැඩිලා බිමට වැටිලා දුම් දමමින් තිබුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_page_2.mp3",
+      "text": "කුරුළු පැටියා ඒ දිලිසෙන කම්බිය අල්ලන්න යද්දී බකමූණු මාමා කෑගැසුවා, \"අල්ලන්න එපා! ඕකේ විදුලිය තියෙනවා\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_page_3.mp3",
+      "text": "බකමූණු මාමා වහාම විදුලි බල මණ්ඩලයට දැනුම් දීලා කම්බිය හැදෙව්වා. කුරුළු පැටියා බේරුණා!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_page_4.mp3",
+      "text": "මඟ තොටේදී හෝ නිවසේදී කැඩී වැටී ඇති විදුලි කම්බි දුටුවහොත් අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_choice_0.mp3",
+      "text": "අතිශයින්ම අනතුරුදායකයි! දරුණු විදුලි සැර වැදීමක් (electric shock) සිදුවිය හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/electricity_safety_wire_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! විදුලි කම්බි අසලට නොගොස් වහාම වැඩිහිටියන් දැනුවත් කළ යුතුය."
+    }
+  ],
+  "trusted_adult_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/trusted_adult_storybook_intro.mp3",
+      "text": "පැටියෝ, සෙනඟ පිරිච්ච පොළේදී අම්මාව නැතිවෙලා පසුව උදව් ලබාගත් කුකුළු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/trusted_adult_storybook_page_0.mp3",
+      "text": "චූටි කුකුළු පැටියා අම්මා එක්ක සෙනඟ ගොඩක් හිටපු පොළකට බඩු ගන්න ගියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/trusted_adult_storybook_page_1.mp3",
+      "text": "සෙල්ලම් බඩුවක් දෙස බලාගෙන සිටිද්දී එකපාරටම අම්මා නැතිවෙලා කුකුළු පැටියා හොඳටම බය වුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/trusted_adult_storybook_page_2.mp3",
+      "text": "එතන හිටපු පොලිස් මාමා කෙනෙක් දැකලා ලඟට ඇවිත් අම්මාගේ දුරකථන අංකය ඇහුවා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/trusted_adult_storybook_page_3.mp3",
+      "text": "දුරකථනයෙන් අමතලා අම්මාව ගෙන්නලා දුන්නා. කුකුළු පැටියා සතුටින් අම්මා ළඟට දිව ගියා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/trusted_adult_storybook_page_4.mp3",
+      "text": "අපිට මඟතොටදී දෙමාපියන් නැතිවුවහොත් උදව් ඉල්ලා සිටිය යුත්තේ කාගෙන්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/trusted_adult_storybook_choice_0.mp3",
+      "text": "නැහැ පැටියෝ, නාඳුනන අය පිටුපස යාම අනතුරුදායකයි, ලොකු කරදරයක් වෙන්න පුළුවන්."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/trusted_adult_storybook_choice_1.mp3",
+      "text": "නිවැරදියි! පොලිස් නිලධාරියෙක් හෝ එතන සිටින විශ්වාසවන්තයෙකුට පැවසිය යුතුයි."
+    }
+  ],
+  "trusted_adult_strangers_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_intro.mp3",
+      "text": "පැටියෝ, නාඳුනන කෙනෙක් දුන්න රසකැවිලි ප්‍රතික්ෂේප කරපු හාවා පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_page_0.mp3",
+      "text": "නරියා මාමා පාසල ළඟදී චූටි හාවා පැටියාට රසවත් පැණිරස ටොෆි වගයක් දෙන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_page_1.mp3",
+      "text": "නරියා මාමා කිව්වා, \"මම ඔයාව කාර් එකෙන් ගෙදරට ඇරලවන්නම්, එන්න යන්න\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_page_2.mp3",
+      "text": "හාවා පැටියා අම්මා දුන් උපදෙස් මතක් කරලා, \"එපා, මම නාඳුනන අයගෙන් කිසිම දෙයක් ගන්නේ නැහැ\" කියා ප්‍රතික්ෂේප කළා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_page_3.mp3",
+      "text": "හාවා පැටියා වහාම ගුරුතුමිය ළඟට දිව ගියා. පසුව අම්මා ඇවිත් හාවා පැටියාව ආදරයෙන් වැළඳගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_page_4.mp3",
+      "text": "අප නොදන්නා නාඳුනන කෙනෙකු අපට රසකැවිලි හෝ තෑගි දීමට හැදුවහොත් අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_choice_0.mp3",
+      "text": "අපොයි එපා! එය ඉතා අනතුරුදායකයි, නාඳුනන අය අපව පැහැර ගැනීමට ඉඩ ඇත."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/trusted_adult_strangers_storybook_choice_1.mp3",
+      "text": "නියමයි! නාඳුනන අයගෙන් කිසිවක් නොගෙන වහාම මව්පියන් හෝ ගුරුවරුන් දැනුවත් කළ යුතුය."
+    }
+  ],
+  "body_safety_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/body_safety_storybook_intro.mp3",
+      "text": "පැටියෝ, අපේ ශරීරයේ අයිතිය සහ ආරක්ෂාව ගැන කතා කරන මේ වැදගත් පාඩම අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/body_safety_storybook_page_0.mp3",
+      "text": "අපේ ශරීරයේ නාන ඇඳුමෙන් වැසෙන ප්‍රදේශ (පිහිනුම් ඇඳුම් අඳින කොටස්) අපේම රහස් ප්‍රදේශයි."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/body_safety_storybook_page_1.mp3",
+      "text": "අම්මා, තාත්තා හෝ වෛද්‍යවරයා හැර වෙනත් කිසිවෙකුට ඒ රහස් කොටස් ස්පර්ශ කිරීමට ඉඩ නොදිය යුතුය."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/body_safety_storybook_page_2.mp3",
+      "text": "යම් කෙනෙක් අපහසුතාවයක් දැනෙන ලෙස ස්පර්ශ කළහොත් වහාම හයියෙන් \"එපා\" කියා එතනින් ඉවත් විය යුතුයි."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/body_safety_storybook_page_3.mp3",
+      "text": "ඒ ගැන කිසිම රහසක් සඟවන්නේ නැතුව වහාම අම්මාට, තාත්තාට හෝ ගුරුතුමියට කිව යුතුමයි."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/body_safety_storybook_page_4.mp3",
+      "text": "කවුරුන් හෝ අපහසුතාවයක් දැනෙන ලෙස අපව ස්පර්ශ කිරීමට හැදුවොත් අපි කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/body_safety_storybook_choice_0.mp3",
+      "text": "අපොයි එපා! බිය නොවී වහාම ඒ ගැන අම්මාට, තාත්තාට හෝ ගුරුතුමියට කිව යුතුමයි."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/body_safety_storybook_choice_1.mp3",
+      "text": "ඉතාම නිවැරදියි! ඔයාගේ ශරීරයේ අයිතිය තියෙන්නේ ඔයාටම විතරයි."
+    }
+  ],
+  "body_safety_secrets_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_intro.mp3",
+      "text": "පැටියෝ, තමන්ට සිදුවූ නරක රහසක් අම්මාට පවසලා ආරක්ෂා වුණු බනී පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_page_0.mp3",
+      "text": "බනී පැටියා ඉගෙන ගත්තා තමන්ගේ ශරීරය තමන්ටම පමණක් අයිති රහස් කොටසක් කියලා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_page_1.mp3",
+      "text": "කවුරුන් හෝ තමන් අකමැති විදිහට ස්පර්ශ කරලා \"මේක කාටවත් කියන්න එපා රහසක්\" කිව්වොත් බය වෙන්න එපා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_page_2.mp3",
+      "text": "බනී පැටියා තමන්ට අකමැති ස්පර්ශයක් දැනුණු වහාම අම්මාට ඒ රහස පැවසුවා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_page_3.mp3",
+      "text": "අම්මා කිව්වා, \"බනී ඔයා කළේ හරිම දේ, කිසිම නරක රහසක් හිතේ හංගන් ඉන්න එපා\" කියලා බනීව ආරක්ෂා කළා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_page_4.mp3",
+      "text": "අපේ සිරුරේ පිහිනුම් ඇඳුමෙන් වැසෙන රහස් කොටස් ස්පර්ශ කිරීමට අයිතිය ඇත්තේ කාටද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! අපේ ශරීරය අපිටම පමණක් අයිති රහස් ප්‍රදේශයකි."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/body_safety_secrets_storybook_choice_1.mp3",
+      "text": "අපොයි නැහැ! කිසිම කෙනෙකුට අපේ අවසරයකින් තොරව අපේ රහස් ප්‍රදේශ ස්පර්ශ කිරීමට අයිතියක් නැත."
+    }
+  ],
+  "mosquito_detective_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/mosquito_detective_storybook_intro.mp3",
+      "text": "පැටියෝ, වත්තේ වතුර පිරෙන බඳුන් ඉවත් කර ඩෙංගු මදුරුවන් පලවා හැරීමට උදව් කළ කුරුළු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/mosquito_detective_storybook_page_0.mp3",
+      "text": "කුරුලු පැටියා වත්තේ ගස් උඩ පියාඹමින් සතුටින් සින්දු කිව්වා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/mosquito_detective_storybook_page_1.mp3",
+      "text": "වහින කාලේ නිසා වත්තේ තිබුණු හිස් බඳුන් සහ ටයර්වල වතුර පිරිලා මදුරුවන් බෝවෙන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/mosquito_detective_storybook_page_2.mp3",
+      "text": "කුරුලු පැටියා යාළුවෝ එක්ක එකතු වෙලා වතුර පිරුණු පොල්කටු හලලා, වත්ත පිරිසිදු කළා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/mosquito_detective_storybook_page_3.mp3",
+      "text": "දැන් වත්තේ මදුරුවෝ බෝවෙන්නේ නැහැ. කුරුලු පැටියාට කිසිම ලෙඩක් හැදෙන්නේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/mosquito_detective_storybook_page_4.mp3",
+      "text": "වත්තේ ඩෙංගු මදුරුවන් බෝවීම සම්පූර්ණයෙන්ම වළක්වන්න අපි කරන්න ඕනේ මොකක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/mosquito_detective_storybook_choice_0.mp3",
+      "text": "නැහැ, ඒ වතුරේ මදුරුවන් බිත්තර දමා ඩෙංගු වැනි රෝග බෝවිය හැකියි."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/mosquito_detective_storybook_choice_1.mp3",
+      "text": "නියමයි! වතුර එකතු වන දේවල් ඉවත් කිරීමෙන් මදුරුවන් බෝවීම වැළැක්විය හැකියි."
+    }
+  ],
+  "mosquito_detective_flowerpot_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_intro.mp3",
+      "text": "පැටියෝ, මල් පෝච්චි යට පිඟන්වල වතුර හලලා මදුරුවන් බෝවීම වැළැක්වූ කූඹි පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_page_0.mp3",
+      "text": "චූටි කූඹි පැටියා සාලයේ තිබුණු ලස්සන මල් පෝච්චි දිගේ ඇවිද යමින් සෙල්ලම් කළා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_page_1.mp3",
+      "text": "මල් පෝච්චිය යට තියෙන පිඟානේ දින ගණනාවක් වතුර එකතු වෙලා තියෙනවා කූඹි පැටියා දැක්කා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_page_2.mp3",
+      "text": "ඒ එකතු වුණු වතුරේ ඩෙංගු මදුරුවන් බිත්තර දමා පණුවන් හැදෙන්න පටන් අරන් තිබුණා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_page_3.mp3",
+      "text": "කූඹි පැටියා අම්මාට පෙන්වලා ඒ පිඟානේ වතුර හලලා පිරිසිදු කළා. දැන් ගෙදර මදුරුවන්ගෙන් ආරක්ෂිතයි!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_page_4.mp3",
+      "text": "නිවස ඇතුලත ඇති මල් පෝච්චිවල හෝ බඳුන්වල වතුර එකතු වී තිබෙනු දුටුවහොත් කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_choice_0.mp3",
+      "text": "නියමයි! නිවස තුළ වතුර රැඳෙන ස්ථාන නිතර පිරිසිදු කිරීමෙන් මදුරුවන් බෝවීම සම්පූර්ණයෙන්ම වැළැක්විය හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/mosquito_detective_flowerpot_storybook_choice_1.mp3",
+      "text": "නැහැ, නිවස තුළම මදුරුවන් බෝවී ඩෙංගු උණ වැළඳීමට ඉඩ ඇත."
+    }
+  ],
+  "road_safety_zebra_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_intro.mp3",
+      "text": "පැටියෝ, අනතුරක් නැතිව කහ ඉරි උඩින් පාර පැනපු පැන්ඩා පැටියාගේ කතන්දරය අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_page_0.mp3",
+      "text": "චූටි පැන්ඩා පැටියා අම්මාත් එක්ක හවස් වරුවේ නගරයට ගියේ රසවත් බනිස් ගන්නයි."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_page_1.mp3",
+      "text": "පාරෙන් එහා පැත්තේ කඩේ තියෙනවා දැකලා පැන්ඩා පැටියා අම්මාගේ අත හැරලා පාර පනින්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_page_2.mp3",
+      "text": "අම්මා පැන්ඩාව අල්ලාගෙන කිව්වා, \"පුතේ, වාහන වේගයෙන් යන පාරෙන් පනින්න ඕනේ කහ ඉරි උඩින් විතරයි\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_page_3.mp3",
+      "text": "දෙන්නාම කහ ඉරි ගාවට ගිහින්, වාහන නතර වුණාට පස්සේ ආරක්ෂිතව පාර පැන්නා. දැන් පැන්ඩා පැටියා සතුටින් බනිස් කනවා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_page_4.mp3",
+      "text": "අපි පාරේ අනතුරක් නැතිව ආරක්ෂිතව පාර මාරු වෙන්න භාවිතා කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_choice_0.mp3",
+      "text": "නැහැ පැටියෝ, වාහන එනකොට පාර මැදින් දිවීම ඉතා භයානකයි."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/road_safety_zebra_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! හැමවිටම කහ ඉරි උඩින් පමණක් පාර මාරු විය යුතුය."
+    }
+  ],
+  "road_safety_lights_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/road_safety_lights_storybook_intro.mp3",
+      "text": "පැටියෝ, නගරයේ පාර පනින්න සංඥා එළි වැටෙනකන් ඉවසගෙන හිටපු හාවා පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/road_safety_lights_storybook_page_0.mp3",
+      "text": "චූටි හාවා පැටියා තාත්තාත් එක්ක නගරයේ පයින් ඇවිදගෙන යමින් හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/road_safety_lights_storybook_page_1.mp3",
+      "text": "පාර හරහා පනින්න හදද්දී පාර අයිනේ තිබුණු ලොකු කණුවක රතු පාට එළියක් දැල්වුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/road_safety_lights_storybook_page_2.mp3",
+      "text": "තාත්තා කිව්වා, \"පුතේ, පයින් යන අයට රතු එළිය වැටුණාම අපි නතර වෙන්න ඕනේ, කොළ එළිය වැටුණාමයි යන්න ඕනේ\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/road_safety_lights_storybook_page_3.mp3",
+      "text": "හාවා පැටියා කොළ එළිය වැටෙනකන් ඉවසගෙන ඉඳලා, තාත්තාගේ අතින් අල්ලගෙන ආරක්ෂිතව පාර පැන්නා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/road_safety_lights_storybook_page_4.mp3",
+      "text": "මඟීන්ට පාර පැනීම සඳහා සංඥා කුළුණේ දැල්විය යුතු නිවැරදි වර්ණය කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/road_safety_lights_storybook_choice_0.mp3",
+      "text": "නියමයි! කොළ එළිය වැටුණු පසු ආරක්ෂිතව දෙපස බලා පාර පැනිය යුතුය."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/road_safety_lights_storybook_choice_1.mp3",
+      "text": "නැහැ පැටියෝ, රතු එළිය වැටී ඇති විට කිසිවිටක පාර පැනීම නොකළ යුතුය."
+    }
+  ],
+  "fire_safety_matches_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_intro.mp3",
+      "text": "පැටියෝ, ගිනිකූරු එක්ක සෙල්ලම් කරන්න ගිහින් අනතුරක් කරගන්න හැදුව බළල් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_page_0.mp3",
+      "text": "චූටි බළල් පැටියා කුස්සියේ සෙල්ලම් කරමින් ඉන්නකොට මේසය උඩ තිබුණු ගිනිකූරු පෙට්ටියක් දැක්කා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_page_1.mp3",
+      "text": "\"මේකෙන් ලස්සනට ගින්දර දල්වන්න පුළුවන්\" කියලා බළල් පැටියා ගිනිකූරක් අරන් ගසන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_page_2.mp3",
+      "text": "අම්මා දුවගෙන ඇවිත් ගිනිකූර අතින් අරන් කිව්වා, \"ළමයි ගිනිකූරු අල්ලන්න හොඳ නැහැ, මුළු ගෙදරම ගිනි ගන්න පුළුවන්\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_page_3.mp3",
+      "text": "බළල් පැටියා ගින්දර භයානකයි කියලා තේරුම් අරන්, එයාගේ සෙල්ලම් බෝලය අරන් සාලෙට ගියා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_page_4.mp3",
+      "text": "කුඩා දරුවන් වන අප විසින් ගිනිකූරු හෝ ලයිටර භාවිත කර සෙල්ලම් කිරීම සුදුසුද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_choice_0.mp3",
+      "text": "අපොයි නැහැ! ගින්දර ඉතා අනතුරුදායකයි, සිරුර පිච්චී යා හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/fire_safety_matches_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! ගිනිකූරු හෝ ලයිටර ළමයින් ස්පර්ශ නොකළ යුතුය."
+    }
+  ],
+  "fire_safety_hot_stove_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_intro.mp3",
+      "text": "පැටියෝ, කුස්සියේ රත් වුණු ලිප ළඟට ගිය චූටි මී පැටියා බේරුණු කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_page_0.mp3",
+      "text": "චූටි මී පැටියා කුස්සියේ අම්මා රසවත් සුප් හදන සුවඳ දැනී එතැනට දිව ආවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_page_1.mp3",
+      "text": "ලිප උඩ රත් වෙමින් තිබුණු සුප් තාච්චිය අල්ලලා බලන්න මී පැටියා අත දිගු කළා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_page_2.mp3",
+      "text": "අම්මා කෑගැසුවා, \"මී පැටියෝ, රත් වූ ලිප හෝ තාච්චි අල්ලන්න එපා! අත තදින් පිච්චෙන්න පුළුවන්\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_page_3.mp3",
+      "text": "මී පැටියා අත පස්සට ගත්තා. අම්මා මේසය උඩ නිවෙන්න තිබුණු සුප් කෝප්පය මී පැටියාට බොන්න දුන්නා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_page_4.mp3",
+      "text": "මුළුතැන්ගෙයි ඇති රත් වූ ලිප, කේතලය හෝ තාච්චි වැනි දේ දුටු විට අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_choice_0.mp3",
+      "text": "නිවැරදියි! රත් වූ උපකරණ ස්පර්ශ කිරීමෙන් බරපතල තුවාල සිදුවිය හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/fire_safety_hot_stove_storybook_choice_1.mp3",
+      "text": "අපොයි අනතුරක් විය හැක! තදින් පිළිස්සීමට ලක්විය හැක."
+    }
+  ],
+  "active_body_screen_time_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_intro.mp3",
+      "text": "පැටියෝ, දවස පුරාම ෆෝන් එක බලලා ඔලුව රිදුණු බනී පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_page_0.mp3",
+      "text": "චූටි බනී පැටියා උදේ ඉඳන් රෑ වෙනකන් ෆෝන් එකෙන් වීඩියෝ බලන්න පුරුදු වෙලා හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_page_1.mp3",
+      "text": "සෙල්ලම් කරන්නේ නැතුව එක දිගටම ෆෝන් එක බලපු නිසා බනීගේ ඔලුව සහ ඇස් රිදෙන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_page_2.mp3",
+      "text": "තාත්තා ඇවිත් කිව්වා, \"පුතේ, හැමතිස්සෙම ෆෝන් බලන්නේ නැතුව මිදුලට ගිහින් සෙල්ලම් කරන්න\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_page_3.mp3",
+      "text": "බනී ෆෝන් එක තියලා මිදුලේ සෙල්ලම් කළා. දැන් එයාගේ ඇස් රිදෙන්නෙත් නැහැ, ඇඟටත් හරි සනීපයි."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_page_4.mp3",
+      "text": "නීරෝගී දරුවෙකු වීමට නම් අප දිනපතා ජංගම දුරකථන හෝ ටැබ් භාවිතය කළ යුත්තේ කෙසේද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_choice_0.mp3",
+      "text": "නැහැ, එක දිගටම බැලීමෙන් ඇස් පෙනීම සහ මොළය වෙහෙසට පත්වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/active_body_screen_time_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! සීමිත වෙලාවක් බලා එළිමහනේ ක්‍රීඩා කිරීම ඉතා ගුණදායකයි."
+    }
+  ],
+  "active_body_outdoor_play_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_intro.mp3",
+      "text": "පැටියෝ, එළිමහනේ දුව පැන සෙල්ලම් කරලා ශක්තිමත් වුණු සිංහ පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_page_0.mp3",
+      "text": "චූටි සිංහ පැටියා හැමදාම හවස් වෙද්දී යාළුවෝ එක්ක වත්තට එකතු වෙලා සෙල්ලම් කරනවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_page_1.mp3",
+      "text": "දුවලා, පැනලා, බෝල සෙල්ලම් කරපු නිසා සිංහ පැටියාගේ ඇඟ හරිම ශක්තිමත් වුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_page_2.mp3",
+      "text": "හැමදාම ගෙට වෙලා ඉන්න කෝලා පැටියාට සෙල්ලම් කරන්න එන්න කියලා සිංහ පැටියා ආරාධනා කළා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_page_3.mp3",
+      "text": "දෙන්නත් එක්ක සතුටින් දිව්වා. දැන් කෝලා පැටියාගේ කම්මැලිකම නැතිවෙලා හරිම සතුටින් ඉන්නවා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_page_4.mp3",
+      "text": "හැමදාම ගෙට වී ජංගම දුරකථනය බලමින් කම්මැලි වී සිටින යාළුවෙකුට අප පැවසිය යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! යාළුවාගේ කම්මැලිකම නැති කර සනීපයෙන් තැබීමට එළිමහන් සෙල්ලම්වලට එක් කරගත යුතුය."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/active_body_outdoor_play_storybook_choice_1.mp3",
+      "text": "නැහැ පැටියෝ, එය යාළුවා තවත් අසනීප හා කම්මැලි කිරීමට හේතු වේ."
+    }
+  ],
+  "good_sleep_early_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/good_sleep_early_storybook_intro.mp3",
+      "text": "පැටියෝ, රෑ පරක්කු වෙලා නිදාගෙන පහුවදා පාසලේදී නිදිමත වුණු බකමූණු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/good_sleep_early_storybook_page_0.mp3",
+      "text": "චූටි බකමූණු පැටියා රෑ දොළහ වෙනකන් ටීවී බලමින් නිදි නැතිව ඉන්න පුරුදු වෙලා හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/good_sleep_early_storybook_page_1.mp3",
+      "text": "පරක්කු වෙලා නිදාගත්ත නිසා පහුවදා උදේ පාසල් යන්න ඇහැරෙනකොට බකමූණාට තදින්ම කම්මැලිකමක් දැනුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/good_sleep_early_storybook_page_2.mp3",
+      "text": "පාසලේදී නිදිමත නිසා ගුරුතුමිය කියපු කිසිම දෙයක් බකමූණු පැටියාට මතක හිටියේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/good_sleep_early_storybook_page_3.mp3",
+      "text": "අම්මා කිව්වා, \"හැමදාම රෑට කලින් නිදාගත්තොත් උදේට සතුටින් ඇහැරෙන්න පුළුවන්\" කියලා. බකමූණා කලින් නිදාගන්න පුරුදු වුණා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/good_sleep_early_storybook_page_4.mp3",
+      "text": "අපේ මොළය සහ ශරීරය නීරෝගීව තබාගැනීමට අප දිනපතා කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/good_sleep_early_storybook_choice_0.mp3",
+      "text": "නැහැ, නිදි වැරීම නිසා මතක ශක්තිය අඩුවී ඇඟ විඩාවට පත්වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/good_sleep_early_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! වේලාසනින් නිදාගැනීමෙන් පසුදින උදේ සතුටින් අවදි විය හැක."
+    }
+  ],
+  "good_sleep_screens_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_intro.mp3",
+      "text": "පැටියෝ, නින්දට කලින් ෆෝන් එක තියලා සුව නින්දක් ලබාගත්ත වලස් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_page_0.mp3",
+      "text": "චූටි වලස් පැටියා හැමදාම රෑ නින්දට යන්න කලින් ඇඳ උඩ ඉඳන් ෆෝන් එකෙන් ගේම් ගැහුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_page_1.mp3",
+      "text": "ෆෝන් එකේ නිල් ආලෝකය නිසා වලස් පැටියාට රෑට ලෙහෙසියෙන් නින්ද ගියේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_page_2.mp3",
+      "text": "තාත්තා කිව්වා, \"නින්දට පැයකට කලින් ෆෝන් සහ ටැබ් පැත්තකින් තියන්න ඕනේ\" කියලා ඒවා අරන් තැබුවා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_page_3.mp3",
+      "text": "වලස් පැටියා සන්සුන්ව ඇස් පියාගත්තා. එයාට ලස්සන හීන පෙනී සුව නින්දක් ලැබුණා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_page_4.mp3",
+      "text": "සුව නින්දක් ලබාගැනීම සඳහා රාත්‍රී නින්දට පෙර අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! නින්දට පෙර තිර (screens) භාවිතය නැවැත්වීමෙන් මොළයට විවේකයක් ලැබේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/good_sleep_screens_storybook_choice_1.mp3",
+      "text": "නැහැ, නින්දට පෙර තිර දෙස බැලීමෙන් නින්දට බාධා ඇතිවේ."
+    }
+  ],
+  "hydration_hero_sodas_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_intro.mp3",
+      "text": "පැටියෝ, තිබහට සෝඩා බීලා බඩ රිදුණු මුව පැටියා වතුර බොන්න පුරුදු වුණු හැටි අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_page_0.mp3",
+      "text": "චූටි මුව පැටියා සෙල්ලම් කරලා ඇවිත් තිබහ වුණාම හැමවෙලේම පැණි බීම බෝතල් බොන්න ඉල්ලුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_page_1.mp3",
+      "text": "පැණි බීම ගොඩක් බීපු නිසා මුව පැටියාට නිතරම බඩ රිදෙන්න ගත්තා, ඇඟට මහන්සියක් දැනුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_page_2.mp3",
+      "text": "වෛද්‍ය අලි මාමා කිව්වා, \"පැණි බීමවල අහිතකර සීනි තියෙනවා, තිබහට හොඳම දේ පිරිසිදු වතුර\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_page_3.mp3",
+      "text": "එදා ඉඳන් තිබහ හැදුණු හැමවෙලේම මුව පැටියා පිරිසිදු වතුර බීවා. දැන් එයා හරිම ක්‍රියාශීලීයි!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_page_4.mp3",
+      "text": "සෙල්ලම් කරලා මහන්සි වී තිබහ දැනුණු විට අප පානය කළ යුතු හොඳම පානය කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_choice_0.mp3",
+      "text": "නැහැ, ඒවායේ අඩංගු අහිතකර රසායනික ද්‍රව්‍ය සිරුරට අහිතකරයි."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/hydration_hero_sodas_storybook_choice_1.mp3",
+      "text": "නියමයි! පිරිසිදු ජලය අපගේ ශරීරය නිරෝගීව හා ප්‍රබෝධමත්ව තබයි."
+    }
+  ],
+  "hydration_hero_importance_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_intro.mp3",
+      "text": "පැටියෝ, වතුර බොන්න අමතක කරලා ඇඟට පණ නැති වුණු ඔටු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_page_0.mp3",
+      "text": "චූටි ඔටු පැටියා දවස පුරාම වතුර බොන්න අමතක කරලා සෙල්ලම් කරමින් හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_page_1.mp3",
+      "text": "වතුර නොබීපු නිසා ඔටු පැටියාගේ තොල් වියලිලා, ඇඟ තදින්ම රිදෙන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_page_2.mp3",
+      "text": "අම්මා කිව්වා, \"අපේ ඇඟ ඇතුලේ වතුර අඩුවුණාම අපිට මහන්සි වෙනවා, දවසට වතුර වීදුරු 6ක්වත් බොන්න ඕනේ\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_page_3.mp3",
+      "text": "ඔටු පැටියා වහාම වතුර වීදුරුවක් බීවා. දැන් එයාගේ තොල් වියලි නැහැ, ඇඟට පණ ආවා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_page_4.mp3",
+      "text": "අපේ ශරීරය නීරෝගීව තබාගැනීමට දිනකට අවම වශයෙන් වතුර වීදුරු කීයක්වත් පානය කළ යුතුද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_choice_0.mp3",
+      "text": "නියමයි! සිරුර ප්‍රබෝධමත්ව තබා ගැනීමට ප්‍රමාණවත් වතුර ප්‍රමාණයක් පානය කිරීම අත්‍යවශ්‍ය වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/hydration_hero_importance_storybook_choice_1.mp3",
+      "text": "නැහැ, වතුර නොබී සිටීමෙන් සිරුර වියලි වී ලෙඩ රෝග සාදයි."
+    }
+  ],
+  "animal_safety_dogs_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_intro.mp3",
+      "text": "පැටියෝ, පාරේ ඉන්න බල්ලෙක් කුපිත කරන්න ගිහින් බේරුණු ලේන් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_page_0.mp3",
+      "text": "චූටි ලේන් පැටියා පාරේ බැඳලා නැති නන්නාදුනන බල්ලෙක් ඉන්නවා දැකලා ගලක් අරන් ගහන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_page_1.mp3",
+      "text": "බල්ලා කේන්ති ගිහින් ලේන් පැටියා පසුපස හපා කන්න වේගයෙන් බුරමින් දුවගෙන ආවා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_page_2.mp3",
+      "text": "තාත්තා ලේන් පැටියාව වඩාගෙන බේරගෙන කිව්වා, \"පුතේ, පාරේ ඉන්න සත්තුන්ට ගල් ගහලා කුපිත කරන්න හොඳ නැහැ\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_page_3.mp3",
+      "text": "ලේන් පැටියා සත්තුන්ට ආදරය කරන්න ඉගෙන ගත්තා. බල්ලා සන්සුන්ව එතැනින් යන්න ගියා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_page_4.mp3",
+      "text": "මඟ තොටේදී පාරේ සිටින සුනඛයන් (බල්ලන්) දුටු විට අප නොකළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_choice_0.mp3",
+      "text": "අපොයි එපා! බල්ලා කෝප වී සපා කෑමට ඉඩ ඇති අතර එය අනතුරුදායකයි."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/animal_safety_dogs_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! සතුන් කුපිත නොකර අපගේ ගමන යාම ආරක්ෂිතම ක්‍රමයයි."
+    }
+  ],
+  "animal_safety_cats_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_intro.mp3",
+      "text": "පැටියෝ, පාරේ ඉන්න වල් බළලෙක් වඩාගන්න ගිහින් නියපොතු පාර කන්න හැදුව කිටීගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_page_0.mp3",
+      "text": "චූටි පූස් පැටියා (කිටී) පාර අයිනේ හිටපු අපිරිසිදු වල් බළලෙක් දැකලා වඩාගන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_page_1.mp3",
+      "text": "වල් බළලා බය වෙලා කිටීගේ අත සූරන්න නියපොතු digu කරලා ගොරවන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_page_2.mp3",
+      "text": "අක්කා කිටීව පස්සට ඇදලා කිව්වා, \"නන්නාදුනන සත්තු අපිට ලෙඩ බෝ කරන්න පුළුවන්, අනවශ්‍ය ලෙස අල්ලන්න එපා\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_page_3.mp3",
+      "text": "කිටී අත හෝදගෙන ගෙදර සුරතල් බල්ලා එක්ක සෙල්ලම් කළා. දැන් එයා ආරක්ෂිතයි."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_page_4.mp3",
+      "text": "නන්නාදුනන හෝ වල් සතුන් අපව සපා කෑමට හෝ සූරා දැමීමට උත්සාහ කරන්නේ ඇයි?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! සතුන් බිය වූ විට ප්‍රහාර එල්ල කරන බැවින් ඔවුන්ට කරදර නොකර ඈතින් සිටිය යුතුය."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/animal_safety_cats_storybook_choice_1.mp3",
+      "text": "අපොයි නැහැ, නන්නාදුනන සතුන් බිය වී අපට හානි කළ හැකි බැවින් ළඟට නොයා යුතුය."
+    }
+  ],
+  "eye_care_rubbing_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_intro.mp3",
+      "text": "පැටියෝ, මඩ ගෑවුණු අත්වලින් ඇස් අතුල්ලා ලෙඩ වුණු වඳුරු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_page_0.mp3",
+      "text": "චූටි වඳුරු පැටියා වත්තේ පස් සෙල්ලම් කරලා අත් දෙකේම කුණු ගෑවිලා තිබුණා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_page_1.mp3",
+      "text": "එකපාරටම ඇහේ යමක් ගෑවුණා කියලා වඳුරු පැටියා අපිරිසිදු දෑතින් ඇස තදින් පිස දැම්මා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_page_2.mp3",
+      "text": "අපිරිසිදු අත්වල තිබුණු විෂබීජ නිසා වඳුරු පැටියාගේ ඇස රතු වෙලා තදින් රිදෙන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_page_3.mp3",
+      "text": "අම්මා වතුරෙන් ඇස සෝදලා බෙහෙත් දැම්මා. එදා ඉඳන් කුණු අත්වලින් ඇස් අල්ලන්නේ නැහැ කියලා වඳුරා පොරොන්දු වුණා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_page_4.mp3",
+      "text": "අපේ ඇස්වලට කුණු හෝ දූවිලි ගිය විට අප කිසිවිටක නොකළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_choice_0.mp3",
+      "text": "නැහැ, ඇස් ඇතිල්ලීමෙන් විෂබීජ ඇතුළු වී පෙනීම හානි විය හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/eye_care_rubbing_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! වතුරෙන් සෝදා වහාම දෙමාපියන්ගේ සහය ලබාගත යුතුය."
+    }
+  ],
+  "eye_care_light_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/eye_care_light_storybook_intro.mp3",
+      "text": "පැටියෝ, අඳුරේ පොත් කියවන්න ගිහින් ඇස් රිදුණු පූස් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/eye_care_light_storybook_page_0.mp3",
+      "text": "චූටි පූස් පැටියා රෑ වෙලා කාමරයේ ලයිට් එක දාන්නේ නැතුව අඳුරේම පොතක් කියවන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/eye_care_light_storybook_page_1.mp3",
+      "text": "අඳුරේ පොත බලන්න ඇස් වෙහෙසපු නිසා පූස් පැටියාගේ ඇස්වලින් කඳුළු වැක්කෙරෙන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/eye_care_light_storybook_page_2.mp3",
+      "text": "තාත්තා ඇවිත් කාමරයේ ලයිට් එක දාලා කිව්වා, \"අඳුරේ පොත් කියෙව්වොත් ඇස් පෙනීම දුර්වල වෙනවා\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/eye_care_light_storybook_page_3.mp3",
+      "text": "පූස් පැටියා හොඳ එළියක් යට සන්තෝසෙන් පොත කියෙව්වා. දැන් එයාගේ ඇස් රිදෙන්නේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/eye_care_light_storybook_page_4.mp3",
+      "text": "අපේ ඇස් පෙනීම සුරක්ෂිත කරගැනීම සඳහා පොත් කියවිය යුත්තේ කෙසේද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/eye_care_light_storybook_choice_0.mp3",
+      "text": "නියමයි! හොඳ ආලෝකයක් ඇති තැනක කියවීමෙන් ඇස් ආරක්ෂා වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/eye_care_light_storybook_choice_1.mp3",
+      "text": "නැහැ, එයින් ඇස්වලට දැඩි තෙරපුමක් සහ හානියක් සිදුවේ."
+    }
+  ],
+  "nail_care_cutting_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_intro.mp3",
+      "text": "පැටියෝ, දිගු නියපොතු නිසා කෑම කද්දී විෂබීජ බඩට ගිය කුරුළු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_page_0.mp3",
+      "text": "චූටි කුරුළු පැටියාගේ නියපොතු සති ගණනාවකින් කපලා තිබුණේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_page_1.mp3",
+      "text": "දිග නියපොතු අස්සේ මඩ සහ නොපෙනෙන කළු විෂබීජ ගොඩක් පිරිලා තිබුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_page_2.mp3",
+      "text": "අම්මා නියපොතු කපනය අරන් කුරුළු පැටියාගේ නියපොතු ලස්සනට කපලා පිරිසිදු කළා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_page_3.mp3",
+      "text": "දැන් නියපොතු කොටයි, පිරිසිදුයි. කෑම කනකොට විෂබීජ බඩට යන්නේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_page_4.mp3",
+      "text": "අපේ නියපොතු අතර විෂබීජ රැඳීම වැළැක්වීමට අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_choice_0.mp3",
+      "text": "නැහැ, දිගු නියපොතුවල රැඳෙන කුණු ආහාර සමඟ බඩට යා හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/nail_care_cutting_storybook_choice_1.mp3",
+      "text": "නියමයි! නියපොතු කොටට කපා පිරිසිදුව තැබීම සෞඛ්‍යාරක්ෂිතයි."
+    }
+  ],
+  "nail_care_biting_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/nail_care_biting_storybook_intro.mp3",
+      "text": "පැටියෝ, නියපොතු හපලා බඩේ අමාරුවක් හැදුණු පැන්ඩා පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/nail_care_biting_storybook_page_0.mp3",
+      "text": "චූටි පැන්ඩා පැටියා නිතරම කම්මැලි හිතුණාම නියපොතු හපන්න පුරුදු වෙලා හිටියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/nail_care_biting_storybook_page_1.mp3",
+      "text": "නියපොතු හපද්දී නියපොතුවල තිබුණු විෂබීජ පැන්ඩාගේ බඩ ඇතුලට ගියා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/nail_care_biting_storybook_page_2.mp3",
+      "text": "එදා රෑ පැන්ඩාට දරුණු බඩේ අමාරුවක් හැදිලා අඬන්න ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/nail_care_biting_storybook_page_3.mp3",
+      "text": "අම්මා කිව්වා නියපොතු හැපීම ඉතා නරක පුරුද්දක් කියලා. එදා ඉඳන් පැන්ඩා නියපොතු හැපුවේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/nail_care_biting_storybook_page_4.mp3",
+      "text": "නියපොතු හැපීම හෝ කටින් නියපොතු කඩා දැමීම සුදුසු ක්‍රියාවක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/nail_care_biting_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! නියපොතු හැපීමෙන් දත්වලට මෙන්ම බඩටද හානි සිදුවේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/nail_care_biting_storybook_choice_1.mp3",
+      "text": "නැහැ පැටියෝ, එය ඉතා අපිරිසිදු සහ සෞඛ්‍යයට අහිතකර පුරුද්දකි."
+    }
+  ],
+  "ear_care_safe_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/ear_care_safe_storybook_intro.mp3",
+      "text": "පැටියෝ, කන ඇතුලට කූරක් දාන්න ගිහින් බේරුණු මී පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/ear_care_safe_storybook_page_0.mp3",
+      "text": "චූටි මී පැටියා සාලේ මේසය උඩ තිබුණු කොණ්ඩා කූරක් අරන් කන ඇතුලට දාන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/ear_care_safe_storybook_page_1.mp3",
+      "text": "ඒක දැකලා අම්මා බය වෙලා දුවගෙන ඇවිත් මී පැටියාගේ අතින් කොණ්ඩා කූර ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/ear_care_safe_storybook_page_2.mp3",
+      "text": "අම්මා කිව්වා, \"කන ඇතුලට හෙයාපින්, පැන්සල් හෝ කූරු වගේ තියුණු දේවල් දැම්මොත් කන පැලෙන්න පුළුවන්\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/ear_care_safe_storybook_page_3.mp3",
+      "text": "අම්මා මෘදු රෙදි කැබැල්ලකින් කන පිටතින් පිසදා පිරිසිදු කළා. මී පැටියා බේරුණා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/ear_care_safe_storybook_page_4.mp3",
+      "text": "අපගේ කන් කැසීමක් හෝ අපිරිසිදු බවක් දැනෙන විට කිසිවිටක නොකළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/ear_care_safe_storybook_choice_0.mp3",
+      "text": "අතිශයින්ම අනතුරුදායකයි! කන් බෙරයට හානි වී ඇසීම නැතිවිය හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/ear_care_safe_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! හැමවිටම වැඩිහිටියෙකු ලවා මෘදු ලෙස පිරිසිදු කරගත යුතුය."
+    }
+  ],
+  "ear_care_loud_sounds_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_intro.mp3",
+      "text": "පැටියෝ, හෙඩ්ෆෝන් එකෙන් සද්දෙට සින්දු අහලා කන් රිදුණු වලස් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_page_0.mp3",
+      "text": "චූටි වලස් පැටියා හෙඩ්ෆෝන් එකක් දාලා සින්දුවක් අහන්න පටන් ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_page_1.mp3",
+      "text": "සින්දුව ලස්සන නිසා වලස් පැටියා සද්දේ උපරිමයටම වැඩි කළා. සද්දේ වැඩිකමට වලහගේ කන් රිදුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_page_2.mp3",
+      "text": "තාත්තා හෙඩ්ෆෝන් එක ගලවලා කිව්වා, \"සද්දෙට සින්දු ඇහුවොත් කන් ඇසීම නැතිවෙන්න පුළුවන්\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_page_3.mp3",
+      "text": "වලස් පැටියා හෙඩ්ෆෝන් එක ගලවලා සාමාන්‍ය සද්දෙන් සින්දු ඇහුවා. දැන් වලස් පැටියා සතුටින්."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_page_4.mp3",
+      "text": "හෙඩ්ෆෝන් හෝ ස්පීකර් භාවිතයෙන් ඉතා අධික ශබ්දයකින් සංගීතය ඇසීමෙන් අපට සිදුවන හානිය කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! අධික ශබ්දය අපගේ කන් බෙර සහ ඇසීමේ හැකියාව සදහටම අඩපණ කළ හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/ear_care_loud_sounds_storybook_choice_1.mp3",
+      "text": "අපොයි නැහැ, අධික ශබ්දය කන්වලට ඉතා හානිකර වේ."
+    }
+  ],
+  "clean_surroundings_toys_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_intro.mp3",
+      "text": "පැටියෝ, සෙල්ලම් බඩු බිම දාලා තාත්තාව ඇදගෙන වැටෙන්න ගිය කුරුළු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_page_0.mp3",
+      "text": "චූටි කුරුළු පැටියා සාලේ පුරාම සෙල්ලම් බඩු විසුරුවලා සෙල්ලම් කළා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_page_1.mp3",
+      "text": "සෙල්ලම් කරලා ඉවර වෙලා සෙල්ලම් බඩු බිම තියලා කුරුළු පැටියා කුස්සියට දිව්වා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_page_2.mp3",
+      "text": "එකපාරටම ආපු තාත්තා බිම තිබුණු සෙල්ලම් බඩුවක පය පැටලී ලිස්සා වැටෙන්න ගියා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_page_3.mp3",
+      "text": "කුරුළු පැටියා බය වෙලා දුව ඇවිත් සෙල්ලම් බඩු පෙට්ටියට දැම්මා. දැන් සාලේ ලස්සනයි, පිරිසිදුයි."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_page_4.mp3",
+      "text": "සෙල්ලම් බඩු වලින් සෙල්ලම් කර අවසන් වූ පසු අප වහාම කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_choice_0.mp3",
+      "text": "අපොයි එපා! බිම ඇති සෙල්ලම් බඩුවල පය පැටලී ඕනෑම අයෙක් වැටී තුවාල විය හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/clean_surroundings_toys_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! සෙල්ලම් බඩු නිවැරදි තැන තැබීමෙන් අනතුරු වළක්වා ගත හැක."
+    }
+  ],
+  "clean_surroundings_garbage_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_intro.mp3",
+      "text": "පැටියෝ, පාරට විසි කරපු කෙසෙල් ලෙල්ලක් නිසා යාළුවෙක් ලිස්සලා වැටුණු වඳුරු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_page_0.mp3",
+      "text": "චූටි වඳුරු පැටියා කෙසෙල් ගෙඩියක් කාලා ලෙල්ල පාර මැදට විසි කළා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_page_1.mp3",
+      "text": "ඒ පාරෙන්ම ආපු චූටි ලේන් පැටියා කෙසෙල් ලෙල්ලට ලිස්සලා බිම වැටුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_page_2.mp3",
+      "text": "වඳුරු පැටියා දිව ඇවිත් යාළුවාව නැගිට්ටවලා කෙසෙල් ලෙල්ල අරන් කුණු බක්කියට දැම්මා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_page_3.mp3",
+      "text": "යාළුවන්ගෙන් සමාව ගත්තා. එදා ඉඳන් කුණු හැමවෙලේම කුණු බක්කියට විතරයි දාන්නේ."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_page_4.mp3",
+      "text": "අප ගන්නා ආහාරවල ඉතුරු කොටස් හෝ කෙසෙල් ලෙලි වැනි දේවල් දැමිය යුත්තේ කොහේටද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_choice_0.mp3",
+      "text": "නියමයි! කසළ නිවැරදිව බැහැර කිරීමෙන් පරිසරය මෙන්ම අපද නිරෝගී වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/clean_surroundings_garbage_storybook_choice_1.mp3",
+      "text": "නැහැ, එයින් පරිසරය අපිරිසිදු වන අතර අනෙකුත් අයට අනතුරු විය හැක."
+    }
+  ],
+  "sneeze_safe_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/sneeze_safe_storybook_intro.mp3",
+      "text": "පැටියෝ, කැස්සක් හැදුණාම අනිත් අයට ලෙඩේ බෝ නොකර ඉන්න වලස් පැටියා කරපු දේ අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/sneeze_safe_storybook_page_0.mp3",
+      "text": "චූටි වලස් පැටියාට දවසක් හෙම්බිරිස්සාව හැදිලා තදින් කිවිසුම් යන්නයි, කහින්නයි පටන් ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/sneeze_safe_storybook_page_1.mp3",
+      "text": "වලස් පැටියා කහිනකොට එයාගේ කටින් විෂබීජ හැමතැනම විසිවෙලා අනිත් අයටත් බෝවෙන්න ගියා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/sneeze_safe_storybook_page_2.mp3",
+      "text": "අම්මා ඇවිත් වලස් පැටියාට ලේන්සුවක් දීලා කිව්වා, \"කහිනකොටයි කිවිසුම් යවනකොටයි මේකෙන් කට වහගන්න\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/sneeze_safe_storybook_page_3.mp3",
+      "text": "ලේන්සුවක් නැති වුණොත් වලස් පැටියා තමන්ගේ වැලමිටෙන් කට ආවරණය කරගෙන කහින්න පුරුදු වුණා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/sneeze_safe_storybook_page_4.mp3",
+      "text": "අපට කැස්සක් හෝ කිවිසුමක් යන විට අප අනිවාර්යයෙන්ම කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/sneeze_safe_storybook_choice_0.mp3",
+      "text": "අපොයි නැහැ, එසේ කිරීමෙන් විෂබීජ වාතයට එකතු වී අන් අයද රෝගී වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/sneeze_safe_storybook_choice_1.mp3",
+      "text": "නියමයි! එසේ කිරීමෙන් විෂබීජ පැතිරීම වළක්වා අන් අයවද ආරක්ෂා කළ හැක."
+    }
+  ],
+  "sneeze_safe_wash_hands_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_intro.mp3",
+      "text": "පැටියෝ, කිවිසුම් යවලා අත් සෝදන්නේ නැතුව යාළුවොත් එක්ක සෙල්ලම් කරන්න ගිය බලු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_page_0.mp3",
+      "text": "චූටි බලු පැටියා සෙල්ලම් කරන ගමන් එයාගේ අත් දෙකටම කිවිසුම් යැව්වා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_page_1.mp3",
+      "text": "අත් සෝදන්නේ නැතුව බලු පැටියා යාළුවොත් එක්ක බෝල ගහන්න ගියා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_page_2.mp3",
+      "text": "පහුවදා බලු පැටියාගේ විෂබීජ නිසා යාළුවා වුණු පූස් පැටියාටත් ලෙඩ වුණා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_page_3.mp3",
+      "text": "බලු පැටියාට ගොඩක් දුක හිතුණා. එදා ඉඳන් කිවිසුම් යැව්වට පස්සේ හැමවෙලේම සබන් දාලා අත් හේදුවා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_page_4.mp3",
+      "text": "අතට කිවිසුම් යැවීමෙන් හෝ කැස්සෙන් පසුව අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_choice_0.mp3",
+      "text": "අපොයි නැහැ, එසේ කිරීමෙන් අපේ අතේ ඇති විෂබීජ අන් අයටද බෝ වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/sneeze_safe_wash_hands_storybook_choice_1.mp3",
+      "text": "නියමයි! අත් සේදීමෙන් විෂබීජ විනාශ වී අපත් අන් අයත් ආරක්ෂා වේ."
+    }
+  ],
+  "spit_safety_germ_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_intro.mp3",
+      "text": "පැටියෝ, බිමට කෙළ ගහන්න ගිහින් ජර්ම් බබාගෙන් බේරුණු චූටි බනී පැටියාගේ කතන්දරය කියවමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_page_0.mp3",
+      "text": "චූටි බනී පැටියා එදා සන්තෝසෙන් පාසලට ගියා. නමුත් බනී පැටියාට පොඩි කැස්සක් තිබුණා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_page_1.mp3",
+      "text": "බනී පැටියා කැස්ස අතරතුර බිමට කෙළ ගැහුවා. ඒ වෙලාවේ \"ජර්ම් බබා\" කියන පුංචි විෂබීජයා බිමට වැටිලා හයියෙන් හිනා වුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_page_2.mp3",
+      "text": "ජර්ම් බබා කිව්වා, \"හහ් හහ්! දැන් මට මේ බිමෙන් වෙනත් යාළුවන්ගේ අත්වලටයි, සපත්තු සහ සෙල්ලම් බඩුවලටයි යන්න පුළුවන්!\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_page_3.mp3",
+      "text": "ඒක දැක්ක සෞඛ්‍ය වීරයා වන බකමූණු මාමා බනී පැටියාට කිව්වා, \"බනී, හැමතැනම කෙළ ගහන එක හොඳ නැහැ. ඒකෙන් විෂබීජ පැතිරෙනවා. කෙළ දාන්න ඕනේ නම් වැසිකිළියට (washroom) යන්න හෝ ටිෂූ එකක් පාවිච්චි කරන්න\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_page_4.mp3",
+      "text": "බනී පැටියා වහාම ටිෂූ එකක් අරන් කට පිසදමා කුණු කූඩයට දමා සබන් ගා අත් සෝදාගත්තා. දැන් ජර්ම් බබාට යන්න තැනක් නැති වුණා!"
+    },
+    {
+      "type": "page",
+      "index": 5,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_page_5.mp3",
+      "text": "අපට කැස්සක් ඇති විට හෝ කෙළ ගැසීමට අවශ්‍ය වූ විට අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_choice_0.mp3",
+      "text": "නැහැ පැටියෝ, බිමට කෙළ ගැසීමෙන් විෂබීජ පැතිරී අන් අය ලෙඩ විය හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/spit_safety_germ_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! සෞඛ්‍යාරක්ෂිතව කෙළ බැහැර කර අත් සේදීමෙන් විෂබීජ පැතිරීම වළක්වයි."
+    }
+  ],
+  "spit_safety_friend_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_intro.mp3",
+      "text": "පැටියෝ, පන්තිය පිරිසිදුව තියලා Healthy Me බැජ් එකක් ලැබුණු චූටි ලේන් පැටියාගේ කතන්දරය අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_page_0.mp3",
+      "text": "චූටි ලේන් පැටියා යාළුවොත් එක්ක පන්තියේ සෙල්ලම් කරමින් සිටියා. සෙල්ලම් කරන අතරතුර ලේන් පැටියා බිමට කෙළ ගසන්න හැදුවා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_page_1.mp3",
+      "text": "ඒක දැක්ක එයාගේ හොඳම යාළුවා වුණ රෝසි හාවා පැටියා කිව්වා, \"ලේන් පැටියෝ, එපා! බිමට කෙළ ගැහුවොත් ඒ තැන අපිරිසිදු වෙනවා. වෙන යාළුවෙක් ඒක අල්ලන්න හෝ සපත්තුවේ ගෑවෙන්න පුළුවන්\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_page_2.mp3",
+      "text": "ලේන් පැටියා නැවතිලා ඇහුවා, \"එහෙනම් මම මොකක්ද කරන්න ඕනේ යාළුවේ?\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_page_3.mp3",
+      "text": "රෝසි කිව්වා, \"කෙළ දාන්න ඕනේ නම් වැසිකිළියට (washroom) යන්න. නැත්නම් ටිෂූ එකක් පාවිච්චි කරලා කුණු කූඩයට දාන්න. පස්සේ සබන් ගාලා අත් සෝදන්න\" කියලා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_page_4.mp3",
+      "text": "ලේන් පැටියා ඒ විදිහටම කළා. එයාට පන්තිය පිරිසිදුව තැබූ නිසා ලස්සන \"Healthy Me\" පදක්කමක් (badge) ලැබුණා!"
+    },
+    {
+      "type": "page",
+      "index": 5,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_page_5.mp3",
+      "text": "බිමට කෙළ ගැසීමෙන් පරිසරයට සහ අපේ යාළුවන්ට සිදුවන හානිය කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_choice_0.mp3",
+      "text": "නැහැ පැටියෝ, කෙළ ගැසීමෙන් පරිසරය අපිරිසිදු වන අතර ලෙඩ රෝග පැතිරේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/spit_safety_friend_storybook_choice_1.mp3",
+      "text": "නියමයි! හැමතැනම කෙළ නොගසා පිරිසිදුව තැබීමෙන් අප හැමෝම නිරෝගීව සිටී."
+    }
+  ],
+  "clean_belongings_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/clean_belongings_storybook_intro.mp3",
+      "text": "පැටියෝ, තමන්ගේ ආසම සෙල්ලම් බඩුව බිම දාලා කඩාගත්ත වඳුරු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/clean_belongings_storybook_page_0.mp3",
+      "text": "චූටි වඳුරු පැටියා එයාගේ ආසම සෙල්ලම් කාර් එකෙන් සෙල්ලම් කරලා ඒක බිමම දාලා ගියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/clean_belongings_storybook_page_1.mp3",
+      "text": "පස්සේ දුවගෙන එනකොට වඳුරු පැටියාටම කාර් එක පෑගිලා ඒක කැඩිලා ගියා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/clean_belongings_storybook_page_2.mp3",
+      "text": "වඳුරු පැටියා ගොඩක් දුක් වෙලා ඇඬුවා. තාත්තා ඇවිත් කාර් එක හදලා දුන්නා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/clean_belongings_storybook_page_3.mp3",
+      "text": "එදා ඉඳන් වඳුරු පැටියා සෙල්ලම් කරලා ඉවර වුණාම සෙල්ලම් බඩු ඔක්කොම පෙට්ටියට දාලා පරිස්සම් කළා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/clean_belongings_storybook_page_4.mp3",
+      "text": "අපේ සෙල්ලම් බඩු සහ පොත්පත් කැඩීමෙන් හා අපිරිසිදු වීමෙන් බේරා ගැනීමට අප කළ යුත්තේ කුමක්ද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/clean_belongings_storybook_choice_0.mp3",
+      "text": "නියමයි! අපේ දේවල් පිරිසිදුව හා ආරක්ෂිතව තබා ගැනීම ඉතා හොඳ පුරුද්දක්."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/clean_belongings_storybook_choice_1.mp3",
+      "text": "නැහැ, එසේ කිරීමෙන් ඒවා කැඩී යාමට හෝ නැතිවී යාමට ඉඩ ඇත."
+    }
+  ],
+  "clean_belongings_books_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_intro.mp3",
+      "text": "පැටියෝ, තමන්ගේ කතන්දර පොත බිම දාලා ඉරාගත්ත පූස් පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_page_0.mp3",
+      "text": "චූටි පූස් පැටියා කතන්දර පොතක් කියවලා ඒක බිමම දාලා නිදාගන්න ගියා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_page_1.mp3",
+      "text": "එතනින් දුවගෙන ආපු බලු පැටියාට පෑගිලා පොතේ පිටු ඉරිලා ගියා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_page_2.mp3",
+      "text": "පූස් පැටියා උදේ නැගිටලා බලනකොට ආසම පොත ඉරිලා. එයාට ගොඩක් දුක හිතුණා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_page_3.mp3",
+      "text": "එදා ඉඳන් පූස් පැටියා පොත් කියවලා ඉවර වුණාම ලස්සනට රාක්කයෙන් තියලා පරිස්සම් කළා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_page_4.mp3",
+      "text": "අප පොත් කියවා අවසන් වූ පසු ඒවාට කුමක් කළ යුතුද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_choice_0.mp3",
+      "text": "හරියටම හරි! එසේ කිරීමෙන් පොත් ඉරීමෙන් හා අපිරිසිදු වීමෙන් බේරාගත හැක."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/clean_belongings_books_storybook_choice_1.mp3",
+      "text": "නැහැ, බිම දැමීමෙන් පොත් පෑගී ඉරී යාමට හෝ කුණු වීමට පුළුවන්."
+    }
+  ],
+  "clean_room_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/clean_room_storybook_intro.mp3",
+      "text": "පැටියෝ, කාමරය අපිරිසිදු නිසා තමන්ගේ ආසම පොත හොයාගන්න බැරිවුණ හාවා පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/clean_room_storybook_page_0.mp3",
+      "text": "චූටි හාවා පැටියාගේ කාමරය පුරාම ඇඳුම් සහ පොත්පත් විසිරිලා තිබුණේ. කාමරය ගොඩක් අපිරිසිදුයි."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/clean_room_storybook_page_1.mp3",
+      "text": "දවසක් හාවාට එයාගේ ආසම කතන්දර පොත හොයාගන්න ඕනේ වුණා. ඒත් කාමරේ අවුල් නිසා හොයාගන්න බැරි වුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/clean_room_storybook_page_2.mp3",
+      "text": "හාවා පැටියා අම්මත් එක්ක එකතු වෙලා කාමරයේ ඇඳුම් නමලා තියලා, පොත් ටික රාක්කයට දැම්මා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/clean_room_storybook_page_3.mp3",
+      "text": "කාමරය පිරිසිදු කළාට පස්සේ කතන්දර පොත ලේසියෙන්ම හොයාගත්තා. දැන් කාමරය ගොඩක් ලස්සනයි!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/clean_room_storybook_page_4.mp3",
+      "text": "අපේ කාමරය නිතරම අස්පස් කර පිරිසිදුව තබා ගැනීම වැදගත් වන්නේ ඇයි?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/clean_room_storybook_choice_0.mp3",
+      "text": "ඒක ඇත්ත, ඒත් නිවැරදිම පිළිතුර තෝරන්න බලන්න."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/clean_room_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! පිරිසිදු වටපිටාවක සිටීම සෞඛ්‍යයටත්, මනසටත් ඉතා හොඳයි."
+    }
+  ],
+  "clean_room_bugs_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_intro.mp3",
+      "text": "පැටියෝ, කාමරේ පුරාම කෑම කොළ දාලා කූඹි කාපු ඌරු පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_page_0.mp3",
+      "text": "චූටි ඌරු පැටියා ඇඳ උඩ ඉඳගෙන ටොෆි කාලා කොළ ඔක්කොම ඇඳ උඩම දැම්මා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_page_1.mp3",
+      "text": "ටික වෙලාවකින් ටොෆි කොළ වලට කූඹි රංචුවක්ම ඇඳට ආවා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_page_2.mp3",
+      "text": "නිදාගන්න ආපු ඌරු පැටියාව කූඹි කාලා එයාට ගොඩක් රිදුණා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_page_3.mp3",
+      "text": "ඌරු පැටියා ඉක්මනට ඇඳයි කාමරෙයි පිරිසිදු කරලා කුණු ඔක්කොම අයින් කළා. දැන් කාමරේ කූඹි නැහැ!"
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_page_4.mp3",
+      "text": "අපේ කාමරයේ කෑම කා කොළ සහ කැබලි බිම දැමීමෙන් කුමක් සිදුවේද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_choice_0.mp3",
+      "text": "නැහැ, කෑම කොළ බිම දැමීමෙන් කාමරය අපිරිසිදු වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/clean_room_bugs_storybook_choice_1.mp3",
+      "text": "නියමයි! ඒ නිසා කෑම කෑ පසු කාමරය පිරිසිදුව තබා ගැනීම ඉතා වැදගත්."
+    }
+  ],
+  "garbage_disposal_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/garbage_disposal_storybook_intro.mp3",
+      "text": "පැටියෝ, කෙසෙල් ලෙල්ලක් බිමට විසි කරලා යාළුවෙක්ට කරදරයක් කරපු අලි පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/garbage_disposal_storybook_page_0.mp3",
+      "text": "චූටි අලි පැටියා කෙසෙල් ගෙඩියක් කාලා ලෙල්ල පාර අයිනේ බිමට විසි කළා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/garbage_disposal_storybook_page_1.mp3",
+      "text": "ටික වෙලාවකින් දුවගෙන ආපු වඳුරු පැටියාගේ පය කෙසෙල් ලෙල්ලේ ලිස්සලා ගිහින් බිම වැටුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/garbage_disposal_storybook_page_2.mp3",
+      "text": "අලි පැටියාට ගොඩක් දුක හිතුණා. එයා වඳුරු පැටියාව නැගිට්ටවලා සමාව ගත්තා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/garbage_disposal_storybook_page_3.mp3",
+      "text": "අලි පැටියා කෙසෙල් ලෙල්ල අරගෙන ගිහින් කසළ බඳුනට දැම්මා. එදා ඉඳන් කවදාවත් කුණු බිම දැම්මේ නැහැ."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/garbage_disposal_storybook_page_4.mp3",
+      "text": "අප කෑම කා අවසන් වූ පසු ඉතුරු වන දේවල් සහ කොළ කැබලි දැමිය යුත්තේ කොතැනටද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/garbage_disposal_storybook_choice_0.mp3",
+      "text": "අපොයි නැහැ, එසේ කිරීමෙන් අන් අයට අනතුරු විය හැකි අතර පරිසරයද අපිරිසිදු වේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/garbage_disposal_storybook_choice_1.mp3",
+      "text": "නියමයි! කසළ නිවැරදිව බැහැර කිරීමෙන් අපේ පරිසරය ලස්සනට තියාගන්න පුළුවන්."
+    }
+  ],
+  "garbage_disposal_pond_storybook": [
+    {
+      "type": "intro",
+      "index": null,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_intro.mp3",
+      "text": "පැටියෝ, ලස්සන විලට ප්ලාස්ටික් බෝතල් විසි කරපු තාරා පැටියාගේ කතාව අහමුද?"
+    },
+    {
+      "type": "page",
+      "index": 0,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_page_0.mp3",
+      "text": "චූටි තාරා පැටියා බීම එකක් බීලා ප්ලාස්ටික් බෝතලේ විලට විසි කළා."
+    },
+    {
+      "type": "page",
+      "index": 1,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_page_1.mp3",
+      "text": "විලේ හිටපු මාළු යාළුවන්ට ඒ ප්ලාස්ටික් බෝතලේ නිසා ගොඩක් අමාරු වුණා."
+    },
+    {
+      "type": "page",
+      "index": 2,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_page_2.mp3",
+      "text": "මාළු යාළුවෝ ලෙඩ වෙලා ඉන්නවා දැකලා තාරා පැටියාට ගොඩක් දුක හිතුණා."
+    },
+    {
+      "type": "page",
+      "index": 3,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_page_3.mp3",
+      "text": "තාරා පැටියා ඉක්මනට විලේ තිබුණු බෝතල් ඔක්කොම අරන් කුණු කූඩයට දැම්මා."
+    },
+    {
+      "type": "page",
+      "index": 4,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_page_4.mp3",
+      "text": "ගංගා, ඇළ දොළ හෝ පරිසරයට ප්ලාස්ටික් වැනි කසළ දැමීම සුදුසුද?"
+    },
+    {
+      "type": "choice_feedback",
+      "index": 0,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_choice_0.mp3",
+      "text": "අපොයි නැහැ, ජලයට කසළ දැමීමෙන් එහි සිටින සතුන්ට හානි සිදුවේ."
+    },
+    {
+      "type": "choice_feedback",
+      "index": 1,
+      "outputFile": "assets/audio/garbage_disposal_pond_storybook_choice_1.mp3",
+      "text": "හරියටම හරි! ජලය සහ පරිසරය ආරක්ෂා කිරීම අප සැමගේ යුතුකමක්."
+    }
+  ]
+}

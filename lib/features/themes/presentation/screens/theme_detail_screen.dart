@@ -1,5 +1,7 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/language_controller.dart';
 import '../../models/theme_module.dart';
 import '../../models/theme_activity.dart';
 import 'theme_story_screen.dart';
@@ -8,16 +10,16 @@ import 'avurudu_node_painters.dart';
 import 'games/avurudu_game_resolver.dart';
 import 'fairy_guide.dart';
 
-class ThemeDetailScreen extends StatefulWidget {
+class ThemeDetailScreen extends ConsumerStatefulWidget {
   final ThemeModule module;
 
   const ThemeDetailScreen({super.key, required this.module});
 
   @override
-  State<ThemeDetailScreen> createState() => _ThemeDetailScreenState();
+  ConsumerState<ThemeDetailScreen> createState() => _ThemeDetailScreenState();
 }
 
-class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
+class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   ThemeColors _getThemeColors() {
     final themeId = widget.module.id;
     if (themeId == 'THEME_VESAK') {
@@ -165,7 +167,7 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
                             right: !isLeft ? 16.0 : 0.0,
                           ),
                           child: GestureDetector(
-                            onTap: () => _navigateToGame(context, activity),
+                            onTap: () => _showLanguageSelectionDialog(context, activity),
                             child: SizedBox(
                               width: 140,
                               child: Column(
@@ -562,6 +564,99 @@ class _ThemeDetailScreenState extends State<ThemeDetailScreen> {
     }
   }
 
+  void _showLanguageSelectionDialog(BuildContext context, ThemeActivity activity) {
+    final colors = _getThemeColors();
+    final themeColor = colors.progressCardBorder;
+    showDialog(
+      context: context,
+      barrierDismissible: true,
+      builder: (BuildContext context) {
+        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+        return BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Dialog(
+            backgroundColor: Colors.white.withValues(alpha: 0.92),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(32),
+              side: BorderSide(color: themeColor.withValues(alpha: 0.4), width: 3),
+            ),
+            child: Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: 24,
+                vertical: isLandscape ? 12 : 24,
+              ),
+              constraints: BoxConstraints(maxWidth: isLandscape ? 450 : 400),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '🗣️✨',
+                      style: TextStyle(fontSize: isLandscape ? 32 : 44),
+                    ),
+                    SizedBox(height: isLandscape ? 8 : 16),
+                    Text(
+                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: isLandscape ? 18 : 22,
+                        fontWeight: FontWeight.bold,
+                        color: themeColor.darken(0.15),
+                        height: 1.3,
+                      ),
+                    ),
+                    SizedBox(height: isLandscape ? 12 : 24),
+                    Row(
+                      children: [
+                        // Sinhala Option Card
+                        Expanded(
+                          child: _LanguageCard(
+                            onTap: () async {
+                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.sinhala);
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                                _navigateToGame(context, activity);
+                              }
+                            },
+                            emoji: '🇱🇰',
+                            title: 'සිංහල',
+                            titleColor: const Color(0xFF004D40),
+                            gradientColors: const [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
+                            borderColor: const Color(0xFF80CBC4),
+                            compact: isLandscape,
+                          ),
+                        ),
+                        const SizedBox(width: 16),
+                        // Tamil Option Card
+                        Expanded(
+                          child: _LanguageCard(
+                            onTap: () async {
+                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.tamil);
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                                _navigateToGame(context, activity);
+                              }
+                            },
+                            emoji: '🦚',
+                            title: 'தமிழ்',
+                            titleColor: const Color(0xFFE65100),
+                            gradientColors: const [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
+                            borderColor: const Color(0xFFFFB74D),
+                            compact: isLandscape,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
   void _navigateToGame(BuildContext context, ThemeActivity activity) {
     if (activity.gameType == ThemeGameType.storybook) {
       Navigator.push(
@@ -813,5 +908,116 @@ class _PulsingNodeWrapperState extends State<PulsingNodeWrapper>
       },
       child: widget.child,
     );
+  }
+}
+
+// ── Bouncy Language Selection Card ──────────────────────────────────────────
+class _LanguageCard extends StatefulWidget {
+  final VoidCallback onTap;
+  final String emoji;
+  final String title;
+  final Color titleColor;
+  final List<Color> gradientColors;
+  final Color borderColor;
+  final bool compact;
+
+  const _LanguageCard({
+    required this.onTap,
+    required this.emoji,
+    required this.title,
+    required this.titleColor,
+    required this.gradientColors,
+    required this.borderColor,
+    this.compact = false,
+  });
+
+  @override
+  State<_LanguageCard> createState() => _LanguageCardState();
+}
+
+class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+      lowerBound: 0.92,
+      upperBound: 1.0,
+      value: 1.0,
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => _controller.reverse(),
+      onTapUp: (_) => _controller.forward(),
+      onTapCancel: () => _controller.forward(),
+      onTap: widget.onTap,
+      child: ScaleTransition(
+        scale: _controller,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            vertical: widget.compact ? 10 : 20,
+            horizontal: 12,
+          ),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: widget.gradientColors,
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(widget.compact ? 18 : 24),
+            border: Border.all(
+              color: widget.borderColor,
+              width: widget.compact ? 2 : 3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: widget.borderColor.withValues(alpha: 0.3),
+                blurRadius: widget.compact ? 5 : 8,
+                offset: Offset(0, widget.compact ? 2 : 4),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.emoji,
+                style: TextStyle(fontSize: widget.compact ? 36 : 48),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                widget.title,
+                style: TextStyle(
+                  fontSize: widget.compact ? 15 : 18,
+                  fontWeight: FontWeight.bold,
+                  color: widget.titleColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+extension _ColorDarken on Color {
+  Color darken([double amount = 0.2]) {
+    assert(amount >= 0 && amount <= 1);
+    final hsv = HSVColor.fromColor(this);
+    final darkenedValue = (hsv.value - amount).clamp(0.0, 1.0);
+    return hsv.withValue(darkenedValue).toColor();
   }
 }

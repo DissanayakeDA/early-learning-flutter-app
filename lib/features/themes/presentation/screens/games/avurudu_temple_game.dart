@@ -1,5 +1,7 @@
-import 'dart:math' as math;
+﻿import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -29,9 +31,10 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      final actualPath = path == 'audio/themes/avurudu_temple_wrong.mp3'
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_temple_wrong.mp3'
           ? 'audio/wrong.mp3'
-          : path;
+          : resolvedPath;
       await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -71,6 +74,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     final random = math.Random();
 
     // Initialize lamp count options
@@ -121,6 +125,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     _audioPlayer.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -213,6 +218,20 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF4A148C),
+      actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_temple_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
