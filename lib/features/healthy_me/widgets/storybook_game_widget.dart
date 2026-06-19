@@ -975,20 +975,23 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     // Animated Illustration
+    final showVideo = _pageVideoExists || _showingChoiceVideo;
     final illustrationContainer = Container(
       width: double.infinity,
       height: double.infinity,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF0FFF4), Color(0xFFF9FBE7)],
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFD4E157), width: 2),
-      ),
+      decoration: showVideo
+          ? null // No border or background when playing video
+          : BoxDecoration(
+              gradient: const LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFFF0FFF4), Color(0xFFF9FBE7)],
+              ),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0xFFD4E157), width: 2),
+            ),
       alignment: Alignment.center,
-      child: _pageVideoExists
+      child: showVideo
           ? ClipRRect(
               borderRadius: BorderRadius.circular(22),
               child: _isVideoInitialized && _videoController != null
