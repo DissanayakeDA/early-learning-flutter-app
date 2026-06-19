@@ -7,7 +7,14 @@ class AdventureMenuScreen extends StatelessWidget {
   const AdventureMenuScreen({super.key});
 
   void _open(BuildContext context, Widget screen, {required bool landscape, String? routeName}) {
-    if (landscape) {
+    if (routeName == '/themes') {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    } else if (landscape) {
       SystemChrome.setPreferredOrientations([
         DeviceOrientation.landscapeLeft,
         DeviceOrientation.landscapeRight,
