@@ -38,18 +38,21 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
       case HealthGameType.sequence:
         gameWidget = SequenceGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
       case HealthGameType.sorting:
         gameWidget = SortingGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
       case HealthGameType.scenario:
         gameWidget = ScenarioGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;

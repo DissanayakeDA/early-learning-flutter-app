@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 class SequenceGameWidget extends StatefulWidget {
   final Map<String, dynamic> gameData;
+  final String languageCode;
   final VoidCallback onCompleted;
 
   const SequenceGameWidget({
     required this.gameData,
     required this.onCompleted,
+    this.languageCode = 'si',
     super.key,
   });
 
@@ -25,9 +27,27 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
   }
 
   void _initializeGame() {
-    final rawSteps = List<Map<String, dynamic>>.from(widget.gameData['steps']);
+    final originalSteps = List<Map<String, dynamic>>.from(widget.gameData['steps']);
+    
+    List<Map<String, dynamic>> resolvedSteps = [];
+    if (widget.languageCode == 'ta' && widget.gameData['tamil'] != null) {
+      final tamilSteps = List<Map<String, dynamic>>.from(widget.gameData['tamil']['steps']);
+      for (final orig in originalSteps) {
+        final tam = tamilSteps.firstWhere(
+          (t) => t['id'] == orig['id'],
+          orElse: () => <String, dynamic>{},
+        );
+        resolvedSteps.add({
+          ...orig,
+          'text': tam['text'] ?? orig['text'],
+        });
+      }
+    } else {
+      resolvedSteps = List.from(originalSteps);
+    }
+    
     // Scramble the steps
-    _currentSteps = List.from(rawSteps)..shuffle();
+    _currentSteps = List.from(resolvedSteps)..shuffle();
     _isSuccess = false;
   }
 
@@ -53,26 +73,30 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
 
   @override
   Widget build(BuildContext context) {
+    final isTamil = widget.languageCode == 'ta';
+
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 800),
         child: Column(
           children: [
-            const Padding(
-              padding: EdgeInsets.all(16.0),
+            Padding(
+              padding: const EdgeInsets.all(16.0),
               child: Card(
-                color: Color(0xFFE0F2F1),
+                color: const Color(0xFFE0F2F1),
                 elevation: 0,
                 child: Padding(
-                  padding: EdgeInsets.all(12.0),
+                  padding: const EdgeInsets.all(12.0),
                   child: Row(
                     children: [
-                      Text('💡', style: TextStyle(fontSize: 28)),
-                      SizedBox(width: 12),
+                      const Text('💡', style: TextStyle(fontSize: 28)),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'කාඩ්පත් උඩ හෝ පහළට ඇද (Drag) නිවැරදි පියවර අනුපිළිවෙලට සකසන්න!',
-                          style: TextStyle(
+                          isTamil
+                              ? 'கார்டுகளை மேலே அல்லது கீழே இழுத்து (Drag) சரியான வரிசையில் அடுக்கவும்!'
+                              : 'කාඩ්පත් උඩ හෝ පහළට ඇද (Drag) නිවැරදි පියවර අනුපිළිවෙලට සකසන්න!',
+                          style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
                             color: Color(0xFF0D8B6F),
@@ -180,7 +204,7 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                   TextButton.icon(
                     onPressed: _initializeGame,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: const Text('නැවත සකසන්න'),
+                    label: Text(isTamil ? 'மீண்டும் அமை' : 'නැවත සකසන්න'),
                     style: TextButton.styleFrom(
                       foregroundColor: const Color(0xFF0D8B6F),
                       textStyle: const TextStyle(
@@ -198,9 +222,10 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12)),
                       ),
-                      child: const Text('පිළිතුර පරීක්ෂා කරන්න',
-                          style:
-                              TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                      child: Text(
+                          isTamil ? 'விடையைச் சரிபார்க்கவும்' : 'පිළිතුර පරීක්ෂා කරන්න',
+                          style: const TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 15)),
                     ),
                 ],
               ),
