@@ -73,8 +73,6 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
           _ShadowItem('📐', 'ත්‍රිකෝණය'),
           _ShadowItem('🎒', 'ගෙදර'),
         ];
-        _instructionText = 'හෙවණැල්ලට ගැළපෙන දේ දාන්න 🏫\nඇදගෙන ගිහිල්ලා ගලපන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_VILLAGE':
         _items = const [
@@ -83,8 +81,6 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
           _ShadowItem('🐓', 'කුකුළා'),
           _ShadowItem('🪣', 'බාල්දිය'),
         ];
-        _instructionText = 'ගමේ හෙවණැල්ල ගලපමු 🌳\nඇදගෙන ගිහිල්ලා ගලපන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_MARKET':
         _items = const [
@@ -93,8 +89,6 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
           _ShadowItem('⚖️', 'කිරිල්ල'),
           _ShadowItem('🛒', 'කූඩය'),
         ];
-        _instructionText = 'ගොවිපොළේ හෙවණැල්ල ගලපමු 🏪\nඇදගෙන ගිහිල්ලා ගලපන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       default: // THEME_HOME
         _items = const [
@@ -103,9 +97,9 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
           _ShadowItem('🛏️', 'ඇඳ'),
           _ShadowItem('🪴', 'පැළය'),
         ];
-        _instructionText = 'ගෙදර හෙවණැල්ල ගලපමු 🏠\nඇදගෙන ගිහිල්ලා ගලපන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
     }
+    _instructionText = 'හරිම සෙවණැල්ල හොයාගමු. ඇදගෙන ගිහින් හරියට ගලපමු';
+    _audioPromptPath = 'audio/fairy_lets_play.mp3';
   }
 
   @override
@@ -239,7 +233,7 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           Text(
-                            'ඉතා',
+                            'රූපය',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 13,
@@ -325,7 +319,7 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           Text(
-                            'හෙවණ',
+                            'සෙවණැල්ල',
                             style: TextStyle(
                               color: Colors.white.withValues(alpha: 0.7),
                               fontSize: 13,

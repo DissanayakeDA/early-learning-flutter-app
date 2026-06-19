@@ -17,7 +17,7 @@ dependencies:
   vibration: ^2.0.0
   flutter_svg: ^2.0.10
   http: ^1.2.2
-  shared_preferences: ^2.3.2
+  shared_preferences: ^2.5.5
   lottie: ^3.3.3
   video_player: ^2.11.1
   isar: ^3.1.0+1
@@ -28,6 +28,8 @@ dependencies:
   audioplayers: ^6.7.1
   file_picker: ^11.0.2
   confetti: ^0.8.0
+  socket_io_client: ^3.1.6
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:
@@ -70,15 +72,41 @@ flutter:
     - assets/audio/story_01/sinhala/
     - assets/audio/story_01/tamil/
     - assets/audio/story_02/
+    - assets/audio/story_02/sinhala/
+    - assets/audio/story_03/
+    - assets/audio/story_03/sinhala/
+    - assets/audio/story_04/
+    - assets/audio/story_04/sinhala/
+    - assets/audio/story_05/
+    - assets/audio/story_05/sinhala/
+    - assets/audio/story_06/
+    - assets/audio/story_06/sinhala/
+    - assets/audio/story_07/
+    - assets/audio/story_07/sinhala/
+    - assets/audio/story_08/
+    - assets/audio/story_08/sinhala/
+    - assets/audio/story_09/
+    - assets/audio/story_09/sinhala/
     - assets/lottie/
     - assets/fonts/
     - assets/placeholders/
     - assets/letters/sinhala_letters.json
     - assets/videos/
     - assets/videos/storybook/handwash_storybook/
+    - assets/videos/storybook/handwash_dirty_hands_storybook/
+    - assets/videos/storybook/brush_teeth_storybook/
+    - assets/videos/storybook/brush_teeth_dentist_storybook/
+    - assets/videos/storybook/handwash_steps_sequence/
     - assets/videos/good_habits/
     - assets/videos/story_01/
     - assets/videos/story_02/
+    - assets/videos/story_03/
+    - assets/videos/story_04/
+    - assets/videos/story_05/
+    - assets/videos/story_06/
+    - assets/videos/story_07/
+    - assets/videos/story_08/
+    - assets/videos/story_09/
     - assets/videos/explorer/leaf_living_sort/
     - assets/videos/explorer/plant_needs/
     - assets/videos/explorer/weather_watcher/

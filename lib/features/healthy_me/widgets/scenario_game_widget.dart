@@ -41,151 +41,156 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
     final question = widget.gameData['question'] as String;
     final mainEmoji = widget.gameData['emoji'] as String? ?? '❓';
 
-    return Padding(
-      padding: const EdgeInsets.all(16.0),
-      child: Column(
-        children: [
-          // Question card
-          Card(
-            color: Colors.white,
-            elevation: 3,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-            child: Padding(
-              padding: const EdgeInsets.all(20.0),
-              child: Column(
-                children: [
-                  Text(
-                    mainEmoji,
-                    style: const TextStyle(fontSize: 60),
-                  ),
-                  const SizedBox(height: 12),
-                  Text(
-                    question,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.black87,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Choices list
-          Expanded(
-            child: ListView.builder(
-              itemCount: choices.length,
-              itemBuilder: (context, index) {
-                final choice = choices[index];
-                final isSelected = _selectedChoiceId == choice['id'];
-                final isCorrect = choice['isCorrect'] as bool;
-
-                Color btnColor = Colors.white;
-                Color textColor = Colors.black87;
-                BorderSide borderSide =
-                    BorderSide(color: Colors.grey.shade300, width: 2);
-
-                if (isSelected) {
-                  if (isCorrect) {
-                    btnColor = const Color(0xFFC8E6C9);
-                    textColor = const Color(0xFF1B5E20);
-                    borderSide =
-                        const BorderSide(color: Colors.green, width: 2.5);
-                  } else {
-                    btnColor = const Color(0xFFFFCDD2);
-                    textColor = const Color(0xFFB71C1C);
-                    borderSide =
-                        const BorderSide(color: Colors.red, width: 2.5);
-                  }
-                }
-
-                return Padding(
-                  padding: const EdgeInsets.only(bottom: 12.0),
-                  child: ElevatedButton(
-                    onPressed: () => _handleChoice(choice),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: btnColor,
-                      foregroundColor: textColor,
-                      elevation: isSelected ? 4 : 1,
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 20, vertical: 16),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: borderSide,
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 800),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              // Question card
+              Card(
+                color: Colors.white,
+                elevation: 3,
+                shape:
+                    RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                child: Padding(
+                  padding: const EdgeInsets.all(20.0),
+                  child: Column(
+                    children: [
+                      Text(
+                        mainEmoji,
+                        style: const TextStyle(fontSize: 60),
                       ),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            choice['text'] as String,
-                            style: const TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                      const SizedBox(height: 12),
+                      Text(
+                        question,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                          height: 1.4,
                         ),
-                        if (isSelected)
-                          Icon(
-                            isCorrect
-                                ? Icons.check_circle_rounded
-                                : Icons.cancel_rounded,
-                            color: isCorrect
-                                ? Colors.green.shade700
-                                : Colors.red.shade700,
-                          ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                );
-              },
-            ),
-          ),
-
-          // Feedback message
-          if (_feedback != null)
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: _answeredCorrectly
-                    ? const Color(0xFFE8F5E9)
-                    : const Color(0xFFFFEBEE),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: _answeredCorrectly
-                      ? Colors.green.shade300
-                      : Colors.red.shade300,
                 ),
               ),
-              child: Row(
-                children: [
-                  Text(
-                    _answeredCorrectly ? '🧚‍♂️' : '👩‍🏫',
-                    style: const TextStyle(fontSize: 28),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      _feedback!,
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: _answeredCorrectly
-                            ? Colors.green.shade900
-                            : Colors.red.shade900,
+              const SizedBox(height: 16),
+
+              // Choices list
+              Expanded(
+                child: ListView.builder(
+                  itemCount: choices.length,
+                  itemBuilder: (context, index) {
+                    final choice = choices[index];
+                    final isSelected = _selectedChoiceId == choice['id'];
+                    final isCorrect = choice['isCorrect'] as bool;
+
+                    Color btnColor = Colors.white;
+                    Color textColor = Colors.black87;
+                    BorderSide borderSide =
+                        BorderSide(color: Colors.grey.shade300, width: 2);
+
+                    if (isSelected) {
+                      if (isCorrect) {
+                        btnColor = const Color(0xFFC8E6C9);
+                        textColor = const Color(0xFF1B5E20);
+                        borderSide =
+                            const BorderSide(color: Colors.green, width: 2.5);
+                      } else {
+                        btnColor = const Color(0xFFFFCDD2);
+                        textColor = const Color(0xFFB71C1C);
+                        borderSide =
+                            const BorderSide(color: Colors.red, width: 2.5);
+                      }
+                    }
+
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: ElevatedButton(
+                        onPressed: () => _handleChoice(choice),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: btnColor,
+                          foregroundColor: textColor,
+                          elevation: isSelected ? 4 : 1,
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 20, vertical: 16),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            side: borderSide,
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                choice['text'] as String,
+                                style: const TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            if (isSelected)
+                              Icon(
+                                isCorrect
+                                    ? Icons.check_circle_rounded
+                                    : Icons.cancel_rounded,
+                                color: isCorrect
+                                    ? Colors.green.shade700
+                                    : Colors.red.shade700,
+                              ),
+                          ],
+                        ),
                       ),
+                    );
+                  },
+                ),
+              ),
+
+              // Feedback message
+              if (_feedback != null)
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: _answeredCorrectly
+                        ? const Color(0xFFE8F5E9)
+                        : const Color(0xFFFFEBEE),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: _answeredCorrectly
+                          ? Colors.green.shade300
+                          : Colors.red.shade300,
                     ),
                   ),
-                ],
-              ),
-            ),
-        ],
+                  child: Row(
+                    children: [
+                      Text(
+                        _answeredCorrectly ? '🧚‍♂️' : '👩‍🏫',
+                        style: const TextStyle(fontSize: 28),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          _feedback!,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.bold,
+                            color: _answeredCorrectly
+                                ? Colors.green.shade900
+                                : Colors.red.shade900,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

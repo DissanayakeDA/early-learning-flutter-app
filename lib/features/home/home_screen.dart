@@ -4,12 +4,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../auth/data/models/auth_models.dart';
 import '../../core/content/content_flag_service.dart';
 import '../../core/content/content_keys.dart';
 import '../../l10n/app_localizations.dart';
 import '../admin/content_admin_screen.dart';
+
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
@@ -50,8 +53,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// from the active child so switching accounts updates the greeting.
   late String _childName = widget.childName;
 
+  /// The currently signed-in user, resolved on start to pass roles and details dynamically.
+  AuthUser? _currentUser;
+
   /// Whether the signed-in account is a super admin (gates the admin menu).
   bool _isAdmin = false;
+
 
   @override
   void initState() {
@@ -79,13 +86,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     });
   }
 
-  /// Refreshes just the greeting (e.g. after returning from Profile).
   Future<void> _loadGreeting() async {
-    final child = await _authService.activeChild();
-    if (!mounted || child == null) return;
-    final nickname = child.nickname?.trim() ?? '';
+    final user = await _authService.me();
+    final child = await _authService.activeChild(user);
+    if (!mounted) return;
     setState(() {
-      _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+      _currentUser = user;
+      _isAdmin = user?.isSuperAdmin ?? false;
+      if (child != null) {
+        final nickname = child.nickname?.trim() ?? '';
+        _childName = nickname.isNotEmpty ? nickname : child.name.trim();
+      }
     });
   }
 
@@ -232,7 +243,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onLittleExplorer: () => _open(
                           const LittleExplorerMapScreen(),
-                          landscape: true,
+                          landscape: false,
                         ),
                       ),
                     ),
@@ -294,6 +305,7 @@ class _CornerMenu extends StatelessWidget {
   final VoidCallback onProfile;
   final VoidCallback onSettings;
   final VoidCallback onAdmin;
+
 
   @override
   Widget build(BuildContext context) {

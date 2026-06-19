@@ -224,15 +224,17 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                               ]), // Grayscale filter
                               child: Padding(
                                 padding: const EdgeInsets.all(8.0),
-                                child: Image.asset(
-                                  widget.theme.iconPath ?? '',
-                                  width: 58,
-                                  height: 58,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => Icon(
-                                    Icons.lock_rounded,
-                                    size: 45,
-                                    color: Colors.grey.shade500,
+                                child: ClipOval(
+                                  child: Image.asset(
+                                    widget.theme.iconPath ?? '',
+                                    width: 58,
+                                    height: 58,
+                                    fit: BoxFit.cover,
+                                    errorBuilder: (_, __, ___) => Icon(
+                                      Icons.lock_rounded,
+                                      size: 45,
+                                      color: Colors.grey.shade500,
+                                    ),
                                   ),
                                 ),
                               ),
@@ -240,15 +242,17 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                           )
                         : Padding(
                             padding: const EdgeInsets.all(8.0),
-                            child: Image.asset(
-                              widget.theme.iconPath ?? '',
-                              width: 62,
-                              height: 62,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Icon(
-                                Icons.star_rounded,
-                                size: 55,
-                                color: Colors.amber,
+                            child: ClipOval(
+                              child: Image.asset(
+                                widget.theme.iconPath ?? '',
+                                width: 62,
+                                height: 62,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => const Icon(
+                                  Icons.star_rounded,
+                                  size: 55,
+                                  color: Colors.amber,
+                                ),
                               ),
                             ),
                           ),

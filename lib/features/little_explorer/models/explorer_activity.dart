@@ -1,3 +1,5 @@
+import '../../../core/localization/localized_text.dart';
+
 enum ExplorerActivityType {
   predictionExperiment,
   sorting,
@@ -24,10 +26,10 @@ class ExplorerActivity {
   });
 
   final String id;
-  final String title;
-  final String description;
+  final LocalizedText title;
+  final LocalizedText description;
   final ExplorerActivityType type;
-  final String prompt;
+  final LocalizedText prompt;
   final String learningArea;
   final String subArea;
   final List<String> evidenceTypes;

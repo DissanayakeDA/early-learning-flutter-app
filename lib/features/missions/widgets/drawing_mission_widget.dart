@@ -4,7 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
-import '../../theme_map/screens/theme_map_screen.dart';
+
+import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 
 class DrawingMissionWidget extends StatefulWidget {
@@ -122,10 +123,16 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
             }
 
             if (!mounted) return;
-            // Return to the map
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => const ThemeMapScreen()),
-              (route) => route.isFirst,
+            // Proceed to memory_game (next in sequence)
+            final nextMission = MissionModel()
+              ..missionId = 'M_DEMO_005'
+              ..themeId = widget.mission.themeId
+              ..activityType = 'memory_game'
+              ..learningOutcomes = []
+              ..evidenceTypes = [];
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                  builder: (_) => MissionScreen(mission: nextMission)),
             );
           },
         ),
@@ -224,7 +231,7 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
                     ? 'ගමේ ස්වභාව සෞන්දර්යය ඇඳිමු 🌳\nඔබේ කල්පනාව භාවිතා කරන්න!'
                     : widget.mission.themeId == 'THEME_MARKET'
                         ? 'ගොවිපොළේ ශාකාහාර ඇඳීමු 🏪\nඔබේ කල්පනාව භාවිතා කරන්න!'
-                        : 'ගෙදර ඇති ළදරු ඡායාරූපය ඇඳිමු 🏠\nඔබේ කල්පනාව භාවිතා කරන්න!',
+                        : 'ඔයාගේ ලස්සන ගෙදර පාට පාටින් ඇඳින්න 🏠',
             onPlayAudio: () {
               final path = widget.mission.themeId == 'THEME_SCHOOL'
                   ? 'audio/fairy_draw_school.mp3'
