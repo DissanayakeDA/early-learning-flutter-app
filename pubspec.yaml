@@ -66,16 +66,22 @@ flutter:
     - assets/audio/story_01/tamil/
     - assets/audio/story_02/
     - assets/audio/story_02/sinhala/
+    - assets/audio/story_02/tamil/
     - assets/audio/story_03/
     - assets/audio/story_03/sinhala/
+    - assets/audio/story_03/tamil/
     - assets/audio/story_04/
     - assets/audio/story_04/sinhala/
+    - assets/audio/story_04/tamil/
     - assets/audio/story_05/
     - assets/audio/story_05/sinhala/
+    - assets/audio/story_05/tamil/
     - assets/audio/story_06/
     - assets/audio/story_06/sinhala/
+    - assets/audio/story_06/tamil/
     - assets/audio/story_07/
     - assets/audio/story_07/sinhala/
+    - assets/audio/story_07/tamil/
     - assets/audio/story_08/
     - assets/audio/story_08/sinhala/
     - assets/audio/story_09/
@@ -89,6 +95,7 @@ flutter:
     - assets/videos/storybook/handwash_dirty_hands_storybook/
     - assets/videos/storybook/brush_teeth_storybook/
     - assets/videos/good_habits/
+    - assets/videos/good_habits/tamil/
     - assets/videos/story_01/
     - assets/videos/story_02/
     - assets/videos/story_03/

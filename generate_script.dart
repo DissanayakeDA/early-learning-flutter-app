@@ -14,26 +14,26 @@ void main() {
   buffer.writeln('==================================================\n');
 
   for (final story in allStories) {
-    buffer.writeln('## Activity $activityCounter: ${story.title}');
+    buffer.writeln('## Activity $activityCounter: ${story.title.si}');
 
     // Pages
     for (var i = 0; i < story.scriptPages.length; i++) {
       buffer.writeln(
-          'පිටුව ${i + 1} (Page ${i + 1}): ${story.scriptPages[i].text.replaceAll('\n', ' ')}');
+          'පිටුව ${i + 1} (Page ${i + 1}): ${story.scriptPages[i].text.si.replaceAll('\n', ' ')}');
     }
 
     // Questions
     if (story.questions.isNotEmpty) {
       buffer.writeln('\n-- ප්‍රශ්න (Questions) --');
       for (var i = 0; i < story.questions.length; i++) {
-        buffer.writeln('ප්‍රශ්නය: ${story.questions[i].question}');
+        buffer.writeln('ප්‍රශ්නය: ${story.questions[i].question.si}');
       }
     }
 
     // Speak After Me
-    if (story.speakAfterMe.isNotEmpty) {
+    if (story.speakAfterMe.si.isNotEmpty) {
       buffer.writeln('\n-- මා පසුපස කියන්න (Speak After Me) --');
-      buffer.writeln(story.speakAfterMe);
+      buffer.writeln(story.speakAfterMe.si);
     }
     buffer.writeln('\n--------------------------------------------------\n');
     activityCounter++;
