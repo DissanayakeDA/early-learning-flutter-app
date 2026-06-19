@@ -11,8 +11,6 @@ class AdventureMenuScreen extends StatelessWidget {
       SystemChrome.setPreferredOrientations([
         DeviceOrientation.portraitUp,
         DeviceOrientation.portraitDown,
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
       ]);
     } else if (landscape) {
       SystemChrome.setPreferredOrientations([
