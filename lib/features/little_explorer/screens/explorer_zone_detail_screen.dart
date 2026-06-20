@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../data/little_explorer_data.dart';
@@ -210,6 +211,16 @@ class _ActivityList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasAnimalCards = zone.activities
+        .any((a) => a.type == ExplorerActivityType.animalExploration);
+
+    if (hasAnimalCards) {
+      return _AnimalActivityGrid(
+        zone: zone,
+        onDone: onDone,
+      );
+    }
+
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       itemCount: zone.activities.length,
@@ -227,7 +238,221 @@ class _ActivityList extends StatelessWidget {
   }
 }
 
-// ── Activity card ─────────────────────────────────────────────────────────────
+// ── Animal activity grid with video thumbnails ───────────────────────────────
+
+class _AnimalActivityGrid extends StatelessWidget {
+  const _AnimalActivityGrid({required this.zone, required this.onDone});
+
+  final ExplorerZone zone;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 0.78,
+      ),
+      itemCount: zone.activities.length,
+      itemBuilder: (context, index) {
+        final activity = zone.activities[index];
+        return _AnimalCard(
+          activity: activity,
+          zoneColor: Color(zone.color),
+          activityIndex: index,
+          totalActivities: zone.activities.length,
+          onDone: onDone,
+        );
+      },
+    );
+  }
+}
+
+class _AnimalCard extends StatefulWidget {
+  const _AnimalCard({
+    required this.activity,
+    required this.zoneColor,
+    required this.activityIndex,
+    required this.totalActivities,
+    required this.onDone,
+  });
+
+  final ExplorerActivity activity;
+  final Color zoneColor;
+  final int activityIndex;
+  final int totalActivities;
+  final VoidCallback onDone;
+
+  @override
+  State<_AnimalCard> createState() => _AnimalCardState();
+}
+
+class _AnimalCardState extends State<_AnimalCard> {
+  VideoPlayerController? _thumbController;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initThumb();
+  }
+
+  Future<void> _initThumb() async {
+    final data = widget.activity.data;
+    final videoPath = data['videoPath'] as String?;
+    if (videoPath == null) return;
+    _thumbController = VideoPlayerController.asset(videoPath);
+    await _thumbController!.initialize();
+    await _thumbController!.setLooping(true);
+    await _thumbController!.setVolume(0);
+    await _thumbController!.play();
+    if (mounted) setState(() => _ready = true);
+  }
+
+  @override
+  void dispose() {
+    _thumbController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.zoneColor;
+    final completed = widget.activity.isCompleted;
+
+    return GestureDetector(
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ExplorerActivityPlayerScreen(
+              activity: widget.activity,
+              color: color,
+              activityIndex: widget.activityIndex,
+              totalActivities: widget.totalActivities,
+            ),
+          ),
+        );
+        widget.onDone();
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: completed
+                ? Colors.green.shade300
+                : color.withValues(alpha: 0.25),
+            width: 2.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.15),
+              blurRadius: 14,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(20)),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (_ready && _thumbController != null)
+                      FittedBox(
+                        fit: BoxFit.cover,
+                        child: SizedBox(
+                          width: _thumbController!.value.size.width,
+                          height: _thumbController!.value.size.height,
+                          child: VideoPlayer(_thumbController!),
+                        ),
+                      )
+                    else
+                      Container(
+                        color: color.withValues(alpha: 0.08),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: color,
+                            strokeWidth: 2,
+                          ),
+                        ),
+                      ),
+                    // Play icon overlay
+                    Center(
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          color: color,
+                          size: 28,
+                        ),
+                      ),
+                    ),
+                    // Completed badge
+                    if (completed)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: Colors.green,
+                            shape: BoxShape.circle,
+                            border:
+                                Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: const Icon(Icons.check,
+                              color: Colors.white, size: 16),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            // Title bar
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Text(
+                widget.activity.title.of(context),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  color: _darken(color, 0.15),
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Activity card (standard) ─────────────────────────────────────────────────
 
 class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
@@ -279,7 +504,6 @@ class _ActivityCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
-              // Icon / completed check
               Container(
                 width: 48,
                 height: 48,
@@ -305,7 +529,6 @@ class _ActivityCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 12),
-              // Title + description + chips
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -370,6 +593,8 @@ class _ActivityCard extends StatelessWidget {
         return Icons.construction_rounded;
       case ExplorerActivityType.ecoMission:
         return Icons.recycling_rounded;
+      case ExplorerActivityType.animalExploration:
+        return Icons.pets_rounded;
     }
   }
 }
