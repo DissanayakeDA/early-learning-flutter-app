@@ -39,6 +39,10 @@ class _ExplorerActivityPlayerScreenState
   bool _completed = false;
   bool _speaking = false;
   int _videoIndex = 0;
+
+  /// When the child opened this activity — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
   late _ActivityPhase _phase;
   late final FlutterTts _tts;
 
@@ -248,6 +252,7 @@ class _ExplorerActivityPlayerScreenState
       gameActivityId: widget.activity.id,
       domainId: domainId,
       title: widget.activity.title.of(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
     Navigator.of(context).pop();
   }

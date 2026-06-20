@@ -35,9 +35,15 @@ class SelService {
   ///
   /// Returns `true` if this is the first time the activity has been
   /// completed (i.e. heart points were newly awarded).
-  Future<bool> completeActivity(String childId, String activityId) async {
-    final json = await _post(
-        '/sel/progress/$childId/complete', {'activityId': activityId});
+  Future<bool> completeActivity(
+    String childId,
+    String activityId, {
+    int? durationSeconds,
+  }) async {
+    final json = await _post('/sel/progress/$childId/complete', {
+      'activityId': activityId,
+      if (durationSeconds != null) 'durationSeconds': durationSeconds,
+    });
     final wasAlreadyCompleted =
         (json as Map<String, dynamic>)['wasAlreadyCompleted'] as bool? ?? false;
     return !wasAlreadyCompleted;

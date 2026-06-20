@@ -123,6 +123,9 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   Future<bool> _onLevelTap(int index) async {
     if (index >= _slugs.length) return false;
 
+    // Time the child spends in the pushed game → reported to the parent
+    // progress dashboard when the level is completed.
+    final openedAt = DateTime.now();
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => MathLoadingTransition(child: _builderAt(index)()),
@@ -130,6 +133,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
     );
 
     if (completed != true) return false;
+    final durationSeconds = DateTime.now().difference(openedAt).inSeconds;
 
     // Optimistically mark this level (and unlock the next) immediately so
     // the level map updates without waiting on the network.
@@ -170,7 +174,9 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
       final actId = p?.activityId ?? slug;
       // Fire-and-forget — the optimistic update above already reflects the
       // new state; reconcile with the backend in the background.
-      unawaited(_mathService.completeActivity(_childId!, actId).then((_) {
+      unawaited(_mathService
+          .completeActivity(_childId!, actId, durationSeconds: durationSeconds)
+          .then((_) {
         if (mounted) _loadProgress();
       }).catchError((_) {
         // Ignore network errors — progress will reconcile on next load.

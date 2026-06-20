@@ -65,11 +65,16 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
     await _controller.play();
   }
 
+  /// When the child opened this scene — reported as time spent to the parent
+  /// progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: 'calm-down',
       onBackToHome: () => backToFeelingsHome(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 

@@ -45,6 +45,10 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
   bool _isVibrating = false;
   bool _hasVibrator = false;
 
+  /// When the child opened this letter — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   @override
   void initState() {
     super.initState();
@@ -245,6 +249,7 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
       gameActivityId: 'letter_tracing',
       domainId: LearningDomains.physicalFineMotor,
       title: 'අකුරු තීරණය',
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 

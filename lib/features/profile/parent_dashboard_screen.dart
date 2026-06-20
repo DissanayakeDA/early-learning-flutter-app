@@ -5,6 +5,7 @@ import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import 'add_child_screen.dart';
+import 'child_progress_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import '../chat/presentation/screens/notifications_screen.dart';
 import '../screen_time/presentation/screen_time_settings_screen.dart';
@@ -101,6 +102,18 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
     );
   }
 
+  /// Opens the per-child progress report (play counts + time per activity).
+  void _openProgress() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChildProgressScreen(
+          authService: _authService,
+          initialChildId: _activeChildId,
+        ),
+      ),
+    );
+  }
+
   Future<void> _addChild() async {
     if (_busy) return;
     final l = AppLocalizations.of(context)!;
@@ -192,6 +205,10 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         onSwitchChild: () {
           Navigator.of(context).pop();
           _switchChild();
+        },
+        onProgress: () {
+          Navigator.of(context).pop();
+          _openProgress();
         },
         onScreenTime: () {
           Navigator.of(context).pop();
@@ -374,6 +391,14 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         ),
         const SizedBox(height: 12),
         _ActionTile(
+          icon: Icons.insights_rounded,
+          color: _T.primary,
+          title: 'ප්‍රගතිය',
+          subtitle: 'සෙල්ලම් කළ වාර ගණන සහ කාලය බලන්න (Progress)',
+          onTap: _openProgress,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
           icon: Icons.timelapse_rounded,
           color: _T.accent,
           title: 'තිර කාලය',
@@ -432,6 +457,7 @@ class _SideNav extends StatelessWidget {
     required this.onDashboard,
     required this.onAddChild,
     required this.onSwitchChild,
+    required this.onProgress,
     required this.onScreenTime,
     required this.onLogout,
   });
@@ -440,6 +466,7 @@ class _SideNav extends StatelessWidget {
   final VoidCallback onDashboard;
   final VoidCallback onAddChild;
   final VoidCallback onSwitchChild;
+  final VoidCallback onProgress;
   final VoidCallback onScreenTime;
   final VoidCallback onLogout;
 
@@ -512,6 +539,11 @@ class _SideNav extends StatelessWidget {
             icon: Icons.swap_horiz_rounded,
             label: l.switchChild,
             onTap: onSwitchChild,
+          ),
+          _NavItem(
+            icon: Icons.insights_rounded,
+            label: 'ප්‍රගතිය',
+            onTap: onProgress,
           ),
           _NavItem(
             icon: Icons.timelapse_rounded,

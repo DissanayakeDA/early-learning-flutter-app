@@ -26,6 +26,10 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   StreamSubscription<void>? _audioCompleteSub;
   bool _completionSynced = false;
 
+  /// When the child opened this story — used to report reading time to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   late final List<_BookPage> _pages = _buildPages();
 
   @override
@@ -142,6 +146,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
         gameActivityId: widget.story.id,
         domainId: LearningDomains.communicationLanguage,
         title: widget.story.title,
+        durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
       );
     }
   }

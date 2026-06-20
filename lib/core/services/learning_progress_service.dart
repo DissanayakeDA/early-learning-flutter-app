@@ -30,6 +30,7 @@ class LearningProgressService {
     required String domainId,
     required String title,
     int score = 1,
+    int? durationSeconds,
   }) async {
     final token = await _authService.readToken();
     await _client
@@ -44,6 +45,7 @@ class LearningProgressService {
             'domainId': domainId,
             'title': title,
             'score': score,
+            if (durationSeconds != null) 'durationSeconds': durationSeconds,
           }),
         )
         .timeout(ApiConfig.timeout);
@@ -61,6 +63,7 @@ Future<void> recordLearningCompletion({
   required String domainId,
   required String title,
   int score = 1,
+  int? durationSeconds,
   AuthService? authService,
   LearningProgressService? service,
 }) async {
@@ -75,6 +78,7 @@ Future<void> recordLearningCompletion({
       domainId: domainId,
       title: title,
       score: score,
+      durationSeconds: durationSeconds,
     );
   } catch (_) {
     // Ignore — a sync failure must not affect gameplay.

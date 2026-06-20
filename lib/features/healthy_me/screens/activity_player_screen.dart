@@ -26,6 +26,10 @@ class ActivityPlayerScreen extends StatefulWidget {
 class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
   bool _showCelebration = false;
 
+  /// When the child opened this activity — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _onGameFinished() {
     setState(() {
       _showCelebration = true;
@@ -155,6 +159,8 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
                     gameActivityId: widget.activity.id,
                     domainId: LearningDomains.healthSafety,
                     title: widget.activity.title,
+                    durationSeconds:
+                        DateTime.now().difference(_startedAt).inSeconds,
                   );
                   widget.onCompleted();
                   Navigator.of(context).pop();

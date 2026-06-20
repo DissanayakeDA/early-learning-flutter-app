@@ -41,6 +41,10 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
   int? _selectedOption;
   bool _answeredCorrectly = false;
 
+  /// When the current habit started — reset per habit so the parent progress
+  /// dashboard gets per-habit time spent (not the whole-session total).
+  late DateTime _habitStartedAt;
+
   GoodHabitModel get _habit => goodHabits[_index];
   bool get _isLast => _index == goodHabits.length - 1;
 
@@ -48,6 +52,7 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+    _habitStartedAt = DateTime.now();
     _loadVideo();
   }
 
@@ -99,6 +104,7 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
         gameActivityId: _habit.id,
         domainId: _habitDomains[_habit.id] ?? LearningDomains.psed,
         title: _habit.title.of(context),
+        durationSeconds: DateTime.now().difference(_habitStartedAt).inSeconds,
       );
     }
   }
@@ -113,6 +119,7 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
       _selectedOption = null;
       _answeredCorrectly = false;
     });
+    _habitStartedAt = DateTime.now();
     _loadVideo();
   }
 
