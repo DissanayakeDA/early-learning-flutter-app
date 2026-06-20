@@ -15,6 +15,8 @@ import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../chat/presentation/screens/chat_list_screen.dart';
 import '../letter_practice/presentation/screens/letter_practice_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
+import '../pre_reading/presentation/screens/pre_reading_entry_screen.dart';
+import '../fine_motor/presentation/screens/fine_motor_entry_screen.dart';
 import '../numeracy/screens/numeracy_age_selection_screen.dart';
 import '../profile/profile_screen.dart';
 import '../settings/settings_screen.dart';
@@ -243,6 +245,20 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         ),
                         onLittleExplorer: () => _open(
                           const LittleExplorerMapScreen(),
+                          landscape: false,
+                        ),
+                        onPreReading: () => _open(
+                          PreReadingEntryScreen(
+                            languageCode:
+                                Localizations.localeOf(context).languageCode,
+                          ),
+                          landscape: false,
+                        ),
+                        onFineMotor: () => _open(
+                          FineMotorEntryScreen(
+                            languageCode:
+                                Localizations.localeOf(context).languageCode,
+                          ),
                           landscape: false,
                         ),
                       ),
@@ -591,6 +607,8 @@ class _ActivityGrid extends StatelessWidget {
     required this.onFeelings,
     required this.onAdventure,
     required this.onLittleExplorer,
+    required this.onPreReading,
+    required this.onFineMotor,
   });
 
   final VoidCallback onStories;
@@ -600,6 +618,8 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onFeelings;
   final VoidCallback onAdventure;
   final VoidCallback onLittleExplorer;
+  final VoidCallback onPreReading;
+  final VoidCallback onFineMotor;
 
   @override
   Widget build(BuildContext context) {
@@ -676,6 +696,25 @@ class _ActivityGrid extends StatelessWidget {
           delayMs: 840,
           onTap: onLittleExplorer,
         ),
+      // ── Merged BrightSteps modules ──────────────────────────────────────
+      _ActivityTile(
+        emoji: '📚',
+        title: 'පෙර කියවීම',
+        subtitle: 'හඬ • රූප • කතාව',
+        colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+        phase: 4.0,
+        delayMs: 960,
+        onTap: onPreReading,
+      ),
+      _ActivityTile(
+        emoji: '✋',
+        title: 'අත හුරු කරමු',
+        subtitle: 'ඇඟිලි • රේඛා • රටා',
+        colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
+        phase: 4.5,
+        delayMs: 1080,
+        onTap: onFineMotor,
+      ),
     ];
 
     return GridView.count(
