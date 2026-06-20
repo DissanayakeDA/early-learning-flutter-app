@@ -269,6 +269,147 @@ final List<ExplorerZone> littleExplorerZones = [
   ),
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // 1.5 Animal Body Parts — සතුන් හඳුනා ගැනීමු
+  // ═══════════════════════════════════════════════════════════════════════════
+  ExplorerZone(
+    id: 'animal_body_parts',
+    title: _t('සතුන් හඳුනා ගැනීමු',
+        ta: 'விலங்குகளை அறிவோம்', en: 'Learn About Animals'),
+    englishTitle: 'Learn About Animals',
+    icon: '🐝',
+    color: 0xFFF9A825,
+    description: _t(
+      'සතුන්ගේ ශරීර කොටස් හඳුනාගෙන ඒවා ගැන ඉගෙන ගනිමු.',
+      ta: 'விலங்குகளின் உடல் பாகங்களை அறிந்து அவற்றைப் பற்றி கற்போம்.',
+      en: 'Let\'s learn about animal body parts and what they do.',
+    ),
+    activities: [
+      ExplorerActivity(
+        id: 'bee_body_parts',
+        title: _t('මී මැස්සා',
+            ta: 'தேனீ', en: 'Bee'),
+        description: _t(
+          'මී මැස්සාගේ ශරීර කොටස් ගැන ඉගෙන ගනිමු.',
+          ta: 'தேனீயின் உடல் பாகங்களைப் பற்றி கற்போம்.',
+          en: 'Let\'s learn about the bee\'s body parts.',
+        ),
+        type: ExplorerActivityType.animalExploration,
+        prompt: _t(
+          'මී මැස්සාගේ ශරීර කොටස් මත ඔබන්න.',
+          ta: 'தேனீயின் உடல் பாகங்களை தொடுங்கள்.',
+          en: 'Tap on the bee\'s body parts.',
+        ),
+        learningArea: 'Environmental Exploration',
+        subArea: 'Animal Body Parts',
+        evidenceTypes: ['observation'],
+        requiresAdult: false,
+        videoPaths: [],
+        data: {
+          'animalId': 'bee',
+          'videoPath': 'assets/images/hurt-animals/bee-gif.mp4',
+          'introAudioPath': 'assets/images/hurt-animals/bee.mp3',
+          'hotspots': [
+            {
+              'id': 'wings',
+              'label': _t('පියාපත්', ta: 'இறக்கைகள்', en: 'Wings'),
+              'x': 0.62,
+              'y': 0.15,
+              'audioPath': 'assets/images/hurt-animals/wings.mp3',
+            },
+            {
+              'id': 'antenna',
+              'label': _t('ඇන්ටෙනා', ta: 'உணர்கொம்பு', en: 'Antenna'),
+              'x': 0.42,
+              'y': 0.08,
+              'audioPath': 'assets/images/hurt-animals/antena-help.mp3',
+            },
+            {
+              'id': 'stinger',
+              'label': _t('කටුව', ta: 'கொடுக்கு', en: 'Stinger'),
+              'x': 0.73,
+              'y': 0.53,
+              'audioPaths': [
+                'assets/images/hurt-animals/kaduwa.mp3',
+                'assets/images/hurt-animals/warn.mp3',
+              ],
+            },
+          ],
+        },
+      ),
+      ExplorerActivity(
+        id: 'rat_body_parts',
+        title: _t('මී යා',
+            ta: 'எலி', en: 'Rat'),
+        description: _t(
+          'මී යාගේ ශරීර කොටස් ගැන ඉගෙන ගනිමු.',
+          ta: 'எலியின் உடல் பாகங்களைப் பற்றி கற்போம்.',
+          en: 'Let\'s learn about the rat\'s body parts.',
+        ),
+        type: ExplorerActivityType.animalExploration,
+        prompt: _t(
+          'මී යාගේ ශරීර කොටස් මත ඔබන්න.',
+          ta: 'எலியின் உடல் பாகங்களை தொடுங்கள்.',
+          en: 'Tap on the rat\'s body parts.',
+        ),
+        learningArea: 'Environmental Exploration',
+        subArea: 'Animal Body Parts',
+        evidenceTypes: ['observation'],
+        requiresAdult: false,
+        videoPaths: [],
+        data: {
+          'animalId': 'rat',
+          'videoPath': 'assets/images/hurt-animals/rat-gif.mp4',
+          'introAudioPath': 'assets/images/hurt-animals/rat.mp3',
+          'introAudioPathTa': 'assets/images/hurt-animals/tamil/rat.mp4',
+          'introAudioPathEn': 'assets/images/hurt-animals/english/rat.mp4',
+          'hotspots': [
+            {
+              'id': 'nose',
+              'label': _t('නාසය', ta: 'மூக்கு', en: 'Nose'),
+              'x': 0.50,
+              'y': 0.48,
+              'audioPath': 'assets/images/hurt-animals/rat-nose.mp3',
+              'audioPathTa': 'assets/images/hurt-animals/tamil/rat-nose.mp4',
+              'audioPathEn': 'assets/images/hurt-animals/english/rat-nose.mp4',
+              'trimEndMs': 500,
+            },
+            {
+              'id': 'waligaya',
+              'label': _t('වලිගය', ta: 'வால்', en: 'Tail'),
+              'x': 0.18,
+              'y': 0.72,
+              'audioPath': 'assets/images/hurt-animals/rat-waligaya.mp3',
+              'audioPathTa': 'assets/images/hurt-animals/tamil/rat-waligaya.mp4',
+              'audioPathEn': 'assets/images/hurt-animals/english/rat-waligaya.mp4',
+            },
+            {
+              'id': 'leg',
+              'label': _t('පාද', ta: 'கால்', en: 'Leg'),
+              'x': 0.60,
+              'y': 0.82,
+              'audioPath': 'assets/images/hurt-animals/rat-legs.mp3',
+              'audioPathTa': 'assets/images/hurt-animals/tamil/rat-legs.mp4',
+              'audioPathEn': 'assets/images/hurt-animals/english/rat-legs.mp4',
+            },
+            {
+              'id': 'ear',
+              'label': _t('කන', ta: 'காது', en: 'Ear'),
+              'x': 0.62,
+              'y': 0.18,
+              'audioPath': 'assets/images/hurt-animals/rat-ear.mp3',
+              'audioPathTa': 'assets/images/hurt-animals/tamil/rat-ear.mp4',
+              'audioPathEn': 'assets/images/hurt-animals/english/rat-ear.mp4',
+            },
+          ],
+          'completionAudioPath': 'assets/images/hurt-animals/rat-warn.mp3',
+          'completionAudioPathTa': 'assets/images/hurt-animals/tamil/rat-warn.mp4',
+          'completionAudioPathEn': 'assets/images/hurt-animals/english/rat-warn.mp4',
+        },
+      ),
+    ],
+  ),
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // 2. Weather Watcher
   // ═══════════════════════════════════════════════════════════════════════════
   ExplorerZone(
