@@ -210,11 +210,16 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     }
   }
 
+  /// When the child opened this scene — reported as time spent to the parent
+  /// progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: widget.activityId,
       onBackToHome: () => _goBack(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 

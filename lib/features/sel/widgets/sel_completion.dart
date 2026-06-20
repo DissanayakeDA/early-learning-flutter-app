@@ -15,6 +15,7 @@ Future<void> awardSelHeartPoints(
   BuildContext context, {
   required String activityId,
   required VoidCallback onBackToHome,
+  int? durationSeconds,
 }) async {
   final authService = AuthService();
   final selService = SelService();
@@ -23,7 +24,11 @@ Future<void> awardSelHeartPoints(
     final childId = await authService.activeChildId();
     if (childId == null) return true;
     try {
-      return await selService.completeActivity(childId, activityId);
+      return await selService.completeActivity(
+        childId,
+        activityId,
+        durationSeconds: durationSeconds,
+      );
     } catch (_) {
       // Ignore — points sync failure shouldn't affect the celebration.
       return true;

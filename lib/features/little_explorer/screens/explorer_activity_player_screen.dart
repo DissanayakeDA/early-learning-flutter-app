@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import 'dart:math' as math;
 
 import '../../../core/localization/localized_text.dart';
+import '../../../core/services/learning_progress_service.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../widgets/explorer_background.dart';
@@ -39,6 +40,10 @@ class _ExplorerActivityPlayerScreenState
   bool _completed = false;
   bool _speaking = false;
   int _videoIndex = 0;
+
+  /// When the child opened this activity — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
   late _ActivityPhase _phase;
   late final FlutterTts _tts;
   final _animalKey = GlobalKey<AnimalExplorationActivityState>();
@@ -255,6 +260,18 @@ class _ExplorerActivityPlayerScreenState
 
   void _finish() {
     widget.activity.isCompleted = true;
+    // Sub-area "Inquiring Mind" rolls up to Inquiry; everything else to
+    // Understanding the World (matches the backend tracked-activity catalog).
+    final domainId = widget.activity.subArea == 'Inquiring Mind'
+        ? LearningDomains.inquiry
+        : LearningDomains.understandingWorld;
+    recordLearningCompletion(
+      source: 'little_explorer',
+      gameActivityId: widget.activity.id,
+      domainId: domainId,
+      title: widget.activity.title.of(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
+    );
     Navigator.of(context).pop();
   }
 }

@@ -120,6 +120,9 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   Future<bool> _onZoneTap(int index) async {
     if (index >= _slugs.length) return false;
 
+    // Time the child spends in the pushed game → reported to the parent
+    // progress dashboard when the zone is completed.
+    final openedAt = DateTime.now();
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
         builder: (_) => MathLoadingTransition(child: _builderAt(index)()),
@@ -127,6 +130,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     );
 
     if (completed != true) return false;
+    final durationSeconds = DateTime.now().difference(openedAt).inSeconds;
 
     // Optimistically mark this zone (and unlock the next) immediately so
     // the level map updates without waiting on the network.
@@ -165,7 +169,9 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
             orElse: () => null,
           );
       final actId = p?.activityId ?? slug;
-      unawaited(_mathService.completeActivity(_childId!, actId).then((_) {
+      unawaited(_mathService
+          .completeActivity(_childId!, actId, durationSeconds: durationSeconds)
+          .then((_) {
         if (mounted) _loadProgress();
       }).catchError((e, st) {
         debugPrint('[Age45] completeActivity FAILED for $actId: $e\n$st');
