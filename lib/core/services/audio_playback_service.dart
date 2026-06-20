@@ -7,7 +7,7 @@ final audioPlaybackProvider = Provider<AudioPlaybackService>((ref) {
 
 class AudioPlaybackService {
   final AudioPlayer _player = AudioPlayer();
-  
+
   Stream<void> get onPlayerComplete => _player.onPlayerComplete;
 
   /// Plays an audio file from the assets directory (e.g., 'audio/story_01/prompt.mp3')
@@ -16,17 +16,33 @@ class AudioPlaybackService {
       await _player.stop();
       // audioplayers expects path relative to 'assets/' by default with AssetSource
       // If passing 'assets/audio/voice.mp3', we should pass 'audio/voice.mp3'
-      final relativePath = assetPath.startsWith('assets/') 
-          ? assetPath.replaceFirst('assets/', '') 
+      final relativePath = assetPath.startsWith('assets/')
+          ? assetPath.replaceFirst('assets/', '')
           : assetPath;
+      await _player.setAudioContext(AudioContext(
+        iOS: AudioContextIOS(
+          options: {AVAudioSessionOptions.mixWithOthers},
+        ),
+        android: AudioContextAndroid(
+          audioFocus: AndroidAudioFocus.none,
+        ),
+      ));
       await _player.play(AssetSource(relativePath));
     } catch (e) {
       print("Error playing audio: $e");
     }
   }
-  
+
   Future<void> stop() async {
     await _player.stop();
+  }
+
+  Future<void> pause() async {
+    await _player.pause();
+  }
+
+  Future<void> resume() async {
+    await _player.resume();
   }
 
   void dispose() {

@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../avurudu_node_painters.dart';
 
 // 🎆 Grand Finale — shown when ALL 13 Avurudu activities are completed
@@ -51,6 +52,7 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
     // Trophy entrance
     _trophyCtrl = AnimationController(
@@ -131,6 +133,7 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
     _badgesCtrl.dispose();
     _titleCtrl.dispose();
     _buttonCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 

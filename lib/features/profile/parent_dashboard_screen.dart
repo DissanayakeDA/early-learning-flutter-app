@@ -9,6 +9,7 @@ import 'child_progress_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import '../chat/presentation/screens/notifications_screen.dart';
 import '../screen_time/presentation/screen_time_settings_screen.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 
 /// Professional, commercial-style dashboard for PARENT accounts.
 ///
@@ -213,6 +214,16 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         onScreenTime: () {
           Navigator.of(context).pop();
           _openScreenTime();
+        },
+        onChat: () {
+          Navigator.of(context).pop();
+          if (_user != null) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatListScreen(currentUser: _user!),
+              ),
+            );
+          }
         },
         onLogout: () {
           Navigator.of(context).pop();
@@ -459,6 +470,7 @@ class _SideNav extends StatelessWidget {
     required this.onSwitchChild,
     required this.onProgress,
     required this.onScreenTime,
+    required this.onChat,
     required this.onLogout,
   });
 
@@ -468,6 +480,7 @@ class _SideNav extends StatelessWidget {
   final VoidCallback onSwitchChild;
   final VoidCallback onProgress;
   final VoidCallback onScreenTime;
+  final VoidCallback onChat;
   final VoidCallback onLogout;
 
   @override
@@ -549,6 +562,11 @@ class _SideNav extends StatelessWidget {
             icon: Icons.timelapse_rounded,
             label: 'තිර කාලය',
             onTap: onScreenTime,
+          ),
+          _NavItem(
+            icon: Icons.chat_bubble_rounded,
+            label: 'Chat / කතාබස්',
+            onTap: onChat,
           ),
           const Spacer(),
           const Divider(height: 1, color: _T.line),

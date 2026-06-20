@@ -1,5 +1,7 @@
-import 'dart:math' show cos, sin;
+﻿import 'dart:math' show cos, sin;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -30,9 +32,10 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      final actualPath = path == 'audio/themes/avurudu_prep_wrong_color.mp3'
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_prep_wrong_color.mp3'
           ? 'audio/wrong.mp3'
-          : path;
+          : resolvedPath;
       await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -127,6 +130,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     _playPrompt();
 
     _brainBounce = AnimationController(
@@ -198,6 +202,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     _brushAnimCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -681,6 +686,20 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFFE65100),
+      actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_prep_prompt.mp4'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -1063,7 +1082,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                   child: Text(
 _speechText,
                                     style: TextStyle(
-                                      fontSize: 13,
+                                      fontSize: 10,
                                       fontWeight: FontWeight.w700,
                                       color: isCompleted
                                           ? Colors.green[800]

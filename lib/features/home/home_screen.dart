@@ -273,18 +273,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                   onToggle: _toggleMenu,
                   onProfile: () => _openFromMenu(const ProfileScreen()),
                   onSettings: () => _openFromMenu(const SettingsScreen()),
-                  onChat: () => _openFromMenu(
-                    ChatListScreen(
-                      currentUser: _currentUser ?? AuthUser(
-                        id: 'dummy',
-                        name: _childName.isNotEmpty ? _childName : 'Parent',
-                        email: 'demo@example.com',
-                        role: 'PARENT',
-                      ),
-                    ),
-                  ),
                   onAdmin: () => _openFromMenu(const ContentAdminScreen()),
-
                 ),
               ),
             ),
@@ -307,7 +296,6 @@ class _CornerMenu extends StatelessWidget {
     required this.onToggle,
     required this.onProfile,
     required this.onSettings,
-    required this.onChat,
     required this.onAdmin,
   });
 
@@ -316,7 +304,6 @@ class _CornerMenu extends StatelessWidget {
   final VoidCallback onToggle;
   final VoidCallback onProfile;
   final VoidCallback onSettings;
-  final VoidCallback onChat;
   final VoidCallback onAdmin;
 
 
@@ -378,13 +365,6 @@ class _CornerMenu extends StatelessWidget {
                         label: l.menuAccount,
                         colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
                         onTap: onProfile,
-                      ),
-                      const SizedBox(height: 10),
-                      _MenuAction(
-                        icon: Icons.chat_bubble_rounded,
-                        label: 'Chat',
-                        colors: const [Color(0xFFFFA726), Color(0xFFF57C00)],
-                        onTap: onChat,
                       ),
                       const SizedBox(height: 10),
                       _MenuAction(

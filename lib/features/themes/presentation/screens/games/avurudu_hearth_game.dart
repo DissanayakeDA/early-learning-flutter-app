@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
@@ -29,9 +30,10 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      final actualPath = path == 'audio/themes/avurudu_sort_wrong.mp3'
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_sort_wrong.mp3'
           ? 'audio/wrong.mp3'
-          : path;
+          : resolvedPath;
       await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -79,6 +81,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     _initGame();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _playAudio('audio/themes/avurudu_sort_prompt.mp3');
@@ -143,6 +146,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _audioPlayer.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -359,6 +363,20 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF5D4037),
+      actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_sort_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -449,7 +467,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                               child: Text(
 _speechText,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   color: _showError
                                       ? Colors.red[850]
@@ -527,7 +545,7 @@ _speechText,
                                       '📦 වර්ග කිරීමට ඇති දෑ',
                                       style: TextStyle(
                                         color: Colors.white70,
-                                        fontSize: 11,
+                                        fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -759,7 +777,7 @@ _speechText,
                   child: Text(
                     item['label'] as String,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 10,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFFE65100),
                     ),
@@ -833,6 +851,7 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
     _bounceCtrl = AnimationController(
       vsync: this,
@@ -875,6 +894,7 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
   void dispose() {
     _bounceCtrl.dispose();
     _shakeCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
@@ -8,9 +9,36 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/tappable_shape_object.dart';
 import 'shape_house_level_list_screen.dart';
 import '../widgets/math_header_bar.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
+
+const _kInstructionText = LocalizedText(
+  'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.',
+  ta: 'படத்தில் 3 வட்டங்களைக் கண்டுபிடித்துத் தேர்ந்தெடுங்கள்.',
+  en: 'Find and select 3 circles in the picture.',
+);
+const _kCorrectText = LocalizedText(
+  'හොඳයි! දිගටම හොයමු.',
+  ta: 'நன்று! தொடர்ந்து கண்டுபிடிப்போம்.',
+  en: 'Good! Keep searching.',
+);
+const _kCompletedText = LocalizedText(
+  'හරිම හොඳයි! ඔයා රවුම් තුනම හොයාගත්තා.',
+  ta: 'மிகவும் நன்று! மூன்று வட்டங்களையும் கண்டுபிடித்தீர்கள்.',
+  en: 'Very good! You found all three circles.',
+);
+const _kWrongText = LocalizedText(
+  'තව වරක් බලමු. රවුම් හැඩය හොයමු.',
+  ta: 'மீண்டும் பாருங்கள். வட்ட வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: "Let's look again. Find the round shape.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🔍 රවුම් හොයමු',
+  ta: '🔍 வட்டங்களைக் கண்டுபிடிப்போம்',
+  en: '🔍 Find Circles',
+);
 
 class _HuntObject {
   const _HuntObject(
@@ -52,7 +80,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
 
   bool _completed = false;
   bool _showNextArrow = false;
-  String _subtitle = 'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -81,12 +109,12 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
       GameSounds.correct();
       setState(() {
         _selected.add(obj.id);
-        _subtitle = 'හොඳයි! දිගටම හොයමු.';
+        _subtitle = _kCorrectText.current;
       });
       if (_selected.length == _kTargetCount) {
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් තුනම හොයාගත්තා.';
+          _subtitle = _kCompletedText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _showRewardPopup();
@@ -95,7 +123,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
       _attempt.recordTap(false);
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
+        _subtitle = _kWrongText.current;
       });
     }
   }
@@ -133,7 +161,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
       _attempt.wrongTaps = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
   }
@@ -157,7 +185,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                        title: '🔍 රවුම් හොයමු',
+                        title: _kHeaderTitle.current,
                         accentColor: _kThemeColor,
                       ),
                       const SizedBox(height: 8),
@@ -175,6 +203,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                             borderColor: _kThemeColor,
                             padding: const EdgeInsets.symmetric(
                                 vertical: 20, horizontal: 12),
+                            onReplayVoice: () => MathDub.roundShapeQuiz(),
                             child: LayoutBuilder(
                               builder: (context, sceneConstraints) {
                                 final double w = sceneConstraints.maxWidth;

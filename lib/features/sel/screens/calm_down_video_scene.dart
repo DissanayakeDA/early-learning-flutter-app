@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/sel_completion.dart';
 
@@ -23,8 +24,12 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
-    _controller = VideoPlayerController.asset(
-        'assets/images/math-func/videos/breathing.mp4')
+    final videoPath = AppLanguageScope.code == 'en'
+        ? 'assets/images/math-func/videos/englsih/breathing.mp4'
+        : AppLanguageScope.code == 'ta'
+            ? 'assets/images/math-func/videos/tamil/breathing.mp4'
+            : 'assets/images/math-func/videos/breathing.mp4';
+    _controller = VideoPlayerController.asset(videoPath)
       ..initialize().then((_) {
         // Ensure the first frame is shown after the video is initialized
         setState(() {});

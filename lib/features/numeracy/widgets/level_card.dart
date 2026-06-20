@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import 'math_theme.dart';
 
 class LevelCard extends StatelessWidget {
@@ -93,7 +94,7 @@ class LevelCard extends StatelessWidget {
                   elevation: 3,
                 ),
                 onPressed: onStart,
-                child: const Text('ආරම්භ කරමු'),
+                child: Text(LocalizedText('ආරම්භ කරමු', ta: 'தொடங்குவோம்', en: "Let's start").current),
               ),
             ),
           ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../auth/data/services/auth_service.dart';
+import '../../numeracy/widgets/math_dub.dart';
 import '../data/services/sel_service.dart';
 import 'sel_reward_popup.dart';
 
@@ -35,6 +36,8 @@ Future<void> awardSelHeartPoints(
   }();
 
   if (!context.mounted) return;
+
+  MathDub.activityComplete();
 
   await SelRewardPopup.show(
     context,

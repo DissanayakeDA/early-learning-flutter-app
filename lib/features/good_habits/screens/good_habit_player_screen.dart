@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/services/learning_progress_service.dart';
+import '../../../core/localization/localized_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
 import '../models/good_habit_model.dart';
@@ -58,7 +59,7 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
 
   void _loadVideo() {
     _controller?.dispose();
-    final controller = VideoPlayerController.asset(_habit.videoPath);
+    final controller = VideoPlayerController.asset(_habit.videoPath.current);
     _controller = controller;
     controller
       ..initialize().then((_) {
