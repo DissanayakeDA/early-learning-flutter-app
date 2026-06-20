@@ -220,7 +220,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
         source: 'stories',
         gameActivityId: widget.story.id,
         domainId: LearningDomains.communicationLanguage,
-        title: widget.story.title,
+        title: widget.story.title.of(context),
         durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
       );
     }
