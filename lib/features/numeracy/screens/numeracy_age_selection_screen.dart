@@ -15,9 +15,7 @@ import '../../../core/utils/title_audio.dart';
 
 const _kHeaderTitle = LocalizedText('මට්ටම තෝරන්න', ta: 'நிலையைத் தேர்ந்தெடுங்கள்', en: 'Choose Your Level');
 const _kLevel1Title = LocalizedText('පළමු වටය', ta: 'நிலை 1', en: 'Level 1');
-const _kLevel1Subtitle = LocalizedText('පුංචි ඉගෙනුම් ක්‍රීඩා', ta: 'சிறிய கற்றல் விளையாட்டுகள்', en: 'Little learning games');
 const _kLevel2Title = LocalizedText('දෙවන වටය', ta: 'நிலை 2', en: 'Level 2');
-const _kLevel2Subtitle = LocalizedText('තවත් අභියෝගාත්මක ක්‍රීඩා', ta: 'மேலும் சவாலான விளையாட்டுகள்', en: 'More challenging games');
 const _kLockedText = LocalizedText(
   'පළමු වටය සම්පූර්ණ කර දෙවන වටය අගුළු හරින්න! 🔒',
   ta: 'நிலை 1 முடித்து நிலை 2 திறக்கவும்! 🔒',
@@ -115,12 +113,11 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          SvgPicture.asset(
-            'assets/images/math-func/agesel-bg.svg',
+          Image.asset(
+            'assets/images/icons/home_page/background.jpeg',
             fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-            placeholderBuilder: (_) =>
-                const ColoredBox(color: Color(0xFF8FD0F0)),
+            width: double.infinity,
+            height: double.infinity,
           ),
           DecoratedBox(
             decoration: BoxDecoration(
@@ -185,17 +182,17 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     final card = first
         ? _buildLevelCard(
             title: _kLevel1Title.current,
-            subtitle: _kLevel1Subtitle.current,
             primary: const Color(0xFFFF9A3D),
             accent: const Color(0xFFFFC861),
+            imageAsset: 'assets/images/icons/age_selection/Level1.png',
             onTap: _navigateToLevel1,
             locked: false,
           )
         : _buildLevelCard(
             title: _kLevel2Title.current,
-            subtitle: _kLevel2Subtitle.current,
             primary: const Color(0xFF7C6FE8),
             accent: const Color(0xFF67B0EC),
+            imageAsset: 'assets/images/icons/age_selection/Level2.png',
             onTap: _navigateToLevel2,
             locked: !_level2Unlocked,
           );
@@ -221,9 +218,9 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   Widget _buildLevelCard({
     required String title,
-    required String subtitle,
     required Color primary,
     required Color accent,
+    required String imageAsset,
     required VoidCallback onTap,
     required bool locked,
   }) {
@@ -231,10 +228,9 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       color: Colors.transparent,
       child: InkWell(
         borderRadius: BorderRadius.circular(28),
-        onTap: locked ? null : onTap,
+        onTap: onTap,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -256,49 +252,52 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               ),
             ],
           ),
-          child: Row(
+          child: Column(
             children: [
               Expanded(
-                child: Column(
+                child: Container(
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: locked
+                        ? ColorFiltered(
+                            colorFilter: const ColorFilter.mode(
+                                Colors.grey, BlendMode.saturation),
+                            child: Image.asset(imageAsset,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity),
+                          )
+                        : Image.asset(imageAsset,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity),
+                  ),
+                ),
+              ),
+              Padding(
+                padding:
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 14),
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (locked)
+                      Icon(Icons.lock_rounded,
+                          color: Colors.grey.shade600, size: 18),
+                    if (locked) const SizedBox(width: 6),
                     Text(
                       title,
                       style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.w900,
                         color: locked ? Colors.grey.shade600 : Colors.white,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: locked
-                            ? Colors.grey.shade500
-                            : Colors.white.withValues(alpha: 0.85),
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
                   ],
-                ),
-              ),
-              const SizedBox(width: 16),
-              Container(
-                width: 64,
-                height: 64,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: locked ? 0.3 : 0.25),
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: locked
-                      ? Icon(Icons.lock_rounded,
-                          color: Colors.grey.shade600, size: 32)
-                      : const Icon(Icons.play_arrow_rounded,
-                          color: Colors.white, size: 38),
                 ),
               ),
             ],

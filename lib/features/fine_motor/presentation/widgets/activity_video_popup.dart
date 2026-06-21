@@ -141,8 +141,6 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.play_arrow_rounded, color: Colors.white, size: 26),
-                      const SizedBox(width: 6),
                       Text(
                         Str.letsStart.l10n,
                         style: const TextStyle(

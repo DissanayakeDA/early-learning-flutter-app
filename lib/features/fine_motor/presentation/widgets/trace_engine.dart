@@ -741,3 +741,5 @@ class _TracePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _TracePainter old) => true;
 }
+
+
