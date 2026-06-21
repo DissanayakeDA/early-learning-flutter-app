@@ -160,11 +160,11 @@ class _GalleryHeader extends StatelessWidget {
                   padding:
                       const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF0D8B6F),
+                    color: const Color(0xFF5C6BC0),
                     borderRadius: BorderRadius.circular(28),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF0D8B6F).withValues(alpha: 0.35),
+                        color: const Color(0xFF5C6BC0).withValues(alpha: 0.35),
                         blurRadius: 12,
                         offset: const Offset(0, 4),
                       ),
@@ -196,13 +196,13 @@ class _GalleryHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
               decoration: BoxDecoration(
-                color: const Color(0xFF0D8B6F).withValues(alpha: 0.12),
+                color: const Color(0xFF5C6BC0).withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
                 '${allStories.length} ${tr(context, 'කතා', ta: 'கதைகள்', en: 'stories')}',
                 style: const TextStyle(
-                  color: Color(0xFF0D8B6F),
+                  color: Color(0xFF5C6BC0),
                   fontWeight: FontWeight.w800,
                   fontSize: 13,
                 ),
@@ -286,30 +286,29 @@ class _StoryCoverCard extends StatelessWidget {
                 ),
               ),
 
-              // Title + button at bottom, stacked for a clean fit on any card size
+              // Title at bottom-left
               Positioned(
                 left: 12,
-                right: 12,
-                bottom: 10,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      story.title.of(context),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        height: 1.3,
-                      ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 8),
-                    _ReadButton(onTap: () => _openBook(context)),
-                  ],
+                right: 50,
+                bottom: 12,
+                child: Text(
+                  story.title.of(context),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w800,
+                    height: 1.3,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                 ),
+              ),
+
+              // Circular read button at bottom-right
+              Positioned(
+                right: 10,
+                bottom: 10,
+                child: _ReadButton(onTap: () => _openBook(context)),
               ),
 
               // Theme chip at top
@@ -401,35 +400,23 @@ class _ReadButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        alignment: Alignment.center,
+        width: 36,
+        height: 36,
         decoration: BoxDecoration(
-          color: const Color(0xFF0D8B6F),
-          borderRadius: BorderRadius.circular(22),
+          color: const Color(0xFF5C6BC0),
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0D8B6F).withValues(alpha: 0.55),
+              color: const Color(0xFF5C6BC0).withValues(alpha: 0.55),
               blurRadius: 8,
               offset: const Offset(0, 3),
             ),
           ],
         ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            const Icon(Icons.menu_book_rounded, color: Colors.white, size: 14),
-            const SizedBox(width: 6),
-            Text(
-              tr(context, 'කියවමු', ta: 'படிப்போம்', en: 'Read'),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 12,
-                fontWeight: FontWeight.w900,
-                letterSpacing: 0.2,
-              ),
-            ),
-          ],
+        child: const Icon(
+          Icons.auto_stories_rounded,
+          color: Colors.white,
+          size: 18,
         ),
       ),
     );

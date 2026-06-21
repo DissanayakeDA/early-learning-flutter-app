@@ -101,8 +101,10 @@ flutter:
     - assets/audio/story_07/tamil/
     - assets/audio/story_08/
     - assets/audio/story_08/sinhala/
+    - assets/audio/story_08/tamil/
     - assets/audio/story_09/
     - assets/audio/story_09/sinhala/
+    - assets/audio/story_09/tamil/
     - assets/lottie/
     - assets/fonts/
     - assets/placeholders/
@@ -115,6 +117,7 @@ flutter:
     - assets/videos/storybook/handwash_steps_sequence/
     - assets/videos/good_habits/
     - assets/videos/good_habits/tamil/
+    - assets/videos/good_habits/english/
     - assets/videos/story_01/
     - assets/videos/story_02/
     - assets/videos/story_03/

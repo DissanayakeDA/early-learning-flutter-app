@@ -24,6 +24,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/wash_hands_before_eat.mp4',
       ta: 'assets/videos/good_habits/tamil/washing_hands_tamil.mp4',
+      en: 'assets/videos/good_habits/english/eat_much.mp4',
     ),
     storyIdea: LocalizedText(
       'පුංචි නෙතුම් කෑම කන්න යනවා. අම්මා කියනවා "මුලින්ම අත් සෝදමු." '
@@ -58,6 +59,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/brushing.mp4',
       ta: 'assets/videos/good_habits/tamil/brushing_teeth_tamil.mp4',
+      en: 'assets/videos/good_habits/english/brushing_teeth.mp4',
     ),
     storyIdea: LocalizedText(
       'පුංචි සෙනුලි රෑට නිදාගන්න යද්දී දත් මදිනවා. '
@@ -91,6 +93,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/arrange_toys.mp4',
       ta: 'assets/videos/good_habits/tamil/arrange_toys_tamil.mp4',
+      en: 'assets/videos/good_habits/english/store_toys.mp4',
     ),
     storyIdea: LocalizedText(
       'කවිඳු සෙල්ලම් කරලා toys හැමතැනම දාලා යන්න හදනවා. '
@@ -126,6 +129,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/say_thankyou.mp4',
       ta: 'assets/videos/good_habits/tamil/say_thankyou_tamil.mp4',
+      en: 'assets/videos/good_habits/english/say_thankyou.mp4',
     ),
     storyIdea: LocalizedText(
       'මිතුරියක් සදීට pencil එකක් දෙනවා. '
@@ -160,6 +164,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/requesting_for_toy.mp4',
       ta: 'assets/videos/good_habits/tamil/requesting_tamil.mp4',
+      en: 'assets/videos/good_habits/english/say_please.mp4',
     ),
     storyIdea: LocalizedText(
       'පුංචි මිනුල්ට ball එක ඕනේ. එයා "කරුණාකරලා ball එක දෙන්න" කියනවා. '
@@ -193,6 +198,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/use_dustbin.mp4',
       ta: 'assets/videos/good_habits/tamil/use_dustbin_tamil.mp4',
+      en: 'assets/videos/good_habits/english/put_trash_dustbin.mp4',
     ),
     storyIdea: LocalizedText(
       'සෙනුලි juice box එක බිමට දාන්න යනවා. '
@@ -226,6 +232,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/crossing_road.mp4',
       ta: 'assets/videos/good_habits/tamil/crossing_road_tamil.mp4',
+      en: 'assets/videos/good_habits/english/crossing_road.mp4',
     ),
     storyIdea: LocalizedText(
       'පුංචි දිනු මාර්ගය මාරුවෙන්න හදනවා. '
@@ -259,6 +266,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/playing_with_friends.mp4',
       ta: 'assets/videos/good_habits/tamil/playing_tamil.mp4',
+      en: 'assets/videos/good_habits/english/share.mp4',
     ),
     storyIdea: LocalizedText(
       'එක ball එකක් තියෙනවා. රිතු සහ කවිඳු එකට share කරලා සෙල්ලම් කරනවා.',
@@ -292,6 +300,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/telling_truth.mp4',
       ta: 'assets/videos/good_habits/tamil/saying_truth_tamil.mp4',
+      en: 'assets/videos/good_habits/english/telling_truth.mp4',
     ),
     storyIdea: LocalizedText(
       'පුංචි තරුක cup එක අහම්බෙන් වැටෙනවා. '
@@ -327,6 +336,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/donot_waste.mp4',
       ta: 'assets/videos/good_habits/tamil/eating_much_tamil.mp4',
+      en: 'assets/videos/good_habits/english/not_waste_food.mp4',
     ),
     storyIdea: LocalizedText(
       'නෙතුම් plate එකට ගොඩක් කෑම දාගන්න යනවා. '
@@ -364,6 +374,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/sleep_on_time.mp4',
       ta: 'assets/videos/good_habits/tamil/sleep_on_time_tamil.mp4',
+      en: 'assets/videos/good_habits/english/sleep_on_time.mp4',
     ),
     storyIdea: LocalizedText(
       'සඳුනි රෑට toys එක්ක තව සෙල්ලම් කරන්න හදනවා. '
@@ -397,6 +408,7 @@ const List<GoodHabitModel> goodHabits = [
     videoPath: LocalizedText(
       'assets/videos/good_habits/helping_parents.mp4',
       ta: 'assets/videos/good_habits/tamil/helping_parents_tamil.mp4',
+      en: 'assets/videos/good_habits/english/help_parents.mp4',
     ),
     storyIdea: LocalizedText(
       'පුංචි දිනු කුඩා towel එක fold කරලා අම්මාට උදව් කරනවා. '
