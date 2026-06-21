@@ -95,9 +95,15 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
           SafeArea(
             child: Column(
               children: [
-                HealthyHeaderBar(
-                  title: widget.module.sinhalaTitle,
-                  themeColor: themeColor,
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.white.withOpacity(0.5),
+                      child: const BackButton(),
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: LayoutBuilder(
@@ -170,33 +176,22 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                       ),
                       const SizedBox(height: 20),
                       // Styled Progress Bar Capsule
-                      Container(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.08),
-                              blurRadius: 4,
-                              offset: const Offset(0, 2),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: LinearProgressIndicator(
-                            value: widget.module.progress,
-                            minHeight: 14,
-                            backgroundColor: Colors.black.withOpacity(0.15),
-                            valueColor: const AlwaysStoppedAnimation<Color>(Colors.amber),
-                          ),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: LinearProgressIndicator(
+                          value: widget.module.progress,
+                          minHeight: 10,
+                          backgroundColor: Colors.white.withOpacity(0.28),
+                          valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 6),
                       Text(
-                        'ප්‍රගතිය: ${(widget.module.progress * 100).toInt()}%',
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
+                        'ප්‍රගතිය: ${(widget.module.progress * 100).toInt()}%  ⭐',
+                        style: TextStyle(
+                          color: Colors.white.withOpacity(0.92),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
                         ),
                       ),
                     ],
@@ -434,15 +429,6 @@ class _ActivityCardState extends State<_ActivityCard>
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                             color: Colors.black87,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.activity.description,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
-                            height: 1.3,
                           ),
                         ),
                       ],

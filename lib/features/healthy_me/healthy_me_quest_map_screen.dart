@@ -1,10 +1,12 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'data/healthy_me_data.dart';
 import 'models/health_module.dart';
 import 'screens/module_detail_screen.dart';
 import 'widgets/healthy_header_bar.dart';
-
+import '../../core/localization/tr.dart';
+import '../good_habits/screens/good_habits_library_screen.dart';
 class HealthyMeQuestMapScreen extends StatefulWidget {
   const HealthyMeQuestMapScreen({super.key});
 
@@ -13,13 +15,24 @@ class HealthyMeQuestMapScreen extends StatefulWidget {
       _HealthyMeQuestMapScreenState();
 }
 
-class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
+class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with SingleTickerProviderStateMixin {
   late List<HealthModule> _modules;
+  late AnimationController _floatController;
 
   @override
   void initState() {
     super.initState();
     _modules = healthyMeModules;
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _floatController.dispose();
+    super.dispose();
   }
 
   void _onModuleTap(HealthModule module) {
@@ -266,103 +279,27 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
           SafeArea(
             child: Column(
               children: [
-                const HealthyHeaderBar(
-                  title: 'සුවෙන් සිටිමු',
-                  themeColor: Color(0xFF0D8B6F),
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.white.withOpacity(0.5),
+                      child: const BackButton(),
+                    ),
+                  ),
                 ),
+                const _GoodHabitsBanner(),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
                 final isLandscape =
                     MediaQuery.of(context).orientation == Orientation.landscape;
 
-                // Glassmorphic Progress Card
-                final progressCard = ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                    child: Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.75),
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                            color: const Color(0xFFFFD54F).withOpacity(0.5),
-                            width: 2.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFFFD54F).withOpacity(0.1),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('🐰', style: TextStyle(fontSize: 54)),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Text(
-                                  'ආයුබෝවන් පැටියෝ! 🌟',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF5D4037),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'අපි සෙල්ලම් කරමින් නීරෝගීව හා ආරක්ෂිතව ඉන්න හැටි ඉගෙන ගනිමුද?',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF7D5A50),
-                                    height: 1.3,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
-                                Container(
-                                  decoration: BoxDecoration(
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.green.withOpacity(0.2),
-                                        blurRadius: 4,
-                                        spreadRadius: 1,
-                                      ),
-                                    ],
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: LinearProgressIndicator(
-                                      value: overallProgress,
-                                      minHeight: 10,
-                                      backgroundColor: Colors.white.withOpacity(0.5),
-                                      valueColor: const AlwaysStoppedAnimation<Color>(
-                                          Color(0xFF4CAF50)),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  'සම්පූර්ණ ප්‍රගතිය: $completedActivities/$totalActivities (${(overallProgress * 100).toInt()}%)',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF2E7D32),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                final progressCard = _HealthyBunnyBanner(
+                  completed: completedActivities,
+                  total: totalActivities,
+                  floatAnim: _floatController,
                 );
 
                 // Grid View Builder (Responsive Dynamic columns count)
@@ -418,51 +355,12 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                       Text(
                                         module.icon,
                                         style: TextStyle(
-                                          fontSize: module.sinhalaTitle.isEmpty ? 76 : 48,
+                                          fontSize: 68,
                                           color: module.isLocked
                                               ? Colors.grey.withOpacity(0.2)
                                               : null,
                                         ),
                                       ),
-                                      if (module.sinhalaTitle.isNotEmpty) ...[
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          module.sinhalaTitle,
-                                          textAlign: TextAlign.center,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w900,
-                                            color: theme.accentColor.darken(),
-                                          ),
-                                        ),
-                                      ],
-                                      if (module.sinhalaTitle.isNotEmpty && !module.isLocked) ...[
-                                        const SizedBox(height: 8),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(5),
-                                          child: LinearProgressIndicator(
-                                            value: module.progress,
-                                            minHeight: 8,
-                                            backgroundColor:
-                                                Colors.white.withOpacity(0.7),
-                                            valueColor: AlwaysStoppedAnimation<Color>(
-                                                theme.accentColor),
-                                          ),
-                                        ),
-                                      ] else if (module.isLocked) ...[
-                                        const SizedBox(height: 12),
-                                        const Text(
-                                          'අගුළු හැරිය යුතුය',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.red,
-                                            fontWeight: FontWeight.w900,
-                                          ),
-                                        ),
-                                      ],
                                     ],
                                   ),
                                 ),
@@ -594,3 +492,253 @@ class BubblePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+// --- Good habits banner -----------------------------------------------------
+
+class _GoodHabitsBanner extends StatelessWidget {
+  const _GoodHabitsBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.of(context).push(
+            PageRouteBuilder(
+              pageBuilder: (_, __, ___) => const GoodHabitsLibraryScreen(),
+              transitionsBuilder: (_, anim, __, child) {
+                return FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                      CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
+                    ),
+                    child: child,
+                  ),
+                );
+              },
+              transitionDuration: const Duration(milliseconds: 380),
+            ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFCC80), Color(0xFFFF8F00)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFFF8F00).withOpacity(0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Text('🌟', style: TextStyle(fontSize: 24)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(context, 'හොඳ පුරුදු වීඩියෝ', ta: 'நல்ல பழக்க வீடியோ', en: 'Good habits videos'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(context, 'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු', ta: 'சிறிய வீடியோக்களைப் பார்த்து நல்ல பழக்கங்களைக் கற்றுக்கொள்வோம்', en: 'Watch short videos and learn good habits'),
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFF8F00),
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Healthy Bunny Banner ───────────────────────────────────────────────────────
+
+class _HealthyBunnyBanner extends StatelessWidget {
+  const _HealthyBunnyBanner({
+    required this.completed,
+    required this.total,
+    required this.floatAnim,
+  });
+
+  final int completed;
+  final int total;
+  final Animation<double> floatAnim;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = total == 0 ? 0.0 : completed / total;
+    return Container(
+      margin: EdgeInsets.zero,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF56C170), Color(0xFF1B7F5A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1B7F5A).withValues(alpha: 0.38),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: CustomPaint(painter: _BannerDotsPainter()),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                AnimatedBuilder(
+                  animation: floatAnim,
+                  builder: (_, __) => Transform.translate(
+                    offset: Offset(0, -6 * floatAnim.value),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Image.asset(
+                          'assets/images/bunny_happy_face.png',
+                          width: 68,
+                          height: 68,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Text(
+                            '🐰',
+                            style: TextStyle(fontSize: 54),
+                          ),
+                        ),
+                        const Positioned(
+                          right: -6,
+                          bottom: -4,
+                          child: Text('🔎', style: TextStyle(fontSize: 20)),
+                        ),
+                        const Positioned(
+                          left: -6,
+                          top: -4,
+                          child: Text('✨', style: TextStyle(fontSize: 15)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'අපි සෙල්ලම් කරමින් නීරෝගීව ඉඳිමු!',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          height: 1.3,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 10,
+                          backgroundColor:
+                              Colors.white.withValues(alpha: 0.28),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                              Colors.white),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'සම්පූර්ණ ප්‍රගතිය: $completed / $total  ⭐',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BannerDotsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.09)
+      ..style = PaintingStyle.fill;
+    final rand = math.Random(42);
+    for (int i = 0; i < 18; i++) {
+      final x = rand.nextDouble() * size.width;
+      final y = rand.nextDouble() * size.height;
+      final r = 6.0 + rand.nextDouble() * 18;
+      canvas.drawCircle(Offset(x, y), r, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
