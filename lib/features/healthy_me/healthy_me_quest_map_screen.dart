@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'data/healthy_me_data.dart';
@@ -14,13 +15,24 @@ class HealthyMeQuestMapScreen extends StatefulWidget {
       _HealthyMeQuestMapScreenState();
 }
 
-class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
+class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with SingleTickerProviderStateMixin {
   late List<HealthModule> _modules;
+  late AnimationController _floatController;
 
   @override
   void initState() {
     super.initState();
     _modules = healthyMeModules;
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _floatController.dispose();
+    super.dispose();
   }
 
   void _onModuleTap(HealthModule module) {
@@ -284,74 +296,10 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                 final isLandscape =
                     MediaQuery.of(context).orientation == Orientation.landscape;
 
-                // Glassmorphic Progress Card
-                final progressCard = ClipRRect(
-                  borderRadius: BorderRadius.circular(30),
-                  child: BackdropFilter(
-                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                    child: Container(
-                      padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.75),
-                        borderRadius: BorderRadius.circular(30),
-                        border: Border.all(
-                            color: const Color(0xFFFFD54F).withOpacity(0.5),
-                            width: 2.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFFFD54F).withOpacity(0.1),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('🐰', style: TextStyle(fontSize: 54)),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Container(
-                                  decoration: BoxDecoration(
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.green.withOpacity(0.2),
-                                        blurRadius: 4,
-                                        spreadRadius: 1,
-                                      ),
-                                    ],
-                                  ),
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(10),
-                                    child: LinearProgressIndicator(
-                                      value: overallProgress,
-                                      minHeight: 10,
-                                      backgroundColor: Colors.white.withOpacity(0.5),
-                                      valueColor: const AlwaysStoppedAnimation<Color>(
-                                          Color(0xFF4CAF50)),
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  'සම්පූර්ණ ප්‍රගතිය: $completedActivities/$totalActivities (${(overallProgress * 100).toInt()}%)',
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    fontWeight: FontWeight.w900,
-                                    color: Color(0xFF2E7D32),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                final progressCard = _HealthyBunnyBanner(
+                  completed: completedActivities,
+                  total: totalActivities,
+                  floatAnim: _floatController,
                 );
 
                 // Grid View Builder (Responsive Dynamic columns count)
@@ -649,5 +597,148 @@ class _GoodHabitsBanner extends StatelessWidget {
       ),
     );
   }
+}
+
+// ── Healthy Bunny Banner ───────────────────────────────────────────────────────
+
+class _HealthyBunnyBanner extends StatelessWidget {
+  const _HealthyBunnyBanner({
+    required this.completed,
+    required this.total,
+    required this.floatAnim,
+  });
+
+  final int completed;
+  final int total;
+  final Animation<double> floatAnim;
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = total == 0 ? 0.0 : completed / total;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF56C170), Color(0xFF1B7F5A)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF1B7F5A).withValues(alpha: 0.38),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(28),
+              child: CustomPaint(painter: _BannerDotsPainter()),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(18),
+            child: Row(
+              children: [
+                AnimatedBuilder(
+                  animation: floatAnim,
+                  builder: (_, __) => Transform.translate(
+                    offset: Offset(0, -6 * floatAnim.value),
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Image.asset(
+                          'assets/images/bunny_happy_face.png',
+                          width: 68,
+                          height: 68,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Text(
+                            '🐰',
+                            style: TextStyle(fontSize: 54),
+                          ),
+                        ),
+                        const Positioned(
+                          right: -6,
+                          bottom: -4,
+                          child: Text('🔎', style: TextStyle(fontSize: 20)),
+                        ),
+                        const Positioned(
+                          left: -6,
+                          top: -4,
+                          child: Text('✨', style: TextStyle(fontSize: 15)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Text(
+                        'අපි සෙල්ලම් කරමින් නීරෝගීව ඉඳිමු!',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          height: 1.3,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12),
+                        child: LinearProgressIndicator(
+                          value: progress,
+                          minHeight: 10,
+                          backgroundColor:
+                              Colors.white.withValues(alpha: 0.28),
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                              Colors.white),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'සම්පූර්ණ ප්‍රගතිය: $completed / $total  ⭐',
+                        style: TextStyle(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          fontWeight: FontWeight.w800,
+                          fontSize: 12,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _BannerDotsPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.09)
+      ..style = PaintingStyle.fill;
+    final rand = math.Random(42);
+    for (int i = 0; i < 18; i++) {
+      final x = rand.nextDouble() * size.width;
+      final y = rand.nextDouble() * size.height;
+      final r = 6.0 + rand.nextDouble() * 18;
+      canvas.drawCircle(Offset(x, y), r, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
