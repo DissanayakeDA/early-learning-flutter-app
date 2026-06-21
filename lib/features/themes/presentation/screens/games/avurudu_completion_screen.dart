@@ -162,8 +162,13 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                       : widget.module.id == 'christmas'
                           ? 'assets/images/christmas_map_bg.png'
                           : widget.module.id == 'deepawali'
+<<<<<<< Updated upstream
                               ? 'assets/images/deepawali_map_bg.png'
                               : 'assets/images/avurudu_map_bg.jpg',
+=======
+                              ? 'assets/images/covers_and_bgs/deepawali_map_bg.png'
+                              : 'assets/images/THEME/avurudu_map_bg.jpg',
+>>>>>>> Stashed changes
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return CustomPaint(

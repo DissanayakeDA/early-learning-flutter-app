@@ -113,7 +113,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
           // Background image
           Positioned.fill(
             child: Image.asset(
-              widget.module.background ?? 'assets/images/avurudu_map_bg.jpg',
+              widget.module.background ?? 'assets/images/THEME/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(color: colors.scaffoldBg);
