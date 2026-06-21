@@ -7,10 +7,7 @@ import '../models/sinhala_letter_model.dart';
 class LetterLoaderService {
   const LetterLoaderService();
 
-  // Namespaced copy of this module's letter data so it doesn't collide with the
-  // app's existing `letter_practice` feature, which ships its own
-  // `assets/letters/sinhala_letters.json` with different content.
-  static const String assetPath = 'assets/letters/sinhala_letters_fine_motor.json';
+  static const String assetPath = 'assets/letters/sinhala_letters.json';
 
   Future<List<SinhalaLetterModel>> loadLetters() async {
     final jsonString = await rootBundle.loadString(assetPath);

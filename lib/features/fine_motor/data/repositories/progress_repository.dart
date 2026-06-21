@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:early_learning_flutter_app/core/services/learning_progress_service.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 
@@ -46,6 +45,7 @@ class ProgressRepository extends ChangeNotifier {
     final languageCode = _prefs!.getString(_kLanguage);
     _selectedLanguage = switch (languageCode) {
       'ta' => AppLanguage.tamil,
+      'en' => AppLanguage.english,
       'si' => AppLanguage.sinhala,
       _ => null,
     };
@@ -128,19 +128,6 @@ class ProgressRepository extends ChangeNotifier {
       skill: skill,
       level: newLevel,
     ));
-
-    // Mirror the completion into the shared backend so it shows up in the
-    // app's own teacher/parent dashboards alongside every other domain. Every
-    // fine-motor activity is a physical / fine-motor skill. Fire-and-forget:
-    // the helper resolves the active child and swallows errors itself, so a
-    // sync failure never disrupts the child's celebration.
-    recordLearningCompletion(
-      source: 'fine_motor',
-      gameActivityId: activityId,
-      domainId: LearningDomains.physicalFineMotor,
-      title: titleSi,
-      score: stars,
-    );
 
     await _persist();
     notifyListeners();
