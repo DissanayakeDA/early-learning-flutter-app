@@ -232,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             activityRuntimeType:
                                 ActivityRuntimeType.healthyMeQuest,
                           ),
-                          landscape: true,
+                          landscape: false,
                         ),
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),

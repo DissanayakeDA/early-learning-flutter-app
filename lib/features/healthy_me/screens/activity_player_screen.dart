@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../models/health_activity.dart';
+import '../widgets/healthy_header_bar.dart';
 import '../widgets/completion_celebration.dart';
 import '../widgets/sequence_game_widget.dart';
 import '../widgets/sorting_game_widget.dart';
@@ -84,17 +85,16 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
             : widget.activity.voicePrompt;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(resolvedTitle),
-        backgroundColor: const Color(0xFF0D8B6F),
-        foregroundColor: Colors.white,
-      ),
       backgroundColor: const Color(0xFFF7F4EA),
       body: Stack(
         children: [
           SafeArea(
             child: Column(
               children: [
+                HealthyHeaderBar(
+                  title: resolvedTitle,
+                  themeColor: const Color(0xFF0D8B6F),
+                ),
                 // Voice Prompt Guide Avatar Card (hidden in landscape to maximize game area)
                 if (MediaQuery.of(context).orientation == Orientation.portrait)
                   Container(

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/health_module.dart';
 import '../models/health_activity.dart';
 import 'activity_player_screen.dart';
+import '../widgets/healthy_header_bar.dart';
 
 class ModuleDetailScreen extends StatefulWidget {
   final HealthModule module;
@@ -45,107 +46,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
     return moduleColors[widget.module.id] ?? const Color(0xFF0D8B6F);
   }
 
-  void _showLanguageSelectionDialog(BuildContext context, HealthActivity activity) {
-    final themeColor = _themeColor;
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Dialog(
-            backgroundColor: Colors.white.withOpacity(0.92),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(32),
-              side: BorderSide(color: themeColor.withOpacity(0.4), width: 3),
-            ),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: isLandscape ? 12 : 24,
-              ),
-              constraints: BoxConstraints(maxWidth: isLandscape ? 500 : 420),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '🗣️✨',
-                      style: TextStyle(fontSize: isLandscape ? 32 : 44),
-                    ),
-                    SizedBox(height: isLandscape ? 8 : 16),
-                    Text(
-                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்\nSelect Language',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: isLandscape ? 15 : 18,
-                        fontWeight: FontWeight.bold,
-                        color: themeColor.darken(0.15),
-                        height: 1.3,
-                      ),
-                    ),
-                    SizedBox(height: isLandscape ? 12 : 24),
-                    Row(
-                      children: [
-                        // Sinhala Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              _navigateToActivity(context, activity, 'si');
-                            },
-                            emoji: '🇱🇰',
-                            title: 'සිංහල',
-                            titleColor: const Color(0xFF004D40),
-                            gradientColors: const [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
-                            borderColor: const Color(0xFF80CBC4),
-                            compact: isLandscape,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        // Tamil Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              _navigateToActivity(context, activity, 'ta');
-                            },
-                            emoji: '🦚',
-                            title: 'தமிழ்',
-                            titleColor: const Color(0xFFE65100),
-                            gradientColors: const [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
-                            borderColor: const Color(0xFFFFB74D),
-                            compact: isLandscape,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        // English Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () {
-                              Navigator.of(context).pop();
-                              _navigateToActivity(context, activity, 'en');
-                            },
-                            emoji: '🇬🇧',
-                            title: 'English',
-                            titleColor: const Color(0xFF0D47A1),
-                            gradientColors: const [Color(0xFFE3F2FD), Color(0xFFBBDEFB)],
-                            borderColor: const Color(0xFF90CAF9),
-                            compact: isLandscape,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+
 
   void _navigateToActivity(BuildContext context, HealthActivity activity, String langCode) {
     Navigator.of(context).push(
@@ -167,36 +68,6 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
     final themeColor = _themeColor;
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          widget.module.sinhalaTitle,
-          style: const TextStyle(
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
-            fontSize: 20,
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [themeColor, themeColor.darken(0.15)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: themeColor.withOpacity(0.2),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-        ),
-        foregroundColor: Colors.white,
-      ),
       body: Stack(
         children: [
           // Dynamic Gradient background matching module theme
@@ -222,8 +93,15 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
             ),
           ),
           SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
+            child: Column(
+              children: [
+                HealthyHeaderBar(
+                  title: widget.module.sinhalaTitle,
+                  themeColor: themeColor,
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
                 final isLandscape =
                     MediaQuery.of(context).orientation == Orientation.landscape;
 
@@ -339,7 +217,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                         activity: activity,
                         themeColor: themeColor,
                         onTap: () {
-                          _showLanguageSelectionDialog(context, activity);
+                          final langCode = Localizations.localeOf(context).languageCode;
+                          _navigateToActivity(context, activity, langCode);
                         },
                       );
                     },
@@ -426,7 +305,10 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     child: content,
                   ),
                 );
-              },
+                    },
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -435,112 +317,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
   }
 }
 
-// ── Bouncy Language Selection Card ──────────────────────────────────────────
-class _LanguageCard extends StatefulWidget {
-  final VoidCallback onTap;
-  final String emoji;
-  final String title;
-  final Color titleColor;
-  final List<Color> gradientColors;
-  final Color borderColor;
-  final bool compact;
 
-  const _LanguageCard({
-    required this.onTap,
-    required this.emoji,
-    required this.title,
-    required this.titleColor,
-    required this.gradientColors,
-    required this.borderColor,
-    this.compact = false,
-  });
-
-  @override
-  State<_LanguageCard> createState() => _LanguageCardState();
-}
-
-class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 100),
-      lowerBound: 0.92,
-      upperBound: 1.0,
-      value: 1.0,
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _controller.reverse(),
-      onTapUp: (_) => _controller.forward(),
-      onTapCancel: () => _controller.forward(),
-      onTap: widget.onTap,
-      child: ScaleTransition(
-        scale: _controller,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            vertical: widget.compact ? 10 : 20,
-            horizontal: 6,
-          ),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: widget.gradientColors,
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.circular(widget.compact ? 18 : 24),
-            border: Border.all(
-              color: widget.borderColor,
-              width: widget.compact ? 2 : 3,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: widget.borderColor.withOpacity(0.3),
-                blurRadius: widget.compact ? 5 : 8,
-                offset: Offset(0, widget.compact ? 2 : 4),
-              ),
-            ],
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.emoji,
-                style: TextStyle(fontSize: widget.compact ? 36 : 48),
-              ),
-              SizedBox(height: widget.compact ? 6 : 12),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  widget.title,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: TextStyle(
-                    fontSize: widget.compact ? 15 : 18,
-                    fontWeight: FontWeight.bold,
-                    color: widget.titleColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 // ── ActivityCard Component ──────────────────────────────────────────────
 class _ActivityCard extends StatefulWidget {

@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 
 /// Friendly rounded header bar used across the storybook companion
-/// screens — a circular back button, a pill-shaped title, and an
-/// optional trailing widget (star badge, progress badge, etc.).
+/// screens, refactored to match the Little Explorer style prompt.
 class KidsHeader extends StatelessWidget {
   const KidsHeader({
     required this.title,
@@ -19,84 +18,90 @@ class KidsHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = MediaQuery.sizeOf(context).shortestSide >= 600;
-
-    return Row(
-      children: [
-        _CircleIconButton(
-          icon: Icons.arrow_back_rounded,
-          color: accentColor,
-          onTap: onBack ?? () => Navigator.of(context).maybePop(),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Container(
-            padding:
-                const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: accentColor, width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          // Back Button
+          Center(
+            child: Container(
+              width: 42,
+              height: 42,
+              margin: const EdgeInsets.only(left: 12),
+              decoration: BoxDecoration(
+                color: accentColor,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: accentColor.withValues(alpha: 0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  splashRadius: 22,
+                  icon: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 20),
+                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                 ),
-              ],
-            ),
-            child: Text(
-              title,
-              textAlign: TextAlign.center,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: isTablet ? 24 : 19,
-                fontWeight: FontWeight.w900,
-                color: const Color(0xFF4E342E),
               ),
             ),
           ),
-        ),
-        if (trailing != null) ...[
           const SizedBox(width: 12),
-          trailing!,
-        ],
-      ],
-    );
-  }
-}
-
-class _CircleIconButton extends StatelessWidget {
-  const _CircleIconButton({
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 46,
-        height: 46,
-        decoration: BoxDecoration(
-          color: color,
-          shape: BoxShape.circle,
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.35),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
+          // Title Banner
+          Expanded(
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                decoration: BoxDecoration(
+                  color: accentColor,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: accentColor.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('🍃', style: TextStyle(fontSize: 15)),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                    const Text('🍃', style: TextStyle(fontSize: 15)),
+                  ],
+                ),
+              ),
             ),
+          ),
+          // Trailing widget or empty placeholder to balance center alignment
+          if (trailing != null) ...[
+            const SizedBox(width: 12),
+            trailing!,
+          ] else ...[
+            const SizedBox(width: 42 + 12),
           ],
-        ),
-        child: Icon(icon, color: Colors.white, size: 22),
+        ],
       ),
     );
   }
