@@ -14,7 +14,7 @@ import '../widgets/size_sorting_basket.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 
-const Color _kThemeColor = Color(0xFFA5D6A7);
+const Color _kThemeColor = Color(0xFFE8A735);
 
 // ── Localized strings ─────────────────────────────────────────────────────
 const _kInstructionText = LocalizedText(

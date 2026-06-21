@@ -103,6 +103,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
             : widget.module.sinhalaTitle;
 
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: colors.scaffoldBg,
       appBar: ThemeAppBar(
         title: appBarTitle,
@@ -332,91 +333,8 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
             ),
           ),
 
-          // Fairy guide overlay
-          const Positioned(
-            bottom: 30,
-            right: 20,
-            child: FairyGuide(),
-          ),
 
-          // Top glassmorphic progress overlay
-          Positioned(
-            top: 10,
-            left: 20,
-            right: 20,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: colors.progressCardBg.withOpacity(0.82),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: colors.progressCardBorder.withOpacity(0.4),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.progressVal.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      )
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'අවසන් කළ චාරිත්‍ර',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: colors.progressText,
-                            ),
-                          ),
-                          Text(
-                            '$completedCount / ${widget.module.activities.length}',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: colors.progressText,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: colors.progressVal.withOpacity(0.2),
-                              blurRadius: 4,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: LinearProgressIndicator(
-                            value: progress,
-                            minHeight: 10,
-                            backgroundColor: colors.progressCardBorder.withOpacity(0.15),
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(colors.progressVal),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+
         ],
       ),
     );

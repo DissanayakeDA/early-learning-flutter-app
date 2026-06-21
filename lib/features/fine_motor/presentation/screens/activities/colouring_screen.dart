@@ -111,8 +111,8 @@ class _ColouringScreenState extends State<ColouringScreen>
   void _ensureMaskPrepared(Size size) {
     if (_artwork == null || size.width <= 0 || size.height <= 0) return;
 
-    final targetWidth = size.width.round().clamp(240, 900).toInt();
-    final targetHeight = size.height.round().clamp(240, 900).toInt();
+    final targetWidth = size.width.round().clamp(240, 900);
+    final targetHeight = size.height.round().clamp(240, 900);
 
     // Color palette එක select කරනකොට setState වෙනවා.
     // ඒ වෙලාවේ canvas size පොඩ්ඩක් වෙනස් වුණත් old colours reset කරන්න එපා.
@@ -156,8 +156,8 @@ class _ColouringScreenState extends State<ColouringScreen>
       _maskReady = false;
     });
 
-    final width = size.width.round().clamp(240, 900).toInt();
-    final height = size.height.round().clamp(240, 900).toInt();
+    final width = size.width.round().clamp(240, 900);
+    final height = size.height.round().clamp(240, 900);
 
     final maskImage = await _renderBoundaryImage(
       artwork: artwork,
@@ -377,13 +377,11 @@ class _ColouringScreenState extends State<ColouringScreen>
 
     final x = ((localPosition.dx / _canvasSize.width) * _maskWidth)
         .floor()
-        .clamp(0, _maskWidth - 1)
-        .toInt();
+        .clamp(0, _maskWidth - 1);
 
     final y = ((localPosition.dy / _canvasSize.height) * _maskHeight)
         .floor()
-        .clamp(0, _maskHeight - 1)
-        .toInt();
+        .clamp(0, _maskHeight - 1);
 
     final start = y * _maskWidth + x;
     final fillable = _fillableMask!;

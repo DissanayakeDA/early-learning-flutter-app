@@ -5,7 +5,6 @@ import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
 import '../models/sel_summary.dart';
-import '../widgets/sel_points_card.dart';
 import 'video_question_scene.dart';
 
 class KindWordsHomeScene extends StatefulWidget {
@@ -147,84 +146,186 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
 
   @override
   Widget build(BuildContext context) {
+    final cards = [
+      _KindWordsCardData(
+        title: const LocalizedText('අහලා ඉමු',
+                ta: 'கேட்போம்', en: "Let's ask")
+            .current,
+        color: const Color(0xFF26A69A),
+        onTap: _openAskScene,
+        imageAsset: 'assets/images/icons/feelings/asking.png',
+      ),
+      _KindWordsCardData(
+        title: const LocalizedText('ස්තූතියි කියමු',
+                ta: 'நன்றி சொல்வோம்',
+                en: "Let's say thank you")
+            .current,
+        color: const Color(0xFFEF7B45),
+        onTap: _openThanksScene,
+        imageAsset: 'assets/images/icons/feelings/thanku.png',
+      ),
+    ];
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8E1),
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/icons/home_page/background.jpeg',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+          ),
+          SafeArea(
         child: Column(
           children: [
             // ── Header ──────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).pop(),
-                    icon: const Icon(Icons.arrow_back_ios_rounded),
-                    color: const Color(0xFFE65100),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
                   ),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    margin: const EdgeInsets.only(left: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE8A735),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFE8A735)
+                              .withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      splashRadius: 22,
+                      icon: const Icon(Icons.arrow_back_rounded,
+                          color: Colors.white, size: 20),
+                      onPressed: () => Navigator.of(context).pop(),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
-                    child: Text(
-                      const LocalizedText('කරුණාවන්ත වචන',
-                              ta: 'அன்பான வார்த்தைகள்', en: 'Kind Words')
-                          .current,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF4E342E),
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE8A735),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white, width: 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFE8A735)
+                                  .withValues(alpha: 0.35),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('💛',
+                                style: TextStyle(fontSize: 15)),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                const LocalizedText('කරුණාවන්ත වචන',
+                                        ta: 'அன்பான வார்த்தைகள்',
+                                        en: 'Kind Words')
+                                    .current,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Text('💛',
+                                style: TextStyle(fontSize: 15)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                  SelPointsCard(summary: _summary),
+                  const SizedBox(width: 42 + 4),
                 ],
               ),
             ),
 
             const SizedBox(height: 24),
 
-            // ── Cards ───────────────────────────────────────────────
+            // ── Cards grid ──────────────────────────────────────────
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _KindWordsAnimalCard(
-                      title: const LocalizedText('අහලා ඉමු',
-                              ta: 'கேட்போம்', en: "Let's ask")
-                          .current,
-                      subtitle: const LocalizedText(
-                              'යාළුවාගෙන් කරුණාවෙන් අහමු',
-                              ta: 'நண்பனிடம் அன்பாக கேட்போம்',
-                              en: "Let's ask our friend kindly")
-                          .current,
-                      color: const Color(0xFFEF7B45),
-                      animalAsset:
-                          'assets/images/math-func/animals/animal5.png',
-                      onTap: _openAskScene,
-                    ),
-                    const SizedBox(height: 24),
-                    _KindWordsAnimalCard(
-                      title: const LocalizedText('ස්තූතියි කියමු',
-                              ta: 'நன்றி சொல்வோம்',
-                              en: "Let's say thank you")
-                          .current,
-                      subtitle: const LocalizedText(
-                              'ස්තූතියි කියන්න ඉගෙන ගමු',
-                              ta: 'நன்றி சொல்ல கற்றுக்கொள்வோம்',
-                              en: 'Learn to say thank you')
-                          .current,
-                      color: const Color(0xFF26A69A),
-                      animalAsset:
-                          'assets/images/math-func/animals/animal6.png',
-                      onTap: _openThanksScene,
-                    ),
-                  ],
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final tileWidth = (constraints.maxWidth - 16) / 2;
+                    final tileHeight = tileWidth / 0.85;
+                    final List<Widget> rows = [];
+                    for (int i = 0; i < cards.length; i += 2) {
+                      if (i + 1 < cards.length) {
+                        rows.add(Row(
+                          children: [
+                            SizedBox(
+                              width: tileWidth,
+                              height: tileHeight,
+                              child: _KindWordsCard(data: cards[i]),
+                            ),
+                            const SizedBox(width: 16),
+                            SizedBox(
+                              width: tileWidth,
+                              height: tileHeight,
+                              child: _KindWordsCard(data: cards[i + 1]),
+                            ),
+                          ],
+                        ));
+                      } else {
+                        rows.add(Center(
+                          child: SizedBox(
+                            width: tileWidth,
+                            height: tileHeight,
+                            child: _KindWordsCard(data: cards[i]),
+                          ),
+                        ));
+                      }
+                      if (i + 2 < cards.length || i + 1 == cards.length) {
+                        rows.add(const SizedBox(height: 16));
+                      }
+                    }
+                    return Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: rows,
+                    );
+                  },
                 ),
+              ),
               ),
             ),
           ],
         ),
+        ),
+        ],
       ),
     );
   }
@@ -232,26 +333,30 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _KindWordsAnimalCard extends StatefulWidget {
-  const _KindWordsAnimalCard({
+class _KindWordsCardData {
+  _KindWordsCardData({
     required this.title,
-    required this.subtitle,
     required this.color,
-    required this.animalAsset,
     required this.onTap,
+    this.imageAsset,
   });
 
   final String title;
-  final String subtitle;
   final Color color;
-  final String animalAsset;
   final VoidCallback onTap;
-
-  @override
-  State<_KindWordsAnimalCard> createState() => _KindWordsAnimalCardState();
+  final String? imageAsset;
 }
 
-class _KindWordsAnimalCardState extends State<_KindWordsAnimalCard>
+class _KindWordsCard extends StatefulWidget {
+  const _KindWordsCard({required this.data});
+
+  final _KindWordsCardData data;
+
+  @override
+  State<_KindWordsCard> createState() => _KindWordsCardState();
+}
+
+class _KindWordsCardState extends State<_KindWordsCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pressCtrl;
 
@@ -274,95 +379,67 @@ class _KindWordsAnimalCardState extends State<_KindWordsAnimalCard>
 
   @override
   Widget build(BuildContext context) {
+    final d = widget.data;
     return GestureDetector(
       onTapDown: (_) => _pressCtrl.reverse(),
       onTapUp: (_) {
         _pressCtrl.forward();
-        widget.onTap();
+        d.onTap();
       },
       onTapCancel: () => _pressCtrl.forward(),
       child: ScaleTransition(
         scale: _pressCtrl,
-        child: SizedBox(
-          height: 150,
-          child: Stack(
-            clipBehavior: Clip.none,
+        child: Container(
+          decoration: BoxDecoration(
+            color: d.color,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.6), width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: d.color.withValues(alpha: 0.45),
+                blurRadius: 18,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
             children: [
-              // ── Card body ─────────────────────────────────────────
-              Positioned(
-                left: 40,
-                right: 0,
-                top: 0,
-                bottom: 0,
+              Expanded(
                 child: Container(
+                  margin: const EdgeInsets.all(10),
                   decoration: BoxDecoration(
-                    color: widget.color,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: widget.color.withValues(alpha: 0.45),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(18),
                   ),
-                  padding: const EdgeInsets.only(left: 60),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 18, 18, 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          widget.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 22,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.2,
+                  child: d.imageAsset != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(
+                            d.imageAsset!,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
                           ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          widget.subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.85),
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                        )
+                      : null,
                 ),
               ),
-
-              // ── Animal image ──────────────────────────────────────
-              Positioned(
-                left: -10,
-                top: 0,
-                bottom: 0,
-                width: 120,
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: widget.color.withValues(alpha: 0.7),
-                        blurRadius: 18,
-                        spreadRadius: 8,
-                      ),
-                    ],
-                  ),
-                  child: Image.asset(
-                    widget.animalAsset,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              Padding(
+                padding:
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    d.title,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
+                    ),
                   ),
                 ),
               ),

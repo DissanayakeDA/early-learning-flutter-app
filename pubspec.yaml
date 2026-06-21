@@ -50,6 +50,12 @@ flutter:
     - assets/images/
     - assets/images/background/
     - assets/images/login-signup/
+    - assets/images/icons/home_page/
+    - assets/images/icons/on_board/
+    - assets/images/icons/feelings/
+    - assets/images/icons/age_selection/
+    - assets/title-audio/sinhala/
+    - assets/title-audio/tamil/
     - assets/images/math-func/
     - assets/images/math-func/animals/
     - assets/images/math-func/videos/
@@ -77,6 +83,16 @@ flutter:
     - assets/icons/healthy_me/
     - assets/audio/
     - assets/audio/tamil/
+    - assets/audio/little_explorer/
+    - assets/audio/little_explorer/sinhala/
+    - assets/audio/little_explorer/sinhala/ui_strings/
+    - assets/audio/little_explorer/sinhala/nature_detective/
+    - assets/audio/little_explorer/sinhala/nature_detective/learn_about_animals/
+    - assets/audio/little_explorer/sinhala/nature_detective/learn_about_animals/bee/
+    - assets/audio/little_explorer/sinhala/nature_detective/natural_vs_manmade/
+    - assets/audio/little_explorer/sinhala/nature_detective/plant_needs/
+    - assets/audio/little_explorer/sinhala/nature_detective/wild_or_domestic/
+    - assets/audio/little_explorer/tamil/
     - assets/audio/themes/
     - assets/audio/themes/tamil/
     - assets/audio/story_01/

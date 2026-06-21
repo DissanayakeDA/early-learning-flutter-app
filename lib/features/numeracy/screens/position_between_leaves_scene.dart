@@ -12,7 +12,7 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFCE93D8);
+const Color _kThemeColor = Color(0xFFAB7EC6);
 
 const _kInstructionText = LocalizedText(
   'මල කොළ දෙක අතරට දාන්න.',

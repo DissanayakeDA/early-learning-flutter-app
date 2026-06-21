@@ -1283,7 +1283,8 @@ const story08 = StoryModel(
         en: 'The garden became beautiful.\nBinu said, "I love the garden."',
       ),
       imagePath: 'assets/images/story_08/page_06.jpg',
-      audioPath: LocalizedText('assets/audio/story_08/sinhala/pg_06_sin.mp3'),
+      audioPath: LocalizedText('assets/audio/story_08/sinhala/pg_06_sin.mp3',
+          ta: 'assets/audio/story_08/tamil/v__s8 p6.wav'),
     ),
   ],
   vocabulary: [

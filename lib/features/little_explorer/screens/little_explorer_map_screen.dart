@@ -189,20 +189,7 @@ class _BunnyBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        const LocalizedText(
-                          'අපි අද වටපිටාව නිරීක්ෂණය කරමු!',
-                          ta: 'இன்று நாம் சுற்றுப்புறத்தை கவனிப்போம்!',
-                          en: 'Let\'s explore the world around us today!',
-                        ).of(context),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          height: 1.3,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 4),
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12),
                         child: LinearProgressIndicator(
@@ -352,7 +339,6 @@ class _ZoneCard extends StatelessWidget {
     final totalCount = zone.activities.length;
     final lang = Localizations.localeOf(context).languageCode;
     final title = zone.title.of(context);
-    final description = zone.description.of(context);
     final showSubtitle = lang != 'en';
 
     return Align(
@@ -375,149 +361,93 @@ class _ZoneCard extends StatelessWidget {
                 ),
               ],
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // ── Colored header strip ──────────────────────────
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.11),
-                    borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(23)),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.11),
+                borderRadius: BorderRadius.circular(23),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 66,
+                    height: 66,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.18),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: color.withValues(alpha: 0.4),
+                        width: 3,
+                      ),
+                    ),
+                    child: Text(
+                      zone.icon,
+                      style: const TextStyle(fontSize: 34),
+                    ),
                   ),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 66,
-                        height: 66,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.18),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: color.withValues(alpha: 0.4),
-                            width: 3,
+                  const SizedBox(width: 13),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: TextStyle(
+                            color: _darken(color, 0.2),
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                            height: 1.1,
                           ),
                         ),
-                        child: Text(
-                          zone.icon,
-                          style: const TextStyle(fontSize: 34),
-                        ),
-                      ),
-                      const SizedBox(width: 13),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: TextStyle(
-                                color: _darken(color, 0.2),
-                                fontSize: 18,
-                                fontWeight: FontWeight.w900,
-                                height: 1.1,
-                              ),
+                        if (showSubtitle) ...[
+                          const SizedBox(height: 3),
+                          Text(
+                            zone.englishTitle,
+                            style: TextStyle(
+                              color: _darken(color, 0.08)
+                                  .withValues(alpha: 0.65),
+                              fontSize: 11,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.3,
                             ),
-                            if (showSubtitle) ...[
-                              const SizedBox(height: 3),
-                              Text(
-                                zone.englishTitle,
-                                style: TextStyle(
-                                  color: _darken(color, 0.08)
-                                      .withValues(alpha: 0.65),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: 0.3,
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      // Circular donut progress
-                      SizedBox(
-                        width: 46,
-                        height: 46,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            CircularProgressIndicator(
-                              value: zone.progress,
-                              strokeWidth: 5.5,
-                              backgroundColor: color.withValues(alpha: 0.15),
-                              valueColor:
-                                  AlwaysStoppedAnimation<Color>(color),
-                            ),
-                            Text(
-                              '${(zone.progress * 100).round()}%',
-                              style: TextStyle(
-                                color: _darken(color, 0.15),
-                                fontSize: 9,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                          ),
+                        ],
+                      ],
+                    ),
                   ),
-                ),
-
-                // ── Description + activity count ──────────────────
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 11, 16, 14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          description,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFF607D6B),
+                  const SizedBox(width: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: color.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: color.withValues(alpha: 0.28),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.play_circle_outline_rounded,
+                            size: 13, color: _darken(color, 0.1)),
+                        const SizedBox(width: 4),
+                        Text(
+                          '$completedCount / $totalCount',
+                          style: TextStyle(
+                            color: _darken(color, 0.1),
                             fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            height: 1.4,
+                            fontWeight: FontWeight.w900,
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: color.withValues(alpha: 0.28),
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.play_circle_outline_rounded,
-                                size: 13, color: _darken(color, 0.1)),
-                            const SizedBox(width: 4),
-                            Text(
-                              '$completedCount / $totalCount',
-                              style: TextStyle(
-                                color: _darken(color, 0.1),
-                                fontSize: 12,
-                                fontWeight: FontWeight.w900,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

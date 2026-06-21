@@ -4,6 +4,7 @@ import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Pattern Question Data
@@ -307,166 +308,192 @@ class _PatternMissionWidgetState extends State<PatternMissionWidget>
     final c = _colors();
     final isCompleted = _currentIndex >= _questions.length;
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: c.bgGradient,
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Column(
         children: [
-          MissionInstructionCard(
-            themeId: widget.mission.themeId,
-            text: _instructionText,
-            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+          
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            ),
           ),
 
           // Progress stars
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_questions.length, (i) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Icon(
-                    i < _currentIndex
-                        ? Icons.star_rounded
-                        : Icons.star_outline_rounded,
-                    color: i < _currentIndex ? c.starColor : Colors.white38,
-                    size: 40,
-                  ),
-                );
-              }),
+          Transform.translate(
+            offset: const Offset(0, -80),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_questions.length, (i) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    child: Icon(
+                      i < _currentIndex
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      color: i < _currentIndex ? c.starColor : Colors.white38,
+                      size: 40,
+                    ),
+                  );
+                }),
+              ),
             ),
           ),
 
           // Pattern display card
           Expanded(
             flex: 3,
-            child: Center(
-              child: isCompleted
-                  ? ScaleTransition(
-                      scale: _successAnim,
-                      child: const Text('🎉',
-                          style: TextStyle(fontSize: 120)),
-                    )
-                  : Container(
-                      margin: const EdgeInsets.symmetric(horizontal: 16),
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 24, horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: c.cardBg,
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                            color: c.cardBorder, width: 3.5),
-                        boxShadow: [
-                          BoxShadow(
-                            color: c.cardGlow.withValues(alpha: 0.25),
-                            blurRadius: 14,
-                            spreadRadius: 2,
-                          ),
-                        ],
+            child: Transform.translate(
+              offset: const Offset(0, -60),
+              child: Center(
+                child: isCompleted
+                    ? ScaleTransition(
+                        scale: _successAnim,
+                        child: const Text('🎉',
+                            style: TextStyle(fontSize: 120)),
+                      )
+                    : Container(
+                        margin: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 24, horizontal: 12),
+                        decoration: BoxDecoration(
+                          color: c.cardBg,
+                          borderRadius: BorderRadius.circular(28),
+                          border: Border.all(
+                              color: c.cardBorder, width: 6),
+                          boxShadow: [
+                            BoxShadow(
+                              color: c.cardBorder.withValues(alpha: 0.5),
+                              offset: const Offset(0, 8),
+                            ),
+                            const BoxShadow(
+                              color: Colors.black26,
+                              blurRadius: 10,
+                              offset: Offset(0, 10),
+                            ),
+                          ],
+                        ),
+                        child: Wrap(
+                          alignment: WrapAlignment.center,
+                          spacing: 10,
+                          runSpacing: 10,
+                          children: [
+                            // Sequence items
+                            ..._questions[_currentIndex].sequence.map((emoji) {
+                              return _buildEmojiCircle(emoji, c.cardBorder, false, false, null, c);
+                            }),
+                            // ? slot
+                            _buildEmojiCircle(
+                              _selectedAnswer ?? '?',
+                              c.slotBorder,
+                              true,
+                              _selectedAnswer != null,
+                              _selectedAnswer != null ? _questions[_currentIndex].answerLabel : null,
+                              c,
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Wrap(
-                        alignment: WrapAlignment.center,
-                        spacing: 10,
-                        runSpacing: 10,
-                        children: [
-                          // Sequence items
-                          ..._questions[_currentIndex].sequence.map((emoji) {
-                            return _buildEmojiCircle(emoji, c.cardBorder, false, false, null, c);
-                          }),
-                          // ? slot
-                          _buildEmojiCircle(
-                            _selectedAnswer ?? '?',
-                            c.slotBorder,
-                            true,
-                            _selectedAnswer != null,
-                            _selectedAnswer != null ? _questions[_currentIndex].answerLabel : null,
-                            c,
-                          ),
-                        ],
-                      ),
-                    ),
+              ),
             ),
           ),
 
           // Options panel
           Expanded(
             flex: 2,
-            child: Container(
-              margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-              decoration: BoxDecoration(
-                color: c.panelBg,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                    color: c.cardBorder.withValues(alpha: 0.7), width: 2.5),
-                boxShadow: [
-                  BoxShadow(
-                    color: c.cardGlow.withValues(alpha: 0.15),
-                    blurRadius: 12,
-                    spreadRadius: 2,
-                  ),
-                ],
-              ),
-              child: isCompleted
-                  ? const SizedBox.shrink()
-                  : Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children:
-                            _questions[_currentIndex].options.map((option) {
-                          final isSelected = option == _selectedAnswer;
-                          return GestureDetector(
-                            onTap: () => _onOptionTapped(option),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 250),
-                              curve: Curves.easeOutBack,
-                              width: isSelected ? 84 : 76,
-                              height: isSelected ? 84 : 76,
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? c.optionSelectedBg
-                                    : c.optionBg,
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isSelected
-                                      ? c.optionSelectedBorder
-                                      : c.optionBorder,
-                                  width: isSelected ? 3.5 : 2.0,
-                                ),
-                                boxShadow: isSelected
-                                    ? [
-                                        BoxShadow(
-                                          color: c.optionSelectedBg
-                                              .withValues(alpha: 0.5),
-                                          blurRadius: 14,
-                                          spreadRadius: 3,
-                                        ),
-                                      ]
-                                    : [
-                                        const BoxShadow(
-                                          color: Colors.black12,
-                                          blurRadius: 6,
-                                          offset: Offset(0, 3),
-                                        ),
-                                      ],
-                              ),
-                              child: Center(
-                                child: Text(
-                                  option,
-                                  style: const TextStyle(
-                                      fontSize: 40, fontFamily: 'Roboto'),
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
+            child: Transform.translate(
+              offset: const Offset(0, -40),
+              child: Container(
+                margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                decoration: BoxDecoration(
+                  color: c.panelBg,
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                      color: c.cardBorder, width: 6),
+                  boxShadow: [
+                    BoxShadow(
+                      color: c.cardBorder.withValues(alpha: 0.5),
+                      offset: const Offset(0, 8),
                     ),
+                    const BoxShadow(
+                      color: Colors.black26,
+                      blurRadius: 10,
+                      offset: Offset(0, 10),
+                    ),
+                  ],
+                ),
+                child: isCompleted
+                    ? const SizedBox.shrink()
+                    : Center(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children:
+                              _questions[_currentIndex].options.map((option) {
+                            final isSelected = option == _selectedAnswer;
+                            return GestureDetector(
+                              onTap: () => _onOptionTapped(option),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 250),
+                                curve: Curves.easeOutBack,
+                                width: isSelected ? 84 : 76,
+                                height: isSelected ? 84 : 76,
+                                decoration: BoxDecoration(
+                                  color: isSelected
+                                      ? c.optionSelectedBg
+                                      : c.optionBg,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: isSelected
+                                        ? c.optionSelectedBorder
+                                        : c.optionBorder,
+                                    width: isSelected ? 4.0 : 3.0,
+                                  ),
+                                  boxShadow: isSelected
+                                      ? [
+                                          BoxShadow(
+                                            color: c.optionSelectedBg
+                                                .withValues(alpha: 0.5),
+                                            blurRadius: 14,
+                                            spreadRadius: 3,
+                                          ),
+                                        ]
+                                      : [
+                                          const BoxShadow(
+                                            color: Colors.black12,
+                                            blurRadius: 6,
+                                            offset: Offset(0, 3),
+                                          ),
+                                        ],
+                                ),
+                                child: Center(
+                                  child: Text(
+                                    option,
+                                    style: const TextStyle(
+                                        fontSize: 40, fontFamily: 'Roboto'),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+              ),
             ),
           ),
         ],

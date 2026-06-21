@@ -129,7 +129,12 @@ Widget mathSceneBackground({
   return Stack(
     fit: StackFit.expand,
     children: [
-      GameAsset(asset, fit: BoxFit.cover),
+      Image.asset(
+        'assets/images/icons/home_page/background.jpeg',
+        fit: BoxFit.cover,
+        width: double.infinity,
+        height: double.infinity,
+      ),
       Container(color: tint.withValues(alpha: 0.16)),
       child,
     ],

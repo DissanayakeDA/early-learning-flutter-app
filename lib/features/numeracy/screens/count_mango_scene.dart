@@ -14,7 +14,7 @@ import 'match_number_basket_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFF48FB1);
+const Color _kThemeColor = Color(0xFFEF7B45);
 
 const _kIntroSubtitle = LocalizedText(
   'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?',

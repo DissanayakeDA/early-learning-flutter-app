@@ -11,13 +11,11 @@ import '../widgets/math_bg_music.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/utils/title_audio.dart';
 
-const _kHeaderTitle = LocalizedText('🌼  මට්ටම තෝරන්න  🌼', ta: '🌼  நிலையைத் தேர்ந்தெடுங்கள்  🌼', en: '🌼  Choose Your Level  🌼');
+const _kHeaderTitle = LocalizedText('මට්ටම තෝරන්න', ta: 'நிலையைத் தேர்ந்தெடுங்கள்', en: 'Choose Your Level');
 const _kLevel1Title = LocalizedText('පළමු වටය', ta: 'நிலை 1', en: 'Level 1');
-const _kLevel1Subtitle = LocalizedText('පුංචි ඉගෙනුම් ක්‍රීඩා', ta: 'சிறிய கற்றல் விளையாட்டுகள்', en: 'Little learning games');
 const _kLevel2Title = LocalizedText('දෙවන වටය', ta: 'நிலை 2', en: 'Level 2');
-const _kLevel2Subtitle = LocalizedText('තවත් අභියෝගාත්මක ක්‍රීඩා', ta: 'மேலும் சவாலான விளையாட்டுகள்', en: 'More challenging games');
-const _kStartButton = LocalizedText('ආරම්භ කරමු', ta: 'தொடங்குவோம்', en: "Let's start");
 const _kLockedText = LocalizedText(
   'පළමු වටය සම්පූර්ණ කර දෙවන වටය අගුළු හරින්න! 🔒',
   ta: 'நிலை 1 முடித்து நிலை 2 திறக்கவும்! 🔒',
@@ -84,6 +82,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   }
 
   void _navigateToLevel1() {
+    TitleAudio.play('level1-title.mp3');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const NumeracyLevelListScreen())),
     ).then((_) => _checkLevel1Completion());
@@ -101,6 +100,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       );
       return;
     }
+    TitleAudio.play('level2-title.mp3');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const Age45ZoneListScreen())),
     );
@@ -113,12 +113,11 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          SvgPicture.asset(
-            'assets/images/math-func/agesel-bg.svg',
+          Image.asset(
+            'assets/images/icons/home_page/background.jpeg',
             fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-            placeholderBuilder: (_) =>
-                const ColoredBox(color: Color(0xFF8FD0F0)),
+            width: double.infinity,
+            height: double.infinity,
           ),
           DecoratedBox(
             decoration: BoxDecoration(
@@ -147,7 +146,18 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     return Column(
       children: [
         const SizedBox(height: 8),
-        MathHeaderBar(title: _kHeaderTitle.current),
+        Container(
+          decoration: BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: MathHeaderBar(title: _kHeaderTitle.current),
+        ),
         const SizedBox(height: 18),
         Expanded(
           child: Padding(
@@ -172,21 +182,17 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     final card = first
         ? _buildLevelCard(
             title: _kLevel1Title.current,
-            subtitle: _kLevel1Subtitle.current,
-            emoji: '🧒',
             primary: const Color(0xFFFF9A3D),
             accent: const Color(0xFFFFC861),
-            decorEmojis: const ['🌸', '🦋', '🌈'],
+            imageAsset: 'assets/images/icons/age_selection/Level1.png',
             onTap: _navigateToLevel1,
             locked: false,
           )
         : _buildLevelCard(
             title: _kLevel2Title.current,
-            subtitle: _kLevel2Subtitle.current,
-            emoji: '🏆',
             primary: const Color(0xFF7C6FE8),
             accent: const Color(0xFF67B0EC),
-            decorEmojis: const ['⭐', '🚀', '🎯'],
+            imageAsset: 'assets/images/icons/age_selection/Level2.png',
             onTap: _navigateToLevel2,
             locked: !_level2Unlocked,
           );
@@ -212,203 +218,89 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   Widget _buildLevelCard({
     required String title,
-    required String subtitle,
-    required String emoji,
     required Color primary,
     required Color accent,
-    required List<String> decorEmojis,
+    required String imageAsset,
     required VoidCallback onTap,
     required bool locked,
   }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(28),
         onTap: onTap,
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: locked ? const Color(0xFFE0E0E0) : kMathCream,
-            borderRadius: BorderRadius.circular(30),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: locked
+                  ? [Colors.grey.shade300, Colors.grey.shade400]
+                  : [accent, primary],
+            ),
+            borderRadius: BorderRadius.circular(28),
             border: Border.all(
-              color: locked ? const Color(0xFFBDBDBD) : kMathPinkBorder,
-              width: 5,
+              color: Colors.white.withValues(alpha: 0.6),
+              width: 3,
             ),
             boxShadow: [
               BoxShadow(
-                color: (locked ? Colors.grey : primary).withValues(alpha: 0.35),
+                color: (locked ? Colors.grey : primary).withValues(alpha: 0.4),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(27),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -30,
-                  top: -30,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: (locked ? Colors.grey : accent)
-                          .withValues(alpha: 0.18),
-                    ),
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: locked
+                        ? ColorFiltered(
+                            colorFilter: const ColorFilter.mode(
+                                Colors.grey, BlendMode.saturation),
+                            child: Image.asset(imageAsset,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity),
+                          )
+                        : Image.asset(imageAsset,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity),
                   ),
                 ),
-                if (!locked)
-                  ...decorEmojis.asMap().entries.map((entry) {
-                    final i = entry.key;
-                    final e = entry.value;
-                    return Positioned(
-                      right: 14 + (i * 34).toDouble(),
-                      top: 10 + (i * 16).toDouble(),
-                      child: AnimatedBuilder(
-                        animation: _floatCtrl,
-                        builder: (context, child) {
-                          final offset = math.sin(
-                                  _floatCtrl.value * math.pi * 2 + i * 1.5) *
-                              6;
-                          return Transform.translate(
-                            offset: Offset(0, offset),
-                            child: child,
-                          );
-                        },
-                        child: Text(e,
-                            style: TextStyle(
-                                fontSize: 24 - (i * 3).toDouble(),
-                                color: primary.withValues(alpha: 0.5))),
-                      ),
-                    );
-                  }),
-                Positioned.fill(
-                  child: Center(
-                    child: Padding(
-                      padding: const EdgeInsets.all(20),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 78,
-                            height: 78,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: locked
-                                    ? [Colors.grey.shade400, Colors.grey.shade600]
-                                    : [accent, primary],
-                              ),
-                              border:
-                                  Border.all(color: Colors.white, width: 3),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: (locked ? Colors.grey : primary)
-                                      .withValues(alpha: 0.4),
-                                  blurRadius: 10,
-                                  offset: const Offset(0, 4),
-                                ),
-                              ],
-                            ),
-                            child: Center(
-                              child: locked
-                                  ? const Icon(Icons.lock_rounded,
-                                      color: Colors.white, size: 36)
-                                  : Text(emoji,
-                                      style: const TextStyle(fontSize: 38)),
-                            ),
-                          ),
-                          const SizedBox(width: 18),
-                          Expanded(
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  title,
-                                  style: TextStyle(
-                                    fontSize: 25,
-                                    fontWeight: FontWeight.w900,
-                                    color: locked
-                                        ? Colors.grey.shade600
-                                        : primary,
-                                    letterSpacing: 0.3,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  subtitle,
-                                  style: TextStyle(
-                                    fontSize: 13.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: locked
-                                        ? Colors.grey.shade500
-                                        : const Color(0xFF6D6D6D),
-                                  ),
-                                ),
-                                const SizedBox(height: 12),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 18, vertical: 9),
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                      colors: locked
-                                          ? [
-                                              Colors.grey.shade400,
-                                              Colors.grey.shade500
-                                            ]
-                                          : [accent, primary],
-                                    ),
-                                    borderRadius: BorderRadius.circular(22),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: (locked
-                                                ? Colors.grey
-                                                : primary)
-                                            .withValues(alpha: 0.4),
-                                        blurRadius: 8,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        locked
-                                            ? '🔒'
-                                            : _kStartButton.current,
-                                        style: const TextStyle(
-                                          fontSize: 13.5,
-                                          fontWeight: FontWeight.w800,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      if (!locked) ...[
-                                        const SizedBox(width: 6),
-                                        const Icon(
-                                            Icons.arrow_forward_rounded,
-                                            size: 17,
-                                            color: Colors.white),
-                                      ],
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
+              ),
+              Padding(
+                padding:
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 14),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (locked)
+                      Icon(Icons.lock_rounded,
+                          color: Colors.grey.shade600, size: 18),
+                    if (locked) const SizedBox(width: 6),
+                    Text(
+                      title,
+                      style: TextStyle(
+                        color: locked ? Colors.grey.shade600 : Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w800,
                       ),
                     ),
-                  ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),

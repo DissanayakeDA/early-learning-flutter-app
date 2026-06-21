@@ -196,38 +196,15 @@ class _MissionScreenState extends State<MissionScreen> {
             
             // Dynamic Mission Area
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(32),
-                    boxShadow: const [
-                      BoxShadow(color: Colors.black12, blurRadius: 15, offset: Offset(0, 8)),
-                    ],
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(32),
-                    child: _buildMissionWidget(),
-                  ),
-                ),
+              child: ClipRRect(
+                child: _buildMissionWidget(),
               ),
             ),
             const SizedBox(height: 16),
           ],
         ),
       ),
-      floatingActionButton: _getInstructionAudio() != null 
-          ? SizedBox(
-              width: 150, 
-              height: 200, 
-              child: FairyInstruction(
-                key: _fairyKey,
-                audioPath: _getInstructionAudio()!,
-                hideButtonWhenNotPlaying: true,
-              )
-            ) 
-          : null,
+      // Fairy removed per user request
     );
   }
 

@@ -225,7 +225,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
     });
 
     return BrightStepsLevelMap(
-      title: const LocalizedText('පළමු වටය සෙල්ලම් පිටිය', ta: 'நிலை 1 விளையாட்டு மைதானம்', en: 'Level 1 Play Area').current,
+      title: const LocalizedText('පළමු වටය', ta: 'நிலை 1', en: 'Level 1').current,
       levels: levels,
       onLevelTap: _onLevelTap,
       childName: _summary?.childName,

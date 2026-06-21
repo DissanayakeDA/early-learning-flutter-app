@@ -155,29 +155,12 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
   }
 
   Widget _buildBackground() => Positioned.fill(
-        child: widget.backgroundImageAsset != null
-            ? ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                child: GameAsset(
-                  widget.backgroundImageAsset!,
-                  fit: BoxFit.cover,
-                ),
-              )
-            : Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF5BA3D9),
-                      Color(0xFFA8D8EA),
-                      Color(0xFFD4EDDA),
-                      Color(0xFF7CB342),
-                    ],
-                    stops: [0.0, 0.32, 0.58, 1.0],
-                  ),
-                ),
-              ),
+        child: Image.asset(
+          'assets/images/icons/home_page/background.jpeg',
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        ),
       );
 
   Widget _buildRoad(double width, double height, List<Offset> positions,
@@ -262,7 +245,18 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
         top: MediaQuery.of(context).padding.top + 6,
         left: 0,
         right: 0,
-        child: MathHeaderBar(title: widget.title, points: widget.points),
+        child: Container(
+          decoration: BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: MathHeaderBar(title: widget.title, points: widget.points),
+        ),
       );
 }
 
