@@ -4,6 +4,7 @@ import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Card Pair Data
@@ -306,59 +307,94 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
   @override
   Widget build(BuildContext context) {
     final c = _colors();
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [c.bgStart, c.bgEnd],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Column(
         children: [
-          MissionInstructionCard(
-            themeId: widget.mission.themeId,
-            text: _instructionText,
-            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+          
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            ),
           ),
 
           // Progress indicator
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(_pairs.length ~/ 2, (i) {
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Icon(
-                    i < _matchedCount
-                        ? Icons.star_rounded
-                        : Icons.star_outline_rounded,
-                    color: i < _matchedCount ? Colors.amber : Colors.white38,
-                    size: 32,
-                  ),
-                );
-              }),
+          Transform.translate(
+            offset: const Offset(0, -80),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(_pairs.length ~/ 2, (i) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Icon(
+                      i < _matchedCount
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      color: i < _matchedCount ? Colors.amber : Colors.white38,
+                      size: 32,
+                    ),
+                  );
+                }),
+              ),
             ),
           ),
 
           // Card grid
           Expanded(
-            child: Center(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 12,
-                    crossAxisSpacing: 12,
-                    childAspectRatio: 1.0,
+            child: Transform.translate(
+              offset: const Offset(0, -60),
+              child: Center(
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: c.panelBg,
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(
+                      color: c.panelBorder,
+                      width: 6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: c.panelBorder.withValues(alpha: 0.5),
+                        offset: const Offset(0, 8),
+                      ),
+                      const BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 10,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
                   ),
-                  itemCount: _pairs.length,
-                  itemBuilder: (ctx, index) =>
-                      _buildCard(index, c),
+                  child: GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 3,
+                      mainAxisSpacing: 12,
+                      crossAxisSpacing: 12,
+                      childAspectRatio: 1.0,
+                    ),
+                    itemCount: _pairs.length,
+                    itemBuilder: (ctx, index) =>
+                        _buildCard(index, c),
+                  ),
                 ),
               ),
             ),

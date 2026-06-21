@@ -45,7 +45,8 @@ class AdventureMenuScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF9FBE7),
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -63,34 +64,46 @@ class AdventureMenuScreen extends StatelessWidget {
         ),
         centerTitle: true,
       ),
-      body: Center(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _MenuCard(
-                  title: 'ලෝකය',
-                  subtitle: 'පරිසරය සහ සත්තු',
-                  emoji: '🗺️',
-                  colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
-                  onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
-                ),
-                const SizedBox(height: 32),
-                _MenuCard(
-                  title: 'උත්සව',
-                  subtitle: 'සංස්කෘතිය සහ තේමා',
-                  emoji: '🎇',
-                  colors: const [Color(0xFFF06292), Color(0xFFD81B60)],
-                  onTap: () => _open(context, const ThemeListScreen(), landscape: true, routeName: '/themes'),
-                ),
-                const SizedBox(height: 64),
-              ],
+      body: Stack(
+        children: [
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/background/main_bg.jpg',
+              fit: BoxFit.cover,
             ),
           ),
-        ),
+          SafeArea(
+            child: Center(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _MenuCard(
+                        title: 'ලෝකය',
+                        subtitle: 'පරිසරය සහ සත්තු',
+                        imagePath: 'assets/images/world_icon_1.png',
+                        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+                        onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
+                      ),
+                      const SizedBox(height: 32),
+                      _MenuCard(
+                        title: 'උත්සව',
+                        subtitle: 'සංස්කෘතිය සහ තේමා',
+                        imagePath: 'assets/images/world_icon_2.png',
+                        colors: const [Color(0xFFF06292), Color(0xFFD81B60)],
+                        onTap: () => _open(context, const ThemeListScreen(), landscape: true, routeName: '/themes'),
+                      ),
+                      const SizedBox(height: 64),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -99,14 +112,14 @@ class AdventureMenuScreen extends StatelessWidget {
 class _MenuCard extends StatelessWidget {
   final String title;
   final String subtitle;
-  final String emoji;
+  final String imagePath;
   final List<Color> colors;
   final VoidCallback onTap;
 
   const _MenuCard({
     required this.title,
     required this.subtitle,
-    required this.emoji,
+    required this.imagePath,
     required this.colors,
     required this.onTap,
   });
@@ -135,51 +148,89 @@ class _MenuCard extends StatelessWidget {
         child: Stack(
           children: [
             Positioned(
-              right: -20,
-              bottom: -20,
+              right: -30,
+              bottom: -30,
               child: Opacity(
-                opacity: 0.2,
-                child: Text(
-                  emoji,
-                  style: const TextStyle(fontSize: 120),
+                opacity: 0.15,
+                child: Image.asset(
+                  imagePath,
+                  width: 250,
+                  height: 250,
+                  fit: BoxFit.contain,
                 ),
               ),
             ),
             Padding(
               padding: const EdgeInsets.all(24.0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
+              child: Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.25),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Text(
-                      emoji,
-                      style: const TextStyle(fontSize: 40),
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    title,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 32,
-                      fontWeight: FontWeight.w900,
-                      shadows: [
-                        Shadow(color: Colors.black26, offset: Offset(0, 2), blurRadius: 4),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          title,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 32,
+                            fontWeight: FontWeight.w900,
+                            shadows: [
+                              Shadow(color: Colors.black26, offset: Offset(0, 2), blurRadius: 4),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          subtitle,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Play Now',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                              SizedBox(width: 4),
+                              Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                   ),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
+                  Container(
+                    width: 120,
+                    height: 120,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: colors.last.withOpacity(0.6),
+                          blurRadius: 20,
+                          spreadRadius: 2,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Image.asset(
+                      imagePath,
+                      fit: BoxFit.contain,
                     ),
                   ),
                 ],

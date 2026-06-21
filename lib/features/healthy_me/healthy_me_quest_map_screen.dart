@@ -269,23 +269,9 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
         children: [
           // Background Gradient
           Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFFFFDF3), // Warm cream
-                    Color(0xFFE0F2F1), // Soft mint green
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Bubbles background decoration
-          Positioned.fill(
-            child: CustomPaint(
-              painter: BubblePainter(),
+            child: Image.asset(
+              'assets/images/background/main_bg.jpg',
+              fit: BoxFit.cover,
             ),
           ),
           SafeArea(

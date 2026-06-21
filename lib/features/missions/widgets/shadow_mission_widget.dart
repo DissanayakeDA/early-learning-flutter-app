@@ -4,6 +4,7 @@ import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Shadow Item Data
@@ -195,20 +196,29 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
     final c = _colors();
     final isCompleted = _matched.values.every((v) => v);
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: c.bgGradient,
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Column(
         children: [
-          MissionInstructionCard(
-            themeId: widget.mission.themeId,
-            text: _instructionText,
-            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+          
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            ),
           ),
 
           if (isCompleted)
@@ -223,177 +233,196 @@ class _ShadowMissionWidgetState extends State<ShadowMissionWidget>
             )
           else
             Expanded(
-              child: Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: Row(
-                  children: [
-                    // ── LEFT: Draggable colored items
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Text(
-                            'රූපය',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
+              child: Transform.translate(
+                offset: const Offset(0, -70),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding: const EdgeInsets.all(12.0),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(
+                      color: c.draggableBorder,
+                      width: 6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: c.draggableBorder.withValues(alpha: 0.5),
+                        offset: const Offset(0, 8),
+                      ),
+                      const BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 10,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    children: [
+                      // ── LEFT: Draggable colored items
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Text(
+                              'රූපය',
+                              style: TextStyle(
+                                color: c.labelColor,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
-                          ),
-                          ..._shuffledDraggables.map((item) {
-                            if (_matched[item.emoji]!) {
-                              return SizedBox(
-                                  height: 72,
-                                  width: 72,
-                                  child: Center(
-                                    child: Icon(Icons.check_circle_rounded,
-                                        color: Colors.white.withValues(alpha: 0.4),
-                                        size: 32),
-                                  ));
-                            }
-                            return Draggable<String>(
-                              data: item.emoji,
-                              onDraggableCanceled: (_, __) =>
-                                  _sfxPlayer.play(AssetSource('audio/wrong.mp3')),
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: Text(item.emoji,
-                                    style: const TextStyle(
-                                        fontSize: 72, fontFamily: 'Roboto')),
-                              ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: Text(item.emoji,
-                                    style: const TextStyle(
-                                        fontSize: 60, fontFamily: 'Roboto')),
-                              ),
-                              child: Container(
-                                width: 72,
-                                height: 72,
-                                decoration: BoxDecoration(
-                                  color: c.draggableBg,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: c.draggableBorder, width: 2.5),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: c.draggableBorder
-                                          .withValues(alpha: 0.3),
-                                      blurRadius: 10,
-                                      spreadRadius: 2,
-                                    ),
-                                    const BoxShadow(
-                                        color: Colors.black12,
-                                        blurRadius: 6,
-                                        offset: Offset(0, 3)),
-                                  ],
-                                ),
-                                child: Center(
+                            ..._shuffledDraggables.map((item) {
+                              if (_matched[item.emoji]!) {
+                                return SizedBox(
+                                    height: 72,
+                                    width: 72,
+                                    child: Center(
+                                      child: Icon(Icons.check_circle_rounded,
+                                          color: Colors.green.withValues(alpha: 0.6),
+                                          size: 40),
+                                    ));
+                              }
+                              return Draggable<String>(
+                                data: item.emoji,
+                                onDraggableCanceled: (_, __) =>
+                                    _sfxPlayer.play(AssetSource('audio/wrong.mp3')),
+                                feedback: Material(
+                                  color: Colors.transparent,
                                   child: Text(item.emoji,
                                       style: const TextStyle(
-                                          fontSize: 38, fontFamily: 'Roboto')),
+                                          fontSize: 72, fontFamily: 'Roboto')),
                                 ),
-                              ),
-                            );
-                          }),
-                        ],
-                      ),
-                    ),
-
-                    // ── MIDDLE: Arrow hint
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 6),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.arrow_forward_ios_rounded,
-                              color: Colors.white.withValues(alpha: 0.5),
-                              size: 28),
-                        ],
-                      ),
-                    ),
-
-                    // ── RIGHT: Shadow targets
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: [
-                          Text(
-                            'සෙවණැල්ල',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          ..._shuffledTargets.map((item) {
-                            final isMatched = _matched[item.emoji]!;
-                            return DragTarget<String>(
-                              onWillAcceptWithDetails: (details) =>
-                                  details.data == item.emoji,
-                              onAcceptWithDetails: (details) =>
-                                  _onMatch(details.data),
-                              builder: (ctx, candidateData, rejectedData) {
-                                final isHovered = candidateData.isNotEmpty;
-                                return AnimatedContainer(
-                                  duration: const Duration(milliseconds: 300),
+                                childWhenDragging: Opacity(
+                                  opacity: 0.3,
+                                  child: Text(item.emoji,
+                                      style: const TextStyle(
+                                          fontSize: 60, fontFamily: 'Roboto')),
+                                ),
+                                child: Container(
                                   width: 72,
                                   height: 72,
                                   decoration: BoxDecoration(
-                                    color: isMatched
-                                        ? Colors.white
-                                        : Colors.white
-                                            .withValues(alpha: isHovered ? 0.15 : 0.06),
+                                    color: c.draggableBg,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: isMatched
-                                          ? c.targetMatchedBorder
-                                          : (isHovered
-                                              ? c.targetMatchedBorder
-                                              : c.targetBorder),
-                                      width:
-                                          isMatched || isHovered ? 3.0 : 1.5,
-                                    ),
-                                    boxShadow: isMatched
-                                        ? [
-                                            BoxShadow(
-                                              color: c.matchedGlow
-                                                  .withValues(alpha: 0.5),
-                                              blurRadius: 14,
-                                              spreadRadius: 3,
-                                            ),
-                                          ]
-                                        : null,
+                                        color: c.draggableBorder, width: 3.5),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: c.draggableBorder
+                                            .withValues(alpha: 0.5),
+                                        blurRadius: 10,
+                                        spreadRadius: 2,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
                                   ),
                                   child: Center(
-                                    child: isMatched
-                                        ? Text(item.emoji,
-                                            style: const TextStyle(
-                                                fontSize: 38,
-                                                fontFamily: 'Roboto'))
-                                        : ColorFiltered(
-                                            colorFilter:
-                                                const ColorFilter.mode(
-                                              Colors.black,
-                                              BlendMode.srcIn,
-                                            ),
-                                            child: Opacity(
-                                              opacity: isHovered ? 0.5 : 1.0,
-                                              child: Text(item.emoji,
-                                                  style: const TextStyle(
-                                                      fontSize: 38,
-                                                      fontFamily: 'Roboto')),
-                                            ),
-                                          ),
+                                    child: Text(item.emoji,
+                                        style: const TextStyle(
+                                            fontSize: 38, fontFamily: 'Roboto')),
                                   ),
-                                );
-                              },
-                            );
-                          }),
-                        ],
+                                ),
+                              );
+                            }),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+
+                      // ── MIDDLE: Arrow hint
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 6),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.arrow_forward_rounded,
+                                color: c.draggableBorder.withValues(alpha: 0.8),
+                                size: 36),
+                          ],
+                        ),
+                      ),
+
+                      // ── RIGHT: Shadow targets
+                      Expanded(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                          children: [
+                            Text(
+                              'සෙවණැල්ල',
+                              style: TextStyle(
+                                color: c.labelColor,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            ..._shuffledTargets.map((item) {
+                              final isMatched = _matched[item.emoji]!;
+                              return DragTarget<String>(
+                                onWillAcceptWithDetails: (details) =>
+                                    details.data == item.emoji,
+                                onAcceptWithDetails: (details) =>
+                                    _onMatch(details.data),
+                                builder: (ctx, candidateData, rejectedData) {
+                                  final isHovered = candidateData.isNotEmpty;
+                                  return AnimatedContainer(
+                                    duration: const Duration(milliseconds: 300),
+                                    width: 72,
+                                    height: 72,
+                                    decoration: BoxDecoration(
+                                      color: isMatched
+                                          ? c.draggableBg
+                                          : c.draggableBorder.withValues(alpha: isHovered ? 0.3 : 0.1),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isMatched
+                                            ? c.targetMatchedBorder
+                                            : (isHovered
+                                                ? c.targetMatchedBorder
+                                                : c.targetBorder),
+                                        width:
+                                            isMatched || isHovered ? 4.0 : 2.0,
+                                      ),
+                                      boxShadow: isMatched
+                                          ? [
+                                              BoxShadow(
+                                                color: c.matchedGlow
+                                                    .withValues(alpha: 0.5),
+                                                blurRadius: 14,
+                                                spreadRadius: 3,
+                                              ),
+                                            ]
+                                          : null,
+                                    ),
+                                    child: Center(
+                                      child: isMatched
+                                          ? Text(item.emoji,
+                                              style: const TextStyle(
+                                                  fontSize: 38,
+                                                  fontFamily: 'Roboto'))
+                                          : ColorFiltered(
+                                              colorFilter:
+                                                  const ColorFilter.mode(
+                                                Colors.black54,
+                                                BlendMode.srcIn,
+                                              ),
+                                              child: Opacity(
+                                                opacity: isHovered ? 0.7 : 1.0,
+                                                child: Text(item.emoji,
+                                                    style: const TextStyle(
+                                                        fontSize: 38,
+                                                        fontFamily: 'Roboto')),
+                                              ),
+                                            ),
+                                    ),
+                                  );
+                                },
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

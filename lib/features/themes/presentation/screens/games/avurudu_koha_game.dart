@@ -204,7 +204,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF66BB6A),
         actions: [
         IconButton(
           onPressed: () => _playAudio('audio/themes/avurudu_koha_prompt.mp3'),
@@ -723,7 +723,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                                horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
                               color: isCompleted
                                   ? const Color(0xFFE8F5E9)
@@ -742,9 +742,9 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                               ),
                             ),
                             child: Text(
-_speechText,
+                              _speechText,
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: isCompleted
                                     ? Colors.green[800]
@@ -764,7 +764,7 @@ _speechText,
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: Container(
-                  height: size.height * 0.12,
+                  height: size.height * 0.10,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(20),

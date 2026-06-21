@@ -6,6 +6,7 @@ import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 class SortingMissionWidget extends StatefulWidget {
   final MissionModel mission;
@@ -289,59 +290,31 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
     final isMarket = widget.mission.themeId == 'THEME_MARKET';
-    return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(isVillage ? 'assets/images/village_finding_bg.png'
-              : isSchool ? 'assets/images/adventure_map_bg.png'
-              : isMarket ? 'assets/images/market_counting_bg.png'
-              : 'assets/images/sorting_bg_purple.png'),
-          fit: BoxFit.cover,
-        ),
-      ),
-      child: Stack(
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
+      child: Column(
         children: [
-          if (isSchool)
-            Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF0D47A1), Color(0xFF1B5E20), Colors.black],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                ),
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
               ),
-            )
-          else if (isVillage)
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.green.shade900.withValues(alpha: 0.6), Colors.teal.shade900.withValues(alpha: 0.6), Colors.black.withValues(alpha: 0.4)],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                ),
-              ),
-            )
-          else if (isMarket)
-            Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.orange.withValues(alpha: 0.25), Colors.amberAccent.withValues(alpha: 0.15)],
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                ),
-              ),
-            )
-          else
-            Container(color: Colors.black.withValues(alpha: 0.3)),
+            ),
+          ),
           
-          Column(
-            children: [
-              // Instruction Card with voice
-              MissionInstructionCard(
-                themeId: widget.mission.themeId,
-                text: _instructionText,
-                onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
-              ),
+          // Instruction Card with voice
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            ),
+          ),
               
               Expanded(
                 child: Padding(
@@ -676,76 +649,62 @@ class _SortingMissionWidgetState extends State<SortingMissionWidget> {
                 ),
               ),
               
-              // Draggable Items Area (Luminous Glass Tray / Wicker Basket Tray for Home / Desk Drawer for School)
-              ClipRRect(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-                child: BackdropFilter(
-                  filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                  child: SafeArea(
-                    child: Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.fromLTRB(20, 30, 20, 20), // Natural padding
-                      decoration: BoxDecoration(
-                        color: isSchool
-                            ? const Color(0xFFE0F2F1).withValues(alpha: 0.92) // Turquoise desk drawer desk tray
-                            : ((!isSchool && !isVillage && !isMarket) 
-                                ? const Color(0xFFFFF8E1).withValues(alpha: 0.92) // Cozy wicker basket color
-                                : Colors.white.withValues(alpha: 0.85)),
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-                        border: Border(
-                          top: BorderSide(
-                            color: isSchool
-                                ? const Color(0xFF00796B) // Dark turquoise border
-                                : ((!isSchool && !isVillage && !isMarket)
-                                    ? const Color(0xFF8D6E63) // Wooden top border
-                                    : Colors.purpleAccent.withValues(alpha: 0.5)), 
-                            width: 3,
-                          ),
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: isSchool
-                                ? const Color(0xFF004D40).withValues(alpha: 0.12)
-                                : ((!isSchool && !isVillage && !isMarket)
-                                    ? const Color(0xFF8D6E63).withValues(alpha: 0.15)
-                                    : Colors.black12), 
-                            blurRadius: 20, 
-                            offset: const Offset(0, -5),
-                          ),
-                        ],
+              // Draggable Items Area (Solid Cartoon Tray)
+              SafeArea(
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
+                  decoration: BoxDecoration(
+                    color: isSchool
+                        ? const Color(0xFFE0F2F1) // Solid turquoise desk drawer desk tray
+                        : ((!isSchool && !isVillage && !isMarket) 
+                            ? const Color(0xFFFFF8E1) // Solid cozy wicker basket color
+                            : Colors.white),
+                    borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
+                    border: Border.all(
+                      color: isSchool
+                          ? const Color(0xFF00796B) // Dark turquoise border
+                          : ((!isSchool && !isVillage && !isMarket)
+                              ? const Color(0xFF8D6E63) // Wooden top border
+                              : Colors.purpleAccent), 
+                      width: 6, // Thick cartoon border
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Colors.black26, 
+                        blurRadius: 15, 
+                        offset: Offset(0, -5),
                       ),
-                      child: Center(
-                        child: Wrap(
-                          spacing: 20,
-                          runSpacing: 20,
-                          alignment: WrapAlignment.center,
-                          children: _remainingItems.map((item) {
-                            return Draggable<String>(
-                              data: item,
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: Transform.scale(
-                                  scale: 1.2,
-                                  child: _buildItemWidget(item, true),
-                                ),
-                              ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: _buildItemWidget(item, false),
-                              ),
-                              child: _buildItemWidget(item, false),
-                            );
-                          }).toList(),
-                        ),
-                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: Wrap(
+                      spacing: 20,
+                      runSpacing: 20,
+                      alignment: WrapAlignment.center,
+                      children: _remainingItems.map((item) {
+                        return Draggable<String>(
+                          data: item,
+                          feedback: Material(
+                            color: Colors.transparent,
+                            child: Transform.scale(
+                              scale: 1.2,
+                              child: _buildItemWidget(item, true),
+                            ),
+                          ),
+                          childWhenDragging: Opacity(
+                            opacity: 0.3,
+                            child: _buildItemWidget(item, false),
+                          ),
+                          child: _buildItemWidget(item, false),
+                        );
+                      }).toList(),
                     ),
                   ),
                 ),
               ),
             ],
           ),
-        ],
-      ),
     );
   }
 
