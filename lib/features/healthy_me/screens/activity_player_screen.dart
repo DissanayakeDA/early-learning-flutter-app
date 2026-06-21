@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../models/health_activity.dart';
 import '../widgets/healthy_header_bar.dart';
@@ -30,6 +31,21 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
   /// When the child opened this activity — used to report time spent to the
   /// parent progress dashboard on completion.
   final DateTime _startedAt = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    super.dispose();
+  }
 
   void _onGameFinished() {
     setState(() {
@@ -85,26 +101,43 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
             : widget.activity.voicePrompt;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F4EA),
+      backgroundColor: widget.activity.gameType == HealthGameType.storybook
+          ? Colors.black
+          : const Color(0xFFF7F4EA),
       body: Stack(
         children: [
-          SafeArea(
-            child: Column(
-              children: [
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: CircleAvatar(
-                      backgroundColor: Colors.white.withOpacity(0.5),
-                      child: const BackButton(),
-                    ),
+          // Game content
+          Positioned.fill(
+            child: widget.activity.gameType == HealthGameType.storybook
+                ? gameWidget
+                : SafeArea(
+                    bottom: false,
+                    child: gameWidget,
                   ),
+          ),
+          
+          // Floating Back Button
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: CircleAvatar(
+                  backgroundColor: Colors.white.withOpacity(0.5),
+                  child: const BackButton(),
                 ),
-                // Voice Prompt Guide Avatar Card (hidden in landscape to maximize game area)
-                if (MediaQuery.of(context).orientation == Orientation.portrait)
-                  Container(
-                    margin: const EdgeInsets.all(16),
+              ),
+            ),
+          ),
+
+          // Voice Prompt Guide Avatar Card (hidden in landscape to maximize game area)
+          if (MediaQuery.of(context).orientation == Orientation.portrait)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 60, left: 16, right: 16),
+                  child: Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
                       color: Colors.white,
@@ -156,11 +189,10 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
                       ],
                     ),
                   ),
-                // Game content
-                Expanded(child: gameWidget),
-              ],
+                ),
+              ),
             ),
-          ),
+
           if (_showCelebration)
             Positioned.fill(
               child: CompletionCelebration(
