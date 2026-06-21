@@ -6,7 +6,7 @@ final List<ThemeModule> themesData = [
     id: 'avurudu',
     title: 'Sinhala-Tamil New Year',
     sinhalaTitle: 'අලුත් අවුරුද්ද',
-    icon: 'assets/images/avurudu_table.jpg',
+    icon: 'assets/icons/theme/Avurudu/avurudu_table.png',
     background: 'assets/images/avurudu_map_bg.jpg',
     description: 'සිංහල සහ දෙමළ අලුත් අවුරුදු චාරිත්‍ර ඉගෙන ගනිමු.',
     activities: [

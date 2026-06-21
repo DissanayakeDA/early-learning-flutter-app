@@ -6,7 +6,6 @@ import '../../models/theme_module.dart';
 import '../../models/theme_activity.dart';
 import 'theme_story_screen.dart';
 import 'theme_game_screen.dart';
-import 'avurudu_node_painters.dart';
 import 'games/avurudu_game_resolver.dart';
 import 'fairy_guide.dart';
 import '../widgets/theme_header_bar.dart';
@@ -207,13 +206,10 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                             ),
                                           ),
                                           Positioned.fill(
-                                            child: activity.id.startsWith('avurudu_')
-                                                ? AvuruduNodeIcon(
-                                                    activityId: activity.id)
-                                                : _getImagePathForActivity(activity.id).isNotEmpty
-                                                    ? Image.asset(
-                                                        _getImagePathForActivity(
-                                                            activity.id),
+                                            child: _getImagePathForActivity(activity.id).isNotEmpty
+                                                ? Image.asset(
+                                                    _getImagePathForActivity(
+                                                        activity.id),
                                                         fit: BoxFit.cover,
                                                         width: 140,
                                                         height: 140,
@@ -436,33 +432,32 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   }
 
   String _getImagePathForActivity(String id) {
-    if (id.startsWith('avurudu_') || id.startsWith('eid_') || id.startsWith('vesak_') || id.startsWith('christmas_') || id.startsWith('deepawali_')) {
+    if (id.startsWith('eid_') || id.startsWith('vesak_') || id.startsWith('christmas_') || id.startsWith('deepawali_')) {
       return '';
     }
     switch (id) {
       case 'avurudu_koha':
-        return 'assets/images/avurudu_koha.png';
+        return 'assets/icons/theme/Avurudu/avurudu_koha.png';
       case 'avurudu_prep':
-        return 'assets/images/avurudu_prep.png';
+        return 'assets/icons/theme/Avurudu/avurudu_prep.png';
       case 'avurudu_moon':
-        return 'assets/images/avurudu_moon.jpg';
+        return 'assets/icons/theme/Avurudu/avurudu_moon.png';
       case 'avurudu_dawn':
-        return 'assets/images/avurudu_dawn.jpg';
+        return 'assets/icons/theme/Avurudu/avurudu_dawn.png';
       case 'avurudu_temple':
-        return 'assets/images/avurudu_temple.png';
+        return 'assets/icons/theme/Avurudu/avurudu_temple.png';
       case 'avurudu_hearth':
-        return 'assets/images/avurudu_hearth.png';
+        return 'assets/icons/theme/Avurudu/avurudu_hearth.png';
       case 'avurudu_sweets':
-        return 'assets/images/items_and_objects/sweets.png';
+        return 'assets/icons/theme/Avurudu/avurudu_sweets.png';
       case 'avurudu_table':
-        return 'assets/images/avurudu_table.jpg';
+        return 'assets/icons/theme/Avurudu/avurudu_table.png';
       case 'avurudu_elders':
-        return 'assets/images/avurudu_elders.jpg';
-
+        return 'assets/icons/theme/Avurudu/avurudu_elders.png';
       case 'avurudu_plant':
-        return 'assets/images/avurudu_plant.png';
+        return 'assets/icons/theme/Avurudu/avurudu_plant.png';
       default:
-        return 'assets/images/avurudu_moon.jpg';
+        return '';
     }
   }
 
