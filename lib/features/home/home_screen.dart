@@ -182,10 +182,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [
           // ── Illustrated background ──────────────────────────────────────
-          SvgPicture.asset(
-            'assets/images/home-bg.svg',
+          Image.asset(
+            'assets/images/icons/home_page/background.jpeg',
             fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
+            width: double.infinity,
+            height: double.infinity,
           ),
 
           // Soft scrim so the tiles and text stay readable over the artwork.

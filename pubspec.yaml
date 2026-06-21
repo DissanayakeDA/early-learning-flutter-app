@@ -52,6 +52,8 @@ flutter:
     - assets/images/login-signup/
     - assets/images/icons/home_page/
     - assets/images/icons/on_board/
+    - assets/images/icons/feelings/
+    - assets/images/icons/age_selection/
     - assets/title-audio/sinhala/
     - assets/title-audio/tamil/
     - assets/images/math-func/
