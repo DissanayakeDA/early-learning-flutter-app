@@ -309,25 +309,6 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
-                                  'ආයුබෝවන් පැටියෝ! 🌟',
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF5D4037),
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                const Text(
-                                  'අපි සෙල්ලම් කරමින් නීරෝගීව හා ආරක්ෂිතව ඉන්න හැටි ඉගෙන ගනිමුද?',
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w600,
-                                    color: Color(0xFF7D5A50),
-                                    height: 1.3,
-                                  ),
-                                ),
-                                const SizedBox(height: 10),
                                 Container(
                                   decoration: BoxDecoration(
                                     boxShadow: [
