@@ -407,7 +407,6 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                               : null,
                                         ),
                                       ),
-                                      ],
                                     ],
                                   ),
                                 ),
