@@ -108,11 +108,16 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
     await _controller.play();
   }
 
+  /// When the child opened this scene — reported as time spent to the parent
+  /// progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: 'share-toy',
       onBackToHome: () => backToFeelingsHome(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 

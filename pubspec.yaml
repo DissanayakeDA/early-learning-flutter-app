@@ -12,6 +12,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  crypto: ^3.0.6
   flutter_tts: ^4.2.5
   path_drawing: ^1.0.1
   vibration: ^2.0.0
@@ -30,6 +31,10 @@ dependencies:
   confetti: ^0.8.0
   socket_io_client: ^3.1.6
   image_picker: ^1.1.2
+  # Merged BrightSteps modules: voice recording (pre_reading) + grapheme-aware
+  # string handling (Sinhala/Tamil text in both modules).
+  record: ^6.2.1
+  characters: ^1.3.0
 
 dev_dependencies:
   flutter_test:
@@ -65,6 +70,9 @@ flutter:
     - assets/images/story_07/
     - assets/images/story_08/
     - assets/images/story_09/
+    - assets/images/hurt-animals/
+    - assets/images/hurt-animals/tamil/
+    - assets/images/hurt-animals/english/
     - assets/icons/
     - assets/audio/
     - assets/audio/tamil/
@@ -128,3 +136,25 @@ flutter:
     - assets/videos/explorer/community_helpers/
     - assets/videos/explorer/mosquito_detective/
     - assets/videos/explorer/build_bridge/
+    # ── Merged pre_reading + fine_motor (BrightSteps) module assets ──
+    - assets/data/
+    - assets/letters/
+    - assets/asset_manifest_generated.json
+    - assets/images/animals/
+    - assets/images/colour_control/
+    - assets/images/family/
+    - assets/images/fruits/
+    - assets/images/instruments/
+    - assets/images/puzzle_corner/
+    - assets/images/puzzle_corner/pieces/elephant_16/
+    - assets/images/puzzle_corner/pieces/giraffe_36/
+    - assets/images/puzzle_corner/pieces/lion_25/
+    - assets/images/puzzle_corner/pieces/rabbit_4/
+    - assets/images/screens/
+    - assets/images/sinhala_letters/
+    - assets/images/sound/
+    - assets/images/stories/story_01/
+    - assets/images/stories/story_02/
+    - assets/images/stories/story_03/
+    - assets/images/vehicles/
+    - assets/videos/popups/sinhala/
