@@ -654,7 +654,7 @@ class _GoodHabitsBanner extends StatelessWidget {
                   shape: BoxShape.circle,
                 ),
                 child: const Center(
-                  child: Text('??', style: TextStyle(fontSize: 24)),
+                  child: Text('🌟', style: TextStyle(fontSize: 24)),
                 ),
               ),
               const SizedBox(width: 14),
@@ -663,7 +663,7 @@ class _GoodHabitsBanner extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      tr(context, '??? ?????? ??????', ta: '???? ????? ??????', en: 'Good habits videos'),
+                      tr(context, 'හොඳ පුරුදු වීඩියෝ', ta: 'நல்ல பழக்க வீடியோ', en: 'Good habits videos'),
                       style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.w900,
@@ -672,7 +672,7 @@ class _GoodHabitsBanner extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      tr(context, '???? ?????? ???? ??? ?????? ???? ???', ta: '????? ????????????? ???????? ???? ???????????? ???????????????', en: 'Watch short videos and learn good habits'),
+                      tr(context, 'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු', ta: 'சிறிய வீடியோக்களைப் பார்த்து நல்ல பழக்கங்களைக் கற்றுக்கொள்வோம்', en: 'Watch short videos and learn good habits'),
                       style: TextStyle(
                         color: Colors.white70,
                         fontSize: 11.5,
