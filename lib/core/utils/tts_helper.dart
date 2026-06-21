@@ -11,6 +11,7 @@ class TtsHelper {
   static final ValueNotifier<List<int>> currentWordRange = ValueNotifier([0, 0]);
   static String currentText = "";
   static DateTime? _lastSpeakTime;
+  static VoidCallback? onComplete;
 
   static Future<void> init() async {
     if (_isInitialized) return;
@@ -48,11 +49,26 @@ class TtsHelper {
     _flutterTts.setCompletionHandler(() {
       currentWordRange.value = [0, 0];
       currentText = "";
+      if (onComplete != null) {
+        onComplete!();
+      }
     });
     
     _flutterTts.setCancelHandler(() {
       currentWordRange.value = [0, 0];
       currentText = "";
+      if (onComplete != null) {
+        onComplete!();
+      }
+    });
+
+    _flutterTts.setErrorHandler((msg) {
+      debugPrint("TTS Error: $msg");
+      currentWordRange.value = [0, 0];
+      currentText = "";
+      if (onComplete != null) {
+        onComplete!();
+      }
     });
 
     _isInitialized = true;

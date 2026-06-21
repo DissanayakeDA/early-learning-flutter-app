@@ -1,10 +1,13 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import '../localization/localized_text.dart';
+import '../localization/theme_localizer.dart';
 import 'tts_helper.dart';
 
 class ThemeSounds {
   ThemeSounds._();
+
+  static bool get isEnglish => AppLanguageScope.code == 'en';
 
   static final AudioPlayer _player = AudioPlayer()
     ..setReleaseMode(ReleaseMode.stop);
@@ -66,11 +69,19 @@ class ThemeSounds {
     return path;
   }
 
-  static Future<void> play(String path) async {
+  static Future<void> play(String path, {String? text}) async {
     try {
       await _player.stop();
       await TtsHelper.stop();
       
+      if (isEnglish) {
+        final speakText = text ?? ThemeLocalizer.getSpeechTextForPath(path);
+        if (speakText != null && speakText.isNotEmpty) {
+          await TtsHelper.speak(speakText, languageCode: 'en-US');
+          return;
+        }
+      }
+
       final resolvedPath = getLocalizedPath(path);
       await _player.play(AssetSource(resolvedPath));
     } catch (e) {
@@ -91,11 +102,22 @@ class ThemeSounds {
   static Future<void> playWrongBuzz() => play('audio/wrong.mp3');
 
   /// Plays the Sinhala "correct/success" voice clip: "සුපිරි! ඒක හරි තැන."
-  static Future<void> playCorrectVoice() => play('audio/themes/vesak_sorting_correct.mp3');
+  static Future<void> playCorrectVoice() => play(
+        'audio/themes/vesak_sorting_correct.mp3',
+        text: ThemeLocalizer.translate('correct_voice', 'නියමයි! හරිම!'),
+      );
 
   /// Plays the Sinhala "wrong/error" voice clip: "අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!"
-  static Future<void> playWrongVoice() => play('audio/themes/avurudu_work_wrong.mp3');
+  static Future<void> playWrongVoice() => play(
+        'audio/themes/avurudu_work_wrong.mp3',
+        text: ThemeLocalizer.translate(
+            'wrong_voice', 'අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!'),
+      );
 
   /// Plays the Sinhala "wrong sky/finding" voice clip: "අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු."
-  static Future<void> playWrongSkyVoice() => play('audio/themes/avurudu_moon_wrong.mp3');
+  static Future<void> playWrongSkyVoice() => play(
+        'audio/themes/avurudu_moon_wrong.mp3',
+        text: ThemeLocalizer.translate(
+            'wrong_sky_voice', 'අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු.'),
+      );
 }

@@ -1,5 +1,6 @@
 ﻿import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -31,6 +32,10 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       final actualPath = resolvedPath == 'audio/themes/avurudu_temple_wrong.mp3'
           ? 'audio/wrong.mp3'
@@ -147,7 +152,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ අයියෝ වැරදියි! පහන් කීයක් තියෙනවද කියලා ආයෙත් බලමු!';
+        _errorMsg = ThemeLocalizer.translate('temple_error', '❌ අයියෝ වැරදියි! පහන් කීයක් තියෙනවද කියලා ආයෙත් බලමු!');
       });
       _shakeCtrl.forward(from: 0);
       _playAudio('audio/themes/avurudu_temple_wrong.mp3');
@@ -194,15 +199,15 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
 
   String get _speechText {
     if (_isCompleted) {
-      return '🙏 සාධු! සාධු! ලස්සනයි! 🙏';
+      return ThemeLocalizer.translate('temple_completed', '🙏 සාධු! සාධු! ලස්සනයි! 🙏');
     }
     if (_showError) {
       return _errorMsg;
     }
     if (_stage == 2) {
-      return '🪔 මේසය උඩ පහන් කීයක් තියෙනවද කියලා ගණන් කරලා, නිවැරදි අංකය තෝරන්න!';
+      return ThemeLocalizer.translate('temple_count_lamps', '🪔 මේසය උඩ පහන් කීයක් තියෙනවද කියලා ගණන් කරලා, නිවැරදි අංකය තෝරන්න!');
     } else {
-      return '🪔 නියමයි! පහන් තුනයි! දැන් ඉටිපන්දමෙන් පහන් පත්තු කරමු!';
+      return ThemeLocalizer.translate('temple_light_lamps', '🪔 නියමයි! පහන් තුනයි! දැන් ඉටිපන්දමෙන් පහන් පත්තු කරමු!');
     }
   }
 

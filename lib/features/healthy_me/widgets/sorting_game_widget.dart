@@ -77,6 +77,46 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
         resolvedItems = List.from(originalItems);
       }
       
+    } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
+      final englishData = widget.gameData['english'];
+      
+      // Resolve Categories
+      if (englishData['categories'] != null) {
+        final englishCategories = List<Map<String, dynamic>>.from(englishData['categories']);
+        for (final orig in originalCategories) {
+          final eng = englishCategories.firstWhere(
+            (c) => c['id'] == orig['id'],
+            orElse: () => <String, dynamic>{},
+          );
+          resolvedCategories.add({
+            'id': orig['id'] as String,
+            'name': eng['name'] as String? ?? orig['name'] as String,
+          });
+        }
+      } else {
+        resolvedCategories = originalCategories.map((c) => {
+          'id': c['id'] as String,
+          'name': c['name'] as String,
+        }).toList();
+      }
+      
+      // Resolve Items
+      if (englishData['items'] != null) {
+        final englishItems = List<Map<String, dynamic>>.from(englishData['items']);
+        for (final orig in originalItems) {
+          final eng = englishItems.firstWhere(
+            (t) => t['emoji'] == orig['emoji'] || t['name'] == orig['name'],
+            orElse: () => <String, dynamic>{},
+          );
+          resolvedItems.add({
+            ...orig,
+            'name': eng['name'] ?? orig['name'],
+          });
+        }
+      } else {
+        resolvedItems = List.from(originalItems);
+      }
+      
     } else {
       resolvedCategories = originalCategories.map((c) => {
         'id': c['id'] as String,
@@ -98,13 +138,16 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
 
   void _handleSort(Map<String, dynamic> item, String targetCategory) {
     final isTamil = widget.languageCode == 'ta';
+    final isEnglish = widget.languageCode == 'en';
     if (item['category'] == targetCategory) {
       // Correct!
       setState(() {
         _sortedItems[targetCategory]!.add(item);
-        _feedbackText = isTamil
-            ? 'மிகவும் நன்று! ${item['name']} சரியான கூடையில் விழுந்தது! 🎉'
-            : 'නියමයි! ${item['name']} නිවැරදි කූඩයට වැටුණා! 🎉';
+        _feedbackText = isEnglish
+            ? 'Great! ${item['name']} fell into the correct basket! 🎉'
+            : isTamil
+                ? 'மிகவும் நன்று! ${item['name']} சரியான கூடையில் விழுந்தது! 🎉'
+                : 'නියමයි! ${item['name']} නිවැරදි කූඩයට වැටුණා! 🎉';
 
         if (_currentIndex < _items.length - 1) {
           _currentIndex++;
@@ -118,9 +161,11 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
     } else {
       // Incorrect!
       setState(() {
-        _feedbackText = isTamil
-            ? 'ஐயோ! ${item['name']} அங்கு இல்லை, மீண்டும் முயற்சிக்கவும். 🤔'
-            : 'අපොයි! ${item['name']} එතනට නෙවෙයි, නැවත උත්සාහ කරන්න. 🤔';
+        _feedbackText = isEnglish
+            ? 'Oh no! ${item['name']} does not go there, try again. 🤔'
+            : isTamil
+                ? 'ஐயோ! ${item['name']} அங்கு இல்லை, மீண்டும் முயற்சிக்கவும். 🤔'
+                : 'අපොයි! ${item['name']} එතනට නෙවෙයි, නැවත උත්සාහ කරන්න. 🤔';
       });
     }
   }
@@ -147,16 +192,20 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
               decoration: BoxDecoration(
                 color: _feedbackText == null
                     ? const Color(0xFFFFF9C4)
-                    : (_feedbackText!.contains('නියමයි') || _feedbackText!.contains('நன்று')
+                    : (_feedbackText!.contains('නියමයි') ||
+                            _feedbackText!.contains('நன்று') ||
+                            _feedbackText!.contains('Great!')
                         ? const Color(0xFFC8E6C9)
                         : const Color(0xFFFFCDD2)),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Text(
                 _feedbackText ??
-                    (isTamil
-                        ? 'உணவு அல்லது பொருட்களை பொருத்தமான கூடைக்குள் இழுத்து விடுங்கள் (Drag & Drop)! 🧺'
-                        : 'කෑම හෝ බඩු අදාළ කූඩය වෙත ඇද දමන්න (Drag & Drop)! 🧺'),
+                    (widget.languageCode == 'en'
+                        ? 'Drag and drop items into the correct basket! 🧺'
+                        : isTamil
+                            ? 'உணவு அல்லது பொருட்களை பொருத்தமான கூடைக்குள் இழுத்து விடுங்கள் (Drag & Drop)! 🧺'
+                            : 'කෑම හෝ බඩු අදාළ කූඩය වෙත ඇද දමන්න (Drag & Drop)! 🧺'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 15,
@@ -179,9 +228,11 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
                           const Text('🌟 🌟 🌟', style: TextStyle(fontSize: 48)),
                           const SizedBox(height: 12),
                           Text(
-                            isTamil
-                                ? 'அனைத்தும் வெற்றிகரமாக வகைப்படுத்தப்பட்டுவிட்டன!'
-                                : 'සියලුම දේ සාර්ථකව වර්ග කර අවසන්!',
+                            widget.languageCode == 'en'
+                                ? 'All items sorted successfully!'
+                                : isTamil
+                                    ? 'அனைத்தும் வெற்றிகரமாக வகைப்படுத்தப்பட்டுவிட்டன!'
+                                    : 'සියලුම දේ සාර්ථකව වර්ග කර අවසන්!',
                             style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.bold,
@@ -316,7 +367,11 @@ class _SortingGameWidgetState extends State<SortingGameWidget> {
               child: TextButton.icon(
                 onPressed: _initializeGame,
                 icon: const Icon(Icons.refresh_rounded),
-                label: Text(isTamil ? 'மீண்டும் அமை' : 'නැවත සකසන්න'),
+                label: Text(widget.languageCode == 'en'
+                    ? 'Reset'
+                    : isTamil
+                        ? 'மீண்டும் அமை'
+                        : 'නැවත සකසන්න'),
                 style: TextButton.styleFrom(
                   foregroundColor: const Color(0xFF0D8B6F),
                   textStyle:

@@ -65,7 +65,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                 horizontal: 24,
                 vertical: isLandscape ? 12 : 24,
               ),
-              constraints: BoxConstraints(maxWidth: isLandscape ? 450 : 400),
+              constraints: BoxConstraints(maxWidth: isLandscape ? 500 : 420),
               child: SingleChildScrollView(
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -76,10 +76,10 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     ),
                     SizedBox(height: isLandscape ? 8 : 16),
                     Text(
-                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்',
+                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்\nSelect Language',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: isLandscape ? 18 : 22,
+                        fontSize: isLandscape ? 15 : 18,
                         fontWeight: FontWeight.bold,
                         color: themeColor.darken(0.15),
                         height: 1.3,
@@ -103,7 +103,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                             compact: isLandscape,
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 12),
                         // Tamil Option Card
                         Expanded(
                           child: _LanguageCard(
@@ -116,6 +116,22 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                             titleColor: const Color(0xFFE65100),
                             gradientColors: const [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
                             borderColor: const Color(0xFFFFB74D),
+                            compact: isLandscape,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        // English Option Card
+                        Expanded(
+                          child: _LanguageCard(
+                            onTap: () {
+                              Navigator.of(context).pop();
+                              _navigateToActivity(context, activity, 'en');
+                            },
+                            emoji: '🇬🇧',
+                            title: 'English',
+                            titleColor: const Color(0xFF0D47A1),
+                            gradientColors: const [Color(0xFFE3F2FD), Color(0xFFBBDEFB)],
+                            borderColor: const Color(0xFF90CAF9),
                             compact: isLandscape,
                           ),
                         ),
@@ -476,7 +492,7 @@ class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderS
         child: Container(
           padding: EdgeInsets.symmetric(
             vertical: widget.compact ? 10 : 20,
-            horizontal: 12,
+            horizontal: 6,
           ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -505,12 +521,17 @@ class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderS
                 style: TextStyle(fontSize: widget.compact ? 36 : 48),
               ),
               SizedBox(height: widget.compact ? 6 : 12),
-              Text(
-                widget.title,
-                style: TextStyle(
-                  fontSize: widget.compact ? 15 : 18,
-                  fontWeight: FontWeight.bold,
-                  color: widget.titleColor,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.title,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: widget.compact ? 15 : 18,
+                    fontWeight: FontWeight.bold,
+                    color: widget.titleColor,
+                  ),
                 ),
               ),
             ],

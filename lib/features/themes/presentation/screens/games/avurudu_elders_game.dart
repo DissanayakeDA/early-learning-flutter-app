@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -26,6 +27,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       final actualPath = resolvedPath == 'audio/themes/avurudu_elders_wrong_grandma.mp3'
           ? 'audio/wrong.mp3'

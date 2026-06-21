@@ -92,11 +92,20 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
     final firstIncompleteIndex =
         widget.module.activities.indexWhere((a) => !a.isCompleted);
 
+    final currentLanguage = ref.watch(languageControllerProvider);
+    final isTamil = currentLanguage.languageCode == AppLanguage.tamil.code;
+    final isEnglish = currentLanguage.languageCode == AppLanguage.english.code;
+    final appBarTitle = isEnglish
+        ? widget.module.title
+        : isTamil && widget.module.tamilTitle != null
+            ? widget.module.tamilTitle!
+            : widget.module.sinhalaTitle;
+
     return Scaffold(
       backgroundColor: colors.scaffoldBg,
       appBar: AppBar(
         title: Text(
-          widget.module.sinhalaTitle,
+          appBarTitle,
           style: TextStyle(
             fontWeight: FontWeight.w900,
             fontSize: 22,
@@ -152,7 +161,9 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(16.0, 95.0, 16.0, 40.0),
                 itemCount: widget.module.activities.length,
                 itemBuilder: (context, index) {
-                  final activity = widget.module.activities[index];
+                  final baseActivity = widget.module.activities[index];
+                  final appLang = AppLanguage.fromCode(currentLanguage.languageCode);
+                  final activity = baseActivity.copyWithLocalizedStrings(appLang);
                   final isLeft = index % 2 == 0;
 
                   return Column(
@@ -596,10 +607,10 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                     ),
                     SizedBox(height: isLandscape ? 8 : 16),
                     Text(
-                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்',
+                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்\nSelect Language',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: isLandscape ? 18 : 22,
+                        fontSize: isLandscape ? 16 : 20,
                         fontWeight: FontWeight.bold,
                         color: themeColor.darken(0.15),
                         height: 1.3,
@@ -626,7 +637,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                             compact: isLandscape,
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 8),
                         // Tamil Option Card
                         Expanded(
                           child: _LanguageCard(
@@ -645,6 +656,25 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                             compact: isLandscape,
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        // English Option Card
+                        Expanded(
+                          child: _LanguageCard(
+                            onTap: () async {
+                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.english);
+                              if (context.mounted) {
+                                Navigator.of(context).pop();
+                                _navigateToGame(context, activity);
+                              }
+                            },
+                            emoji: '🇬🇧',
+                            title: 'English',
+                            titleColor: const Color(0xFF0D47A1),
+                            gradientColors: const [Color(0xFFE3F2FD), Color(0xFFBBDEFB)],
+                            borderColor: const Color(0xFF90CAF9),
+                            compact: isLandscape,
+                          ),
+                        ),
                       ],
                     ),
                   ],
@@ -657,7 +687,11 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
     );
   }
 
-  void _navigateToGame(BuildContext context, ThemeActivity activity) {
+  void _navigateToGame(BuildContext context, ThemeActivity baseActivity) {
+    final currentLanguage = ref.read(languageControllerProvider);
+    final appLang = AppLanguage.fromCode(currentLanguage.languageCode);
+    final activity = baseActivity.copyWithLocalizedStrings(appLang);
+
     if (activity.gameType == ThemeGameType.storybook) {
       Navigator.push(
               context,
@@ -968,7 +1002,7 @@ class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderS
         child: Container(
           padding: EdgeInsets.symmetric(
             vertical: widget.compact ? 10 : 20,
-            horizontal: 12,
+            horizontal: 6,
           ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -997,12 +1031,17 @@ class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderS
                 style: TextStyle(fontSize: widget.compact ? 36 : 48),
               ),
               const SizedBox(height: 6),
-              Text(
-                widget.title,
-                style: TextStyle(
-                  fontSize: widget.compact ? 15 : 18,
-                  fontWeight: FontWeight.bold,
-                  color: widget.titleColor,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.title,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: widget.compact ? 15 : 18,
+                    fontWeight: FontWeight.bold,
+                    color: widget.titleColor,
+                  ),
                 ),
               ),
             ],

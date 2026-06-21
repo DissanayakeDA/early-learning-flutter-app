@@ -42,6 +42,18 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
           'text': tam['text'] ?? orig['text'],
         });
       }
+    } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
+      final englishSteps = List<Map<String, dynamic>>.from(widget.gameData['english']['steps']);
+      for (final orig in originalSteps) {
+        final eng = englishSteps.firstWhere(
+          (t) => t['id'] == orig['id'],
+          orElse: () => <String, dynamic>{},
+        );
+        resolvedSteps.add({
+          ...orig,
+          'text': eng['text'] ?? orig['text'],
+        });
+      }
     } else {
       resolvedSteps = List.from(originalSteps);
     }
@@ -93,9 +105,11 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          isTamil
-                              ? 'கார்டுகளை மேலே அல்லது கீழே இழுத்து (Drag) சரியான வரிசையில் அடுக்கவும்!'
-                              : 'කාඩ්පත් උඩ හෝ පහළට ඇද (Drag) නිවැරදි පියවර අනුපිළිවෙලට සකසන්න!',
+                          widget.languageCode == 'en'
+                              ? 'Drag the cards up or down to arrange them in the correct sequence!'
+                              : isTamil
+                                  ? 'கார்டுகளை மேலே அல்லது கீழே இழுத்து (Drag) சரியான வரிசையில் அடுக்கவும்!'
+                                  : 'කාඩ්පත් උඩ හෝ පහළට ඇද (Drag) නිවැරදි පියවර අනුපිළිවෙලට සකසන්න!',
                           style: const TextStyle(
                             fontSize: 15,
                             fontWeight: FontWeight.bold,
@@ -204,7 +218,11 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                   TextButton.icon(
                     onPressed: _initializeGame,
                     icon: const Icon(Icons.refresh_rounded),
-                    label: Text(isTamil ? 'மீண்டும் அமை' : 'නැවත සකසන්න'),
+                    label: Text(widget.languageCode == 'en'
+                        ? 'Reset'
+                        : isTamil
+                            ? 'மீண்டும் அமை'
+                            : 'නැවත සකසන්න'),
                     style: TextButton.styleFrom(
                       foregroundColor: const Color(0xFF0D8B6F),
                       textStyle: const TextStyle(
@@ -223,7 +241,11 @@ class _SequenceGameWidgetState extends State<SequenceGameWidget> {
                             borderRadius: BorderRadius.circular(12)),
                       ),
                       child: Text(
-                          isTamil ? 'விடையைச் சரிபார்க்கவும்' : 'පිළිතුර පරීක්ෂා කරන්න',
+                          widget.languageCode == 'en'
+                              ? 'Check Answer'
+                              : isTamil
+                                  ? 'விடையைச் சரிபார்க்கவும்'
+                                  : 'පිළිතුර පරීක්ෂා කරන්න',
                           style: const TextStyle(
                               fontWeight: FontWeight.bold, fontSize: 15)),
                     ),

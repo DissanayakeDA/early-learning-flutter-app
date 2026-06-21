@@ -70,6 +70,29 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
         resolved.addAll(originalChoices);
       }
       _resolvedChoices = resolved;
+    } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
+      final englishData = widget.gameData['english'] as Map<String, dynamic>;
+      _resolvedQuestion = englishData['question'] as String? ?? originalQuestion;
+
+      final resolved = <Map<String, dynamic>>[];
+      if (englishData['choices'] != null) {
+        final englishChoices =
+            List<Map<String, dynamic>>.from(englishData['choices']);
+        for (final orig in originalChoices) {
+          final eng = englishChoices.firstWhere(
+            (c) => c['id'] == orig['id'],
+            orElse: () => <String, dynamic>{},
+          );
+          resolved.add({
+            ...orig,
+            'text': eng['text'] ?? orig['text'],
+            'feedback': eng['feedback'] ?? orig['feedback'],
+          });
+        }
+      } else {
+        resolved.addAll(originalChoices);
+      }
+      _resolvedChoices = resolved;
     } else {
       _resolvedQuestion = originalQuestion;
       _resolvedChoices = originalChoices;
