@@ -6,8 +6,8 @@ final List<HealthModule> healthyMeModules = [
   HealthModule(
     id: 'handwashing_hero',
     title: 'Handwashing Hero',
-    sinhalaTitle: 'අත් සෝදමු',
-    icon: '🫧',
+    sinhalaTitle: '',
+    icon: '🧼',
     description: 'නිවැරදිව අත් සෝදා පිරිසිදු වෙන ආකාරය ඉගෙන ගනිමු.',
     activities: [
       HealthActivity(

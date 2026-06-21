@@ -178,7 +178,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                             right: !isLeft ? 16.0 : 0.0,
                           ),
                           child: GestureDetector(
-                            onTap: () => _showLanguageSelectionDialog(context, activity),
+                            onTap: () => _navigateToGame(context, activity),
                             child: SizedBox(
                               width: 140,
                               child: Column(
@@ -575,117 +575,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
     }
   }
 
-  void _showLanguageSelectionDialog(BuildContext context, ThemeActivity activity) {
-    final colors = _getThemeColors();
-    final themeColor = colors.progressCardBorder;
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Dialog(
-            backgroundColor: Colors.white.withValues(alpha: 0.92),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(32),
-              side: BorderSide(color: themeColor.withValues(alpha: 0.4), width: 3),
-            ),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: isLandscape ? 12 : 24,
-              ),
-              constraints: BoxConstraints(maxWidth: isLandscape ? 450 : 400),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '🗣️✨',
-                      style: TextStyle(fontSize: isLandscape ? 32 : 44),
-                    ),
-                    SizedBox(height: isLandscape ? 8 : 16),
-                    Text(
-                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்\nSelect Language',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: isLandscape ? 16 : 20,
-                        fontWeight: FontWeight.bold,
-                        color: themeColor.darken(0.15),
-                        height: 1.3,
-                      ),
-                    ),
-                    SizedBox(height: isLandscape ? 12 : 24),
-                    Row(
-                      children: [
-                        // Sinhala Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () async {
-                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.sinhala);
-                              if (context.mounted) {
-                                Navigator.of(context).pop();
-                                _navigateToGame(context, activity);
-                              }
-                            },
-                            emoji: '🇱🇰',
-                            title: 'සිංහල',
-                            titleColor: const Color(0xFF004D40),
-                            gradientColors: const [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
-                            borderColor: const Color(0xFF80CBC4),
-                            compact: isLandscape,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // Tamil Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () async {
-                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.tamil);
-                              if (context.mounted) {
-                                Navigator.of(context).pop();
-                                _navigateToGame(context, activity);
-                              }
-                            },
-                            emoji: '🦚',
-                            title: 'தமிழ்',
-                            titleColor: const Color(0xFFE65100),
-                            gradientColors: const [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
-                            borderColor: const Color(0xFFFFB74D),
-                            compact: isLandscape,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        // English Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () async {
-                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.english);
-                              if (context.mounted) {
-                                Navigator.of(context).pop();
-                                _navigateToGame(context, activity);
-                              }
-                            },
-                            emoji: '🇬🇧',
-                            title: 'English',
-                            titleColor: const Color(0xFF0D47A1),
-                            gradientColors: const [Color(0xFFE3F2FD), Color(0xFFBBDEFB)],
-                            borderColor: const Color(0xFF90CAF9),
-                            compact: isLandscape,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
+
 
   void _navigateToGame(BuildContext context, ThemeActivity baseActivity) {
     final currentLanguage = ref.read(languageControllerProvider);
