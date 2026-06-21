@@ -1,4 +1,5 @@
-﻿import 'dart:math';
+import '../../widgets/theme_header_bar.dart';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
@@ -315,13 +316,10 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFFE65100),
-      actions: [
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+        actions: [
         IconButton(
           onPressed: () => _playAudio('audio/themes/avurudu_dawn_prompt.mp3'),
           icon: AnimatedSwitcher(

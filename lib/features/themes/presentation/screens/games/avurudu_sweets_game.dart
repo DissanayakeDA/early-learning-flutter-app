@@ -1,3 +1,4 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -215,12 +216,9 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFFC2185B), // Cute deep rose title color
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
         actions: [
           IconButton(
             onPressed: () {

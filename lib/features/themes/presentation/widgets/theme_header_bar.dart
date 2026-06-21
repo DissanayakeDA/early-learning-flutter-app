@@ -6,11 +6,13 @@ class ThemeHeaderBar extends StatelessWidget {
   final String title;
   final Color themeColor;
   final VoidCallback? onBack;
+  final List<Widget>? actions;
 
   const ThemeHeaderBar({
     required this.title,
     required this.themeColor,
     this.onBack,
+    this.actions,
     super.key,
   });
 
@@ -92,8 +94,14 @@ class ThemeHeaderBar extends StatelessWidget {
               ),
             ),
           ),
-          // Placeholder to balance center alignment
-          const SizedBox(width: 42 + 12),
+          // Actions or Placeholder to balance center alignment
+          if (actions != null && actions!.isNotEmpty)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: actions!,
+            )
+          else
+            const SizedBox(width: 42 + 12),
         ],
       ),
     );
@@ -104,11 +112,13 @@ class ThemeAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final Color themeColor;
   final VoidCallback? onBack;
+  final List<Widget>? actions;
 
   const ThemeAppBar({
     required this.title,
     required this.themeColor,
     this.onBack,
+    this.actions,
     super.key,
   });
 
@@ -122,6 +132,7 @@ class ThemeAppBar extends StatelessWidget implements PreferredSizeWidget {
           title: title,
           themeColor: themeColor,
           onBack: onBack,
+          actions: actions,
         ),
       ),
     );

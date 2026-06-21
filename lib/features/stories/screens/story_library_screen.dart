@@ -16,7 +16,6 @@ class StoryLibraryScreen extends StatelessWidget {
       body: Column(
         children: [
           const _GalleryHeader(),
-          const _GoodHabitsBanner(),
           Expanded(
             child: _StoryCoverGrid(),
           ),
@@ -26,111 +25,6 @@ class StoryLibraryScreen extends StatelessWidget {
   }
 }
 
-// ─── Good habits banner ─────────────────────────────────────────────────────
-
-class _GoodHabitsBanner extends StatelessWidget {
-  const _GoodHabitsBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: GestureDetector(
-        onTap: () {
-          Navigator.of(context).push(
-            PageRouteBuilder(
-              pageBuilder: (_, __, ___) => const GoodHabitsLibraryScreen(),
-              transitionsBuilder: (_, anim, __, child) {
-                return FadeTransition(
-                  opacity: anim,
-                  child: ScaleTransition(
-                    scale: Tween<double>(begin: 0.92, end: 1.0).animate(
-                      CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
-                    ),
-                    child: child,
-                  ),
-                );
-              },
-              transitionDuration: const Duration(milliseconds: 380),
-            ),
-          );
-        },
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFFFFCC80), Color(0xFFFF8F00)],
-            ),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: Colors.white, width: 3),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFFFF8F00).withValues(alpha: 0.35),
-                blurRadius: 12,
-                offset: const Offset(0, 5),
-              ),
-            ],
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Center(
-                  child: Text('🌟', style: TextStyle(fontSize: 24)),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr(context, 'හොඳ පුරුදු වීඩියෝ', ta: 'நல்ல பழக்க வீடியோ', en: 'Good habits videos'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 15,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tr(context, 'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු', ta: 'சிறிய வீடியோக்களைப் பார்த்து நல்ல பழக்கங்களைக் கற்றுக்கொள்வோம்', en: 'Watch short videos and learn good habits'),
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.95),
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              Container(
-                width: 34,
-                height: 34,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.arrow_forward_rounded,
-                  color: Color(0xFFFF8F00),
-                  size: 20,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 // ─── Header ───────────────────────────────────────────────────────────────────
 

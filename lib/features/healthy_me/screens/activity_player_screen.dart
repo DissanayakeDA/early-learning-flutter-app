@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../models/health_activity.dart';
 import '../widgets/healthy_header_bar.dart';
@@ -26,10 +27,41 @@ class ActivityPlayerScreen extends StatefulWidget {
 
 class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
   bool _showCelebration = false;
+  bool _isGuideVisible = true;
 
   /// When the child opened this activity — used to report time spent to the
   /// parent progress dashboard on completion.
   final DateTime _startedAt = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.activity.gameType == HealthGameType.storybook) {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
+    } else {
+      SystemChrome.setPreferredOrientations([
+        DeviceOrientation.portraitUp,
+      ]);
+    }
+    
+    // Auto-hide the guide after 6 seconds
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) {
+        setState(() {
+          _isGuideVisible = false;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    super.dispose();
+  }
 
   void _onGameFinished() {
     setState(() {
@@ -85,52 +117,76 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
             : widget.activity.voicePrompt;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF7F4EA),
+      backgroundColor: widget.activity.gameType == HealthGameType.storybook
+          ? Colors.black
+          : const Color(0xFFF7F4EA),
       body: Stack(
         children: [
+          // Game content
+          Positioned.fill(
+            child: widget.activity.gameType == HealthGameType.storybook
+                ? gameWidget
+                : SafeArea(
+                    bottom: false,
+                    child: gameWidget,
+                  ),
+          ),
+          
+          // Floating Back Button
           SafeArea(
-            child: Column(
-              children: [
-                HealthyHeaderBar(
-                  title: resolvedTitle,
-                  themeColor: const Color(0xFF0D8B6F),
+            child: Align(
+              alignment: Alignment.topLeft,
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: CircleAvatar(
+                  backgroundColor: Colors.white.withOpacity(0.5),
+                  child: const BackButton(),
                 ),
-                // Voice Prompt Guide Avatar Card (hidden in landscape to maximize game area)
-                if (MediaQuery.of(context).orientation == Orientation.portrait)
-                  Container(
-                    margin: const EdgeInsets.all(16),
-                    padding: const EdgeInsets.all(16),
+              ),
+            ),
+          ),
+
+          // Voice Prompt Guide Avatar Card
+          if (_isGuideVisible)
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 12, left: 60, right: 60),
+                  child: Container(
+                    padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Colors.white.withOpacity(0.95),
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.04),
+                          color: Colors.black.withValues(alpha: 0.1),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
                       ],
                     ),
                     child: Row(
+                      mainAxisSize: MainAxisSize.min,
                       children: [
                         // Avatar Character
                         Container(
-                          padding: const EdgeInsets.all(8),
+                          padding: const EdgeInsets.all(6),
                           decoration: const BoxDecoration(
                             color: Color(0xFFE0F2F1),
                             shape: BoxShape.circle,
                           ),
                           child: const Text(
                             '🐰',
-                            style: TextStyle(fontSize: 40),
+                            style: TextStyle(fontSize: 32),
                           ),
                         ),
-                        const SizedBox(width: 16),
+                        const SizedBox(width: 12),
                         // Speech Bubble
-                        Expanded(
+                        Flexible(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 12),
+                                horizontal: 12, vertical: 8),
                             decoration: BoxDecoration(
                               color: Colors.grey.shade50,
                               borderRadius: BorderRadius.circular(16),
@@ -139,22 +195,30 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
                             child: Text(
                               resolvedVoicePrompt,
                               style: const TextStyle(
-                                fontSize: 14,
+                                fontSize: 13,
                                 fontWeight: FontWeight.bold,
                                 color: Color(0xFF0D8B6F),
-                                height: 1.3,
+                                height: 1.2,
                               ),
                             ),
                           ),
                         ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          icon: const Icon(Icons.close, color: Colors.grey, size: 20),
+                          onPressed: () {
+                            setState(() {
+                              _isGuideVisible = false;
+                            });
+                          },
+                        ),
                       ],
                     ),
                   ),
-                // Game content
-                Expanded(child: gameWidget),
-              ],
+                ),
+              ),
             ),
-          ),
+
           if (_showCelebration)
             Positioned.fill(
               child: CompletionCelebration(

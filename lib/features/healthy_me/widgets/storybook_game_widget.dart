@@ -51,6 +51,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   bool? _isCorrectChoice;
   String _feedbackText = '';
   bool _showingChoiceVideo = false;
+  bool _isProcessingChoice = false;
 
   // Animation controllers
   late AnimationController _bounceController;
@@ -287,6 +288,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           _isCorrectChoice = null;
           _feedbackText = '';
           _audioProgress = 0.0;
+          _isProcessingChoice = false;
         });
         await _playPageAudio(_currentPageIndex);
       }
@@ -786,6 +788,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   void _selectChoice(int index, Map<String, dynamic> choice) async {
+    if (_isProcessingChoice) return;
+    setState(() { _isProcessingChoice = true; });
+
     await _audioPlayer.stop();
     if (_videoController != null && _isVideoInitialized) {
       await _videoController!.pause();
@@ -799,9 +804,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       _feedbackText = choice['feedback'] as String? ?? '';
       _isPlayingAudio = false;
       _audioProgress = 0.0;
-      if (choiceVideoExists) {
-        _showingChoiceVideo = true;
-      }
     });
 
     // Play correct pulse animation
@@ -818,11 +820,32 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       });
     }
 
-    await Future.delayed(const Duration(milliseconds: 100));
+    // Give child time to see the highlight and read the feedback text
+    // If incorrect, wait 2.5s to see the red highlight before video plays.
+    // If correct, wait 1.5s before video plays.
+    await Future.delayed(isCorrect ? const Duration(milliseconds: 1500) : const Duration(milliseconds: 2500));
+
+    if (!mounted) {
+      _isProcessingChoice = false;
+      return;
+    }
+
+    if (choiceVideoExists) {
+      setState(() {
+        _showingChoiceVideo = true;
+      });
+    }
+
     await _playChoiceAudio(index, _feedbackText);
 
     if (_isCorrectChoice == false) {
       _startIdleTimer();
+    }
+    
+    // If no choice video is played, reset processing flag immediately.
+    // Otherwise, _handleVideoCompleted will handle it.
+    if (!choiceVideoExists || !mounted) {
+      setState(() { _isProcessingChoice = false; });
     }
   }
 
@@ -1058,19 +1081,22 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
             ),
       alignment: Alignment.center,
       child: showVideo
-          ? ClipRRect(
-              borderRadius: BorderRadius.circular(22),
-              child: _isVideoInitialized && _videoController != null
-                  ? AspectRatio(
-                      aspectRatio: _videoController!.value.aspectRatio,
+          ? (_isVideoInitialized && _videoController != null
+              ? SizedBox.expand(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _videoController!.value.size.width,
+                      height: _videoController!.value.size.height,
                       child: VideoPlayer(_videoController!),
-                    )
-                  : const Center(
-                      child: CircularProgressIndicator(
-                        color: Color(0xFF0D8B6F),
-                      ),
                     ),
-            )
+                  ),
+                )
+              : const Center(
+                  child: CircularProgressIndicator(
+                    color: Color(0xFF0D8B6F),
+                  ),
+                ))
           : AnimatedBuilder(
               animation: _floatAnim,
               builder: (context, child) => Transform.scale(
@@ -1148,52 +1174,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       ),
     );
 
-    // Story Text
-    final storyTextContainer = SingleChildScrollView(
-      child: showReplayButton
-          ? Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                const SizedBox(width: 48),
-                Expanded(
-                  child: Text(
-                    pageText,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF5D4037),
-                      height: 1.5,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                IconButton(
-                  icon: const Icon(Icons.replay_rounded),
-                  color: const Color(0xFF0D8B6F),
-                  iconSize: 24,
-                  onPressed: _replayCurrentAudio,
-                  style: IconButton.styleFrom(
-                    backgroundColor: const Color(0xFFE0F2F1),
-                    padding: const EdgeInsets.all(6),
-                    shape: const CircleBorder(),
-                  ),
-                  tooltip: widget.languageCode == 'en' ? 'Replay' : (widget.languageCode == 'ta' ? 'மீண்டும் இயக்கு' : 'නැවත අහන්න'),
-                ),
-              ],
-            )
-          : Text(
-              pageText,
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 10,
-                fontWeight: FontWeight.bold,
-                color: Color(0xFF5D4037),
-                height: 1.5,
-              ),
-            ),
-    );
+    // Story Text removed as per request
+    final storyTextContainer = const SizedBox.shrink();
 
     // Question Header
     final questionHeader = showReplayButton
@@ -1393,209 +1375,108 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       ),
     );
 
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 950),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-          child: Column(
-            children: [
-          // Storybook Page Card
-          Expanded(
-            child: Card(
-              color: Colors.white,
-              elevation: 4,
-              shadowColor: const Color(0xFF0D8B6F).withValues(alpha: 0.1),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(30),
-                side: const BorderSide(color: Color(0xFFE0F2F1), width: 3),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: showChoicesLayout
-                    ? Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          questionHeader,
-                          const SizedBox(height: 16),
-                          Expanded(
-                            child: hasImageChoices
-                                ? Center(child: choicesWidget)
-                                : SingleChildScrollView(child: choicesWidget),
-                          ),
-                          if (_selectedChoiceIndex != null) ...[
-                            const SizedBox(height: 12),
-                            feedbackWidget,
-                          ],
-                        ],
-                      )
-                    : (isLandscape
-                        ? Row(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Expanded(
-                                flex: 3,
-                                child: illustrationContainer,
-                              ),
-                              const SizedBox(width: 16),
-                              Expanded(
-                                flex: 4,
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    if (showAudioController) ...[
-                                      audioPlayerContainer,
-                                      const SizedBox(height: 12),
-                                    ],
-                                    Expanded(child: storyTextContainer),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          )
-                        : Column(
-                            children: [
-                              Expanded(
-                                flex: 5,
-                                child: illustrationContainer,
-                              ),
-                              if (showAudioController) ...[
-                                const SizedBox(height: 16),
-                                audioPlayerContainer,
-                              ],
-                              const SizedBox(height: 16),
-                              Expanded(
-                                flex: 2,
-                                child: storyTextContainer,
-                              ),
-                            ],
-                          )),
+    return Stack(
+      children: [
+        // 1. Full Screen Illustration/Video
+        Positioned.fill(
+          child: Container(
+            color: const Color(0xFF1E1E1E), // Dark background for video
+            child: Center(child: illustrationContainer),
+          ),
+        ),
+
+        // 2. Audio Player (bottom center)
+        if (showAudioController)
+          Positioned(
+            bottom: 24,
+            left: 0,
+            right: 0,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: audioPlayerContainer,
               ),
             ),
           ),
-          const SizedBox(height: 16),
 
-          // Navigation Footer
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: ElevatedButton(
-                  onPressed: (_currentPageIndex > 0 && !_showingChoiceVideo) ? () => _changePage(-1) : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.white,
-                    foregroundColor: const Color(0xFF0D8B6F),
-                    disabledBackgroundColor: Colors.grey.shade200,
-                    disabledForegroundColor: Colors.grey.shade400,
-                    elevation: 2,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                      side: BorderSide(
-                        color: _currentPageIndex > 0
-                            ? const Color(0xFF0D8B6F)
-                            : Colors.transparent,
-                        width: 2,
-                      ),
-                    ),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.arrow_back_rounded, size: 20),
-                        const SizedBox(width: 4),
-                        Text(
-                          widget.languageCode == 'en' ? 'Previous' : (widget.languageCode == 'ta' ? 'முந்தைய' : 'පෙර පිටුව'),
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                      ],
-                    ),
-                  ),
+        // 3. Previous Button (left side, floating)
+        if (_currentPageIndex > 0 && !_showingChoiceVideo)
+          Positioned(
+            left: 24,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: SizedBox(
+                width: 64,
+                height: 64,
+                child: FloatingActionButton(
+                  heroTag: 'prevBtn',
+                  onPressed: () => _changePage(-1),
+                  backgroundColor: Colors.white.withValues(alpha: 0.85),
+                  elevation: 4,
+                  child: const Icon(Icons.arrow_back_rounded,
+                      color: Color(0xFF0D8B6F), size: 32),
                 ),
               ),
-              const SizedBox(width: 6),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE0F2F1),
-                  borderRadius: BorderRadius.circular(12),
-                  border:
-                      Border.all(color: const Color(0xFFB2DFDB), width: 1.5),
-                ),
-                child: Text(
-                  widget.languageCode == 'en'
-                      ? 'Page ${_currentPageIndex + 1} / ${pages.length}'
-                      : widget.languageCode == 'ta'
-                          ? 'பக்கம் ${_currentPageIndex + 1} / ${pages.length}'
-                          : 'පිටුව ${_currentPageIndex + 1} / ${pages.length}',
-                  style: const TextStyle(
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF004D40),
-                    fontSize: 13,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 6),
-              Flexible(
-                child: ElevatedButton(
-                  onPressed: (canGoNext && !_showingChoiceVideo)
-                      ? () {
-                          if (isLastPage) {
-                            widget.onCompleted();
-                          } else {
-                            _changePage(1);
-                          }
-                        }
-                      : null,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF0D8B6F),
-                    foregroundColor: Colors.white,
-                    disabledBackgroundColor: Colors.grey.shade300,
-                    disabledForegroundColor: Colors.grey.shade500,
-                    elevation: 4,
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          widget.languageCode == 'en'
-                              ? (isLastPage ? 'Finish' : 'Next')
-                              : widget.languageCode == 'ta'
-                                  ? (isLastPage ? 'முடிக்கவும்' : 'அடுத்து')
-                                  : (isLastPage ? 'අවසන්' : 'මීළඟ පිටුව'),
-                          style: const TextStyle(fontWeight: FontWeight.bold),
-                        ),
-                        const SizedBox(width: 4),
-                        Icon(
-                          isLastPage
-                              ? Icons.check_circle_rounded
-                              : Icons.arrow_forward_rounded,
-                          size: 20,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
-          const SizedBox(height: 12),
-        ],
-      ),
-    ),
-  ),
-);
-}
+
+        // 4. Next / Finish Button (right side, floating)
+        if (canGoNext && !_showingChoiceVideo)
+          Positioned(
+            right: 24,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: SizedBox(
+                width: 64,
+                height: 64,
+                child: FloatingActionButton(
+                  heroTag: 'nextBtn',
+                  onPressed: () {
+                    if (isLastPage) {
+                      widget.onCompleted();
+                    } else {
+                      _changePage(1);
+                    }
+                  },
+                  backgroundColor: Colors.white.withValues(alpha: 0.85),
+                  elevation: 4,
+                  child: Icon(
+                    isLastPage
+                        ? Icons.check_rounded
+                        : Icons.arrow_forward_rounded,
+                    color: const Color(0xFF0D8B6F),
+                    size: 32,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+        // 5. Choices Layout (if any)
+        if (showChoicesLayout)
+          Positioned.fill(
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.95), // overlay
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: hasImageChoices
+                        ? Center(child: choicesWidget)
+                        : SingleChildScrollView(child: choicesWidget),
+                  ),
+                  if (_selectedChoiceIndex != null) ...[
+                    const SizedBox(height: 12),
+                    feedbackWidget,
+                  ],
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
 }
