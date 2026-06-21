@@ -13,7 +13,7 @@ import 'pattern_create_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFCE93D8);
+const Color _kThemeColor = Color(0xFF7B68AE);
 
 const _kInstructionText = LocalizedText(
   'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.',

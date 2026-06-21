@@ -13,7 +13,7 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 
-const Color _kThemeColor = Color(0xFFF48FB1);
+const Color _kThemeColor = Color(0xFFAB7EC6);
 
 // ── Localized strings ─────────────────────────────────────────────────────
 const _kInstructionText = LocalizedText(

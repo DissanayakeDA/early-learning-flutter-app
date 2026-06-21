@@ -29,7 +29,7 @@ class HeartProgressWidget extends StatelessWidget {
     const double visibleRange = iconBottom - iconTop;
     final double rawFraction = filledSegments / totalSegments;
     final double adjustedFraction =
-        rawFraction == 0 ? 0 : iconTop + rawFraction * visibleRange;
+        rawFraction == 0 ? 0 : rawFraction >= 1.0 ? 1.0 : iconTop + rawFraction * visibleRange;
 
     return SizedBox(
       width: size,

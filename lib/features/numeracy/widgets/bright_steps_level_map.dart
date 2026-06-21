@@ -262,7 +262,18 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
         top: MediaQuery.of(context).padding.top + 6,
         left: 0,
         right: 0,
-        child: MathHeaderBar(title: widget.title, points: widget.points),
+        child: Container(
+          decoration: BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: MathHeaderBar(title: widget.title, points: widget.points),
+        ),
       );
 }
 

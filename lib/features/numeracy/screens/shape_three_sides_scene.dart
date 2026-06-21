@@ -11,7 +11,7 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFF48FB1);
+const Color _kThemeColor = Color(0xFF4DB6AC);
 
 const _kIntroSubtitle = LocalizedText(
   'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.',

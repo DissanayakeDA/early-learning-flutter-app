@@ -217,7 +217,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     });
 
     return BrightStepsLevelMap(
-      title: LocalizedText('දෙවන වටය ක්‍රීඩා මාවත', ta: 'நிலை 2 விளையாட்டு பாதை', en: 'Level 2 Game Path').current,
+      title: const LocalizedText('දෙවන වටය', ta: 'நிலை 2', en: 'Level 2').current,
       levels: levels,
       onLevelTap: _onZoneTap,
       childName: _summary?.childName,
