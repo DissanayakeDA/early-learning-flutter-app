@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
@@ -22,14 +23,19 @@ class ExplorerZoneDetailScreen extends StatefulWidget {
 }
 
 class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
+  final AudioPlayer _zoneAudioPlayer = AudioPlayer();
+
   @override
   void initState() {
     super.initState();
     _lockPortrait();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _playZoneIntroAudio());
   }
 
   @override
   void dispose() {
+    _zoneAudioPlayer.stop();
+    _zoneAudioPlayer.dispose();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
@@ -45,6 +51,27 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
     _lockPortrait();
     if (mounted) setState(() {});
   }
+
+  Future<void> _playZoneIntroAudio() async {
+    if (AppLanguageScope.code != 'si') return;
+    final paths = widget.zone.siIntroAudioPaths;
+    if (paths.isEmpty) return;
+    await _playAudioSequence(paths);
+  }
+
+  Future<void> _playAudioSequence(List<String> paths) async {
+    for (final path in paths) {
+      if (!mounted) return;
+      try {
+        await _zoneAudioPlayer.stop();
+        await _zoneAudioPlayer.play(AssetSource(_toAssetSource(path)));
+        await _zoneAudioPlayer.onPlayerComplete.first;
+      } catch (_) {}
+    }
+  }
+
+  String _toAssetSource(String path) =>
+      path.startsWith('assets/') ? path.replaceFirst('assets/', '') : path;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +115,7 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
               Expanded(
                 child: _ActivityList(
                   zone: widget.zone,
+                  onActivityOpen: _zoneAudioPlayer.stop,
                   onDone: _refresh,
                 ),
               ),
@@ -160,18 +188,6 @@ class _ZoneBanner extends StatelessWidget {
                     height: 1.15,
                   ),
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  zone.description.of(context),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    height: 1.35,
-                  ),
-                ),
                 const SizedBox(height: 10),
                 ClipRRect(
                   borderRadius: BorderRadius.circular(8),
@@ -204,9 +220,14 @@ class _ZoneBanner extends StatelessWidget {
 // ── Activity list ─────────────────────────────────────────────────────────────
 
 class _ActivityList extends StatelessWidget {
-  const _ActivityList({required this.zone, required this.onDone});
+  const _ActivityList({
+    required this.zone,
+    required this.onActivityOpen,
+    required this.onDone,
+  });
 
   final ExplorerZone zone;
+  final Future<void> Function() onActivityOpen;
   final VoidCallback onDone;
 
   @override
@@ -217,6 +238,7 @@ class _ActivityList extends StatelessWidget {
     if (hasAnimalCards) {
       return _AnimalActivityGrid(
         zone: zone,
+        onActivityOpen: onActivityOpen,
         onDone: onDone,
       );
     }
@@ -231,6 +253,7 @@ class _ActivityList extends StatelessWidget {
           zoneColor: Color(zone.color),
           activityIndex: index,
           totalActivities: zone.activities.length,
+          onActivityOpen: onActivityOpen,
           onDone: onDone,
         );
       },
@@ -241,9 +264,14 @@ class _ActivityList extends StatelessWidget {
 // ── Animal activity grid with video thumbnails ───────────────────────────────
 
 class _AnimalActivityGrid extends StatelessWidget {
-  const _AnimalActivityGrid({required this.zone, required this.onDone});
+  const _AnimalActivityGrid({
+    required this.zone,
+    required this.onActivityOpen,
+    required this.onDone,
+  });
 
   final ExplorerZone zone;
+  final Future<void> Function() onActivityOpen;
   final VoidCallback onDone;
 
   @override
@@ -264,6 +292,7 @@ class _AnimalActivityGrid extends StatelessWidget {
           zoneColor: Color(zone.color),
           activityIndex: index,
           totalActivities: zone.activities.length,
+          onActivityOpen: onActivityOpen,
           onDone: onDone,
         );
       },
@@ -277,6 +306,7 @@ class _AnimalCard extends StatefulWidget {
     required this.zoneColor,
     required this.activityIndex,
     required this.totalActivities,
+    required this.onActivityOpen,
     required this.onDone,
   });
 
@@ -284,6 +314,7 @@ class _AnimalCard extends StatefulWidget {
   final Color zoneColor;
   final int activityIndex;
   final int totalActivities;
+  final Future<void> Function() onActivityOpen;
   final VoidCallback onDone;
 
   @override
@@ -325,6 +356,8 @@ class _AnimalCardState extends State<_AnimalCard> {
 
     return GestureDetector(
       onTap: () async {
+        await widget.onActivityOpen();
+        if (!context.mounted) return;
         await Navigator.of(context).push(
           MaterialPageRoute(
             builder: (_) => ExplorerActivityPlayerScreen(
@@ -417,8 +450,7 @@ class _AnimalCardState extends State<_AnimalCard> {
                           decoration: BoxDecoration(
                             color: Colors.green,
                             shape: BoxShape.circle,
-                            border:
-                                Border.all(color: Colors.white, width: 2),
+                            border: Border.all(color: Colors.white, width: 2),
                           ),
                           child: const Icon(Icons.check,
                               color: Colors.white, size: 16),
@@ -430,8 +462,7 @@ class _AnimalCardState extends State<_AnimalCard> {
             ),
             // Title bar
             Padding(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
               child: Text(
                 widget.activity.title.of(context),
                 textAlign: TextAlign.center,
@@ -460,6 +491,7 @@ class _ActivityCard extends StatelessWidget {
     required this.zoneColor,
     required this.activityIndex,
     required this.totalActivities,
+    required this.onActivityOpen,
     required this.onDone,
   });
 
@@ -467,6 +499,7 @@ class _ActivityCard extends StatelessWidget {
   final Color zoneColor;
   final int activityIndex;
   final int totalActivities;
+  final Future<void> Function() onActivityOpen;
   final VoidCallback onDone;
 
   @override
@@ -488,6 +521,8 @@ class _ActivityCard extends StatelessWidget {
       child: InkWell(
         borderRadius: BorderRadius.circular(22),
         onTap: () async {
+          await onActivityOpen();
+          if (!context.mounted) return;
           await Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => ExplorerActivityPlayerScreen(
@@ -530,43 +565,13 @@ class _ActivityCard extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      activity.title.of(context),
-                      style: const TextStyle(
-                        fontSize: 15,
-                        height: 1.2,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      activity.description.of(context),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        height: 1.3,
-                        color: Color(0xFF66736F),
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Wrap(
-                      spacing: 6,
-                      runSpacing: 4,
-                      children: [
-                        _TinyChip(text: activity.subArea, color: zoneColor),
-                        if (activity.requiresAdult)
-                          _TinyChip(
-                            text: _requiresAdultLabel(context),
-                            color: const Color(0xFFE65100),
-                          ),
-                      ],
-                    ),
-                  ],
+                child: Text(
+                  activity.title.of(context),
+                  style: const TextStyle(
+                    fontSize: 15,
+                    height: 1.2,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
               const SizedBox(width: 4),
@@ -598,44 +603,6 @@ class _ActivityCard extends StatelessWidget {
     }
   }
 }
-
-// ── Tiny chip ─────────────────────────────────────────────────────────────────
-
-class _TinyChip extends StatelessWidget {
-  const _TinyChip({required this.text, required this.color});
-
-  final String text;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
-      ),
-      child: Text(
-        text,
-        style: TextStyle(
-          color: _darken(color, 0.18),
-          fontSize: 10,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-    );
-  }
-}
-
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
-const _requiresAdult = LocalizedText(
-  'ලොකු කෙනෙක් සමඟ',
-  ta: 'பெரியவருடன்',
-  en: 'With an adult',
-);
-
-String _requiresAdultLabel(BuildContext context) => _requiresAdult.of(context);
 
 Color _darken(Color color, [double amount = 0.2]) {
   final hsv = HSVColor.fromColor(color);

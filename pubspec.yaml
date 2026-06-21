@@ -76,6 +76,16 @@ flutter:
     - assets/icons/
     - assets/audio/
     - assets/audio/tamil/
+    - assets/audio/little_explorer/
+    - assets/audio/little_explorer/sinhala/
+    - assets/audio/little_explorer/sinhala/ui_strings/
+    - assets/audio/little_explorer/sinhala/nature_detective/
+    - assets/audio/little_explorer/sinhala/nature_detective/learn_about_animals/
+    - assets/audio/little_explorer/sinhala/nature_detective/learn_about_animals/bee/
+    - assets/audio/little_explorer/sinhala/nature_detective/natural_vs_manmade/
+    - assets/audio/little_explorer/sinhala/nature_detective/plant_needs/
+    - assets/audio/little_explorer/sinhala/nature_detective/wild_or_domestic/
+    - assets/audio/little_explorer/tamil/
     - assets/audio/themes/
     - assets/audio/themes/tamil/
     - assets/audio/story_01/
