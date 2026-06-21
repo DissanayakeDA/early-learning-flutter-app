@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/bird_target.dart';
 import '../widgets/completion_popup.dart';
@@ -13,6 +14,33 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFA5D6A7);
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'එක් කුරුල්ලෙකුට එක් කෑමක් දෙමු.',
+  ta: 'ஒவ்வொரு பறவைக்கும் ஒரு உணவு கொடுப்போம்.',
+  en: 'Give one food to each bird.',
+);
+const _kGoodContinueText = LocalizedText(
+  'හොඳයි! දිගටම කරමු.',
+  ta: 'நன்று! தொடர்வோம்.',
+  en: 'Good! Keep going.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම කෑම ලැබුණා.',
+  ta: 'மிகவும் நன்று! மூன்று பறவைகளுக்கும் உணவு கிடைத்தது.',
+  en: 'Very good! All three birds got their food.',
+);
+const _kWrongDropText = LocalizedText(
+  'කෑම කුරුල්ලා ළඟට දාමු.',
+  ta: 'உணவை பறவையிடம் வையுங்கள்.',
+  en: 'Drop the food near the bird.',
+);
+const _kHeaderText = LocalizedText(
+  '🐦 කුරුල්ලන්ට කවමු',
+  ta: '🐦 பறவைகளுக்கு உணவு கொடுப்போம்',
+  en: '🐦 Feed the Birds',
+);
 
 class BirdFeedingScene extends StatefulWidget {
   const BirdFeedingScene({super.key});
@@ -35,7 +63,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   bool _completed = false;
   bool _celebrating = false;
   bool _showNextArrow = false;
-  String _subtitle = 'එක් කුරුල්ලෙකුට එක් කෑමක් දෙමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -61,7 +89,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.birdFeedIntro();
+    MathDub.birdFeedQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.birdFeedQuiz();
     });
@@ -111,7 +139,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
-      _subtitle = 'එක් කුරුල්ලෙකුට එක් කෑමක් දෙමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -125,7 +153,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       _birdFed[birdIndex] = true;
       _seedPlaced[seedIndex] = true;
       _attempt.correctDrops++;
-      _subtitle = 'හොඳයි! දිගටම කරමු.';
+      _subtitle = _kGoodContinueText.current;
     });
 
     if (_attempt.correctDrops == _count) {
@@ -133,7 +161,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       MathDub.birdFeedEnd();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! කුරුල්ලන් තුන්දෙනාටම කෑම ලැබුණා.';
+        _subtitle = _kSuccessText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward(from: 0);
@@ -149,7 +177,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     GameSounds.wrong();
     MathDub.tryAgain();
     setState(() {
-      _subtitle = 'කෑම කුරුල්ලා ළඟට දාමු.';
+      _subtitle = _kWrongDropText.current;
     });
   }
 
@@ -167,7 +195,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                    title: '🐦 කුරුල්ලන්ට කවමු',
+                    title: _kHeaderText.current,
                     accentColor: _kThemeColor,
                   ),
                   const SizedBox(height: 8),
@@ -206,6 +234,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        onReplayVoice: () => MathDub.birdFeedQuiz(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(

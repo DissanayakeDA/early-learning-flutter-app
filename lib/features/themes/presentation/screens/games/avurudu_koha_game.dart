@@ -1,5 +1,7 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -31,7 +33,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await _audioPlayer.play(AssetSource(path));
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      await _audioPlayer.play(AssetSource(resolvedPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -61,6 +64,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     _playAudio('audio/themes/avurudu_koha_prompt.mp3');
 
     _brainBounce = AnimationController(
@@ -104,6 +108,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     _successCtrl.dispose();
     _kohaBounceCtrl.dispose();
     _environmentCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -197,6 +202,20 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF1B5E20),
+      actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_koha_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -722,7 +741,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                             child: Text(
 _speechText,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: isCompleted
                                     ? Colors.green[800]
@@ -831,7 +850,7 @@ _speechText,
               child: Text(
                 countText != null ? '$label ($countText)' : label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 10,
                   fontWeight: FontWeight.bold,
                   color:
                       isDone ? const Color(0xFF1B5E20) : Colors.grey.shade700,

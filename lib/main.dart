@@ -10,8 +10,10 @@ import 'core/services/storage_service.dart';
 import 'core/content/content_flag_service.dart';
 import 'core/localization/language_controller.dart';
 import 'core/config/api_config.dart';
+import 'features/screen_time/presentation/screen_time_gate.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
 
+import 'package:audioplayers/audioplayers.dart';
 import 'core/utils/tts_helper.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
@@ -20,11 +22,28 @@ final storageServiceProvider = Provider<StorageService>((ref) {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Allow all AudioPlayer instances to play simultaneously without stealing
+  // focus from each other (background music + voice-overs + game sounds).
+  AudioPlayer.global.setAudioContext(AudioContext(
+    android: AudioContextAndroid(
+      isSpeakerphoneOn: false,
+      audioMode: AndroidAudioMode.normal,
+      audioFocus: AndroidAudioFocus.none,
+      usageType: AndroidUsageType.game,
+      contentType: AndroidContentType.music,
+    ),
+    iOS: AudioContextIOS(
+      category: AVAudioSessionCategory.playback,
+      options: {AVAudioSessionOptions.mixWithOthers},
+    ),
+  ));
+
   // Dev backend address. A physical phone can't use `localhost` or the emulator
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  ApiConfig.overrideBaseUrl = 'http://172.20.10.2:3000/api';
+  ApiConfig.overrideBaseUrl = 'http://192.168.1.3:3000/api';
 
   final storage = StorageService();
   await storage.init();
@@ -84,6 +103,10 @@ class EarlyLearningApp extends ConsumerWidget {
         Locale('id'),
       ],
       locale: locale,
+      // Wrap every route in the screen-time gate so the daily-limit lock can be
+      // painted over the live navigator without tearing down the current
+      // activity (the child resumes exactly where they were once unlocked).
+      builder: (context, child) => ScreenTimeGate(child: child!),
       home: const AuthGate(),
     );
   }

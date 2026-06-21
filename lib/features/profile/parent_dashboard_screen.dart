@@ -5,8 +5,11 @@ import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import 'add_child_screen.dart';
+import 'child_progress_screen.dart';
 import '../chat/data/services/chat_service.dart';
 import '../chat/presentation/screens/notifications_screen.dart';
+import '../screen_time/presentation/screen_time_settings_screen.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
 
 /// Professional, commercial-style dashboard for PARENT accounts.
 ///
@@ -90,6 +93,27 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
 
   /// Back to the account swap page (the child list) to choose the active child.
   void _switchChild() => Navigator.of(context).pop();
+
+  /// Opens the per-child screen-time limits + PIN setup.
+  void _openScreenTime() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ScreenTimeSettingsScreen(authService: _authService),
+      ),
+    );
+  }
+
+  /// Opens the per-child progress report (play counts + time per activity).
+  void _openProgress() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => ChildProgressScreen(
+          authService: _authService,
+          initialChildId: _activeChildId,
+        ),
+      ),
+    );
+  }
 
   Future<void> _addChild() async {
     if (_busy) return;
@@ -182,6 +206,24 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         onSwitchChild: () {
           Navigator.of(context).pop();
           _switchChild();
+        },
+        onProgress: () {
+          Navigator.of(context).pop();
+          _openProgress();
+        },
+        onScreenTime: () {
+          Navigator.of(context).pop();
+          _openScreenTime();
+        },
+        onChat: () {
+          Navigator.of(context).pop();
+          if (_user != null) {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatListScreen(currentUser: _user!),
+              ),
+            );
+          }
         },
         onLogout: () {
           Navigator.of(context).pop();
@@ -358,6 +400,22 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
           subtitle: l.switchChildSubtitle,
           onTap: _switchChild,
         ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.insights_rounded,
+          color: _T.primary,
+          title: 'ප්‍රගතිය',
+          subtitle: 'සෙල්ලම් කළ වාර ගණන සහ කාලය බලන්න (Progress)',
+          onTap: _openProgress,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.timelapse_rounded,
+          color: _T.accent,
+          title: 'තිර කාලය',
+          subtitle: 'දිනකට සෙල්ලම් කාලය සීමා කරන්න (Screen time)',
+          onTap: _openScreenTime,
+        ),
         const SizedBox(height: 22),
         _SectionLabel(label: l.children),
         const SizedBox(height: 10),
@@ -410,6 +468,9 @@ class _SideNav extends StatelessWidget {
     required this.onDashboard,
     required this.onAddChild,
     required this.onSwitchChild,
+    required this.onProgress,
+    required this.onScreenTime,
+    required this.onChat,
     required this.onLogout,
   });
 
@@ -417,6 +478,9 @@ class _SideNav extends StatelessWidget {
   final VoidCallback onDashboard;
   final VoidCallback onAddChild;
   final VoidCallback onSwitchChild;
+  final VoidCallback onProgress;
+  final VoidCallback onScreenTime;
+  final VoidCallback onChat;
   final VoidCallback onLogout;
 
   @override
@@ -488,6 +552,21 @@ class _SideNav extends StatelessWidget {
             icon: Icons.swap_horiz_rounded,
             label: l.switchChild,
             onTap: onSwitchChild,
+          ),
+          _NavItem(
+            icon: Icons.insights_rounded,
+            label: 'ප්‍රගතිය',
+            onTap: onProgress,
+          ),
+          _NavItem(
+            icon: Icons.timelapse_rounded,
+            label: 'තිර කාලය',
+            onTap: onScreenTime,
+          ),
+          _NavItem(
+            icon: Icons.chat_bubble_rounded,
+            label: 'Chat / කතාබස්',
+            onTap: onChat,
           ),
           const Spacer(),
           const Divider(height: 1, color: _T.line),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
 import '../widgets/completion_popup.dart';
@@ -14,6 +15,33 @@ import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFF48FB1);
 
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'පූසාගේ මුහුණ හදමු! හැඩතල හරි තැන්වලට දාන්න.',
+  ta: 'பூனையின் முகத்தை உருவாக்குவோம்! வடிவங்களை சரியான இடங்களில் வையுங்கள்.',
+  en: "Let's build the cat's face! Put shapes in the right places.",
+);
+const _kGoodContinueText = LocalizedText(
+  'හොඳයි! දිගටම මුහුණ හදමු!',
+  ta: 'நன்று! முகத்தை தொடர்ந்து உருவாக்குவோம்!',
+  en: "Good! Keep building the face!",
+);
+const _kSuccessText = LocalizedText(
+  'පූසාගේ මුහුණ හැදුවා! ඉතාම ලස්සනයි!',
+  ta: 'பூனையின் முகத்தை உருவாக்கினோம்! மிகவும் அழகு!',
+  en: "You built the cat's face! Very beautiful!",
+);
+const _kTryAgainText = LocalizedText(
+  'ආයෙ උත්සාහ කරමු. හරි තැනට දාන්න.',
+  ta: 'மீண்டும் முயற்சிப்போம். சரியான இடத்தில் வையுங்கள்.',
+  en: "Let's try again. Put in the right place.",
+);
+const _kHeaderText = LocalizedText(
+  '🐱 පූසාගේ මුහුණ',
+  ta: '🐱 பூனையின் முகம்',
+  en: "🐱 Cat's Face",
+);
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Cat face geometry – everything expressed as fractions of faceW (W).
 // Face height H = W (square canvas; the round head sits centred in it).
@@ -21,8 +49,8 @@ const Color _kThemeColor = Color(0xFFF48FB1);
 
 // Head circle
 const double _kHeadCX = 0.50; // fraction of W
-const double _kHeadCY = 0.56; // fraction of H
-const double _kHeadR = 0.40; // fraction of W
+const double _kHeadCY = 0.54; // fraction of H
+const double _kHeadR = 0.38; // fraction of W
 
 // Ears (triangles) – left and right, near the top of the head
 const double _kEarW = 0.30; // fraction of W (each ear triangle width)
@@ -83,7 +111,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   bool _completed = false;
   bool _celebrating = false;
   bool _showNextArrow = false;
-  String _subtitle = 'පූසාගේ මුහුණ හදමු! හැඩතල හරි තැන්වලට දාන්න.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -143,7 +171,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     setState(() {
       _placed.add(type);
       _hoveringZone = null;
-      _subtitle = 'හොඳයි! දිගටම මුහුණ හදමු!';
+      _subtitle = _kGoodContinueText.current;
     });
     if (_placed.length == ShapeType.values.length) {
       _attempt.recordCompletion();
@@ -151,7 +179,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'පූසාගේ මුහුණ හැදුවා! ඉතාම ලස්සනයි!';
+          _subtitle = _kSuccessText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -167,7 +195,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     MathDub.tryAgain();
     setState(() {
       _hoveringZone = null;
-      _subtitle = 'ආයෙ උත්සාහ කරමු. හරි තැනට දාන්න.';
+      _subtitle = _kTryAgainText.current;
     });
   }
 
@@ -216,7 +244,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 4),
-            MathHeaderBar(title: '🐱 පූසාගේ මුහුණ', accentColor: _kThemeColor),
+            MathHeaderBar(title: _kHeaderText.current, accentColor: _kThemeColor),
             const SizedBox(height: 8),
             const SizedBox(height: vPad),
             SizedBox(
@@ -229,6 +257,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
                 child: mathGlassCard(
                   borderColor: _kThemeColor,
                   padding: const EdgeInsets.all(12),
+                  onReplayVoice: () => MathDub.catShapeQuiz(),
                   child: _buildCatFaceWidget(finalW),
                 ),
               ),
@@ -507,7 +536,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       _showNextArrow = false;
       _attempt.shapesPlaced = 0;
       _attempt.wrongDrops = 0;
-      _subtitle = 'පූසාගේ මුහුණ හදමු! හැඩතල හරි තැන්වලට දාන්න.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();

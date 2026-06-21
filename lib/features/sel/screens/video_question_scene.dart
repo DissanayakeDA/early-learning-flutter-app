@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
@@ -38,6 +39,8 @@ class VideoQuestionScene extends StatefulWidget {
     this.quizAudio,
     this.ansLoopAudio,
     this.endAudio,
+    this.tamilQuizAudio,
+    this.tamilQuizAudio2,
   });
 
   final String videoAsset;
@@ -58,12 +61,21 @@ class VideoQuestionScene extends StatefulWidget {
   final String? ansLoopAudio;
   final String? endAudio;
 
+  /// Tamil quiz audio clip (filename under the Tamil feelings folder).
+  /// Played via [SelDub.playTamilFeeling] when Tamil is the active language.
+  final String? tamilQuizAudio;
+
+  /// Optional second Tamil quiz audio clip, played after [tamilQuizAudio].
+  final String? tamilQuizAudio2;
+
   @override
   State<VideoQuestionScene> createState() => _VideoQuestionSceneState();
 }
 
 class _VideoQuestionSceneState extends State<VideoQuestionScene>
     with TickerProviderStateMixin {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -81,7 +93,12 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     ]);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
-    _controller = VideoPlayerController.asset(widget.videoAsset)
+    final resolvedVideo = _isEnglish
+        ? widget.videoAsset.replaceFirst('videos/', 'videos/englsih/')
+        : _isTamil
+            ? widget.videoAsset.replaceFirst('videos/', 'videos/tamil/')
+            : widget.videoAsset;
+    _controller = VideoPlayerController.asset(resolvedVideo)
       ..initialize().then((_) {
         // Ensure the first frame is shown after the video is initialized
         setState(() {});
@@ -105,6 +122,14 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   }
 
   void _playQuizThenAnsLoop() {
+    if (_isTamil && widget.tamilQuizAudio != null) {
+      SelDub.playTamilFeelingAndWait(widget.tamilQuizAudio!).then((_) {
+        if (widget.tamilQuizAudio2 != null && mounted && !_isCorrect) {
+          SelDub.playTamilFeeling(widget.tamilQuizAudio2!);
+        }
+      });
+      return;
+    }
     final quizFile = widget.quizAudio;
     final ansLoopFile = widget.ansLoopAudio;
     if (quizFile == null || ansLoopFile == null) return;
@@ -139,15 +164,21 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         _isCorrect = true;
         _guideText = widget.correctFeedbackText;
         _sparkleCtrl.forward(from: 0);
-        if (hasDub && widget.endAudio != null) {
+        if (_isEnglish) {
+          SelDub.englishSpeak(widget.correctFeedbackText);
+        } else if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else if (hasDub && widget.endAudio != null) {
           SelDub.playFile(widget.endAudio!);
         }
       } else {
         _guideText = widget.incorrectFeedbackText;
-        if (hasDub) {
+        if (_isEnglish) {
+          SelDub.englishSpeak(widget.incorrectFeedbackText);
+        } else if (hasDub) {
           SelDub.oneMoreTime();
           Future.delayed(const Duration(milliseconds: 2500), () {
-            if (mounted && !_isCorrect) {
+            if (mounted && !_isCorrect && !_isTamil) {
               SelDub.playLoopFile(widget.ansLoopAudio!);
             }
           });
@@ -179,11 +210,16 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     }
   }
 
+  /// When the child opened this scene — reported as time spent to the parent
+  /// progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: widget.activityId,
       onBackToHome: () => _goBack(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 

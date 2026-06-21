@@ -144,8 +144,9 @@ Widget mathGlassCard({
   Color borderColor = kMathPinkBorder,
   double radius = kMathCardRadius,
   EdgeInsetsGeometry padding = const EdgeInsets.all(16),
+  VoidCallback? onReplayVoice,
 }) {
-  return ClipRRect(
+  final card = ClipRRect(
     borderRadius: BorderRadius.circular(radius),
     child: BackdropFilter(
       filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
@@ -157,6 +158,86 @@ Widget mathGlassCard({
       ),
     ),
   );
+
+  if (onReplayVoice == null) return card;
+
+  return Stack(
+    clipBehavior: Clip.none,
+    children: [
+      card,
+      Positioned(
+        top: -6,
+        left: -6,
+        child: _ReplayButton(onPressed: onReplayVoice),
+      ),
+    ],
+  );
+}
+
+class _ReplayButton extends StatefulWidget {
+  const _ReplayButton({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  State<_ReplayButton> createState() => _ReplayButtonState();
+}
+
+class _ReplayButtonState extends State<_ReplayButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _ctrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 120),
+      lowerBound: 0.85,
+      upperBound: 1.0,
+    )..value = 1.0;
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => _ctrl.reverse(),
+      onTapUp: (_) {
+        _ctrl.forward();
+        widget.onPressed();
+      },
+      onTapCancel: () => _ctrl.forward(),
+      child: ScaleTransition(
+        scale: _ctrl,
+        child: Container(
+          width: 38,
+          height: 38,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: Colors.white,
+            border: Border.all(color: const Color(0xFFFF7043), width: 2.5),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x30000000),
+                blurRadius: 6,
+                offset: Offset(0, 2),
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.volume_up_rounded,
+            color: Color(0xFFFF7043),
+            size: 20,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Rounded-square option/answer card with a frosted glass fill, a colored

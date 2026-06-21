@@ -3,20 +3,20 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
+import '../../../core/localization/localized_text.dart';
 import 'math_theme.dart';
 
-/// A cute full-screen loading state shown while a level map's data and
-/// background are being prepared, so children never see a plain blank
-/// color flash.
-///
-/// Shows a bouncing bunny animation, a friendly message, and gently
-/// pulsing dots — designed to feel like part of the game rather than a
-/// technical "please wait" screen.
+const _kLoadingMessage = LocalizedText(
+  'සූදානම් වෙමින්... 🎈',
+  ta: 'தயாராகிறது... 🎈',
+  en: 'Getting ready... 🎈',
+);
+
 class MathLoadingScreen extends StatefulWidget {
-  const MathLoadingScreen({
+  MathLoadingScreen({
     super.key,
-    this.message = 'සූදානම් වෙමින්... 🎈',
-  });
+    String? message,
+  }) : message = message ?? _kLoadingMessage.current;
 
   final String message;
 

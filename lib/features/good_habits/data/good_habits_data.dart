@@ -11,9 +11,6 @@ const _orange = [Color(0xFFFFCC80), Color(0xFFFB8C00)];
 const _purple = [Color(0xFFCE93D8), Color(0xFF8E24AA)];
 const _yellow = [Color(0xFFFFF59D), Color(0xFFFBC02D)];
 
-// All copy is Sinhala-first; the Tamil/English strings are best-effort and
-// meant for review by the content team. Anything left without `ta`/`en`
-// automatically falls back to the Sinhala text. See LOCALIZATION.md.
 const List<GoodHabitModel> goodHabits = [
   GoodHabitModel(
     id: 'wash_hands_before_eat',
@@ -24,7 +21,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🧼',
     colors: _blue,
-    videoPath: 'assets/videos/good_habits/wash_hands_before_eat.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/wash_hands_before_eat.mp4',
+      ta: 'assets/videos/good_habits/tamil/washing_hands_tamil.mp4',
+      en: 'assets/videos/good_habits/english/eat_much.mp4',
+    ),
     storyIdea: LocalizedText(
       'පුංචි නෙතුම් කෑම කන්න යනවා. අම්මා කියනවා "මුලින්ම අත් සෝදමු." '
       'නෙතුම් සබන් දාලා අත් සෝදලා පිරිසිදුව කෑම කනවා.',
@@ -55,7 +56,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🪥',
     colors: _purple,
-    videoPath: 'assets/videos/good_habits/brushing.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/brushing.mp4',
+      ta: 'assets/videos/good_habits/tamil/brushing_teeth_tamil.mp4',
+      en: 'assets/videos/good_habits/english/brushing_teeth.mp4',
+    ),
     storyIdea: LocalizedText(
       'පුංචි සෙනුලි රෑට නිදාගන්න යද්දී දත් මදිනවා. '
       'එයාගේ දත් සුදුයි, ලස්සනයි.',
@@ -85,7 +90,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🧸',
     colors: _orange,
-    videoPath: 'assets/videos/good_habits/arrange_toys.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/arrange_toys.mp4',
+      ta: 'assets/videos/good_habits/tamil/arrange_toys_tamil.mp4',
+      en: 'assets/videos/good_habits/english/store_toys.mp4',
+    ),
     storyIdea: LocalizedText(
       'කවිඳු සෙල්ලම් කරලා toys හැමතැනම දාලා යන්න හදනවා. '
       'එයාගේ teddy කියනවා "අපි toys box එකට දාමු."',
@@ -117,7 +126,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🙏',
     colors: _pink,
-    videoPath: 'assets/videos/good_habits/say_thankyou.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/say_thankyou.mp4',
+      ta: 'assets/videos/good_habits/tamil/say_thankyou_tamil.mp4',
+      en: 'assets/videos/good_habits/english/say_thankyou.mp4',
+    ),
     storyIdea: LocalizedText(
       'මිතුරියක් සදීට pencil එකක් දෙනවා. '
       'සදී හිනාවෙලා "ස්තූතියි" කියනවා. දෙන්නම සතුටු වෙනවා.',
@@ -148,7 +161,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🤲',
     colors: _green,
-    videoPath: 'assets/videos/good_habits/requesting_for_toy.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/requesting_for_toy.mp4',
+      ta: 'assets/videos/good_habits/tamil/requesting_tamil.mp4',
+      en: 'assets/videos/good_habits/english/say_please.mp4',
+    ),
     storyIdea: LocalizedText(
       'පුංචි මිනුල්ට ball එක ඕනේ. එයා "කරුණාකරලා ball එක දෙන්න" කියනවා. '
       'යාළුවා සතුටින් ball එක දෙනවා.',
@@ -178,7 +195,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🗑️',
     colors: _yellow,
-    videoPath: 'assets/videos/good_habits/use_dustbin.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/use_dustbin.mp4',
+      ta: 'assets/videos/good_habits/tamil/use_dustbin_tamil.mp4',
+      en: 'assets/videos/good_habits/english/put_trash_dustbin.mp4',
+    ),
     storyIdea: LocalizedText(
       'සෙනුලි juice box එක බිමට දාන්න යනවා. '
       'එයාගේ අයියා කියනවා "කුණු බඳුනට දාමු."',
@@ -208,7 +229,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🚸',
     colors: _blue,
-    videoPath: 'assets/videos/good_habits/crossing_road.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/crossing_road.mp4',
+      ta: 'assets/videos/good_habits/tamil/crossing_road_tamil.mp4',
+      en: 'assets/videos/good_habits/english/crossing_road.mp4',
+    ),
     storyIdea: LocalizedText(
       'පුංචි දිනු මාර්ගය මාරුවෙන්න හදනවා. '
       'අම්මාගේ අත අල්ලගෙන zebra crossing එකෙන් යනවා.',
@@ -238,7 +263,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🤝',
     colors: _pink,
-    videoPath: 'assets/videos/good_habits/playing_with_friends.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/playing_with_friends.mp4',
+      ta: 'assets/videos/good_habits/tamil/playing_tamil.mp4',
+      en: 'assets/videos/good_habits/english/share.mp4',
+    ),
     storyIdea: LocalizedText(
       'එක ball එකක් තියෙනවා. රිතු සහ කවිඳු එකට share කරලා සෙල්ලම් කරනවා.',
       ta: 'ஒரே ஒரு பந்து இருக்கிறது. ரிது மற்றும் கவிந்து அதைப் பகிர்ந்து '
@@ -268,7 +297,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '⭐',
     colors: _green,
-    videoPath: 'assets/videos/good_habits/telling_truth.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/telling_truth.mp4',
+      ta: 'assets/videos/good_habits/tamil/saying_truth_tamil.mp4',
+      en: 'assets/videos/good_habits/english/telling_truth.mp4',
+    ),
     storyIdea: LocalizedText(
       'පුංචි තරුක cup එක අහම්බෙන් වැටෙනවා. '
       'එයා "මම වැරදීමෙන් දැම්මා" කියලා ඇත්ත කියනවා. '
@@ -300,7 +333,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '🍽️',
     colors: _orange,
-    videoPath: 'assets/videos/good_habits/donot_waste.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/donot_waste.mp4',
+      ta: 'assets/videos/good_habits/tamil/eating_much_tamil.mp4',
+      en: 'assets/videos/good_habits/english/not_waste_food.mp4',
+    ),
     storyIdea: LocalizedText(
       'නෙතුම් plate එකට ගොඩක් කෑම දාගන්න යනවා. '
       'අම්මා කියනවා "මුලින් ටිකක් ගමු." '
@@ -334,7 +371,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '😴',
     colors: _purple,
-    videoPath: 'assets/videos/good_habits/sleep_on_time.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/sleep_on_time.mp4',
+      ta: 'assets/videos/good_habits/tamil/sleep_on_time_tamil.mp4',
+      en: 'assets/videos/good_habits/english/sleep_on_time.mp4',
+    ),
     storyIdea: LocalizedText(
       'සඳුනි රෑට toys එක්ක තව සෙල්ලම් කරන්න හදනවා. '
       'එයා bedtime story එකක් අහලා නිදාගන්නවා.',
@@ -364,7 +405,11 @@ const List<GoodHabitModel> goodHabits = [
     ),
     emoji: '💛',
     colors: _yellow,
-    videoPath: 'assets/videos/good_habits/helping_parents.mp4',
+    videoPath: LocalizedText(
+      'assets/videos/good_habits/helping_parents.mp4',
+      ta: 'assets/videos/good_habits/tamil/helping_parents_tamil.mp4',
+      en: 'assets/videos/good_habits/english/help_parents.mp4',
+    ),
     storyIdea: LocalizedText(
       'පුංචි දිනු කුඩා towel එක fold කරලා අම්මාට උදව් කරනවා. '
       'අම්මා "හොඳ ළමයා" කියනවා.',

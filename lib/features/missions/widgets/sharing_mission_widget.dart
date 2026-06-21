@@ -67,24 +67,24 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
         _items = const [
-          _ShareItem('✏️', 'පෑන'),
+          _ShareItem('✏️', 'පැන්සල'),
           _ShareItem('📏', 'රූල'),
-          _ShareItem('🖊️', 'ලේඛනීය'),
+          _ShareItem('🖊️', 'පෑන'),
         ];
         _recipientEmoji = '👧';
         _recipientLabel = 'යාළුවා';
-        _instructionText = 'යාළුවාට බඩු බෙදාදෙමු 🏫\nඇදගෙන ගිහිල්ලා දෙන්න!';
+        _instructionText = 'යාළුවාට ඉගෙනගන්න ඕනේ දේවල් තෑගි දෙමු';
         _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_VILLAGE':
         _items = const [
-          _ShareItem('🌾', 'කෙහෙල්'),
-          _ShareItem('🥥', 'කොකනට්'),
-          _ShareItem('🍌', 'කෙළ'),
+          _ShareItem('🌾', 'වී'),
+          _ShareItem('🥥', 'පොල්'),
+          _ShareItem('🍌', 'කෙසෙල්'),
         ];
         _recipientEmoji = '👵';
-        _recipientLabel = 'ලොකු ලේලා';
-        _instructionText = 'ලොකු ලේලාට අස්වැන්න දෙමු 🌳\nඇදගෙන ගිහිල්ලා දෙන්න!';
+        _recipientLabel = 'ආච්චි අම්මා';
+        _instructionText = 'ආච්චි අම්මාට අස්වැන්න දෙමු. ඇදගෙන ගිහිල්ලා දෙන්න';
         _audioPromptPath = 'audio/fairy_lets_play.mp3';
         break;
       case 'THEME_MARKET':

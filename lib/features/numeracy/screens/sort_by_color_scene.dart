@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
 import '../widgets/completion_popup.dart';
@@ -14,6 +15,32 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFF81D4FA);
+
+const _kIntroSubtitle = LocalizedText(
+  'රතු, කහ, කොළ පාට දේවල් හරි රවුමට දාමු.',
+  ta: 'சிவப்பு, மஞ்சள், பச்சை நிற பொருட்களை சரியான வட்டத்தில் வையுங்கள்.',
+  en: 'Put red, yellow, green things in the right circle.',
+);
+const _kPartialCorrectSubtitle = LocalizedText(
+  'හොඳයි! දිගටම කරමු.',
+  ta: 'நன்று! தொடர்வோம்.',
+  en: 'Good! Keep going.',
+);
+const _kSuccessSubtitle = LocalizedText(
+  'හරිම හොඳයි! ඔයා පාට අනුව හරි ලෙස වෙන් කළා.',
+  ta: 'மிகவும் நன்று! நிறத்தின் படி சரியாகப் பிரித்தீர்கள்.',
+  en: 'Very good! You sorted by color correctly.',
+);
+const _kRetrySubtitle = LocalizedText(
+  'තව වරක් බලමු. මේකේ පාට මොකක්ද?',
+  ta: 'மீண்டும் பாருங்கள். இதன் நிறம் என்ன?',
+  en: "Let's look again. What color is this?",
+);
+const _kHeaderTitle = LocalizedText(
+  '🎨 පාට අනුව වෙන් කරමු',
+  ta: '🎨 நிறத்தின் படி பிரிப்போம்',
+  en: '🎨 Sort by Color',
+);
 
 const List<SortItem> _allItems = [
   SortItem(
@@ -66,7 +93,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
 
   bool _completed = false;
   bool _showNextArrow = false;
-  String _subtitle = 'රතු, කහ, කොළ පාට දේවල් හරි රවුමට දාමු.';
+  String _subtitle = _kIntroSubtitle.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -95,7 +122,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       if (mounted) _entranceCtrl.forward();
     });
 
-    MathDub.sortByColorIntroThenQuiz();
+    MathDub.sortByColorQuiz();
   }
 
   @override
@@ -122,7 +149,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
 
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු.';
+      _subtitle = _kPartialCorrectSubtitle.current;
     });
 
     Future.delayed(const Duration(milliseconds: 320), () {
@@ -134,7 +161,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       if (_sortedIds.length == _allItems.length) {
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා පාට අනුව හරි ලෙස වෙන් කළා.';
+          _subtitle = _kSuccessSubtitle.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -177,7 +204,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       _attempt.wrongDrops = 0;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
-      _subtitle = 'රතු, කහ, කොළ පාට දේවල් හරි රවුමට දාමු.';
+      _subtitle = _kIntroSubtitle.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -192,7 +219,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
     _attempt.recordDrop(false);
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් බලමු. මේකේ පාට මොකක්ද?';
+      _subtitle = _kRetrySubtitle.current;
     });
     MathDub.sortByColorWrong();
   }
@@ -222,7 +249,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                        title: '🎨 පාට අනුව වෙන් කරමු',
+                        title: _kHeaderTitle.current,
                         accentColor: _kThemeColor,
                       ),
                       const SizedBox(height: 8),
@@ -257,6 +284,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 12),
+        onReplayVoice: () => MathDub.sortByColorQuiz(),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [

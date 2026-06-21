@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
@@ -19,9 +20,13 @@ class AmaliFeelingQuestionScene extends StatefulWidget {
 
 class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene>
     with TickerProviderStateMixin {
+  static const _happy = LocalizedText('සතුටුයි', ta: 'மகிழ்ச்சி', en: 'Happy');
+  static const _sad = LocalizedText('දුකයි', ta: 'வருத்தம்', en: 'Sad');
+  static const _angry = LocalizedText('තරහයි', ta: 'கோபம்', en: 'Angry');
+
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = 'අමාලිට කොහොම දැනෙනවාද?';
+  String _guideText = const LocalizedText('අමාලිට කොහොම දැනෙනවාද?', ta: 'அமாலிக்கு எப்படி உணர்கிறாள்?', en: 'How does Amali feel?').current;
   late final AnimationController _sparkleCtrl;
 
   @override
@@ -42,15 +47,15 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene>
 
     setState(() {
       _selectedAnswer = answer;
-      if (answer == 'දුකයි') {
+      if (answer == _sad.current) {
         _isCorrect = true;
-        _guideText = 'හරිම හොඳයි! අමාලිට දුකයි.';
+        _guideText = const LocalizedText('හරිම හොඳයි! අමාලිට දුකයි.', ta: 'மிகவும் நன்று! அமாலிக்கு வருத்தம்.', en: 'Very good! Amali is sad.').current;
         widget.attempt.recordEmotionAttempt('sad', true);
         _sparkleCtrl.forward(from: 0);
       } else {
-        _guideText = 'තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.';
+        _guideText = const LocalizedText('තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.', ta: 'மீண்டும் பாருங்கள். அமாலியின் முகத்தைப் பாருங்கள்.', en: "Let's look again. Look at Amali's face.").current;
         widget.attempt.recordEmotionAttempt(
-            answer == 'සතුටුයි' ? 'happy' : 'angry', false);
+            answer == _happy.current ? 'happy' : 'angry', false);
       }
     });
   }
@@ -122,9 +127,9 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene>
                       children: [
                         PhotoAnswerCard(
                           imageAsset: null,
-                          label: 'සතුටුයි 😄',
-                          isSelected: _selectedAnswer == 'සතුටුයි',
-                          onTap: () => _onAnswerSelected('සතුටුයි'),
+                          label: '${_happy.current} \u{1F604}',
+                          isSelected: _selectedAnswer == _happy.current,
+                          onTap: () => _onAnswerSelected(_happy.current),
                         ),
                         const SizedBox(width: 24),
                         Stack(
@@ -133,9 +138,9 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene>
                           children: [
                             PhotoAnswerCard(
                               imageAsset: null,
-                              label: 'දුකයි 😢',
-                              isSelected: _selectedAnswer == 'දුකයි',
-                              onTap: () => _onAnswerSelected('දුකයි'),
+                              label: '${_sad.current} \u{1F622}',
+                              isSelected: _selectedAnswer == _sad.current,
+                              onTap: () => _onAnswerSelected(_sad.current),
                             ),
                             if (_isCorrect)
                               AnimatedBuilder(
@@ -156,9 +161,9 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene>
                         const SizedBox(width: 24),
                         PhotoAnswerCard(
                           imageAsset: null,
-                          label: 'තරහයි 😠',
-                          isSelected: _selectedAnswer == 'තරහයි',
-                          onTap: () => _onAnswerSelected('තරහයි'),
+                          label: '${_angry.current} \u{1F620}',
+                          isSelected: _selectedAnswer == _angry.current,
+                          onTap: () => _onAnswerSelected(_angry.current),
                         ),
                       ],
                     ),

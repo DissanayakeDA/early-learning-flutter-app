@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
@@ -38,6 +39,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
     _entryController = AnimationController(
       vsync: this,
@@ -138,6 +140,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
   void dispose() {
     _entryController.dispose();
     _floatController.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 

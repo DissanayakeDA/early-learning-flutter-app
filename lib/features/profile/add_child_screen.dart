@@ -57,12 +57,12 @@ class _AddChildScreenState extends State<AddChildScreen> {
 
     setState(() => _loading = true);
     try {
-      final ageText = _age.text.trim();
+      // Age is required and already validated by the form above.
       final child = await _authService.addChild(
         name: _name.text,
         nickname: _nickname.text,
         gender: _gender!,
-        age: ageText.isEmpty ? null : int.tryParse(ageText),
+        age: int.parse(_age.text.trim()),
         gradeLevel: 'NURSERY',
         instituteId: _instituteId,
         studentId: _instituteId == null ? null : _studentId.text,
@@ -149,14 +149,14 @@ class _AddChildScreenState extends State<AddChildScreen> {
                 const SizedBox(height: 14),
                 KidTextField(
                   controller: _age,
-                  label: 'Age (optional)',
+                  label: 'Age  •  වයස',
                   icon: Icons.cake_rounded,
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
                   validator: (v) {
                     final t = v?.trim() ?? '';
-                    if (t.isEmpty) return null;
+                    if (t.isEmpty) return 'දරුවාගේ වයස ඇතුළත් කරන්න';
                     final age = int.tryParse(t);
                     if (age == null || age < 0 || age > 18) {
                       return 'වයස 0–18 අතර විය යුතුය';

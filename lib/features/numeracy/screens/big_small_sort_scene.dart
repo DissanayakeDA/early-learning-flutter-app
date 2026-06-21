@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/size_item.dart';
 import '../widgets/completion_popup.dart';
@@ -14,6 +15,33 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFA5D6A7);
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'ලොකු බෙයා, ලොකු පොල් ගෙඩිය ලොකු කූඩයටත්, පොඩි ලෙමන් ගෙඩිය පොඩි බෝලය පොඩි කූඩයටත් දාමු.',
+  ta: 'பெரிய கரடி, பெரிய தேங்காயை பெரிய கூடையிலும், சிறிய எலுமிச்சை, சிறிய பந்தை சிறிய கூடையிலும் வையுங்கள்.',
+  en: 'Put big bear and big coconut in the big basket, small lemon and small ball in the small basket.',
+);
+const _kGoodContinueText = LocalizedText(
+  'හොඳයි! දිගටම කරමු.',
+  ta: 'நன்று! தொடர்வோம்.',
+  en: 'Good! Keep going.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! ලොකු සහ කුඩා දේවල් හරි ලෙස වෙන් කළා.',
+  ta: 'மிகவும் நன்று! பெரிய சிறிய பொருட்களை சரியாகப் பிரித்தீர்கள்.',
+  en: 'Very good! You sorted big and small things correctly.',
+);
+const _kTryAgainText = LocalizedText(
+  'තව වරක් බලමු. මේක ලොකුද කුඩාද?',
+  ta: 'மீண்டும் பாருங்கள். இது பெரியதா சிறியதா?',
+  en: "Let's look again. Is this big or small?",
+);
+const _kHeaderText = LocalizedText(
+  '📏 ලොකු - කුඩා',
+  ta: '📏 பெரியது - சிறியது',
+  en: '📏 Big - Small',
+);
 
 const List<SizeItem> _allItems = [
   SizeItem(
@@ -62,8 +90,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   bool _completed = false;
   bool _celebrating = false;
   bool _showNextArrow = false;
-  String _subtitle =
-      'ලොකු බෙයා, ලොකු පොල් ගෙඩිය ලොකු කූඩයටත්, පොඩි ලෙමන් ගෙඩිය පොඩි බෝලය පොඩි කූඩයටත් දාමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -98,7 +125,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.bigSmallIntro();
+    MathDub.bigSmallQuiz();
     Future.delayed(const Duration(milliseconds: 3500), () {
       if (mounted) MathDub.bigSmallQuiz();
     });
@@ -141,8 +168,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
       _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
-      _subtitle =
-          'ලොකු බෙයා, ලොකු පොල් ගෙඩිය ලොකු කූඩයටත්, පොඩි ලෙමන් ගෙඩිය පොඩි බෝලය පොඩි කූඩයටත් දාමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -177,7 +203,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     }
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු.';
+      _subtitle = _kGoodContinueText.current;
     });
     Future.delayed(const Duration(milliseconds: 320), () {
       if (!mounted) return;
@@ -189,7 +215,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
         _attempt.recordCompletion();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ලොකු සහ කුඩා දේවල් හරි ලෙස වෙන් කළා.';
+          _subtitle = _kSuccessText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -204,7 +230,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     GameSounds.wrong();
     MathDub.wrongBigSmall();
     setState(() {
-      _subtitle = 'තව වරක් බලමු. මේක ලොකුද කුඩාද?';
+      _subtitle = _kTryAgainText.current;
     });
   }
 
@@ -232,7 +258,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                        title: '📏 ලොකු - කුඩා',
+                        title: _kHeaderText.current,
                         accentColor: _kThemeColor,
                       ),
                       const SizedBox(height: 6),
@@ -275,6 +301,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+        onReplayVoice: () => MathDub.bigSmallQuiz(),
         child: Row(
           // Bottom-align: baskets sit on the same "ground"
           crossAxisAlignment: CrossAxisAlignment.end,
