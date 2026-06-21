@@ -683,7 +683,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                               SizedBox(
                                 height: 90,
                                 child: Image.asset(
-                                  'assets/images/baby_scratching_head.png',
+                                  'assets/images/THEME/baby_scratching_head.png',
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -737,7 +737,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                               SizedBox(
                                 height: 90,
                                 child: Image.asset(
-                                  'assets/images/baby_proud.png',
+                                  'assets/images/THEME/baby_proud.png',
                                   fit: BoxFit.contain,
                                 ),
                               ),

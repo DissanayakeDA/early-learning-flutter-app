@@ -173,5 +173,38 @@ flutter:
     - assets/images/stories/story_01/
     - assets/images/stories/story_02/
     - assets/images/stories/story_03/
+<<<<<<< Updated upstream
+=======
+    - assets/images/THEME/
+    - assets/images/animals_and_behaviors/
+    - assets/images/f7_activities/
+    - assets/images/home_games/
+    - assets/images/school_games/
+    - assets/images/market_games/
+    - assets/images/items_and_objects/
+    - assets/images/covers_and_bgs/
+    - assets/images/onboarding_and_general/
+    - assets/images/family_members/
+    - assets/images/healthy_me/handwashing/
+    - assets/images/healthy_me/bright_smile/
+    - assets/images/healthy_me/healthy_food/
+    - assets/images/healthy_me/good_manners/
+    - assets/images/healthy_me/safe_home/
+    - assets/images/healthy_me/medicine_safety/
+    - assets/images/healthy_me/electricity_safety/
+    - assets/images/healthy_me/trusted_adult/
+    - assets/images/healthy_me/body_safety/
+    - assets/images/healthy_me/mosquito_detective/
+    - assets/images/healthy_me/road_safety/
+    - assets/images/healthy_me/fire_safety/
+    - assets/images/healthy_me/active_body/
+    - assets/images/healthy_me/good_sleep/
+    - assets/images/healthy_me/hydration_hero/
+    - assets/images/healthy_me/animal_safety/
+    - assets/images/healthy_me/eye_care/
+    - assets/images/healthy_me/nail_care/
+    - assets/images/healthy_me/ear_care/
+    - assets/images/healthy_me/clean_surroundings/
+>>>>>>> Stashed changes
     - assets/images/vehicles/
     - assets/videos/popups/sinhala/
