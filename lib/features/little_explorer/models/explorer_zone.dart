@@ -10,6 +10,7 @@ class ExplorerZone {
     required this.description,
     required this.color,
     required this.activities,
+    this.imageAsset,
     this.siIntroAudioPaths = const [],
   });
 
@@ -20,6 +21,7 @@ class ExplorerZone {
   final LocalizedText description;
   final int color;
   final List<ExplorerActivity> activities;
+  final String? imageAsset;
   final List<String> siIntroAudioPaths;
 
   double get progress {

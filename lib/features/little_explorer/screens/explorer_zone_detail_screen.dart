@@ -82,7 +82,7 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: const Color(0xFFF4FBF7),
+      backgroundColor: const Color(0xFFFFF3D6),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -144,7 +144,7 @@ class _ZoneBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = Color(zone.color);
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -153,7 +153,8 @@ class _ZoneBanner extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 2),
+        border:
+            Border.all(color: Colors.white.withValues(alpha: 0.7), width: 3),
         boxShadow: [
           BoxShadow(
             color: color.withValues(alpha: 0.3),
@@ -172,7 +173,16 @@ class _ZoneBanner extends StatelessWidget {
               color: Colors.white.withValues(alpha: 0.2),
               shape: BoxShape.circle,
             ),
-            child: Text(zone.icon, style: const TextStyle(fontSize: 36)),
+            child: zone.imageAsset != null
+                ? ClipOval(
+                    child: Image.asset(
+                      zone.imageAsset!,
+                      width: 58,
+                      height: 58,
+                      fit: BoxFit.cover,
+                    ),
+                  )
+                : Text(zone.icon, style: const TextStyle(fontSize: 36)),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -277,7 +287,7 @@ class _AnimalActivityGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         mainAxisSpacing: 14,
@@ -372,13 +382,17 @@ class _AnimalCardState extends State<_AnimalCard> {
       },
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [color.withValues(alpha: 0.82), _darken(color, 0.18)],
+          ),
           borderRadius: BorderRadius.circular(22),
           border: Border.all(
             color: completed
-                ? Colors.green.shade300
-                : color.withValues(alpha: 0.25),
-            width: 2.5,
+                ? Colors.white.withValues(alpha: 0.82)
+                : Colors.white.withValues(alpha: 0.62),
+            width: 3,
           ),
           boxShadow: [
             BoxShadow(
@@ -392,87 +406,93 @@ class _AnimalCardState extends State<_AnimalCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(20)),
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    if (_ready && _thumbController != null)
-                      FittedBox(
-                        fit: BoxFit.cover,
-                        child: SizedBox(
-                          width: _thumbController!.value.size.width,
-                          height: _thumbController!.value.size.height,
-                          child: VideoPlayer(_thumbController!),
-                        ),
-                      )
-                    else
-                      Container(
-                        color: color.withValues(alpha: 0.08),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: color,
-                            strokeWidth: 2,
+              child: Container(
+                margin: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(18),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(18),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (_ready && _thumbController != null)
+                        FittedBox(
+                          fit: BoxFit.cover,
+                          child: SizedBox(
+                            width: _thumbController!.value.size.width,
+                            height: _thumbController!.value.size.height,
+                            child: VideoPlayer(_thumbController!),
                           ),
-                        ),
-                      ),
-                    // Play icon overlay
-                    Center(
-                      child: Container(
-                        width: 44,
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.85),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.15),
-                              blurRadius: 8,
+                        )
+                      else
+                        Container(
+                          color: Colors.white.withValues(alpha: 0.14),
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                              color: Colors.white,
+                              strokeWidth: 2,
                             ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.play_arrow_rounded,
-                          color: color,
-                          size: 28,
-                        ),
-                      ),
-                    ),
-                    // Completed badge
-                    if (completed)
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(
-                            color: Colors.green,
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 2),
                           ),
-                          child: const Icon(Icons.check,
-                              color: Colors.white, size: 16),
+                        ),
+                      Center(
+                        child: Container(
+                          width: 44,
+                          height: 44,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.15),
+                                blurRadius: 8,
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.play_arrow_rounded,
+                            color: color,
+                            size: 28,
+                          ),
                         ),
                       ),
-                  ],
+                      if (completed)
+                        Positioned(
+                          top: 8,
+                          right: 8,
+                          child: Container(
+                            width: 28,
+                            height: 28,
+                            decoration: BoxDecoration(
+                              color: Colors.green,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.white, width: 2),
+                            ),
+                            child: const Icon(Icons.check,
+                                color: Colors.white, size: 16),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
             ),
-            // Title bar
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              child: Text(
-                widget.activity.title.of(context),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
-                  color: _darken(color, 0.15),
-                  height: 1.2,
+              padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.activity.title.of(context),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                    color: Colors.white,
+                    height: 1.2,
+                  ),
                 ),
               ),
             ),
@@ -505,16 +525,24 @@ class _ActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
+      margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            zoneColor.withValues(alpha: 0.82),
+            _darken(zoneColor, 0.18),
+          ],
+        ),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: zoneColor.withValues(alpha: 0.18), width: 2),
+        border:
+            Border.all(color: Colors.white.withValues(alpha: 0.62), width: 3),
         boxShadow: [
           BoxShadow(
-            color: zoneColor.withValues(alpha: 0.1),
-            blurRadius: 12,
-            offset: const Offset(0, 6),
+            color: zoneColor.withValues(alpha: 0.28),
+            blurRadius: 16,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
@@ -544,13 +572,13 @@ class _ActivityCard extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: activity.isCompleted
-                      ? const Color(0xFFE8F5E9)
-                      : zoneColor.withValues(alpha: 0.1),
+                      ? Colors.white.withValues(alpha: 0.9)
+                      : Colors.white.withValues(alpha: 0.22),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(
                     color: activity.isCompleted
                         ? Colors.green.shade300
-                        : zoneColor.withValues(alpha: 0.2),
+                        : Colors.white.withValues(alpha: 0.3),
                     width: 2,
                   ),
                 ),
@@ -558,8 +586,9 @@ class _ActivityCard extends StatelessWidget {
                   activity.isCompleted
                       ? Icons.check_circle_rounded
                       : _iconFor(activity.type),
-                  color:
-                      activity.isCompleted ? Colors.green.shade700 : zoneColor,
+                  color: activity.isCompleted
+                      ? Colors.green.shade700
+                      : Colors.white,
                   size: 26,
                 ),
               ),
@@ -571,12 +600,13 @@ class _ActivityCard extends StatelessWidget {
                     fontSize: 15,
                     height: 1.2,
                     fontWeight: FontWeight.w900,
+                    color: Colors.white,
                   ),
                 ),
               ),
               const SizedBox(width: 4),
               Icon(Icons.chevron_right_rounded,
-                  color: zoneColor.withValues(alpha: 0.5)),
+                  color: Colors.white.withValues(alpha: 0.84)),
             ],
           ),
         ),

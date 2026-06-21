@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/services/learning_progress_service.dart';
@@ -36,7 +35,6 @@ class ExplorerActivityPlayerScreen extends StatefulWidget {
 class _ExplorerActivityPlayerScreenState
     extends State<ExplorerActivityPlayerScreen> {
   bool _completed = false;
-  bool _speaking = false;
   int _videoIndex = 0;
   bool _introAudioPlayed = false;
 
@@ -44,7 +42,6 @@ class _ExplorerActivityPlayerScreenState
   /// parent progress dashboard on completion.
   final DateTime _startedAt = DateTime.now();
   late _ActivityPhase _phase;
-  late final FlutterTts _tts;
   final _animalKey = GlobalKey<AnimalExplorationActivityState>();
 
   void _setLandscape() {
@@ -73,8 +70,6 @@ class _ExplorerActivityPlayerScreenState
       _setPortrait();
       _scheduleIntroAudio();
     }
-    _tts = FlutterTts();
-    _initTts();
   }
 
   void _scheduleIntroAudio() {
@@ -88,45 +83,8 @@ class _ExplorerActivityPlayerScreenState
     });
   }
 
-  Future<void> _initTts() async {
-    final lang = AppLanguageScope.code;
-    final ttsLang = switch (lang) {
-      'ta' => 'ta-IN',
-      'en' => 'en-US',
-      _ => 'si-LK',
-    };
-    try {
-      final available = await _tts.isLanguageAvailable(ttsLang);
-      await _tts.setLanguage(available ? ttsLang : lang);
-    } catch (_) {}
-    await _tts.setSpeechRate(lang == 'si' ? 0.42 : 0.35);
-    await _tts.setPitch(1.0);
-    _tts.setCompletionHandler(() {
-      if (mounted) setState(() => _speaking = false);
-    });
-  }
-
-  Future<void> _toggleSpeak() async {
-    if (_speaking) {
-      await _tts.stop();
-      if (mounted) setState(() => _speaking = false);
-      return;
-    }
-
-    if (widget.activity.type == ExplorerActivityType.animalExploration) {
-      setState(() => _speaking = true);
-      await _animalKey.currentState?.replayIntroAudio();
-      if (mounted) setState(() => _speaking = false);
-      return;
-    }
-
-    setState(() => _speaking = true);
-    await _tts.speak(widget.activity.prompt.current);
-  }
-
   @override
   void dispose() {
-    _tts.stop();
     // Restore portrait when returning to the zone list screen.
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -206,9 +164,7 @@ class _ExplorerActivityPlayerScreenState
                     activityIndex: widget.activityIndex,
                     totalActivities: widget.totalActivities,
                     stars: totalExplorerStars,
-                    speaking: _speaking,
                     onBack: () => Navigator.of(context).pop(),
-                    onSpeak: _toggleSpeak,
                   ),
                   Expanded(child: _activityBody(resolved)),
                   if (!isLandscape)
@@ -375,9 +331,9 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
     try {
       await _voiceOverPlayer!.setAudioContext(AudioContext(
         iOS: AudioContextIOS(
-          options: {AVAudioSessionOptions.mixWithOthers},
+          options: const {AVAudioSessionOptions.mixWithOthers},
         ),
-        android: AudioContextAndroid(
+        android: const AudioContextAndroid(
           audioFocus: AndroidAudioFocus.none,
         ),
       ));
@@ -674,6 +630,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         toolbarHeight: isLandscape ? 48 : kToolbarHeight,
+        leading: ExplorerBackButton(color: widget.color),
         title: ExplorerTitlePill(
           text: _Ui.videoQuestion(_index, widget.questions.length, context),
           color: widget.color,
@@ -727,6 +684,8 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
               );
             }).toList();
 
+            final answerHeight =
+                (constraints.maxHeight * 0.34).clamp(190.0, 260.0);
             final quizContent = compact
                 ? Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -769,20 +728,24 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                         index: _index,
                         total: widget.questions.length,
                       ),
-                      const SizedBox(height: 16),
-                      Expanded(
-                        child: Row(
-                          children: answerCards
-                              .map(
-                                (card) => Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 7),
-                                    child: card,
+                      const SizedBox(height: 14),
+                      Center(
+                        child: SizedBox(
+                          height: answerHeight,
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: answerCards
+                                .map(
+                                  (card) => Expanded(
+                                    child: Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 7),
+                                      child: card,
+                                    ),
                                   ),
-                                ),
-                              )
-                              .toList(),
+                                )
+                                .toList(),
+                          ),
                         ),
                       ),
                     ],
@@ -977,7 +940,7 @@ class _QuizAnswerCard extends StatelessWidget {
         scale: showCorrect ? 1.04 : 1.0,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
@@ -1015,8 +978,8 @@ class _QuizAnswerCard extends StatelessWidget {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text(emoji, style: const TextStyle(fontSize: 54)),
-                    const SizedBox(height: 10),
+                    Text(emoji, style: const TextStyle(fontSize: 46)),
+                    const SizedBox(height: 8),
                     Text(
                       label,
                       textAlign: TextAlign.center,
@@ -1026,7 +989,7 @@ class _QuizAnswerCard extends StatelessWidget {
                         color: showCorrect
                             ? Colors.green.shade700
                             : _darken(color, 0.22),
-                        fontSize: 17,
+                        fontSize: 16,
                         height: 1.18,
                         fontWeight: FontWeight.w900,
                       ),
@@ -1209,8 +1172,7 @@ class _QuizProgressTrail extends StatelessWidget {
 
 // Activity widgets
 
-/// Header card: back button, activity title, stars badge, progress pill
-/// and an audio button that reads the activity prompt aloud.
+/// Header card: back button, activity title, progress pill, and stars badge.
 class _ExplorerTopBar extends StatelessWidget {
   const _ExplorerTopBar({
     required this.activity,
@@ -1218,9 +1180,7 @@ class _ExplorerTopBar extends StatelessWidget {
     required this.activityIndex,
     required this.totalActivities,
     required this.stars,
-    required this.speaking,
     required this.onBack,
-    required this.onSpeak,
   });
 
   final ExplorerActivity activity;
@@ -1228,9 +1188,7 @@ class _ExplorerTopBar extends StatelessWidget {
   final int activityIndex;
   final int totalActivities;
   final int stars;
-  final bool speaking;
   final VoidCallback onBack;
-  final VoidCallback onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -1287,23 +1245,6 @@ class _ExplorerTopBar extends StatelessWidget {
                 color: color,
                 fontWeight: FontWeight.w900,
                 fontSize: 12,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onSpeak,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: speaking ? const Color(0xFFFF8F00) : color,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                speaking ? Icons.pause_rounded : Icons.volume_up_rounded,
-                color: Colors.white,
-                size: 20,
               ),
             ),
           ),
@@ -1412,7 +1353,9 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
 
   void _playObjectAudio(int index) {
     final objects = List<Map<String, dynamic>>.from(widget.data['objects']);
-    if (index < 0 || index >= objects.length || index == _lastPlayedIndex) return;
+    if (index < 0 || index >= objects.length || index == _lastPlayedIndex) {
+      return;
+    }
     _lastPlayedIndex = index;
     _ExplorerAudio.playItemAudio(objects[index]['siAudioPath'] as String?);
   }
@@ -1663,7 +1606,9 @@ class _SortingActivityState extends State<_SortingActivity> {
   }
 
   void _playCurrentItemAudio(int index) {
-    if (index < 0 || index >= _items.length || index == _lastPlayedIndex) return;
+    if (index < 0 || index >= _items.length || index == _lastPlayedIndex) {
+      return;
+    }
     _lastPlayedIndex = index;
     _ExplorerAudio.playItemAudio(_items[index]['siAudioPath'] as String?);
   }
@@ -2142,7 +2087,8 @@ class _ObservationJournalState extends State<_ObservationJournal> {
                   selected: selected,
                   color: widget.color,
                   onTap: () {
-                    _ExplorerAudio.playItemAudio(option['siAudioPath'] as String?);
+                    _ExplorerAudio.playItemAudio(
+                        option['siAudioPath'] as String?);
                     setState(() => _selected = option['label']);
                   },
                 );
@@ -2200,7 +2146,9 @@ class _CommunityMatchState extends State<_CommunityMatch> {
 
   void _playHelperAudio(int index) {
     final pairs = List<Map<String, dynamic>>.from(widget.data['pairs']);
-    if (index < 0 || index >= pairs.length || index == _lastPlayedHelper) return;
+    if (index < 0 || index >= pairs.length || index == _lastPlayedHelper) {
+      return;
+    }
     _lastPlayedHelper = index;
     _ExplorerAudio.playItemAudio(pairs[index]['helperSiAudio'] as String?);
   }
@@ -2239,7 +2187,8 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                   selected: _selected == candidate['place'],
                   color: widget.color,
                   onTap: () {
-                    _ExplorerAudio.playItemAudio(candidate['placeSiAudio'] as String?);
+                    _ExplorerAudio.playItemAudio(
+                        candidate['placeSiAudio'] as String?);
                     setState(() => _selected = candidate['place']);
                   },
                 ),
@@ -2423,7 +2372,8 @@ class _EcoMissionState extends State<_EcoMission> {
                   selected: selected,
                   color: widget.color,
                   onTap: () {
-                    _ExplorerAudio.playItemAudio(choice['siAudioPath'] as String?);
+                    _ExplorerAudio.playItemAudio(
+                        choice['siAudioPath'] as String?);
                     setState(() {
                       if (selected) {
                         _selectedUnsafe.remove(choice['label']);
@@ -2710,7 +2660,7 @@ class _CompletionOverlay extends StatelessWidget {
                 Text(
                   _Ui.evidenceBody.of(context),
                   textAlign: TextAlign.center,
-                  style: TextStyle(
+                  style: const TextStyle(
                     color: Color(0xFF5D6F68),
                     fontSize: 14,
                     height: 1.35,
@@ -2841,8 +2791,6 @@ class _ExplorerAudio {
       await _itemPlayer.play(AssetSource(rel));
     } catch (_) {}
   }
-
-
 
   // Tier 1 — quick beep for individual question right/wrong
   static void playCorrectBeep() {

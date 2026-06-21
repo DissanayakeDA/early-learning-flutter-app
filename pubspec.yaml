@@ -51,6 +51,7 @@ flutter:
     - assets/images/background/
     - assets/images/login-signup/
     - assets/images/icons/home_page/
+    - assets/images/little_explorer/
     - assets/images/icons/on_board/
     - assets/title-audio/sinhala/
     - assets/title-audio/tamil/

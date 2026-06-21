@@ -1,8 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'dart:math' as math;
-import '../../../core/localization/localized_text.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_zone.dart';
 import '../widgets/explorer_background.dart';
@@ -21,7 +22,6 @@ class LittleExplorerMapScreen extends StatefulWidget {
 class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
     with SingleTickerProviderStateMixin {
   final List<ExplorerZone> _zones = littleExplorerZones;
-  late AnimationController _floatController;
 
   @override
   void initState() {
@@ -30,33 +30,19 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
-    _floatController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 2400),
-    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
-    // Restore all orientations when leaving so the OS auto-rotate setting takes effect.
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
-    _floatController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final completed = _zones.fold<int>(
-      0,
-      (sum, zone) =>
-          sum + zone.activities.where((a) => a.isCompleted).length,
-    );
-    final total =
-        _zones.fold<int>(0, (sum, zone) => sum + zone.activities.length);
-
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: const Color(0xFFF0FBF4),
+      backgroundColor: const Color(0xFFFFF3D6),
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -83,14 +69,8 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
           child: Column(
             children: [
               const SizedBox(height: kToolbarHeight),
-              _BunnyBanner(
-                completed: completed,
-                total: total,
-                floatAnim: _floatController,
-              ),
-              const SizedBox(height: 4),
               Expanded(
-                child: _AdventureZoneList(
+                child: _ExplorerZoneGrid(
                   zones: _zones,
                   onChanged: _refresh,
                 ),
@@ -107,348 +87,255 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
   }
 }
 
-// ── Bunny Banner ──────────────────────────────────────────────────────────────
-
-class _BunnyBanner extends StatelessWidget {
-  const _BunnyBanner({
-    required this.completed,
-    required this.total,
-    required this.floatAnim,
-  });
-
-  final int completed;
-  final int total;
-  final Animation<double> floatAnim;
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = total == 0 ? 0.0 : completed / total;
-    return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF56C170), Color(0xFF1B7F5A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1B7F5A).withValues(alpha: 0.38),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: CustomPaint(painter: _BannerDotsPainter()),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                AnimatedBuilder(
-                  animation: floatAnim,
-                  builder: (_, __) => Transform.translate(
-                    offset: Offset(0, -6 * floatAnim.value),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Image.asset(
-                          'assets/images/bunny_happy_face.png',
-                          width: 68,
-                          height: 68,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Text(
-                            '🐰',
-                            style: TextStyle(fontSize: 54),
-                          ),
-                        ),
-                        const Positioned(
-                          right: -6,
-                          bottom: -4,
-                          child: Text('🔎', style: TextStyle(fontSize: 20)),
-                        ),
-                        const Positioned(
-                          left: -6,
-                          top: -4,
-                          child: Text('✨', style: TextStyle(fontSize: 15)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(height: 4),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 10,
-                          backgroundColor:
-                              Colors.white.withValues(alpha: 0.28),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                              Colors.white),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${const LocalizedText('කළ වැඩ:', ta: 'முடிந்தவை:', en: 'Done:').of(context)} $completed / $total  ⭐',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BannerDotsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.09)
-      ..style = PaintingStyle.fill;
-    final rand = math.Random(42);
-    for (int i = 0; i < 18; i++) {
-      final x = rand.nextDouble() * size.width;
-      final y = rand.nextDouble() * size.height;
-      final r = 6.0 + rand.nextDouble() * 18;
-      canvas.drawCircle(Offset(x, y), r, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_BannerDotsPainter _) => false;
-}
-
-// ── Adventure Zone List ───────────────────────────────────────────────────────
-
-class _AdventureZoneList extends StatelessWidget {
-  const _AdventureZoneList({required this.zones, required this.onChanged});
+class _ExplorerZoneGrid extends StatelessWidget {
+  const _ExplorerZoneGrid({required this.zones, required this.onChanged});
 
   final List<ExplorerZone> zones;
   final VoidCallback onChanged;
 
   @override
   Widget build(BuildContext context) {
-    return ListView.separated(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 28),
-      physics: const BouncingScrollPhysics(),
-      itemCount: zones.length,
-      separatorBuilder: (_, __) => const _PathDivider(),
-      itemBuilder: (context, index) {
-        final zone = zones[index];
-        return _ZoneCard(
-          zone: zone,
-          alignLeft: index.isEven,
-          onTap: () async {
-            await Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => ExplorerZoneDetailScreen(zone: zone),
-              ),
-            );
-            onChanged();
-          },
-        );
-      },
-    );
-  }
-}
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - 56) / 2;
+        final tileHeight = tileWidth / 0.84;
+        final rows = <Widget>[];
 
-// ── Path Divider ──────────────────────────────────────────────────────────────
+        for (int i = 0; i < zones.length; i += 2) {
+          final first = _ZoneTile(
+            zone: zones[i],
+            phase: i * 0.45,
+            delayMs: i * 90,
+            onTap: () => _openZone(context, zones[i]),
+          );
 
-class _PathDivider extends StatelessWidget {
-  const _PathDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 26,
-      child: Center(
-        child: CustomPaint(
-          size: const Size(6, 26),
-          painter: _DashedLinePainter(),
-        ),
-      ),
-    );
-  }
-}
-
-class _DashedLinePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF88C9A2)
-      ..strokeWidth = 4.5
-      ..strokeCap = StrokeCap.round;
-    const dashH = 6.0;
-    const gap = 5.0;
-    double y = 0;
-    while (y < size.height) {
-      canvas.drawLine(
-        Offset(size.width / 2, y),
-        Offset(size.width / 2, math.min(y + dashH, size.height)),
-        paint,
-      );
-      y += dashH + gap;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedLinePainter _) => false;
-}
-
-// ── Zone Card ─────────────────────────────────────────────────────────────────
-
-class _ZoneCard extends StatelessWidget {
-  const _ZoneCard({
-    required this.zone,
-    required this.alignLeft,
-    required this.onTap,
-  });
-
-  final ExplorerZone zone;
-  final bool alignLeft;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final color = Color(zone.color);
-    final completedCount =
-        zone.activities.where((a) => a.isCompleted).length;
-    final totalCount = zone.activities.length;
-    final lang = Localizations.localeOf(context).languageCode;
-    final title = zone.title.of(context);
-    final showSubtitle = lang != 'en';
-
-    return Align(
-      alignment: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
-      child: FractionallySizedBox(
-        widthFactor: 0.87,
-        child: GestureDetector(
-          onTap: onTap,
-          child: Container(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(26),
-              border:
-                  Border.all(color: color.withValues(alpha: 0.38), width: 3),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.2),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-            ),
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-              decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.11),
-                borderRadius: BorderRadius.circular(23),
-              ),
-              child: Row(
+          if (i + 1 < zones.length) {
+            rows.add(
+              Row(
                 children: [
-                  Container(
-                    width: 66,
-                    height: 66,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.18),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: color.withValues(alpha: 0.4),
-                        width: 3,
-                      ),
-                    ),
-                    child: Text(
-                      zone.icon,
-                      style: const TextStyle(fontSize: 34),
-                    ),
-                  ),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            color: _darken(color, 0.2),
-                            fontSize: 18,
-                            fontWeight: FontWeight.w900,
-                            height: 1.1,
-                          ),
-                        ),
-                        if (showSubtitle) ...[
-                          const SizedBox(height: 3),
-                          Text(
-                            zone.englishTitle,
-                            style: TextStyle(
-                              color: _darken(color, 0.08)
-                                  .withValues(alpha: 0.65),
-                              fontSize: 11,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.3,
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: color.withValues(alpha: 0.28),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.play_circle_outline_rounded,
-                            size: 13, color: _darken(color, 0.1)),
-                        const SizedBox(width: 4),
-                        Text(
-                          '$completedCount / $totalCount',
-                          style: TextStyle(
-                            color: _darken(color, 0.1),
-                            fontSize: 12,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ],
+                  SizedBox(width: tileWidth, height: tileHeight, child: first),
+                  const SizedBox(width: 16),
+                  SizedBox(
+                    width: tileWidth,
+                    height: tileHeight,
+                    child: _ZoneTile(
+                      zone: zones[i + 1],
+                      phase: (i + 1) * 0.45,
+                      delayMs: (i + 1) * 90,
+                      onTap: () => _openZone(context, zones[i + 1]),
                     ),
                   ),
                 ],
               ),
+            );
+          } else {
+            rows.add(
+              Center(
+                child: SizedBox(
+                  width: tileWidth,
+                  height: tileHeight,
+                  child: first,
+                ),
+              ),
+            );
+          }
+
+          if (i + 2 < zones.length || i + 1 == zones.length) {
+            rows.add(const SizedBox(height: 16));
+          }
+        }
+
+        return SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+          physics: const BouncingScrollPhysics(),
+          child: Column(children: rows),
+        );
+      },
+    );
+  }
+
+  Future<void> _openZone(BuildContext context, ExplorerZone zone) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ExplorerZoneDetailScreen(zone: zone)),
+    );
+    onChanged();
+  }
+}
+
+class _ZoneTile extends StatefulWidget {
+  const _ZoneTile({
+    required this.zone,
+    required this.phase,
+    required this.delayMs,
+    required this.onTap,
+  });
+
+  final ExplorerZone zone;
+  final double phase;
+  final int delayMs;
+  final VoidCallback onTap;
+
+  @override
+  State<_ZoneTile> createState() => _ZoneTileState();
+}
+
+class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
+  late final AnimationController _float = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 2600),
+  )..repeat(reverse: true);
+
+  late final AnimationController _enter = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 520),
+  );
+
+  bool _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(Duration(milliseconds: widget.delayMs), () {
+      if (mounted) _enter.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Color(widget.zone.color);
+    final completedCount =
+        widget.zone.activities.where((a) => a.isCompleted).length;
+    final totalCount = widget.zone.activities.length;
+    final enter = CurvedAnimation(parent: _enter, curve: Curves.easeOutBack);
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([_float, _enter]),
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_float.value);
+        final dy = math.sin((t + widget.phase) * math.pi * 2) * 4;
+        final scale = (_pressed ? 0.93 : 1.0) * enter.value.clamp(0.0, 1.0);
+        return Opacity(
+          opacity: _enter.value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, dy),
+            child: Transform.scale(scale: scale, child: child),
+          ),
+        );
+      },
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
+        onTap: widget.onTap,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [color.withValues(alpha: 0.84), _darken(color, 0.18)],
             ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.65),
+              width: 3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: _darken(color, 0.12).withValues(alpha: 0.42),
+                blurRadius: 18,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: widget.zone.imageAsset != null
+                            ? Image.asset(
+                                widget.zone.imageAsset!,
+                                fit: BoxFit.cover,
+                              )
+                            : Center(
+                                child: Text(
+                                  widget.zone.icon,
+                                  style: const TextStyle(fontSize: 48),
+                                ),
+                              ),
+                      ),
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.9),
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.play_circle_outline_rounded,
+                                size: 13,
+                                color: _darken(color, 0.12),
+                              ),
+                              const SizedBox(width: 3),
+                              Text(
+                                '$completedCount/$totalCount',
+                                style: TextStyle(
+                                  color: _darken(color, 0.12),
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.zone.title.of(context),
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      height: 1.1,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
