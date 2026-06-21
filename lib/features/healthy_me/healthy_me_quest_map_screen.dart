@@ -407,19 +407,6 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                               : null,
                                         ),
                                       ),
-                                      if (!module.isLocked) ...[
-                                        const SizedBox(height: 8),
-                                        ClipRRect(
-                                          borderRadius: BorderRadius.circular(5),
-                                          child: LinearProgressIndicator(
-                                            value: module.progress,
-                                            minHeight: 8,
-                                            backgroundColor:
-                                                Colors.white.withOpacity(0.7),
-                                            valueColor: AlwaysStoppedAnimation<Color>(
-                                                theme.accentColor),
-                                          ),
-                                        ),
                                       ],
                                     ],
                                   ),
