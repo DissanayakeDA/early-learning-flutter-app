@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';

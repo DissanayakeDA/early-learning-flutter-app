@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../data/themes_data.dart';
 import '../../models/theme_module.dart';
 import 'theme_detail_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/language_controller.dart';
 import '../../../../core/models/mission_model.dart';
 import '../../../missions/screens/mission_screen.dart';
 
@@ -164,16 +166,16 @@ class _ThemeGrid extends StatelessWidget {
 
 // ─── Theme Card ───────────────────────────────────────────────────────────────
 
-class _ThemeCard extends StatefulWidget {
+class _ThemeCard extends ConsumerStatefulWidget {
   const _ThemeCard({required this.module});
 
   final ThemeModule module;
 
   @override
-  State<_ThemeCard> createState() => _ThemeCardState();
+  ConsumerState<_ThemeCard> createState() => _ThemeCardState();
 }
 
-class _ThemeCardState extends State<_ThemeCard>
+class _ThemeCardState extends ConsumerState<_ThemeCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(
     vsync: this,
@@ -225,6 +227,20 @@ class _ThemeCardState extends State<_ThemeCard>
 
   @override
   Widget build(BuildContext context) {
+    final currentLanguage = ref.watch(languageControllerProvider);
+    final isTamil = currentLanguage.languageCode == AppLanguage.tamil.code;
+    final isEnglish = currentLanguage.languageCode == AppLanguage.english.code;
+    final title = isEnglish
+        ? widget.module.title
+        : isTamil && widget.module.tamilTitle != null
+            ? widget.module.tamilTitle!
+            : widget.module.sinhalaTitle;
+    final description = isEnglish && widget.module.englishDescription != null
+        ? widget.module.englishDescription!
+        : isTamil && widget.module.tamilDescription != null
+            ? widget.module.tamilDescription!
+            : widget.module.description;
+
     return GestureDetector(
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
@@ -329,7 +345,7 @@ class _ThemeCardState extends State<_ThemeCard>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          widget.module.sinhalaTitle,
+                          title,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xFF370617),
@@ -342,7 +358,7 @@ class _ThemeCardState extends State<_ThemeCard>
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          widget.module.description,
+                          description,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xFF6A040F),

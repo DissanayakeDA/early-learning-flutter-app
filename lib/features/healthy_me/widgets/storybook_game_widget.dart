@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
+import '../../../core/utils/tts_helper.dart';
 
 class StorybookGameWidget extends StatefulWidget {
   final String activityId;
@@ -43,6 +44,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   bool _isPlayingAudio = false;
   double _audioProgress = 0.0;
   Timer? _idleTimer;
+  Timer? _ttsProgressTimer;
 
   // Question/Interaction States
   int? _selectedChoiceIndex;
@@ -171,6 +173,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _durationSubscription?.cancel();
     _positionSubscription?.cancel();
     _completeSubscription?.cancel();
+    _ttsProgressTimer?.cancel();
+    TtsHelper.stop();
+    TtsHelper.onComplete = null;
     _audioPlayer.dispose();
     if (_videoController != null) {
       _videoController!.removeListener(_videoListener);
@@ -191,10 +196,11 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     return '$baseDir/page_$pageIndex.mp4';
   }
 
-  Future<void> _initVideo(String assetPath, {String? audioPath}) async {
+  Future<void> _initVideo(String assetPath, {String? audioPath, String? ttsText}) async {
     final bundle = DefaultAssetBundle.of(context);
     // Release other audio locks/focus
     await _audioPlayer.stop();
+    await TtsHelper.stop();
 
     setState(() {
       _isVideoInitialized = false;
@@ -218,7 +224,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     _videoController = VideoPlayerController.asset(assetPath);
     try {
       await _videoController!.initialize();
-      if (useAudio) {
+      if (useAudio || ttsText != null) {
         await _videoController!.setVolume(0.0);
       } else {
         await _videoController!.setVolume(1.0);
@@ -234,6 +240,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       await _videoController!.play();
       if (useAudio) {
         await _audioPlayer.play(AssetSource(audioPath!));
+      } else if (ttsText != null) {
+        await _playTts(ttsText);
       }
     } catch (e) {
       debugPrint("Error initializing video: $e");
@@ -297,6 +305,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           return tamilPage['text'] as String;
         }
       }
+    } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
+      final englishPages = widget.gameData['english']['pages'] as List?;
+      if (englishPages != null && _currentPageIndex < englishPages.length) {
+        final englishPage = englishPages[_currentPageIndex] as Map<String, dynamic>?;
+        if (englishPage != null && englishPage['text'] != null) {
+          return englishPage['text'] as String;
+        }
+      }
     }
     return currentPage['text'] as String? ?? '';
   }
@@ -329,12 +345,45 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           return resolved;
         }
       }
+    } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
+      final englishPages = widget.gameData['english']['pages'] as List?;
+      if (englishPages != null && pageIndex < englishPages.length) {
+        final englishPage = englishPages[pageIndex] as Map<String, dynamic>?;
+        final englishChoices = englishPage?['choices'] as List?;
+        if (englishChoices != null) {
+          final resolved = <Map<String, dynamic>>[];
+          for (int i = 0; i < originalChoices.length; i++) {
+            final orig = originalChoices[i];
+            if (i < englishChoices.length) {
+              final eng = englishChoices[i] as Map<String, dynamic>;
+              resolved.add({
+                ...orig,
+                'text': eng['text'] ?? orig['text'],
+                'feedback': eng['feedback'] ?? orig['feedback'],
+              });
+            } else {
+              resolved.add(orig);
+            }
+          }
+          return resolved;
+        }
+      }
     }
     return originalChoices;
   }
 
   Future<void> _playPageAudio(int pageIndex) async {
     await _updateMediaExistence(pageIndex);
+    if (widget.languageCode == 'en') {
+      final String text = _getCurrentPageText();
+      if (_pageVideoExists) {
+        final videoPath = _getVideoAssetPath(pageIndex);
+        await _initVideo(videoPath, ttsText: text);
+      } else {
+        await _playTts(text);
+      }
+      return;
+    }
     if (_pageVideoExists) {
       final videoPath = _getVideoAssetPath(pageIndex);
       final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
@@ -350,6 +399,15 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   Future<void> _playChoiceAudio(int choiceIndex, String feedbackText) async {
     final hasChoiceVideo = await _checkChoiceVideoExists(choiceIndex);
+    if (widget.languageCode == 'en') {
+      if (hasChoiceVideo) {
+        final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
+        await _initVideo(videoPath, ttsText: feedbackText);
+      } else {
+        await _playTts(feedbackText);
+      }
+      return;
+    }
     if (hasChoiceVideo) {
       final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
       final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
@@ -421,6 +479,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     if (_isPlayingAudio) {
       if (_isUsingAudioPlayer) {
         await _audioPlayer.pause();
+      } else if (widget.languageCode == 'en') {
+        _ttsProgressTimer?.cancel();
+        await TtsHelper.stop();
       }
       if (_videoController != null && _isVideoInitialized) {
         await _videoController!.pause();
@@ -429,6 +490,13 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         _isPlayingAudio = false;
       });
     } else {
+      if (widget.languageCode == 'en') {
+        _replayCurrentAudio();
+        if (_videoController != null && _isVideoInitialized) {
+          await _videoController!.play();
+        }
+        return;
+      }
       if (_audioProgress >= 1.0) {
         setState(() {
           _audioProgress = 0.0;
@@ -450,6 +518,64 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         _isPlayingAudio = true;
       });
     }
+  }
+
+  Future<void> _playTts(String text) async {
+    _ttsProgressTimer?.cancel();
+    await _audioPlayer.stop();
+    await TtsHelper.stop();
+
+    if (_videoController != null && _isVideoInitialized) {
+      if (!_isCurrentlyPlayingVideo) {
+        _videoController!.removeListener(_videoListener);
+        await _videoController!.pause();
+        await _videoController!.dispose();
+        _videoController = null;
+        setState(() {
+          _isVideoInitialized = false;
+        });
+      }
+    }
+
+    if (!mounted) return;
+
+    setState(() {
+      _isUsingAudioPlayer = false;
+      _isPlayingAudio = true;
+      _audioDuration = null;
+      _audioProgress = 0.0;
+    });
+
+    final wordCount = text.split(RegExp(r'\s+')).length;
+    final estimatedDurationMs = (wordCount * 450) + 1000;
+    final startTime = DateTime.now();
+
+    _ttsProgressTimer = Timer.periodic(const Duration(milliseconds: 100), (timer) {
+      if (!mounted || !_isPlayingAudio) {
+        timer.cancel();
+        return;
+      }
+      final elapsed = DateTime.now().difference(startTime).inMilliseconds;
+      setState(() {
+        _audioProgress = (elapsed / estimatedDurationMs).clamp(0.0, 0.99);
+      });
+    });
+
+    TtsHelper.onComplete = () {
+      _ttsProgressTimer?.cancel();
+      if (mounted) {
+        setState(() {
+          _isPlayingAudio = false;
+          _audioProgress = 1.0;
+        });
+        if (_videoController != null && _isVideoInitialized) {
+          _videoController!.pause();
+        }
+        _handleVideoCompleted();
+      }
+    };
+
+    await TtsHelper.speak(text, languageCode: 'en-US');
   }
 
   void _startIdleTimer() {
@@ -896,9 +1022,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
     final currentPage = pages[_currentPageIndex];
     final pageEmoji = currentPage['emoji'] as String? ?? '📖';
-    final pageText = _showingChoiceVideo
+    final pageText = _selectedChoiceIndex != null
         ? _feedbackText
-        : (widget.languageCode == 'ta' ? _getCurrentPageText() : (currentPage['text'] as String? ?? ''));
+        : (widget.languageCode == 'ta' || widget.languageCode == 'en' ? _getCurrentPageText() : (currentPage['text'] as String? ?? ''));
     final isLastPage = _currentPageIndex == pages.length - 1;
 
     final hasChoices = currentPage['choices'] != null;
@@ -911,8 +1037,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    final showAudioController = _pageVideoExists || _pageAudioExists;
-    final showReplayButton = _pageVideoExists || _pageAudioExists || (_selectedChoiceIndex != null);
+    final showAudioController = widget.languageCode == 'en' || _pageVideoExists || _pageAudioExists;
+    final showReplayButton = widget.languageCode == 'en' || _pageVideoExists || _pageAudioExists || (_selectedChoiceIndex != null);
 
     // Animated Illustration
     final showVideo = _pageVideoExists || _showingChoiceVideo;
@@ -1053,7 +1179,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                     padding: const EdgeInsets.all(6),
                     shape: const CircleBorder(),
                   ),
-                  tooltip: widget.languageCode == 'ta' ? 'மீண்டும் இயக்கு' : 'නැවත අහන්න',
+                  tooltip: widget.languageCode == 'en' ? 'Replay' : (widget.languageCode == 'ta' ? 'மீண்டும் இயக்கு' : 'නැවත අහන්න'),
                 ),
               ],
             )
@@ -1383,7 +1509,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                         const Icon(Icons.arrow_back_rounded, size: 20),
                         const SizedBox(width: 4),
                         Text(
-                          widget.languageCode == 'ta' ? 'முந்தைய' : 'පෙර පිටුව',
+                          widget.languageCode == 'en' ? 'Previous' : (widget.languageCode == 'ta' ? 'முந்தைய' : 'පෙර පිටුව'),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ],
@@ -1402,9 +1528,11 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                       Border.all(color: const Color(0xFFB2DFDB), width: 1.5),
                 ),
                 child: Text(
-                  widget.languageCode == 'ta'
-                      ? 'பக்கம் ${_currentPageIndex + 1} / ${pages.length}'
-                      : 'පිටුව ${_currentPageIndex + 1} / ${pages.length}',
+                  widget.languageCode == 'en'
+                      ? 'Page ${_currentPageIndex + 1} / ${pages.length}'
+                      : widget.languageCode == 'ta'
+                          ? 'பக்கம் ${_currentPageIndex + 1} / ${pages.length}'
+                          : 'පිටුව ${_currentPageIndex + 1} / ${pages.length}',
                   style: const TextStyle(
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF004D40),
@@ -1442,9 +1570,11 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          widget.languageCode == 'ta'
-                              ? (isLastPage ? 'முடிக்கவும்' : 'அடுத்து')
-                              : (isLastPage ? 'අවසන්' : 'මීළඟ පිටුව'),
+                          widget.languageCode == 'en'
+                              ? (isLastPage ? 'Finish' : 'Next')
+                              : widget.languageCode == 'ta'
+                                  ? (isLastPage ? 'முடிக்கவும்' : 'அடுத்து')
+                                  : (isLastPage ? 'අවසන්' : 'මීළඟ පිටුව'),
                           style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(width: 4),

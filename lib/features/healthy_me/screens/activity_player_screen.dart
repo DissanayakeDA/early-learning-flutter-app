@@ -43,18 +43,21 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
       case HealthGameType.sequence:
         gameWidget = SequenceGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
       case HealthGameType.sorting:
         gameWidget = SortingGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
       case HealthGameType.scenario:
         gameWidget = ScenarioGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
@@ -70,11 +73,15 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
 
     final String resolvedTitle = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
         ? widget.activity.gameData['tamil']['title'] as String? ?? widget.activity.title
-        : widget.activity.title;
+        : widget.languageCode == 'en' && widget.activity.gameData['english'] != null
+            ? widget.activity.gameData['english']['title'] as String? ?? widget.activity.title
+            : widget.activity.title;
 
     final String resolvedVoicePrompt = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
         ? widget.activity.gameData['tamil']['voicePrompt'] as String? ?? widget.activity.voicePrompt
-        : widget.activity.voicePrompt;
+        : widget.languageCode == 'en' && widget.activity.gameData['english'] != null
+            ? widget.activity.gameData['english']['voicePrompt'] as String? ?? widget.activity.voicePrompt
+            : widget.activity.voicePrompt;
 
     return Scaffold(
       appBar: AppBar(

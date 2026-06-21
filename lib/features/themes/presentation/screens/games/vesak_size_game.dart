@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
@@ -58,7 +59,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
 
   String get _speechText {
     if (_placedItems.every((item) => item != null)) {
-      return 'හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.';
+      return ThemeLocalizer.translate('vesak_size_completed', 'හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.');
     }
     return widget.activity.voicePrompt;
   }

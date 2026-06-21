@@ -18,6 +18,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, අපි අද සෙල්ලම් කරන්න ගිහින් ආවම අත් හෝදන්න අමතක වුණ හාවා පැටියාගේ කතන්දරය කියවමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Clean Bunny 🐰',
+            'voicePrompt': 'Sweetheart, shall we read the story of the bunny who forgot to wash his hands after playing today?',
+            'pages': [
+              {
+                'text': 'The little bunny came home in the evening after playing in the yard with his friends.'
+              },
+              {
+                'text': 'But because he played, both of the bunny\'s hands were muddy and full of germs.'
+              },
+              {
+                'text': 'When he tried to eat without washing his hands, his mother said, \'First wash your hands with soap and then come.\''
+              },
+              {
+                'text': 'The bunny applied soap and washed both his hands well. All the germs were washed away with the water!'
+              },
+              {
+                'text': 'What should the bunny do first after coming back from playing in the yard, before eating?',
+                'choices': [
+                  {
+                    'text': 'Eat quickly 🍌',
+                    'feedback': 'No sweetheart, eating with dirty hands can give you a stomachache.'
+                  },
+                  {
+                    'text': 'Wash hands with soap 🧼',
+                    'feedback': 'Very good! Washing hands with soap is the correct way.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
             'title': 'கதை: சுத்தமான முயல் 🐰',
             'voicePrompt': 'தங்கம், நாம் இன்று விளையாடச் சென்று வந்ததும் கை கழுவ மறந்த முயல் குட்டியின் கதையைப் படிப்போமா?',
@@ -102,6 +134,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, සෙෙල්ලම් කරලා ඇවිත් අත් නොසෝදා කෑම කාපු බනී පැටියාට සිද්ධ වුණු දේ අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Dirty Hands and Stomachache 🤢',
+            'voicePrompt': 'Sweetheart, shall we hear what happened to the bunny who ate without washing his hands after playing?',
+            'pages': [
+              {
+                'text': 'The little bunny played ball and dug sand hills in the yard with his sister.'
+              },
+              {
+                'text': 'The bunny\'s hands were covered with dirt and dark germs.'
+              },
+              {
+                'text': 'The bunny tried to eat a sandwich from the living room without washing his hands.'
+              },
+              {
+                'text': 'His sister held his hands and washed them well with soap and water. Now his hands are clean!'
+              },
+              {
+                'text': 'What kind of illness can we get if we eat with dirty hands?',
+                'choices': [
+                  {
+                    'text': 'Severe stomachache 🤢',
+                    'feedback': 'Exactly right! Germs from dirty hands can go to the stomach and cause stomachaches.'
+                  },
+                  {
+                    'text': 'Earache 👂',
+                    'feedback': 'No sweetheart, eating with dirty hands causes a stomachache.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
             'title': 'கதை: அழுக்கு கைகளும் வயிற்று வலியும் 🤢',
             'voicePrompt': 'தங்கம், விளையாடிவிட்டு வந்து கைகளைக் கழுவாமல் சாப்பிட்ட பன்னிக்குட்டிக்கு என்ன நடந்தது என்று கேட்போமா?',
@@ -185,6 +249,44 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.sequence,
         voicePrompt: 'පැටියෝ, අපි අත් සෝදන නිවැරදි පියවර පිළිවෙළට සකසමුද?',
         gameData: {
+          'english': {
+            'title': 'Activity: Handwashing Steps 🧼',
+            'voicePrompt': 'Sweetheart, shall we arrange the correct steps of washing hands in order?',
+            'steps': [
+              {
+                'id': 'step1',
+                'text': 'Wet both hands with water and apply soap. 🧼'
+              },
+              {
+                'id': 'step2',
+                'text': 'Rub palms and fingers together thoroughly. 🖐️'
+              },
+              {
+                'id': 'step3',
+                'text': 'Clean nails and the back of the hands. ✨'
+              },
+              {
+                'id': 'step4',
+                'text': 'Rinse hands well under clean water. 💦'
+              },
+              {
+                'id': 'step5',
+                'text': 'Wipe and dry hands with a clean towel. 🧣'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: கை கழுவும் படிகள் 🧼',
+            'voicePrompt': 'தங்கம், நாம் கை கழுவும் சரியான படிகளை வரிசைப்படுத்துவோமா?',
+            'steps': [
+              {'id': 'step1', 'text': 'இரு கைகளையும் நீரினால் நனைத்து சோப்பு தேய்க்கவும். 🧼'},
+              {'id': 'step2', 'text': 'உள்ளங்கைகளையும் விரல்களையும் நன்றாகத் தேய்க்கவும். 🖐️'},
+              {'id': 'step3', 'text': 'நகங்களையும் கைகளின் பின்புறத்தையும் சுத்தம் செய்யவும். ✨'},
+              {'id': 'step4', 'text': 'சுத்தமான நீரினால் கைகளை நன்றாகக் கழுவவும். 💦'},
+              {'id': 'step5', 'text': 'சுத்தமான துண்டினால் கைகளைத் துடைத்து உலர்த்தவும். 🧣'},
+            ]
+          },
           'steps': [
             {
               'id': 'step1',
@@ -233,6 +335,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, දත් මදින්න කම්මැලි වෙලා දතක් රිදුණු සිංහ පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Lazy Lion Cub 🦁',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the lion cub who got a toothache because he was too lazy to brush his teeth?',
+            'pages': [
+              {
+                'text': 'The lion cub used to eat sweet candies every night and go to sleep without brushing his teeth.'
+              },
+              {
+                'text': 'One morning when the lion cub woke up, his tooth started to ache badly due to cavities.'
+              },
+              {
+                'text': 'Doctor Elephant uncle told him, \'If you brush your teeth in the morning and at night, they won\'t hurt\' and taught him how to brush.'
+              },
+              {
+                'text': 'From that day, the lion cub brushed his teeth morning and night without fail. Now he has beautiful white teeth!'
+              },
+              {
+                'text': 'How many times a day should we brush our teeth to keep them healthy and strong?',
+                'choices': [
+                  {
+                    'text': 'Only once 🪥',
+                    'feedback': 'No sweetheart, once a day is not enough. To protect your teeth well, you need to brush once more.'
+                  },
+                  {
+                    'text': 'Twice (morning and night) 🪥🪥',
+                    'feedback': 'Great! We must brush our teeth every morning after waking up and every night before going to bed.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: சோம்பேறி சிங்கக்குட்டி 🦁',
           'voicePrompt': 'தங்கம், பல் துலக்க சோம்பேறித்தனம் பட்டு பல் வலி வந்த சிங்கக்குட்டியின் கதையைக் கேட்போமா?',
@@ -318,6 +452,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, දත් මදින්න අදිමදි කරලා දතක් රිදුණු රෝසි හාවා පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Dentist Rabbit and Carrots 🥕',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of Rosie rabbit who hesitated to brush her teeth and got a toothache?',
+            'pages': [
+              {
+                'text': 'Rosie rabbit loved to eat carrots every day, but she was lazy to brush her teeth.'
+              },
+              {
+                'text': 'One day while chewing a carrot, Rosie\'s tooth started to hurt badly.'
+              },
+              {
+                'text': 'Mother took Rosie to Dentist Owl. The doctor cleaned the tooth and put medicine.'
+              },
+              {
+                'text': 'The doctor said brushing twice a day makes teeth strong. Rosie happily brushed her teeth.'
+              },
+              {
+                'text': 'What will happen to our teeth if we eat sweet candies and chocolates too often?',
+                'choices': [
+                  {
+                    'text': 'Teeth become white and beautiful ✨',
+                    'feedback': 'No sweetheart, sweet foods do not make teeth white.'
+                  },
+                  {
+                    'text': 'Teeth decay and get cavities 🦷',
+                    'feedback': 'Great! Sweet foods cause teeth to decay, so we should brush twice a day.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: பல் மருத்துவர் முயலும் கேரட்டும் 🥕',
           'voicePrompt': 'தங்கம், பல் துலக்க மறுத்து பல் வலி வந்த ரோசி முயல்குட்டியின் கதையைக் கேட்போமா?',
@@ -401,6 +567,44 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.sequence,
         voicePrompt: 'පැටියෝ, අපි දත් මදින නිවැරදි පියවර පිළිවෙළට සකසමුද?',
         gameData: {
+          'english': {
+            'title': 'Activity: Brushing Steps 🪥',
+            'voicePrompt': 'Sweetheart, shall we arrange the tooth brushing steps in the correct order?',
+            'steps': [
+              {
+                'id': 'step1',
+                'text': 'Put a pea-sized amount of toothpaste on the toothbrush. 🪥'
+              },
+              {
+                'id': 'step2',
+                'text': 'Brush front, back, and chewing surfaces of teeth. 🦷'
+              },
+              {
+                'id': 'step3',
+                'text': 'Gently brush the tongue for fresh breath. 👅'
+              },
+              {
+                'id': 'step4',
+                'text': 'Rinse mouth thoroughly with water and spit it out. 💦'
+              },
+              {
+                'id': 'step5',
+                'text': 'Wash the toothbrush and keep it in a clean place. 🪥'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: பல் துலக்கும் படிகள் 🪥',
+            'voicePrompt': 'தங்கம், நாம் பல் துலக்கும் சரியான படிகளை வரிசைப்படுத்துவோமா?',
+            'steps': [
+              {'id': 'step1', 'text': 'பல் துலக்கியில் பற்பசையை வைக்கவும். 🪥'},
+              {'id': 'step2', 'text': 'முன் பற்களையும் மேல் பற்களையும் வட்டமாகத் துலக்கவும். 😁'},
+              {'id': 'step3', 'text': 'உள் பற்களையும் தாடைகளையும் நன்றாகத் துலக்கவும். 🦷'},
+              {'id': 'step4', 'text': 'நீரினால் வாயை நன்றாகக் கழுவவும். 💦'},
+              {'id': 'step5', 'text': 'பல் துலக்கியைக் கழுவி சுத்தமாக வைக்கவும். ✨'},
+            ]
+          },
           'steps': [
             {
               'id': 'step1',
@@ -449,6 +653,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, පැණිරස කෑම විතරක් කන්න ගිහින් බඩේ අමාරුවක් හැදුණු මී පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: The Mouse with a Bloated Stomach 🐭',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the mouse who got a stomachache after eating only sweet foods?',
+            'pages': [
+              {
+                'text': 'The little mouse loved to eat only sweet donuts, chocolate, and sugary drinks every day.'
+              },
+              {
+                'text': 'He disliked and avoided eating the vegetables, fruits, and healthy rice his mother made.'
+              },
+              {
+                'text': 'One night, the mouse got a severe stomachache, his stomach bloated, and he started crying.'
+              },
+              {
+                'text': 'Doctor uncle told him to eat healthy food. From that day, the mouse ate fruits, milk, and vegetables.'
+              },
+              {
+                'text': 'What kind of food should we eat most to make our body strong and grow healthy?',
+                'choices': [
+                  {
+                    'text': 'Donuts, candies, and soft drinks 🍩🍬🥤',
+                    'feedback': 'No, eating those often will ruin your teeth and cause stomachaches.'
+                  },
+                  {
+                    'text': 'Vegetables, fruits, rice, and milk 🥦🍎🍚🥛',
+                    'feedback': 'Very good! Vegetables, fruits, and milk make our body strong.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: வயிறு உப்பிய எலிக்குட்டி 🐭',
           'voicePrompt': 'தங்கம், இனிப்பு உணவுகளை மட்டுமே சாப்பிட்டு வயிற்று வலி வந்த எலிக்குட்டியின் கதையைக் கேட்போமா?',
@@ -534,6 +770,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, පැණිරස කෑම වෙනුවට ගුණදායක පලතුරු කූඩයක් කෑව මිකී වඳුරු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Fruit Basket and Monkey Cub 🍌',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of Mikey the monkey cub who ate a healthy fruit basket instead of sweets?',
+            'pages': [
+              {
+                'text': 'Mikey the monkey cub refused to eat the fruits his mother gave him and asked for candies every day.'
+              },
+              {
+                'text': 'Because he ate too many candies and chocolates, Mikey got a stomachache and lost all his energy.'
+              },
+              {
+                'text': 'Mother gave Mikey a fruit basket filled with delicious bananas, apples, and oranges.'
+              },
+              {
+                'text': 'After eating the fruits, Mikey got a lot of energy and played happily.'
+              },
+              {
+                'text': 'What is the benefit of eating fruits and vegetables regularly?',
+                'choices': [
+                  {
+                    'text': 'Getting healthy energy 🍎🥦',
+                    'feedback': 'Exactly right! Fresh fruits and vegetables give us healthy energy and protect us from illnesses.'
+                  },
+                  {
+                    'text': 'Feeling lazy and sleepy 😴',
+                    'feedback': 'No sweetheart, eating fruits and vegetables gives us fresh energy.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: பழக் கூடையும் குரங்குக்குட்டியும் 🍌',
           'voicePrompt': 'தங்கம், இனிப்பு உணவுகளுக்கு பதிலாக சத்தான பழக் கூடையை சாப்பிட்ட மிகி குரங்குக்குட்டியின் கதையைக் கேட்போமா?',
@@ -618,6 +886,65 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.sorting,
         voicePrompt: 'පැටියෝ, අපි කෑම වර්ග ගුණදායක සහ අහිතකර ලෙස වෙන් කරමුද?',
         gameData: {
+          'english': {
+            'title': 'Activity: Healthy Food Sorting 🥦',
+            'voicePrompt': 'Sweetheart, shall we sort these foods into healthy and unhealthy baskets?',
+            'categories': [
+              {
+                'id': 'healthy',
+                'name': 'Healthy Food'
+              },
+              {
+                'id': 'unhealthy',
+                'name': 'Unhealthy Food'
+              }
+            ],
+            'items': [
+              {
+                'emoji': '🍎',
+                'name': 'Apple'
+              },
+              {
+                'emoji': '🥕',
+                'name': 'Carrot'
+              },
+              {
+                'emoji': '🍩',
+                'name': 'Donut'
+              },
+              {
+                'emoji': '🍭',
+                'name': 'Lollipop'
+              },
+              {
+                'emoji': '🥛',
+                'name': 'Milk'
+              },
+              {
+                'emoji': '🥤',
+                'name': 'Soda'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: ஆரோக்கியமான மற்றும் ஆரோக்கியமற்ற உணவுகள் 🥦🍭',
+            'voicePrompt': 'தங்கம், நாம் உணவுகளை ஆரோக்கியமானது மற்றும் ஆரோக்கியமற்றது என வகைப்படுத்துவோமா?',
+            'categories': [
+              {'id': 'healthy', 'name': 'ஆரோக்கியமான உணவுகள் 🥦'},
+              {'id': 'unhealthy', 'name': 'ஆரோக்கியமற்ற உணவுகள் 🍭'}
+            ],
+            'items': [
+              {'name': 'ஆப்பிள் 🍎', 'emoji': '🍎'},
+              {'name': 'கேரட் 🥕', 'emoji': '🥕'},
+              {'name': 'பால் 🥛', 'emoji': '🥛'},
+              {'name': 'மீன் 🐟', 'emoji': '🐟'},
+              {'name': 'லாலிபாப் 🍭', 'emoji': '🍭'},
+              {'name': 'டோனட் 🍩', 'emoji': '🍩'},
+              {'name': 'குளிர்பானம் 🥤', 'emoji': '🥤'},
+              {'name': 'மிட்டாய் 🍬', 'emoji': '🍬'}
+            ]
+          },
           'categories': [
             {
               'id': 'healthy',
@@ -691,6 +1018,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කෑම කනකොට කතා කරන්න ගිහින් උගුරේ කෑම හිරවුණු වඳුරු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Screaming Monkey Cub 🐒',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the monkey cub who talked while eating and got food stuck in his throat?',
+            'pages': [
+              {
+                'text': 'The monkey cub used to talk screamingly with a mouth full of food whenever he ate.'
+              },
+              {
+                'text': 'One day while eating, he tried to talk loudly, and food got stuck in his throat, causing him to cough badly.'
+              },
+              {
+                'text': 'Mother patted his back to save him and said, \'Do not make noise while eating, chew slowly.\''
+              },
+              {
+                'text': 'From that day, the monkey cub learned to eat quietly and chew well at the dining table.'
+              },
+              {
+                'text': 'How should we behave correctly at meal times?',
+                'choices': [
+                  {
+                    'text': 'Scream with food in mouth 🗣️',
+                    'feedback': 'Oh no, doing that can cause food to choke you.'
+                  },
+                  {
+                    'text': 'Chew quietly and slowly 🤫',
+                    'feedback': 'Exactly right! We must eat quietly, sitting down and chewing slowly.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: கத்தும் குரங்குக்குட்டி 🐒',
           'voicePrompt': 'தங்கம், சாப்பிடும்போது பேசி தொண்டையில் உணவு சிக்கிய குரங்குக்குட்டியின் கதையைக் கேட்போமா?',
@@ -775,6 +1134,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තමන් ළඟ තිබුණු කෑම යාළුවා එක්ක බෙදාගෙන කාපු ලේන් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Sharing Squirrel Cub 🐿️',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the squirrel cub who shared his food with his friend?',
+            'pages': [
+              {
+                'text': 'Chippy the squirrel cub had a delicious apple. He tried to eat it alone.'
+              },
+              {
+                'text': 'His friend Tippy, who came there, was watching very sadly.'
+              },
+              {
+                'text': 'Chippy felt sorry for his friend and shared half of the apple with Tippy lovingly.'
+              },
+              {
+                'text': 'Both of them ate the apple happily. Sharing food doubles the happiness!'
+              },
+              {
+                'text': 'What should we do when we have food or toys and our friends are nearby?',
+                'choices': [
+                  {
+                    'text': 'Hide and eat or play alone 🤫',
+                    'feedback': 'No sweetheart, keeping everything to yourself is not a good habit.'
+                  },
+                  {
+                    'text': 'Share lovingly with friends 🤝',
+                    'feedback': 'Exactly right! Sharing is a very noble and good habit.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: பகிர்ந்து கொள்ளும் அணில் குட்டி 🐿️',
           'voicePrompt': 'தங்கம், தன்னிடம் இருந்த உணவை நண்பனுடன் பகிர்ந்து சாப்பிட்ட அணில் குட்டியின் கதையைக் கேட்போமா?',
@@ -859,6 +1250,41 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.scenario,
         voicePrompt: 'පැටියෝ, යාළුවෙක් ඔයාට ලස්සන තෑග්ගක් දුන්නොත් ඔයා කියන්න ඕනේ මොකක්ද?',
         gameData: {
+          'english': {
+            'title': 'Scenario: Polite Words 🌟',
+            'voicePrompt': 'Sweetheart, let\'s see which polite word we should use in this situation.',
+            'question': 'When a friend gives you a toy to play with, what is the polite word you should say?',
+            'choices': [
+              {
+                'id': 'choice1',
+                'text': 'Thank you! 🤝',
+                'feedback': 'Excellent! Saying \'Thank you\' is a very polite habit when someone helps or gives you something.'
+              },
+              {
+                'id': 'choice2',
+                'text': 'Give me more! 😡',
+                'feedback': 'No sweetheart, demanding more is impolite. We should show gratitude.'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: அன்பான மற்றும் நல்ல வார்த்தைகள் 🤝',
+            'voicePrompt': 'தங்கம், நண்பர் ஒருவர் உங்களுக்கு ஒரு அழகான பரிசு அளித்தால் நீங்கள் என்ன கூற வேண்டும்?',
+            'question': 'உங்கள் நண்பர் உங்களுக்கு ஒரு அழகான பொம்மையை விளையாடக் கொடுத்தால் நீங்கள் என்ன சொல்ல வேண்டும்?',
+            'choices': [
+              {
+                'id': 'rude',
+                'text': 'ஒன்றும் சொல்லாமல் பொம்மையைப் பறிப்பது 🤫',
+                'feedback': 'இல்லை தங்கம், அது ஒரு கெட்ட பழக்கம். நாம் எப்போதும் அன்பாக இருக்க வேண்டும்.'
+              },
+              {
+                'id': 'polite',
+                'text': 'அன்புடன் "நன்றி" (Thank you) சொல்வது ❤️',
+                'feedback': 'அருமை! யாராவது ஒரு உதவி அல்லது பரிசு தரும் போது எப்போதும் நன்றியோடு நன்றி கூற வேண்டும்.'
+              }
+            ]
+          },
           'emoji': '🤝🎁',
           'question': 'ඔබේ යාළුවෙක් ඔබට ලස්සන සෙල්ලම් බඩුවක් සෙල්ලම් කිරීමට දුන්නොත් ඔබ පැවසිය යුත්තේ කුමක්ද?',
           'choices': [
@@ -884,6 +1310,41 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.scenario,
         voicePrompt: 'පැටියෝ, ඔන්චිල්ලාවේ සෙල්ලම් කරන්න තව යාළුවෝ ඉන්නකොට අපි මොකද කරන්න ඕනේ?',
         gameData: {
+          'english': {
+            'title': 'Scenario: Taking Turns 🧑‍🤝‍🧑',
+            'voicePrompt': 'Sweetheart, let\'s see how we should behave when playing.',
+            'question': 'When there is only one swing in the park and other children are waiting, what should you do?',
+            'choices': [
+              {
+                'id': 'choice1',
+                'text': 'Play on it all day 😭',
+                'feedback': 'No sweetheart, keeping the swing to yourself is not fair to others.'
+              },
+              {
+                'id': 'choice2',
+                'text': 'Take turns and share 🔄',
+                'feedback': 'Great! Waiting for your turn and sharing the play equipment makes playing fun for everyone.'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: விளையாடும்போது நமது முறைக்காக காத்திருத்தல் 🎡',
+            'voicePrompt': 'தங்கம், ஊஞ்சலில் விளையாட மற்ற நண்பர்கள் இருக்கும்போது நாம் என்ன செய்ய வேண்டும்?',
+            'question': 'முற்றத்தில் உள்ள ஊஞ்சலில் விளையாட மற்ற குழந்தைகள் வரிசையில் நிற்கும் போது நீங்கள் என்ன செய்ய வேண்டும்?',
+            'choices': [
+              {
+                'id': 'push',
+                'text': 'வரிசையில் நிற்கும் குழந்தைகளைத் தள்ளிவிட்டு முன்னால் செல்வது 😡',
+                'feedback': 'ஐயோ இல்லை! அது ஆபத்தானது மற்றும் தவறான பழக்கமாகும். நண்பர்கள் கோபப்படலாம்.'
+              },
+              {
+                'id': 'wait',
+                'text': 'வரிசையில் நின்று உங்களது முறை வரும் வரை பொறுமையாகக் காத்திருப்பது 🚶',
+                'feedback': 'மிகவும் சரி! எப்போதும் விளையாடும்போது நமது முறைக்காக காத்திருக்க வேண்டும்.'
+              }
+            ]
+          },
           'emoji': '🎡🚶',
           'question': 'මිදුලේ ඇති ඔන්චිල්ලාවේ සෙල්ලම් කිරීමට තවත් ළමයින් පෙළ ගැසී සිටින විට ඔබ කළ යුත්තේ කුමක්ද?',
           'choices': [
@@ -909,6 +1370,41 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.scenario,
         voicePrompt: 'පැටියෝ, කෑම කන ගමන් අපිට කතා කරන්න හිතුණොත් අපි කරන්න ඕනේ මොකක්ද?',
         gameData: {
+          'english': {
+            'title': 'Scenario: Respectful Meals 🍽️',
+            'voicePrompt': 'Sweetheart, let\'s see what is the correct table manner.',
+            'question': 'How should you ask for a dish of food that is far away from you at the table?',
+            'choices': [
+              {
+                'id': 'choice1',
+                'text': 'Reach over and grab it 😤',
+                'feedback': 'No sweetheart, stretching across the table might spill food and is not polite.'
+              },
+              {
+                'id': 'choice2',
+                'text': 'Please pass the food 🍽️',
+                'feedback': 'Very good! Asking politely \'Please pass the food\' is the correct table manner.'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: உணவு மேசை ஒழுக்கம் 🍽️',
+            'voicePrompt': 'தங்கம், உணவு சாப்பிடும் போது பேசத் தோன்றினால் நாம் என்ன செய்ய வேண்டும்?',
+            'question': 'உணவு மேசையில் அமர்ந்து சாப்பிடும் போது பேச விரும்பினால் நீங்கள் என்ன செய்ய வேண்டும்?',
+            'choices': [
+              {
+                'id': 'talk_full',
+                'text': 'வாயில் உணவை வைத்துக்கொண்டு சத்தமாகப் பேசுவது 🗣️',
+                'feedback': 'ஆபத்தானது! வாயில் உணவுடன் பேசினால் மூச்சு அடைக்கலாம் அல்லது உணவு சிதறலாம்.'
+              },
+              {
+                'id': 'swallow_first',
+                'text': 'வாயில் உள்ள உணவை விழுங்கிய பின்னர் மெதுவாகப் பேசுவது 🤫',
+                'feedback': 'மிகவும் சரியானது! எப்போதும் உணவு மெல்லும்போது பேசுவதைத் தவிர்க்க வேண்டும்.'
+              }
+            ]
+          },
           'emoji': '🍽️🤫',
           'question': 'කෑම මේසයේ වාඩි වී කෑම කන අතරතුර කතා කිරීමට අවශ්‍ය වුවහොත් ඔබ කළ යුත්තේ කුමක්ද?',
           'choices': [
@@ -946,6 +1442,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, නිවසේදී අනතුරුදායක දේවල් අල්ලන්න ගිය ලේන් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Playful Squirrel Cub 🐿️',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the squirrel cub who went to touch dangerous things at home?',
+            'pages': [
+              {
+                'text': 'The squirrel cub loved to run and play inside the house.'
+              },
+              {
+                'text': 'One day he tried to play with a sharp pair of scissors and a matchbox in the living room.'
+              },
+              {
+                'text': 'His sister saw this, ran over and said, \'Squirrel, scissors can cut you, matches can burn you!\''
+              },
+              {
+                'text': 'The squirrel put the scissors down and played with his toy bear. Now he is happy and safe.'
+              },
+              {
+                'text': 'What is a safe and suitable toy for us to play with alone?',
+                'choices': [
+                  {
+                    'text': 'Sharp scissors and matchbox ✂️🔥',
+                    'feedback': 'No, those are dangerous. You can get cut or burned.'
+                  },
+                  {
+                    'text': 'Soft toy bear 🧸',
+                    'feedback': 'Exactly right! A toy bear is completely safe for us to play with.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: குறும்புக்கார அணில் குட்டி 🐿️',
           'voicePrompt': 'தங்கம், வீட்டில் ஆபத்தான பொருட்களைத் தொட முயன்ற அணில் குட்டியின் கதையைக் கேட்போமா?',
@@ -1030,6 +1558,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, මේසය උඩ තිබුණු පිහියක් අල්ලන්න ගිය කිටී බළල් පැටියා බේරුණු හැටි අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Sharp Knife and Kitten 🐱',
+            'voicePrompt': 'Sweetheart, shall we hear how Kitty the kitten was saved when she tried to touch a knife on the table?',
+            'pages': [
+              {
+                'text': 'Kitty the kitten was in the kitchen, watching her mother cut apples.'
+              },
+              {
+                'text': 'While mother was out, Kitty tried to pick up the sharp knife left on the table.'
+              },
+              {
+                'text': 'Mother ran in, took the knife away and said, \'The knife is very sharp, it can cut you!\''
+              },
+              {
+                'text': 'Kitty put the knife aside and started drawing with her color pencils. Now she is safe!'
+              },
+              {
+                'text': 'What should children like us do when we see sharp knives and scissors in the kitchen?',
+                'choices': [
+                  {
+                    'text': 'Leave them alone and let only adults use them 🚫',
+                    'feedback': 'Excellent! Sharp tools are dangerous for children, so we should never touch them.'
+                  },
+                  {
+                    'text': 'Try to pick them up and play 🔪',
+                    'feedback': 'Oh no! Touching sharp objects can cut your hands and cause injuries.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: கூர்மையான கத்தியும் பூனைக்குட்டியும் 🐱',
           'voicePrompt': 'தங்கம், மேஜையில் இருந்த கத்தியைத் தொட முயன்று கிட்டி பூனைக்குட்டி தப்பிய கதையைக் கேட்போமா?',
@@ -1115,6 +1675,63 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.sorting,
         voicePrompt: 'පැටියෝ, අපි සෙල්ලම් කරන්න ආරක්ෂිත සහ අනතුරුදායක දේවල් වෙන් කරමුද?',
         gameData: {
+          'english': {
+            'title': 'Activity: Safe Home Sorting 🏡',
+            'voicePrompt': 'Sweetheart, shall we sort these home items into safe toys and dangerous objects?',
+            'categories': [
+              {
+                'id': 'safe',
+                'name': 'Safe Toys'
+              },
+              {
+                'id': 'danger',
+                'name': 'Dangerous Objects'
+              }
+            ],
+            'items': [
+              {
+                'emoji': '🚗',
+                'name': 'Toy Car'
+              },
+              {
+                'emoji': '🔥',
+                'name': 'Matchbox'
+              },
+              {
+                'emoji': '⚽',
+                'name': 'Soft Ball'
+              },
+              {
+                'emoji': '🔪',
+                'name': 'Sharp Knife'
+              },
+              {
+                'emoji': '✂',
+                'name': 'Scissors'
+              },
+              {
+                'emoji': '🧱',
+                'name': 'Building Blocks'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: பாதுகாப்பானது மற்றும் ஆபத்தானது 🧸🔪',
+            'voicePrompt': 'தங்கம், விளையாடப் பாதுகாப்பான மற்றும் ஆபத்தான பொருட்களை நாம் வகைப்படுத்துவோமா?',
+            'categories': [
+              {'id': 'safe', 'name': 'விளையாடுவதற்குப் பாதுகாப்பானது 🧸'},
+              {'id': 'danger', 'name': 'ஆபத்தானது / தொட வேண்டாம் ⚠️'}
+            ],
+            'items': [
+              {'name': 'விளையாட்டு கரடி 🧸', 'emoji': '🧸'},
+              {'name': 'விளையாட்டு கட்டைகள் 🧱', 'emoji': '🧱'},
+              {'name': 'பந்து ⚽', 'emoji': '⚽'},
+              {'name': 'கத்தி 🔪', 'emoji': '🔪'},
+              {'name': 'கத்தரிக்கோல் ✂️', 'emoji': '✂️'},
+              {'name': 'தீப்பெட்டி 🔥', 'emoji': '🔥'}
+            ]
+          },
           'categories': [
             {
               'id': 'safe',
@@ -1178,6 +1795,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, පාට පාට බේත් පෙති පැණිරස රසකැවිලි කියලා හිතලා බොන්න ගිය වලස් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Bear Cub and Colorful Pills 🐻',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the bear cub who thought colorful pills were sweet candies and tried to eat them?',
+            'pages': [
+              {
+                'text': 'The bear cub saw colorful medicine pills on the table and thought they were candies.'
+              },
+              {
+                'text': 'Just as he was about to eat them, his mother ran over and said, \'Bear cub, those are not candies, they are medicine pills!\''
+              },
+              {
+                'text': 'Mother said, \'We should only take medicines given to us by mom or dad when we are sick.\''
+              },
+              {
+                'text': 'From that day, the bear cub never touched any medicine without asking his mother.'
+              },
+              {
+                'text': 'Who should we take medicine from when we are sick?',
+                'choices': [
+                  {
+                    'text': 'Take it by ourselves from table 🚫',
+                    'feedback': 'No, taking medicine by yourself is very dangerous and can make you sicker.'
+                  },
+                  {
+                    'text': 'Only from parents or doctor 👩‍⚕️',
+                    'feedback': 'Correct! Only take medicine given by adults in the correct dose.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'pages': [
             {
               'emoji': '🐻🍬',
@@ -1230,6 +1879,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තනිවම කැස්ස සිරප් බෝතලයක් බොන්න ගිය බිම්බා මුවන් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Sweet Syrup and Deer Cub 🦌',
+            'voicePrompt': 'Sweetheart, shall we hear the story of Bimba the deer cub who tried to drink sweet cough syrup by himself?',
+            'pages': [
+              {
+                'text': 'Bimba the deer cub got a severe cough one day.'
+              },
+              {
+                'text': 'He tried to drink the sweet cough syrup bottle left on the table by himself.'
+              },
+              {
+                'text': 'His father saw him, took the bottle and said, \'Never drink medicine alone. The wrong dose can make you sick!\''
+              },
+              {
+                'text': 'Father measured the correct amount in a spoon and gave it to Bimba. Bimba\'s cough was cured.'
+              },
+              {
+                'text': 'Is it suitable to drink medicines or sweet syrups by ourselves without adults\' permission?',
+                'choices': [
+                  {
+                    'text': 'No, never drink medicine alone 🚫',
+                    'feedback': 'Exactly right! Taking the wrong dose can be harmful, so never drink medicine by yourself.'
+                  },
+                  {
+                    'text': 'Yes, because it tastes sweet 😋',
+                    'feedback': 'Oh no! We should not touch any medicine without adults.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'pages': [
             {
               'emoji': '🦌🤒',
@@ -1293,6 +1974,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තෙත අත්වලින් විදුලි ස්විච් දාන්න ගිය කුතුහලයෙන් පිරුණු පූස් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Shiny Switch Button ⚡',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the curious kitten who tried to turn on a switch with wet hands?',
+            'pages': [
+              {
+                'text': 'The little kitten came after bathing and tried to turn on a beautiful wall switch with wet hands.'
+              },
+              {
+                'text': 'Father saw him, ran over quickly and said, \'Kitten! Never touch electrical plugs with wet hands!\''
+              },
+              {
+                'text': 'Father explained that touching with wet hands can cause an electric shock, which is very dangerous.'
+              },
+              {
+                'text': 'The kitten wiped his hands well with a towel and played with dry hands. Now he is safe!'
+              },
+              {
+                'text': 'Is it safe to touch electrical switches or appliances when our hands are wet?',
+                'choices': [
+                  {
+                    'text': 'No, hands must be dry 🚫',
+                    'feedback': 'Exactly right! Water conducts electricity, so hands must always be dry.'
+                  },
+                  {
+                    'text': 'Yes, it is fine 🔌',
+                    'feedback': 'Oh no! Wet hands can lead to electric shock and severe injury.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: ஒளிரும் சுவிட்ச் பொத்தான் ⚡',
           'voicePrompt': 'தங்கம், ஈரமான கைகளுடன் மின் சுவிட்சைத் தொட முயன்ற பூனைக்குட்டியின் கதையைக் கேட்போமா?',
@@ -1378,6 +2091,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කුණාටුවෙන් පසු බිම වැටුණු විදුලි කම්බියක් අල්ලන්න ගිය කුරුළු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Fallen Electric Wire 💨',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the bird who was saved from touching a fallen wire after a storm?',
+            'pages': [
+              {
+                'text': 'Spari the little bird had a beautiful nest in a tree in the yard.'
+              },
+              {
+                'text': 'One day after a storm, an electric wire broke, fell to the ground, and was smoking.'
+              },
+              {
+                'text': 'When the bird went to touch the shiny wire, Owl uncle screamed, \'Do not touch! It has electricity!\''
+              },
+              {
+                'text': 'Owl uncle informed the electricity board and they fixed the wire. The little bird was saved!'
+              },
+              {
+                'text': 'What should we do if we see a broken or fallen electric wire on the street or at home?',
+                'choices': [
+                  {
+                    'text': 'Try to pick it up or go near it 🚫',
+                    'feedback': 'Extremely dangerous! It can cause a severe electric shock.'
+                  },
+                  {
+                    'text': 'Stay away and tell an adult immediately 🗣️',
+                    'feedback': 'Exactly right! Stay far away and inform adults to call for help.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'pages': [
             {
               'emoji': '🦅🌳',
@@ -1430,6 +2175,41 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.scenario,
         voicePrompt: 'පැටියෝ, තෙත අත්වලින් විදුලි ප්ලග් ස්විච් අල්ලන්න හොඳද?',
         gameData: {
+          'english': {
+            'title': 'Scenario: Electrical Outlet 🔌',
+            'voicePrompt': 'Sweetheart, let\'s see what is safe around power sockets.',
+            'question': 'What should you do when you want to plug in a toy charger but the socket is high up?',
+            'choices': [
+              {
+                'id': 'choice1',
+                'text': 'Ask a parent or adult to plug it in 🧑‍🏫',
+                'feedback': 'Excellent! Children should always ask adults to handle electrical plugs.'
+              },
+              {
+                'id': 'choice2',
+                'text': 'Climb on a chair and try to plug it yourself 🪑',
+                'feedback': 'No sweetheart, climbing and handling plugs yourself can cause falls or electric shocks.'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: மின்சார சாதனங்கள் மற்றும் பாதுகாப்பு ⚡',
+            'voicePrompt': 'தங்கம், ஈரமான கைகளுடன் மின்சார சுவிட்சுகளைத் தொடுவது நல்லதா?',
+            'question': 'உங்கள் கைகள் ஈரமாக இருக்கும்போது மின் சுவிட்சைப் போட விரும்பினால் நீங்கள் என்ன செய்ய வேண்டும்?',
+            'choices': [
+              {
+                'id': 'wet',
+                'text': 'அப்படியே ஈரமான கைகளுடன் சுவிட்சைப் போடுவது 🔌',
+                'feedback': 'ஆபத்தானது! ஈரமான கைகளுடன் மின் சாதனங்களைத் தொடுத்தால் மின்சாரம் தாக்கலாம்.'
+              },
+              {
+                'id': 'dry',
+                'text': 'துண்டினால் கைகளை நன்றாகத் துடைத்த பின்னர் சுவிட்சைப் போடுவது 🧣',
+                'feedback': 'மிகவும் சரி! எப்போதும் உலர்வான கைகளுடன் மட்டுமே மின் சுவிட்சுகளைப் போட வேண்டும்.'
+              }
+            ]
+          },
           'emoji': '⚡🔌',
           'question': 'ඔබේ දෑත් තෙතමනය සහිතව තිබෙන විට විදුලි ස්විචයක් ක්‍රියාත්මක කිරීමට අවශ්‍ය වුවහොත් ඔබ කළ යුත්තේ කුමක්ද?',
           'choices': [
@@ -1468,6 +2248,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, සෙනඟ පිරිච්ච පොළේදී අම්මාව නැතිවෙලා පසුව උදව් ලබාගත් කුකුළු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Lost Chick 🐥',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the chick who got lost in a crowded market and found help?',
+            'pages': [
+              {
+                'text': 'The little chick went shopping with her mother in a crowded market.'
+              },
+              {
+                'text': 'While looking at a toy, she suddenly lost sight of her mother and got very scared.'
+              },
+              {
+                'text': 'A police uncle saw her, came near, and asked for her mother\'s phone number.'
+              },
+              {
+                'text': 'He called the mother and brought her back. The chick ran happily to her mother.'
+              },
+              {
+                'text': 'Who should we ask for help if we get lost from our parents in a public place?',
+                'choices': [
+                  {
+                    'text': 'Follow a stranger who offers help 🚶',
+                    'feedback': 'No sweetheart, following strangers is dangerous and can lead to trouble.'
+                  },
+                  {
+                    'text': 'A police officer or a trusted adult 👮‍♂️',
+                    'feedback': 'Correct! Speak to a police officer or a staff member at the location.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: வழிதவறிய கோழிக்குஞ்சு 🐥',
           'voicePrompt': 'தங்கம், மக்கள் கூட்டத்தில் அம்மாவைத் தவறவிட்டு பின்னர் உதவி பெற்ற கோழிக்குஞ்சின் கதையைக் கேட்போமா?',
@@ -1554,6 +2366,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, නාඳුනන කෙනෙක් දුන්න රසකැවිලි ප්‍රතික්ෂේප කරපු හාවා පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Rosie and the Clever Squirrel 🐿️',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the squirrel who refused candy from a stranger?',
+            'pages': [
+              {
+                'text': 'A fox tried to give delicious candies to the little squirrel near the school.'
+              },
+              {
+                'text': 'The fox said, \'I will drop you home in my car, come with me.\''
+              },
+              {
+                'text': 'The squirrel remembered her mother\'s advice and said, \'No, I don\'t take anything from strangers.\''
+              },
+              {
+                'text': 'The squirrel ran to her teacher. Later, her mother came and hugged her lovingly.'
+              },
+              {
+                'text': 'What should we do if a stranger offers us candies or gifts?',
+                'choices': [
+                  {
+                    'text': 'Accept them because they look delicious 🍬',
+                    'feedback': 'Oh no! It is dangerous. Strangers might harm or take you away.'
+                  },
+                  {
+                    'text': 'Refuse and tell a parent or teacher immediately 🗣️',
+                    'feedback': 'Great! Never take anything from strangers and inform trusted adults immediately.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'pages': [
             {
               'emoji': ' foxes🍬',
@@ -1607,6 +2451,41 @@ final List<HealthModule> healthyMeModules = [
         gameType: HealthGameType.scenario,
         voicePrompt: 'පැටියෝ, පාරේ ඉන්න නාඳුනන කෙනෙක් කෑමක් දීලා එන්න කිව්වොත් යන්න හොඳද?',
         gameData: {
+          'english': {
+            'title': 'Scenario: Stranger at Door 🚪',
+            'voicePrompt': 'Sweetheart, let\'s see what we should do when someone knocks.',
+            'question': 'A stranger knocks on the door when you are at home. What is the correct action?',
+            'choices': [
+              {
+                'id': 'choice1',
+                'text': 'Open the door and welcome them inside 🚪',
+                'feedback': 'No! Never open the door for strangers when you are home.'
+              },
+              {
+                'id': 'choice2',
+                'text': 'Do not open, and call a parent or adult immediately 🗣️',
+                'feedback': 'Excellent! Keeping the door locked and calling an adult is the safest rule.'
+              }
+            ]
+          },
+
+          'tamil': {
+            'title': 'செயல்பாடு: அறிமுகமில்லாதவர்களிடம் ஜாக்கிரதை 🚫',
+            'voicePrompt': 'தங்கம், தெருவில் அறிமுகமில்லாத ஒருவர் உணவு தந்து தன்னோடு அழைத்தால் நாம் செல்லலாமா?',
+            'question': 'தெருவில் உள்ள அறிமுகமில்லாத ஒருவர் உங்களுக்கு சாக்லேட் கொடுத்துத் தன்னுடன் வருமாறு அழைத்தால் நீங்கள் என்ன செய்ய வேண்டும்?',
+            'choices': [
+              {
+                'id': 'accept',
+                'text': 'மகிழ்ச்சியுடன் சாக்லேட்டைப் பெற்றுக்கொண்டு அவரோடு செல்வது 🍫',
+                'feedback': 'ஐயோ வேண்டாம்! அறிமுகமில்லாதவர்களிடம் இருந்து உணவுகளை வாங்கவோ அவரோடு செல்லவோ கூடாது.'
+              },
+              {
+                'id': 'refuse',
+                'text': 'வேண்டாம் என்று கூறிவிட்டு உடனடியாக அம்மா அல்லது அப்பாவிடம் ஓடிவிடுவது 🏃‍♂️',
+                'feedback': 'அருமை! அறிமுகமில்லாதவர்களிடம் இருந்து விலகி உடனடியாகப் பெற்றோர் அல்லது ஆசிரியரிடம் கூற வேண்டும்.'
+              }
+            ]
+          },
           'emoji': '🚫🍬',
           'question': 'පාරේ සිටින නාඳුනන කෙනෙක් ඔබට රසවත් චොක්ලට් එකක් දී ඔවුන් සමඟ එන්නැයි පැවසුවහොත් ඔබ කළ යුත්තේ කුමක්ද?',
           'choices': [
@@ -1644,6 +2523,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, අපේ ශරීරයේ අයිතිය සහ ආරක්ෂාව ගැන කතා කරන මේ වැදගත් පාඩම අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: My Body is Mine 🌟',
+            'voicePrompt': 'Sweetheart, shall we listen to this important lesson about our body safety?',
+            'pages': [
+              {
+                'text': 'The areas of our body covered by a swimsuit are our private parts.'
+              },
+              {
+                'text': 'No one is allowed to touch these private parts except parents or a doctor during checkups.'
+              },
+              {
+                'text': 'If someone touches you in a way that makes you feel uncomfortable, say a loud \'No!\' and walk away.'
+              },
+              {
+                'text': 'Always tell a trusted adult (like mom, dad, or teacher) if anyone touches you unsafely.'
+              },
+              {
+                'text': 'What should we do if someone tries to touch us in an uncomfortable way?',
+                'choices': [
+                  {
+                    'text': 'Keep it a secret and stay quiet 🤫',
+                    'feedback': 'Oh no! Never keep body safety issues a secret. You must tell parents.'
+                  },
+                  {
+                    'text': 'Say \'No\' loudly and tell a trusted adult 🗣️',
+                    'feedback': 'Exactly right! Speak up loudly and tell a trusted adult immediately.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'pages': [
             {
               'emoji': '🛡️✨',
@@ -2239,6 +3150,38 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, රෑ පරක්කු වෙලා නිදාගෙන පහුවදා පාසලේදී නිදිමත වුණු බකමූණු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Night Owl Cub 🦉',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the owl cub who stayed up late and felt sleepy at school the next day?',
+            'pages': [
+              {
+                'text': 'The little owl cub used to watch TV until midnight and go to sleep very late.'
+              },
+              {
+                'text': 'Because he slept late, he felt very lazy and tired when waking up for school.'
+              },
+              {
+                'text': 'He was sleepy in class and could not remember anything the teacher said.'
+              },
+              {
+                'text': 'Mother said, \'If you sleep early, you wake up happy and energetic.\' The owl cub started sleeping early.'
+              },
+              {
+                'text': 'What should we do to keep our brain and body healthy?',
+                'choices': [
+                  {
+                    'text': 'Stay up late watching screens 🦉',
+                    'feedback': 'No, lack of sleep makes you tired and affects your memory.'
+                  },
+                  {
+                    'text': 'Sleep early and get enough rest 💤',
+                    'feedback': 'Exactly right! Sleeping early makes you wake up fresh and happy.'
+                  }
+                ]
+              }
+            ]
+          },
+
           'tamil': {
           'title': 'கதை: இரவு வரை தூங்காத ஆந்தை குட்டி 🦉',
           'voicePrompt': 'தங்கம், இரவில் தாமதமாகத் தூங்கி மறுநாள் பள்ளியில் தூக்கக் கலக்கத்துடன் இருந்த ஆந்தை குட்டியின் கதையைக் கேட்போமா?',
