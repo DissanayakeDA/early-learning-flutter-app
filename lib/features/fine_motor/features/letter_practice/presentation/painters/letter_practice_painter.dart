@@ -20,20 +20,52 @@ class LetterPracticePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     _paintSoftBackground(canvas, size);
-    _paintGuideLetter(canvas, size);
-    _paintStrokeGuides(canvas, size);
+
+    // Stroke path තියෙන අකුරු වලදී background Text letter එක draw කරන්නේ නැහැ.
+    // එහෙම කරාම එකම අකුර double වෙලා පේන problem එක නැති වෙනවා.
+    if (letter.hasStrokePaths) {
+      _paintStrokeGuides(canvas, size);
+    } else {
+      _paintGuideLetter(canvas, size);
+    }
+
     _paintUserTrace(canvas);
   }
 
   void _paintSoftBackground(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFFFF7EA).withOpacity(0.55)
+    // Removed:
+    // අකුර පිටිපස්සේ තිබුණ ලා කහ පාට ලොකු circle එක මෙතනින් remove කළා.
+
+    final bubblePaint = Paint()
+      ..color = const Color(0xFFBEEDE1).withValues(alpha: 0.28)
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(
-      Offset(size.width * 0.5, size.height * 0.52),
-      size.shortestSide * 0.36,
-      paint,
+      Offset(size.width * 0.20, size.height * 0.20),
+      size.shortestSide * 0.055,
+      bubblePaint,
+    );
+
+    canvas.drawCircle(
+      Offset(size.width * 0.82, size.height * 0.74),
+      size.shortestSide * 0.045,
+      bubblePaint,
+    );
+
+    final sparklePaint = Paint()
+      ..color = const Color(0xFFFFD166).withValues(alpha: 0.45)
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(
+      Offset(size.width * 0.78, size.height * 0.18),
+      size.shortestSide * 0.025,
+      sparklePaint,
+    );
+
+    canvas.drawCircle(
+      Offset(size.width * 0.24, size.height * 0.80),
+      size.shortestSide * 0.018,
+      sparklePaint,
     );
   }
 
@@ -42,7 +74,7 @@ class LetterPracticePainter extends CustomPainter {
       text: TextSpan(
         text: letter.char,
         style: TextStyle(
-          color: const Color(0xFF94A3B8).withOpacity(0.16),
+          color: const Color(0xFF94A3B8).withValues(alpha: 0.18),
           fontSize: size.shortestSide * 0.62,
           fontWeight: FontWeight.w900,
           height: 1,
@@ -61,8 +93,6 @@ class LetterPracticePainter extends CustomPainter {
   }
 
   void _paintStrokeGuides(Canvas canvas, Size size) {
-    if (!letter.hasStrokePaths) return;
-
     final entries = <_ParsedStrokePath>[];
     Rect? totalBounds;
 
@@ -73,7 +103,13 @@ class LetterPracticePainter extends CustomPainter {
       final bounds = path.getBounds();
       if (bounds.width <= 0 || bounds.height <= 0) continue;
 
-      entries.add(_ParsedStrokePath(index: index, path: path));
+      entries.add(
+        _ParsedStrokePath(
+          index: index,
+          path: path,
+        ),
+      );
+
       totalBounds = totalBounds == null
           ? bounds
           : totalBounds!.expandToInclude(bounds);
@@ -81,7 +117,7 @@ class LetterPracticePainter extends CustomPainter {
 
     if (entries.isEmpty || totalBounds == null) return;
 
-    final padding = size.shortestSide * 0.11;
+    final padding = size.shortestSide * 0.14;
     final availableWidth = math.max(1.0, size.width - padding * 2);
     final availableHeight = math.max(1.0, size.height - padding * 2);
 
@@ -102,15 +138,23 @@ class LetterPracticePainter extends CustomPainter {
     for (final entry in entries) {
       final isActiveStroke = entry.index == activeStrokeIndex;
 
-      final guidePaint = Paint()
-        ..color = isActiveStroke
-            ? const Color(0xFF475569).withOpacity(0.78)
-            : const Color(0xFF94A3B8).withOpacity(0.32)
+      final shadowPaint = Paint()
+        ..color = const Color(0xFF0F172A).withValues(alpha: 0.08)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 15 / scale
+        ..strokeWidth = 24 / scale
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
 
+      final guidePaint = Paint()
+        ..color = isActiveStroke
+            ? const Color(0xFF64748B).withValues(alpha: 0.86)
+            : const Color(0xFFCBD5E1).withValues(alpha: 0.58)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 16 / scale
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round;
+
+      canvas.drawPath(entry.path, shadowPaint);
       canvas.drawPath(entry.path, guidePaint);
     }
 
@@ -123,7 +167,7 @@ class LetterPracticePainter extends CustomPainter {
     final tracePaint = Paint()
       ..color = const Color(0xFFF97316)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
+      ..strokeWidth = 10
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
 
@@ -185,5 +229,3 @@ class _ParsedStrokePath {
   final int index;
   final Path path;
 }
-
-

@@ -1,0 +1,23 @@
+import 'package:flutter/material.dart';
+
+import '../../core/constants/asset_paths.dart';
+
+class AppBackground extends StatelessWidget {
+  final Widget child;
+
+  const AppBackground({super.key, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset(
+          Assets.uiBackground,
+          fit: BoxFit.cover,
+        ),
+        child,
+      ],
+    );
+  }
+}

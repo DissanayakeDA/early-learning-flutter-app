@@ -14,6 +14,7 @@ class Assets {
   static const String grassFrame = '$_img/kids_grass_frame.jpg';
   static const String whiteFrame = '$_img/kids_white_frame.webp';
   static const String frame = '$_img/kids_frame.webp';
+  static const String uiBackground = '$_img/ui_global_background.jpg';
 
   // Module hero cards (one full illustrated scene per module)
   static const String fingerGym = '$_img/f7_finger_gym.png';

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/app_localizer.dart';
+
 import '../../data/models/sinhala_letter_model.dart';
 
 class LetterSelectorWidget extends StatelessWidget {
@@ -21,7 +23,7 @@ class LetterSelectorWidget extends StatelessWidget {
     }
 
     return SizedBox(
-      height: 98,
+      height: 104,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -66,59 +68,73 @@ class _LetterCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return AnimatedScale(
-      scale: selected ? 1.0 : 0.96,
+      scale: selected ? 1.0 : 0.94,
       duration: const Duration(milliseconds: 180),
+      curve: Curves.easeOutBack,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        width: 88,
+        width: 90,
         decoration: BoxDecoration(
           color: selected ? selectedColor : Colors.white,
-          borderRadius: BorderRadius.circular(24),
+          borderRadius: BorderRadius.circular(28),
           border: Border.all(
             color: selected
                 ? selectedColor
-                : Colors.black.withOpacity(0.06),
+                : const Color(0xFFEADFCB),
+            width: 1.4,
           ),
           boxShadow: [
             BoxShadow(
               color: selected
-                  ? selectedColor.withOpacity(0.26)
-                  : Colors.black.withOpacity(0.06),
-              blurRadius: selected ? 18 : 12,
-              offset: const Offset(0, 8),
+                  ? selectedColor.withValues(alpha: 0.30)
+                  : Colors.black.withValues(alpha: 0.07),
+              blurRadius: selected ? 20 : 14,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
-            borderRadius: BorderRadius.circular(24),
+            borderRadius: BorderRadius.circular(28),
             onTap: onTap,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    letter.char,
-                    style: TextStyle(
-                      fontSize: 34,
-                      height: 1,
-                      fontWeight: FontWeight.w900,
-                      color: selected ? Colors.white : const Color(0xFF111827),
+                  Container(
+                    width: 48,
+                    height: 48,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: selected
+                          ? Colors.white.withValues(alpha: 0.18)
+                          : const Color(0xFFFFF7EA),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: Text(
+                      letter.char,
+                      style: TextStyle(
+                        fontSize: 34,
+                        height: 1,
+                        fontWeight: FontWeight.w900,
+                        color:
+                            selected ? Colors.white : const Color(0xFF111827),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    letter.displayName,
+                    letter.displayName.l10n,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w900,
                       color: selected
-                          ? Colors.white.withOpacity(0.95)
+                          ? Colors.white.withValues(alpha: 0.95)
                           : const Color(0xFF64748B),
                     ),
                   ),

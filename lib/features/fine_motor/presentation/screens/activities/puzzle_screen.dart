@@ -1,5 +1,7 @@
 import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
+
 import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/app_strings_si.dart';
 import '../../../core/constants/asset_paths.dart';
@@ -9,7 +11,7 @@ import '../../widgets/activity_scaffold.dart';
 import '../activity_launcher.dart';
 
 /// Puzzle Corner
-/// Play Store-ready real-world picture puzzle:
+/// Play Store-ready picture puzzle:
 /// - Supports 4, 16, 25, 36 pieces.
 /// - Uses separated piece assets when config['pieceAssets'] is available.
 /// - Falls back to runtime crop from config['image'] when piece assets are missing.
@@ -46,12 +48,15 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
   late final List<int> _trayOrder;
   late final List<bool> _placed;
 
+  static const double _boardBorderWidth = 5.0;
+
   @override
   void initState() {
     super.initState();
 
     final configPieces = widget.activity.config['pieces'];
     _pieces = configPieces is int && configPieces > 0 ? configPieces : 4;
+
     _image = (widget.activity.config['image'] as String?) ?? Assets.panda;
 
     final configCols = widget.activity.config['cols'];
@@ -71,13 +76,18 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     }
 
     final rawPieceAssets = widget.activity.config['pieceAssets'];
-    _pieceAssets = rawPieceAssets is List<String> && rawPieceAssets.length == _pieces
-        ? rawPieceAssets
-        : const <String>[];
+
+    _pieceAssets =
+        rawPieceAssets is List<String> && rawPieceAssets.length == _pieces
+            ? rawPieceAssets
+            : const <String>[];
 
     _placed = List.filled(_pieces, false);
+
     _trayOrder = List.generate(_pieces, (i) => i)
-      ..shuffle(math.Random(DateTime.now().millisecondsSinceEpoch));
+      ..shuffle(
+        math.Random(DateTime.now().millisecondsSinceEpoch),
+      );
   }
 
   /// Creates the most natural puzzle grid.
@@ -114,7 +124,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
       if (_solved) {
         Future.delayed(const Duration(milliseconds: 450), () {
           if (!mounted) return;
-          finishActivity(stars: 3, accuracy: 1.0);
+
+          finishActivity(
+            stars: 3,
+            accuracy: 1.0,
+          );
         });
       }
     } else {
@@ -141,8 +155,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
             boardW = boardH * aspect;
           }
 
-          final pieceW = boardW / _cols;
-          final pieceH = boardH / _rows;
+          final innerBoardW = boardW - (_boardBorderWidth * 2);
+          final innerBoardH = boardH - (_boardBorderWidth * 2);
+
+          final pieceW = innerBoardW / _cols;
+          final pieceH = innerBoardH / _rows;
 
           final largePuzzle = _pieces >= 16;
           final veryLargePuzzle = _pieces >= 25;
@@ -152,18 +169,29 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
             largePuzzle: largePuzzle,
             veryLargePuzzle: veryLargePuzzle,
           );
+
           final trayPieceH = trayPieceW * (pieceH / pieceW);
 
           return Padding(
             padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
             child: Column(
               children: [
-                _buildBoard(boardW, boardH, pieceW, pieceH),
+                _buildBoard(
+                  boardW,
+                  boardH,
+                  pieceW,
+                  pieceH,
+                ),
+
                 const SizedBox(height: 12),
+
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    child: _buildTray(trayPieceW, trayPieceH),
+                    child: _buildTray(
+                      trayPieceW,
+                      trayPieceH,
+                    ),
                   ),
                 ),
               ],
@@ -180,14 +208,23 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     required bool veryLargePuzzle,
   }) {
     if (veryLargePuzzle) {
-      return math.min(58.0, math.max(42.0, boardPieceW * 0.92));
+      return math.min(
+        58.0,
+        math.max(42.0, boardPieceW * 0.92),
+      );
     }
 
     if (largePuzzle) {
-      return math.min(72.0, math.max(48.0, boardPieceW * 0.88));
+      return math.min(
+        72.0,
+        math.max(48.0, boardPieceW * 0.88),
+      );
     }
 
-    return math.min(112.0, math.max(68.0, boardPieceW * 0.92));
+    return math.min(
+      112.0,
+      math.max(68.0, boardPieceW * 0.92),
+    );
   }
 
   Widget _buildBoard(
@@ -202,7 +239,10 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
       decoration: BoxDecoration(
         color: Colors.white.withOpacity(0.86),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white, width: 5),
+        border: Border.all(
+          color: Colors.white,
+          width: _boardBorderWidth,
+        ),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.22),
@@ -212,40 +252,55 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
         ],
       ),
       clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          Opacity(
-            opacity: 0.26,
-            child: Image.asset(
-              _image,
-              fit: BoxFit.cover,
-              gaplessPlayback: true,
-              filterQuality: FilterQuality.high,
+      child: Padding(
+        padding: const EdgeInsets.all(_boardBorderWidth),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Opacity(
+              opacity: 0.26,
+              child: Image.asset(
+                _image,
+                fit: BoxFit.cover,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.high,
+              ),
             ),
-          ),
-          Column(
-            children: [
-              for (int r = 0; r < _rows; r++)
-                Row(
-                  children: [
-                    for (int col = 0; col < _cols; col++)
-                      _slot(r * _cols + col, pieceW, pieceH),
-                  ],
+
+            Column(
+              children: [
+                for (int r = 0; r < _rows; r++)
+                  Row(
+                    children: [
+                      for (int col = 0; col < _cols; col++)
+                        _slot(
+                          r * _cols + col,
+                          pieceW,
+                          pieceH,
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+
+            IgnorePointer(
+              child: CustomPaint(
+                painter: _PuzzleBoardPainter(
+                  cols: _cols,
+                  rows: _rows,
                 ),
-            ],
-          ),
-          IgnorePointer(
-            child: CustomPaint(
-              painter: _PuzzleBoardPainter(cols: _cols, rows: _rows),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _buildTray(double pieceW, double pieceH) {
+  Widget _buildTray(
+    double pieceW,
+    double pieceH,
+  ) {
     final compact = _pieces >= 16;
 
     return AnimatedContainer(
@@ -310,7 +365,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     );
   }
 
-  Widget _slot(int index, double w, double h) {
+  Widget _slot(
+    int index,
+    double w,
+    double h,
+  ) {
     return SizedBox(
       width: w,
       height: h,
@@ -318,7 +377,9 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
         onWillAcceptWithDetails: (_) => !_placed[index],
         onAcceptWithDetails: (details) => _drop(index, details.data),
         builder: (context, candidateData, rejectedData) {
-          final hoveringPiece = candidateData.isNotEmpty ? candidateData.first : null;
+          final hoveringPiece =
+              candidateData.isNotEmpty ? candidateData.first : null;
+
           final isHover = hoveringPiece != null;
           final isCorrectHover = hoveringPiece == index;
 
@@ -332,20 +393,36 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
                   : Colors.transparent,
               border: isHover
                   ? Border.all(
-                      color: isCorrectHover ? AppColors.achieved : Colors.redAccent,
+                      color: isCorrectHover
+                          ? AppColors.achieved
+                          : Colors.redAccent,
                       width: 3,
                     )
                   : null,
             ),
-            child: _placed[index] ? _placedPiece(index, w, h) : _emptySlotIcon(w, h),
+            child: _placed[index]
+                ? _placedPiece(
+                    index,
+                    w,
+                    h,
+                  )
+                : _emptySlotIcon(
+                    w,
+                    h,
+                  ),
           );
         },
       ),
     );
   }
 
-  Widget _emptySlotIcon(double w, double h) {
-    if (_pieces > 8) return const SizedBox.shrink();
+  Widget _emptySlotIcon(
+    double w,
+    double h,
+  ) {
+    if (_pieces > 8) {
+      return const SizedBox.shrink();
+    }
 
     return Center(
       child: Icon(
@@ -356,11 +433,19 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     );
   }
 
-  Widget _placedPiece(int index, double w, double h) {
+  Widget _placedPiece(
+    int index,
+    double w,
+    double h,
+  ) {
     return SizedBox(
       width: w,
       height: h,
-      child: _pieceImage(index, w, h),
+      child: _pieceImage(
+        index,
+        w,
+        h,
+      ),
     );
   }
 
@@ -371,7 +456,13 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     required bool placed,
     bool dragging = false,
   }) {
-    if (placed) return _placedPiece(index, w, h);
+    if (placed) {
+      return _placedPiece(
+        index,
+        w,
+        h,
+      );
+    }
 
     return AnimatedScale(
       scale: dragging ? 1.06 : 1.0,
@@ -381,6 +472,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
         height: h,
         child: Stack(
           fit: StackFit.expand,
+          clipBehavior: Clip.none,
           children: [
             PhysicalShape(
               clipper: _PuzzlePieceClipper(
@@ -395,9 +487,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
               child: SizedBox(
                 width: w,
                 height: h,
-                child: _pieceImage(index, w, h),
+                child: _pieceImage(
+                  index,
+                  w,
+                  h,
+                ),
               ),
             ),
+
             IgnorePointer(
               child: CustomPaint(
                 painter: _PuzzlePieceBorderPainter(
@@ -413,7 +510,11 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     );
   }
 
-  Widget _pieceImage(int index, double w, double h) {
+  Widget _pieceImage(
+    int index,
+    double w,
+    double h,
+  ) {
     if (_pieceAssets.length == _pieces) {
       return Image.asset(
         _pieceAssets[index],
@@ -425,16 +526,27 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
       );
     }
 
-    return _croppedImage(index, w, h);
+    return _croppedImage(
+      index,
+      w,
+      h,
+    );
   }
 
-  Widget _croppedImage(int index, double w, double h) {
+  Widget _croppedImage(
+    int index,
+    double w,
+    double h,
+  ) {
     final r = index ~/ _cols;
     final col = index % _cols;
 
     return ClipRect(
       child: Transform.translate(
-        offset: Offset(-col * w, -r * h),
+        offset: Offset(
+          -col * w,
+          -r * h,
+        ),
         child: SizedBox(
           width: w * _cols,
           height: h * _rows,
@@ -475,8 +587,16 @@ Path _buildPuzzlePiecePath({
     path.lineTo(w, 0);
   } else {
     final dir = ((row + col) % 2 == 0) ? 1.0 : -1.0;
+
     path.lineTo(w * 0.35, 0);
-    path.cubicTo(w * 0.38, dir * bump, w * 0.62, dir * bump, w * 0.65, 0);
+    path.cubicTo(
+      w * 0.38,
+      dir * bump,
+      w * 0.62,
+      dir * bump,
+      w * 0.65,
+      0,
+    );
     path.lineTo(w, 0);
   }
 
@@ -485,8 +605,16 @@ Path _buildPuzzlePiecePath({
     path.lineTo(w, h);
   } else {
     final dir = ((row + col) % 2 == 0) ? -1.0 : 1.0;
+
     path.lineTo(w, h * 0.35);
-    path.cubicTo(w + dir * bump, h * 0.38, w + dir * bump, h * 0.62, w, h * 0.65);
+    path.cubicTo(
+      w + dir * bump,
+      h * 0.38,
+      w + dir * bump,
+      h * 0.62,
+      w,
+      h * 0.65,
+    );
     path.lineTo(w, h);
   }
 
@@ -495,8 +623,16 @@ Path _buildPuzzlePiecePath({
     path.lineTo(0, h);
   } else {
     final dir = ((row + col) % 2 == 0) ? -1.0 : 1.0;
+
     path.lineTo(w * 0.65, h);
-    path.cubicTo(w * 0.62, h + dir * bump, w * 0.38, h + dir * bump, w * 0.35, h);
+    path.cubicTo(
+      w * 0.62,
+      h + dir * bump,
+      w * 0.38,
+      h + dir * bump,
+      w * 0.35,
+      h,
+    );
     path.lineTo(0, h);
   }
 
@@ -505,8 +641,16 @@ Path _buildPuzzlePiecePath({
     path.lineTo(0, 0);
   } else {
     final dir = ((row + col) % 2 == 0) ? 1.0 : -1.0;
+
     path.lineTo(0, h * 0.65);
-    path.cubicTo(dir * bump, h * 0.62, dir * bump, h * 0.38, 0, h * 0.35);
+    path.cubicTo(
+      dir * bump,
+      h * 0.62,
+      dir * bump,
+      h * 0.38,
+      0,
+      h * 0.35,
+    );
     path.lineTo(0, 0);
   }
 
@@ -537,7 +681,9 @@ class _PuzzlePieceClipper extends CustomClipper<Path> {
 
   @override
   bool shouldReclip(covariant _PuzzlePieceClipper oldClipper) {
-    return oldClipper.index != index || oldClipper.cols != cols || oldClipper.rows != rows;
+    return oldClipper.index != index ||
+        oldClipper.cols != cols ||
+        oldClipper.rows != rows;
   }
 }
 
@@ -553,7 +699,10 @@ class _PuzzlePieceBorderPainter extends CustomPainter {
   });
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(
+    Canvas canvas,
+    Size size,
+  ) {
     final path = _buildPuzzlePiecePath(
       size: size,
       index: index,
@@ -577,7 +726,9 @@ class _PuzzlePieceBorderPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _PuzzlePieceBorderPainter oldDelegate) {
-    return oldDelegate.index != index || oldDelegate.cols != cols || oldDelegate.rows != rows;
+    return oldDelegate.index != index ||
+        oldDelegate.cols != cols ||
+        oldDelegate.rows != rows;
   }
 }
 
@@ -591,7 +742,10 @@ class _PuzzleBoardPainter extends CustomPainter {
   });
 
   @override
-  void paint(Canvas canvas, Size size) {
+  void paint(
+    Canvas canvas,
+    Size size,
+  ) {
     final shadowPaint = Paint()
       ..color = Colors.black.withOpacity(0.18)
       ..strokeWidth = 3.0
@@ -615,7 +769,11 @@ class _PuzzleBoardPainter extends CustomPainter {
         final y1 = cellH * (r + 1);
         final dir = ((r + c) % 2 == 0) ? 1.0 : -1.0;
 
-        path.lineTo(x, y0 + cellH * 0.35);
+        path.lineTo(
+          x,
+          y0 + cellH * 0.35,
+        );
+
         path.cubicTo(
           x + dir * bump,
           y0 + cellH * 0.38,
@@ -624,7 +782,11 @@ class _PuzzleBoardPainter extends CustomPainter {
           x,
           y0 + cellH * 0.65,
         );
-        path.lineTo(x, y1);
+
+        path.lineTo(
+          x,
+          y1,
+        );
       }
 
       canvas.drawPath(path, shadowPaint);
@@ -640,7 +802,11 @@ class _PuzzleBoardPainter extends CustomPainter {
         final x1 = cellW * (c + 1);
         final dir = ((r + c) % 2 == 0) ? 1.0 : -1.0;
 
-        path.lineTo(x0 + cellW * 0.35, y);
+        path.lineTo(
+          x0 + cellW * 0.35,
+          y,
+        );
+
         path.cubicTo(
           x0 + cellW * 0.38,
           y + dir * bump,
@@ -649,7 +815,11 @@ class _PuzzleBoardPainter extends CustomPainter {
           x0 + cellW * 0.65,
           y,
         );
-        path.lineTo(x1, y);
+
+        path.lineTo(
+          x1,
+          y,
+        );
       }
 
       canvas.drawPath(path, shadowPaint);
@@ -662,5 +832,4 @@ class _PuzzleBoardPainter extends CustomPainter {
     return oldDelegate.cols != cols || oldDelegate.rows != rows;
   }
 }
-
 
