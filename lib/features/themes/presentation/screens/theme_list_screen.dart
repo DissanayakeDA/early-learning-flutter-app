@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/language_controller.dart';
 import '../../../../core/models/mission_model.dart';
 import '../../../missions/screens/mission_screen.dart';
+import '../widgets/theme_header_bar.dart';
 
 class ThemeListScreen extends StatelessWidget {
   const ThemeListScreen({super.key});
@@ -61,73 +62,10 @@ class _ThemesHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.45),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.6),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFF48C06).withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Back button
-            IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded),
-              color: const Color(0xFF1A1A1A),
-              iconSize: 24,
-            ),
-            const Icon(
-              Icons.festival_rounded,
-              color: Color(0xFFE85D04),
-              size: 28,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'අපේ සංස්කෘතිය',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFF370617),
-                    ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF48C06).withOpacity(0.15),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.apps_rounded,
-                      size: 16, color: Color(0xFFDC2F02)),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${themesData.length}',
-                    style: const TextStyle(
-                      color: Color(0xFFDC2F02),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      child: ThemeHeaderBar(
+        title: 'අපේ සංස්කෘතිය',
+        themeColor: const Color(0xFFE85D04),
+        onBack: () => Navigator.of(context).maybePop(),
       ),
     );
   }

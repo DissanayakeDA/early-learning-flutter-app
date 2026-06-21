@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'data/healthy_me_data.dart';
 import 'models/health_module.dart';
 import 'screens/module_detail_screen.dart';
+import 'widgets/healthy_header_bar.dart';
 
 class HealthyMeQuestMapScreen extends StatefulWidget {
   const HealthyMeQuestMapScreen({super.key});
@@ -239,15 +240,6 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'සුවෙන් සිටිමු 🌟',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
-        ),
-        backgroundColor: const Color(0xFF0D8B6F),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
       body: Stack(
         children: [
           // Background Gradient
@@ -272,8 +264,15 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
             ),
           ),
           SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
+            child: Column(
+              children: [
+                const HealthyHeaderBar(
+                  title: 'සුවෙන් සිටිමු',
+                  themeColor: Color(0xFF0D8B6F),
+                ),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
                 final isLandscape =
                     MediaQuery.of(context).orientation == Orientation.landscape;
 
@@ -419,26 +418,28 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                       Text(
                                         module.icon,
                                         style: TextStyle(
-                                          fontSize: 48,
+                                          fontSize: module.sinhalaTitle.isEmpty ? 76 : 48,
                                           color: module.isLocked
                                               ? Colors.grey.withOpacity(0.2)
                                               : null,
                                         ),
                                       ),
-                                      const SizedBox(height: 8),
-                                      Text(
-                                        module.sinhalaTitle,
-                                        textAlign: TextAlign.center,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w900,
-                                          color: theme.accentColor.darken(),
+                                      if (module.sinhalaTitle.isNotEmpty) ...[
+                                        const SizedBox(height: 8),
+                                        Text(
+                                          module.sinhalaTitle,
+                                          textAlign: TextAlign.center,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: TextStyle(
+                                            fontSize: 16,
+                                            fontWeight: FontWeight.w900,
+                                            color: theme.accentColor.darken(),
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 8),
-                                      if (!module.isLocked) ...[
+                                      ],
+                                      if (module.sinhalaTitle.isNotEmpty && !module.isLocked) ...[
+                                        const SizedBox(height: 8),
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(5),
                                           child: LinearProgressIndicator(
@@ -450,16 +451,7 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                                 theme.accentColor),
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
-                                        Text(
-                                          '${(module.progress * 100).toInt()}% සම්පූර්ණයි',
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w900,
-                                            color: theme.accentColor.darken(0.15),
-                                          ),
-                                        ),
-                                      ] else ...[
+                                      ] else if (module.isLocked) ...[
                                         const SizedBox(height: 12),
                                         const Text(
                                           'අගුළු හැරිය යුතුය',
@@ -560,6 +552,9 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
               },
             ),
           ),
+        ],
+      ),
+    ),
         ],
       ),
     );

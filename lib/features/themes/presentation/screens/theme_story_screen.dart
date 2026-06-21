@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../models/theme_activity.dart';
+import '../widgets/theme_header_bar.dart';
 
 class ThemeStoryScreen extends StatefulWidget {
   final ThemeActivity activity;
@@ -45,11 +46,9 @@ class _ThemeStoryScreenState extends State<ThemeStoryScreen> {
 
     return Scaffold(
       backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: Text(widget.activity.title),
-        backgroundColor: Colors.orange,
-        foregroundColor: Colors.white,
-        centerTitle: true,
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: Colors.orange,
       ),
       body: Center(
         child: Container(
