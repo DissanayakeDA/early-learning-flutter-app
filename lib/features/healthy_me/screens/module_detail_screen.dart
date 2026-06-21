@@ -442,15 +442,6 @@ class _ActivityCardState extends State<_ActivityCard>
                             color: Colors.black87,
                           ),
                         ),
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.activity.description,
-                          style: TextStyle(
-                            fontSize: 13,
-                            color: Colors.grey.shade600,
-                            height: 1.3,
-                          ),
-                        ),
                       ],
                     ),
                   ),
