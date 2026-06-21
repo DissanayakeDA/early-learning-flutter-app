@@ -1,5 +1,6 @@
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../models/health_module.dart';
 import '../models/health_activity.dart';
 import 'activity_player_screen.dart';
@@ -48,8 +49,16 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
 
 
 
-  void _navigateToActivity(BuildContext context, HealthActivity activity, String langCode) {
-    Navigator.of(context).push(
+  void _navigateToActivity(BuildContext context, HealthActivity activity, String langCode) async {
+    // Force landscape before showing the screen
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
+    if (!context.mounted) return;
+
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => ActivityPlayerScreen(
           activity: activity,
@@ -142,9 +151,13 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                           color: Colors.white.withOpacity(0.2),
                           shape: BoxShape.circle,
                         ),
-                        child: Text(
-                          widget.module.icon,
-                          style: const TextStyle(fontSize: 64),
+                        child: SizedBox(
+                          width: 80,
+                          height: 80,
+                          child: Image.asset(
+                            'assets/icons/healthy_me/${widget.module.id}.png',
+                            fit: BoxFit.contain,
+                          ),
                         ),
                       ),
                       const SizedBox(height: 16),

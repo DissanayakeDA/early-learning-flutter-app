@@ -51,6 +51,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   bool? _isCorrectChoice;
   String _feedbackText = '';
   bool _showingChoiceVideo = false;
+  bool _isProcessingChoice = false;
 
   // Animation controllers
   late AnimationController _bounceController;
@@ -287,6 +288,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           _isCorrectChoice = null;
           _feedbackText = '';
           _audioProgress = 0.0;
+          _isProcessingChoice = false;
         });
         await _playPageAudio(_currentPageIndex);
       }
@@ -786,6 +788,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   void _selectChoice(int index, Map<String, dynamic> choice) async {
+    if (_isProcessingChoice) return;
+    setState(() { _isProcessingChoice = true; });
+
     await _audioPlayer.stop();
     if (_videoController != null && _isVideoInitialized) {
       await _videoController!.pause();
@@ -799,9 +804,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       _feedbackText = choice['feedback'] as String? ?? '';
       _isPlayingAudio = false;
       _audioProgress = 0.0;
-      if (choiceVideoExists) {
-        _showingChoiceVideo = true;
-      }
     });
 
     // Play correct pulse animation
@@ -818,11 +820,32 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       });
     }
 
-    await Future.delayed(const Duration(milliseconds: 100));
+    // Give child time to see the highlight and read the feedback text
+    // If incorrect, wait 2.5s to see the red highlight before video plays.
+    // If correct, wait 1.5s before video plays.
+    await Future.delayed(isCorrect ? const Duration(milliseconds: 1500) : const Duration(milliseconds: 2500));
+
+    if (!mounted) {
+      _isProcessingChoice = false;
+      return;
+    }
+
+    if (choiceVideoExists) {
+      setState(() {
+        _showingChoiceVideo = true;
+      });
+    }
+
     await _playChoiceAudio(index, _feedbackText);
 
     if (_isCorrectChoice == false) {
       _startIdleTimer();
+    }
+    
+    // If no choice video is played, reset processing flag immediately.
+    // Otherwise, _handleVideoCompleted will handle it.
+    if (!choiceVideoExists || !mounted) {
+      setState(() { _isProcessingChoice = false; });
     }
   }
 

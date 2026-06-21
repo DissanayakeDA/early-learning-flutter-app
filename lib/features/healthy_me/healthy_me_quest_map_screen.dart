@@ -250,6 +250,18 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
       'clean_surroundings': _ModuleTheme(
           bgColor: const Color(0xFFE8F5E9),
           accentColor: const Color(0xFF2E7D32)),
+      'sneeze_safe': _ModuleTheme(
+          bgColor: const Color(0xFFE0F7FA),
+          accentColor: const Color(0xFF00ACC1)),
+      'clean_belongings': _ModuleTheme(
+          bgColor: const Color(0xFFFFF3E0),
+          accentColor: const Color(0xFFFB8C00)),
+      'clean_room': _ModuleTheme(
+          bgColor: const Color(0xFFF3E5F5),
+          accentColor: const Color(0xFF8E24AA)),
+      'garbage_disposal': _ModuleTheme(
+          bgColor: const Color(0xFFFFEBEE),
+          accentColor: const Color(0xFFE53935)),
     };
 
     return Scaffold(
@@ -347,21 +359,13 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                               InkWell(
                                 onTap: () => _onModuleTap(module),
                                 borderRadius: BorderRadius.circular(24),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(12.0),
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Text(
-                                        module.icon,
-                                        style: TextStyle(
-                                          fontSize: 68,
-                                          color: module.isLocked
-                                              ? Colors.grey.withOpacity(0.2)
-                                              : null,
-                                        ),
-                                      ),
-                                    ],
+                                child: SizedBox.expand(
+                                  child: Image.asset(
+                                    'assets/icons/healthy_me/${module.id}.png',
+                                    fit: BoxFit.cover,
+                                    // Make it slightly transparent if locked
+                                    color: module.isLocked ? Colors.white.withValues(alpha: 0.3) : null,
+                                    colorBlendMode: module.isLocked ? BlendMode.modulate : null,
                                   ),
                                 ),
                               ),
