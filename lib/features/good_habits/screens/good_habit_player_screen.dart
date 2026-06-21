@@ -1,9 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/services/learning_progress_service.dart';
+import '../../../core/localization/localized_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
 import '../models/good_habit_model.dart';
+
+/// Which BrightSteps global domain each good habit rolls up into — hygiene/
+/// safety habits to Health & Safety, the rest to PSED (values). Mirrors the
+/// backend tracked-activity catalog.
+const Map<String, String> _habitDomains = {
+  'wash_hands_before_eat': LearningDomains.healthSafety,
+  'brushing': LearningDomains.healthSafety,
+  'use_dustbin': LearningDomains.healthSafety,
+  'crossing_road': LearningDomains.healthSafety,
+  'sleep_on_time': LearningDomains.healthSafety,
+  'arrange_toys': LearningDomains.psed,
+  'say_thankyou': LearningDomains.psed,
+  'requesting_for_toy': LearningDomains.psed,
+  'playing_with_friends': LearningDomains.psed,
+  'telling_truth': LearningDomains.psed,
+  'donot_waste': LearningDomains.psed,
+  'helping_parents': LearningDomains.psed,
+};
 
 /// Plays one "good habit" video and follows it with a tiny picture/word
 /// quiz, then lets the child move on to the next habit.
@@ -22,6 +42,10 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
   int? _selectedOption;
   bool _answeredCorrectly = false;
 
+  /// When the current habit started — reset per habit so the parent progress
+  /// dashboard gets per-habit time spent (not the whole-session total).
+  late DateTime _habitStartedAt;
+
   GoodHabitModel get _habit => goodHabits[_index];
   bool get _isLast => _index == goodHabits.length - 1;
 
@@ -29,12 +53,13 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
   void initState() {
     super.initState();
     _index = widget.initialIndex;
+    _habitStartedAt = DateTime.now();
     _loadVideo();
   }
 
   void _loadVideo() {
     _controller?.dispose();
-    final controller = VideoPlayerController.asset(_habit.videoPath);
+    final controller = VideoPlayerController.asset(_habit.videoPath.current);
     _controller = controller;
     controller
       ..initialize().then((_) {
@@ -72,6 +97,17 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
       _selectedOption = i;
       _answeredCorrectly = i == _habit.correctIndex;
     });
+    // A correct answer means the child grasped the habit — sync once to the
+    // teacher dashboard under the habit's domain.
+    if (_answeredCorrectly) {
+      recordLearningCompletion(
+        source: 'good_habits',
+        gameActivityId: _habit.id,
+        domainId: _habitDomains[_habit.id] ?? LearningDomains.psed,
+        title: _habit.title.of(context),
+        durationSeconds: DateTime.now().difference(_habitStartedAt).inSeconds,
+      );
+    }
   }
 
   void _goNext() {
@@ -84,6 +120,7 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
       _selectedOption = null;
       _answeredCorrectly = false;
     });
+    _habitStartedAt = DateTime.now();
     _loadVideo();
   }
 

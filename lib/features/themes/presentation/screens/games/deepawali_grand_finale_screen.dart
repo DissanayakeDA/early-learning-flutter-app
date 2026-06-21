@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 

@@ -2,11 +2,13 @@ import 'package:flutter/material.dart';
 
 class ScenarioGameWidget extends StatefulWidget {
   final Map<String, dynamic> gameData;
+  final String languageCode;
   final VoidCallback onCompleted;
 
   const ScenarioGameWidget({
     required this.gameData,
     required this.onCompleted,
+    this.languageCode = 'si',
     super.key,
   });
 
@@ -18,6 +20,84 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
   String? _selectedChoiceId;
   bool _answeredCorrectly = false;
   String? _feedback;
+  late String _resolvedQuestion;
+  late List<Map<String, dynamic>> _resolvedChoices;
+
+  @override
+  void initState() {
+    super.initState();
+    _initializeGame();
+  }
+
+  @override
+  void didUpdateWidget(covariant ScenarioGameWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.languageCode != oldWidget.languageCode ||
+        widget.gameData != oldWidget.gameData) {
+      _initializeGame();
+    }
+  }
+
+  void _initializeGame() {
+    _selectedChoiceId = null;
+    _answeredCorrectly = false;
+    _feedback = null;
+
+    final originalQuestion = widget.gameData['question'] as String;
+    final originalChoices =
+        List<Map<String, dynamic>>.from(widget.gameData['choices']);
+
+    if (widget.languageCode == 'ta' && widget.gameData['tamil'] != null) {
+      final tamilData = widget.gameData['tamil'] as Map<String, dynamic>;
+      _resolvedQuestion = tamilData['question'] as String? ?? originalQuestion;
+
+      final resolved = <Map<String, dynamic>>[];
+      if (tamilData['choices'] != null) {
+        final tamilChoices =
+            List<Map<String, dynamic>>.from(tamilData['choices']);
+        for (final orig in originalChoices) {
+          final tam = tamilChoices.firstWhere(
+            (c) => c['id'] == orig['id'],
+            orElse: () => <String, dynamic>{},
+          );
+          resolved.add({
+            ...orig,
+            'text': tam['text'] ?? orig['text'],
+            'feedback': tam['feedback'] ?? orig['feedback'],
+          });
+        }
+      } else {
+        resolved.addAll(originalChoices);
+      }
+      _resolvedChoices = resolved;
+    } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
+      final englishData = widget.gameData['english'] as Map<String, dynamic>;
+      _resolvedQuestion = englishData['question'] as String? ?? originalQuestion;
+
+      final resolved = <Map<String, dynamic>>[];
+      if (englishData['choices'] != null) {
+        final englishChoices =
+            List<Map<String, dynamic>>.from(englishData['choices']);
+        for (final orig in originalChoices) {
+          final eng = englishChoices.firstWhere(
+            (c) => c['id'] == orig['id'],
+            orElse: () => <String, dynamic>{},
+          );
+          resolved.add({
+            ...orig,
+            'text': eng['text'] ?? orig['text'],
+            'feedback': eng['feedback'] ?? orig['feedback'],
+          });
+        }
+      } else {
+        resolved.addAll(originalChoices);
+      }
+      _resolvedChoices = resolved;
+    } else {
+      _resolvedQuestion = originalQuestion;
+      _resolvedChoices = originalChoices;
+    }
+  }
 
   void _handleChoice(Map<String, dynamic> choice) {
     if (_answeredCorrectly) return;
@@ -37,8 +117,8 @@ class _ScenarioGameWidgetState extends State<ScenarioGameWidget> {
 
   @override
   Widget build(BuildContext context) {
-    final choices = List<Map<String, dynamic>>.from(widget.gameData['choices']);
-    final question = widget.gameData['question'] as String;
+    final choices = _resolvedChoices;
+    final question = _resolvedQuestion;
     final mainEmoji = widget.gameData['emoji'] as String? ?? '❓';
 
     return Center(

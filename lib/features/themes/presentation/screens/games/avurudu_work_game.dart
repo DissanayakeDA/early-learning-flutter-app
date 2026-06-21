@@ -1,4 +1,7 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -25,9 +28,14 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      final actualPath = path == 'audio/themes/avurudu_work_wrong.mp3'
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_work_wrong.mp3'
           ? 'audio/wrong.mp3'
-          : path;
+          : resolvedPath;
       await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -88,6 +96,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     // Shuffle columns independently to make it a puzzle
     _shuffledLeft = List.from(_leftItems)..shuffle();
     _shuffledRight = List.from(_rightItems)..shuffle();
@@ -122,6 +131,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     _audioPlayer.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -164,7 +174,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   void _onMatchFail(String itemLabel) {
     setState(() {
       _showError = true;
-      _errorMsg = '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!';
+      _errorMsg = ThemeLocalizer.translate('work_wrong', '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!');
     });
     _shakeCtrl.forward(from: 0);
     _playAudio('audio/themes/avurudu_work_wrong.mp3');
@@ -178,14 +188,14 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
 
   String get _speechText {
     if (_isCompleted)
-      return '🎉 පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!';
+      return ThemeLocalizer.translate('work_completed', '🎉 පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!');
     if (_showError) return _errorMsg;
 
     final remaining = _leftItems.length - _matches.length;
     if (remaining == 3)
-      return '🔗 වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්නකෝ (යා කරන්න)!';
-    if (remaining == 2) return '✨ විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා!';
-    if (remaining == 1) return '⭐ නියමයි! අන්තිම රූපයත් ගලපලා බලමු!';
+      return ThemeLocalizer.translate('work_rem3', '🔗 වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්නකෝ (යා කරන්න)!');
+    if (remaining == 2) return ThemeLocalizer.translate('work_rem2', '✨ විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා!');
+    if (remaining == 1) return ThemeLocalizer.translate('work_rem1', '⭐ නියමයි! අන්තිම රූපයත් ගලපලා බලමු!');
     return '';
   }
 
@@ -201,6 +211,20 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF0D47A1),
+      actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_work_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -293,7 +317,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                     Text(
                                       item['desc'] as String,
                                       style: TextStyle(
-                                        fontSize: 11,
+                                        fontSize: 10,
                                         color: isMatched
                                             ? Colors.white38
                                             : Colors.brown[500],
@@ -547,7 +571,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                               child: Text(
 _speechText,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   color: _showError
                                       ? Colors.red[800]

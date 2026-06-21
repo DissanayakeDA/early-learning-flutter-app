@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -220,6 +221,26 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFFC2185B), // Cute deep rose title color
+        actions: [
+          IconButton(
+            onPressed: () {
+              if (_isCompleted) {
+                _playAudio('audio/themes/avurudu_sweets_completed.mp3');
+              } else {
+                _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
+              }
+            },
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: 'නැවත අහන්න',
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         children: [

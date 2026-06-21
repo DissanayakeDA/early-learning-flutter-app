@@ -1,3 +1,5 @@
+import '../../../core/localization/localized_text.dart';
+
 class StoryModel {
   const StoryModel({
     required this.id,
@@ -10,25 +12,27 @@ class StoryModel {
     required this.speakAfterMe,
     required this.sceneDescriptions,
     required this.parentActivity,
+    this.vocabularyAudioPath,
+    this.speakAfterMeAudioPath,
+    this.parentActivityAudioPath,
     this.vocabularyVideoPath,
     this.speakAfterMeVideoPath,
   });
 
   final String id;
-  final String title;
-  final String theme;
+  final LocalizedText title;
+  final LocalizedText theme;
   final String? coverImagePath;
   final List<StoryScriptPage> scriptPages;
   final List<StoryVocabWord> vocabulary;
   final List<StoryPictureQuestion> questions;
-  final String speakAfterMe;
-  final List<String> sceneDescriptions;
-  final String parentActivity;
-
-  /// Video shown right after the vocabulary title page.
+  final LocalizedText speakAfterMe;
+  final List<LocalizedText> sceneDescriptions;
+  final LocalizedText parentActivity;
+  final LocalizedText? vocabularyAudioPath;
+  final LocalizedText? speakAfterMeAudioPath;
+  final LocalizedText? parentActivityAudioPath;
   final String? vocabularyVideoPath;
-
-  /// Video shown right after the "speak after me" page.
   final String? speakAfterMeVideoPath;
 }
 
@@ -39,9 +43,9 @@ class StoryScriptPage {
     this.audioPath,
   });
 
-  final String text;
+  final LocalizedText text;
   final String? imagePath;
-  final String? audioPath;
+  final LocalizedText? audioPath;
 }
 
 class StoryVocabWord {
@@ -51,7 +55,7 @@ class StoryVocabWord {
     this.meaning,
   });
 
-  final String word;
+  final LocalizedText word;
   final String? imagePath;
   final String? meaning;
 }
@@ -63,7 +67,7 @@ class StoryPictureQuestion {
     this.audioPath,
   });
 
-  final String question;
+  final LocalizedText question;
   final String? imagePath;
-  final String? audioPath;
+  final LocalizedText? audioPath;
 }

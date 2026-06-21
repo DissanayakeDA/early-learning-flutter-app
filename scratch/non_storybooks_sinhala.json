@@ -1,0 +1,56 @@
+{
+  "handwash_steps_sequence": {
+    "title": "ක්‍රියාකාරකම: අත් සෝදන පියවර 🧼",
+    "description": "නිවැරදිව අත් සෝදන පියවර පිළිවෙළට සකසන්න.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'steps': [\r\n            {\r\n              'id': 'step1',\r\n              'text': 'අත් දෙක වතුරෙන් තෙත් කර සබන් ගාන්න. 🧼',\r\n              'correctOrder': 0,\r\n            },\r\n            {\r\n              'id': 'step2',\r\n              'text': 'අත්ල සහ ඇඟිලි හොඳින් අතුල්ලන්න. 🖐️',\r\n              'correctOrder': 1,\r\n            },\r\n            {\r\n              'id': 'step3',\r\n              'text': 'නියපොතු සහ අත්වල පිටුපස පිරිසිදු කරන්න. ✨',\r\n              'correctOrder': 2,\r\n            },\r\n            {\r\n              'id': 'step4',\r\n              'text': 'පිරිසිදු ජලයෙන් අත් හොඳින් සෝදා හරින්න. 💦',\r\n              'correctOrder': 3,\r\n            },\r\n            {\r\n              'id': 'step5',\r\n              'text': 'පිරිසිදු තුවායකින් අත් පිසදා වේලන්න. 🧣',\r\n              'correctOrder': 4,\r\n            },\r\n          ]\r\n        }"
+  },
+  "brush_teeth_steps_sequence": {
+    "title": "ක්‍රියාකාරකම: දත් මදින පියවර 🪥",
+    "description": "නිවැරදිව දත් මදින පියවර පිළිවෙළට සකසන්න.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'steps': [\r\n            {\r\n              'id': 'step1',\r\n              'text': 'දත් බුරුසුවට දන්තාලේප ස්වල්පයක් දමන්න. 🪥',\r\n              'correctOrder': 0,\r\n            },\r\n            {\r\n              'id': 'step2',\r\n              'text': 'මුල් දත් සහ උඩ දත් රවුමට මදින්න. 😁',\r\n              'correctOrder': 1,\r\n            },\r\n            {\r\n              'id': 'step3',\r\n              'text': 'ඇතුල් පැත්තේ දත් සහ හක්ක හොඳින් මදින්න. 🦷',\r\n              'correctOrder': 2,\r\n            },\r\n            {\r\n              'id': 'step4',\r\n              'text': 'වතුරෙන් කට හොඳින් සෝදා හරින්න. 💦',\r\n              'correctOrder': 3,\r\n            },\r\n            {\r\n              'id': 'step5',\r\n              'text': 'දත් බුරුසුව සෝදා පිරිසිදු කර තබන්න. ✨',\r\n              'correctOrder': 4,\r\n            },\r\n          ]\r\n        }"
+  },
+  "healthy_food_sorting": {
+    "title": "ක්‍රියාකාරකම: ගුණදායක සහ අහිතකර ආහාර 🥦🍭",
+    "description": "ආහාර වර්ග ගුණදායක සහ අහිතකර ලෙස වෙන් කර කූඩයට දමන්න.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'categories': [\r\n            {\r\n              'id': 'healthy',\r\n              'name': 'ගුණදායක ආහාර 🥦',\r\n            },\r\n            {\r\n              'id': 'unhealthy',\r\n              'name': 'අහිතකර ආහාර 🍭',\r\n            },\r\n          ],\r\n          'items': [\r\n            {\r\n              'name': 'ඇපල් 🍎',\r\n              'emoji': '🍎',\r\n              'category': 'healthy',\r\n            },\r\n            {\r\n              'name': 'කැරට් 🥕',\r\n              'emoji': '🥕',\r\n              'category': 'healthy',\r\n            },\r\n            {\r\n              'name': 'එළකිරි 🥛',\r\n              'emoji': '🥛',\r\n              'category': 'healthy',\r\n            },\r\n            {\r\n              'name': 'මාළු 🐟',\r\n              'emoji': '🐟',\r\n              'category': 'healthy',\r\n            },\r\n            {\r\n              'name': 'ලොලිපොප් 🍭',\r\n              'emoji': '🍭',\r\n              'category': 'unhealthy',\r\n            },\r\n            {\r\n              'name': 'ඩෝනට් 🍩',\r\n              'emoji': '🍩',\r\n              'category': 'unhealthy',\r\n            },\r\n            {\r\n              'name': 'පැණි බීම 🥤',\r\n              'emoji': '🥤',\r\n              'category': 'unhealthy',\r\n            },\r\n            {\r\n              'name': 'රසකැවිලි 🍬',\r\n              'emoji': '🍬',\r\n              'category': 'unhealthy',\r\n            },\r\n          ]\r\n        }"
+  },
+  "good_manners_polite_words_scenario": {
+    "title": "ක්‍රියාකාරකම: සුහදශීලී සහ යහපත් වදන් 🤝",
+    "description": "මිතුරන් සමඟ කතා කරන විට භාවිත කළ යුතු හොඳ වදන් ඉගෙන ගන්න.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'emoji': '🤝🎁',\r\n          'question': 'ඔබේ යාළුවෙක් ඔබට ලස්සන සෙල්ලම් බඩුවක් සෙල්ලම් කිරීමට දුන්නොත් ඔබ පැවසිය යුත්තේ කුමක්ද?',\r\n          'choices': [\r\n            {\r\n              'id': 'rude',\r\n              'text': 'කිසිවක් නොකියා සෙල්ලම් බඩුව උදුරා ගැනීම 🤫',\r\n              'isCorrect': false,\r\n              'feedback': 'නැහැ පැටියෝ, එය අයහපත් හැසිරීමකි. අපි සැමවිටම කාරුණික විය යුතුය.',\r\n            },\r\n            {\r\n              'id': 'polite',\r\n              'text': 'ආදරයෙන් \"ස්තූතියි\" (Thank you) පැවසීම ❤️',\r\n              'isCorrect': true,\r\n              'feedback': 'නියමයි! යමෙකු උදව්වක් හෝ තෑග්ගක් දුන් විට සැමවිටම කෘතඥපූර්වකව ස්තූති කළ යුතුය.',\r\n            }\r\n          ]\r\n        }"
+  },
+  "good_manners_turn_taking_scenario": {
+    "title": "ක්‍රියාකාරකම: සෙල්ලම් කරන විට වාරය එනතෙක් සිටීම 🎡",
+    "description": "ක්‍රීඩා පිටියේදී අනෙක් මිතුරන්ට ගරු කරමින් සෙල්ලම් කිරීම.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'emoji': '🎡🚶',\r\n          'question': 'මිදුලේ ඇති ඔන්චිල්ලාවේ සෙල්ලම් කිරීමට තවත් ළමයින් පෙළ ගැසී සිටින විට ඔබ කළ යුත්තේ කුමක්ද?',\r\n          'choices': [\r\n            {\r\n              'id': 'push',\r\n              'text': 'පෙළ ගැසී සිටින ළමයින් තල්ලු කර පෙරමුණට යාම 😡',\r\n              'isCorrect': false,\r\n              'feedback': 'අපොයි නැහැ! එය අනතුරුදායක මෙන්ම අශෝභන හැසිරීමකි. යාළුවෝ තරහ වෙන්න පුළුවන්.',\r\n            },\r\n            {\r\n              'id': 'wait',\r\n              'text': 'පෝලිමේ සිට ඔබේ වාරය පැමිණෙන තෙක් ඉවසයෙන් බලා සිටීම 🚶',\r\n              'isCorrect': true,\r\n              'feedback': 'හරියටම හරි! සැමවිටම සෙල්ලම් කරන විට වාරය එනතෙක් (Turn-taking) බලා සිටිය යුතුය.',\r\n            }\r\n          ]\r\n        }"
+  },
+  "good_manners_respectful_meals_scenario": {
+    "title": "ක්‍රියාකාරකම: කෑම මේසයේ ගරුත්වය 🍽️",
+    "description": "කෑම කන වෙලාවට පිළිපැදිය යුතු හොඳ සිරිත් විරිත්.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'emoji': '🍽️🤫',\r\n          'question': 'කෑම මේසයේ වාඩි වී කෑම කන අතරතුර කතා කිරීමට අවශ්‍ය වුවහොත් ඔබ කළ යුත්තේ කුමක්ද?',\r\n          'choices': [\r\n            {\r\n              'id': 'talk_full',\r\n              'text': 'කට පුරා කෑම තබාගෙන ශබ්ද නගමින් කතා කිරීම 🗣️',\r\n              'isCorrect': false,\r\n              'feedback': 'භයානකයි! කටේ කෑම තිබියදී කතා කිරීමෙන් කෑම හුස්ම හිරවීමට හෝ අපිරිසිදු වීමට පුළුවන.',\r\n            },\r\n            {\r\n              'id': 'swallow_first',\r\n              'text': 'කටේ ඇති කෑම ගිල අවසන් වූ පසු සෙමින් කතා කිරීම 🤫',\r\n              'isCorrect': true,\r\n              'feedback': 'ඉතාමත් නිවැරදියි! සැමවිටම කෑම හපන අතරතුර කතා කිරීමෙන් වැළකී සිටිය යුතුය.',\r\n            }\r\n          ]\r\n        }"
+  },
+  "safe_home_objects_sorting": {
+    "title": "ක්‍රියාකාරකම: ආරක්ෂිත සහ අනතුරුදායක දේ 🧸🔪",
+    "description": "නිවසේ ඇති ද්‍රව්‍ය ආරක්ෂිත සහ අනතුරුදායක ලෙස වෙන් කර කූඩයට දමන්න.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'categories': [\r\n            {\r\n              'id': 'safe',\r\n              'name': 'සෙල්ලම් කිරීමට ආරක්ෂිතයි 🧸',\r\n            },\r\n            {\r\n              'id': 'danger',\r\n              'name': 'අනතුරුදායකයි / අල්ලන්න එපා ⚠️',\r\n            },\r\n          ],\r\n          'items': [\r\n            {\r\n              'name': 'සෙල්ලම් වලහා 🧸',\r\n              'emoji': '🧸',\r\n              'category': 'safe',\r\n            },\r\n            {\r\n              'name': 'සෙල්ලම් ගඩොල් 🧱',\r\n              'emoji': '🧱',\r\n              'category': 'safe',\r\n            },\r\n            {\r\n              'name': 'බෝලය ⚽',\r\n              'emoji': '⚽',\r\n              'category': 'safe',\r\n            },\r\n            {\r\n              'name': 'පිහිය 🔪',\r\n              'emoji': '🔪',\r\n              'category': 'danger',\r\n            },\r\n            {\r\n              'name': 'කතුර ✂️',\r\n              'emoji': '✂️',\r\n              'category': 'danger',\r\n            },\r\n            {\r\n              'name': 'ගිනිපෙට්ටිය 🔥',\r\n              'emoji': '🔥',\r\n              'category': 'danger',\r\n            },\r\n          ]\r\n        }"
+  },
+  "electricity_safety_scenario": {
+    "title": "ක්‍රියාකාරකම: විදුලි උපකරණ සහ ආරක්ෂාව ⚡",
+    "description": "විදුලි උපකරණ ආරක්ෂිතව හැසිරවීම ඉගෙන ගන්න.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'emoji': '⚡🔌',\r\n          'question': 'ඔබේ දෑත් තෙතමනය සහිතව තිබෙන විට විදුලි ස්විචයක් ක්‍රියාත්මක කිරීමට අවශ්‍ය වුවහොත් ඔබ කළ යුත්තේ කුමක්ද?',\r\n          'choices': [\r\n            {\r\n              'id': 'wet',\r\n              'text': 'එලෙසම තෙත අතින් ස්විචය ක්‍රියාත්මක කිරීම 🔌',\r\n              'isCorrect': false,\r\n              'feedback': 'භයානකයි! තෙත අතින් විදුලි උපකරණ ඇල්ලුවහොත් විදුලි සැර වැදීමට (Current) පුළුවන.',\r\n            },\r\n            {\r\n              'id': 'dry',\r\n              'text': 'තුවායෙන් අත් හොඳින් වියලා ගෙන ස්විචය ක්‍රියාත්මක කිරීම 🧣',\r\n              'isCorrect': true,\r\n              'feedback': 'හරියටම හරි! සැමවිටම වියලි දෑතින් පමණක් විදුලි ස්විච ක්‍රියාත්මක කළ යුතුය.',\r\n            }\r\n          ]\r\n        }"
+  },
+  "stranger_safety_scenario": {
+    "title": "ක්‍රියාකාරකම: නාඳුනන අයගෙන් ආරක්ෂා වෙමු 🚫",
+    "description": "නාඳුනන පුද්ගලයින් මුණගැසුණු විට ආරක්ෂා විය යුතු ආකාරය ඉගෙන ගන්න.",
+    "voicePrompt": "පැටියෝ",
+    "gameDataRaw": "{'emoji': '🚫🍬',\r\n          'question': 'පාරේ සිටින නාඳුනන කෙනෙක් ඔබට රසවත් චොක්ලට් එකක් දී ඔවුන් සමඟ එන්නැයි පැවසුවහොත් ඔබ කළ යුත්තේ කුමක්ද?',\r\n          'choices': [\r\n            {\r\n              'id': 'accept',\r\n              'text': 'සතුටින් චොක්ලට් එක ගෙන ඔවුන් සමඟ යාම 🍫',\r\n              'isCorrect': false,\r\n              'feedback': 'අපොයි නැහැ! කිසිවිටකත් නාඳුනන අයගෙන් කෑම වර්ග නොගත යුතු අතර ඔවුන් සමඟ නොයා යුතුය.',\r\n            },\r\n            {\r\n              'id': 'refuse',\r\n              'text': 'එපා යැයි පවසා වහාම අම්මා හෝ තාත්තා ළඟට දිව යාම 🏃‍♂️',\r\n              'isCorrect': true,\r\n              'feedback': 'නියමයි! නාඳුනන අයගෙන් ඈත් වී වහාම දෙමාපියන්ට හෝ ගුරුවරුන්ට පැවසිය යුතුය.',\r\n            }\r\n          ]\r\n        }"
+  }
+}

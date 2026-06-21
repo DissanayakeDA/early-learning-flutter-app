@@ -1,5 +1,8 @@
-import 'dart:math';
+﻿import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -24,9 +27,14 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      final actualPath = path == 'audio/themes/avurudu_moon_wrong.mp3'
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_moon_wrong.mp3'
           ? 'audio/wrong.mp3'
-          : path;
+          : resolvedPath;
       await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -78,6 +86,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _playAudio('audio/themes/avurudu_moon_prompt.mp3');
     });
@@ -141,6 +150,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     _brainBounceController.dispose();
     _successController.dispose();
     _audioPlayer.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -270,6 +280,20 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: Colors.white,
+      actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_moon_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -423,7 +447,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                           child: const Text(
                                             'තට්ටු කරන්න',
                                             style: TextStyle(
-                                              fontSize: 11,
+                                              fontSize: 10,
                                               fontWeight: FontWeight.bold,
                                               color: Color(0xFF1A237E),
                                             ),
@@ -475,7 +499,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 13,
+                                            fontSize: 10,
                                           ),
                                         ),
                                       ],
@@ -683,7 +707,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                 child: Text(
 _speechText,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: _showError
                                         ? Colors.red[800]

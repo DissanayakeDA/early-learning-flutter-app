@@ -4,6 +4,7 @@ import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 
 class SoundQuestion {
   final String textToSpeak;

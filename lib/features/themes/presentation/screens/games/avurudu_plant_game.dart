@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -293,6 +294,30 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF1B5E20), // Deep garden green
+        actions: [
+          IconButton(
+            onPressed: () {
+              if (_currentStep == 1) {
+                _playAudio('audio/themes/avurudu_plant_prompt.mp3');
+              } else if (_currentStep == 2) {
+                _playAudio('audio/themes/avurudu_plant_choose_plant.mp3');
+              } else if (_currentStep == 3) {
+                _playAudio('audio/themes/avurudu_plant_choose_tool.mp3');
+              } else if (_currentStep == 4) {
+                _playAudio('audio/themes/avurudu_plant_completed.mp3');
+              }
+            },
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: 'නැවත අහන්න',
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         children: [

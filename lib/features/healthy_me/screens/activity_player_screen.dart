@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/services/learning_progress_service.dart';
 import '../models/health_activity.dart';
 import '../widgets/completion_celebration.dart';
 import '../widgets/sequence_game_widget.dart';
@@ -25,6 +26,10 @@ class ActivityPlayerScreen extends StatefulWidget {
 class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
   bool _showCelebration = false;
 
+  /// When the child opened this activity — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _onGameFinished() {
     setState(() {
       _showCelebration = true;
@@ -38,18 +43,21 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
       case HealthGameType.sequence:
         gameWidget = SequenceGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
       case HealthGameType.sorting:
         gameWidget = SortingGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
       case HealthGameType.scenario:
         gameWidget = ScenarioGameWidget(
           gameData: widget.activity.gameData,
+          languageCode: widget.languageCode,
           onCompleted: _onGameFinished,
         );
         break;
@@ -65,11 +73,15 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
 
     final String resolvedTitle = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
         ? widget.activity.gameData['tamil']['title'] as String? ?? widget.activity.title
-        : widget.activity.title;
+        : widget.languageCode == 'en' && widget.activity.gameData['english'] != null
+            ? widget.activity.gameData['english']['title'] as String? ?? widget.activity.title
+            : widget.activity.title;
 
     final String resolvedVoicePrompt = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
         ? widget.activity.gameData['tamil']['voicePrompt'] as String? ?? widget.activity.voicePrompt
-        : widget.activity.voicePrompt;
+        : widget.languageCode == 'en' && widget.activity.gameData['english'] != null
+            ? widget.activity.gameData['english']['voicePrompt'] as String? ?? widget.activity.voicePrompt
+            : widget.activity.voicePrompt;
 
     return Scaffold(
       appBar: AppBar(
@@ -148,6 +160,15 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
               child: CompletionCelebration(
                 onNext: () {
                   widget.activity.isCompleted = true;
+                  // Sync to the teacher dashboard (Health, Safety & Self-Care).
+                  recordLearningCompletion(
+                    source: 'healthy_me',
+                    gameActivityId: widget.activity.id,
+                    domainId: LearningDomains.healthSafety,
+                    title: widget.activity.title,
+                    durationSeconds:
+                        DateTime.now().difference(_startedAt).inSeconds,
+                  );
                   widget.onCompleted();
                   Navigator.of(context).pop();
                 },

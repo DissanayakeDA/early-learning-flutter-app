@@ -14,7 +14,7 @@ class VesakGrandFinaleScreen extends StatefulWidget {
 
 class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
     with TickerProviderStateMixin {
-  static const _badges = [
+  static final _badges = [
     {'emoji': '🪔', 'label': 'පහන්', 'color': Color(0xFFE63946)},
     {'emoji': '🪷', 'label': 'මල්', 'color': Color(0xFF2A9D8F)},
     {'emoji': '🎶', 'label': 'ගීත', 'color': Color(0xFFFFD166)},
