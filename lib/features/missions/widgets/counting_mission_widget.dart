@@ -5,6 +5,7 @@ import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 // ─────────────────────────────────────────────
 // Theme-specific item data
@@ -127,13 +128,13 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget>
         _targetCount = 3;
         _totalItems = 4;
         _items = const [
-          _CountItem('🖼️', 'පින්තූර'),
-          _CountItem('🖼️', 'පින්තූර'),
-          _CountItem('🖼️', 'පින්තූර'),
-          _CountItem('🖼️', 'පින්තූර'),
+          _CountItem('🎈', 'බැලුන්'),
+          _CountItem('🎈', 'බැලුන්'),
+          _CountItem('🎈', 'බැලුන්'),
+          _CountItem('🎈', 'බැලුන්'),
         ];
         _audioPromptPath = 'audio/fairy_count_mission.mp3';
-        _instructionText = 'ගෙදර පින්තූර ගණන් කරමු 🏠\nපින්තූර ඔබලා ගණන් කරන්න!';
+        _instructionText = 'ගෙදර බැලුන් ගණන් කරමු 🏠\nබැලුන් ඔබලා ගණන් කරන්න!';
         _nextMissionType = 'sorting_game';
     }
   }
@@ -298,22 +299,16 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget>
     final isMarket = widget.mission.themeId == 'THEME_MARKET';
     final isDark = isSchool || isVillage;
 
-    return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(c.bgImagePath),
-          fit: BoxFit.cover,
-          alignment: isMarket ? const Alignment(0, 0.4) : Alignment.center,
-        ),
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Column(
         children: [
           // ── Gradient overlay at top (for readability)
           Container(
-            height: 8,
+            height: 120,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [c.bgStart.withValues(alpha: 0.6), Colors.transparent],
+                colors: [c.bgStart.withValues(alpha: 0.8), Colors.transparent],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
@@ -321,55 +316,57 @@ class _CountingMissionWidgetState extends State<CountingMissionWidget>
           ),
 
           // ── INSTRUCTION CARD
-          MissionInstructionCard(
-            themeId: widget.mission.themeId,
-            text: _instructionText,
-            onPlayAudio: _playPrompt,
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: _playPrompt,
+            ),
           ),
 
           const Spacer(),
 
-          // ── COUNTING ITEMS PANEL (frosted glass bottom panel)
-          ClipRRect(
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
-                decoration: BoxDecoration(
-                  color: c.panelBg,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(40)),
-                  border: Border(
-                    top: BorderSide(color: c.panelBorder, width: 2.5),
-                  ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: c.panelBorder.withValues(alpha: 0.2),
-                      blurRadius: 20,
-                      offset: const Offset(0, -5),
-                    ),
-                  ],
-                ),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Count progress indicator
-                    _buildCountProgress(selectedCount, isDark, c),
-                    const SizedBox(height: 12),
-
-                    // Item grid
-                    Wrap(
-                      spacing: 12,
-                      runSpacing: 12,
-                      alignment: WrapAlignment.center,
-                      children: List.generate(_totalItems, (index) {
-                        return _buildItemTile(index, c, isDark);
-                      }),
-                    ),
-                  ],
-                ),
+          // ── COUNTING ITEMS PANEL (Solid Cartoon Board)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+            decoration: BoxDecoration(
+              color: c.panelBg, // Solid color now, not translucent
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: c.panelBorder, 
+                width: 6, // Thick cartoon border
               ),
+              boxShadow: [
+                BoxShadow(
+                  color: c.panelBorder.withValues(alpha: 0.5), // Hard shadow
+                  offset: const Offset(0, 8),
+                ),
+                const BoxShadow(
+                  color: Colors.black26, // Soft drop shadow below
+                  blurRadius: 10,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Count progress indicator
+                _buildCountProgress(selectedCount, isDark, c),
+                const SizedBox(height: 20),
+
+                // Item grid
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 16,
+                  alignment: WrapAlignment.center,
+                  children: List.generate(_totalItems, (index) {
+                    return _buildItemTile(index, c, isDark);
+                  }),
+                ),
+              ],
             ),
           ),
         ],

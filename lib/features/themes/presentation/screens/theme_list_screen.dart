@@ -19,24 +19,9 @@ class ThemeListScreen extends StatelessWidget {
         children: [
           // Elegant gradient background
           Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFFFF8F0),
-                    Color(0xFFFFF0D6),
-                    Color(0xFFFFE7D1),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Subtle sparkles overlay
-          Positioned.fill(
-            child: CustomPaint(
-              painter: SparklesPainter(),
+            child: Image.asset(
+              'assets/images/background/main_bg.jpg',
+              fit: BoxFit.cover,
             ),
           ),
           Column(
@@ -287,7 +272,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xFF370617),
-                            fontSize: 13,
+                            fontSize: 16,
                             fontWeight: FontWeight.w900,
                             height: 1.15,
                           ),

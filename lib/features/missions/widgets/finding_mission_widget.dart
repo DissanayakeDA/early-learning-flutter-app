@@ -5,6 +5,7 @@ import 'package:audioplayers/audioplayers.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 class HiddenItem {
   final String id;
@@ -236,15 +237,21 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
     final isMarket = widget.mission.themeId == 'THEME_MARKET';
-    return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(_backgroundImage),
-          fit: BoxFit.cover,
-        ),
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Stack(
         children: [
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
           if (isSchool)
             const Positioned(
               right: 30,

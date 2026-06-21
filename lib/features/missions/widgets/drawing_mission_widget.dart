@@ -7,6 +7,7 @@ import '../../../core/models/mission_model.dart';
 
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 class DrawingMissionWidget extends StatefulWidget {
   final MissionModel mission;
@@ -203,172 +204,187 @@ class _DrawingMissionWidgetState extends State<DrawingMissionWidget> {
     final isSchool = widget.mission.themeId == 'THEME_SCHOOL';
     final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
     final isMarket = widget.mission.themeId == 'THEME_MARKET';
-    return Container(
-      decoration: BoxDecoration(
-        gradient: isVillage ? LinearGradient(
-          colors: [Colors.green.shade900, Colors.teal.shade800, Colors.green.shade700],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ) : isSchool ? LinearGradient(
-          colors: [Colors.purple.shade900, Colors.pink.shade900],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ) : isMarket ? LinearGradient(
-          colors: [Colors.deepOrange.shade900, Colors.amber.shade900],
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ) : null,
-        color: (!isSchool && !isVillage && !isMarket) ? const Color(0xFFF3E5F5) : null,
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Column(
         children: [
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
           // Instruction card with voice
-          MissionInstructionCard(
-            themeId: widget.mission.themeId,
-            text: widget.mission.themeId == 'THEME_SCHOOL'
-                ? 'ගුරුතුමිය දෙන ලද නිර්මාණය ඇඳීමු 🏫\nඔබේ කල්පනාව භාවිතා කරන්න!'
-                : widget.mission.themeId == 'THEME_VILLAGE'
-                    ? 'ගමේ ස්වභාව සෞන්දර්යය ඇඳිමු 🌳\nඔබේ කල්පනාව භාවිතා කරන්න!'
-                    : widget.mission.themeId == 'THEME_MARKET'
-                        ? 'ගොවිපොළේ ශාකාහාර ඇඳීමු 🏪\nඔබේ කල්පනාව භාවිතා කරන්න!'
-                        : 'ඔයාගේ ලස්සන ගෙදර පාට පාටින් ඇඳින්න 🏠',
-            onPlayAudio: () {
-              final path = widget.mission.themeId == 'THEME_SCHOOL'
-                  ? 'audio/fairy_draw_school.mp3'
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: widget.mission.themeId == 'THEME_SCHOOL'
+                  ? 'ගුරුතුමිය දෙන ලද නිර්මාණය ඇඳීමු 🏫\nඔබේ කල්පනාව භාවිතා කරන්න!'
                   : widget.mission.themeId == 'THEME_VILLAGE'
-                      ? 'audio/fairy_draw_village.mp3'
+                      ? 'ගමේ ස්වභාව සෞන්දර්යය ඇඳිමු 🌳\nඔබේ කල්පනාව භාවිතා කරන්න!'
                       : widget.mission.themeId == 'THEME_MARKET'
-                          ? 'audio/fairy_draw_market.mp3'
-                          : 'audio/fairy_draw_home.mp3';
-              AudioPlayer().play(AssetSource(path));
-            },
+                          ? 'ගොවිපොළේ ශාකාහාර ඇඳීමු 🏪\nඔබේ කල්පනාව භාවිතා කරන්න!'
+                          : 'ඔයාගේ ලස්සන ගෙදර පාට පාටින් ඇඳින්න 🏠',
+              onPlayAudio: () {
+                final path = widget.mission.themeId == 'THEME_SCHOOL'
+                    ? 'audio/fairy_draw_school.mp3'
+                    : widget.mission.themeId == 'THEME_VILLAGE'
+                        ? 'audio/fairy_draw_village.mp3'
+                        : widget.mission.themeId == 'THEME_MARKET'
+                            ? 'audio/fairy_draw_market.mp3'
+                            : 'audio/fairy_draw_home.mp3';
+                AudioPlayer().play(AssetSource(path));
+              },
+            ),
           ),
           // Drawing Canvas - Expanded to take more space
           Expanded(
-            child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 15, offset: Offset(0, 8))],
-                border: Border.all(color: Colors.grey.shade300, width: 2),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(22),
-                child: Stack(
-                  children: [
-                    // Hint outline of a house, bag or fruit basket
-                    Center(
-                      child: isMarket
-                          ? const Opacity(
-                              opacity: 0.12,
-                              child: Stack(
-                                children: [
-                                  Positioned(top: 40, left: 40, child: Text('🍎', style: TextStyle(fontSize: 80))),
-                                  Positioned(top: 60, right: 40, child: Text('🍌', style: TextStyle(fontSize: 90))),
-                                  Positioned(top: 200, left: 60, child: Text('🥕', style: TextStyle(fontSize: 100))),
-                                  Positioned(top: 220, right: 60, child: Text('🍇', style: TextStyle(fontSize: 85))),
-                                  Positioned(bottom: 50, left: 50, child: Text('🍆', style: TextStyle(fontSize: 90))),
-                                  Positioned(bottom: 70, right: 50, child: Text('🍉', style: TextStyle(fontSize: 95))),
-                                ],
+            child: Transform.translate(
+              offset: const Offset(0, -50),
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(32),
+                  boxShadow: const [BoxShadow(color: Colors.black26, blurRadius: 15, offset: Offset(0, 8))],
+                  border: Border.all(color: Colors.amberAccent.shade400, width: 6),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(26),
+                  child: Stack(
+                    children: [
+                      // Hint outline of a house, bag or fruit basket
+                      Center(
+                        child: isMarket
+                            ? const Opacity(
+                                opacity: 0.12,
+                                child: Stack(
+                                  children: [
+                                    Positioned(top: 40, left: 40, child: Text('🍎', style: TextStyle(fontSize: 80))),
+                                    Positioned(top: 60, right: 40, child: Text('🍌', style: TextStyle(fontSize: 90))),
+                                    Positioned(top: 200, left: 60, child: Text('🥕', style: TextStyle(fontSize: 100))),
+                                    Positioned(top: 220, right: 60, child: Text('🍇', style: TextStyle(fontSize: 85))),
+                                    Positioned(bottom: 50, left: 50, child: Text('🍆', style: TextStyle(fontSize: 90))),
+                                    Positioned(bottom: 70, right: 50, child: Text('🍉', style: TextStyle(fontSize: 95))),
+                                  ],
+                                ),
+                              )
+                            : Icon(
+                                isVillage ? Icons.cottage_rounded : (isSchool ? Icons.backpack_outlined : Icons.home_outlined), 
+                                size: 250, 
+                                color: Colors.grey.shade100,
                               ),
-                            )
-                          : Icon(
-                              isVillage ? Icons.cottage_rounded : (isSchool ? Icons.backpack_outlined : Icons.home_outlined), 
-                              size: 250, 
-                              color: Colors.grey.shade100,
-                            ),
-                    ),
-                    
-                    // Canvas strictly clipped to bounds
-                    GestureDetector(
-                      onPanStart: _onPanStart,
-                      onPanUpdate: _onPanUpdate,
-                      onPanEnd: _onPanEnd,
-                      child: Container(
-                        color: Colors.transparent, // Ensures taps are registered everywhere
-                        width: double.infinity,
-                        height: double.infinity,
-                        child: CustomPaint(
-                          painter: DrawingPainter(points: _points),
-                          size: Size.infinite,
+                      ),
+                      
+                      // Canvas strictly clipped to bounds
+                      GestureDetector(
+                        onPanStart: _onPanStart,
+                        onPanUpdate: _onPanUpdate,
+                        onPanEnd: _onPanEnd,
+                        child: Container(
+                          color: Colors.transparent, // Ensures taps are registered everywhere
+                          width: double.infinity,
+                          height: double.infinity,
+                          child: CustomPaint(
+                            painter: DrawingPainter(points: _points),
+                            size: Size.infinite,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
           
-          // Actions Palette
+          // Actions Palette (Solid Cartoon Board)
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0),
+            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 20.0),
             decoration: BoxDecoration(
-              color: isSchool ? Colors.black.withValues(alpha: 0.4) : Colors.white.withValues(alpha: 0.5),
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(30)),
+              color: isSchool ? const Color(0xFFE0F2F1) : const Color(0xFFFFF8E1),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(40)),
+              border: Border.all(
+                color: isSchool ? const Color(0xFF00796B) : const Color(0xFF8D6E63),
+                width: 6,
+              ),
+              boxShadow: const [
+                BoxShadow(
+                  color: Colors.black26, 
+                  blurRadius: 15, 
+                  offset: Offset(0, -5),
+                ),
+              ],
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: [
-                // Pen Button
-                IconButton(
-                  onPressed: () => setState(() => _mode = DrawingMode.pen),
-                  icon: Icon(Icons.edit_rounded, color: _mode == DrawingMode.pen ? _selectedColor : Colors.grey.shade600, size: 28),
-                ),
-                
-                // Highlight Button
-                IconButton(
-                  onPressed: () => setState(() => _mode = DrawingMode.highlight),
-                  icon: Icon(Icons.border_color_rounded, color: _mode == DrawingMode.highlight ? _selectedColor : Colors.grey.shade600, size: 28),
-                ),
-                
-                // Brush (Painting) Button
-                IconButton(
-                  onPressed: () => setState(() => _mode = DrawingMode.brush),
-                  icon: Icon(Icons.brush_rounded, color: _mode == DrawingMode.brush ? _selectedColor : Colors.grey.shade600, size: 28),
-                ),
-                
-                // Eraser Button (custom rubber look)
-                GestureDetector(
-                  onTap: () => setState(() => _mode = DrawingMode.eraser),
-                  child: Container(
-                    width: 32,
-                    height: 20,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      gradient: const LinearGradient(colors: [Colors.pinkAccent, Colors.lightBlueAccent], stops: [0.6, 0.6]),
-                      border: Border.all(color: _mode == DrawingMode.eraser ? Colors.deepPurple : Colors.grey.shade600, width: 2),
-                      boxShadow: _mode == DrawingMode.eraser ? [const BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))] : null,
+            child: SafeArea(
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  // Pen Button
+                  IconButton(
+                    onPressed: () => setState(() => _mode = DrawingMode.pen),
+                    icon: Icon(Icons.edit_rounded, color: _mode == DrawingMode.pen ? _selectedColor : Colors.grey.shade600, size: 28),
+                  ),
+                  
+                  // Highlight Button
+                  IconButton(
+                    onPressed: () => setState(() => _mode = DrawingMode.highlight),
+                    icon: Icon(Icons.border_color_rounded, color: _mode == DrawingMode.highlight ? _selectedColor : Colors.grey.shade600, size: 28),
+                  ),
+                  
+                  // Brush (Painting) Button
+                  IconButton(
+                    onPressed: () => setState(() => _mode = DrawingMode.brush),
+                    icon: Icon(Icons.brush_rounded, color: _mode == DrawingMode.brush ? _selectedColor : Colors.grey.shade600, size: 28),
+                  ),
+                  
+                  // Eraser Button (custom rubber look)
+                  GestureDetector(
+                    onTap: () => setState(() => _mode = DrawingMode.eraser),
+                    child: Container(
+                      width: 32,
+                      height: 20,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        gradient: const LinearGradient(colors: [Colors.pinkAccent, Colors.lightBlueAccent], stops: [0.6, 0.6]),
+                        border: Border.all(color: _mode == DrawingMode.eraser ? Colors.deepPurple : Colors.grey.shade600, width: 2),
+                        boxShadow: _mode == DrawingMode.eraser ? [const BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))] : null,
+                      ),
                     ),
                   ),
-                ),
-                
-                // Color Palette Button
-                FloatingActionButton(
-                  heroTag: 'colorBtn',
-                  mini: true,
-                  backgroundColor: _mode == DrawingMode.eraser ? Colors.grey.shade300 : _selectedColor,
-                  onPressed: _showColorPicker,
-                  child: Icon(Icons.palette_rounded, color: _mode == DrawingMode.eraser ? Colors.grey.shade600 : Colors.white, size: 24),
-                ),
-                
-                // Done Button
-                ElevatedButton.icon(
-                  onPressed: _finishDrawing,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.green,
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                    elevation: 5,
+                  
+                  // Color Palette Button
+                  FloatingActionButton(
+                    heroTag: 'colorBtn',
+                    mini: true,
+                    backgroundColor: _mode == DrawingMode.eraser ? Colors.grey.shade300 : _selectedColor,
+                    onPressed: _showColorPicker,
+                    child: Icon(Icons.palette_rounded, color: _mode == DrawingMode.eraser ? Colors.grey.shade600 : Colors.white, size: 24),
                   ),
-                  icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 24),
-                  label: const Text(
-                    "ඉවරයි",
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
-                  ),
-                )
-              ],
+                  
+                  // Done Button
+                  ElevatedButton.icon(
+                    onPressed: _finishDrawing,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.green,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
+                      elevation: 5,
+                    ),
+                    icon: const Icon(Icons.check_circle_rounded, color: Colors.white, size: 24),
+                    label: const Text(
+                      "ඉවරයි",
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                    ),
+                  )
+                ],
+              ),
             ),
           ),
         ],
