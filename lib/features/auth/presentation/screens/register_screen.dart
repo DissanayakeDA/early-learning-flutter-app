@@ -62,7 +62,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => _loading = true);
     try {
-      final ageText = _childAge.text.trim();
+      // Age is required and already validated by the form above.
       final result = await widget.authService.registerParent(
         parentName: _parentName.text,
         email: _email.text,
@@ -71,7 +71,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         childName: _childName.text,
         childNickname: _childNickname.text,
         childGender: _gender!,
-        childAge: ageText.isEmpty ? null : int.tryParse(ageText),
+        childAge: int.parse(_childAge.text.trim()),
         gradeLevel: 'NURSERY',
         instituteId: _instituteId,
         studentId: _instituteId == null ? null : _childStudentId.text,
@@ -214,14 +214,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     const SizedBox(height: 14),
                     KidTextField(
                       controller: _childAge,
-                      label: 'Age (optional)',
+                      label: 'Age  •  වයස',
                       icon: Icons.cake_rounded,
                       keyboardType: TextInputType.number,
                       textInputAction: TextInputAction.done,
                       onFieldSubmitted: (_) => _submit(),
                       validator: (v) {
                         final t = v?.trim() ?? '';
-                        if (t.isEmpty) return null;
+                        if (t.isEmpty) return 'දරුවාගේ වයස ඇතුළත් කරන්න';
                         final age = int.tryParse(t);
                         if (age == null || age < 0 || age > 18) {
                           return 'වයස 0–18 අතර විය යුතුය';

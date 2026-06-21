@@ -34,8 +34,15 @@ class MathService {
   }
 
   /// POST /math/progress/:childId/complete
-  Future<void> completeActivity(String childId, String activityId) async {
-    await _post('/math/progress/$childId/complete', {'activityId': activityId});
+  Future<void> completeActivity(
+    String childId,
+    String activityId, {
+    int? durationSeconds,
+  }) async {
+    await _post('/math/progress/$childId/complete', {
+      'activityId': activityId,
+      if (durationSeconds != null) 'durationSeconds': durationSeconds,
+    });
   }
 
   // ── Internals ────────────────────────────────────────────────────────────
