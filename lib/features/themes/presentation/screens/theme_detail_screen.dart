@@ -9,6 +9,7 @@ import 'theme_game_screen.dart';
 import 'avurudu_node_painters.dart';
 import 'games/avurudu_game_resolver.dart';
 import 'fairy_guide.dart';
+import '../widgets/theme_header_bar.dart';
 
 class ThemeDetailScreen extends ConsumerStatefulWidget {
   final ThemeModule module;
@@ -92,39 +93,21 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
     final firstIncompleteIndex =
         widget.module.activities.indexWhere((a) => !a.isCompleted);
 
+    final currentLanguage = ref.watch(languageControllerProvider);
+    final isTamil = currentLanguage.languageCode == AppLanguage.tamil.code;
+    final isEnglish = currentLanguage.languageCode == AppLanguage.english.code;
+    final appBarTitle = isEnglish
+        ? widget.module.title
+        : isTamil && widget.module.tamilTitle != null
+            ? widget.module.tamilTitle!
+            : widget.module.sinhalaTitle;
+
     return Scaffold(
+      extendBodyBehindAppBar: true,
       backgroundColor: colors.scaffoldBg,
-      appBar: AppBar(
-        title: Text(
-          widget.module.sinhalaTitle,
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            fontSize: 22,
-            color: colors.appBarFg,
-            letterSpacing: 0.5,
-            shadows: const [
-              Shadow(
-                color: Colors.black26,
-                blurRadius: 4,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: colors.appBarBg,
-        foregroundColor: colors.appBarFg,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: colors.progressCardBorder.withOpacity(0.4),
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
+      appBar: ThemeAppBar(
+        title: appBarTitle,
+        themeColor: colors.appBarBg,
       ),
       body: Stack(
         children: [
@@ -152,7 +135,9 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                 padding: const EdgeInsets.fromLTRB(16.0, 95.0, 16.0, 40.0),
                 itemCount: widget.module.activities.length,
                 itemBuilder: (context, index) {
-                  final activity = widget.module.activities[index];
+                  final baseActivity = widget.module.activities[index];
+                  final appLang = AppLanguage.fromCode(currentLanguage.languageCode);
+                  final activity = baseActivity.copyWithLocalizedStrings(appLang);
                   final isLeft = index % 2 == 0;
 
                   return Column(
@@ -167,7 +152,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                             right: !isLeft ? 16.0 : 0.0,
                           ),
                           child: GestureDetector(
-                            onTap: () => _showLanguageSelectionDialog(context, activity),
+                            onTap: () => _navigateToGame(context, activity),
                             child: SizedBox(
                               width: 140,
                               child: Column(
@@ -348,91 +333,8 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
             ),
           ),
 
-          // Fairy guide overlay
-          const Positioned(
-            bottom: 30,
-            right: 20,
-            child: FairyGuide(),
-          ),
 
-          // Top glassmorphic progress overlay
-          Positioned(
-            top: 10,
-            left: 20,
-            right: 20,
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(24),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: colors.progressCardBg.withOpacity(0.82),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: colors.progressCardBorder.withOpacity(0.4),
-                      width: 1.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.progressVal.withOpacity(0.1),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      )
-                    ],
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(
-                            'අවසන් කළ චාරිත්‍ර',
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w800,
-                              color: colors.progressText,
-                            ),
-                          ),
-                          Text(
-                            '$completedCount / ${widget.module.activities.length}',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.w900,
-                              color: colors.progressText,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: colors.progressVal.withOpacity(0.2),
-                              blurRadius: 4,
-                              spreadRadius: 1,
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: LinearProgressIndicator(
-                            value: progress,
-                            minHeight: 10,
-                            backgroundColor: colors.progressCardBorder.withOpacity(0.15),
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(colors.progressVal),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
+
         ],
       ),
     );
@@ -564,100 +466,13 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
     }
   }
 
-  void _showLanguageSelectionDialog(BuildContext context, ThemeActivity activity) {
-    final colors = _getThemeColors();
-    final themeColor = colors.progressCardBorder;
-    showDialog(
-      context: context,
-      barrierDismissible: true,
-      builder: (BuildContext context) {
-        final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-        return BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Dialog(
-            backgroundColor: Colors.white.withValues(alpha: 0.92),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(32),
-              side: BorderSide(color: themeColor.withValues(alpha: 0.4), width: 3),
-            ),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: isLandscape ? 12 : 24,
-              ),
-              constraints: BoxConstraints(maxWidth: isLandscape ? 450 : 400),
-              child: SingleChildScrollView(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      '🗣️✨',
-                      style: TextStyle(fontSize: isLandscape ? 32 : 44),
-                    ),
-                    SizedBox(height: isLandscape ? 8 : 16),
-                    Text(
-                      'භාෂාව තෝරන්න\nமொழி தேர்வு செய்யவும்',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: isLandscape ? 18 : 22,
-                        fontWeight: FontWeight.bold,
-                        color: themeColor.darken(0.15),
-                        height: 1.3,
-                      ),
-                    ),
-                    SizedBox(height: isLandscape ? 12 : 24),
-                    Row(
-                      children: [
-                        // Sinhala Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () async {
-                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.sinhala);
-                              if (context.mounted) {
-                                Navigator.of(context).pop();
-                                _navigateToGame(context, activity);
-                              }
-                            },
-                            emoji: '🇱🇰',
-                            title: 'සිංහල',
-                            titleColor: const Color(0xFF004D40),
-                            gradientColors: const [Color(0xFFE0F2F1), Color(0xFFB2DFDB)],
-                            borderColor: const Color(0xFF80CBC4),
-                            compact: isLandscape,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        // Tamil Option Card
-                        Expanded(
-                          child: _LanguageCard(
-                            onTap: () async {
-                              await ref.read(languageControllerProvider.notifier).setLanguage(AppLanguage.tamil);
-                              if (context.mounted) {
-                                Navigator.of(context).pop();
-                                _navigateToGame(context, activity);
-                              }
-                            },
-                            emoji: '🦚',
-                            title: 'தமிழ்',
-                            titleColor: const Color(0xFFE65100),
-                            gradientColors: const [Color(0xFFFFF3E0), Color(0xFFFFCC80)],
-                            borderColor: const Color(0xFFFFB74D),
-                            compact: isLandscape,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
 
-  void _navigateToGame(BuildContext context, ThemeActivity activity) {
+
+  void _navigateToGame(BuildContext context, ThemeActivity baseActivity) {
+    final currentLanguage = ref.read(languageControllerProvider);
+    final appLang = AppLanguage.fromCode(currentLanguage.languageCode);
+    final activity = baseActivity.copyWithLocalizedStrings(appLang);
+
     if (activity.gameType == ThemeGameType.storybook) {
       Navigator.push(
               context,
@@ -968,7 +783,7 @@ class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderS
         child: Container(
           padding: EdgeInsets.symmetric(
             vertical: widget.compact ? 10 : 20,
-            horizontal: 12,
+            horizontal: 6,
           ),
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -997,12 +812,17 @@ class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderS
                 style: TextStyle(fontSize: widget.compact ? 36 : 48),
               ),
               const SizedBox(height: 6),
-              Text(
-                widget.title,
-                style: TextStyle(
-                  fontSize: widget.compact ? 15 : 18,
-                  fontWeight: FontWeight.bold,
-                  color: widget.titleColor,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  widget.title,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: TextStyle(
+                    fontSize: widget.compact ? 15 : 18,
+                    fontWeight: FontWeight.bold,
+                    color: widget.titleColor,
+                  ),
                 ),
               ),
             ],

@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import '../../widgets/theme_header_bar.dart';
+import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -26,6 +28,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       final actualPath = resolvedPath == 'audio/themes/avurudu_elders_wrong_grandma.mp3'
           ? 'audio/wrong.mp3'
@@ -178,13 +184,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFF5D4037),
-      actions: [
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+        actions: [
         IconButton(
           onPressed: () => _playAudio('audio/themes/avurudu_elders_prompt.mp3'),
           icon: AnimatedSwitcher(

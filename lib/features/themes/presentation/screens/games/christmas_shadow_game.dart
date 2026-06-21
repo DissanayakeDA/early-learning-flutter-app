@@ -1,4 +1,6 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -93,19 +95,9 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(
-          widget.activity.title,
-          style: const TextStyle(
-            fontWeight: FontWeight.w900,
-            fontSize: 20,
-            color: Colors.white,
-            shadows: [Shadow(color: Colors.black45, blurRadius: 4)],
-          ),
-        ),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: ChristmasBackground(
         child: SafeArea(

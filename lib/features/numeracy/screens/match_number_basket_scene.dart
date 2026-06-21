@@ -12,7 +12,7 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFCE93D8);
+const Color _kThemeColor = Color(0xFFE8A735);
 
 const _kIntroSubtitle = LocalizedText(
   'අංක 5 ගැලපෙන කූඩයට දාමු.',

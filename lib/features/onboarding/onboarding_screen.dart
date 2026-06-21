@@ -39,28 +39,32 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // carries the base tone of that artwork so the scrim blends seamlessly.
   static const _pages = <_OnboardingPage>[
     _OnboardingPage(
-      asset: 'assets/images/onboarding1.svg',
+      asset: 'assets/images/icons/on_board/splash screen 01.png',
       title: 'BrightSteps වෙත සාදරයෙන් පිළිගනිමු!',
       subtitle: 'සෙල්ලම් කරමින්, විනෝද වෙමින් ඉගෙන ගන්න.',
       english: 'Learning made playful for little ones',
       accent: Color(0xFF0D8B6F),
-      // Full-scene artwork — let it fill the whole frame so it reads big.
-      fit: BoxFit.cover,
-      artPadding: 0,
+      isSvg: false,
+      fit: BoxFit.contain,
+      artPadding: 12,
     ),
     _OnboardingPage(
-      asset: 'assets/images/onboarding2.svg',
+      asset: 'assets/images/icons/on_board/splash screen 02.png',
       title: 'ගණිතය, අකුරු සහ තවත් බොහෝ දේ',
       subtitle: 'වර්ණවත් ක්‍රියාකාරකම් සමඟ දිනපතා දක්ෂ වෙමු.',
       english: 'Numbers, letters, health & little adventures',
       accent: Color(0xFFFF8F00),
+      isSvg: false,
+      artPadding: 12,
     ),
     _OnboardingPage(
-      asset: 'assets/images/onboarding3.svg',
+      asset: 'assets/images/icons/on_board/splash screen 03.png',
       title: 'ඔබේ දරුවාගේ ප්‍රගතිය බලන්න',
       subtitle: 'තරු එකතු කරමින් ඉදිරියට යමු. අදම ආරම්භ කරමු!',
       english: 'Track every star — start the journey today',
       accent: Color(0xFF7E57C2),
+      isSvg: false,
+      artPadding: 12,
     ),
   ];
 
@@ -93,19 +97,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     final media = MediaQuery.of(context);
     // Reserve space at the top (clear of the Skip pill) and bottom (clear of
     // the dots + button) so a page's content never collides with the chrome.
-    final topReserve = media.padding.top + 60;
-    final bottomReserve = media.padding.bottom + 132;
+    final topReserve = media.padding.top + 48;
+    final bottomReserve = media.padding.bottom + 120;
 
     return Scaffold(
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFF7E8), Color(0xFFFFFDF9)],
-          ),
-        ),
-        child: Stack(
+      backgroundColor: Colors.white,
+      body: Stack(
           children: [
             // Swipeable pages: a framed hero illustration with the copy beneath.
             PageView.builder(
@@ -183,11 +180,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
           ],
-        ),
       ),
     );
   }
 }
+
+
 
 /// Static content for a single intro page.
 class _OnboardingPage {
@@ -199,6 +197,7 @@ class _OnboardingPage {
     required this.accent,
     this.fit = BoxFit.contain,
     this.artPadding = 22,
+    this.isSvg = true,
   });
 
   final String asset;
@@ -206,13 +205,8 @@ class _OnboardingPage {
   final String subtitle;
   final String english;
   final Color accent;
-
-  /// How the artwork fills its frame. `contain` mats the art (no cropping);
-  /// `cover` makes it fill the whole frame (larger, cropped at the edges).
+  final bool isSvg;
   final BoxFit fit;
-
-  /// Inset between the artwork and the frame edge — smaller means a bigger
-  /// illustration.
   final double artPadding;
 }
 
@@ -232,11 +226,11 @@ class _OnboardingPageView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(24, topReserve, 24, bottomReserve),
+      padding: EdgeInsets.fromLTRB(16, topReserve, 16, bottomReserve),
       child: Column(
         children: [
           Expanded(child: _Hero(page: page)),
-          const SizedBox(height: 26),
+          const SizedBox(height: 20),
           _Copy(page: page),
         ],
       ),
@@ -254,40 +248,13 @@ class _Hero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return SizedBox(
       width: double.infinity,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            Colors.white,
-            page.accent.withValues(alpha: 0.12),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(40),
-        border: Border.all(color: Colors.white, width: 5),
-        boxShadow: [
-          BoxShadow(
-            color: page.accent.withValues(alpha: 0.20),
-            blurRadius: 34,
-            offset: const Offset(0, 18),
-          ),
-        ],
-      ),
-      // Clip so a `cover` illustration stays within the rounded frame (35 =
-      // outer radius 40 − the 5px white border).
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(35),
-        child: Padding(
-          padding: EdgeInsets.all(page.artPadding),
-          child: SizedBox.expand(
-            child: SvgPicture.asset(
-              page.asset,
-              fit: page.fit,
-            ),
-          ),
-        ),
+      child: Padding(
+        padding: EdgeInsets.all(page.artPadding),
+        child: page.isSvg
+            ? SvgPicture.asset(page.asset, fit: page.fit)
+            : Image.asset(page.asset, fit: page.fit),
       ),
     );
   }

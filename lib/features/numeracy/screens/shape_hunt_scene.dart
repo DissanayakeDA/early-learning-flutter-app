@@ -12,7 +12,7 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFF48FB1);
+const Color _kThemeColor = Color(0xFFEF7B45);
 
 const _kInstructionText = LocalizedText(
   'පින්තූරයේ රවුම් 3ක් හොයා තෝරන්න.',

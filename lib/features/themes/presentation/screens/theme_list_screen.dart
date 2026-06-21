@@ -3,8 +3,11 @@ import 'package:flutter/material.dart';
 import '../../data/themes_data.dart';
 import '../../models/theme_module.dart';
 import 'theme_detail_screen.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../../../core/localization/language_controller.dart';
 import '../../../../core/models/mission_model.dart';
 import '../../../missions/screens/mission_screen.dart';
+import '../widgets/theme_header_bar.dart';
 
 class ThemeListScreen extends StatelessWidget {
   const ThemeListScreen({super.key});
@@ -16,24 +19,9 @@ class ThemeListScreen extends StatelessWidget {
         children: [
           // Elegant gradient background
           Positioned.fill(
-            child: Container(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Color(0xFFFFF8F0),
-                    Color(0xFFFFF0D6),
-                    Color(0xFFFFE7D1),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          // Subtle sparkles overlay
-          Positioned.fill(
-            child: CustomPaint(
-              painter: SparklesPainter(),
+            child: Image.asset(
+              'assets/images/background/main_bg.jpg',
+              fit: BoxFit.cover,
             ),
           ),
           Column(
@@ -59,73 +47,10 @@ class _ThemesHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return SafeArea(
       bottom: false,
-      child: Container(
-        margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.45),
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(
-            color: Colors.white.withOpacity(0.6),
-            width: 1.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFF48C06).withOpacity(0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            // Back button
-            IconButton(
-              onPressed: () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.arrow_back_ios_new_rounded),
-              color: const Color(0xFF1A1A1A),
-              iconSize: 24,
-            ),
-            const Icon(
-              Icons.festival_rounded,
-              color: Color(0xFFE85D04),
-              size: 28,
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'අපේ සංස්කෘතිය',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.w900,
-                      color: const Color(0xFF370617),
-                    ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF48C06).withOpacity(0.15),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.apps_rounded,
-                      size: 16, color: Color(0xFFDC2F02)),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${themesData.length}',
-                    style: const TextStyle(
-                      color: Color(0xFFDC2F02),
-                      fontWeight: FontWeight.w900,
-                      fontSize: 16,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      child: ThemeHeaderBar(
+        title: 'අපේ සංස්කෘතිය',
+        themeColor: const Color(0xFFE85D04),
+        onBack: () => Navigator.of(context).maybePop(),
       ),
     );
   }
@@ -164,16 +89,16 @@ class _ThemeGrid extends StatelessWidget {
 
 // ─── Theme Card ───────────────────────────────────────────────────────────────
 
-class _ThemeCard extends StatefulWidget {
+class _ThemeCard extends ConsumerStatefulWidget {
   const _ThemeCard({required this.module});
 
   final ThemeModule module;
 
   @override
-  State<_ThemeCard> createState() => _ThemeCardState();
+  ConsumerState<_ThemeCard> createState() => _ThemeCardState();
 }
 
-class _ThemeCardState extends State<_ThemeCard>
+class _ThemeCardState extends ConsumerState<_ThemeCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(
     vsync: this,
@@ -225,6 +150,20 @@ class _ThemeCardState extends State<_ThemeCard>
 
   @override
   Widget build(BuildContext context) {
+    final currentLanguage = ref.watch(languageControllerProvider);
+    final isTamil = currentLanguage.languageCode == AppLanguage.tamil.code;
+    final isEnglish = currentLanguage.languageCode == AppLanguage.english.code;
+    final title = isEnglish
+        ? widget.module.title
+        : isTamil && widget.module.tamilTitle != null
+            ? widget.module.tamilTitle!
+            : widget.module.sinhalaTitle;
+    final description = isEnglish && widget.module.englishDescription != null
+        ? widget.module.englishDescription!
+        : isTamil && widget.module.tamilDescription != null
+            ? widget.module.tamilDescription!
+            : widget.module.description;
+
     return GestureDetector(
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
@@ -329,27 +268,15 @@ class _ThemeCardState extends State<_ThemeCard>
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          widget.module.sinhalaTitle,
+                          title,
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Color(0xFF370617),
-                            fontSize: 12,
+                            fontSize: 16,
                             fontWeight: FontWeight.w900,
                             height: 1.15,
                           ),
                           maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          widget.module.description,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF6A040F),
-                            fontSize: 9,
-                            fontWeight: FontWeight.w700,
-                          ),
-                          maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ],

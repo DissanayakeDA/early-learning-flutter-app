@@ -4,6 +4,7 @@ import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Size item data
@@ -208,20 +209,29 @@ class _SizeMissionWidgetState extends State<SizeMissionWidget>
     final c = _colors();
     final isCompleted = _dropZones.values.every((v) => v != null);
 
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: c.bgGradient,
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-        ),
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Column(
         children: [
-          MissionInstructionCard(
-            themeId: widget.mission.themeId,
-            text: _instructionText,
-            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+              ),
+            ),
+          ),
+          
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            ),
           ),
 
           if (isCompleted)
@@ -238,125 +248,132 @@ class _SizeMissionWidgetState extends State<SizeMissionWidget>
             // ── Drop zones (top section)
             Expanded(
               flex: 3,
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: ['small', 'medium', 'big'].map((sizeKey) {
-                    final placed = _dropZones[sizeKey];
-                    final emojiSize = sizeKey == 'small'
-                        ? 36.0
-                        : sizeKey == 'medium'
-                            ? 54.0
-                            : 76.0;
-                    final zoneHeight = sizeKey == 'small'
-                        ? 90.0
-                        : sizeKey == 'medium'
-                            ? 120.0
-                            : 160.0;
-
-                    return DragTarget<String>(
-                      onWillAcceptWithDetails: (d) => true,
-                      onAcceptWithDetails: (d) =>
-                          _onDropped(d.data, sizeKey),
-                      builder: (ctx, candidateData, rejectedData) {
-                        final isHovered = candidateData.isNotEmpty;
-                        return Column(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              width: 88,
-                              height: zoneHeight,
-                              decoration: BoxDecoration(
-                                color: placed != null
-                                    ? c.zoneFilledBg
-                                    : (isHovered
-                                        ? c.zoneBorder
-                                            .withValues(alpha: 0.2)
-                                        : c.zoneBg),
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
+              child: Transform.translate(
+                offset: const Offset(0, -70),
+                child: Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.95),
+                    borderRadius: BorderRadius.circular(32),
+                    border: Border.all(
+                      color: c.draggableBorder,
+                      width: 6,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: c.draggableBorder.withValues(alpha: 0.5),
+                        offset: const Offset(0, 8),
+                      ),
+                      const BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 10,
+                        offset: Offset(0, 10),
+                      ),
+                    ],
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: ['small', 'medium', 'big'].map((sizeKey) {
+                      final placed = _dropZones[sizeKey];
+                      final emojiSize = sizeKey == 'small'
+                          ? 36.0
+                          : sizeKey == 'medium'
+                              ? 54.0
+                              : 76.0;
+                      final zoneHeight = sizeKey == 'small'
+                          ? 90.0
+                          : sizeKey == 'medium'
+                              ? 120.0
+                              : 160.0;
+  
+                      return DragTarget<String>(
+                        onWillAcceptWithDetails: (d) => true,
+                        onAcceptWithDetails: (d) =>
+                            _onDropped(d.data, sizeKey),
+                        builder: (ctx, candidateData, rejectedData) {
+                          final isHovered = candidateData.isNotEmpty;
+                          return Column(
+                            mainAxisAlignment: MainAxisAlignment.end,
+                            children: [
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 300),
+                                width: 88,
+                                height: zoneHeight,
+                                decoration: BoxDecoration(
                                   color: placed != null
-                                      ? c.zoneFilledBorder
-                                      : c.zoneBorder,
-                                  width: placed != null || isHovered
-                                      ? 3.5
-                                      : 2.0,
+                                      ? c.zoneFilledBg
+                                      : (isHovered
+                                          ? c.zoneBorder
+                                              .withValues(alpha: 0.2)
+                                          : c.zoneBg),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: placed != null
+                                        ? c.zoneFilledBorder
+                                        : c.zoneBorder,
+                                    width: placed != null || isHovered
+                                        ? 4.0
+                                        : 2.5,
+                                  ),
+                                  boxShadow: placed != null
+                                      ? [
+                                          BoxShadow(
+                                            color: c.zoneFilledBg
+                                                .withValues(alpha: 0.5),
+                                            blurRadius: 14,
+                                            spreadRadius: 3,
+                                          ),
+                                        ]
+                                      : null,
                                 ),
-                                boxShadow: placed != null
-                                    ? [
-                                        BoxShadow(
-                                          color: c.zoneFilledBg
-                                              .withValues(alpha: 0.5),
-                                          blurRadius: 14,
-                                          spreadRadius: 3,
+                                child: Center(
+                                  child: placed != null
+                                      ? Text(_baseEmoji,
+                                          style:
+                                              TextStyle(fontSize: emojiSize, fontFamily: 'Roboto'))
+                                      : Icon(
+                                          Icons.arrow_downward_rounded,
+                                          color: c.zoneBorder
+                                              .withValues(alpha: 0.8),
+                                          size: 32,
                                         ),
-                                      ]
-                                    : null,
-                              ),
-                              child: Center(
-                                child: placed != null
-                                    ? Text(_baseEmoji,
-                                        style:
-                                            TextStyle(fontSize: emojiSize, fontFamily: 'Roboto'))
-                                    : Icon(
-                                        Icons.arrow_downward_rounded,
-                                        color: c.zoneBorder
-                                            .withValues(alpha: 0.5),
-                                        size: 28,
-                                      ),
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: placed != null
-                                    ? c.zoneFilledBg
-                                    : Colors.black.withValues(alpha: 0.25),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: placed != null
-                                      ? c.zoneFilledBorder
-                                      : Colors.white30,
-                                  width: 1.5,
                                 ),
                               ),
-                              child: Text(
-                                _sinhalaSize[sizeKey]!,
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
+                              const SizedBox(height: 8),
+                              Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 5),
+                                decoration: BoxDecoration(
                                   color: placed != null
-                                      ? Colors.black87
-                                      : c.labelColor,
+                                      ? c.zoneFilledBg
+                                      : c.zoneBg,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: placed != null
+                                        ? c.zoneFilledBorder
+                                        : c.zoneBorder,
+                                    width: 2.0,
+                                  ),
+                                ),
+                                child: Text(
+                                  _sinhalaSize[sizeKey]!,
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: placed != null
+                                        ? Colors.white
+                                        : c.labelColor,
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        );
-                      },
-                    );
-                  }).toList(),
-                ),
-              ),
-            ),
-
-            // ── Divider
-            Container(
-              margin: const EdgeInsets.symmetric(horizontal: 24),
-              height: 2,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    Colors.white.withValues(alpha: 0.0),
-                    Colors.white.withValues(alpha: 0.4),
-                    Colors.white.withValues(alpha: 0.0),
-                  ],
+                            ],
+                          );
+                        },
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
             ),
@@ -364,57 +381,61 @@ class _SizeMissionWidgetState extends State<SizeMissionWidget>
             // ── Draggable items (bottom section)
             Expanded(
               flex: 2,
-              child: Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: _remainingDraggables.map((sizeKey) {
-                    final item = _draggableItems
-                        .firstWhere((i) => i.sizeLabel == sizeKey);
-                    return Draggable<String>(
-                      data: sizeKey,
-                      onDraggableCanceled: (_, __) =>
-                          _sfxPlayer.play(AssetSource('audio/wrong.mp3')),
-                      feedback: Material(
-                        color: Colors.transparent,
-                        child: Text(item.emoji,
-                            style: TextStyle(
-                                fontSize: item.fontSize + 16,
-                                fontFamily: 'Roboto')),
-                      ),
-                      childWhenDragging: Opacity(
-                        opacity: 0.3,
-                        child: Text(item.emoji,
-                            style: TextStyle(
-                                fontSize: item.fontSize,
-                                fontFamily: 'Roboto')),
-                      ),
-                      child: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                          color: c.draggableBg,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: c.draggableBorder, width: 2.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: c.draggableShadow
-                                  .withValues(alpha: 0.35),
-                              blurRadius: 12,
-                              spreadRadius: 2,
-                            ),
-                            const BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 6,
-                                offset: Offset(0, 3)),
-                          ],
+              child: Transform.translate(
+                offset: const Offset(0, -30),
+                child: Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: _remainingDraggables.map((sizeKey) {
+                      final item = _draggableItems
+                          .firstWhere((i) => i.sizeLabel == sizeKey);
+                      return Draggable<String>(
+                        data: sizeKey,
+                        onDraggableCanceled: (_, __) =>
+                            _sfxPlayer.play(AssetSource('audio/wrong.mp3')),
+                        feedback: Material(
+                          color: Colors.transparent,
+                          child: Text(item.emoji,
+                              style: TextStyle(
+                                  fontSize: item.fontSize + 16,
+                                  fontFamily: 'Roboto')),
                         ),
-                        child: Text(item.emoji,
-                            style: TextStyle(
-                                fontSize: item.fontSize,
-                                fontFamily: 'Roboto')),
-                      ),
-                    );
-                  }).toList(),
+                        childWhenDragging: Opacity(
+                          opacity: 0.3,
+                          child: Text(item.emoji,
+                              style: TextStyle(
+                                  fontSize: item.fontSize,
+                                  fontFamily: 'Roboto')),
+                        ),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            color: c.draggableBg,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                                color: c.draggableBorder, width: 4.0),
+                            boxShadow: [
+                              BoxShadow(
+                                color: c.draggableShadow
+                                    .withValues(alpha: 0.5),
+                                blurRadius: 12,
+                                spreadRadius: 2,
+                                offset: const Offset(0, 4),
+                              ),
+                              const BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 6,
+                                  offset: Offset(0, 3)),
+                            ],
+                          ),
+                          child: Text(item.emoji,
+                              style: TextStyle(
+                                  fontSize: item.fontSize,
+                                  fontFamily: 'Roboto')),
+                        ),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
             ),

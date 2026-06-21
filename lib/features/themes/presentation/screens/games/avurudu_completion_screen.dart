@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';

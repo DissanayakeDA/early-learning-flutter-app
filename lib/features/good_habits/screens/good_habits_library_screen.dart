@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:video_player/video_player.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
@@ -119,8 +121,8 @@ class _HabitsGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final isWide = constraints.maxWidth >= 480;
-        final crossAxisCount = isWide ? 4 : 2;
-        final childAspectRatio = isWide ? 1.05 : 0.92;
+        final crossAxisCount = isWide ? 2 : 1;
+        final childAspectRatio = 16 / 9;
 
         return GridView.builder(
           padding: const EdgeInsets.fromLTRB(18, 14, 18, 24),
@@ -141,20 +143,57 @@ class _HabitsGrid extends StatelessWidget {
 
 // ─── Habit card ─────────────────────────────────────────────────────────────
 
-class _HabitCard extends StatelessWidget {
+class _HabitCard extends StatefulWidget {
   const _HabitCard({required this.habit, required this.index});
 
   final GoodHabitModel habit;
   final int index;
 
   @override
+  State<_HabitCard> createState() => _HabitCardState();
+}
+
+class _HabitCardState extends State<_HabitCard> {
+  VideoPlayerController? _controller;
+  bool _initialized = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_controller == null) {
+      _controller = VideoPlayerController.asset(widget.habit.videoPath.of(context))
+        ..initialize().then((_) {
+          if (mounted) {
+            setState(() {
+              _initialized = true;
+            });
+            // Seek to a frame a bit further in to avoid black frames
+            _controller!.seekTo(const Duration(milliseconds: 500));
+          }
+        });
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        Navigator.of(context).push(
+      onTap: () async {
+        await SystemChrome.setPreferredOrientations([
+          DeviceOrientation.landscapeLeft,
+          DeviceOrientation.landscapeRight,
+        ]);
+        if (!context.mounted) return;
+
+        await Navigator.of(context).push(
           PageRouteBuilder(
             pageBuilder: (_, __, ___) =>
-                GoodHabitPlayerScreen(initialIndex: index),
+                GoodHabitPlayerScreen(initialIndex: widget.index),
             transitionsBuilder: (_, anim, __, child) {
               return FadeTransition(
                 opacity: anim,
@@ -171,12 +210,9 @@ class _HabitCard extends StatelessWidget {
         );
       },
       child: Container(
+        clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: habit.colors,
-          ),
+          color: Colors.black,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: Colors.white, width: 4),
           boxShadow: [
@@ -188,15 +224,34 @@ class _HabitCard extends StatelessWidget {
           ],
         ),
         child: Stack(
+          fit: StackFit.expand,
           children: [
-            // Big friendly emoji
-            Align(
-              alignment: const Alignment(0, -0.35),
-              child: Text(
-                habit.emoji,
-                style: const TextStyle(fontSize: 46),
+            // Video Thumbnail Background
+            if (_initialized && _controller != null)
+              FittedBox(
+                fit: BoxFit.cover,
+                child: SizedBox(
+                  width: _controller!.value.size.width,
+                  height: _controller!.value.size.height,
+                  child: VideoPlayer(_controller!),
+                ),
+              )
+            else
+              Container(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: widget.habit.colors,
+                  ),
+                ),
+                child: const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
               ),
-            ),
+
+            // Dark overlay so text is readable
+            Container(color: Colors.black.withValues(alpha: 0.3)),
 
             // Title
             Positioned(
@@ -204,7 +259,7 @@ class _HabitCard extends StatelessWidget {
               right: 10,
               bottom: 14,
               child: Text(
-                habit.title.of(context),
+                widget.habit.title.of(context),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,

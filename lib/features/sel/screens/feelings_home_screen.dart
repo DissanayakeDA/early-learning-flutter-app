@@ -30,7 +30,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   late final List<_ActivityCardData> _activities = [
     _ActivityCardData(
       slug: 'share-toy',
-      title: const LocalizedText('සෙල්ලම් බඩුව බෙදාගමු',
+      title: const LocalizedText('බෙදාගමු',
               ta: 'பொம்மையைப் பகிர்வோம்', en: "Let's share toys")
           .current,
       subtitle: const LocalizedText(
@@ -40,7 +40,10 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFF5A623),
       animalAsset: 'assets/images/math-func/animals/animal1.png',
-      onTap: () => _openActivity(const ShareToyStoryScene()),
+      onTap: () {
+
+        _openActivity(const ShareToyStoryScene());
+      },
     ),
     _ActivityCardData(
       slug: 'help-friend',
@@ -54,7 +57,10 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF7B68AE),
       animalAsset: 'assets/images/math-func/animals/animal2.png',
-      onTap: () => _openActivity(const HelpFriendVideoScene()),
+      onTap: () {
+
+        _openActivity(const HelpFriendVideoScene());
+      },
     ),
     _ActivityCardData(
       slug: 'calm-down',
@@ -68,7 +74,10 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF4DB6AC),
       animalAsset: 'assets/images/math-func/animals/animal3.png',
-      onTap: () => _openActivity(const CalmDownVideoScene()),
+      onTap: () {
+
+        _openActivity(const CalmDownVideoScene());
+      },
     ),
     _ActivityCardData(
       slug: 'say-sorry',
@@ -82,7 +91,10 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFAB7EC6),
       animalAsset: 'assets/images/math-func/animals/animal4.png',
-      onTap: () => _openActivity(const SorryVideoScene()),
+      onTap: () {
+
+        _openActivity(const SorryVideoScene());
+      },
     ),
     _ActivityCardData(
       slug: 'kind-words-ask',
@@ -96,8 +108,11 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFE8A735),
       animalAsset: 'assets/images/math-func/animals/animal5.png',
-      onTap: () => _openActivity(const KindWordsHomeScene(),
-          routeName: '/kind-words-home'),
+      onTap: () {
+
+        _openActivity(const KindWordsHomeScene(),
+            routeName: '/kind-words-home');
+      },
     ),
     _ActivityCardData(
       slug: 'garu-karamu',
@@ -111,7 +126,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF26A69A),
       animalAsset: 'assets/images/math-func/animals/animal6.png',
-      onTap: () => _openActivity(VideoQuestionScene(
+      onTap: () {
+
+        _openActivity(VideoQuestionScene(
         activityId: 'garu-karamu',
         videoAsset: 'assets/images/math-func/videos/culture.mp4',
         questionText: const LocalizedText(
@@ -155,7 +172,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         ansLoopAudio: 'culture-ans.wav',
         endAudio: 'culture-end.wav',
         tamilQuizAudio: 'respect.mp3',
-      )),
+      ));
+      },
     ),
     _ActivityCardData(
       slug: 'mata-puluwan',
@@ -169,7 +187,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFEF7B45),
       animalAsset: 'assets/images/math-func/animals/animal7.png',
-      onTap: () => _openActivity(VideoQuestionScene(
+      onTap: () {
+
+        _openActivity(VideoQuestionScene(
         activityId: 'mata-puluwan',
         videoAsset: 'assets/images/math-func/videos/i-can.mp4',
         questionText: const LocalizedText(
@@ -209,11 +229,12 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         ansLoopAudio: 'i-can-ans.wav',
         endAudio: 'i-can-end.wav',
         tamilQuizAudio: 'i can do it.mp3',
-      )),
+      ));
+      },
     ),
     _ActivityCardData(
       slug: 'yaluwant-hirihara-nokaramu',
-      title: const LocalizedText('යාළුවන්ට හිරිහැර නොකරමු',
+      title: const LocalizedText('හිරිහැර නොකරමු',
               ta: 'நண்பர்களை கேலி செய்யாதீர்கள்',
               en: "Don't tease friends")
           .current,
@@ -224,7 +245,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF7E57C2),
       animalAsset: 'assets/images/math-func/animals/animal8.png',
-      onTap: () => _openActivity(VideoQuestionScene(
+      onTap: () {
+
+        _openActivity(VideoQuestionScene(
         activityId: 'yaluwant-hirihara-nokaramu',
         videoAsset: 'assets/images/math-func/videos/good-words.mp4',
         questionText: const LocalizedText(
@@ -269,7 +292,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         endAudio: 'good-words-end.wav',
         tamilQuizAudio: 'friends-art/friends-art1.mp3',
         tamilQuizAudio2: 'friends-art/friends-art2.mp3',
-      )),
+      ));
+      },
     ),
   ];
 
@@ -330,28 +354,96 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         child: Column(
           children: [
             // ── Header ──────────────────────────────────────────────
-            Padding(
-              padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-              child: Row(
-                children: [
-                  IconButton(
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_ios_rounded),
-                    color: const Color(0xFFE65100),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.06),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
                   ),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  // Back button
+                  Container(
+                    width: 42,
+                    height: 42,
+                    margin: const EdgeInsets.only(left: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE65100),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFFE65100).withValues(alpha: 0.35),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      splashRadius: 22,
+                      icon: const Icon(Icons.arrow_back_rounded,
+                          color: Colors.white, size: 20),
+                      onPressed: () => Navigator.of(context).maybePop(),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  // Title pill
                   Expanded(
-                    child: Text(
-                      const LocalizedText('මගේ හිත',
-                              ta: 'என் உணர்வுகள்', en: 'My Feelings')
-                          .current,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF4E342E),
+                    child: Center(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 18, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE65100),
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(color: Colors.white, width: 2),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFE65100)
+                                  .withValues(alpha: 0.35),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Text('🤗',
+                                style: TextStyle(fontSize: 15)),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                const LocalizedText('මගේ හිත',
+                                        ta: 'என் உணர்வுகள்',
+                                        en: 'My Feelings')
+                                    .current,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 16,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            const Text('🤗',
+                                style: TextStyle(fontSize: 15)),
+                          ],
+                        ),
                       ),
                     ),
                   ),
+                  const SizedBox(width: 12),
+                  // Points badge
                   SelPointsCard(summary: _summary),
                 ],
               ),
@@ -359,21 +451,57 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
 
             const SizedBox(height: 16),
 
-            // ── Scrollable card list ────────────────────────────────
+            // ── Scrollable card grid ────────────────────────────────
             Expanded(
-              child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(32, 8, 24, 24),
-                itemCount: _activities.length,
-                itemBuilder: (context, index) {
-                  final a = _activities[index];
-                  return Padding(
-                    padding: const EdgeInsets.only(bottom: 18),
-                    child: _AnimalActivityCard(
-                      data: a,
-                      completed: _completedSlugs.contains(a.slug),
-                    ),
-                  );
-                },
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                physics: const BouncingScrollPhysics(),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final tileWidth = (constraints.maxWidth - 16) / 2;
+                    final tileHeight = tileWidth / 0.85;
+                    final List<Widget> rows = [];
+                    for (int i = 0; i < _activities.length; i += 2) {
+                      final a1 = _activities[i];
+                      final card1 = _FeelingsCard(
+                        data: a1,
+                        completed: _completedSlugs.contains(a1.slug),
+                      );
+                      if (i + 1 < _activities.length) {
+                        final a2 = _activities[i + 1];
+                        final card2 = _FeelingsCard(
+                          data: a2,
+                          completed: _completedSlugs.contains(a2.slug),
+                        );
+                        rows.add(Row(
+                          children: [
+                            SizedBox(
+                                width: tileWidth,
+                                height: tileHeight,
+                                child: card1),
+                            const SizedBox(width: 16),
+                            SizedBox(
+                                width: tileWidth,
+                                height: tileHeight,
+                                child: card2),
+                          ],
+                        ));
+                      } else {
+                        rows.add(Center(
+                          child: SizedBox(
+                              width: tileWidth,
+                              height: tileHeight,
+                              child: card1),
+                        ));
+                      }
+                      if (i + 2 < _activities.length ||
+                          i + 1 == _activities.length) {
+                        rows.add(const SizedBox(height: 16));
+                      }
+                    }
+                    return Column(children: rows);
+                  },
+                ),
               ),
             ),
           ],
@@ -405,17 +533,17 @@ class _ActivityCardData {
 
 // ─────────────────────────────────────────────────────────────────────────────
 
-class _AnimalActivityCard extends StatefulWidget {
-  const _AnimalActivityCard({required this.data, required this.completed});
+class _FeelingsCard extends StatefulWidget {
+  const _FeelingsCard({required this.data, required this.completed});
 
   final _ActivityCardData data;
   final bool completed;
 
   @override
-  State<_AnimalActivityCard> createState() => _AnimalActivityCardState();
+  State<_FeelingsCard> createState() => _FeelingsCardState();
 }
 
-class _AnimalActivityCardState extends State<_AnimalActivityCard>
+class _FeelingsCardState extends State<_FeelingsCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _pressCtrl;
 
@@ -449,98 +577,63 @@ class _AnimalActivityCardState extends State<_AnimalActivityCard>
       onTapCancel: () => _pressCtrl.forward(),
       child: ScaleTransition(
         scale: _pressCtrl,
-        child: SizedBox(
-          height: 130,
+        child: Container(
+          decoration: BoxDecoration(
+            color: d.color,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+                color: Colors.white.withValues(alpha: 0.6), width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: d.color.withValues(alpha: 0.45),
+                blurRadius: 18,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
           child: Stack(
-            clipBehavior: Clip.none,
             children: [
-              // ── Card body (starts 40px from left for animal overlap) ─
-              Positioned(
-                left: 40,
-                right: 0,
-                top: 0,
-                bottom: 0,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: d.color,
-                    borderRadius: BorderRadius.circular(24),
-                    boxShadow: [
-                      BoxShadow(
-                        color: d.color.withValues(alpha: 0.45),
-                        blurRadius: 14,
-                        offset: const Offset(0, 6),
+              Column(
+                children: [
+                  // Image area placeholder.
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(18),
                       ),
-                    ],
-                  ),
-                  padding: const EdgeInsets.only(left: 60),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(8, 18, 18, 18),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          d.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            height: 1.2,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          d.subtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white.withValues(alpha: 0.85),
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
                     ),
                   ),
-                ),
-              ),
-
-              // ── Animal image (half outside, half inside, vertically centered) ─
-              Positioned(
-                left: -20,
-                top: 0,
-                bottom: 0,
-                width: 110,
-                child: Container(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: d.color.withValues(alpha: 0.7),
-                        blurRadius: 18,
-                        spreadRadius: 8,
+                  // Title only.
+                  Padding(
+                    padding: const EdgeInsets.only(
+                        left: 10, right: 10, bottom: 12),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        d.title,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
+                          height: 1.1,
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                  child: Image.asset(
-                    d.animalAsset,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
-                  ),
-                ),
+                ],
               ),
-
-              // ── Completed heart badge ─────────────────────────────
+              // Completed heart badge.
               if (widget.completed)
                 Positioned(
-                  top: -6,
-                  right: -4,
+                  top: -2,
+                  right: -2,
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 32,
+                    height: 32,
                     decoration: const BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
@@ -555,7 +648,7 @@ class _AnimalActivityCardState extends State<_AnimalActivityCard>
                     child: const Icon(
                       Icons.favorite,
                       color: Color(0xFFE53935),
-                      size: 22,
+                      size: 20,
                     ),
                   ),
                 ),

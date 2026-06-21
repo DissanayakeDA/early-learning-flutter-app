@@ -25,6 +25,7 @@ import '../sel/screens/feelings_home_screen.dart';
 import 'adventure_menu_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
+import '../../core/utils/title_audio.dart';
 
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
@@ -232,11 +233,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                             activityRuntimeType:
                                 ActivityRuntimeType.healthyMeQuest,
                           ),
-                          landscape: true,
+                          landscape: false,
                         ),
                         onFeelings: () => _open(
                           const FeelingsHomeScreen(),
-                          landscape: true,
+                          landscape: false,
                           routeName: '/feelings-home',
                         ),
                         onAdventure: () => _open(
@@ -495,35 +496,7 @@ class _Header extends StatelessWidget {
               ],
             ],
           ),
-          const SizedBox(height: 14),
-          // Playful title with a soft shadow so it pops off the artwork.
-          Text(
-            l.homeWelcome,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 34,
-              fontWeight: FontWeight.w900,
-              color: const Color(0xFF0D5C49),
-              height: 1.1,
-              shadows: [
-                Shadow(
-                  color: Colors.white.withValues(alpha: 0.85),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-          ),
           const SizedBox(height: 4),
-          Text(
-            l.homeQuestion,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1A6B57).withValues(alpha: 0.9),
-            ),
-          ),
         ],
       ),
     );
@@ -635,6 +608,7 @@ class _ActivityGrid extends StatelessWidget {
           phase: 0.0,
           delayMs: 0,
           onTap: onStories,
+          imageAsset: 'assets/images/icons/home_page/Icon1.png',
         ),
       if (ContentFlagService.isEnabled(ContentKeys.categoryLetters))
         _ActivityTile(
@@ -645,6 +619,7 @@ class _ActivityGrid extends StatelessWidget {
           phase: 0.5,
           delayMs: 120,
           onTap: onLetters,
+          imageAsset: 'assets/images/icons/home_page/Icon2.png',
         ),
       if (ContentFlagService.isEnabled(ContentKeys.categoryNumeracy))
         _ActivityTile(
@@ -655,6 +630,7 @@ class _ActivityGrid extends StatelessWidget {
           phase: 1.0,
           delayMs: 240,
           onTap: onMaths,
+          imageAsset: 'assets/images/icons/home_page/Icon3.png',
         ),
       if (ContentFlagService.isEnabled(ContentKeys.categoryHealthyMe))
         _ActivityTile(
@@ -665,6 +641,7 @@ class _ActivityGrid extends StatelessWidget {
           phase: 1.5,
           delayMs: 360,
           onTap: onHealthyHabits,
+          imageAsset: 'assets/images/icons/home_page/Icon4.png',
         ),
       if (ContentFlagService.isEnabled(ContentKeys.categoryFeelings))
         _ActivityTile(
@@ -675,6 +652,7 @@ class _ActivityGrid extends StatelessWidget {
           phase: 2.5,
           delayMs: 600,
           onTap: onFeelings,
+          imageAsset: 'assets/images/icons/home_page/Icon5.png',
         ),
       if (ContentFlagService.isEnabled(ContentKeys.categoryAdventure))
         _ActivityTile(
@@ -685,6 +663,7 @@ class _ActivityGrid extends StatelessWidget {
           phase: 3.0,
           delayMs: 720,
           onTap: onAdventure,
+          imageAsset: 'assets/images/icons/home_page/Icon6.png',
         ),
       if (ContentFlagService.isEnabled(ContentKeys.categoryLittleExplorer))
         _ActivityTile(
@@ -695,6 +674,7 @@ class _ActivityGrid extends StatelessWidget {
           phase: 3.5,
           delayMs: 840,
           onTap: onLittleExplorer,
+          imageAsset: 'assets/images/icons/home_page/Icon7.png',
         ),
       // ── Merged BrightSteps modules ──────────────────────────────────────
       _ActivityTile(
@@ -705,6 +685,7 @@ class _ActivityGrid extends StatelessWidget {
         phase: 4.0,
         delayMs: 960,
         onTap: onPreReading,
+        imageAsset: 'assets/images/icons/home_page/Icon8.png',
       ),
       _ActivityTile(
         emoji: '✋',
@@ -714,17 +695,39 @@ class _ActivityGrid extends StatelessWidget {
         phase: 4.5,
         delayMs: 1080,
         onTap: onFineMotor,
+        imageAsset: 'assets/images/icons/home_page/Icon9.png',
       ),
     ];
 
-    return GridView.count(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisCount: 2,
-      mainAxisSpacing: 16,
-      crossAxisSpacing: 16,
-      childAspectRatio: 0.92,
-      children: tiles,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final tileWidth = (constraints.maxWidth - 16) / 2;
+        final tileHeight = tileWidth / 0.85;
+        final List<Widget> rows = [];
+        for (int i = 0; i < tiles.length; i += 2) {
+          if (i + 1 < tiles.length) {
+            rows.add(Row(
+              children: [
+                SizedBox(width: tileWidth, height: tileHeight, child: tiles[i]),
+                const SizedBox(width: 16),
+                SizedBox(
+                    width: tileWidth,
+                    height: tileHeight,
+                    child: tiles[i + 1]),
+              ],
+            ));
+          } else {
+            rows.add(Center(
+              child: SizedBox(
+                  width: tileWidth, height: tileHeight, child: tiles[i]),
+            ));
+          }
+          if (i + 2 < tiles.length || i + 1 == tiles.length) {
+            rows.add(const SizedBox(height: 16));
+          }
+        }
+        return Column(children: rows);
+      },
     );
   }
 }
@@ -742,12 +745,14 @@ class _ActivityTile extends StatefulWidget {
     required this.phase,
     required this.delayMs,
     required this.onTap,
+    this.imageAsset,
   });
 
   final String emoji;
   final String title;
   final String subtitle;
   final List<Color> colors;
+  final String? imageAsset;
 
   /// Phase offset (in radians-ish units) so tiles don't all bob in unison.
   final double phase;
@@ -820,7 +825,7 @@ class _ActivityTileState extends State<_ActivityTile>
               end: Alignment.bottomRight,
               colors: widget.colors,
             ),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
                 color: Colors.white.withValues(alpha: 0.6), width: 3),
             boxShadow: [
@@ -831,54 +836,48 @@ class _ActivityTileState extends State<_ActivityTile>
               ),
             ],
           ),
-          child: Stack(
+          child: Column(
             children: [
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Emoji inside a soft white badge.
-                    Container(
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(widget.emoji,
-                          style: const TextStyle(fontSize: 30)),
-                    ),
-                    const SizedBox(height: 10),
-                    // Title kept to a single line so a long word never pushes
-                    // the tile's content past its bounds.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w900,
-                          height: 1.05,
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: widget.imageAsset != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(
+                            widget.imageAsset!,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                          ),
+                        )
+                      : Center(
+                          child: Text(widget.emoji,
+                              style: const TextStyle(fontSize: 48)),
                         ),
-                      ),
+                ),
+              ),
+              // Title text below the image area.
+              Padding(
+                padding:
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.title,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],

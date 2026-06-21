@@ -1,4 +1,6 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
@@ -58,7 +60,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
 
   String get _speechText {
     if (_placedItems.every((item) => item != null)) {
-      return 'හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.';
+      return ThemeLocalizer.translate('vesak_size_completed', 'හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.');
     }
     return widget.activity.voicePrompt;
   }
@@ -119,15 +121,9 @@ class _VesakSizeGameState extends State<VesakSizeGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: Container(
         decoration: const BoxDecoration(

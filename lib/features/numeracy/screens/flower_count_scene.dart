@@ -18,7 +18,7 @@ import '../widgets/next_arrow_button.dart';
 
 /// This activity's theme color — drives the header pill, content card
 /// border and background tint so each activity reads as a distinct color.
-const Color _kThemeColor = kMathPastelPeach;
+const Color _kThemeColor = Color(0xFFF5A623);
 
 // ── Localized strings ─────────────────────────────────────────────────────
 const _kInstructionText = LocalizedText(

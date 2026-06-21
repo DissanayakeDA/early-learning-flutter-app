@@ -12,7 +12,7 @@ import 'pattern_fix_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFF81D4FA);
+const Color _kThemeColor = Color(0xFFF5A623);
 
 const _kInstructionText = LocalizedText(
   'රටාව බලලා ඊළඟට එන දේ තෝරන්න.',

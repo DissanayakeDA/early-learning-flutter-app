@@ -1,5 +1,7 @@
-﻿import 'dart:math';
+import '../../widgets/theme_header_bar.dart';
+import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -33,6 +35,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       await _audioPlayer.play(AssetSource(resolvedPath));
     } catch (e) {
@@ -196,13 +202,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFF1B5E20),
-      actions: [
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFF66BB6A),
+        actions: [
         IconButton(
           onPressed: () => _playAudio('audio/themes/avurudu_koha_prompt.mp3'),
           icon: AnimatedSwitcher(
@@ -720,7 +723,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                                horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
                               color: isCompleted
                                   ? const Color(0xFFE8F5E9)
@@ -739,9 +742,9 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                               ),
                             ),
                             child: Text(
-_speechText,
+                              _speechText,
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 13,
                                 fontWeight: FontWeight.w700,
                                 color: isCompleted
                                     ? Colors.green[800]
@@ -761,7 +764,7 @@ _speechText,
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: Container(
-                  height: size.height * 0.12,
+                  height: size.height * 0.10,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(20),
