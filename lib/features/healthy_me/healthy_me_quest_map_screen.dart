@@ -401,27 +401,13 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                       Text(
                                         module.icon,
                                         style: TextStyle(
-                                          fontSize: module.sinhalaTitle.isEmpty ? 76 : 48,
+                                          fontSize: 68,
                                           color: module.isLocked
                                               ? Colors.grey.withOpacity(0.2)
                                               : null,
                                         ),
                                       ),
-                                      if (module.sinhalaTitle.isNotEmpty) ...[
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          module.sinhalaTitle,
-                                          textAlign: TextAlign.center,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w900,
-                                            color: theme.accentColor.darken(),
-                                          ),
-                                        ),
-                                      ],
-                                      if (module.sinhalaTitle.isNotEmpty && !module.isLocked) ...[
+                                      if (!module.isLocked) ...[
                                         const SizedBox(height: 8),
                                         ClipRRect(
                                           borderRadius: BorderRadius.circular(5),
@@ -432,17 +418,6 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                                                 Colors.white.withOpacity(0.7),
                                             valueColor: AlwaysStoppedAnimation<Color>(
                                                 theme.accentColor),
-                                          ),
-                                        ),
-                                      ] else if (module.isLocked) ...[
-                                        const SizedBox(height: 12),
-                                        const Text(
-                                          'අගුළු හැරිය යුතුය',
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.red,
-                                            fontWeight: FontWeight.w900,
                                           ),
                                         ),
                                       ],
