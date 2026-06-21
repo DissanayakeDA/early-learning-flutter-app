@@ -1,16 +1,18 @@
 import 'package:flutter/material.dart';
 
 /// A custom, highly polished, cute header bar for the Healthy Habits (සුවෙන් සිටිමු)
-/// section, styled to match the numeracy theme and screenshot guidelines.
+/// section, styled to match the Little Explorer theme guidelines.
 class HealthyHeaderBar extends StatelessWidget {
   final String title;
   final Color themeColor;
   final VoidCallback? onBack;
+  final int? points; // Optional points parameter
 
   const HealthyHeaderBar({
     required this.title,
     required this.themeColor,
     this.onBack,
+    this.points,
     super.key,
   });
 
@@ -19,121 +21,113 @@ class HealthyHeaderBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           // Cute Green Circle Back Button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: onBack ?? () => Navigator.of(context).maybePop(),
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF8BC34A), Color(0xFF689F38)],
+          Center(
+            child: Container(
+              width: 42,
+              height: 42,
+              margin: const EdgeInsets.only(left: 12),
+              decoration: BoxDecoration(
+                color: themeColor,
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: themeColor.withValues(alpha: 0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF689F38).withOpacity(0.45),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+                ],
+              ),
+              child: Material(
+                color: Colors.transparent,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  splashRadius: 22,
+                  icon: const Icon(Icons.arrow_back_rounded,
+                      color: Colors.white, size: 20),
+                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
                 ),
-                child: const Icon(Icons.arrow_back_rounded,
-                    color: Colors.white, size: 26),
               ),
             ),
           ),
           const SizedBox(width: 12),
           // Title Banner
           Expanded(
-            child: Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.center,
-              children: [
-                Container(
-                  width: double.infinity,
-                  alignment: Alignment.center,
-                  padding: const EdgeInsets.symmetric(
-                      horizontal: 28, vertical: 12),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        _deepen(themeColor, 0.05),
-                        _deepen(themeColor, 0.20),
-                      ],
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
+                decoration: BoxDecoration(
+                  color: themeColor,
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: Colors.white, width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: themeColor.withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
                     ),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(color: Colors.white, width: 4),
-                    boxShadow: [
-                      BoxShadow(
-                        color: themeColor.withOpacity(0.55),
-                        blurRadius: 0,
-                        offset: const Offset(0, 4),
-                      ),
-                      const BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 10,
-                        offset: Offset(0, 7),
-                      ),
-                    ],
-                  ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text('🌼', style: TextStyle(fontSize: 18)),
-                        const SizedBox(width: 8),
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 20,
-                            fontWeight: FontWeight.w900,
-                            color: Colors.white,
-                            letterSpacing: 0.4,
-                          ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('🍃', style: TextStyle(fontSize: 15)),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w900,
+                          fontSize: 16,
                         ),
-                        const SizedBox(width: 8),
-                        const Text('🌼', style: TextStyle(fontSize: 18)),
-                      ],
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 6),
+                    const Text('🍃', style: TextStyle(fontSize: 15)),
+                  ],
                 ),
-                // Decorative flower icons at the corners
-                const Positioned(
-                  left: -6,
-                  top: -10,
-                  child: Text('🌸', style: TextStyle(fontSize: 22)),
-                ),
-                const Positioned(
-                  right: -6,
-                  top: -10,
-                  child: Text('🌸', style: TextStyle(fontSize: 22)),
-                ),
-              ],
+              ),
             ),
           ),
+          // Stars/Coins Badge
+          if (points != null) ...[
+            const SizedBox(width: 12),
+            Container(
+              margin: const EdgeInsets.only(right: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFF8E1),
+                borderRadius: BorderRadius.circular(999),
+                border: Border.all(color: const Color(0xFFFFD54F), width: 1.5),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.star_rounded,
+                      color: Color(0xFFFFB300), size: 18),
+                  const SizedBox(width: 4),
+                  Text(
+                    '$points',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w900,
+                      color: Color(0xFFE65100),
+                      fontSize: 13,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ] else ...[
+            const SizedBox(width: 42 + 12), // Placeholder for balance if no points badge
+          ]
         ],
       ),
     );
   }
-
-  Color _deepen(Color color, double amount) {
-    final hsl = HSLColor.fromColor(color);
-    return hsl
-        .withLightness((hsl.lightness - amount).clamp(0.25, 1.0))
-        .withSaturation((hsl.saturation + 0.15).clamp(0.0, 1.0))
-        .toColor();
-  }
 }
+
