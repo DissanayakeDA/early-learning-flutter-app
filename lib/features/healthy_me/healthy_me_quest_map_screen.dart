@@ -616,7 +616,7 @@ class _HealthyBunnyBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final progress = total == 0 ? 0.0 : completed / total;
     return Container(
-      margin: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      margin: EdgeInsets.zero,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [Color(0xFF56C170), Color(0xFF1B7F5A)],
