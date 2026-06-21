@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/localization/tr.dart';
 import '../../../core/services/audio_playback_service.dart';
+import '../../../core/utils/english_tts.dart';
 import '../models/story_model.dart';
 
 class StoryBookScreen extends StatefulWidget {
@@ -47,6 +48,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     _audioTimer?.cancel();
     _audioCompleteSub?.cancel();
     _audioService.dispose();
+    EnglishTts.stop();
     super.dispose();
   }
 
@@ -134,6 +136,28 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     return path == null || path.isEmpty ? null : path;
   }
 
+  String? _textForCurrentPage() {
+    final page = _pages[_currentPage];
+    switch (page.type) {
+      case _PageType.story:
+        return widget.story.scriptPages[page.index].text.of(context);
+      case _PageType.question:
+        return widget.story.questions[page.index].question.of(context);
+      case _PageType.vocabularyVideo:
+        return widget.story.vocabulary
+            .map((word) => word.word.of(context))
+            .join(', ');
+      case _PageType.speakAfterMeVideo:
+        return widget.story.speakAfterMe.of(context);
+      case _PageType.parentActivity:
+        return widget.story.parentActivity.of(context);
+      default:
+        return null;
+    }
+  }
+
+  bool _usingEnglishTts = false;
+
   bool _voiceoverStarted = false;
 
   void _onVideoPlayStateChanged(bool playing) {
@@ -142,6 +166,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
         _voiceoverStarted = true;
         _startAudio();
       } else if (!_audioPlaying) {
+        if (_usingEnglishTts) return;
         _audioService.resume();
         setState(() => _audioPlaying = true);
       }
@@ -149,6 +174,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       if (_audioPlaying) {
         _audioTimer?.cancel();
         _audioService.pause();
+        if (_usingEnglishTts) EnglishTts.stop();
         setState(() => _audioPlaying = false);
       }
     }
@@ -158,17 +184,44 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     if (_audioPlaying) {
       _audioTimer?.cancel();
       _audioService.stop();
+      if (_usingEnglishTts) EnglishTts.stop();
+      _usingEnglishTts = false;
       setState(() => _audioPlaying = false);
       return;
     }
     final narration = _narrationForCurrentPage();
     if (narration?.audioPath == null) {
+      final langCode = Localizations.localeOf(context).languageCode;
+      if (langCode == 'en') {
+        final text = _textForCurrentPage();
+        if (text != null && text.isNotEmpty) {
+          _usingEnglishTts = true;
+          setState(() {
+            _audioPlaying = true;
+            _audioFinished = false;
+          });
+          EnglishTts.speak(text);
+          final duration = Duration(
+              seconds: (text.length / 6).ceil().clamp(3, 30));
+          _audioTimer = Timer(duration, () {
+            if (mounted) {
+              _usingEnglishTts = false;
+              setState(() {
+                _audioPlaying = false;
+                _audioFinished = true;
+              });
+            }
+          });
+          return;
+        }
+      }
       setState(() {
         _audioPlaying = false;
         _audioFinished = true;
       });
       return;
     }
+    _usingEnglishTts = false;
     final duration = Duration(
         seconds: ((narration?.textLength ?? 0) / 10).ceil().clamp(3, 15));
     setState(() {
@@ -190,6 +243,8 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     if (index < 0 || index >= _pages.length) return;
     _audioTimer?.cancel();
     _audioService.stop();
+    if (_usingEnglishTts) EnglishTts.stop();
+    _usingEnglishTts = false;
     setState(() {
       _goingForward = forward;
       _currentPage = index;
@@ -208,11 +263,18 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
     }
   }
 
+  bool get _hasAudioOrTts {
+    if (_narrationForCurrentPage()?.audioPath != null) return true;
+    if (Localizations.localeOf(context).languageCode == 'en') {
+      final text = _textForCurrentPage();
+      return text != null && text.isNotEmpty;
+    }
+    return false;
+  }
+
   void _handleTapRight() {
     final page = _pages[_currentPage];
-    final hasNarration = _narrationForCurrentPage()?.audioPath != null;
-    if (page.type == _PageType.story && hasNarration && !_audioFinished) {
-      // Start audio so the child can listen before advancing
+    if (page.type == _PageType.story && _hasAudioOrTts && !_audioFinished) {
       if (!_audioPlaying) _startAudio();
       return;
     }
@@ -227,7 +289,7 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   Widget build(BuildContext context) {
     final page = _pages[_currentPage];
     final isStory = page.type == _PageType.story;
-    final hasNarration = _narrationForCurrentPage()?.audioPath != null;
+    final hasNarration = _hasAudioOrTts;
     final isLast = _currentPage == _pages.length - 1;
     final safePadding = MediaQuery.paddingOf(context);
     final floatingTop = safePadding.top + 10;
@@ -535,16 +597,18 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       );
     }
 
-    // Speak-after-me video page: full-width video player
+    // Speak-after-me intro page: full-spread title with intro audio
+    if (page.type == _PageType.speakAfterMe) {
+      return _SpeakAfterMeIntroSpread(
+        audioService: _audioService,
+      );
+    }
+
+    // Speak-after-me video page: video + sentence side by side
     if (page.type == _PageType.speakAfterMeVideo) {
-      final isMuted = Localizations.localeOf(context).languageCode != 'si';
-      return _StoryVideoSpread(
+      return _SpeakAfterMeVideoSpread(
         videoPath: widget.story.speakAfterMeVideoPath!,
-        label: tr(context, 'මා පසුපස කියමු වීඩියෝව', ta: 'என்னைப் பின்பற்றிச் சொல் வீடியோ', en: 'Speak after me video'),
-        icon: Icons.record_voice_over_rounded,
-        color: const Color(0xFF6A1B9A),
-        muted: isMuted,
-        onPlayStateChanged: isMuted ? _onVideoPlayStateChanged : null,
+        sentence: widget.story.speakAfterMe.of(context),
       );
     }
 
@@ -759,12 +823,8 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
           label: '${tr(context, 'ප්‍රශ්නය', ta: 'கேள்வி', en: 'Question')} ${page.index + 1}',
         );
       case _PageType.speakAfterMe:
-        return _SectionIconPage(
-          icon: Icons.record_voice_over_rounded,
-          label: tr(context, 'මා පසුපස කියමු', ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
-          subtitle: tr(context, 'ශබ්දය අහලා නැවත කියන්න', ta: 'குரலைக் கேட்டு மீண்டும் சொல்லுங்கள்', en: 'Listen and repeat'),
-          color: const Color(0xFF6A1B9A),
-        );
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.speakAfterMeVideo:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
@@ -809,8 +869,8 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
           onPlay: _startAudio,
         );
       case _PageType.speakAfterMe:
-        return _SpeakAfterMePage(
-            sentence: widget.story.speakAfterMe.of(context));
+        // Rendered as a full spread by _buildBookSpread.
+        return const SizedBox.shrink();
       case _PageType.speakAfterMeVideo:
         // Rendered as a full spread by _buildBookSpread.
         return const SizedBox.shrink();
@@ -1882,142 +1942,471 @@ class _QuestionPageState extends State<_QuestionPage> {
   }
 }
 
-class _SpeakAfterMePage extends StatefulWidget {
-  const _SpeakAfterMePage({required this.sentence});
-  final String sentence;
+// ─── Speak-after-me intro spread: cute title + intro audio ────────────────────
+
+class _SpeakAfterMeIntroSpread extends StatefulWidget {
+  const _SpeakAfterMeIntroSpread({required this.audioService});
+
+  final AudioPlaybackService audioService;
 
   @override
-  State<_SpeakAfterMePage> createState() => _SpeakAfterMePageState();
+  State<_SpeakAfterMeIntroSpread> createState() =>
+      _SpeakAfterMeIntroSpreadState();
 }
 
-class _SpeakAfterMePageState extends State<_SpeakAfterMePage> {
+class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
+    with SingleTickerProviderStateMixin {
   bool _playing = false;
-  bool _recorded = false;
+  StreamSubscription<void>? _completeSub;
+  late final AnimationController _bounce;
+
+  @override
+  void initState() {
+    super.initState();
+    _bounce = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+    _completeSub = widget.audioService.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _playing = false);
+    });
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (mounted) _playAudio();
+    });
+  }
+
+  @override
+  void dispose() {
+    _bounce.dispose();
+    _completeSub?.cancel();
+    widget.audioService.stop();
+    super.dispose();
+  }
+
+  void _playAudio() {
+    if (_playing) {
+      widget.audioService.stop();
+      setState(() => _playing = false);
+      return;
+    }
+    widget.audioService.playAssetAudio('assets/audio/speak_after_me 1.mp3');
+    setState(() => _playing = true);
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFF3E5F5), Color(0xFFEDE7F6)],
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset('assets/images/background/bg_01.jpg', fit: BoxFit.cover),
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                const Color(0xFFF3E5F5).withValues(alpha: 0.85),
+                const Color(0xFFE1BEE7).withValues(alpha: 0.75),
+                const Color(0xFFFFF8E1).withValues(alpha: 0.80),
+              ],
+            ),
+          ),
         ),
-      ),
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // Compact header
-          Row(
+
+        // Floating decorations
+        const Positioned(top: 30, left: 20, child: Text('🎵', style: TextStyle(fontSize: 28))),
+        const Positioned(top: 60, right: 30, child: Text('🌟', style: TextStyle(fontSize: 32))),
+        const Positioned(bottom: 80, left: 30, child: Text('🎶', style: TextStyle(fontSize: 26))),
+        const Positioned(bottom: 40, right: 40, child: Text('🌸', style: TextStyle(fontSize: 30))),
+        const Positioned(top: 100, left: 60, child: Text('✨', style: TextStyle(fontSize: 22))),
+        const Positioned(bottom: 120, right: 20, child: Text('🦋', style: TextStyle(fontSize: 26))),
+
+        // Main content
+        Center(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6A1B9A),
-                  borderRadius: BorderRadius.circular(8),
+              // Bouncing bunny mascot
+              AnimatedBuilder(
+                animation: _bounce,
+                builder: (context, child) {
+                  return Transform.translate(
+                    offset: Offset(0, -8 * _bounce.value),
+                    child: child,
+                  );
+                },
+                child: Image.asset(
+                  'assets/images/bunny_happy_face.png',
+                  width: 110,
+                  height: 110,
+                  errorBuilder: (_, __, ___) => const Text('🐰',
+                      style: TextStyle(fontSize: 70)),
                 ),
-                child: const Icon(Icons.record_voice_over_rounded,
-                    size: 18, color: Colors.white),
               ),
-              const SizedBox(width: 8),
-              Text(
-                tr(context, 'මා පසුපස කියමු', ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
-                style: const TextStyle(
-                  color: Color(0xFF6A1B9A),
-                  fontWeight: FontWeight.w900,
-                  fontSize: 15,
+              const SizedBox(height: 16),
+
+              // Speech bubble with title
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 32),
+                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: const Color(0xFFCE93D8),
+                    width: 3,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6A1B9A).withValues(alpha: 0.15),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      tr(context, 'මා පසුපස කියමු', ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
+                      style: const TextStyle(
+                        color: Color(0xFF6A1B9A),
+                        fontSize: 26,
+                        fontWeight: FontWeight.w900,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      tr(context, 'ශබ්දය අහලා නැවත කියන්න', ta: 'குரலைக் கேட்டு மீண்டும் சொல்லுங்கள்', en: 'Listen and repeat'),
+                      style: TextStyle(
+                        color: const Color(0xFF6A1B9A).withValues(alpha: 0.60),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 28),
+
+              // Cute play button
+              GestureDetector(
+                onTap: _playAudio,
+                child: Container(
+                  width: 68,
+                  height: 68,
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [Color(0xFF9C27B0), Color(0xFF6A1B9A)],
+                    ),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFF6A1B9A).withValues(alpha: 0.45),
+                        blurRadius: 18,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                    color: Colors.white,
+                    size: 36,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  5,
+                  (_) => const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 2),
+                    child: Icon(Icons.star_rounded,
+                        color: Color(0xFFFFD54F), size: 18),
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+        ),
+      ],
+    );
+  }
+}
 
-          // Sentence box — fills all remaining space
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                    color: const Color(0xFF6A1B9A).withValues(alpha: 0.30),
-                    width: 2),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF6A1B9A).withValues(alpha: 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
+// ─── Speak-after-me video spread: video + sentence with bunny ─────────────────
+
+class _SpeakAfterMeVideoSpread extends StatefulWidget {
+  const _SpeakAfterMeVideoSpread({
+    required this.videoPath,
+    required this.sentence,
+  });
+
+  final String videoPath;
+  final String sentence;
+
+  @override
+  State<_SpeakAfterMeVideoSpread> createState() =>
+      _SpeakAfterMeVideoSpreadState();
+}
+
+class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
+  late final VideoPlayerController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.asset(widget.videoPath)
+      ..initialize().then((_) {
+        if (!mounted) return;
+        setState(() {});
+        _controller.play();
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _togglePlay() {
+    if (_controller.value.isPlaying) {
+      _controller.pause();
+    } else {
+      if (_controller.value.position >= _controller.value.duration) {
+        _controller.seekTo(Duration.zero);
+      }
+      _controller.play();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Image.asset('assets/images/background/bg_01.jpg', fit: BoxFit.cover),
+        Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                const Color(0xFFF3E5F5).withValues(alpha: 0.80),
+                const Color(0xFFFFF8E1).withValues(alpha: 0.75),
+              ],
+            ),
+          ),
+        ),
+        SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final isLandscape =
+                    constraints.maxWidth > constraints.maxHeight;
+
+                final videoCard = _buildVideoCard();
+                final sentenceCard = _buildSentenceCard(context);
+
+                if (isLandscape) {
+                  return Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 3, child: videoCard),
+                      const SizedBox(width: 14),
+                      Expanded(flex: 2, child: sentenceCard),
+                    ],
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    videoCard,
+                    const SizedBox(height: 14),
+                    Expanded(child: sentenceCard),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildVideoCard() {
+    final ready = _controller.value.isInitialized;
+    return GestureDetector(
+      onTap: _togglePlay,
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.black,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: const Color(0xFFCE93D8), width: 4),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF6A1B9A).withValues(alpha: 0.20),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: AspectRatio(
+            aspectRatio: ready ? _controller.value.aspectRatio : 16 / 9,
+            child: Stack(
+              alignment: Alignment.center,
+              fit: StackFit.expand,
+              children: [
+                if (ready)
+                  VideoPlayer(_controller)
+                else
+                  const Center(
+                    child: CircularProgressIndicator(
+                      color: Color(0xFF6A1B9A),
+                    ),
                   ),
-                ],
+                if (ready && !_controller.value.isPlaying)
+                  Container(
+                    color: Colors.black26,
+                    child: const Center(
+                      child: Icon(
+                        Icons.play_circle_fill_rounded,
+                        color: Colors.white,
+                        size: 56,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSentenceCard(BuildContext context) {
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: const Color(0xFFCE93D8),
+              width: 3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF6A1B9A).withValues(alpha: 0.12),
+                blurRadius: 16,
+                offset: const Offset(0, 6),
               ),
-              child: Center(
+            ],
+          ),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              // Label badge
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFF9C27B0).withValues(alpha: 0.15),
+                      const Color(0xFFE1BEE7).withValues(alpha: 0.30),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Text('🗣️', style: TextStyle(fontSize: 14)),
+                    const SizedBox(width: 6),
+                    Text(
+                      tr(context, 'මා පසුපස කියමු', ta: 'என்னைப் பின்பற்றிச் சொல்', en: 'Speak after me'),
+                      style: const TextStyle(
+                        color: Color(0xFF6A1B9A),
+                        fontWeight: FontWeight.w800,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Spacer(),
+
+              // Sentence in a speech-bubble style
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF3E0),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: const Color(0xFFFFCC80),
+                    width: 2,
+                  ),
+                ),
                 child: Text(
                   widget.sentence,
                   style: const TextStyle(
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF1A1A1A),
+                    color: Color(0xFF4E342E),
                     fontSize: 20,
-                    height: 1.45,
+                    height: 1.5,
                   ),
                   textAlign: TextAlign.center,
                 ),
               ),
-            ),
-          ),
-          const SizedBox(height: 10),
+              const Spacer(),
 
-          // Buttons row — full width, compact height
-          Row(
-            children: [
-              Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A1B9A),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: () => setState(() => _playing = !_playing),
-                  icon: Icon(
-                      _playing ? Icons.pause_rounded : Icons.volume_up_rounded,
-                      size: 18),
-                  label: Text(
-                      _playing
-                          ? tr(context, 'නතර', ta: 'நிறுத்து', en: 'Stop')
-                          : tr(context, 'ඇසෙමු', ta: 'கேளுங்கள்', en: 'Listen'),
-                      style: const TextStyle(fontSize: 13)),
-                ),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor:
-                        _recorded ? const Color(0xFF43A047) : Colors.grey,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12)),
-                  ),
-                  onPressed: () => setState(() => _recorded = !_recorded),
-                  icon: Icon(
-                      _recorded ? Icons.check_rounded : Icons.mic_rounded,
-                      size: 18),
-                  label: Text(
-                      _recorded
-                          ? tr(context, 'හොඳයි!', ta: 'நல்லது!', en: 'Good!')
-                          : tr(context, 'කියන්න', ta: 'சொல்', en: 'Say'),
-                      style: const TextStyle(fontSize: 13)),
-                ),
+              // Stars
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: const [
+                  Text('🌟', style: TextStyle(fontSize: 18)),
+                  SizedBox(width: 4),
+                  Text('⭐', style: TextStyle(fontSize: 18)),
+                  SizedBox(width: 4),
+                  Text('🌟', style: TextStyle(fontSize: 18)),
+                ],
               ),
             ],
           ),
-        ],
-      ),
+        ),
+
+        // Bunny peeking from top-right
+        Positioned(
+          top: -20,
+          right: 8,
+          child: Image.asset(
+            'assets/images/bunny_happy_face.png',
+            width: 48,
+            height: 48,
+            errorBuilder: (_, __, ___) => const Text('🐰',
+                style: TextStyle(fontSize: 28)),
+          ),
+        ),
+
+        // Flower decoration bottom-left
+        const Positioned(
+          bottom: 4,
+          left: 8,
+          child: Text('🌸', style: TextStyle(fontSize: 20)),
+        ),
+      ],
     );
   }
 }
