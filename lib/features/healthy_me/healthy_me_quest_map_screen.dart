@@ -4,7 +4,8 @@ import 'data/healthy_me_data.dart';
 import 'models/health_module.dart';
 import 'screens/module_detail_screen.dart';
 import 'widgets/healthy_header_bar.dart';
-
+import '../../core/localization/tr.dart';
+import '../good_habits/screens/good_habits_library_screen.dart';
 class HealthyMeQuestMapScreen extends StatefulWidget {
   const HealthyMeQuestMapScreen({super.key});
 
@@ -270,6 +271,7 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
                   title: 'සුවෙන් සිටිමු',
                   themeColor: Color(0xFF0D8B6F),
                 ),
+                const _GoodHabitsBanner(),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -594,3 +596,110 @@ class BubblePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+// --- Good habits banner -----------------------------------------------------
+
+class _GoodHabitsBanner extends StatelessWidget {
+  const _GoodHabitsBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.of(context).push(
+            PageRouteBuilder(
+              pageBuilder: (_, __, ___) => const GoodHabitsLibraryScreen(),
+              transitionsBuilder: (_, anim, __, child) {
+                return FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                      CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
+                    ),
+                    child: child,
+                  ),
+                );
+              },
+              transitionDuration: const Duration(milliseconds: 380),
+            ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFCC80), Color(0xFFFF8F00)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFFF8F00).withOpacity(0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Text('??', style: TextStyle(fontSize: 24)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(context, '??? ?????? ??????', ta: '???? ????? ??????', en: 'Good habits videos'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(context, '???? ?????? ???? ??? ?????? ???? ???', ta: '????? ????????????? ???????? ???? ???????????? ???????????????', en: 'Watch short videos and learn good habits'),
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFF8F00),
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
