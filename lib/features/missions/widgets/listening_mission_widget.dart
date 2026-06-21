@@ -9,6 +9,7 @@ import '../../../core/models/mission_model.dart';
 import '../../../core/services/audio_playback_service.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Option data
@@ -253,32 +254,30 @@ class _ListeningMissionWidgetState
             ? _roundTwoInstructionText
             : _instructionText;
 
-    Widget body = Container(
-      decoration: c.bgImage != null
-          ? BoxDecoration(
-              image: DecorationImage(
-                image: AssetImage(c.bgImage!),
-                fit: BoxFit.cover,
-              ),
-            )
-          : BoxDecoration(
+    Widget body = ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
+      child: Column(
+        children: [
+          // Gradient overlay at top for readability
+          Container(
+            height: 120,
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF1B5E20),
-                  Colors.teal.shade800,
-                  const Color(0xFF1B5E20)
-                ],
+                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
               ),
             ),
-      child: Column(
-        children: [
+          ),
+          
           // Instruction card at top
-          MissionInstructionCard(
-            themeId: widget.mission.themeId,
-            text: currentInstruction,
-            onPlayAudio: _playSound,
+          Transform.translate(
+            offset: const Offset(0, -100),
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: currentInstruction,
+              onPlayAudio: _playSound,
+            ),
           ),
 
           // Mystery sound button
@@ -372,99 +371,105 @@ class _ListeningMissionWidgetState
             ),
           ),
 
-          // Options panel
-          ClipRRect(
-            borderRadius:
-                const BorderRadius.vertical(top: Radius.circular(36)),
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
-                decoration: BoxDecoration(
-                  color: c.panelBg,
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(36)),
-                  border: Border(
-                      top: BorderSide(color: c.panelBorder, width: 2.0)),
+          // Options panel (Solid Cartoon Board)
+          Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+            decoration: BoxDecoration(
+              color: c.panelBg,
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(
+                color: c.panelBorder,
+                width: 6,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: c.panelBorder.withValues(alpha: 0.5),
+                  offset: const Offset(0, 8),
                 ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: List.generate(3, (index) {
-                    final isSelected = _isCorrectAnswerChosen != null &&
-                        index == _correctAnswerIndex &&
-                        _isCorrectAnswerChosen!;
-                    final opt = _options[index];
+                const BoxShadow(
+                  color: Colors.black26,
+                  blurRadius: 10,
+                  offset: Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: List.generate(3, (index) {
+                final isSelected = _isCorrectAnswerChosen != null &&
+                    index == _correctAnswerIndex &&
+                    _isCorrectAnswerChosen!;
+                final opt = _options[index];
 
-                    return Expanded(
-                      child: Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 6.0),
-                        child: GestureDetector(
-                          onTap: () => _onOptionSelected(index),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            padding: const EdgeInsets.symmetric(
-                                vertical: 14, horizontal: 8),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? c.optionSelectedBg
-                                  : c.optionBg,
-                              borderRadius: BorderRadius.circular(24),
-                              border: Border.all(
-                                color: isSelected
-                                    ? c.optionSelectedBorder
-                                    : c.optionBorder,
-                                width: isSelected ? 3.5 : 2.0,
-                              ),
-                              boxShadow: [
-                                if (isSelected)
-                                  BoxShadow(
-                                    color: c.optionSelectedBg
-                                        .withValues(alpha: 0.5),
-                                    blurRadius: 14,
-                                    spreadRadius: 3,
-                                  ),
-                              ],
-                            ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                if (opt.imagePath != null)
-                                  ClipRRect(
-                                    borderRadius: BorderRadius.circular(12),
-                                    child: Image.asset(
-                                      opt.imagePath!,
-                                      width: 64,
-                                      height: 64,
-                                      fit: BoxFit.cover,
-                                    ),
-                                  )
-                                else
-                                  Text(
-                                    opt.emoji,
-                                    style: const TextStyle(fontSize: 48),
-                                  ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  opt.label,
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                    color: isSelected
-                                        ? c.optionSelectedLabelColor
-                                        : c.optionLabelColor,
-                                  ),
-                                ),
-                              ],
-                            ),
+                return Expanded(
+                  child: Padding(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6.0),
+                    child: GestureDetector(
+                      onTap: () => _onOptionSelected(index),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        padding: const EdgeInsets.symmetric(
+                            vertical: 14, horizontal: 8),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? c.optionSelectedBg
+                              : c.optionBg,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: isSelected
+                                ? c.optionSelectedBorder
+                                : c.optionBorder,
+                            width: isSelected ? 3.5 : 2.0,
                           ),
+                          boxShadow: [
+                            if (isSelected)
+                              BoxShadow(
+                                color: c.optionSelectedBg
+                                    .withValues(alpha: 0.5),
+                                blurRadius: 14,
+                                spreadRadius: 3,
+                              ),
+                          ],
+                        ),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (opt.imagePath != null)
+                              ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.asset(
+                                  opt.imagePath!,
+                                  width: 64,
+                                  height: 64,
+                                  fit: BoxFit.cover,
+                                ),
+                              )
+                            else
+                              Text(
+                                opt.emoji,
+                                style: const TextStyle(fontSize: 48),
+                              ),
+                            const SizedBox(height: 6),
+                            Text(
+                              opt.label,
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.bold,
+                                color: isSelected
+                                    ? c.optionSelectedLabelColor
+                                    : c.optionLabelColor,
+                              ),
+                            ),
+                          ],
                         ),
                       ),
-                    );
-                  }),
-                ),
-              ),
+                    ),
+                  ),
+                );
+              }),
             ),
           ),
         ],
