@@ -183,7 +183,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         children: [
           // ── Illustrated background ──────────────────────────────────────
           SvgPicture.asset(
-            'assets/images/home-bg.svg',
+            'assets/images/onboarding_and_general/home-bg.svg',
             fit: BoxFit.cover,
             alignment: Alignment.topCenter,
           ),

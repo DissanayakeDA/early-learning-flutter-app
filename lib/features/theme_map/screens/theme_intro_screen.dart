@@ -145,7 +145,7 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
   }
 }
 
-class _ActivityCard extends ConsumerWidget {
+class _ActivityCard extends ConsumerStatefulWidget {
   final _ThemeActivityData act;
   final int index;
   final String themeId;
@@ -165,114 +165,184 @@ class _ActivityCard extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final actTitle = isEnglish ? act.titleEn : (isTamil ? act.titleTa : act.titleSi);
-    final color = primaryColor;
+  ConsumerState<_ActivityCard> createState() => _ActivityCardState();
+}
 
-    return GestureDetector(
-      onTap: () {
-        ref.read(audioPlaybackProvider).stop();
-        final mockMission = MissionModel()
-          ..missionId = 'M_DEMO_${index.toString().padLeft(3, '0')}'
-          ..themeId = themeId
-          ..activityType = act.type
-          ..learningOutcomes = []
-          ..evidenceTypes = [];
+class _ActivityCardState extends ConsumerState<_ActivityCard> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _opacityAnimation;
 
-        Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => MissionScreen(mission: mockMission),
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    
+    _scaleAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
+    
+    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6, curve: Curves.easeIn)),
+    );
+
+    // Staggered delay based on index
+    Future.delayed(Duration(milliseconds: 100 + (widget.index * 80)), () {
+      if (mounted) {
+        _controller.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final actTitle = widget.isEnglish ? widget.act.titleEn : (widget.isTamil ? widget.act.titleTa : widget.act.titleSi);
+    final color = widget.primaryColor;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Opacity(
+          opacity: _opacityAnimation.value,
+          child: Transform.scale(
+            scale: _scaleAnimation.value,
+            child: child,
           ),
         );
       },
-      child: Card(
-        elevation: 6,
-        shadowColor: color.withValues(alpha: 0.4),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
-        clipBehavior: Clip.antiAlias,
-        margin: EdgeInsets.zero,
-        child: Column(
-          children: [
-            // Top half with color and emoji
-            Expanded(
-              flex: 5,
-              child: Container(
-                width: double.infinity,
-                color: color.withValues(alpha: 0.15),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Container(
-                      width: 68,
-                      height: 68,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.2),
-                            blurRadius: 8,
-                            offset: const Offset(0, 4),
-                          )
-                        ],
-                      ),
-                      child: Text(
-                        act.emoji,
-                        style: const TextStyle(fontSize: 34),
-                      ),
-                    ),
-                    // Small play badge overlay like in the reference image
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.1),
-                              blurRadius: 4,
-                            )
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.play_arrow_rounded,
-                          color: _darken(color, 0.1),
-                          size: 16,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+      child: GestureDetector(
+        onTap: () {
+          ref.read(audioPlaybackProvider).stop();
+          final mockMission = MissionModel()
+            ..missionId = 'M_DEMO_${widget.index.toString().padLeft(3, '0')}'
+            ..themeId = widget.themeId
+            ..activityType = widget.act.type
+            ..learningOutcomes = []
+            ..evidenceTypes = [];
+
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => MissionScreen(mission: mockMission),
             ),
-            // Bottom half with text
-            Expanded(
-              flex: 4,
-              child: Container(
-                width: double.infinity,
-                color: Colors.white,
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                alignment: Alignment.center,
-                child: Text(
-                  actTitle,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: TextStyle(
-                    color: _darken(color, 0.3),
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                    height: 1.2,
+          );
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: Colors.white,
+              width: 3.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.35),
+                blurRadius: 12,
+                spreadRadius: 2,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Column(
+              children: [
+                // Top half with color and emoji
+                Expanded(
+                  flex: 5,
+                  child: Container(
+                    width: double.infinity,
+                    color: color.withValues(alpha: 0.15),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: 68,
+                          height: 68,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: color.withValues(alpha: 0.2),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              )
+                            ],
+                          ),
+                          child: Text(
+                            widget.act.emoji,
+                            style: const TextStyle(fontSize: 34),
+                          ),
+                        ),
+                        // Small play badge overlay
+                        Positioned(
+                          bottom: 8,
+                          right: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: color.withValues(alpha: 0.4),
+                                  blurRadius: 8,
+                                  spreadRadius: 2,
+                                )
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              color: _darken(color, 0.1),
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
+                // Bottom half with text
+                Expanded(
+                  flex: 4,
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.white, Color(0xFFF8F9FA)],
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    alignment: Alignment.center,
+                    child: Text(
+                      actTitle,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: TextStyle(
+                        color: _darken(color, 0.3),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

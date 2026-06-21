@@ -49,7 +49,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   // 2 rounds of counting sweets
   final List<Map<String, dynamic>> _rounds = [
     {
-      'imagePath': 'assets/images/kokis.png',
+      'imagePath': 'assets/images/items_and_objects/kokis.png',
       'label': 'කොකිස්',
       'count': 3,
       'options': [2, 3, 4, 5],
@@ -413,7 +413,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                 _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
                               }
                             },
-                            child: Image.asset('assets/images/fairy_guide.png',
+                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',

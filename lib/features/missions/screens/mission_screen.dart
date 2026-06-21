@@ -103,104 +103,42 @@ class _MissionScreenState extends State<MissionScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF1F8E9), // Light, friendly green background
       body: SafeArea(
-        child: Column(
+        child: Stack(
           children: [
-            // Top Header Bar with Progress
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
-              child: Row(
-                children: [
-                  Container(
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
-                    ),
-                    child: IconButton(
-                      icon: const Icon(Icons.close_rounded, color: Colors.deepOrange, size: 30),
-                      onPressed: () => Navigator.of(context).pop(),
-                    ),
+            Column(
+              children: [
+                const SizedBox(height: 56), // Spacing for the floating back button
+                // Dynamic Mission Area
+                Expanded(
+                  child: ClipRRect(
+                    child: _buildMissionWidget(),
                   ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Container(
-                      height: 24,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: Colors.amber.shade200, width: 2),
-                        boxShadow: const [BoxShadow(color: Colors.black12, blurRadius: 4, offset: Offset(0, 2))],
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween<double>(begin: 0, end: _progress),
-                          duration: const Duration(milliseconds: 500),
-                          builder: (context, value, _) {
-                            return LinearProgressIndicator(
-                              value: value,
-                              backgroundColor: Colors.transparent,
-                              valueColor: AlwaysStoppedAnimation<Color>(Colors.amber.shade400), // Golden color
-                            );
-                          },
-                        ),
-                      ),
-                    ),
+                ),
+                const SizedBox(height: 16),
+              ],
+            ),
+            // Cute Floating Back Button
+            Positioned(
+              top: 16,
+              left: 16,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(color: Colors.black12, blurRadius: 8, offset: Offset(0, 4))
+                    ],
                   ),
-                  const SizedBox(width: 16),
-                  TweenAnimationBuilder<double>(
-                    tween: Tween<double>(begin: 0, end: _progress >= 1.0 ? 1.0 : 0.0),
-                    duration: const Duration(milliseconds: 1000),
-                    builder: (context, value, child) {
-                      // value goes from 0.0 to 1.0 when progress completes.
-                      // math.sin(value * math.pi) goes from 0 -> 1 -> 0.
-                      final scale = 1.0 + (math.sin(value * math.pi) * 0.6);
-                      // Blinking effect: opacity drops and comes back
-                      final opacity = 1.0 - (math.sin(value * math.pi * 2) * 0.5).abs();
-                      
-                      return GestureDetector(
-                        onTap: () {
-                          if (value < 1.0) {
-                            _fairyKey.currentState?.playInstruction();
-                          }
-                        },
-                        child: Transform.scale(
-                          scale: scale,
-                          child: Opacity(
-                            opacity: opacity,
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.amber,
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  const BoxShadow(color: Colors.black12, blurRadius: 6, offset: Offset(0, 3)),
-                                  if (value > 0)
-                                    BoxShadow(
-                                      color: Colors.amberAccent.withValues(alpha: value), 
-                                      blurRadius: 15 * value, 
-                                      spreadRadius: 5 * value
-                                    ),
-                                ],
-                              ),
-                              child: const Icon(Icons.favorite_rounded, color: Colors.white, size: 28),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
+                  child: const Center(
+                    child: Icon(Icons.close_rounded, color: Colors.grey, size: 28),
                   ),
-                ],
+                ),
               ),
             ),
-            
-            // Dynamic Mission Area
-            Expanded(
-              child: ClipRRect(
-                child: _buildMissionWidget(),
-              ),
-            ),
-            const SizedBox(height: 16),
           ],
         ),
       ),

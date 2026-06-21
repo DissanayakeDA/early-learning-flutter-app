@@ -103,7 +103,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     {'id': 'axe', 'emoji': '🪓', 'label': 'පොරව', 'isCorrect': false},
     {
       'id': 'hoe',
-      'image': 'assets/images/udalla.png',
+      'image': 'assets/images/items_and_objects/udalla.png',
       'label': 'උදැල්ල',
       'isCorrect': true
     },
@@ -403,7 +403,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                                 _playAudio('audio/themes/avurudu_plant_choose_tool.mp3');
                               }
                             },
-                            child: Image.asset('assets/images/fairy_guide.png',
+                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',

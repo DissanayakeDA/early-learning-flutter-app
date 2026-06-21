@@ -160,7 +160,7 @@ class _BunnyBanner extends StatelessWidget {
                       clipBehavior: Clip.none,
                       children: [
                         Image.asset(
-                          'assets/images/bunny_happy_face.png',
+                          'assets/images/animals_and_behaviors/bunny_happy_face.png',
                           width: 68,
                           height: 68,
                           fit: BoxFit.contain,

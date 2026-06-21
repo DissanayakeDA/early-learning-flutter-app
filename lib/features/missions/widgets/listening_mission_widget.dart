@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import 'dart:async';
-import 'dart:ui';
-import '../../themes/presentation/screens/fairy_guide.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
@@ -10,6 +8,8 @@ import '../../../core/services/audio_playback_service.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
+import '../../../core/localization/language_controller.dart';
+import '../../themes/presentation/screens/fairy_guide.dart';
 
 // ─────────────────────────────────────────────────────────────
 // Option data
@@ -17,8 +17,7 @@ import 'theme_environment_wrapper.dart';
 class _ListenOption {
   final String emoji;
   final String label;
-  final String? imagePath;
-  const _ListenOption(this.emoji, this.label, {this.imagePath});
+  const _ListenOption(this.emoji, this.label);
 }
 
 class ListeningMissionWidget extends ConsumerStatefulWidget {
@@ -26,19 +25,18 @@ class ListeningMissionWidget extends ConsumerStatefulWidget {
   final Function(double) onProgress;
   final VoidCallback? onError;
 
-  const ListeningMissionWidget(
-      {super.key,
-      required this.mission,
-      required this.onProgress,
-      this.onError});
+  const ListeningMissionWidget({
+    super.key,
+    required this.mission,
+    required this.onProgress,
+    this.onError,
+  });
 
   @override
-  ConsumerState<ListeningMissionWidget> createState() =>
-      _ListeningMissionWidgetState();
+  ConsumerState<ListeningMissionWidget> createState() => _ListeningMissionWidgetState();
 }
 
-class _ListeningMissionWidgetState
-    extends ConsumerState<ListeningMissionWidget> {
+class _ListeningMissionWidgetState extends ConsumerState<ListeningMissionWidget> {
   bool _isPlaying = false;
   late int _correctAnswerIndex;
   bool? _isCorrectAnswerChosen;
@@ -53,8 +51,6 @@ class _ListeningMissionWidgetState
   @override
   void initState() {
     super.initState();
-    _initThemeData();
-    // Auto-play the mystery sound after a short delay
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Future.delayed(const Duration(milliseconds: 600), () {
         if (mounted) _playSound();
@@ -62,7 +58,23 @@ class _ListeningMissionWidgetState
     });
   }
 
-  void _initThemeData() {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final langCode = ref.watch(languageControllerProvider).languageCode;
+    _initThemeData(langCode);
+  }
+
+  void _initThemeData(String langCode) {
+    bool isEn = langCode == 'en';
+    bool isTa = langCode == 'ta';
+
+    _instructionText = isEn
+        ? "Listen to the sound and choose the correct thing 👂"
+        : (isTa
+            ? "சத்தத்தைக் கேட்டு சரியானதைத் தேர்ந்தெடுக்கவும் 👂"
+            : "ශබ්දය ශ්‍රවණය කර හරි දේ තෝරන්න 👂");
+
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
       case 'THEME_MARKET':
@@ -73,7 +85,6 @@ class _ListeningMissionWidgetState
         ];
         _correctAnswerIndex = 0;
         _soundAudioPath = 'audio/school_bell.wav';
-        _instructionText = 'ශබ්දය ශ්‍රවණය කර හරි පින්තූරය තෝරන්න 👂';
         _roundTwoInstructionText = '';
         break;
 
@@ -85,22 +96,19 @@ class _ListeningMissionWidgetState
         ];
         _correctAnswerIndex = 1; // Rooster first
         _soundAudioPath = 'audio/rooster.mp3';
-        _instructionText = 'ශබ්දය ශ්‍රවණය කර හරි සතා තෝරන්න 👂\nකුමන සතාද?';
-        _roundTwoInstructionText = 'නියමයි! දැන් ඊළඟ ශබ්දය අහන්න 🐄\nකුමන සතාද?';
+        _roundTwoInstructionText = isEn 
+            ? 'Great! Now listen to the next sound 🐄'
+            : (isTa ? 'சிறப்பு! இப்போது அடுத்த சத்தத்தைக் கேளுங்கள் 🐄' : 'නියමයි! දැන් ඊළඟ ශබ්දය අහන්න 🐄');
         break;
 
       default: // THEME_HOME
         _options = const [
-          _ListenOption('🚪', 'දොර',
-              imagePath: 'assets/images/home_listen_door.png'),
-          _ListenOption('🛋️', 'සෝෆාව',
-              imagePath: 'assets/images/home_listen_sofa.png'),
-          _ListenOption('🗄️', 'අල්මාරිය',
-              imagePath: 'assets/images/home_listen_wardrobe.png'),
+          _ListenOption('🚪', 'දොර'),
+          _ListenOption('🛋️', 'සෝෆාව'),
+          _ListenOption('🗄️', 'අල්මාරිය'),
         ];
-        _correctAnswerIndex = 2; // Wardrobe / almariya
+        _correctAnswerIndex = 2; // Wardrobe
         _soundAudioPath = 'audio/almariya.mp3';
-        _instructionText = 'ශබ්දය ශ්‍රවණය කර හරි දේ තෝරන්න 👂\nකුමන ශබ්දයක්ද?';
         _roundTwoInstructionText = '';
     }
   }
@@ -125,7 +133,7 @@ class _ListeningMissionWidgetState
   }
 
   void _onOptionSelected(int index) {
-    if (_isCorrectAnswerChosen == true) return; // already answered correctly
+    if (_isCorrectAnswerChosen == true) return;
     setState(() {
       _isCorrectAnswerChosen = index == _correctAnswerIndex;
     });
@@ -144,6 +152,7 @@ class _ListeningMissionWidgetState
         showDialog(
           context: context,
           barrierDismissible: false,
+          barrierColor: Colors.white.withOpacity(0.4),
           builder: (_) => FeedbackPopup(
             isSuccess: true,
             onAction: () {
@@ -156,8 +165,7 @@ class _ListeningMissionWidgetState
                   _correctAnswerIndex = 0; // Cow
                   _showFairyRound2 = true;
                 });
-                ref.read(audioPlaybackProvider)
-                    .playAssetAudio('audio/fairy_village_round2.mp3');
+                ref.read(audioPlaybackProvider).playAssetAudio('audio/fairy_village_round2.mp3');
                 _audioSub?.cancel();
                 _audioSub = ref.read(audioPlaybackProvider).onPlayerComplete.listen((_) {
                   if (mounted && _showFairyRound2) {
@@ -167,15 +175,14 @@ class _ListeningMissionWidgetState
                 });
               } else {
                 final nextMission = MissionModel()
-                  ..missionId = 'M_DEMO_003'
+                  ..missionId = 'M_DEMO_004'
                   ..themeId = widget.mission.themeId
-                  ..activityType = 'finding_game'
+                  ..activityType = 'drawing_game'
                   ..learningOutcomes = []
                   ..evidenceTypes = [];
 
                 Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(
-                      builder: (_) => MissionScreen(mission: nextMission)),
+                  MaterialPageRoute(builder: (_) => MissionScreen(mission: nextMission)),
                 );
               }
             },
@@ -193,55 +200,46 @@ class _ListeningMissionWidgetState
   }
 
   // ─────────────────────────────────────────────────────────────
-  // Theme colors
+  // Soft Cute Theme colors
   // ─────────────────────────────────────────────────────────────
   _ThemeColors _colors() {
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
       case 'THEME_MARKET':
         return _ThemeColors(
-          bgColor: const Color(0xFF0D47A1),
-          bgImage: 'assets/images/school_listen_bg.png',
-          soundBtnGradient: [const Color(0xFFFFEB3B), const Color(0xFFFFB300)],
-          soundBtnGlow: const Color(0xFFFFB300),
-          panelBg: const Color(0xFF263238).withValues(alpha: 0.88),
-          panelBorder: const Color(0xFF00BCD4),
-          optionBg: const Color(0xFF0D47A1),
-          optionBorder: Colors.cyanAccent,
-          optionSelectedBg: Colors.yellowAccent,
-          optionSelectedBorder: Colors.amber,
-          optionLabelColor: Colors.white,
-          optionSelectedLabelColor: const Color(0xFF0D47A1),
+          soundBtnGradient: [const Color(0xFF64B5F6), const Color(0xFF2196F3)],
+          soundBtnGlow: const Color(0xFF42A5F5),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFF64B5F6),
+          optionBg: const Color(0xFFE3F2FD),
+          optionBorder: const Color(0xFF90CAF9),
+          optionSelectedBg: const Color(0xFFBBDEFB),
+          optionSelectedBorder: const Color(0xFF2196F3),
+          optionLabelColor: const Color(0xFF1565C0),
         );
       case 'THEME_VILLAGE':
         return _ThemeColors(
-          bgColor: const Color(0xFF1B5E20),
-          bgImage: null,
-          soundBtnGradient: [Colors.orangeAccent, Colors.deepOrange],
-          soundBtnGlow: Colors.deepOrange,
-          panelBg: Colors.black.withValues(alpha: 0.75),
-          panelBorder: Colors.greenAccent,
-          optionBg: Colors.teal.shade800,
-          optionBorder: Colors.greenAccent.shade700,
-          optionSelectedBg: Colors.greenAccent.shade400,
-          optionSelectedBorder: Colors.white,
-          optionLabelColor: Colors.greenAccent.shade100,
-          optionSelectedLabelColor: Colors.black87,
+          soundBtnGradient: [const Color(0xFF81C784), const Color(0xFF4CAF50)],
+          soundBtnGlow: const Color(0xFF66BB6A),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFF81C784),
+          optionBg: const Color(0xFFE8F5E9),
+          optionBorder: const Color(0xFFA5D6A7),
+          optionSelectedBg: const Color(0xFFC8E6C9),
+          optionSelectedBorder: const Color(0xFF4CAF50),
+          optionLabelColor: const Color(0xFF2E7D32),
         );
       default: // HOME
         return _ThemeColors(
-          bgColor: const Color(0xFFFFF9C4),
-          bgImage: 'assets/images/simple_home_bg.png',
-          soundBtnGradient: [const Color(0xFFFFB74D), const Color(0xFFE65100)],
-          soundBtnGlow: const Color(0xFFE65100),
-          panelBg: Colors.white.withValues(alpha: 0.90),
-          panelBorder: const Color(0xFFFFB300),
-          optionBg: Colors.amber.shade50,
-          optionBorder: const Color(0xFF8D6E63),
-          optionSelectedBg: const Color(0xFFFFB300),
-          optionSelectedBorder: Colors.white,
-          optionLabelColor: const Color(0xFF5D4037),
-          optionSelectedLabelColor: Colors.white,
+          soundBtnGradient: [const Color(0xFFFFD54F), const Color(0xFFFFB300)],
+          soundBtnGlow: const Color(0xFFFFCA28),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFFFFD54F),
+          optionBg: const Color(0xFFFFFDF7),
+          optionBorder: const Color(0xFFFFE082),
+          optionSelectedBg: const Color(0xFFFFECB3),
+          optionSelectedBorder: const Color(0xFFFFB300),
+          optionLabelColor: const Color(0xFFF57F17),
         );
     }
   }
@@ -249,38 +247,21 @@ class _ListeningMissionWidgetState
   @override
   Widget build(BuildContext context) {
     final c = _colors();
-    final currentInstruction =
-        (_isRoundTwo && _roundTwoInstructionText.isNotEmpty)
-            ? _roundTwoInstructionText
-            : _instructionText;
+    final currentInstruction = (_isRoundTwo && _roundTwoInstructionText.isNotEmpty)
+        ? _roundTwoInstructionText
+        : _instructionText;
 
     Widget body = ThemeEnvironmentWrapper(
       themeId: widget.mission.themeId,
       child: Column(
         children: [
-          // Gradient overlay at top for readability
-          Container(
-            height: 120,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          ),
-          
-          // Instruction card at top
-          Transform.translate(
-            offset: const Offset(0, -100),
-            child: MissionInstructionCard(
-              themeId: widget.mission.themeId,
-              text: currentInstruction,
-              onPlayAudio: _playSound,
-            ),
+          MissionInstructionCard(
+            themeId: widget.mission.themeId,
+            text: currentInstruction,
+            onPlayAudio: _playSound,
           ),
 
-          // Mystery sound button
+          // Mystery sound button (Cute Bubble)
           Expanded(
             child: Center(
               child: GestureDetector(
@@ -288,12 +269,10 @@ class _ListeningMissionWidgetState
                 child: TweenAnimationBuilder<double>(
                   key: ValueKey(_isPlaying),
                   tween: Tween(begin: 0.0, end: _isPlaying ? 1.0 : 0.0),
-                  duration:
-                      Duration(milliseconds: _isPlaying ? 3000 : 300),
+                  duration: Duration(milliseconds: _isPlaying ? 3000 : 300),
                   builder: (context, value, child) {
-                    final double pulse =
-                        1.0 + (math.sin(value * math.pi * 6) * 0.08);
-                    final double glowR = 20.0 + (value * 40.0);
+                    final double pulse = 1.0 + (math.sin(value * math.pi * 6) * 0.05);
+                    final double glowR = 20.0 + (value * 30.0);
 
                     return Transform.scale(
                       scale: pulse,
@@ -302,23 +281,22 @@ class _ListeningMissionWidgetState
                         children: [
                           if (_isPlaying)
                             Container(
-                              width: 180,
-                              height: 180,
+                              width: 160,
+                              height: 160,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color: c.soundBtnGlow
-                                        .withValues(alpha: 0.35 * value),
+                                    color: c.soundBtnGlow.withOpacity(0.4 * value),
                                     blurRadius: glowR,
-                                    spreadRadius: 15 * value,
+                                    spreadRadius: 10 * value,
                                   ),
                                 ],
                               ),
                             ),
                           Container(
-                            width: 140,
-                            height: 140,
+                            width: 130,
+                            height: 130,
                             decoration: BoxDecoration(
                               gradient: LinearGradient(
                                 colors: c.soundBtnGradient,
@@ -326,17 +304,12 @@ class _ListeningMissionWidgetState
                                 end: Alignment.bottomRight,
                               ),
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: Colors.white,
-                                width: 4 + (value * 3),
-                              ),
+                              border: Border.all(color: Colors.white, width: 6),
                               boxShadow: [
                                 BoxShadow(
-                                  color: c.soundBtnGlow
-                                      .withValues(alpha: 0.55 + value * 0.3),
-                                  blurRadius: 20 + value * 20,
-                                  spreadRadius: 4 + value * 6,
-                                  offset: const Offset(0, 5),
+                                  color: c.soundBtnGlow.withOpacity(0.4),
+                                  blurRadius: 15,
+                                  offset: const Offset(0, 6),
                                 ),
                               ],
                             ),
@@ -344,20 +317,9 @@ class _ListeningMissionWidgetState
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
-                                  _isPlaying
-                                      ? Icons.graphic_eq_rounded
-                                      : Icons.volume_up_rounded,
+                                  _isPlaying ? Icons.graphic_eq_rounded : Icons.volume_up_rounded,
                                   color: Colors.white,
-                                  size: 56,
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  _isPlaying ? 'ශ්‍රවණය…' : 'ශ්‍රවණය',
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  size: 50,
                                 ),
                               ],
                             ),
@@ -371,26 +333,20 @@ class _ListeningMissionWidgetState
             ),
           ),
 
-          // Options panel (Solid Cartoon Board)
+          // Options panel (Soft Cartoon Tray)
           Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-            padding: const EdgeInsets.fromLTRB(16, 24, 16, 24),
+            padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             decoration: BoxDecoration(
               color: c.panelBg,
-              borderRadius: BorderRadius.circular(32),
-              border: Border.all(
-                color: c.panelBorder,
-                width: 6,
-              ),
+              borderRadius: BorderRadius.circular(40),
+              border: Border.all(color: c.panelBorder, width: 5),
               boxShadow: [
                 BoxShadow(
-                  color: c.panelBorder.withValues(alpha: 0.5),
+                  color: c.panelBorder.withOpacity(0.3),
+                  blurRadius: 20,
+                  spreadRadius: 2,
                   offset: const Offset(0, 8),
-                ),
-                const BoxShadow(
-                  color: Colors.black26,
-                  blurRadius: 10,
-                  offset: Offset(0, 10),
                 ),
               ],
             ),
@@ -404,63 +360,42 @@ class _ListeningMissionWidgetState
 
                 return Expanded(
                   child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 6.0),
+                    padding: const EdgeInsets.symmetric(horizontal: 8.0),
                     child: GestureDetector(
                       onTap: () => _onOptionSelected(index),
                       child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        padding: const EdgeInsets.symmetric(
-                            vertical: 14, horizontal: 8),
+                        duration: const Duration(milliseconds: 200),
+                        padding: const EdgeInsets.symmetric(vertical: 16),
                         decoration: BoxDecoration(
-                          color: isSelected
-                              ? c.optionSelectedBg
-                              : c.optionBg,
-                          borderRadius: BorderRadius.circular(24),
+                          color: isSelected ? c.optionSelectedBg : c.optionBg,
+                          borderRadius: BorderRadius.circular(28),
                           border: Border.all(
-                            color: isSelected
-                                ? c.optionSelectedBorder
-                                : c.optionBorder,
-                            width: isSelected ? 3.5 : 2.0,
+                            color: isSelected ? c.optionSelectedBorder : c.optionBorder,
+                            width: 4,
                           ),
                           boxShadow: [
-                            if (isSelected)
-                              BoxShadow(
-                                color: c.optionSelectedBg
-                                    .withValues(alpha: 0.5),
-                                blurRadius: 14,
-                                spreadRadius: 3,
-                              ),
+                            BoxShadow(
+                              color: c.optionBorder.withOpacity(0.4),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
                           ],
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (opt.imagePath != null)
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(12),
-                                child: Image.asset(
-                                  opt.imagePath!,
-                                  width: 64,
-                                  height: 64,
-                                  fit: BoxFit.cover,
-                                ),
-                              )
-                            else
-                              Text(
-                                opt.emoji,
-                                style: const TextStyle(fontSize: 48),
-                              ),
-                            const SizedBox(height: 6),
+                            Text(
+                              opt.emoji,
+                              style: const TextStyle(fontSize: 52),
+                            ),
+                            const SizedBox(height: 8),
                             Text(
                               opt.label,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 14,
                                 fontWeight: FontWeight.bold,
-                                color: isSelected
-                                    ? c.optionSelectedLabelColor
-                                    : c.optionLabelColor,
+                                color: c.optionLabelColor,
                               ),
                             ),
                           ],
@@ -499,8 +434,6 @@ class _ListeningMissionWidgetState
 }
 
 class _ThemeColors {
-  final Color bgColor;
-  final String? bgImage;
   final List<Color> soundBtnGradient;
   final Color soundBtnGlow;
   final Color panelBg;
@@ -510,11 +443,8 @@ class _ThemeColors {
   final Color optionSelectedBg;
   final Color optionSelectedBorder;
   final Color optionLabelColor;
-  final Color optionSelectedLabelColor;
 
   const _ThemeColors({
-    required this.bgColor,
-    required this.bgImage,
     required this.soundBtnGradient,
     required this.soundBtnGlow,
     required this.panelBg,
@@ -524,6 +454,5 @@ class _ThemeColors {
     required this.optionSelectedBg,
     required this.optionSelectedBorder,
     required this.optionLabelColor,
-    required this.optionSelectedLabelColor,
   });
 }

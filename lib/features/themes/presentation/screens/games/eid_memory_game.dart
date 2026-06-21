@@ -180,7 +180,7 @@ class _EidMemoryGameState extends State<EidMemoryGame>
                             ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
                           }
                         },
-                        child: Image.asset('assets/images/fairy_guide.png',
+                        child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Text('🧚',

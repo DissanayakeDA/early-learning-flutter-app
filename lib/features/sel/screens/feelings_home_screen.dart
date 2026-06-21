@@ -210,7 +210,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         answers: [
           VideoQuestionAnswer(
             key: 'try-again',
-            imageAsset: 'assets/images/try-again.png',
+            imageAsset: 'assets/images/onboarding_and_general/try-again.png',
             label: const LocalizedText('ආයෙත් කරලා බලනවා',
                     ta: 'மீண்டும் செய்து பார்ப்பேன்', en: "I'll try again")
                 .current,
@@ -218,7 +218,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           ),
           VideoQuestionAnswer(
             key: 'not-try',
-            imageAsset: 'assets/images/not-try.png',
+            imageAsset: 'assets/images/onboarding_and_general/not-try.png',
             label: const LocalizedText('වැඩේ අත අරලා දානවා',
                     ta: 'வேலையை விட்டுவிடுவேன்', en: "I'll give up")
                 .current,

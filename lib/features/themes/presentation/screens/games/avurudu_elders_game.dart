@@ -285,7 +285,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                                 }
                               }
                             },
-                            child: Image.asset('assets/images/fairy_guide.png',
+                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',
