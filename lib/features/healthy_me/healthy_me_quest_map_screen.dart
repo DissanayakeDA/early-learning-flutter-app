@@ -267,9 +267,15 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
           SafeArea(
             child: Column(
               children: [
-                const HealthyHeaderBar(
-                  title: 'සුවෙන් සිටිමු',
-                  themeColor: Color(0xFF0D8B6F),
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.white.withOpacity(0.5),
+                      child: const BackButton(),
+                    ),
+                  ),
                 ),
                 const _GoodHabitsBanner(),
                 Expanded(

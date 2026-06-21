@@ -95,9 +95,15 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
           SafeArea(
             child: Column(
               children: [
-                HealthyHeaderBar(
-                  title: widget.module.sinhalaTitle,
-                  themeColor: themeColor,
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.white.withOpacity(0.5),
+                      child: const BackButton(),
+                    ),
+                  ),
                 ),
                 Expanded(
                   child: LayoutBuilder(
