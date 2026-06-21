@@ -3,8 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
-import 'dart:math' as math;
-
 import '../../../core/localization/localized_text.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../data/little_explorer_data.dart';
@@ -40,6 +38,7 @@ class _ExplorerActivityPlayerScreenState
   bool _completed = false;
   bool _speaking = false;
   int _videoIndex = 0;
+  bool _introAudioPlayed = false;
 
   /// When the child opened this activity — used to report time spent to the
   /// parent progress dashboard on completion.
@@ -72,9 +71,21 @@ class _ExplorerActivityPlayerScreenState
       _setLandscape();
     } else {
       _setPortrait();
+      _scheduleIntroAudio();
     }
     _tts = FlutterTts();
     _initTts();
+  }
+
+  void _scheduleIntroAudio() {
+    if (_introAudioPlayed) return;
+    _introAudioPlayed = true;
+    if (AppLanguageScope.code != 'si') return;
+    final paths = widget.activity.siIntroAudio;
+    if (paths.isEmpty) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _ExplorerAudio.playSequence(paths);
+    });
   }
 
   Future<void> _initTts() async {
@@ -132,14 +143,17 @@ class _ExplorerActivityPlayerScreenState
     }
     _setPortrait();
     final questions = widget.activity.data['videoQuestions'] as List?;
-    setState(() {
-      _phase = (questions != null && questions.isNotEmpty)
-          ? _ActivityPhase.videoQuiz
-          : _ActivityPhase.mainActivity;
-    });
+    final nextPhase = (questions != null && questions.isNotEmpty)
+        ? _ActivityPhase.videoQuiz
+        : _ActivityPhase.mainActivity;
+    setState(() => _phase = nextPhase);
+    if (nextPhase == _ActivityPhase.mainActivity) _scheduleIntroAudio();
   }
 
-  void _onQuizDone() => setState(() => _phase = _ActivityPhase.mainActivity);
+  void _onQuizDone() {
+    setState(() => _phase = _ActivityPhase.mainActivity);
+    _scheduleIntroAudio();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -148,9 +162,16 @@ class _ExplorerActivityPlayerScreenState
 
     if (_phase == _ActivityPhase.videoIntro) {
       final videos = widget.activity.videoPaths;
+      final langCode = AppLanguageScope.code;
+      final voiceOvers =
+          langCode == 'si' ? null : widget.activity.voiceOverPaths[langCode];
+      final voiceOver = (voiceOvers != null && _videoIndex < voiceOvers.length)
+          ? voiceOvers[_videoIndex]
+          : null;
       return _VideoIntroScreen(
         key: ValueKey(_videoIndex),
         videoPath: videos[_videoIndex],
+        voiceOverPath: voiceOver,
         title: widget.activity.title.of(context),
         color: widget.color,
         stepIndex: _videoIndex,
@@ -162,6 +183,7 @@ class _ExplorerActivityPlayerScreenState
     if (_phase == _ActivityPhase.videoQuiz) {
       return _VideoQuizScreen(
         questions: List<Map<String, dynamic>>.from(resolved['videoQuestions']),
+        audioPaths: _videoQuestionAudioPaths(widget.activity),
         color: widget.color,
         onDone: _onQuizDone,
       );
@@ -258,6 +280,22 @@ class _ExplorerActivityPlayerScreenState
     setState(() => _completed = true);
   }
 
+  List<List<String>> _videoQuestionAudioPaths(ExplorerActivity activity) {
+    if (AppLanguageScope.code != 'si') return const [];
+    final paths = activity.data['videoQuestionAudioPaths'];
+    if (paths is! List) return const [];
+    return paths
+        .map((entry) {
+          if (entry is String) return [entry];
+          if (entry is List) {
+            return entry.whereType<String>().toList(growable: false);
+          }
+          return <String>[];
+        })
+        .where((entry) => entry.isNotEmpty)
+        .toList(growable: false);
+  }
+
   void _finish() {
     widget.activity.isCompleted = true;
     // Sub-area "Inquiring Mind" rolls up to Inquiry; everything else to
@@ -286,10 +324,12 @@ class _VideoIntroScreen extends StatefulWidget {
     required this.stepIndex,
     required this.stepCount,
     required this.onFinished,
+    this.voiceOverPath,
     super.key,
   });
 
   final String videoPath;
+  final String? voiceOverPath;
   final String title;
   final Color color;
 
@@ -309,6 +349,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
   late Future<void> _initFuture;
   bool _videoEnded = false;
   bool _showTapIcon = false;
+  AudioPlayer? _voiceOverPlayer;
 
   @override
   void initState() {
@@ -322,8 +363,28 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
       if (mounted) {
         setState(() {});
         _controller.play();
+        _playVoiceOver();
       }
     });
+  }
+
+  Future<void> _playVoiceOver() async {
+    final path = widget.voiceOverPath;
+    if (path == null) return;
+    _voiceOverPlayer = AudioPlayer();
+    try {
+      await _voiceOverPlayer!.setAudioContext(AudioContext(
+        iOS: AudioContextIOS(
+          options: {AVAudioSessionOptions.mixWithOthers},
+        ),
+        android: AudioContextAndroid(
+          audioFocus: AndroidAudioFocus.none,
+        ),
+      ));
+      final relativePath =
+          path.startsWith('assets/') ? path.replaceFirst('assets/', '') : path;
+      await _voiceOverPlayer!.play(AssetSource(relativePath));
+    } catch (_) {}
   }
 
   void _onUpdate() {
@@ -342,11 +403,19 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
   void dispose() {
     _controller.removeListener(_onUpdate);
     _controller.dispose();
+    _voiceOverPlayer?.stop();
+    _voiceOverPlayer?.dispose();
     super.dispose();
   }
 
   void _togglePlay() {
-    _controller.value.isPlaying ? _controller.pause() : _controller.play();
+    if (_controller.value.isPlaying) {
+      _controller.pause();
+      _voiceOverPlayer?.pause();
+    } else {
+      _controller.play();
+      _voiceOverPlayer?.resume();
+    }
     setState(() => _showTapIcon = true);
     Future.delayed(const Duration(milliseconds: 900), () {
       if (mounted) setState(() => _showTapIcon = false);
@@ -532,11 +601,13 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
 class _VideoQuizScreen extends StatefulWidget {
   const _VideoQuizScreen({
     required this.questions,
+    required this.audioPaths,
     required this.color,
     required this.onDone,
   });
 
   final List<Map<String, dynamic>> questions;
+  final List<List<String>> audioPaths;
   final Color color;
   final VoidCallback onDone;
 
@@ -548,6 +619,17 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   int _index = 0;
   bool? _correct;
   bool _advancing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => _playQuestionAudio());
+  }
+
+  Future<void> _playQuestionAudio() async {
+    if (_index >= widget.audioPaths.length) return;
+    await _ExplorerAudio.playSequence(widget.audioPaths[_index]);
+  }
 
   void _onChoice(bool correct) {
     if (_advancing) return;
@@ -563,6 +645,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
             _correct = null;
             _advancing = false;
           });
+          _playQuestionAudio();
         } else {
           _ExplorerAudio.playTaskDone();
           widget.onDone();
@@ -616,7 +699,13 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                 color: widget.color,
                 isCorrectAnswer: isCorrect,
                 answeredCorrectly: _correct,
-                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                onTap: wasAnswered
+                    ? null
+                    : () {
+                        _ExplorerAudio.playItemAudio(
+                            opt['siAudioPath'] as String?);
+                        _onChoice(isCorrect);
+                      },
               );
             }).toList();
 
@@ -628,7 +717,13 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                 color: widget.color,
                 isCorrectAnswer: isCorrect,
                 answeredCorrectly: _correct,
-                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                onTap: wasAnswered
+                    ? null
+                    : () {
+                        _ExplorerAudio.playItemAudio(
+                            opt['siAudioPath'] as String?);
+                        _onChoice(isCorrect);
+                      },
               );
             }).toList();
 
@@ -1061,9 +1156,7 @@ class _QuizFeedbackBubble extends StatelessWidget {
         ),
       ),
       child: Text(
-        correct
-            ? _Ui.quizCorrect.of(context)
-            : _Ui.quizWrong.of(context),
+        correct ? _Ui.quizCorrect.of(context) : _Ui.quizWrong.of(context),
         textAlign: TextAlign.center,
         style: TextStyle(
           color: color,
@@ -1304,12 +1397,35 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
   String? _prediction;
   String? _observed;
   final List<String> _evidence = [];
+  int _lastPlayedIndex = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    final audioPath = widget.data['predictionQuestionSiAudio'] as String?;
+    if (audioPath != null && AppLanguageScope.code == 'si') {
+      Future.delayed(const Duration(milliseconds: 3500), () {
+        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
+      });
+    }
+  }
+
+  void _playObjectAudio(int index) {
+    final objects = List<Map<String, dynamic>>.from(widget.data['objects']);
+    if (index < 0 || index >= objects.length || index == _lastPlayedIndex) return;
+    _lastPlayedIndex = index;
+    _ExplorerAudio.playItemAudio(objects[index]['siAudioPath'] as String?);
+  }
 
   @override
   Widget build(BuildContext context) {
     final objects = List<Map<String, dynamic>>.from(widget.data['objects']);
     final object = objects[_index];
     final done = _evidence.length == objects.length;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playObjectAudio(_index);
+    });
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -1433,7 +1549,9 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
               ),
               _PrimaryButton(
                 color: widget.color,
-                label: done ? _Ui.saveEvidence.of(context) : _Ui.nextExperiment.of(context),
+                label: done
+                    ? _Ui.saveEvidence.of(context)
+                    : _Ui.nextExperiment.of(context),
                 enabled: _prediction != null && _observed != null,
                 onTap: () {
                   _evidence.add('${object['name']}: $_prediction → $_observed');
@@ -1531,6 +1649,24 @@ class _SortingActivityState extends State<_SortingActivity> {
       List<Map<String, dynamic>>.from(widget.data['categories']);
   final Set<int> _sorted = {};
   String? _feedback;
+  int _lastPlayedIndex = -1;
+
+  @override
+  void initState() {
+    super.initState();
+    final audioPath = widget.data['instructionSiAudio'] as String?;
+    if (audioPath != null && AppLanguageScope.code == 'si') {
+      Future.delayed(const Duration(milliseconds: 3500), () {
+        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
+      });
+    }
+  }
+
+  void _playCurrentItemAudio(int index) {
+    if (index < 0 || index >= _items.length || index == _lastPlayedIndex) return;
+    _lastPlayedIndex = index;
+    _ExplorerAudio.playItemAudio(_items[index]['siAudioPath'] as String?);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1540,6 +1676,10 @@ class _SortingActivityState extends State<_SortingActivity> {
       orElse: () => -1,
     );
     final current = currentIndex == -1 ? null : _items[currentIndex];
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playCurrentItemAudio(currentIndex);
+    });
 
     // Builds a single DragTarget zone card (used in both layouts)
     Widget buildZone(Map<String, dynamic> category) {
@@ -1962,6 +2102,17 @@ class _ObservationJournalState extends State<_ObservationJournal> {
   String? _selected;
 
   @override
+  void initState() {
+    super.initState();
+    final audioPath = widget.data['questionSiAudio'] as String?;
+    if (audioPath != null && AppLanguageScope.code == 'si') {
+      Future.delayed(const Duration(milliseconds: 3500), () {
+        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final options = List<Map<String, dynamic>>.from(widget.data['options']);
     return Padding(
@@ -1990,7 +2141,10 @@ class _ObservationJournalState extends State<_ObservationJournal> {
                   emoji: option['emoji'],
                   selected: selected,
                   color: widget.color,
-                  onTap: () => setState(() => _selected = option['label']),
+                  onTap: () {
+                    _ExplorerAudio.playItemAudio(option['siAudioPath'] as String?);
+                    setState(() => _selected = option['label']);
+                  },
                 );
               }).toList(),
             ),
@@ -2042,11 +2196,23 @@ class _CommunityMatch extends StatefulWidget {
 class _CommunityMatchState extends State<_CommunityMatch> {
   int _index = 0;
   String? _selected;
+  int _lastPlayedHelper = -1;
+
+  void _playHelperAudio(int index) {
+    final pairs = List<Map<String, dynamic>>.from(widget.data['pairs']);
+    if (index < 0 || index >= pairs.length || index == _lastPlayedHelper) return;
+    _lastPlayedHelper = index;
+    _ExplorerAudio.playItemAudio(pairs[index]['helperSiAudio'] as String?);
+  }
 
   @override
   Widget build(BuildContext context) {
     final pairs = List<Map<String, dynamic>>.from(widget.data['pairs']);
     final pair = pairs[_index];
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _playHelperAudio(_index);
+    });
 
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -2072,7 +2238,10 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                   emoji: candidate['placeEmoji'],
                   selected: _selected == candidate['place'],
                   color: widget.color,
-                  onTap: () => setState(() => _selected = candidate['place']),
+                  onTap: () {
+                    _ExplorerAudio.playItemAudio(candidate['placeSiAudio'] as String?);
+                    setState(() => _selected = candidate['place']);
+                  },
                 ),
               );
             }).toList(),
@@ -2080,7 +2249,9 @@ class _CommunityMatchState extends State<_CommunityMatch> {
           const SizedBox(height: 18),
           _PrimaryButton(
             color: widget.color,
-            label: _index == pairs.length - 1 ? _Ui.save.of(context) : _Ui.next.of(context),
+            label: _index == pairs.length - 1
+                ? _Ui.save.of(context)
+                : _Ui.next.of(context),
             enabled: _selected != null,
             onTap: () {
               if (_selected == pair['place']) {
@@ -2111,7 +2282,7 @@ class _CommunityMatchState extends State<_CommunityMatch> {
   }
 }
 
-class _SteamChallenge extends StatelessWidget {
+class _SteamChallenge extends StatefulWidget {
   const _SteamChallenge({
     required this.data,
     required this.color,
@@ -2123,9 +2294,36 @@ class _SteamChallenge extends StatelessWidget {
   final VoidCallback onCompleted;
 
   @override
+  State<_SteamChallenge> createState() => _SteamChallengeState();
+}
+
+class _SteamChallengeState extends State<_SteamChallenge> {
+  @override
+  void initState() {
+    super.initState();
+    if (AppLanguageScope.code == 'si') {
+      final allPaths = <String>[];
+      for (final m in List.from(widget.data['materials'])) {
+        final p = (m is Map ? m['siAudioPath'] : null) as String?;
+        if (p != null) allPaths.add(p);
+      }
+      if (allPaths.isNotEmpty) {
+        Future.delayed(const Duration(milliseconds: 3500), () {
+          if (mounted) _ExplorerAudio.playSequence(allPaths);
+        });
+      }
+    }
+  }
+
+  List<String> _extractTexts(List<dynamic> items) =>
+      items.map((e) => (e is Map ? e['text'] : e).toString()).toList();
+
+  @override
   Widget build(BuildContext context) {
-    final materials = List<String>.from(data['materials']);
-    final steps = List<String>.from(data['steps']);
+    final materials = _extractTexts(List.from(widget.data['materials']));
+    final steps = _extractTexts(List.from(widget.data['steps']));
+    final share = widget.data['share'];
+    final shareText = (share is Map ? share['text'] : share).toString();
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
@@ -2144,17 +2342,17 @@ class _SteamChallenge extends StatelessWidget {
         _SectionCard(
           title: 'Share',
           icon: '🎤',
-          children: [data['share']],
+          children: [shareText],
         ),
         const SizedBox(height: 18),
         _PrimaryButton(
-          color: color,
+          color: widget.color,
           label: _Ui.challengeDone.of(context),
           enabled: true,
           onTap: () {
             _ExplorerAudio.playTaskDone();
             Future.delayed(
-                const Duration(milliseconds: 1300), onCompleted);
+                const Duration(milliseconds: 1300), widget.onCompleted);
           },
         ),
       ],
@@ -2179,6 +2377,17 @@ class _EcoMission extends StatefulWidget {
 
 class _EcoMissionState extends State<_EcoMission> {
   final Set<String> _selectedUnsafe = {};
+
+  @override
+  void initState() {
+    super.initState();
+    final audioPath = widget.data['missionSiAudio'] as String?;
+    if (audioPath != null && AppLanguageScope.code == 'si') {
+      Future.delayed(const Duration(milliseconds: 3500), () {
+        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2214,6 +2423,7 @@ class _EcoMissionState extends State<_EcoMission> {
                   selected: selected,
                   color: widget.color,
                   onTap: () {
+                    _ExplorerAudio.playItemAudio(choice['siAudioPath'] as String?);
                     setState(() {
                       if (selected) {
                         _selectedUnsafe.remove(choice['label']);
@@ -2493,7 +2703,8 @@ class _CompletionOverlay extends StatelessWidget {
                 Text(
                   _Ui.evidenceSaved.of(context),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900),
+                  style: const TextStyle(
+                      fontSize: 22, fontWeight: FontWeight.w900),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -2536,29 +2747,45 @@ class _Ui {
     ta: '💛 இன்னும் யோசிப்போம். மீண்டும் முயற்சிப்போம்!',
     en: '💛 Let\'s think more. Try again!',
   );
-  static const saveEvidence = LocalizedText('සාක්ෂි සුරකින්න', ta: 'சான்றுகளை சேமி', en: 'Save evidence');
-  static const nextExperiment = LocalizedText('ඊළඟ පරීක්ෂණය', ta: 'அடுத்த பரிசோதனை', en: 'Next experiment');
-  static const allSorted = LocalizedText('සියල්ල වර්ග කර අවසන්! 🌟', ta: 'எல்லாம் வகைப்படுத்தப்பட்டது! 🌟', en: 'All sorted! 🌟');
-  static const dragDrop = LocalizedText('ඇදලා දමමු', ta: 'இழுத்து போடு', en: 'Drag & drop');
-  static const dragHint = LocalizedText('කාඩ් එක අල්ලා කූඩයට ඇදන්න', ta: 'கார்டைப் பிடித்து கூடையில் இழுங்கள்', en: 'Hold the card and drag to the basket');
-  static const saveObservation = LocalizedText('නිරීක්ෂණය සුරකින්න', ta: 'அவதானிப்பை சேமி', en: 'Save observation');
+  static const saveEvidence = LocalizedText('සාක්ෂි සුරකින්න',
+      ta: 'சான்றுகளை சேமி', en: 'Save evidence');
+  static const nextExperiment = LocalizedText('ඊළඟ පරීක්ෂණය',
+      ta: 'அடுத்த பரிசோதனை', en: 'Next experiment');
+  static const allSorted = LocalizedText('සියල්ල වර්ග කර අවසන්! 🌟',
+      ta: 'எல்லாம் வகைப்படுத்தப்பட்டது! 🌟', en: 'All sorted! 🌟');
+  static const dragDrop =
+      LocalizedText('ඇදලා දමමු', ta: 'இழுத்து போடு', en: 'Drag & drop');
+  static const dragHint = LocalizedText('කාඩ් එක අල්ලා කූඩයට ඇදන්න',
+      ta: 'கார்டைப் பிடித்து கூடையில் இழுங்கள்',
+      en: 'Hold the card and drag to the basket');
+  static const saveObservation = LocalizedText('නිරීක්ෂණය සුරකින්න',
+      ta: 'அவதானிப்பை சேமி', en: 'Save observation');
   static const save = LocalizedText('සුරකින්න', ta: 'சேமி', en: 'Save');
   static const next = LocalizedText('ඊළඟ', ta: 'அடுத்தது', en: 'Next');
-  static const tryAgain = LocalizedText('නැවත උත්සාහ කරමු.', ta: 'மீண்டும் முயற்சிப்போம்.', en: 'Let\'s try again.');
-  static const challengeDone = LocalizedText('අභියෝගය සම්පූර්ණයි', ta: 'சவால் முடிந்தது', en: 'Challenge complete');
-  static const saveEcoMission = LocalizedText('පරිසර මෙහෙයුම සුරකින්න', ta: 'சுற்றுச்சூழல் பணியை சேமி', en: 'Save eco mission');
-  static const evidenceSaved = LocalizedText('ගවේෂණ සාක්ෂි සුරැකුණා!', ta: 'ஆய்வு சான்றுகள் சேமிக்கப்பட்டன!', en: 'Explorer evidence saved!');
+  static const tryAgain = LocalizedText('නැවත උත්සාහ කරමු.',
+      ta: 'மீண்டும் முயற்சிப்போம்.', en: 'Let\'s try again.');
+  static const challengeDone = LocalizedText('අභියෝගය සම්පූර්ණයි',
+      ta: 'சவால் முடிந்தது', en: 'Challenge complete');
+  static const saveEcoMission = LocalizedText('පරිසර මෙහෙයුම සුරකින්න',
+      ta: 'சுற்றுச்சூழல் பணியை சேமி', en: 'Save eco mission');
+  static const evidenceSaved =
+      LocalizedText('නියමයි!', ta: 'அருமை!', en: 'Great job!');
   static const evidenceBody = LocalizedText(
-    'නිරීක්ෂණය, අනුමානය සහ ක්‍රියාවලිය ප්‍රගතියට එක් වුණා.',
-    ta: 'அவதானிப்பு, ஊகம் மற்றும் செயல்முறை முன்னேற்றத்தில் சேர்ந்தன.',
-    en: 'Observation, prediction and process added to your progress.',
+    'හොඳට කළා! ⭐',
+    ta: 'நன்றாக செய்தீர்கள்! ⭐',
+    en: 'Well done! ⭐',
   );
   static const ok = LocalizedText('හරි', ta: 'சரி', en: 'OK');
-  static const videoLoadFailed = LocalizedText('වීඩියෝව load වුණේ නැහැ', ta: 'வீடியோ ஏற்றப்படவில்லை', en: 'Video failed to load');
-  static const diaryPrefix = LocalizedText('දිනපොත:', ta: 'நாட்குறிப்பு:', en: 'Diary:');
-  static const promisePrefix = LocalizedText('පොරොන්දුව:', ta: 'உறுதிமொழி:', en: 'Promise:');
-  static const materialsTitle = LocalizedText('අවශ්‍ය දේ', ta: 'தேவையானவை', en: 'Materials needed');
-  static const floatLabel = LocalizedText('පාවෙයි', ta: 'மிதக்கும்', en: 'Floats');
+  static const videoLoadFailed = LocalizedText('වීඩියෝව load වුණේ නැහැ',
+      ta: 'வீடியோ ஏற்றப்படவில்லை', en: 'Video failed to load');
+  static const diaryPrefix =
+      LocalizedText('දිනපොත:', ta: 'நாட்குறிப்பு:', en: 'Diary:');
+  static const promisePrefix =
+      LocalizedText('පොරොන්දුව:', ta: 'உறுதிமொழி:', en: 'Promise:');
+  static const materialsTitle =
+      LocalizedText('අවශ්‍ය දේ', ta: 'தேவையானவை', en: 'Materials needed');
+  static const floatLabel =
+      LocalizedText('පාවෙයි', ta: 'மிதக்கும்', en: 'Floats');
   static const sinkLabel = LocalizedText('ගිලෙයි', ta: 'மூழ்கும்', en: 'Sinks');
 
   static String videoQuestion(int index, int total, BuildContext ctx) {
@@ -2602,27 +2829,81 @@ class _Ui {
 
 class _ExplorerAudio {
   static final _player = AudioPlayer();
-  static final _rand = math.Random();
+  static final _itemPlayer = AudioPlayer();
+
+  static Future<void> playItemAudio(String? siAudioPath) async {
+    if (siAudioPath == null || AppLanguageScope.code != 'si') return;
+    try {
+      await _itemPlayer.stop();
+      final rel = siAudioPath.startsWith('assets/')
+          ? siAudioPath.replaceFirst('assets/', '')
+          : siAudioPath;
+      await _itemPlayer.play(AssetSource(rel));
+    } catch (_) {}
+  }
+
+
 
   // Tier 1 — quick beep for individual question right/wrong
-  static void playCorrectBeep() => _play('audio/correct.mp3');
-  static void playWrongBeep() => _play('audio/wrong.mp3');
+  static void playCorrectBeep() {
+    if (AppLanguageScope.code == 'si') {
+      _play(
+        'assets/audio/little_explorer/sinhala/ui_strings/great_you_got_it_right.mp3',
+      );
+      return;
+    }
+    _play('audio/correct.mp3');
+  }
+
+  static void playWrongBeep() {
+    if (AppLanguageScope.code == 'si') {
+      _play(
+        'assets/audio/little_explorer/sinhala/ui_strings/think_more_try_again.mp3',
+      );
+      return;
+    }
+    _play('audio/wrong.mp3');
+  }
 
   // Tier 2 — celebratory voice when a full task is completed
-  //          (all items sorted, all quiz Qs answered, all pairs matched, etc.)
-  static const _taskDoneFiles = [
-    'audio/correct_ans_feed_01.mp3',
-  ];
-  static void playTaskDone() =>
-      _play(_taskDoneFiles[_rand.nextInt(_taskDoneFiles.length)]);
+  static void playTaskDone() {
+    if (AppLanguageScope.code == 'si') {
+      _play('assets/audio/little_explorer/sinhala/ui_strings/well_done.mp3');
+    } else {
+      _play('audio/correct.mp3');
+    }
+  }
 
   // Tier 3 — big celebration when the whole activity is finished
-  static void playActivityDone() => _play('audio/explorer_happy_feed.mp3');
+  static void playActivityDone() {
+    if (AppLanguageScope.code == 'si') {
+      _play('assets/audio/little_explorer/sinhala/ui_strings/great_job.mp3');
+    } else {
+      _play('audio/explorer_happy_feed.mp3');
+    }
+  }
 
-  static Future<void> _play(String assetPath) async {
+  static Future<void> playSequence(List<String> assetPaths) async {
+    for (final assetPath in assetPaths) {
+      await _play(assetPath, waitForComplete: true);
+    }
+  }
+
+  static Future<void> _play(
+    String assetPath, {
+    bool waitForComplete = false,
+  }) async {
     try {
       await _player.stop();
-      await _player.play(AssetSource(assetPath));
+      final relativePath = assetPath.startsWith('assets/')
+          ? assetPath.replaceFirst('assets/', '')
+          : assetPath;
+      if (waitForComplete) {
+        await _player.play(AssetSource(relativePath));
+        await _player.onPlayerComplete.first;
+      } else {
+        await _player.play(AssetSource(relativePath));
+      }
     } catch (_) {}
   }
 }
