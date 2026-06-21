@@ -13,7 +13,7 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFF81D4FA);
+const Color _kThemeColor = Color(0xFFF5A623);
 
 const _kInstructionText = LocalizedText(
   'හැඩ හරි තැනට ගැළෙමු.',

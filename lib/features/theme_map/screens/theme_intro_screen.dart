@@ -109,13 +109,19 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
           SafeArea(
             child: Column(
               children: [
-                // Activities List (Cards)
+                const SizedBox(height: 16),
+                // Activities Grid
                 Expanded(
-                  child: ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 100),
+                  child: GridView.builder(
+                    padding: const EdgeInsets.fromLTRB(20, 16, 20, 100),
                     physics: const BouncingScrollPhysics(),
+                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      childAspectRatio: 0.88,
+                    ),
                     itemCount: activities.length,
-                    separatorBuilder: (_, __) => const _PathDivider(),
                     itemBuilder: (context, index) {
                       final act = activities[index];
                       return _ActivityCard(
@@ -139,7 +145,7 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
   }
 }
 
-class _ActivityCard extends ConsumerWidget {
+class _ActivityCard extends ConsumerStatefulWidget {
   final _ThemeActivityData act;
   final int index;
   final String themeId;
@@ -159,95 +165,147 @@ class _ActivityCard extends ConsumerWidget {
   });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final actTitle = isEnglish ? act.titleEn : (isTamil ? act.titleTa : act.titleSi);
-    final actSubtitle = isEnglish ? act.subtitleEn : (isTamil ? act.subtitleTa : act.subtitleSi);
-    final alignLeft = index.isEven;
-    final color = primaryColor;
+  ConsumerState<_ActivityCard> createState() => _ActivityCardState();
+}
 
-    return Align(
-      alignment: alignLeft ? Alignment.centerLeft : Alignment.centerRight,
-      child: FractionallySizedBox(
-        widthFactor: 0.87,
-        child: GestureDetector(
-          onTap: () {
-            ref.read(audioPlaybackProvider).stop();
-            final mockMission = MissionModel()
-              ..missionId = 'M_DEMO_${index.toString().padLeft(3, '0')}'
-              ..themeId = themeId
-              ..activityType = act.type
-              ..learningOutcomes = []
-              ..evidenceTypes = [];
+class _ActivityCardState extends ConsumerState<_ActivityCard> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scaleAnimation;
+  late Animation<double> _opacityAnimation;
 
-            Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => MissionScreen(mission: mockMission),
-              ),
-            );
-          },
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(26),
-              boxShadow: [
-                BoxShadow(
-                  color: color.withValues(alpha: 0.2),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ],
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
+    
+    _scaleAnimation = Tween<double>(begin: 0.6, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+    );
+    
+    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _controller, curve: const Interval(0.0, 0.6, curve: Curves.easeIn)),
+    );
+
+    // Staggered delay based on index
+    Future.delayed(Duration(milliseconds: 100 + (widget.index * 80)), () {
+      if (mounted) {
+        _controller.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final actTitle = widget.isEnglish ? widget.act.titleEn : (widget.isTamil ? widget.act.titleTa : widget.act.titleSi);
+    final color = widget.primaryColor;
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Opacity(
+          opacity: _opacityAnimation.value,
+          child: Transform.scale(
+            scale: _scaleAnimation.value,
+            child: child,
+          ),
+        );
+      },
+      child: GestureDetector(
+        onTap: () {
+          ref.read(audioPlaybackProvider).stop();
+          final mockMission = MissionModel()
+            ..missionId = 'M_DEMO_${widget.index.toString().padLeft(3, '0')}'
+            ..themeId = widget.themeId
+            ..activityType = widget.act.type
+            ..learningOutcomes = []
+            ..evidenceTypes = [];
+
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (_) => MissionScreen(mission: mockMission),
             ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(26),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 12.0, sigmaY: 12.0),
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.55),
-                    borderRadius: BorderRadius.circular(26),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.8), width: 2),
-                  ),
+          );
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(32),
+            border: Border.all(
+              color: Colors.white,
+              width: 3.5,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.35),
+                blurRadius: 12,
+                spreadRadius: 2,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: Column(
+              children: [
+                // Top half with color and emoji
+                Expanded(
+                  flex: 5,
                   child: Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: color.withValues(alpha: 0.15),
-                      borderRadius: BorderRadius.circular(26),
-                    ),
-                    child: Row(
+                    color: color.withValues(alpha: 0.15),
+                    child: Stack(
+                      alignment: Alignment.center,
                       children: [
                         Container(
-                          width: 66,
-                          height: 66,
+                          width: 68,
+                          height: 68,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.8),
+                            color: Colors.white,
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: Colors.white,
-                              width: 2.5,
-                            ),
                             boxShadow: [
                               BoxShadow(
-                                color: color.withValues(alpha: 0.15),
+                                color: color.withValues(alpha: 0.2),
                                 blurRadius: 8,
                                 offset: const Offset(0, 4),
-                              ),
+                              )
                             ],
                           ),
                           child: Text(
-                            act.emoji,
+                            widget.act.emoji,
                             style: const TextStyle(fontSize: 34),
                           ),
                         ),
-                        const SizedBox(width: 15),
-                        Expanded(
-                          child: Text(
-                            actTitle,
-                            style: TextStyle(
-                              color: _darken(color, 0.25),
-                              fontSize: 18,
-                              fontWeight: FontWeight.w900,
-                              height: 1.1,
+                        // Small play badge overlay
+                        Positioned(
+                          bottom: 8,
+                          right: 8,
+                          child: Container(
+                            padding: const EdgeInsets.all(6),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: color.withValues(alpha: 0.4),
+                                  blurRadius: 8,
+                                  spreadRadius: 2,
+                                )
+                              ],
+                            ),
+                            child: Icon(
+                              Icons.play_arrow_rounded,
+                              color: _darken(color, 0.1),
+                              size: 18,
                             ),
                           ),
                         ),
@@ -255,54 +313,40 @@ class _ActivityCard extends ConsumerWidget {
                     ),
                   ),
                 ),
-              ),
+                // Bottom half with text
+                Expanded(
+                  flex: 4,
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.white, Color(0xFFF8F9FA)],
+                      ),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    alignment: Alignment.center,
+                    child: Text(
+                      actTitle,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      style: TextStyle(
+                        color: _darken(color, 0.3),
+                        fontSize: 15,
+                        fontWeight: FontWeight.w900,
+                        height: 1.2,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
       ),
     );
   }
-}
-
-class _PathDivider extends StatelessWidget {
-  const _PathDivider();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      height: 26,
-      child: Center(
-        child: CustomPaint(
-          size: const Size(6, 26),
-          painter: _DashedLinePainter(),
-        ),
-      ),
-    );
-  }
-}
-
-class _DashedLinePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFF88C9A2)
-      ..strokeWidth = 4.5
-      ..strokeCap = StrokeCap.round;
-    const dashH = 6.0;
-    const gap = 5.0;
-    double y = 0;
-    while (y < size.height) {
-      canvas.drawLine(
-        Offset(size.width / 2, y),
-        Offset(size.width / 2, math.min(y + dashH, size.height)),
-        paint,
-      );
-      y += dashH + gap;
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DashedLinePainter _) => false;
 }
 
 Color _darken(Color color, [double amount = 0.2]) {

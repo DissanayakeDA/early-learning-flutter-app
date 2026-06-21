@@ -168,7 +168,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
                     children: [
                       GestureDetector(
                         onTap: () => ThemeSounds.play('audio/themes/vesak_pattern_prompt.mp3'),
-                        child: Image.asset('assets/images/fairy_guide.png',
+                        child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Text('🧚',

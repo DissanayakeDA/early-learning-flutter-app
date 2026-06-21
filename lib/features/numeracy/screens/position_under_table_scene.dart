@@ -13,7 +13,7 @@ import 'position_between_leaves_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFCE93D8);
+const Color _kThemeColor = Color(0xFFAB7EC6);
 
 const _kInstructionText = LocalizedText(
   'පූසා මේසය යටට දාන්න.',

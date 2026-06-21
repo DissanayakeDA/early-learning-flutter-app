@@ -1709,7 +1709,7 @@ class _VocabImageCard extends StatelessWidget {
           top: -16,
           left: -8,
           child: Image.asset(
-            'assets/images/bunny_happy_face.png',
+            'assets/images/animals_and_behaviors/bunny_happy_face.png',
             width: 52,
             height: 52,
             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -2054,7 +2054,7 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
                   );
                 },
                 child: Image.asset(
-                  'assets/images/bunny_happy_face.png',
+                  'assets/images/animals_and_behaviors/bunny_happy_face.png',
                   width: 110,
                   height: 110,
                   errorBuilder: (_, __, ___) => const Text('🐰',
@@ -2410,7 +2410,7 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
           top: -20,
           right: 8,
           child: Image.asset(
-            'assets/images/bunny_happy_face.png',
+            'assets/images/animals_and_behaviors/bunny_happy_face.png',
             width: 48,
             height: 48,
             errorBuilder: (_, __, ___) => const Text('🐰',

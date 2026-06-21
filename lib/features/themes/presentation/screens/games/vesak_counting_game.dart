@@ -141,7 +141,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
       body: Container(
         decoration: const BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/living_room_bg_new.png'),
+            image: AssetImage('assets/images/home_games/living_room_bg_new.png'),
             fit: BoxFit.cover,
           ),
         ),
@@ -211,7 +211,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                       children: [
                         GestureDetector(
                           onTap: () => _playAudio('audio/themes/vesak_counting_prompt.mp3'),
-                          child: Image.asset('assets/images/fairy_guide.png',
+                          child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                               height: 65,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => const Text('🧚',

@@ -132,7 +132,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
             child: Container(
               constraints: const BoxConstraints(maxWidth: 620),
               child: ListView.builder(
-                padding: const EdgeInsets.fromLTRB(16.0, 95.0, 16.0, 40.0),
+                padding: const EdgeInsets.fromLTRB(16.0, 140.0, 16.0, 40.0),
                 itemCount: widget.module.activities.length,
                 itemBuilder: (context, index) {
                   final baseActivity = widget.module.activities[index];
@@ -453,7 +453,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
       case 'avurudu_hearth':
         return 'assets/images/avurudu_hearth.png';
       case 'avurudu_sweets':
-        return 'assets/images/sweets.png';
+        return 'assets/images/items_and_objects/sweets.png';
       case 'avurudu_table':
         return 'assets/images/avurudu_table.jpg';
       case 'avurudu_elders':
@@ -555,9 +555,9 @@ class PathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.65)
+      ..color = Colors.white.withOpacity(0.85)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
+      ..strokeWidth = 6.5
       ..strokeCap = StrokeCap.round;
 
     final path = Path();
@@ -583,8 +583,8 @@ class PathPainter extends CustomPainter {
       );
     }
 
-    const dashWidth = 8.0;
-    const dashSpace = 6.0;
+    const dashWidth = 14.0;
+    const dashSpace = 10.0;
     double distance = 0.0;
     final pathMetrics = path.computeMetrics();
     for (final pdf in pathMetrics) {
@@ -665,30 +665,30 @@ class _PulsingNodeWrapperState extends State<PulsingNodeWrapper>
     with SingleTickerProviderStateMixin {
   late AnimationController _ctrl;
   late Animation<double> _glowScale;
+  late Animation<double> _floatOffset;
 
   @override
   void initState() {
     super.initState();
     _ctrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1400),
+      // Add a slight random offset to duration so they don't all float exactly in sync (can't easily do random here without importing dart:math, so let's just use a fixed 1800ms)
+      duration: const Duration(milliseconds: 1800),
     );
     _glowScale = Tween<double>(begin: 1.0, end: 1.15).animate(
       CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut),
     );
-    if (widget.isPulsing) {
-      _ctrl.repeat(reverse: true);
-    }
+    _floatOffset = Tween<double>(begin: -6.0, end: 6.0).animate(
+      CurvedAnimation(parent: _ctrl, curve: Curves.easeInOutSine),
+    );
+    // Always repeat for the floating effect
+    _ctrl.repeat(reverse: true);
   }
 
   @override
   void didUpdateWidget(covariant PulsingNodeWrapper oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (widget.isPulsing && !_ctrl.isAnimating) {
-      _ctrl.repeat(reverse: true);
-    } else if (!widget.isPulsing && _ctrl.isAnimating) {
-      _ctrl.stop();
-    }
+    // Animation is always running now
   }
 
   @override
@@ -699,25 +699,33 @@ class _PulsingNodeWrapperState extends State<PulsingNodeWrapper>
 
   @override
   Widget build(BuildContext context) {
-    if (!widget.isPulsing) return widget.child;
-
     return AnimatedBuilder(
-      animation: _glowScale,
+      animation: _ctrl,
       builder: (context, child) {
-        return Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: widget.glowColor.withOpacity(0.35 * (1.15 - _glowScale.value) / 0.15),
-                blurRadius: 18 * _glowScale.value,
-                spreadRadius: 8 * (_glowScale.value - 1.0) * 10,
-              ),
-            ],
-          ),
-          child: Transform.scale(
-            scale: _glowScale.value,
-            child: child,
+        final scale = widget.isPulsing ? _glowScale.value : 1.0;
+        final shadowOpacity = widget.isPulsing 
+            ? widget.glowColor.withOpacity(0.35 * (1.15 - scale) / 0.15) 
+            : Colors.transparent;
+        final blur = widget.isPulsing ? 18 * scale : 0.0;
+        final spread = widget.isPulsing ? 8 * (scale - 1.0) * 10 : 0.0;
+
+        return Transform.translate(
+          offset: Offset(0, _floatOffset.value),
+          child: Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: widget.isPulsing ? [
+                BoxShadow(
+                  color: shadowOpacity,
+                  blurRadius: blur,
+                  spreadRadius: spread,
+                ),
+              ] : null,
+            ),
+            child: Transform.scale(
+              scale: scale,
+              child: child,
+            ),
           ),
         );
       },

@@ -183,8 +183,8 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
           children: [
             // Node Bubble
             Container(
-              width: 105,
-              height: 105,
+              width: 135,
+              height: 135,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: widget.isLocked ? Colors.grey.shade300 : Colors.white,
@@ -227,8 +227,8 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                                 child: ClipOval(
                                   child: Image.asset(
                                     widget.theme.iconPath ?? '',
-                                    width: 58,
-                                    height: 58,
+                                    width: 75,
+                                    height: 75,
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) => Icon(
                                       Icons.lock_rounded,
@@ -245,8 +245,8 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                             child: ClipOval(
                               child: Image.asset(
                                 widget.theme.iconPath ?? '',
-                                width: 62,
-                                height: 62,
+                                width: 80,
+                                height: 80,
                                 fit: BoxFit.cover,
                                 errorBuilder: (_, __, ___) => const Icon(
                                   Icons.star_rounded,

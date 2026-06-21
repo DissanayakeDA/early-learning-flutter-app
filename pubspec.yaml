@@ -50,6 +50,168 @@ flutter:
     - assets/images/
     - assets/images/background/
     - assets/images/login-signup/
+    - assets/images/icons/home_page/
+    - assets/images/icons/on_board/
+    - assets/title-audio/sinhala/
+    - assets/title-audio/tamil/
+    - assets/images/math-func/
+    - assets/images/math-func/animals/
+    - assets/images/math-func/videos/
+    - assets/images/math-func/videos/tamil/
+    - assets/images/math-func/videos/englsih/
+    - assets/images/math-func/audio/
+    - assets/images/math-func/audio/dub/
+    - assets/images/math-func/audio-tamil/activities/
+    - assets/images/math-func/audio-tamil/feelings/
+    - assets/images/math-func/audio-tamil/feelings/feelings/
+    - assets/images/math-func/audio-tamil/feelings/friends-art/
+    - assets/images/story_01/
+    - assets/images/story_02/
+    - assets/images/story_03/
+    - assets/images/story_04/
+    - assets/images/story_05/
+    - assets/images/story_06/
+    - assets/images/story_07/
+    - assets/images/story_08/
+    - assets/images/story_09/
+    - assets/images/hurt-animals/
+    - assets/images/hurt-animals/tamil/
+    - assets/images/hurt-animals/english/
+    - assets/icons/
+    - assets/icons/healthy_me/
+    - assets/audio/
+    - assets/audio/tamil/
+    - assets/audio/themes/
+    - assets/audio/themes/tamil/
+    - assets/audio/story_01/
+    - assets/audio/story_01/sinhala/
+    - assets/audio/story_01/tamil/
+    - assets/audio/story_02/
+    - assets/audio/story_02/sinhala/
+    - assets/audio/story_02/tamil/
+    - assets/audio/story_03/
+    - assets/audio/story_03/sinhala/
+    - assets/audio/story_03/tamil/
+    - assets/audio/story_04/
+    - assets/audio/story_04/sinhala/
+    - assets/audio/story_04/tamil/
+    - assets/audio/story_05/
+    - assets/audio/story_05/sinhala/
+    - assets/audio/story_05/tamil/
+    - assets/audio/story_06/
+    - assets/audio/story_06/sinhala/
+    - assets/audio/story_06/tamil/
+    - assets/audio/story_07/
+    - assets/audio/story_07/sinhala/
+    - assets/audio/story_07/tamil/
+    - assets/audio/story_08/
+    - assets/audio/story_08/sinhala/
+    - assets/audio/story_08/tamil/
+    - assets/audio/story_09/
+    - assets/audio/story_09/sinhala/
+    - assets/audio/story_09/tamil/
+    - assets/lottie/
+    - assets/fonts/
+    - assets/placeholders/
+    - assets/letters/sinhala_letters.json
+    - assets/videos/
+    - assets/videos/storybook/handwash_storybook/
+    - assets/videos/storybook/handwash_dirty_hands_storybook/
+    - assets/videos/storybook/brush_teeth_storybook/
+    - assets/videos/storybook/brush_teeth_dentist_storybook/
+    - assets/videos/storybook/handwash_steps_sequence/
+    - assets/videos/good_habits/
+    - assets/videos/good_habits/tamil/
+    - assets/videos/good_habits/english/
+    - assets/videos/story_01/
+    - assets/videos/story_02/
+    - assets/videos/story_03/
+    - assets/videos/story_04/
+    - assets/videos/story_05/
+    - assets/videos/story_06/
+    - assets/videos/story_07/
+    - assets/videos/story_08/
+    - assets/videos/story_09/
+    - assets/videos/explorer/leaf_living_sort/
+    - assets/videos/explorer/plant_needs/
+    - assets/videos/explorer/weather_watcher/
+    - assets/videos/explorer/water_explorer/
+    - assets/videos/explorer/shadow_light/
+    - assets/videos/explorer/natural_or_made/
+    - assets/videos/explorer/community_helpers/
+    - assets/videos/explorer/mosquito_detective/
+    - assets/videos/explorer/build_bridge/
+    # ── Merged pre_reading + fine_motor (BrightSteps) module assets ──
+    - assets/data/
+    - assets/letters/
+    - assets/asset_manifest_generated.json
+    - assets/images/animals/
+    - assets/images/colour_control/
+    - assets/images/family/
+    - assets/images/fruits/
+    - assets/images/instruments/
+    - assets/images/puzzle_corner/
+    - assets/images/puzzle_corner/pieces/elephant_16/
+    - assets/images/puzzle_corner/pieces/giraffe_36/
+    - assets/images/puzzle_corner/pieces/lion_25/
+    - assets/images/puzzle_corner/pieces/rabbit_4/
+    - assets/images/screens/
+name: early_learning_flutter_app
+description: Sinhala-first early childhood learning platform mobile app.
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.4.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  crypto: ^3.0.6
+  flutter_tts: ^4.2.5
+  path_drawing: ^1.0.1
+  vibration: ^2.0.0
+  flutter_svg: ^2.0.10
+  http: ^1.2.2
+  shared_preferences: ^2.5.5
+  lottie: ^3.3.3
+  video_player: ^2.11.1
+  isar: ^3.1.0+1
+  isar_flutter_libs: ^3.1.0+1
+  path_provider: ^2.1.5
+  flutter_riverpod: 2.5.1
+  archive: ^4.0.9
+  audioplayers: ^6.7.1
+  file_picker: ^11.0.2
+  confetti: ^0.8.0
+  socket_io_client: ^3.1.6
+  image_picker: ^1.1.2
+  # Merged BrightSteps modules: voice recording (pre_reading) + grapheme-aware
+  # string handling (Sinhala/Tamil text in both modules).
+  record: ^6.2.1
+  characters: ^1.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.13
+  isar_generator: ^3.1.0+1
+
+flutter:
+  generate: true
+  uses-material-design: true
+  assets:
+    - assets/images/
+    - assets/images/background/
+    - assets/images/login-signup/
+    - assets/images/icons/home_page/
+    - assets/images/icons/on_board/
+    - assets/title-audio/sinhala/
+    - assets/title-audio/tamil/
     - assets/images/math-func/
     - assets/images/math-func/animals/
     - assets/images/math-func/videos/
@@ -157,5 +319,15 @@ flutter:
     - assets/images/stories/story_01/
     - assets/images/stories/story_02/
     - assets/images/stories/story_03/
+    - assets/images/THEME/
+    - assets/images/animals_and_behaviors/
+    - assets/images/f7_activities/
+    - assets/images/home_games/
+    - assets/images/school_games/
+    - assets/images/market_games/
+    - assets/images/items_and_objects/
+    - assets/images/covers_and_bgs/
+    - assets/images/onboarding_and_general/
+    - assets/images/family_members/
     - assets/images/vehicles/
     - assets/videos/popups/sinhala/

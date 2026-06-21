@@ -97,22 +97,22 @@ class _MissionInstructionCardState extends State<MissionInstructionCard>
       child: Container(
         decoration: BoxDecoration(
           color: style.cardBg,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(color: style.borderColor, width: 3.0),
+          borderRadius: BorderRadius.circular(32),
+          border: Border.all(color: style.borderColor.withValues(alpha: 0.8), width: 4.0),
           boxShadow: [
             BoxShadow(
               color: style.glowColor,
-              blurRadius: 14,
-              spreadRadius: 2,
+              blurRadius: 16,
+              spreadRadius: 4,
             ),
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.12),
-              blurRadius: 6,
-              offset: const Offset(0, 3),
+              color: style.borderColor.withValues(alpha: 0.15),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
             ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: Row(
           children: [
             // Floating mascot button
@@ -143,7 +143,7 @@ class _MissionInstructionCardState extends State<MissionInstructionCard>
                   ),
                   child: ClipOval(
                     child: Image.asset(
-                      'assets/images/fairy_guide.png',
+                      'assets/images/items_and_objects/fairy_guide.png',
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => Center(
                         child: Text(

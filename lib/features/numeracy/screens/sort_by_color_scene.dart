@@ -14,7 +14,7 @@ import 'sort_by_shape_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFF81D4FA);
+const Color _kThemeColor = Color(0xFF7B68AE);
 
 const _kIntroSubtitle = LocalizedText(
   'රතු, කහ, කොළ පාට දේවල් හරි රවුමට දාමු.',
