@@ -1,10 +1,11 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class DeepawaliRangoliColorGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -41,7 +42,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   void initState() {
     super.initState();
     _colors.shuffle(); // Shuffle the options
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -55,16 +56,15 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
 
   String get _speechText {
     if (_isCompleted) {
-      return 'හරිම ලස්සනයි! ඔයා රංගෝලිය පාට කළා.';
+      return 'නියමයි! ඔයා රංගෝලි රටාව සාර්ථකව පාට කළා.';
     }
-    return 'රංගෝලිය පාට කරන්න "$targetColorName" පාට තෝරන්න!';
+    return 'රංගෝලි රටාවට ගැලපෙන පාට තෝරලා සම්පූර්ණ කරමු.';
   }
 
   void _onColorSelected(Color color) {
@@ -76,9 +76,9 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      TtsHelper.speak('හරිම ලස්සනයි! ඔයා රංගෝලිය පාට කළා.');
+      ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. $targetColorName පාට හොයන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 
@@ -86,70 +86,29 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF8338EC), // Purple
-              Color(0xFFFF006E), // Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (_isCompleted) {
+                    ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -161,11 +120,16 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Rangoli icon
-                      Icon(
-                        Icons.filter_vintage,
-                        size: 200,
-                        color: _isCompleted ? targetColor : Colors.white54,
+                      // Beautiful flower mandala emoji representing Rangoli
+                      ColorFiltered(
+                        colorFilter: ColorFilter.mode(
+                          _isCompleted ? targetColor : Colors.white60,
+                          BlendMode.srcIn,
+                        ),
+                        child: const Text(
+                          '🏵️',
+                          style: TextStyle(fontSize: 200, fontFamily: 'Roboto'),
+                        ),
                       ),
                       if (_isCompleted)
                         ScaleTransition(
@@ -186,10 +150,19 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
+                      width: 3.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
                   child: _isCompleted
                       ? AutoNavigateOverlay(
@@ -201,18 +174,18 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                             return GestureDetector(
                               onTap: () => _onColorSelected(color),
                               child: Container(
-                                width: 80,
-                                height: 80,
+                                width: 76,
+                                height: 76,
                                 decoration: BoxDecoration(
                                   color: color,
                                   shape: BoxShape.circle,
                                   border:
-                                      Border.all(color: Colors.white, width: 4),
+                                      Border.all(color: Colors.white, width: 3.5),
                                   boxShadow: const [
                                     BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 8,
-                                        offset: Offset(0, 4))
+                                        color: Colors.black12,
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3))
                                   ],
                                 ),
                               ),

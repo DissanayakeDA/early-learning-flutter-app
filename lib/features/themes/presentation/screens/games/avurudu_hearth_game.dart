@@ -1,11 +1,12 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🔥 Hearth Game — Sorting game where kids categorize items into baskets
@@ -31,8 +32,15 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_sort_wrong.mp3'
+          ? 'audio/wrong.mp3'
+          : resolvedPath;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -79,9 +87,10 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     _initGame();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_sort_prompt.mp3');
+      _playAudio('audio/themes/avurudu_sort_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -140,10 +149,10 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _audioPlayer.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -168,7 +177,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     });
 
     if (allSorted) {
-      _playAudio('audio/avurudu_sort_completed.mp3');
+      _playAudio('audio/themes/avurudu_sort_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
         if (mounted) {
           setState(() {
@@ -176,6 +185,15 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
             widget.activity.isCompleted = true;
           });
           _successCtrl.forward();
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
         }
       });
     } else {
@@ -188,13 +206,13 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
         if (type == 'firewood') {
           nextActive = 'brick';
-          audioPath = 'audio/avurudu_sort_wood_done.mp3';
+          audioPath = 'audio/themes/avurudu_sort_wood_done.mp3';
         } else if (type == 'brick') {
           nextActive = 'milk';
-          audioPath = 'audio/avurudu_sort_bricks_done.mp3';
+          audioPath = 'audio/themes/avurudu_sort_bricks_done.mp3';
         } else if (type == 'milk') {
           nextActive = 'matchbox';
-          audioPath = 'audio/avurudu_sort_milk_done.mp3';
+          audioPath = 'audio/themes/avurudu_sort_milk_done.mp3';
         }
 
         _playAudio(audioPath);
@@ -206,13 +224,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
           }
         });
       } else {
-        if (type == 'firewood') {
-          TtsHelper.speak('හොඳයි! තව දර ලී තියෙනවා, ඒවත් දර කූඩයට දාමු.');
-        } else if (type == 'brick') {
-          TtsHelper.speak('හොඳයි! තව ගඩොල් තියෙනවා, ඒවත් ගඩොල් කූඩයට දාමු.');
-        } else if (type == 'milk') {
-          TtsHelper.speak('හොඳයි! තව කිරි වීදුරු තියෙනවා, ඒවත් කිරි කූඩයට දාමු.');
-        }
+        // Remain silent on intermediate item drops to avoid robotic voice
       }
     }
   }
@@ -224,7 +236,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       _showError = true;
       _errorText = '❌ "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!';
     });
-    _playAudio('audio/avurudu_sort_wrong.mp3');
+    _playAudio('audio/themes/avurudu_sort_wrong.mp3');
 
     Future.delayed(const Duration(seconds: 2), () {
       if (mounted) {
@@ -241,7 +253,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         _showError = true;
         _errorText = '☝️ මුලින්ම මැදින් බඩුවක් තෝරන්න!';
       });
-      TtsHelper.speak('මුලින්ම මැදින් බඩුවක් තෝරන්න!');
+      // Removed TTS speak to avoid robotic voice
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -272,7 +284,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         _showError = true;
         _errorText = wrongMsg;
       });
-      _playAudio('audio/avurudu_sort_wrong.mp3');
+      _playAudio('audio/themes/avurudu_sort_wrong.mp3');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) {
           setState(() {
@@ -351,12 +363,23 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   Widget build(BuildContext context) {
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFF5D4037),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+        actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_sort_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -398,17 +421,17 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                           GestureDetector(
                               onTap: () {
                                 if (_isCompleted) {
-                                  _playAudio('audio/avurudu_sort_completed.mp3');
+                                  _playAudio('audio/themes/avurudu_sort_completed.mp3');
                                 } else {
                                   final activeType = _activeSortType;
                                   if (activeType == 'firewood') {
-                                    _playAudio('audio/avurudu_sort_prompt.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_prompt.mp3');
                                   } else if (activeType == 'brick') {
-                                    _playAudio('audio/avurudu_sort_wood_done.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_wood_done.mp3');
                                   } else if (activeType == 'milk') {
-                                    _playAudio('audio/avurudu_sort_bricks_done.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_bricks_done.mp3');
                                   } else if (activeType == 'matchbox') {
-                                    _playAudio('audio/avurudu_sort_milk_done.mp3');
+                                    _playAudio('audio/themes/avurudu_sort_milk_done.mp3');
                                   }
                                 }
                               },
@@ -444,10 +467,10 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
+                              child: Text(
+_speechText,
                                 style: TextStyle(
-                                  fontSize: 13,
+                                  fontSize: 10,
                                   fontWeight: FontWeight.w700,
                                   color: _showError
                                       ? Colors.red[850]
@@ -525,7 +548,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                       '📦 වර්ග කිරීමට ඇති දෑ',
                                       style: TextStyle(
                                         color: Colors.white70,
-                                        fontSize: 11,
+                                        fontSize: 10,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
@@ -663,11 +686,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
             _showError = true;
             _errorText = wrongMsg;
           });
-          TtsHelper.speak(wrongMsg
-              .replaceAll('❌', '')
-              .replaceAll('🧱', '')
-              .replaceAll('🥛', '')
-              .replaceAll('📦', ''));
+          // Removed TTS speak to avoid robotic voice
           Future.delayed(const Duration(seconds: 2), () {
             if (mounted) {
               setState(() {
@@ -761,7 +780,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                   child: Text(
                     item['label'] as String,
                     style: const TextStyle(
-                      fontSize: 11,
+                      fontSize: 10,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFFE65100),
                     ),
@@ -835,6 +854,7 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
     _bounceCtrl = AnimationController(
       vsync: this,
@@ -877,6 +897,7 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
   void dispose() {
     _bounceCtrl.dispose();
     _shakeCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 

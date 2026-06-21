@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/sort_item.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/draggable_sort_item.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/next_arrow_button.dart';
@@ -13,6 +15,33 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 
 const Color _kThemeColor = Color(0xFFA5D6A7);
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.',
+  ta: 'பழங்களை ஒரு கூடையிலும், காய்கறிகளை மற்றொரு கூடையிலும் வையுங்கள்.',
+  en: 'Put fruits in one basket and vegetables in another.',
+);
+const _kGoodContinueText = LocalizedText(
+  'හොඳයි! දිගටම කරමු.',
+  ta: 'நன்று! தொடர்வோம்.',
+  en: 'Good! Keep going.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! පලතුරු සහ එළවළු හරි ලෙස වෙන් කළා.',
+  ta: 'மிகவும் நன்று! பழங்களையும் காய்கறிகளையும் சரியாகப் பிரித்தீர்கள்.',
+  en: 'Very good! You sorted fruits and vegetables correctly.',
+);
+const _kTryAgainText = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. මේක යන්නේ වෙන කූඩයට.',
+  ta: 'மீண்டும் முயற்சிப்போம். இது வேறு கூடைக்கு போகும்.',
+  en: "Let's try again. This goes in another basket.",
+);
+const _kHeaderText = LocalizedText(
+  '🍎 පලතුරු - එළවළු',
+  ta: '🍎 பழங்கள் - காய்கறிகள்',
+  en: '🍎 Fruits - Vegetables',
+);
 
 const List<SortItem> _allItems = [
   SortItem(
@@ -70,7 +99,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   bool _completed = false;
   bool _celebrating = false;
   bool _showNextArrow = false;
-  String _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
@@ -102,6 +131,14 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     );
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
+    });
+    _playIntroThenQuiz();
+  }
+
+  void _playIntroThenQuiz() {
+    MathDub.fruitVegQuiz();
+    Future.delayed(const Duration(milliseconds: 3500), () {
+      if (mounted) MathDub.fruitVegQuiz();
     });
   }
 
@@ -150,7 +187,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       _showNextArrow = false;
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
-      _subtitle = 'පලතුරු එක කූඩයකට, එළවළු තවත් කූඩයකට දාමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -158,12 +195,18 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
     });
+    _playIntroThenQuiz();
   }
 
   void _onCorrectDrop(SortItem item) {
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
     _attempt.correctDrops++;
     GameSounds.correct();
+    if (_attempt.correctDrops == _allItems.length) {
+      MathDub.veryGoodEnd();
+    } else {
+      MathDub.goodContinue();
+    }
     if (item.category == SortCategory.fruit) {
       _fruitBasket.add(item);
     } else {
@@ -171,7 +214,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     }
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු.';
+      _subtitle = _kGoodContinueText.current;
     });
     Future.delayed(const Duration(milliseconds: 320), () {
       if (!mounted) return;
@@ -183,7 +226,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
         _attempt.recordCompletion();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! පලතුරු සහ එළවළු හරි ලෙස වෙන් කළා.';
+          _subtitle = _kSuccessText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
@@ -196,8 +239,9 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     if (_completed) return;
     _attempt.wrongDrops++;
     GameSounds.wrong();
+    MathDub.wrongFruitSmall();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. මේක යන්නේ වෙන කූඩයට.';
+      _subtitle = _kTryAgainText.current;
     });
   }
 
@@ -226,7 +270,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                     children: [
                       const SizedBox(height: 4),
                       MathHeaderBar(
-                        title: '🍎 පලතුරු - එළවළු',
+                        title: _kHeaderText.current,
                         accentColor: _kThemeColor,
                       ),
                       const SizedBox(height: 8),
@@ -266,6 +310,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       child: mathGlassCard(
         borderColor: _kThemeColor,
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        onReplayVoice: () => MathDub.fruitVegQuiz(),
         child: Row(
           children: [
             Expanded(

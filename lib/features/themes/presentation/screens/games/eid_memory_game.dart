@@ -1,9 +1,10 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class MemoryCard {
@@ -47,7 +48,7 @@ class _EidMemoryGameState extends State<EidMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -67,7 +68,6 @@ class _EidMemoryGameState extends State<EidMemoryGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -96,23 +96,24 @@ class _EidMemoryGameState extends State<EidMemoryGame>
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
         // Match!
-        TtsHelper.speak('හරි!');
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
         });
 
         if (_cards.every((c) => c.isMatched)) {
+          ThemeSounds.play('audio/themes/eid_memory_completed.mp3');
           widget.activity.isCompleted = true;
           _successCtrl.forward();
-          TtsHelper.speak('හරිම දක්ෂයි! ඔයා ඔක්කොම කාඩ් ගැළපුවා.');
+        } else {
+          ThemeSounds.play('audio/themes/eid_memory_correct.mp3');
         }
 
         _firstSelectedIndex = null;
         _isProcessing = false;
       } else {
         // No match
-        TtsHelper.speak('නැවත බලමු');
+        ThemeSounds.play('audio/themes/eid_memory_wrong.mp3');
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
@@ -132,15 +133,9 @@ class _EidMemoryGameState extends State<EidMemoryGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -178,7 +173,13 @@ class _EidMemoryGameState extends State<EidMemoryGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () {
+                          if (isCompleted) {
+                            ThemeSounds.play('audio/themes/eid_memory_completed.mp3');
+                          } else {
+                            ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
+                          }
+                        },
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -187,8 +188,8 @@ class _EidMemoryGameState extends State<EidMemoryGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

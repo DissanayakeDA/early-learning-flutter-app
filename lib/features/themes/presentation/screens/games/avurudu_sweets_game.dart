@@ -1,10 +1,10 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🥨 Sweets Counting Game (ගණන් කරන්න) — Count Kokis, Kevum, Asmi, and Aluwa!
@@ -26,8 +26,10 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+      final actualPath = path == 'audio/themes/avurudu_sweets_wrong.mp3'
+          ? 'audio/wrong.mp3'
+          : path;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -79,7 +81,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_sweets_prompt.mp3');
+      _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -111,7 +113,6 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -146,7 +147,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
           }
         });
       } else {
-        _playAudio('audio/avurudu_sweets_completed.mp3');
+        _playAudio('audio/themes/avurudu_sweets_completed.mp3');
         _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
           if (mounted) {
             setState(() {
@@ -175,7 +176,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         _selectedWrongAnswer = option;
       });
       _shakeCtrl.forward(from: 0);
-      _playAudio('audio/avurudu_sweets_wrong.mp3');
+      _playAudio('audio/themes/avurudu_sweets_wrong.mp3');
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           setState(() {
@@ -215,12 +216,29 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFFC2185B), // Cute deep rose title color
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+        actions: [
+          IconButton(
+            onPressed: () {
+              if (_isCompleted) {
+                _playAudio('audio/themes/avurudu_sweets_completed.mp3');
+              } else {
+                _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
+              }
+            },
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: 'නැවත අහන්න',
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
+          ),
+        ],
       ),
       body: Stack(
         children: [
@@ -390,9 +408,9 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                           GestureDetector(
                             onTap: () {
                               if (_isCompleted) {
-                                _playAudio('audio/avurudu_sweets_completed.mp3');
+                                _playAudio('audio/themes/avurudu_sweets_completed.mp3');
                               } else {
-                                _playAudio('audio/avurudu_sweets_prompt.mp3');
+                                _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
                               }
                             },
                             child: Image.asset('assets/images/fairy_guide.png',
@@ -427,8 +445,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                   width: 1.5,
                                 ),
                               ),
-                              child: HighlightedTtsText(
-                                text: _speechText,
+                              child: Text(
+_speechText,
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,

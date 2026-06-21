@@ -10,7 +10,8 @@ class GameSounds {
   GameSounds._();
 
   static final AudioPlayer _player = AudioPlayer()
-    ..setReleaseMode(ReleaseMode.stop);
+    ..setReleaseMode(ReleaseMode.stop)
+    ..setVolume(0.5);
 
   static Future<void> _play(String fileName) async {
     try {

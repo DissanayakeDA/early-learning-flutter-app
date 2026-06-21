@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
@@ -11,6 +13,32 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
+
+const _kInstructionText = LocalizedText(
+  'මල කොළ දෙක අතරට දාන්න.',
+  ta: 'பூவை இரண்டு இலைகளுக்கு இடையில் வையுங்கள்.',
+  en: 'Put the flower between the two leaves.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! මල කොළ දෙක අතරයි.',
+  ta: 'மிகவும் நன்று! பூ இரண்டு இலைகளுக்கு இடையில் உள்ளது.',
+  en: 'Very good! The flower is between the two leaves.',
+);
+const _kWrongText = LocalizedText(
+  'තව වරක් බලමු. මල කොළ දෙක අතරට දාමු.',
+  ta: 'மீண்டும் பாருங்கள். பூவை இரண்டு இலைகளுக்கு இடையில் வையுங்கள்.',
+  en: "Let's look again. Put the flower between the two leaves.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🍃 අතරට දාමු',
+  ta: '🍃 இடையில் வைப்போம்',
+  en: '🍃 Put Between',
+);
+const _kDropHintLabel = LocalizedText(
+  'අතර',
+  ta: 'இடையில்',
+  en: 'Between',
+);
 
 class PositionBetweenLeavesScene extends StatefulWidget {
   const PositionBetweenLeavesScene({super.key});
@@ -29,7 +57,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   bool _completed = false;
   bool _hasInteracted = false;
   bool _showNextArrow = false;
-  String _subtitle = 'මල කොළ දෙක අතරට දාන්න.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
@@ -51,6 +79,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
         vsync: this, duration: const Duration(milliseconds: 900));
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
+
+    MathDub.positionBetweenQuiz();
   }
 
   @override
@@ -64,9 +94,10 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     _hasInteracted = true;
     _attempt.recordDrop(true);
     GameSounds.correct();
+    MathDub.positionBetweenEnd();
     setState(() {
       _completed = true;
-      _subtitle = 'හරිම හොඳයි! මල කොළ දෙක අතරයි.';
+      _subtitle = _kSuccessText.current;
       _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       _showSparkle = true;
     });
@@ -106,7 +137,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
       _attempt.wrongDrops = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'මල කොළ දෙක අතරට දාන්න.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -119,7 +150,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     _attempt.recordDrop(false);
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් බලමු. මල කොළ දෙක අතරට දාමු.';
+      _subtitle = _kWrongText.current;
     });
   }
 
@@ -137,7 +168,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                      title: '🍃 අතරට දාමු', accentColor: _kThemeColor),
+                      title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                   Expanded(
@@ -146,6 +177,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                           horizontal: 12, vertical: 28),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
+                        onReplayVoice: () => MathDub.positionBetweenQuiz(),
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
@@ -224,9 +256,10 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                           if (_completed)
                                             _buildFlowerImage()
                                           else if (!isHovering)
-                                            const Text('අතර',
-                                                style: TextStyle(
-                                                    fontSize: 24,
+                                            Text(_kDropHintLabel.current,
+                                                textAlign: TextAlign.center,
+                                                style: const TextStyle(
+                                                    fontSize: 16,
                                                     color: Colors.black38,
                                                     fontWeight:
                                                         FontWeight.bold)),

@@ -1,5 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
 import '../avurudu_node_painters.dart';
 
 // 🎆 Grand Finale — shown when ALL 13 Avurudu activities are completed
@@ -26,7 +28,6 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
     {'emoji': '🍽️', 'label': 'ආහාර\nඅනුභව', 'color': Color(0xFF5D4037)},
     {'emoji': '🙏', 'label': 'වැඩිහිටි\nගෞරව', 'color': Color(0xFF4E342E)},
     {'emoji': '🌿', 'label': 'තෙල් ගෑම', 'color': Color(0xFF00695C)},
-    {'emoji': '💼', 'label': 'රැකියාව', 'color': Color(0xFF283593)},
     {'emoji': '🌱', 'label': 'ශාක\nරෝපණය', 'color': Color(0xFF1B5E20)},
   ];
 
@@ -52,6 +53,7 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
     // Trophy entrance
     _trophyCtrl = AnimationController(
@@ -132,6 +134,7 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
     _badgesCtrl.dispose();
     _titleCtrl.dispose();
     _buttonCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -249,7 +252,7 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                                 ),
                               ),
                               child: const Text(
-                                'සියලු අලුත් අවුරුදු චාරිත්‍ර 13ම\nසාර්ථකව අවසන් කළා! 🏆',
+                                'සියලු අලුත් අවුරුදු චාරිත්‍ර 12ම\nසාර්ථකව අවසන් කළා! 🏆',
                                 style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,

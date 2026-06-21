@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
+import '../widgets/sel_dub.dart';
 
 class HelpFriendVideoScene extends StatefulWidget {
   const HelpFriendVideoScene({super.key});
@@ -18,11 +20,13 @@ class HelpFriendVideoScene extends StatefulWidget {
 
 class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
     with TickerProviderStateMixin {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = 'යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?';
+  String _guideText = const LocalizedText('යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?', ta: 'நண்பன் விழுந்தால் நீ என்ன செய்வாய்?', en: 'If your friend falls, what would you do?').current;
   late final AnimationController _sparkleCtrl;
 
   @override
@@ -34,8 +38,12 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
     ]);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
-    _controller =
-        VideoPlayerController.asset('assets/images/math-func/videos/help.mp4')
+    final videoPath = AppLanguageScope.code == 'en'
+        ? 'assets/images/math-func/videos/englsih/help.mp4'
+        : AppLanguageScope.code == 'ta'
+            ? 'assets/images/math-func/videos/tamil/help.mp4'
+            : 'assets/images/math-func/videos/help.mp4';
+    _controller = VideoPlayerController.asset(videoPath)
           ..initialize().then((_) {
             // Ensure the first frame is shown after the video is initialized
             setState(() {});
@@ -56,6 +64,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
         setState(() {
           _isVideoCompleted = true;
         });
+        _playQuizThenAnsLoop();
       }
     } else if (_isVideoCompleted) {
       // The video has restarted (e.g. after replay) — hide the overlay.
@@ -65,11 +74,26 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
     }
   }
 
+  void _playQuizThenAnsLoop() {
+    if (_isTamil) {
+      SelDub.playTamilFeeling('help-friend-fell.mp3');
+    } else if (_isEnglish) {
+      SelDub.englishSpeak('If your friend falls, what would you do?');
+    } else {
+      SelDub.quizThenAnsLoop(
+        quizFile: 'help-quiz.wav',
+        ansLoopFile: 'help-ans.wav',
+        isCorrect: () => _isCorrect,
+      );
+    }
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_videoListener);
     _controller.dispose();
     _sparkleCtrl.dispose();
+    SelDub.ansLoopStop();
     SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -80,35 +104,53 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
 
+    SelDub.ansLoopStop();
     setState(() {
       _selectedAnswer = answer;
       if (answer == 'help') {
         _isCorrect = true;
-        _guideText = 'හරිම හොඳයි! යාළුවාට උදව් කරන එක නියමයි.';
+        _guideText = const LocalizedText('හරිම හොඳයි! යාළුවාට උදව් කරන එක නියමයි.', ta: 'மிகவும் நன்று! நண்பனுக்கு உதவுவது அருமை.', en: 'Very good! Helping your friend is great.').current;
         _sparkleCtrl.forward(from: 0);
+        if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else if (_isEnglish) {
+          SelDub.englishSpeak('Very good!');
+        } else {
+          SelDub.playFile('help-end.wav');
+        }
       } else {
-        _guideText = 'තව වරක් බලමු. යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?';
+        _guideText = const LocalizedText('තව වරක් බලමු. යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?', ta: 'மீண்டும் பாருங்கள். நண்பன் விழுந்தால் நீ என்ன செய்வாய்?', en: "Let's look again. If your friend falls, what would you do?").current;
+        SelDub.oneMoreTime();
+        Future.delayed(const Duration(milliseconds: 2500), () {
+          if (mounted && !_isCorrect && !_isTamil && !_isEnglish) SelDub.playLoopFile('help-ans.wav');
+        });
       }
     });
   }
 
   Future<void> _replay() async {
+    SelDub.ansLoopStop();
     setState(() {
       _isVideoCompleted = false;
       _selectedAnswer = null;
       _isCorrect = false;
-      _guideText = 'යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?';
+      _guideText = const LocalizedText('යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?', ta: 'நண்பன் விழுந்தால் நீ என்ன செய்வாய்?', en: 'If your friend falls, what would you do?').current;
       _sparkleCtrl.reset();
     });
     await _controller.seekTo(Duration.zero);
     await _controller.play();
   }
 
+  /// When the child opened this scene — reported as time spent to the parent
+  /// progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: 'help-friend',
       onBackToHome: () => backToFeelingsHome(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 
@@ -195,7 +237,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
                                     PhotoAnswerCard(
                                       imageAsset:
                                           'assets/images/math-func/fell-help.png',
-                                      label: 'උදව් කරනවා',
+                                      label: const LocalizedText('උදව් කරනවා', ta: 'உதவுவேன்', en: "I'll help").current,
                                       isSelected: _selectedAnswer == 'help',
                                       onTap: () => _onAnswerSelected('help'),
                                       width: 180,
@@ -222,7 +264,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
                                 PhotoAnswerCard(
                                   imageAsset:
                                       'assets/images/math-func/fell-run.png',
-                                  label: 'උදව් නොකර දුවනවා',
+                                  label: const LocalizedText('උදව් නොකර දුවනවා', ta: 'உதவாமல் ஓடுவேன்', en: "I'll run away without helping").current,
                                   isSelected: _selectedAnswer == 'run',
                                   onTap: () => _onAnswerSelected('run'),
                                   width: 180,
@@ -231,7 +273,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
                                 PhotoAnswerCard(
                                   imageAsset:
                                       'assets/images/math-func/fell-laugh.png',
-                                  label: 'සිනාසෙනවා',
+                                  label: const LocalizedText('සිනාසෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current,
                                   isSelected: _selectedAnswer == 'laugh',
                                   onTap: () => _onAnswerSelected('laugh'),
                                   width: 180,

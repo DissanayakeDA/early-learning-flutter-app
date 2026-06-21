@@ -1,12 +1,14 @@
+import '../../widgets/theme_header_bar.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class AvuruduKohaGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -28,16 +30,34 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   final Set<int> _foundFlowers = {};
   bool _isPlayingKohaAnim = false;
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isTransitioning = false;
 
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      await _audioPlayer.play(AssetSource(resolvedPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
   }
+
+  Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
+    try {
+      await Future.any([
+        _audioPlayer.onPlayerComplete.first,
+        Future.delayed(Duration(seconds: fallbackSeconds)),
+      ]);
+    } catch (e) {
+      debugPrint("Error waiting for audio: $e");
+    }
+  }
+
+
 
   late AnimationController _brainBounce;
   late AnimationController _successCtrl;
@@ -50,7 +70,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   @override
   void initState() {
     super.initState();
-    _playAudio('audio/avurudu_koha_prompt.mp3');
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    _playAudio('audio/themes/avurudu_koha_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -88,12 +109,12 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _kohaBounceCtrl.dispose();
     _environmentCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -103,10 +124,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundKoha = true;
       _isPlayingKohaAnim = true;
     });
-    if (_foundFlowers.isEmpty) {
-      _playAudio('audio/avurudu_koha_found.mp3');
-    } else if (_foundFlowers.length == 1) {
-      _playAudio('audio/avurudu_koha_one_left.mp3');
+    if (_foundFlowers.length < 2) {
+      _playAudio('audio/themes/avurudu_koha_found.mp3');
     }
     _kohaBounceCtrl.forward(from: 0).then((_) {
       if (mounted) {
@@ -124,18 +143,36 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundFlowers.add(id);
     });
     if (_foundFlowers.length == 1) {
-      _playAudio('audio/avurudu_koha_one_left.mp3');
+      _playAudio('audio/themes/avurudu_koha_one_left.mp3');
     } else if (_foundFlowers.length == 2 && !_foundKoha) {
-      _playAudio('audio/avurudu_koha_flowers_found.mp3');
+      _playAudio('audio/themes/avurudu_koha_flowers_found.mp3');
     }
     _checkCompletion();
   }
 
   void _checkCompletion() {
-    if (_foundKoha && _foundFlowers.length == 2) {
+    if (_foundKoha && _foundFlowers.length == 2 && !_isTransitioning) {
+      setState(() {
+        _isTransitioning = true;
+      });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      _playAudio('audio/avurudu_koha_completed.mp3');
+      _playAudio('audio/themes/avurudu_koha_completed.mp3');
+
+      Future.delayed(const Duration(milliseconds: 1000)).then((_) {
+        if (mounted) {
+          _audioPlayer.stop();
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => AvuruduCompletionScreen(
+                completedActivity: widget.activity,
+                module: widget.module,
+              ),
+            ),
+          );
+        }
+      });
     }
   }
 
@@ -165,12 +202,23 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFF1B5E20),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFF66BB6A),
+        actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_koha_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -652,17 +700,17 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                         GestureDetector(
                           onTap: () {
                             if (!_foundKoha && _foundFlowers.isEmpty) {
-                              _playAudio('audio/avurudu_koha_prompt.mp3');
+                              _playAudio('audio/themes/avurudu_koha_prompt.mp3');
                             } else if (_foundKoha && _foundFlowers.isEmpty) {
-                              _playAudio('audio/avurudu_koha_found.mp3');
+                              _playAudio('audio/themes/avurudu_koha_found.mp3');
                             } else if (_foundFlowers.length == 1) {
-                              _playAudio('audio/avurudu_koha_one_left.mp3');
+                              _playAudio('audio/themes/avurudu_koha_one_left.mp3');
                             } else if (_foundFlowers.length == 2 && !_foundKoha) {
-                              _playAudio('audio/avurudu_koha_flowers_found.mp3');
+                              _playAudio('audio/themes/avurudu_koha_flowers_found.mp3');
                             } else if (_foundKoha && _foundFlowers.length == 2) {
-                              _playAudio('audio/avurudu_koha_completed.mp3');
+                              _playAudio('audio/themes/avurudu_koha_completed.mp3');
                             } else {
-                              TtsHelper.speak(_speechText);
+                              _playAudio('audio/themes/avurudu_koha_prompt.mp3');
                             }
                           },
                           child: Image.asset('assets/images/fairy_guide.png',
@@ -675,7 +723,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                         Expanded(
                           child: Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
+                                horizontal: 16, vertical: 14),
                             decoration: BoxDecoration(
                               color: isCompleted
                                   ? const Color(0xFFE8F5E9)
@@ -693,8 +741,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                 width: 1.5,
                               ),
                             ),
-                            child: HighlightedTtsText(
-                              text: _speechText,
+                            child: Text(
+                              _speechText,
                               style: TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w700,
@@ -716,7 +764,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                 child: Container(
-                  height: size.height * 0.12,
+                  height: size.height * 0.10,
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: 0.5),
                     borderRadius: BorderRadius.circular(20),
@@ -731,15 +779,18 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                           child: SizedBox(
                             width: double.infinity,
                             child: ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
+                              onPressed: () {
+                                _audioPlayer.stop();
+                                Navigator.pushReplacement(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => AvuruduCompletionScreen(
+                                      completedActivity: widget.activity,
+                                      module: widget.module,
+                                    ),
                                   ),
-                                ),
-                              ),
+                                );
+                              },
                               icon: const Icon(Icons.star_rounded, size: 24),
                               label: const Text('නියමයි! ඊළඟට යමු 🎉',
                                   style: TextStyle(
@@ -802,7 +853,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
               child: Text(
                 countText != null ? '$label ($countText)' : label,
                 style: TextStyle(
-                  fontSize: 11,
+                  fontSize: 10,
                   fontWeight: FontWeight.bold,
                   color:
                       isDone ? const Color(0xFF1B5E20) : Colors.grey.shade700,

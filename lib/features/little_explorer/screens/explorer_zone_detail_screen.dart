@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../models/explorer_zone.dart';
@@ -20,10 +23,35 @@ class ExplorerZoneDetailScreen extends StatefulWidget {
 
 class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
   @override
+  void initState() {
+    super.initState();
+    _lockPortrait();
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    super.dispose();
+  }
+
+  void _lockPortrait() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
+  }
+
+  void _refresh() {
+    _lockPortrait();
+    if (mounted) setState(() {});
+  }
+
+  @override
   Widget build(BuildContext context) {
     final color = Color(widget.zone.color);
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+    final completedCount =
+        widget.zone.activities.where((a) => a.isCompleted).length;
+    final totalCount = widget.zone.activities.length;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -34,7 +62,7 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
         centerTitle: true,
         leading: ExplorerBackButton(color: color),
         title: ExplorerTitlePill(
-          text: widget.zone.title,
+          text: widget.zone.title.of(context),
           color: color,
           decoration: widget.zone.icon,
         ),
@@ -47,113 +75,133 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
       ),
       body: ExplorerBackground(
         child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.only(top: kToolbarHeight),
-            child: isLandscape
-                ? Row(
-                    children: [
-                      SizedBox(
-                          width: 320, child: _ZoneHero(zone: widget.zone)),
-                      Expanded(
-                          child: _ActivityList(
-                              zone: widget.zone, onDone: _refresh)),
-                    ],
-                  )
-                : Column(
-                    children: [
-                      _ZoneHero(zone: widget.zone),
-                      Expanded(
-                          child: _ActivityList(
-                              zone: widget.zone, onDone: _refresh)),
-                    ],
-                  ),
+          child: Column(
+            children: [
+              const SizedBox(height: kToolbarHeight),
+              // ── Zone banner ──────────────────────────────────────
+              _ZoneBanner(
+                zone: widget.zone,
+                completed: completedCount,
+                total: totalCount,
+              ),
+              // ── Activity list ────────────────────────────────────
+              Expanded(
+                child: _ActivityList(
+                  zone: widget.zone,
+                  onDone: _refresh,
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
-
-  void _refresh() {
-    if (mounted) setState(() {});
-  }
 }
 
-class _ZoneHero extends StatelessWidget {
-  const _ZoneHero({required this.zone});
+// ── Zone Banner ───────────────────────────────────────────────────────────────
+
+class _ZoneBanner extends StatelessWidget {
+  const _ZoneBanner({
+    required this.zone,
+    required this.completed,
+    required this.total,
+  });
 
   final ExplorerZone zone;
+  final int completed;
+  final int total;
 
   @override
   Widget build(BuildContext context) {
     final color = Color(zone.color);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final compact = constraints.maxHeight < 360;
-        return Container(
-          margin: const EdgeInsets.all(16),
-          padding: EdgeInsets.all(compact ? 14 : 20),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [color, _darken(color, 0.15)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [color, _darken(color, 0.15)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: Colors.white, width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: color.withValues(alpha: 0.3),
+            blurRadius: 14,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 64,
+            height: 64,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.2),
+              shape: BoxShape.circle,
             ),
-            borderRadius: BorderRadius.circular(26),
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.28),
-                blurRadius: 14,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            child: Text(zone.icon, style: const TextStyle(fontSize: 36)),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(zone.icon,
-                  style: TextStyle(fontSize: compact ? 40 : 62)),
-              SizedBox(height: compact ? 6 : 10),
-              Text(
-                zone.title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: compact ? 18 : 23,
-                  fontWeight: FontWeight.w900,
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  zone.title.of(context),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    height: 1.15,
+                  ),
                 ),
-              ),
-              SizedBox(height: compact ? 4 : 7),
-              Text(
-                zone.description,
-                textAlign: TextAlign.center,
-                maxLines: compact ? 2 : 3,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: compact ? 12 : 14,
-                  height: 1.35,
-                  fontWeight: FontWeight.w600,
+                const SizedBox(height: 4),
+                Text(
+                  zone.description.of(context),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.9),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    height: 1.35,
+                  ),
                 ),
-              ),
-              SizedBox(height: compact ? 10 : 16),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(8),
-                child: LinearProgressIndicator(
-                  value: zone.progress,
-                  minHeight: compact ? 8 : 10,
-                  backgroundColor: Colors.black.withValues(alpha: 0.16),
-                  valueColor:
-                      const AlwaysStoppedAnimation<Color>(Colors.white),
+                const SizedBox(height: 10),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: total == 0 ? 0 : completed / total,
+                    minHeight: 8,
+                    backgroundColor: Colors.black.withValues(alpha: 0.16),
+                    valueColor:
+                        const AlwaysStoppedAnimation<Color>(Colors.white),
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: 5),
+                Text(
+                  '$completed / $total',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ],
+            ),
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 }
+
+// ── Activity list ─────────────────────────────────────────────────────────────
 
 class _ActivityList extends StatelessWidget {
   const _ActivityList({required this.zone, required this.onDone});
@@ -163,8 +211,18 @@ class _ActivityList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasAnimalCards = zone.activities
+        .any((a) => a.type == ExplorerActivityType.animalExploration);
+
+    if (hasAnimalCards) {
+      return _AnimalActivityGrid(
+        zone: zone,
+        onDone: onDone,
+      );
+    }
+
     return ListView.builder(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
       itemCount: zone.activities.length,
       itemBuilder: (context, index) {
         final activity = zone.activities[index];
@@ -179,6 +237,222 @@ class _ActivityList extends StatelessWidget {
     );
   }
 }
+
+// ── Animal activity grid with video thumbnails ───────────────────────────────
+
+class _AnimalActivityGrid extends StatelessWidget {
+  const _AnimalActivityGrid({required this.zone, required this.onDone});
+
+  final ExplorerZone zone;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    return GridView.builder(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        mainAxisSpacing: 14,
+        crossAxisSpacing: 14,
+        childAspectRatio: 0.78,
+      ),
+      itemCount: zone.activities.length,
+      itemBuilder: (context, index) {
+        final activity = zone.activities[index];
+        return _AnimalCard(
+          activity: activity,
+          zoneColor: Color(zone.color),
+          activityIndex: index,
+          totalActivities: zone.activities.length,
+          onDone: onDone,
+        );
+      },
+    );
+  }
+}
+
+class _AnimalCard extends StatefulWidget {
+  const _AnimalCard({
+    required this.activity,
+    required this.zoneColor,
+    required this.activityIndex,
+    required this.totalActivities,
+    required this.onDone,
+  });
+
+  final ExplorerActivity activity;
+  final Color zoneColor;
+  final int activityIndex;
+  final int totalActivities;
+  final VoidCallback onDone;
+
+  @override
+  State<_AnimalCard> createState() => _AnimalCardState();
+}
+
+class _AnimalCardState extends State<_AnimalCard> {
+  VideoPlayerController? _thumbController;
+  bool _ready = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initThumb();
+  }
+
+  Future<void> _initThumb() async {
+    final data = widget.activity.data;
+    final videoPath = data['videoPath'] as String?;
+    if (videoPath == null) return;
+    _thumbController = VideoPlayerController.asset(videoPath);
+    await _thumbController!.initialize();
+    await _thumbController!.setLooping(true);
+    await _thumbController!.setVolume(0);
+    await _thumbController!.play();
+    if (mounted) setState(() => _ready = true);
+  }
+
+  @override
+  void dispose() {
+    _thumbController?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.zoneColor;
+    final completed = widget.activity.isCompleted;
+
+    return GestureDetector(
+      onTap: () async {
+        await Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => ExplorerActivityPlayerScreen(
+              activity: widget.activity,
+              color: color,
+              activityIndex: widget.activityIndex,
+              totalActivities: widget.totalActivities,
+            ),
+          ),
+        );
+        widget.onDone();
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(
+            color: completed
+                ? Colors.green.shade300
+                : color.withValues(alpha: 0.25),
+            width: 2.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.15),
+              blurRadius: 14,
+              offset: const Offset(0, 7),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius:
+                    const BorderRadius.vertical(top: Radius.circular(20)),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (_ready && _thumbController != null)
+                      FittedBox(
+                        fit: BoxFit.cover,
+                        child: SizedBox(
+                          width: _thumbController!.value.size.width,
+                          height: _thumbController!.value.size.height,
+                          child: VideoPlayer(_thumbController!),
+                        ),
+                      )
+                    else
+                      Container(
+                        color: color.withValues(alpha: 0.08),
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: color,
+                            strokeWidth: 2,
+                          ),
+                        ),
+                      ),
+                    // Play icon overlay
+                    Center(
+                      child: Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.85),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 8,
+                            ),
+                          ],
+                        ),
+                        child: Icon(
+                          Icons.play_arrow_rounded,
+                          color: color,
+                          size: 28,
+                        ),
+                      ),
+                    ),
+                    // Completed badge
+                    if (completed)
+                      Positioned(
+                        top: 8,
+                        right: 8,
+                        child: Container(
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: Colors.green,
+                            shape: BoxShape.circle,
+                            border:
+                                Border.all(color: Colors.white, width: 2),
+                          ),
+                          child: const Icon(Icons.check,
+                              color: Colors.white, size: 16),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            // Title bar
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              child: Text(
+                widget.activity.title.of(context),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                  color: _darken(color, 0.15),
+                  height: 1.2,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Activity card (standard) ─────────────────────────────────────────────────
 
 class _ActivityCard extends StatelessWidget {
   const _ActivityCard({
@@ -197,12 +471,22 @@ class _ActivityCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 14),
-      elevation: 2,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: zoneColor.withValues(alpha: 0.18), width: 2),
+        boxShadow: [
+          BoxShadow(
+            color: zoneColor.withValues(alpha: 0.1),
+            blurRadius: 12,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(20),
+        borderRadius: BorderRadius.circular(22),
         onTap: () async {
           await Navigator.of(context).push(
             MaterialPageRoute(
@@ -217,17 +501,23 @@ class _ActivityCard extends StatelessWidget {
           onDone();
         },
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           child: Row(
             children: [
               Container(
-                width: 50,
-                height: 50,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: activity.isCompleted
                       ? const Color(0xFFE8F5E9)
-                      : zoneColor.withValues(alpha: 0.12),
+                      : zoneColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: activity.isCompleted
+                        ? Colors.green.shade300
+                        : zoneColor.withValues(alpha: 0.2),
+                    width: 2,
+                  ),
                 ),
                 child: Icon(
                   activity.isCompleted
@@ -235,48 +525,53 @@ class _ActivityCard extends StatelessWidget {
                       : _iconFor(activity.type),
                   color:
                       activity.isCompleted ? Colors.green.shade700 : zoneColor,
-                  size: 28,
+                  size: 26,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      activity.title,
+                      activity.title.of(context),
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 15,
+                        height: 1.2,
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 3),
                     Text(
-                      activity.description,
+                      activity.description.of(context),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
+                        fontSize: 12,
                         height: 1.3,
                         color: Color(0xFF66736F),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 6),
                     Wrap(
                       spacing: 6,
-                      runSpacing: 6,
+                      runSpacing: 4,
                       children: [
                         _TinyChip(text: activity.subArea, color: zoneColor),
                         if (activity.requiresAdult)
-                          const _TinyChip(
-                            text: 'වැඩිහිටි සහාය',
-                            color: Color(0xFFE65100),
+                          _TinyChip(
+                            text: _requiresAdultLabel(context),
+                            color: const Color(0xFFE65100),
                           ),
                       ],
                     ),
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: Colors.grey),
+              const SizedBox(width: 4),
+              Icon(Icons.chevron_right_rounded,
+                  color: zoneColor.withValues(alpha: 0.5)),
             ],
           ),
         ),
@@ -298,9 +593,13 @@ class _ActivityCard extends StatelessWidget {
         return Icons.construction_rounded;
       case ExplorerActivityType.ecoMission:
         return Icons.recycling_rounded;
+      case ExplorerActivityType.animalExploration:
+        return Icons.pets_rounded;
     }
   }
 }
+
+// ── Tiny chip ─────────────────────────────────────────────────────────────────
 
 class _TinyChip extends StatelessWidget {
   const _TinyChip({required this.text, required this.color});
@@ -311,7 +610,7 @@ class _TinyChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(999),
@@ -327,6 +626,16 @@ class _TinyChip extends StatelessWidget {
     );
   }
 }
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+const _requiresAdult = LocalizedText(
+  'ලොකු කෙනෙක් සමඟ',
+  ta: 'பெரியவருடன்',
+  en: 'With an adult',
+);
+
+String _requiresAdultLabel(BuildContext context) => _requiresAdult.of(context);
 
 Color _darken(Color color, [double amount = 0.2]) {
   final hsv = HSVColor.fromColor(color);

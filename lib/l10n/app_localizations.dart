@@ -131,6 +131,378 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The Market'**
   String get theMarket;
+
+  /// No description provided for @settingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// No description provided for @appLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get appLabel;
+
+  /// No description provided for @versionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Version'**
+  String get versionLabel;
+
+  /// No description provided for @languageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get languageLabel;
+
+  /// No description provided for @chooseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose language'**
+  String get chooseLanguage;
+
+  /// No description provided for @logout.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logout;
+
+  /// No description provided for @logoutConfirmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out?'**
+  String get logoutConfirmTitle;
+
+  /// No description provided for @logoutConfirmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll need to sign in again.'**
+  String get logoutConfirmBody;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get cancel;
+
+  /// No description provided for @confirmLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, log out'**
+  String get confirmLogout;
+
+  /// No description provided for @goodHabitsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Habits'**
+  String get goodHabitsTitle;
+
+  /// No description provided for @lessonsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} lessons'**
+  String lessonsCount(int count);
+
+  /// No description provided for @correctAnswer.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct! 🎉'**
+  String get correctAnswer;
+
+  /// No description provided for @nextHabit.
+  ///
+  /// In en, this message translates to:
+  /// **'Next habit'**
+  String get nextHabit;
+
+  /// No description provided for @startOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get startOver;
+
+  /// No description provided for @homeGreeting.
+  ///
+  /// In en, this message translates to:
+  /// **'Hi, {name}!'**
+  String homeGreeting(String name);
+
+  /// No description provided for @homeWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome!'**
+  String get homeWelcome;
+
+  /// No description provided for @homeQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What shall we learn today..??'**
+  String get homeQuestion;
+
+  /// No description provided for @menuAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get menuAccount;
+
+  /// No description provided for @menuContentControl.
+  ///
+  /// In en, this message translates to:
+  /// **'Content control'**
+  String get menuContentControl;
+
+  /// No description provided for @tileStoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Story Book'**
+  String get tileStoriesTitle;
+
+  /// No description provided for @tileStoriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stories'**
+  String get tileStoriesSubtitle;
+
+  /// No description provided for @tileLettersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Letters'**
+  String get tileLettersTitle;
+
+  /// No description provided for @tileLettersSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s write'**
+  String get tileLettersSubtitle;
+
+  /// No description provided for @tileMathsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Maths'**
+  String get tileMathsTitle;
+
+  /// No description provided for @tileMathsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Numbers'**
+  String get tileMathsSubtitle;
+
+  /// No description provided for @tileHealthyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Healthy Life'**
+  String get tileHealthyTitle;
+
+  /// No description provided for @tileHealthySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get tileHealthySubtitle;
+
+  /// No description provided for @tileFeelingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My Feelings'**
+  String get tileFeelingsTitle;
+
+  /// No description provided for @tileAdventureTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adventure'**
+  String get tileAdventureTitle;
+
+  /// No description provided for @tileAdventureSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'World'**
+  String get tileAdventureSubtitle;
+
+  /// No description provided for @tileExplorerTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Little Explorer'**
+  String get tileExplorerTitle;
+
+  /// No description provided for @tileExplorerSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nature & STEAM'**
+  String get tileExplorerSubtitle;
+
+  /// No description provided for @dashboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Dashboard'**
+  String get dashboard;
+
+  /// No description provided for @refresh.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh'**
+  String get refresh;
+
+  /// No description provided for @childLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Child'**
+  String get childLabel;
+
+  /// No description provided for @couldNotLoadProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load your profile.'**
+  String get couldNotLoadProfile;
+
+  /// No description provided for @childAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} added'**
+  String childAdded(String name);
+
+  /// No description provided for @childRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} removed'**
+  String childRemoved(String name);
+
+  /// No description provided for @removeChildTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove child?'**
+  String get removeChildTitle;
+
+  /// No description provided for @removeChildBody.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} and their progress will be removed.'**
+  String removeChildBody(String name);
+
+  /// No description provided for @cancelButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancelButton;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @parent.
+  ///
+  /// In en, this message translates to:
+  /// **'Parent'**
+  String get parent;
+
+  /// No description provided for @welcomeBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome back,'**
+  String get welcomeBack;
+
+  /// No description provided for @overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get overview;
+
+  /// No description provided for @quickActions.
+  ///
+  /// In en, this message translates to:
+  /// **'Quick actions'**
+  String get quickActions;
+
+  /// No description provided for @children.
+  ///
+  /// In en, this message translates to:
+  /// **'Children'**
+  String get children;
+
+  /// No description provided for @contactDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact details'**
+  String get contactDetails;
+
+  /// No description provided for @activeChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Active child'**
+  String get activeChild;
+
+  /// No description provided for @addChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Add child'**
+  String get addChild;
+
+  /// No description provided for @addChildSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new profile'**
+  String get addChildSubtitle;
+
+  /// No description provided for @switchChild.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch child'**
+  String get switchChild;
+
+  /// No description provided for @switchChildSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the active child'**
+  String get switchChildSubtitle;
+
+  /// No description provided for @noChildrenYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No children yet.\nTap \"Add child\" to create one.'**
+  String get noChildrenYet;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Girl'**
+  String get genderFemale;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Boy'**
+  String get genderMale;
+
+  /// No description provided for @ageYears.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} years'**
+  String ageYears(int count);
+
+  /// No description provided for @activeBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get activeBadge;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @phone.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get phone;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate

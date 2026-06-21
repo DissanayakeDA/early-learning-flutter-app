@@ -1,11 +1,13 @@
+import '../../widgets/theme_header_bar.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 class AvuruduDawnGame extends StatefulWidget {
@@ -35,8 +37,12 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      await _audioPlayer.play(AssetSource(resolvedPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -101,9 +107,10 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     _gameItems.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_dawn_prompt.mp3');
+      _playAudio('audio/themes/avurudu_dawn_prompt.mp3');
     });
 
     _brainBounce = AnimationController(
@@ -152,13 +159,13 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _audioPlayer.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     _bubbleCtrl.dispose();
     _flameCtrl.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -232,7 +239,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     });
 
     if (id == 'pot') {
-      _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_pot_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -242,7 +249,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
         }
       });
     } else if (id == 'wood') {
-      _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -256,7 +263,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       _bubbleCtrl.repeat();
       _flameCtrl.repeat(reverse: true);
 
-      _playAudio('audio/avurudu_dawn_completed.mp3');
+      _playAudio('audio/themes/avurudu_dawn_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 12).then((_) {
         if (mounted) {
           setState(() {
@@ -309,12 +316,23 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFFE65100),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+        actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_dawn_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -418,13 +436,13 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                               onTap: () {
                                 if (_isTransitioning) return;
                                 if (_isCompleted || _droppedItems.length == 3) {
-                                  _playAudio('audio/avurudu_dawn_completed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_completed.mp3');
                                 } else if (_currentStep == 1) {
-                                  _playAudio('audio/avurudu_dawn_prompt.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_prompt.mp3');
                                 } else if (_currentStep == 2) {
-                                  _playAudio('audio/avurudu_dawn_pot_placed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_pot_placed.mp3');
                                 } else if (_currentStep == 3) {
-                                  _playAudio('audio/avurudu_dawn_wood_placed.mp3');
+                                  _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
                                 }
                               },
                               child: Image.asset(
@@ -460,10 +478,10 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+                                  _speechText,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: _showError
                                         ? Colors.red[800]
@@ -609,7 +627,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
           Text(
             item['label'] as String,
             style: const TextStyle(
-              fontSize: 11,
+              fontSize: 10,
               fontWeight: FontWeight.w900,
               color: Color(0xFFE65100),
             ),
@@ -671,7 +689,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                     Text(
                       'ලිප ළඟට ඇදලා දාන්න',
                       style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 10,
                           color: Colors.orange.shade600,
                           fontWeight: FontWeight.bold),
                     ),

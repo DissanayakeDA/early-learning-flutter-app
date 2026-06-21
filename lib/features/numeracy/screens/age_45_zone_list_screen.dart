@@ -2,12 +2,15 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import 'count_mango_scene.dart';
 import 'sort_by_color_scene.dart';
 import 'shape_three_sides_scene.dart';
 import 'pattern_continue_scene.dart';
 import 'position_under_table_scene.dart';
 
+import '../../../core/content/content_flag_service.dart';
+import '../../../core/content/content_keys.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
 import '../models/math_level_progress.dart';
@@ -25,12 +28,12 @@ const List<String> _kZoneSlugs = [
   'position-under-table',
 ];
 
-const List<String> _kZoneTitles = [
-  'ගණන් කිරීමේ උයන',
-  'වර්ග කිරීමේ පොළ',
-  'හැඩ ගෙදර',
-  'රටා මාවත',
-  'තැන සහ දිශාව',
+const List<LocalizedText> _kZoneTitles = [
+  LocalizedText('ගණන් කිරීමේ උයන', ta: 'எண்ணும் தோட்டம்', en: 'Counting Garden'),
+  LocalizedText('වර්ග කිරීමේ පොළ', ta: 'வகைப்படுத்தும் சந்தை', en: 'Sorting Market'),
+  LocalizedText('හැඩ ගෙදර', ta: 'வடிவ வீடு', en: 'Shape House'),
+  LocalizedText('රටා මාවත', ta: 'வடிவமைப்பு பாதை', en: 'Pattern Path'),
+  LocalizedText('තැන සහ දිශාව', ta: 'இடம் மற்றும் திசை', en: 'Place and Direction'),
 ];
 
 const List<String> _kZoneEmojis = ['🥭', '🎨', '🏠', '🧩', '🧭'];
@@ -66,6 +69,21 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   List<MathLevelProgress> _progress = const [];
   MathSummary? _summary;
 
+  /// Indices into the const zone lists the super admin has left enabled. The
+  /// whole screen renders through this filter so a disabled zone disappears and
+  /// the next visible one unlocks in its place.
+  late final List<int> _shown = [
+    for (var i = 0; i < _kZoneSlugs.length; i++)
+      if (ContentFlagService.isEnabled(ContentKeys.numeracy45(_kZoneSlugs[i])))
+        i,
+  ];
+
+  List<String> get _slugs => [for (final i in _shown) _kZoneSlugs[i]];
+  List<String> get _titles => [for (final i in _shown) _kZoneTitles[i].current];
+  List<String> get _emojis => [for (final i in _shown) _kZoneEmojis[i]];
+  List<Color> get _colors => [for (final i in _shown) _kZoneColors[i]];
+  Widget Function() _builderAt(int i) => _sceneBuilders[_shown[i]];
+
   @override
   void initState() {
     super.initState();
@@ -84,14 +102,15 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
         });
         return;
       }
-      final progress =
-          await _mathService.fetchProgress(childId, track: _kTrack);
-      final summary = await _mathService.fetchSummary(childId);
+      final results = await Future.wait([
+        _mathService.fetchProgress(childId, track: _kTrack),
+        _mathService.fetchSummary(childId),
+      ]);
       if (!mounted) return;
       setState(() {
         _childId = childId;
-        _progress = progress;
-        _summary = summary;
+        _progress = results[0] as List<MathLevelProgress>;
+        _summary = results[1] as MathSummary;
       });
     } catch (e, st) {
       debugPrint('[Age45] _loadProgress failed: $e\n$st');
@@ -99,19 +118,23 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   }
 
   Future<bool> _onZoneTap(int index) async {
-    if (index >= _kZoneSlugs.length) return false;
+    if (index >= _slugs.length) return false;
 
+    // Time the child spends in the pushed game → reported to the parent
+    // progress dashboard when the zone is completed.
+    final openedAt = DateTime.now();
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => MathLoadingTransition(child: _sceneBuilders[index]()),
+        builder: (_) => MathLoadingTransition(child: _builderAt(index)()),
       ),
     );
 
     if (completed != true) return false;
+    final durationSeconds = DateTime.now().difference(openedAt).inSeconds;
 
     // Optimistically mark this zone (and unlock the next) immediately so
     // the level map updates without waiting on the network.
-    final slug = _kZoneSlugs[index];
+    final slug = _slugs[index];
     setState(() {
       _progress = _progress.map((p) {
         if (p.slug == slug) {
@@ -125,8 +148,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
             stars: p.stars,
           );
         }
-        if (index + 1 < _kZoneSlugs.length &&
-            p.slug == _kZoneSlugs[index + 1]) {
+        if (index + 1 < _slugs.length && p.slug == _slugs[index + 1]) {
           return MathLevelProgress(
             activityId: p.activityId,
             slug: p.slug,
@@ -147,7 +169,9 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
             orElse: () => null,
           );
       final actId = p?.activityId ?? slug;
-      unawaited(_mathService.completeActivity(_childId!, actId).then((_) {
+      unawaited(_mathService
+          .completeActivity(_childId!, actId, durationSeconds: durationSeconds)
+          .then((_) {
         if (mounted) _loadProgress();
       }).catchError((e, st) {
         debugPrint('[Age45] completeActivity FAILED for $actId: $e\n$st');
@@ -159,8 +183,12 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final levels = List.generate(_kZoneSlugs.length, (i) {
-      final slug = _kZoneSlugs[i];
+    final slugs = _slugs;
+    final titles = _titles;
+    final emojis = _emojis;
+    final colors = _colors;
+    final levels = List.generate(slugs.length, (i) {
+      final slug = slugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
             (prog) => prog?.slug == slug,
             orElse: () => null,
@@ -168,7 +196,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
 
       bool prevCompleted = false;
       if (i > 0) {
-        final prevSlug = _kZoneSlugs[i - 1];
+        final prevSlug = slugs[i - 1];
         final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
               (prog) => prog?.slug == prevSlug,
               orElse: () => null,
@@ -180,16 +208,16 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
 
       return BrightStepsNodeData(
         id: i + 1,
-        title: p?.title.isNotEmpty == true ? p!.title : _kZoneTitles[i],
-        emoji: _kZoneEmojis[i],
-        color: _kZoneColors[i],
+        title: titles[i],
+        emoji: emojis[i],
+        color: colors[i],
         completed: p?.completed ?? false,
         unlocked: isUnlocked,
       );
     });
 
     return BrightStepsLevelMap(
-      title: 'වයස 4-5 ක්‍රීඩා මාවත',
+      title: LocalizedText('දෙවන වටය ක්‍රීඩා මාවත', ta: 'நிலை 2 விளையாட்டு பாதை', en: 'Level 2 Game Path').current,
       levels: levels,
       onLevelTap: _onZoneTap,
       childName: _summary?.childName,

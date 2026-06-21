@@ -1,12 +1,14 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import 'christmas_grand_finale_screen.dart';
 import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/christmas_decorations.dart';
 
 class ChristmasSharingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -38,7 +40,7 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -52,7 +54,6 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -72,9 +73,11 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      TtsHelper.speak('ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.');
+      ThemeSounds.play('audio/themes/christmas_sharing_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
+    } else {
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -84,70 +87,23 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF2A9D8F), // Pine Green
-              Color(0xFFBDE0FE), // Snow Blue
-            ],
-          ),
-        ),
+      body: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              ChristmasInstructionCard(
+                onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3'),
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -162,24 +118,29 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text('👧💖👦',
-                                  style: TextStyle(fontSize: 100)),
+                              const Text('👧💖👦', style: TextStyle(fontSize: 100)),
                               const SizedBox(height: 20),
-                              const Text(
-                                'යාළුවොත් එක්ක සතුටින්!',
-                                style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
-                                    color: Color(0xFF1D3557)),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(color: const Color(0xFFFFD166), width: 2),
+                                ),
+                                child: const Text(
+                                  'යාළුවොත් එක්ක සතුටින්!',
+                                  style: TextStyle(
+                                      fontSize: 22,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF7A1F2B)),
+                                ),
                               ),
                             ],
                           ),
                         )
                       : DragTarget<String>(
-                          onWillAcceptWithDetails: (details) =>
-                              !_sharedItems.contains(details.data),
-                          onAcceptWithDetails: (details) =>
-                              _onItemShared(details.data),
+                          onWillAcceptWithDetails: (details) => !_sharedItems.contains(details.data),
+                          onAcceptWithDetails: (details) => _onItemShared(details.data),
                           builder: (context, candidateData, rejectedData) {
                             final isHovering = candidateData.isNotEmpty;
                             return AnimatedContainer(
@@ -187,35 +148,29 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
                               width: 250,
                               height: 250,
                               decoration: BoxDecoration(
-                                color: isHovering
-                                    ? Colors.white54
-                                    : Colors.white30,
+                                color: isHovering ? Colors.white.withValues(alpha: 0.35) : Colors.white.withValues(alpha: 0.18),
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                  color: isHovering
-                                      ? const Color(0xFFE63946)
-                                      : Colors.white60,
-                                  width: isHovering ? 8 : 4,
+                                  color: isHovering ? const Color(0xFFFFD166) : Colors.white60,
+                                  width: isHovering ? 8 : 4.5,
                                 ),
-                                boxShadow: isHovering
-                                    ? const [
-                                        BoxShadow(
-                                            color: Colors.black26,
-                                            blurRadius: 20)
-                                      ]
-                                    : [],
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: isHovering
+                                        ? const Color(0xFFFFD166).withValues(alpha: 0.4)
+                                        : Colors.black12,
+                                    blurRadius: isHovering ? 24 : 10,
+                                  )
+                                ],
                               ),
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
-                                  const Text('🧒',
-                                      style: TextStyle(
-                                          fontSize: 120)), // Friend emoji
+                                  const Text('🧒', style: TextStyle(fontSize: 120)), // Friend emoji
                                   if (isHovering)
                                     const Positioned(
                                       top: 20,
-                                      child: Text('❤️',
-                                          style: TextStyle(fontSize: 40)),
+                                      child: Text('❤️', style: TextStyle(fontSize: 44)),
                                     ),
                                 ],
                               ),
@@ -232,10 +187,19 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      width: 2,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.15),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -250,40 +214,39 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
                                 final id = item['id'] as String;
                                 if (_sharedItems.contains(id)) {
                                   return const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 16.0),
+                                    padding: EdgeInsets.symmetric(horizontal: 16.0),
                                     child: SizedBox(width: 80, height: 80),
                                   );
                                 }
                                 return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 16.0),
+                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
                                   child: Draggable<String>(
                                     data: id,
                                     feedback: Material(
                                       color: Colors.transparent,
-                                      child: Text(item['emoji'],
-                                          style: const TextStyle(fontSize: 80)),
+                                      child: Text(item['emoji'], style: const TextStyle(fontSize: 80)),
                                     ),
                                     childWhenDragging: Opacity(
                                       opacity: 0.3,
-                                      child: Text(item['emoji'],
-                                          style: const TextStyle(fontSize: 60)),
+                                      child: Text(item['emoji'], style: const TextStyle(fontSize: 60)),
                                     ),
                                     child: Container(
                                       padding: const EdgeInsets.all(12),
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.circular(20),
+                                        border: Border.all(
+                                          color: const Color(0xFFFFD166).withValues(alpha: 0.6),
+                                          width: 2,
+                                        ),
                                         boxShadow: const [
                                           BoxShadow(
                                               color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
+                                              blurRadius: 6,
+                                              offset: Offset(0, 3))
                                         ],
                                       ),
-                                      child: Text(item['emoji'],
-                                          style: const TextStyle(fontSize: 60)),
+                                      child: Text(item['emoji'], style: const TextStyle(fontSize: 60)),
                                     ),
                                   ),
                                 );

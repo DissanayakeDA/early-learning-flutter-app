@@ -1,9 +1,12 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
+import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class VesakSortingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -21,6 +24,16 @@ class VesakSortingGame extends StatefulWidget {
 
 class _VesakSortingGameState extends State<VesakSortingGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -54,7 +67,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   void initState() {
     super.initState();
     _itemsToPlace.shuffle();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/themes/vesak_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -68,7 +81,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
+    _audioPlayer.dispose();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -87,14 +100,14 @@ class _VesakSortingGameState extends State<VesakSortingGame>
         _placedItems[target]!.add(item);
       });
       if (_itemsToPlace.isEmpty) {
-        TtsHelper.speak('හරිම හොඳයි! ඔයා වෙසක් සිරි සම්පූර්ණ කළා.');
+        _playAudio('audio/themes/vesak_sorting_complete.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('සුපිරි! ඒක හරි තැන.');
+        _playAudio('audio/themes/vesak_sorting_correct.mp3');
       }
     } else {
-      TtsHelper.speak('නැවත බලමු.');
+      _playAudio('audio/themes/vesak_sorting_wrong.mp3');
     }
   }
 
@@ -104,12 +117,9 @@ class _VesakSortingGameState extends State<VesakSortingGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: Colors.white,
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -147,7 +157,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => _playAudio('audio/themes/vesak_sorting_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -156,8 +166,8 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -275,40 +285,46 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                     ],
                   ),
                   child: isCompleted
-                      ? Center(
-                          child: ScaleTransition(
-                            scale: _successAnim,
-                            child: Padding(
-                              padding: const EdgeInsets.all(16.0),
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
+                      ? Stack(
+                          children: [
+                            AutoNavigateOverlay(
+                                activity: widget.activity, module: widget.module),
+                            Center(
+                              child: ScaleTransition(
+                                scale: _successAnim,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text('ඊළඟට',
+                                        style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold)),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFFFFD166),
+                                      foregroundColor: const Color(0xFF1E3A8A),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 40, vertical: 16),
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(20)),
+                                      elevation: 8,
                                     ),
-                                  );
-                                },
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text('ඊළඟට',
-                                    style: TextStyle(
-                                        fontSize: 18,
-                                        fontWeight: FontWeight.bold)),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFFFFD166),
-                                  foregroundColor: const Color(0xFF1E3A8A),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 40, vertical: 16),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20)),
-                                  elevation: 8,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                          ],
                         )
                       : Center(
                           child: SingleChildScrollView(

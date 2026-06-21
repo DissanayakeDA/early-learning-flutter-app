@@ -1,11 +1,11 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
-import 'deepawali_grand_finale_screen.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class DeepawaliGreetingCardGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -38,7 +38,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/deepawali_greeting_card_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -52,7 +52,6 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -61,7 +60,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
     if (_sharedItems.length == _itemsToShare.length) {
       return 'ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි සුබපැතුම් පත යාළුවාගේ අතට දෙමු.';
   }
 
   void _onItemShared(String id) {
@@ -72,7 +71,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
     });
 
     if (_sharedItems.length == _itemsToShare.length) {
-      TtsHelper.speak('ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.');
+      ThemeSounds.play('audio/themes/deepawali_greeting_card_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -84,70 +83,29 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF3A0CA3), // Deep Purple
-              Color(0xFFF72585), // Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (isCompleted) {
+                    ThemeSounds.play('audio/themes/deepawali_greeting_card_completed.mp3');
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_greeting_card_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -163,7 +121,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               const Text('👧💖👦',
-                                  style: TextStyle(fontSize: 100)),
+                                  style: TextStyle(fontSize: 100, fontFamily: 'Roboto')),
                               const SizedBox(height: 20),
                               const Text(
                                 'යාළුවොත් එක්ක සතුටින්!',
@@ -184,24 +142,24 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                             final isHovering = candidateData.isNotEmpty;
                             return AnimatedContainer(
                               duration: const Duration(milliseconds: 300),
-                              width: 250,
-                              height: 250,
+                              width: 220,
+                              height: 220,
                               decoration: BoxDecoration(
                                 color: isHovering
-                                    ? Colors.white54
-                                    : Colors.white30,
+                                    ? Colors.white.withValues(alpha: 0.35)
+                                    : Colors.white.withValues(alpha: 0.15),
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: isHovering
                                       ? const Color(0xFFFFB703)
                                       : Colors.white60,
-                                  width: isHovering ? 8 : 4,
+                                  width: isHovering ? 6 : 3.5,
                                 ),
                                 boxShadow: isHovering
-                                    ? const [
+                                    ? [
                                         BoxShadow(
-                                            color: Colors.black26,
-                                            blurRadius: 20)
+                                            color: const Color(0xFFFFB703).withValues(alpha: 0.4),
+                                            blurRadius: 24)
                                       ]
                                     : [],
                               ),
@@ -210,12 +168,12 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                                 children: [
                                   const Text('🧒',
                                       style: TextStyle(
-                                          fontSize: 120)), // Friend emoji
+                                          fontSize: 120, fontFamily: 'Roboto')),
                                   if (isHovering)
                                     const Positioned(
                                       top: 20,
                                       child: Text('❤️',
-                                          style: TextStyle(fontSize: 40)),
+                                          style: TextStyle(fontSize: 40, fontFamily: 'Roboto')),
                                     ),
                                 ],
                               ),
@@ -232,10 +190,19 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
+                      width: 3.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -261,30 +228,34 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                                     feedback: Material(
                                       color: Colors.transparent,
                                       child: Text(item['emoji'] as String,
-                                          style: const TextStyle(fontSize: 80)),
+                                          style: const TextStyle(fontSize: 80, fontFamily: 'Roboto')),
                                     ),
                                     childWhenDragging: Opacity(
                                       opacity: 0.3,
                                       child: Text(item['emoji'] as String,
-                                          style: const TextStyle(fontSize: 70)),
+                                          style: const TextStyle(fontSize: 70, fontFamily: 'Roboto')),
                                     ),
                                     child: Container(
-                                      width: 100,
-                                      height: 100,
+                                      width: 80,
+                                      height: 80,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
-                                        borderRadius: BorderRadius.circular(20),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: const Color(0xFFFFB703).withValues(alpha: 0.4),
+                                          width: 1.5,
+                                        ),
                                         boxShadow: const [
                                           BoxShadow(
-                                              color: Colors.black26,
-                                              blurRadius: 8,
-                                              offset: Offset(0, 4))
+                                              color: Colors.black12,
+                                              blurRadius: 6,
+                                              offset: Offset(0, 3))
                                         ],
                                       ),
                                       child: Center(
                                         child: Text(item['emoji'] as String,
                                             style:
-                                                const TextStyle(fontSize: 60)),
+                                                const TextStyle(fontSize: 44, fontFamily: 'Roboto')),
                                       ),
                                     ),
                                   ),

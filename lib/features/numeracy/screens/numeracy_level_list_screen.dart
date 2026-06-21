@@ -9,6 +9,9 @@ import 'fruit_vegetable_sort_scene.dart';
 import 'big_small_sort_scene.dart';
 import 'build_shape_house_scene.dart';
 
+import '../../../core/content/content_flag_service.dart';
+import '../../../core/content/content_keys.dart';
+import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
 import '../models/math_level_progress.dart';
@@ -27,16 +30,16 @@ const List<String> _kLevelSlugs = [
   'build-shape-house',
 ];
 
-const List<String> _kLevelTitles = [
-  'මල් ගණන් කරමු',
-  'කුරුල්ලන්ට කෑම දෙමු',
-  'බිස්කට් සංසන්දනය',
-  'පළතුරු සහ එළවළු වර්ග කරමු',
-  'ලොකු - පොඩි වර්ග කරමු',
-  'හැඩතල වලින් ගෙයක්',
+const List<LocalizedText> _kLevelTitles = [
+  LocalizedText('මල් ගණන් කරමු', ta: 'பூக்களை எண்ணுவோம்', en: "Let's count flowers"),
+  LocalizedText('කුරුල්ලන්ට කෑම දෙමු', ta: 'பறவைகளுக்கு உணவு கொடுப்போம்', en: "Let's feed the birds"),
+  LocalizedText('බිස්කට් සංසන්දනය', ta: 'பிஸ்கட் ஒப்பீடு', en: 'Biscuit comparison'),
+  LocalizedText('පළතුරු සහ එළවළු වර්ග කරමු', ta: 'பழங்கள் மற்றும் காய்கறிகளை வகைப்படுத்துவோம்', en: "Let's sort fruits and vegetables"),
+  LocalizedText('ලොකු - පොඩි වර්ග කරමු', ta: 'பெரியது - சிறியது வகைப்படுத்துவோம்', en: "Let's sort big and small"),
+  LocalizedText('හැඩතල වලින් පූසෙක්', ta: 'வடிவங்களால் பூனை', en: 'Cat from shapes'),
 ];
 
-const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🏠'];
+const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🐱'];
 
 const List<Color> _kLevelColors = [
   Color(0xFFFF6B6B),
@@ -72,6 +75,21 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   List<MathLevelProgress> _progress = const [];
   MathSummary? _summary;
 
+  /// Indices into the const level lists that the super admin has left enabled.
+  /// Everything the screen renders is driven through this filter so a disabled
+  /// level simply disappears (and the next visible one unlocks in its place).
+  late final List<int> _shown = [
+    for (var i = 0; i < _kLevelSlugs.length; i++)
+      if (ContentFlagService.isEnabled(ContentKeys.numeracy34(_kLevelSlugs[i])))
+        i,
+  ];
+
+  List<String> get _slugs => [for (final i in _shown) _kLevelSlugs[i]];
+  List<String> get _titles => [for (final i in _shown) _kLevelTitles[i].current];
+  List<String> get _emojis => [for (final i in _shown) _kLevelEmojis[i]];
+  List<Color> get _colors => [for (final i in _shown) _kLevelColors[i]];
+  Widget Function() _builderAt(int i) => _sceneBuilders[_shown[i]];
+
   @override
   void initState() {
     super.initState();
@@ -90,13 +108,15 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
         });
         return;
       }
-      final progress = await _mathService.fetchProgress(childId);
-      final summary = await _mathService.fetchSummary(childId);
+      final results = await Future.wait([
+        _mathService.fetchProgress(childId),
+        _mathService.fetchSummary(childId),
+      ]);
       if (!mounted) return;
       setState(() {
         _childId = childId;
-        _progress = progress;
-        _summary = summary;
+        _progress = results[0] as List<MathLevelProgress>;
+        _summary = results[1] as MathSummary;
       });
     } catch (_) {
       // Ignore — level map renders with defaults/optimistic state.
@@ -104,19 +124,23 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   }
 
   Future<bool> _onLevelTap(int index) async {
-    if (index >= _kLevelSlugs.length) return false;
+    if (index >= _slugs.length) return false;
 
+    // Time the child spends in the pushed game → reported to the parent
+    // progress dashboard when the level is completed.
+    final openedAt = DateTime.now();
     final completed = await Navigator.of(context).push<bool>(
       MaterialPageRoute(
-        builder: (_) => MathLoadingTransition(child: _sceneBuilders[index]()),
+        builder: (_) => MathLoadingTransition(child: _builderAt(index)()),
       ),
     );
 
     if (completed != true) return false;
+    final durationSeconds = DateTime.now().difference(openedAt).inSeconds;
 
     // Optimistically mark this level (and unlock the next) immediately so
     // the level map updates without waiting on the network.
-    final slug = _kLevelSlugs[index];
+    final slug = _slugs[index];
     setState(() {
       _progress = _progress.map((p) {
         if (p.slug == slug) {
@@ -130,8 +154,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
             stars: p.stars,
           );
         }
-        if (index + 1 < _kLevelSlugs.length &&
-            p.slug == _kLevelSlugs[index + 1]) {
+        if (index + 1 < _slugs.length && p.slug == _slugs[index + 1]) {
           return MathLevelProgress(
             activityId: p.activityId,
             slug: p.slug,
@@ -154,7 +177,9 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
       final actId = p?.activityId ?? slug;
       // Fire-and-forget — the optimistic update above already reflects the
       // new state; reconcile with the backend in the background.
-      unawaited(_mathService.completeActivity(_childId!, actId).then((_) {
+      unawaited(_mathService
+          .completeActivity(_childId!, actId, durationSeconds: durationSeconds)
+          .then((_) {
         if (mounted) _loadProgress();
       }).catchError((_) {
         // Ignore network errors — progress will reconcile on next load.
@@ -166,8 +191,12 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final levels = List.generate(_kLevelSlugs.length, (i) {
-      final slug = _kLevelSlugs[i];
+    final slugs = _slugs;
+    final titles = _titles;
+    final emojis = _emojis;
+    final colors = _colors;
+    final levels = List.generate(slugs.length, (i) {
+      final slug = slugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
             (prog) => prog?.slug == slug,
             orElse: () => null,
@@ -175,7 +204,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
 
       bool prevCompleted = false;
       if (i > 0) {
-        final prevSlug = _kLevelSlugs[i - 1];
+        final prevSlug = slugs[i - 1];
         final prevP = _progress.cast<MathLevelProgress?>().firstWhere(
               (prog) => prog?.slug == prevSlug,
               orElse: () => null,
@@ -187,16 +216,16 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
 
       return BrightStepsNodeData(
         id: i + 1,
-        title: p?.title.isNotEmpty == true ? p!.title : _kLevelTitles[i],
-        emoji: _kLevelEmojis[i],
-        color: _kLevelColors[i],
+        title: titles[i],
+        emoji: emojis[i],
+        color: colors[i],
         completed: p?.completed ?? false,
         unlocked: isUnlocked,
       );
     });
 
     return BrightStepsLevelMap(
-      title: 'අංක සෙල්ලම් පිටිය',
+      title: const LocalizedText('පළමු වටය සෙල්ලම් පිටිය', ta: 'நிலை 1 விளையாட்டு மைதானம்', en: 'Level 1 Play Area').current,
       levels: levels,
       onLevelTap: _onLevelTap,
       childName: _summary?.childName,

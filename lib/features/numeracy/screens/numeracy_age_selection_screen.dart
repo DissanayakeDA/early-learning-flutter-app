@@ -4,9 +4,30 @@ import 'package:flutter_svg/flutter_svg.dart';
 
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
+import '../../../core/localization/localized_text.dart';
+import '../../auth/data/services/auth_service.dart';
+import '../data/services/math_service.dart';
+import '../widgets/math_bg_music.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
+
+const _kHeaderTitle = LocalizedText('🌼  මට්ටම තෝරන්න  🌼', ta: '🌼  நிலையைத் தேர்ந்தெடுங்கள்  🌼', en: '🌼  Choose Your Level  🌼');
+const _kLevel1Title = LocalizedText('පළමු වටය', ta: 'நிலை 1', en: 'Level 1');
+const _kLevel1Subtitle = LocalizedText('පුංචි ඉගෙනුම් ක්‍රීඩා', ta: 'சிறிய கற்றல் விளையாட்டுகள்', en: 'Little learning games');
+const _kLevel2Title = LocalizedText('දෙවන වටය', ta: 'நிலை 2', en: 'Level 2');
+const _kLevel2Subtitle = LocalizedText('තවත් අභියෝගාත්මක ක්‍රීඩා', ta: 'மேலும் சவாலான விளையாட்டுகள்', en: 'More challenging games');
+const _kStartButton = LocalizedText('ආරම්භ කරමු', ta: 'தொடங்குவோம்', en: "Let's start");
+const _kLockedText = LocalizedText(
+  'පළමු වටය සම්පූර්ණ කර දෙවන වටය අගුළු හරින්න! 🔒',
+  ta: 'நிலை 1 முடித்து நிலை 2 திறக்கவும்! 🔒',
+  en: 'Complete Level 1 to unlock Level 2! 🔒',
+);
+const _kWelcomeText = LocalizedText(
+  'ආයුබෝවන්! අපි එකට ගණිත චාරිකාවක් යමුද? 🎉',
+  ta: 'வணக்கம்! நாம் ஒன்றாக கணித பயணம் செல்லலாமா? 🎉',
+  en: 'Hello! Shall we go on a math adventure together? 🎉',
+);
 
 class NumeracyAgeSelectionScreen extends StatefulWidget {
   const NumeracyAgeSelectionScreen({super.key});
@@ -21,9 +42,12 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   late final AnimationController _entranceCtrl;
   late final AnimationController _floatCtrl;
 
+  bool _level2Unlocked = false;
+
   @override
   void initState() {
     super.initState();
+    MathBgMusic.start();
     _entranceCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -32,18 +56,53 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       vsync: this,
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
+    _checkLevel1Completion();
+  }
+
+  Future<void> _checkLevel1Completion() async {
+    try {
+      final authService = AuthService();
+      final mathService = MathService();
+      final user = await authService.me();
+      final childId = await authService.activeChildId(user);
+      if (childId == null) return;
+      final progress = await mathService.fetchProgress(childId, track: 'age_3_4');
+      final allCompleted = progress.isNotEmpty &&
+          progress.every((p) => p.completed);
+      if (mounted) {
+        setState(() => _level2Unlocked = allCompleted);
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _entranceCtrl.dispose();
     _floatCtrl.dispose();
+    MathBgMusic.stop();
     super.dispose();
   }
 
-  void _navigateTo(Widget screen) {
+  void _navigateToLevel1() {
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => MathLoadingTransition(child: screen)),
+      MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const NumeracyLevelListScreen())),
+    ).then((_) => _checkLevel1Completion());
+  }
+
+  void _navigateToLevel2() {
+    if (!_level2Unlocked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_kLockedText.current),
+          backgroundColor: const Color(0xFFE65100),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      return;
+    }
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const Age45ZoneListScreen())),
     );
   }
 
@@ -54,7 +113,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Illustrated nature background
           SvgPicture.asset(
             'assets/images/math-func/agesel-bg.svg',
             fit: BoxFit.cover,
@@ -62,8 +120,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             placeholderBuilder: (_) =>
                 const ColoredBox(color: Color(0xFF8FD0F0)),
           ),
-
-          // 2. Soft scrim so text stays readable over the artwork
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -78,26 +134,20 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               ),
             ),
           ),
-
-          // 3. Gentle floating decorations
           ..._buildFloatingDecorations(),
-
-          // 4. Content
           SafeArea(
-            child: _buildPortraitContent(),
+            child: _buildContent(),
           ),
         ],
       ),
     );
   }
 
-  // ── Layouts ─────────────────────────────────────────────────────────────
-
-  Widget _buildPortraitContent() {
+  Widget _buildContent() {
     return Column(
       children: [
         const SizedBox(height: 8),
-        const MathHeaderBar(title: '🌼  වයස තෝරන්න  🌼'),
+        MathHeaderBar(title: _kHeaderTitle.current),
         const SizedBox(height: 18),
         Expanded(
           child: Padding(
@@ -118,27 +168,27 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     );
   }
 
-  // Slide+fade wrapped age card. [first] picks the 3-4 (slide from left)
-  // or 4-5 (slide from right) card.
   Widget _animatedCard({required bool first}) {
     final card = first
-        ? _buildAgeCard(
-            title: 'අවුරුදු 3-4',
-            subtitle: 'පුංචි ඉගෙනුම් ක්‍රීඩා',
+        ? _buildLevelCard(
+            title: _kLevel1Title.current,
+            subtitle: _kLevel1Subtitle.current,
             emoji: '🧒',
             primary: const Color(0xFFFF9A3D),
             accent: const Color(0xFFFFC861),
             decorEmojis: const ['🌸', '🦋', '🌈'],
-            onTap: () => _navigateTo(const NumeracyLevelListScreen()),
+            onTap: _navigateToLevel1,
+            locked: false,
           )
-        : _buildAgeCard(
-            title: 'අවුරුදු 4-5',
-            subtitle: 'තවත් අභියෝගාත්මක ක්‍රීඩා',
+        : _buildLevelCard(
+            title: _kLevel2Title.current,
+            subtitle: _kLevel2Subtitle.current,
             emoji: '🏆',
             primary: const Color(0xFF7C6FE8),
             accent: const Color(0xFF67B0EC),
             decorEmojis: const ['⭐', '🚀', '🎯'],
-            onTap: () => _navigateTo(const Age45ZoneListScreen()),
+            onTap: _navigateToLevel2,
+            locked: !_level2Unlocked,
           );
 
     return SlideTransition(
@@ -160,9 +210,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     );
   }
 
-  // ── Age card ───────────────────────────────────────────────────────────
-
-  Widget _buildAgeCard({
+  Widget _buildLevelCard({
     required String title,
     required String subtitle,
     required String emoji,
@@ -170,6 +218,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     required Color accent,
     required List<String> decorEmojis,
     required VoidCallback onTap,
+    required bool locked,
   }) {
     return Material(
       color: Colors.transparent,
@@ -179,12 +228,15 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: kMathCream,
+            color: locked ? const Color(0xFFE0E0E0) : kMathCream,
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: kMathPinkBorder, width: 5),
+            border: Border.all(
+              color: locked ? const Color(0xFFBDBDBD) : kMathPinkBorder,
+              width: 5,
+            ),
             boxShadow: [
               BoxShadow(
-                color: primary.withValues(alpha: 0.35),
+                color: (locked ? Colors.grey : primary).withValues(alpha: 0.35),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -194,7 +246,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             borderRadius: BorderRadius.circular(27),
             child: Stack(
               children: [
-                // Soft colored corner wash
                 Positioned(
                   right: -30,
                   top: -30,
@@ -203,46 +254,42 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                     height: 120,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: accent.withValues(alpha: 0.18),
+                      color: (locked ? Colors.grey : accent)
+                          .withValues(alpha: 0.18),
                     ),
                   ),
                 ),
-
-                // Decorative floating emojis
-                ...decorEmojis.asMap().entries.map((entry) {
-                  final i = entry.key;
-                  final e = entry.value;
-                  return Positioned(
-                    right: 14 + (i * 34).toDouble(),
-                    top: 10 + (i * 16).toDouble(),
-                    child: AnimatedBuilder(
-                      animation: _floatCtrl,
-                      builder: (context, child) {
-                        final offset =
-                            math.sin(_floatCtrl.value * math.pi * 2 + i * 1.5) *
-                                6;
-                        return Transform.translate(
-                          offset: Offset(0, offset),
-                          child: child,
-                        );
-                      },
-                      child: Text(e,
-                          style: TextStyle(
-                              fontSize: 24 - (i * 3).toDouble(),
-                              color: primary.withValues(alpha: 0.5))),
-                    ),
-                  );
-                }),
-
-                // Main content (vertically centered so it sits nicely in
-                // both the short portrait cards and taller landscape cards)
+                if (!locked)
+                  ...decorEmojis.asMap().entries.map((entry) {
+                    final i = entry.key;
+                    final e = entry.value;
+                    return Positioned(
+                      right: 14 + (i * 34).toDouble(),
+                      top: 10 + (i * 16).toDouble(),
+                      child: AnimatedBuilder(
+                        animation: _floatCtrl,
+                        builder: (context, child) {
+                          final offset = math.sin(
+                                  _floatCtrl.value * math.pi * 2 + i * 1.5) *
+                              6;
+                          return Transform.translate(
+                            offset: Offset(0, offset),
+                            child: child,
+                          );
+                        },
+                        child: Text(e,
+                            style: TextStyle(
+                                fontSize: 24 - (i * 3).toDouble(),
+                                color: primary.withValues(alpha: 0.5))),
+                      ),
+                    );
+                  }),
                 Positioned.fill(
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.all(20),
                       child: Row(
                         children: [
-                          // Big emoji circle
                           Container(
                             width: 78,
                             height: 78,
@@ -251,23 +298,30 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                               gradient: LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [accent, primary],
+                                colors: locked
+                                    ? [Colors.grey.shade400, Colors.grey.shade600]
+                                    : [accent, primary],
                               ),
-                              border: Border.all(color: Colors.white, width: 3),
+                              border:
+                                  Border.all(color: Colors.white, width: 3),
                               boxShadow: [
                                 BoxShadow(
-                                  color: primary.withValues(alpha: 0.4),
+                                  color: (locked ? Colors.grey : primary)
+                                      .withValues(alpha: 0.4),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
                               ],
                             ),
                             child: Center(
-                                child: Text(emoji,
-                                    style: const TextStyle(fontSize: 38))),
+                              child: locked
+                                  ? const Icon(Icons.lock_rounded,
+                                      color: Colors.white, size: 36)
+                                  : Text(emoji,
+                                      style: const TextStyle(fontSize: 38)),
+                            ),
                           ),
                           const SizedBox(width: 18),
-                          // Text content
                           Expanded(
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -278,21 +332,24 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                                   style: TextStyle(
                                     fontSize: 25,
                                     fontWeight: FontWeight.w900,
-                                    color: primary,
+                                    color: locked
+                                        ? Colors.grey.shade600
+                                        : primary,
                                     letterSpacing: 0.3,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   subtitle,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w700,
-                                    color: Color(0xFF6D6D6D),
+                                    color: locked
+                                        ? Colors.grey.shade500
+                                        : const Color(0xFF6D6D6D),
                                   ),
                                 ),
                                 const SizedBox(height: 12),
-                                // Go button
                                 Container(
                                   padding: const EdgeInsets.symmetric(
                                       horizontal: 18, vertical: 9),
@@ -300,31 +357,45 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                                     gradient: LinearGradient(
                                       begin: Alignment.topLeft,
                                       end: Alignment.bottomRight,
-                                      colors: [accent, primary],
+                                      colors: locked
+                                          ? [
+                                              Colors.grey.shade400,
+                                              Colors.grey.shade500
+                                            ]
+                                          : [accent, primary],
                                     ),
                                     borderRadius: BorderRadius.circular(22),
                                     boxShadow: [
                                       BoxShadow(
-                                        color: primary.withValues(alpha: 0.4),
+                                        color: (locked
+                                                ? Colors.grey
+                                                : primary)
+                                            .withValues(alpha: 0.4),
                                         blurRadius: 8,
                                         offset: const Offset(0, 4),
                                       ),
                                     ],
                                   ),
-                                  child: const Row(
+                                  child: Row(
                                     mainAxisSize: MainAxisSize.min,
                                     children: [
                                       Text(
-                                        'ආරම්භ කරමු',
-                                        style: TextStyle(
+                                        locked
+                                            ? '🔒'
+                                            : _kStartButton.current,
+                                        style: const TextStyle(
                                           fontSize: 13.5,
                                           fontWeight: FontWeight.w800,
                                           color: Colors.white,
                                         ),
                                       ),
-                                      SizedBox(width: 6),
-                                      Icon(Icons.arrow_forward_rounded,
-                                          size: 17, color: Colors.white),
+                                      if (!locked) ...[
+                                        const SizedBox(width: 6),
+                                        const Icon(
+                                            Icons.arrow_forward_rounded,
+                                            size: 17,
+                                            color: Colors.white),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -344,15 +415,12 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     );
   }
 
-  // ── Teddy mascot welcome ───────────────────────────────────────────────
-
   Widget _buildMascotWelcome() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Bouncing teddy mascot
           AnimatedBuilder(
             animation: _floatCtrl,
             builder: (context, child) {
@@ -374,10 +442,10 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             ),
           ),
           const SizedBox(width: 10),
-          // Speech bubble
           Expanded(
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               decoration: BoxDecoration(
                 color: kMathCream,
                 borderRadius: const BorderRadius.only(
@@ -396,7 +464,9 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                 ],
               ),
               child: Text(
-                'ආයුබෝවන්! අපි එකට ගණිත චාරිකාවක් යමුද? 🎉',
+                _level2Unlocked
+                    ? _kWelcomeText.current
+                    : _kLockedText.current,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -412,8 +482,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       ),
     );
   }
-
-  // ── Floating decorations ───────────────────────────────────────────────
 
   List<Widget> _buildFloatingDecorations() {
     final decorations = <Widget>[];

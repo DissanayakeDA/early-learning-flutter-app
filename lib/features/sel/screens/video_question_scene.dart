@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
+import '../widgets/sel_dub.dart';
 
 class VideoQuestionAnswer {
   const VideoQuestionAnswer({
@@ -34,6 +36,11 @@ class VideoQuestionScene extends StatefulWidget {
     required this.incorrectFeedbackText,
     required this.answers,
     required this.activityId,
+    this.quizAudio,
+    this.ansLoopAudio,
+    this.endAudio,
+    this.tamilQuizAudio,
+    this.tamilQuizAudio2,
   });
 
   final String videoAsset;
@@ -45,12 +52,30 @@ class VideoQuestionScene extends StatefulWidget {
   /// SEL activity id used to record heart-point progress on completion.
   final String activityId;
 
+  /// Optional dub clips (filenames under `assets/images/math-func/audio/`).
+  /// When provided, [quizAudio] plays once the video ends, then after a
+  /// short pause [ansLoopAudio] loops until an answer is selected. A wrong
+  /// answer plays `one-more-time.wav` before the loop resumes; the correct
+  /// answer plays [endAudio].
+  final String? quizAudio;
+  final String? ansLoopAudio;
+  final String? endAudio;
+
+  /// Tamil quiz audio clip (filename under the Tamil feelings folder).
+  /// Played via [SelDub.playTamilFeeling] when Tamil is the active language.
+  final String? tamilQuizAudio;
+
+  /// Optional second Tamil quiz audio clip, played after [tamilQuizAudio].
+  final String? tamilQuizAudio2;
+
   @override
   State<VideoQuestionScene> createState() => _VideoQuestionSceneState();
 }
 
 class _VideoQuestionSceneState extends State<VideoQuestionScene>
     with TickerProviderStateMixin {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
@@ -68,7 +93,12 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     ]);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
-    _controller = VideoPlayerController.asset(widget.videoAsset)
+    final resolvedVideo = _isEnglish
+        ? widget.videoAsset.replaceFirst('videos/', 'videos/englsih/')
+        : _isTamil
+            ? widget.videoAsset.replaceFirst('videos/', 'videos/tamil/')
+            : widget.videoAsset;
+    _controller = VideoPlayerController.asset(resolvedVideo)
       ..initialize().then((_) {
         // Ensure the first frame is shown after the video is initialized
         setState(() {});
@@ -86,8 +116,28 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         setState(() {
           _isVideoCompleted = true;
         });
+        _playQuizThenAnsLoop();
       }
     }
+  }
+
+  void _playQuizThenAnsLoop() {
+    if (_isTamil && widget.tamilQuizAudio != null) {
+      SelDub.playTamilFeelingAndWait(widget.tamilQuizAudio!).then((_) {
+        if (widget.tamilQuizAudio2 != null && mounted && !_isCorrect) {
+          SelDub.playTamilFeeling(widget.tamilQuizAudio2!);
+        }
+      });
+      return;
+    }
+    final quizFile = widget.quizAudio;
+    final ansLoopFile = widget.ansLoopAudio;
+    if (quizFile == null || ansLoopFile == null) return;
+    SelDub.quizThenAnsLoop(
+      quizFile: quizFile,
+      ansLoopFile: ansLoopFile,
+      isCorrect: () => _isCorrect,
+    );
   }
 
   @override
@@ -95,6 +145,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     _controller.removeListener(_videoListener);
     _controller.dispose();
     _sparkleCtrl.dispose();
+    if (widget.ansLoopAudio != null) SelDub.ansLoopStop();
     SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -105,19 +156,39 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   void _onAnswerSelected(VideoQuestionAnswer answer) {
     if (_isCorrect) return;
 
+    final hasDub = widget.quizAudio != null && widget.ansLoopAudio != null;
+    if (hasDub) SelDub.ansLoopStop();
     setState(() {
       _selectedAnswer = answer.key;
       if (answer.isCorrect) {
         _isCorrect = true;
         _guideText = widget.correctFeedbackText;
         _sparkleCtrl.forward(from: 0);
+        if (_isEnglish) {
+          SelDub.englishSpeak(widget.correctFeedbackText);
+        } else if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else if (hasDub && widget.endAudio != null) {
+          SelDub.playFile(widget.endAudio!);
+        }
       } else {
         _guideText = widget.incorrectFeedbackText;
+        if (_isEnglish) {
+          SelDub.englishSpeak(widget.incorrectFeedbackText);
+        } else if (hasDub) {
+          SelDub.oneMoreTime();
+          Future.delayed(const Duration(milliseconds: 2500), () {
+            if (mounted && !_isCorrect && !_isTamil) {
+              SelDub.playLoopFile(widget.ansLoopAudio!);
+            }
+          });
+        }
       }
     });
   }
 
   Future<void> _replay() async {
+    if (widget.ansLoopAudio != null) SelDub.ansLoopStop();
     setState(() {
       _isVideoCompleted = false;
       _selectedAnswer = null;
@@ -129,11 +200,26 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     await _controller.play();
   }
 
+  /// "kind-words-ask" and "kind-words-thanks" live inside the kind words hub
+  /// (කරුණාවන්ත වචන), so they return there instead of the feelings carousel.
+  void _goBack(BuildContext context) {
+    if (widget.activityId.startsWith('kind-words-')) {
+      backToKindWordsHome(context);
+    } else {
+      backToFeelingsHome(context);
+    }
+  }
+
+  /// When the child opened this scene — reported as time spent to the parent
+  /// progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: widget.activityId,
-      onBackToHome: () => backToFeelingsHome(context),
+      onBackToHome: () => _goBack(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 
@@ -168,7 +254,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
             left: 16,
             child: SafeArea(
               child: GestureDetector(
-                onTap: () => backToFeelingsHome(context),
+                onTap: () => _goBack(context),
                 child: Container(
                   width: 48,
                   height: 48,

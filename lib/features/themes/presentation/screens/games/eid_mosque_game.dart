@@ -1,10 +1,12 @@
+import '../../widgets/theme_header_bar.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../widgets/auto_navigate_overlay.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 
 class EidMosqueGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -47,7 +49,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -87,7 +89,6 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _glowCtrl.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
@@ -110,19 +111,17 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       });
 
       if (_isCompleted) {
-        TtsHelper.speak(
-            '🎉 වාව්! නියමයි! පල්ලිය ලස්සනට සැරසුවා! දැන් පල්ලිය ලස්සනට ආලෝකමත් වෙලා තියෙනවා!');
+        ThemeSounds.play('audio/themes/eid_mosque_completed.mp3');
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('ලස්සනයි! ${item['label']} සවිකළා! ඊළඟ එකත් දාමු!');
+        ThemeSounds.play('audio/themes/eid_mosque_placed.mp3');
       }
     } else {
       setState(() {
         _showError = true;
         _errorMsg = '❌ අයියෝ! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ!';
       });
-      TtsHelper.speak(
-          'අනේ වැරදියි! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ. වෙන තැනකට උත්සාහ කරමු.');
+      ThemeSounds.playWrongVoice();
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
         if (mounted) setState(() => _showError = false);
@@ -148,12 +147,9 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: Colors.amberAccent,
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: Stack(
         children: [
@@ -253,7 +249,13 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  ThemeSounds.play('audio/themes/eid_mosque_completed.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 58,
@@ -288,8 +290,8 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -325,40 +327,46 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 52,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
+                        ? Stack(
+                            children: [
+                              AutoNavigateOverlay(
+                                  activity: widget.activity, module: widget.module),
+                              ScaleTransition(
+                                scale: _successAnim,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 52,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text(
+                                      'නියමයි! ඊළඟට යමු 🎉',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
-                                  );
-                                },
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text(
-                                  'නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber.shade500,
-                                  foregroundColor: const Color(0xFF1E3C72),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.amber.shade500,
+                                      foregroundColor: const Color(0xFF1E3C72),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      elevation: 6,
+                                    ),
                                   ),
-                                  elevation: 6,
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : Row(
                             mainAxisAlignment: MainAxisAlignment.spaceEvenly,

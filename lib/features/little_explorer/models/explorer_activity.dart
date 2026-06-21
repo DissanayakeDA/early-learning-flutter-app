@@ -1,3 +1,5 @@
+import '../../../core/localization/localized_text.dart';
+
 enum ExplorerActivityType {
   predictionExperiment,
   sorting,
@@ -5,6 +7,7 @@ enum ExplorerActivityType {
   communityMatch,
   steamChallenge,
   ecoMission,
+  animalExploration,
 }
 
 class ExplorerActivity {
@@ -19,20 +22,23 @@ class ExplorerActivity {
     required this.evidenceTypes,
     required this.requiresAdult,
     required this.data,
-    this.videoPath,
+    this.videoPaths = const [],
     this.isCompleted = false,
   });
 
   final String id;
-  final String title;
-  final String description;
+  final LocalizedText title;
+  final LocalizedText description;
   final ExplorerActivityType type;
-  final String prompt;
+  final LocalizedText prompt;
   final String learningArea;
   final String subArea;
   final List<String> evidenceTypes;
   final bool requiresAdult;
   final Map<String, dynamic> data;
-  final String? videoPath;
+
+  /// Ordered sequence of intro/teaching videos played before the activity
+  /// (e.g. intro -> teaching -> demo -> questioning). Empty if none.
+  final List<String> videoPaths;
   bool isCompleted;
 }

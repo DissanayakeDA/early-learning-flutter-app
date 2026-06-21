@@ -1,12 +1,12 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
-// Reuse the HiddenItem model, but keeping it localized or just duplicate it here for simplicity
 class StarHiddenItem {
   final String emoji;
   final String name;
@@ -47,7 +47,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -80,7 +80,6 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -90,7 +89,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
     if (remaining == 0) {
       return 'සුපිරි! ඔයා හැම තරුවක්ම හොයාගත්තා.';
     }
-    return widget.activity.voicePrompt;
+    return 'මුලින්ම තාරකාව හොයමු!';
   }
 
   void _onItemTap(StarHiddenItem item) {
@@ -102,11 +101,11 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
 
     final remaining = _items.where((i) => !i.isFound).length;
     if (remaining == 0) {
-      TtsHelper.speak('සුපිරි! ඔයා හැම තරුවක්ම හොයාගත්තා.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     } else {
-      TtsHelper.speak('හරිම හොඳයි! තව $remaining යි.');
+      ThemeSounds.playCorrectVoice();
     }
   }
 
@@ -118,70 +117,30 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF03045E), // Deep Night Blue
-              Color(0xFF0077B6), // Ocean Blue
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  final remaining = _items.where((i) => !i.isFound).length;
+                  if (remaining == 0) {
+                    ThemeSounds.playCorrectVoice();
+                  } else {
+                    ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -190,21 +149,50 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                  width: double.infinity,
+                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(16),
+                    color: Colors.white.withValues(alpha: 0.15),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.5),
+                      width: 2.0,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: _items.map((item) {
-                      return Opacity(
-                        opacity: item.isFound ? 1.0 : 0.3,
-                        child: Text(item.emoji,
-                            style: const TextStyle(fontSize: 40)),
-                      );
-                    }).toList(),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      const Text(
+                        'සොයන්න: ',
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFFFFB703),
+                        ),
+                      ),
+                      ..._items.map((item) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 2.0),
+                          child: AnimatedOpacity(
+                            duration: const Duration(milliseconds: 300),
+                            opacity: item.isFound ? 0.3 : 1.0,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: item.isFound ? Colors.transparent : Colors.white24,
+                                shape: BoxShape.circle,
+                                border: item.isFound ? null : Border.all(color: const Color(0xFFFFB703), width: 1.5),
+                              ),
+                              child: Text(item.emoji,
+                                  style: const TextStyle(fontSize: 28, fontFamily: 'Roboto')),
+                            ),
+                          ),
+                        );
+                      }),
+                    ],
                   ),
                 ),
               ),
@@ -217,10 +205,21 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
                     child: Stack(
                       children: [
                         Positioned.fill(
-                          child: Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(20),
+                          child: GestureDetector(
+                            onTap: () {
+                              if (!isCompleted) {
+                                ThemeSounds.playWrongSkyVoice();
+                              }
+                            },
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.05),
+                                borderRadius: BorderRadius.circular(28),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.15),
+                                  width: 2.0,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -232,63 +231,66 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
                           child: Opacity(
                             opacity: 0.8,
                             child: const Text('🌙',
-                                style: TextStyle(fontSize: 100)),
+                                style: TextStyle(fontSize: 100, fontFamily: 'Roboto')),
                           ),
                         ),
                         Positioned(
                           right: -10,
                           bottom: 60,
                           child: Opacity(
-                            opacity: 0.6,
+                            opacity: 0.4,
                             child: const Text('🎆',
-                                style: TextStyle(fontSize: 150)),
+                                style: TextStyle(fontSize: 150, fontFamily: 'Roboto')),
                           ),
                         ),
                         Positioned(
                           left: 40,
                           bottom: 40,
                           child: Opacity(
-                            opacity: 0.5,
+                            opacity: 0.4,
                             child: const Text('☁️',
-                                style: TextStyle(fontSize: 80)),
+                                style: TextStyle(fontSize: 80, fontFamily: 'Roboto')),
                           ),
                         ),
 
                         // Hidden Items
                         ..._items.map((item) {
                           return Positioned(
-                            left: item.position.dx *
-                                (size.width - 100), // padding
-                            top: item.position.dy *
-                                (size.height * 0.45), // safe bounds
+                            left: item.position.dx * (size.width - 120) + 10,
+                            top: item.position.dy * (size.height * 0.4) + 10,
                             child: GestureDetector(
                               onTap: () => _onItemTap(item),
                               child: AnimatedOpacity(
                                 duration: const Duration(milliseconds: 500),
-                                opacity: item.isFound
-                                    ? 1.0
-                                    : 0.7, // Slightly dim when hidden
+                                opacity: item.isFound ? 1.0 : 0.75,
                                 child: AnimatedScale(
                                   scale: item.isFound ? 1.3 : 1.0,
                                   duration: const Duration(milliseconds: 500),
                                   curve: Curves.elasticOut,
                                   child: Container(
                                     padding: const EdgeInsets.all(8),
-                                    decoration: item.isFound
-                                        ? BoxDecoration(
-                                            color: Colors.white
-                                                .withValues(alpha: 0.5),
-                                            shape: BoxShape.circle,
-                                            boxShadow: const [
+                                    decoration: BoxDecoration(
+                                      color: item.isFound
+                                          ? Colors.white.withValues(alpha: 0.5)
+                                          : Colors.white.withValues(alpha: 0.08),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: item.isFound
+                                            ? Colors.yellow
+                                            : Colors.white12,
+                                        width: 1.5,
+                                      ),
+                                      boxShadow: item.isFound
+                                          ? [
                                               BoxShadow(
-                                                  color: Colors.yellow,
+                                                  color: Colors.yellow.withValues(alpha: 0.6),
                                                   blurRadius: 20,
                                                   spreadRadius: 5)
-                                            ],
-                                          )
-                                        : null,
+                                            ]
+                                          : null,
+                                    ),
                                     child: Text(item.emoji,
-                                        style: const TextStyle(fontSize: 50)),
+                                        style: const TextStyle(fontSize: 44, fontFamily: 'Roboto')),
                                   ),
                                 ),
                               ),

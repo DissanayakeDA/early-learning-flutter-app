@@ -1,10 +1,12 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../avurudu_node_painters.dart';
 
 // 🙏 Elders Blessing Game — Color betel leaf, offer to grandparents
@@ -26,8 +28,15 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_elders_wrong_grandma.mp3'
+          ? 'audio/wrong.mp3'
+          : resolvedPath;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -64,8 +73,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_elders_prompt.mp3');
+      _playAudio('audio/themes/avurudu_elders_prompt.mp3');
     });
 
     _brainCtrl = AnimationController(
@@ -82,10 +92,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainCtrl.dispose();
     _successCtrl.dispose();
     _audioPlayer.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -99,7 +109,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     });
 
     _successCtrl.forward(from: 0);
-    _playAudio('audio/avurudu_elders_give_grandma.mp3');
+    _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
     _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
       if (mounted && _currentStep == 1) {
         setState(() {
@@ -117,11 +127,11 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       setState(() {
         _offeredToAchchi = true;
       });
-      _playAudio('audio/avurudu_elders_grandma_given.mp3');
+      _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
       _successCtrl.forward(from: 0);
     } else if (grandparent == 'siya') {
       if (!_offeredToAchchi) {
-        _playAudio('audio/avurudu_elders_wrong_grandma.mp3');
+        _playAudio('audio/themes/avurudu_elders_wrong_grandma.mp3');
         return;
       }
       if (_offeredToSiya) return;
@@ -130,7 +140,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       });
 
       _successCtrl.forward(from: 0);
-      _playAudio('audio/avurudu_elders_completed.mp3');
+      _playAudio('audio/themes/avurudu_elders_completed.mp3');
       _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
         if (mounted) {
           setState(() {
@@ -174,12 +184,23 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFF5D4037),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+        actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_elders_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -253,14 +274,14 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                         GestureDetector(
                             onTap: () {
                               if (_isCompleted) {
-                                _playAudio('audio/avurudu_elders_completed.mp3');
+                                _playAudio('audio/themes/avurudu_elders_completed.mp3');
                               } else if (_currentStep == 1) {
-                                _playAudio('audio/avurudu_elders_prompt.mp3');
+                                _playAudio('audio/themes/avurudu_elders_prompt.mp3');
                               } else {
                                 if (!_offeredToAchchi) {
-                                  _playAudio('audio/avurudu_elders_give_grandma.mp3');
+                                  _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
                                 } else {
-                                  _playAudio('audio/avurudu_elders_grandma_given.mp3');
+                                  _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
                                 }
                               }
                             },
@@ -291,10 +312,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                                 width: 1.5,
                               ),
                             ),
-                            child: HighlightedTtsText(
-                              text: _speechText,
+                            child: Text(
+                              _speechText,
                               style: TextStyle(
-                                fontSize: 13,
+                                fontSize: 10,
                                 fontWeight: FontWeight.w700,
                                 color: _isCompleted
                                     ? Colors.green[800]

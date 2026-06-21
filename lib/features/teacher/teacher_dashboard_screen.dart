@@ -6,11 +6,18 @@ import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/auth_background.dart';
 import '../auth/presentation/widgets/auth_card.dart';
 import '../auth/presentation/widgets/kid_button.dart';
+import '../chat/presentation/screens/chat_list_screen.dart';
+import '../teacher_dashboard/presentation/screens/student_analysis_screen.dart';
 import 'teacher_roster_screen.dart';
+import '../chat/data/services/chat_service.dart';
+import '../chat/presentation/screens/notifications_screen.dart';
 
-/// Home screen for TEACHER accounts. Shows the teacher's profile and lets them
-/// edit the number of children they manage (the only field a teacher may change
-/// — name/email/institute are set by the super admin who onboarded them).
+/// Professional, commercial-style home screen for TEACHER accounts.
+///
+/// A clean dashboard with a side navigation drawer: an overview with profile and
+/// stat cards, quick actions, and the ability to edit the number of children the
+/// teacher manages (the only field a teacher may change — name/email/institute
+/// are set by the super admin who onboarded them).
 class TeacherDashboardScreen extends StatefulWidget {
   const TeacherDashboardScreen({super.key, this.authService});
 
@@ -20,12 +27,27 @@ class TeacherDashboardScreen extends StatefulWidget {
   State<TeacherDashboardScreen> createState() => _TeacherDashboardScreenState();
 }
 
+// ── Design tokens ───────────────────────────────────────────────────────────
+class _T {
+  static const primary = Color(0xFF0D8B6F);
+  static const primaryDark = Color(0xFF0A6E58);
+  static const accent = Color(0xFFFF8F00);
+  static const accentSoft = Color(0xFFFFF3D6);
+  static const bg = Color(0xFFF3F6F5);
+  static const surface = Colors.white;
+  static const ink = Color(0xFF18302A);
+  static const inkSoft = Color(0xFF6B7C77);
+  static const line = Color(0xFFE6ECEA);
+}
+
 class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
+  final _chatService = ChatService();
 
   Teacher? _teacher;
   bool _loading = true;
   String? _error;
+  int _unreadCount = 0;
 
   @override
   void initState() {
@@ -41,8 +63,17 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     try {
       final teacher = await _authService.teacherMe();
       if (!mounted) return;
+
+      int unread = 0;
+      try {
+        unread = await _chatService.getUnreadNotificationCount();
+      } catch (e) {
+        debugPrint('Failed to load notification count: $e');
+      }
+
       setState(() {
         _teacher = teacher;
+        _unreadCount = unread;
         _loading = false;
       });
     } on AuthException catch (e) {
@@ -83,6 +114,14 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     );
   }
 
+  void _openAnalysis() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => StudentAnalysisScreen(authService: _authService),
+      ),
+    );
+  }
+
   Future<void> _logout() async {
     await _authService.logout();
     if (!mounted) return;
@@ -98,153 +137,678 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(message),
-        backgroundColor:
-            error ? const Color(0xFFE57373) : const Color(0xFF0D8B6F),
+        backgroundColor: error ? const Color(0xFFE57373) : _T.primary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: AuthBackground(
-        child: AuthCard(
-          maxWidth: 520,
-          child: _loading
-              ? const Padding(
-                  padding: EdgeInsets.all(40),
-                  child: CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation(Color(0xFF0D8B6F)),
-                  ),
-                )
-              : _error != null
-                  ? _ErrorView(message: _error!, onRetry: _load)
-                  : _buildContent(),
-        ),
+      backgroundColor: _T.bg,
+      drawer: _SideNav(
+        teacher: _teacher,
+        onDashboard: () => Navigator.of(context).pop(),
+        onAnalysis: () {
+          Navigator.of(context).pop();
+          _openAnalysis();
+        },
+        onRoster: () {
+          Navigator.of(context).pop();
+          _openRoster();
+        },
+        onEditCapacity: () {
+          Navigator.of(context).pop();
+          _editChildren();
+        },
+        onLogout: () {
+          Navigator.of(context).pop();
+          _logout();
+        },
       ),
+      appBar: AppBar(
+        backgroundColor: _T.surface,
+        foregroundColor: _T.ink,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        surfaceTintColor: _T.surface,
+        title: const Text(
+          'Dashboard',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        ),
+        actions: [
+          Stack(
+            children: [
+              IconButton(
+                tooltip: 'Notifications',
+                icon: const Icon(Icons.notifications_rounded),
+                onPressed: _loading || _teacher == null
+                    ? null
+                    : () async {
+                        await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => NotificationsScreen(
+                              currentUser: AuthUser(
+                                id: _teacher!.id,
+                                name: _teacher!.name,
+                                email: _teacher!.email,
+                                role: 'TEACHER',
+                              ),
+                            ),
+                          ),
+                        );
+                        _load(); // Refresh unread count on pop
+                      },
+              ),
+              if (_unreadCount > 0)
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Container(
+                    padding: const EdgeInsets.all(2),
+                    decoration: BoxDecoration(
+                      color: Colors.red,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints: const BoxConstraints(
+                      minWidth: 16,
+                      minHeight: 16,
+                    ),
+                    child: Text(
+                      '$_unreadCount',
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _loading ? null : _load,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: _loading
+          ? const Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation(_T.primary),
+              ),
+            )
+          : _error != null
+              ? _ErrorView(message: _error!, onRetry: _load)
+              : RefreshIndicator(
+                  color: _T.primary,
+                  onRefresh: _load,
+                  child: _buildContent(),
+                ),
     );
   }
 
   Widget _buildContent() {
     final teacher = _teacher!;
-    return Column(
-      mainAxisSize: MainAxisSize.min,
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
-        const CircleAvatar(
-          radius: 34,
-          backgroundColor: Color(0xFFD8F5EC),
-          child: Text('🧑‍🏫', style: TextStyle(fontSize: 34)),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          teacher.name,
-          textAlign: TextAlign.center,
-          style: const TextStyle(
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: Color(0xFF0D8B6F),
-          ),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          'Teacher • ගුරුවරයා',
-          style: TextStyle(
-            fontSize: 13,
-            fontWeight: FontWeight.w600,
-            color: Colors.black.withValues(alpha: 0.5),
-          ),
+        _ProfileHeader(teacher: teacher),
+        const SizedBox(height: 18),
+        const _SectionLabel(label: 'Overview', sinhala: 'සාරාංශය'),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _StatCard(
+                icon: Icons.groups_rounded,
+                iconColor: _T.accent,
+                iconBg: _T.accentSoft,
+                value: '${teacher.maxChildren}',
+                label: 'Children managed',
+                onTap: _editChildren,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _StatCard(
+                icon: Icons.school_rounded,
+                iconColor: _T.primary,
+                iconBg: const Color(0xFFDDF3EC),
+                value: teacher.instituteName ?? '—',
+                label: 'Institute',
+              ),
+            ),
+          ],
         ),
         const SizedBox(height: 22),
-        _InfoRow(icon: Icons.email_rounded, label: 'Email', value: teacher.email),
-        if (teacher.phone != null)
-          _InfoRow(
-              icon: Icons.phone_rounded, label: 'Phone', value: teacher.phone!),
-        _InfoRow(
-          icon: Icons.school_rounded,
-          label: 'Institute',
-          value: teacher.instituteName ?? '—',
+        const _SectionLabel(label: 'Quick actions', sinhala: 'ක්‍රියා'),
+        const SizedBox(height: 10),
+        _ActionTile(
+          icon: Icons.insights_rounded,
+          color: _T.primary,
+          title: 'Student analysis',
+          subtitle: 'සිසු විශ්ලේෂණය — progress by framework',
+          onTap: _openAnalysis,
         ),
-        const SizedBox(height: 14),
-        _ChildrenCard(
-          count: teacher.maxChildren,
-          onEdit: _editChildren,
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.groups_2_rounded,
+          color: _T.primary,
+          title: 'Student roster',
+          subtitle: 'සිසු ලැයිස්තුව — view your class list',
+          onTap: _openRoster,
+        ),
+        const SizedBox(height: 12),
+        _ActionTile(
+          icon: Icons.edit_rounded,
+          color: _T.accent,
+          title: 'Edit capacity',
+          subtitle: 'දරුවන් ගණන — set children you manage',
+          onTap: _editChildren,
         ),
         const SizedBox(height: 16),
         KidButton(
-          label: 'Student roster  •  සිසු ලැයිස්තුව',
-          icon: Icons.groups_2_rounded,
-          onPressed: _openRoster,
+          label: 'Group Chat  •  කතාබස්',
+          icon: Icons.chat_bubble_rounded,
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ChatListScreen(
+                  currentUser: AuthUser(
+                    id: teacher.id,
+                    name: teacher.name,
+                    email: teacher.email,
+                    role: 'TEACHER',
+                  ),
+                ),
+              ),
+            );
+          },
         ),
-        const SizedBox(height: 24),
-        KidButton(
-          label: 'Log out  •  ඉවත් වන්න',
-          icon: Icons.logout_rounded,
-          onPressed: _logout,
+        const SizedBox(height: 22),
+        const _SectionLabel(label: 'Contact details', sinhala: 'විස්තර'),
+        const SizedBox(height: 10),
+        _InfoCard(
+          children: [
+            _InfoRow(
+              icon: Icons.email_rounded,
+              label: 'Email',
+              value: teacher.email,
+            ),
+            if (teacher.phone != null) ...[
+              const _Divider(),
+              _InfoRow(
+                icon: Icons.phone_rounded,
+                label: 'Phone',
+                value: teacher.phone!,
+              ),
+            ],
+            const _Divider(),
+            _InfoRow(
+              icon: Icons.school_rounded,
+              label: 'Institute',
+              value: teacher.instituteName ?? '—',
+            ),
+          ],
         ),
       ],
     );
   }
 }
 
-class _ChildrenCard extends StatelessWidget {
-  const _ChildrenCard({required this.count, required this.onEdit});
+// ── Side navigation drawer ──────────────────────────────────────────────────
+class _SideNav extends StatelessWidget {
+  const _SideNav({
+    required this.teacher,
+    required this.onDashboard,
+    required this.onAnalysis,
+    required this.onRoster,
+    required this.onEditCapacity,
+    required this.onLogout,
+  });
 
-  final int count;
-  final VoidCallback onEdit;
+  final Teacher? teacher;
+  final VoidCallback onDashboard;
+  final VoidCallback onAnalysis;
+  final VoidCallback onRoster;
+  final VoidCallback onEditCapacity;
+  final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF3D6),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFFE0A3), width: 2),
-      ),
-      child: Row(
+    return Drawer(
+      backgroundColor: _T.surface,
+      child: Column(
         children: [
-          const Icon(Icons.groups_rounded, color: Color(0xFFFF8F00), size: 30),
-          const SizedBox(width: 14),
-          Expanded(
+          // Brand / profile header.
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(
+              20,
+              MediaQuery.of(context).padding.top + 24,
+              20,
+              24,
+            ),
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [_T.primary, _T.primaryDark],
+              ),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                CircleAvatar(
+                  radius: 28,
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  child: const Text('🧑‍🏫', style: TextStyle(fontSize: 28)),
+                ),
+                const SizedBox(height: 14),
                 Text(
-                  'Children you manage',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black.withValues(alpha: 0.55),
+                  teacher?.name ?? 'Teacher',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
+                const SizedBox(height: 2),
                 Text(
-                  '$count',
-                  style: const TextStyle(
-                    fontSize: 26,
-                    fontWeight: FontWeight.w800,
-                    color: Color(0xFFB36A00),
+                  'Teacher • ගුරුවරයා',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ],
             ),
           ),
-          OutlinedButton.icon(
-            onPressed: onEdit,
-            icon: const Icon(Icons.edit_rounded, size: 18),
-            label: const Text('Edit'),
-            style: OutlinedButton.styleFrom(
-              foregroundColor: const Color(0xFF0D8B6F),
-              side: const BorderSide(color: Color(0xFF0D8B6F), width: 1.5),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14)),
+          const SizedBox(height: 8),
+          _NavItem(
+            icon: Icons.dashboard_rounded,
+            label: 'Dashboard',
+            selected: true,
+            onTap: onDashboard,
+          ),
+          _NavItem(
+            icon: Icons.insights_rounded,
+            label: 'Student analysis',
+            onTap: onAnalysis,
+          ),
+          _NavItem(
+            icon: Icons.groups_2_rounded,
+            label: 'Student roster',
+            onTap: onRoster,
+          ),
+          _NavItem(
+            icon: Icons.tune_rounded,
+            label: 'Edit capacity',
+            onTap: onEditCapacity,
+          ),
+          const Spacer(),
+          const Divider(height: 1, color: _T.line),
+          _NavItem(
+            icon: Icons.logout_rounded,
+            label: 'Log out',
+            danger: true,
+            onTap: onLogout,
+          ),
+          const SizedBox(height: 12),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+    this.selected = false,
+    this.danger = false,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+  final bool selected;
+  final bool danger;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = danger
+        ? const Color(0xFFD9534F)
+        : selected
+            ? _T.primary
+            : _T.inkSoft;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
+      child: Material(
+        color: selected ? const Color(0xFFE9F6F1) : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+            child: Row(
+              children: [
+                Icon(icon, size: 22, color: color),
+                const SizedBox(width: 14),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: danger ? color : _T.ink,
+                    fontSize: 14.5,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Profile header ──────────────────────────────────────────────────────────
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.teacher});
+
+  final Teacher teacher;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_T.primary, _T.primaryDark],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: _T.primary.withValues(alpha: 0.28),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 30,
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            child: const Text('🧑‍🏫', style: TextStyle(fontSize: 30)),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Welcome back,',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  teacher.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 21,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Text(
+                    'Teacher • ගුරුවරයා',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
       ),
     );
   }
+}
+
+// ── Reusable building blocks ────────────────────────────────────────────────
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.label, required this.sinhala});
+
+  final String label;
+  final String sinhala;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: _T.ink,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            sinhala,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: _T.inkSoft,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.value,
+    required this.label,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  final String value;
+  final String label;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: _T.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          height: 132,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _T.line),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(9),
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(icon, color: iconColor, size: 22),
+              ),
+              const Spacer(),
+              Text(
+                value,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: _T.ink,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                label,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: _T.inkSoft,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionTile extends StatelessWidget {
+  const _ActionTile({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: _T.surface,
+      borderRadius: BorderRadius.circular(18),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: _T.line),
+          ),
+          child: Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(11),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(icon, color: color, size: 24),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w800,
+                        color: _T.ink,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: const TextStyle(
+                        fontSize: 12.5,
+                        color: _T.inkSoft,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const Icon(Icons.chevron_right_rounded, color: _T.inkSoft),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoCard extends StatelessWidget {
+  const _InfoCard({required this.children});
+
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+      decoration: BoxDecoration(
+        color: _T.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _T.line),
+      ),
+      child: Column(children: children),
+    );
+  }
+}
+
+class _Divider extends StatelessWidget {
+  const _Divider();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Divider(height: 1, color: _T.line);
 }
 
 class _InfoRow extends StatelessWidget {
@@ -261,22 +825,31 @@ class _InfoRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
+      padding: const EdgeInsets.symmetric(vertical: 14),
       child: Row(
         children: [
-          Icon(icon, size: 20, color: const Color(0xFF0D8B6F)),
-          const SizedBox(width: 12),
+          Icon(icon, size: 20, color: _T.primary),
+          const SizedBox(width: 14),
           Text(
-            '$label: ',
-            style: TextStyle(
+            label,
+            style: const TextStyle(
               fontWeight: FontWeight.w600,
-              color: Colors.black.withValues(alpha: 0.55),
+              color: _T.inkSoft,
+              fontSize: 13.5,
             ),
           ),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(fontWeight: FontWeight.w700),
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontWeight: FontWeight.w700,
+                color: _T.ink,
+                fontSize: 13.5,
+              ),
             ),
           ),
         ],
@@ -285,6 +858,7 @@ class _InfoRow extends StatelessWidget {
   }
 }
 
+// ── Edit children bottom sheet ──────────────────────────────────────────────
 class _EditChildrenSheet extends StatefulWidget {
   const _EditChildrenSheet({required this.current});
 
@@ -302,12 +876,12 @@ class _EditChildrenSheetState extends State<_EditChildrenSheet> {
     return Container(
       padding: EdgeInsets.fromLTRB(
         24,
-        20,
+        16,
         24,
         24 + MediaQuery.of(context).viewInsets.bottom,
       ),
       decoration: const BoxDecoration(
-        color: Colors.white,
+        color: _T.surface,
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
@@ -317,20 +891,29 @@ class _EditChildrenSheetState extends State<_EditChildrenSheet> {
             width: 44,
             height: 5,
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.15),
+              color: Colors.black.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(3),
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 20),
           const Text(
-            'Number of children',
+            'Children you manage',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0D8B6F),
+              color: _T.ink,
             ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 4),
+          const Text(
+            'දරුවන් ගණන',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: _T.inkSoft,
+            ),
+          ),
+          const SizedBox(height: 22),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -341,14 +924,14 @@ class _EditChildrenSheetState extends State<_EditChildrenSheet> {
                 }),
               ),
               SizedBox(
-                width: 90,
+                width: 96,
                 child: Text(
                   '$_value',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 38,
+                    fontSize: 40,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFFB36A00),
+                    color: _T.primary,
                   ),
                 ),
               ),
@@ -360,11 +943,25 @@ class _EditChildrenSheetState extends State<_EditChildrenSheet> {
               ),
             ],
           ),
-          const SizedBox(height: 22),
-          KidButton(
-            label: 'Save  •  සුරකින්න',
-            icon: Icons.check_rounded,
-            onPressed: () => Navigator.of(context).pop(_value),
+          const SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: () => Navigator.of(context).pop(_value),
+              icon: const Icon(Icons.check_rounded),
+              label: const Text('Save  •  සුරකින්න'),
+              style: FilledButton.styleFrom(
+                backgroundColor: _T.primary,
+                minimumSize: const Size.fromHeight(52),
+                textStyle: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+            ),
           ),
         ],
       ),
@@ -381,20 +978,21 @@ class _StepButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xFFD8F5EC),
+      color: const Color(0xFFE9F6F1),
       shape: const CircleBorder(),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(12),
-          child: Icon(icon, color: const Color(0xFF0D8B6F), size: 28),
+          child: Icon(icon, color: _T.primary, size: 28),
         ),
       ),
     );
   }
 }
 
+// ── Error state ─────────────────────────────────────────────────────────────
 class _ErrorView extends StatelessWidget {
   const _ErrorView({required this.message, required this.onRetry});
 
@@ -403,20 +1001,32 @@ class _ErrorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const Icon(Icons.error_outline_rounded,
-            color: Color(0xFFE57373), size: 48),
-        const SizedBox(height: 12),
-        Text(message, textAlign: TextAlign.center),
-        const SizedBox(height: 18),
-        KidButton(
-          label: 'Retry  •  නැවත',
-          icon: Icons.refresh_rounded,
-          onPressed: onRetry,
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline_rounded,
+                color: Color(0xFFE57373), size: 48),
+            const SizedBox(height: 12),
+            Text(message, textAlign: TextAlign.center),
+            const SizedBox(height: 18),
+            FilledButton.icon(
+              onPressed: onRetry,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry  •  නැවත'),
+              style: FilledButton.styleFrom(
+                backgroundColor: _T.primary,
+                minimumSize: const Size(160, 48),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ],
         ),
-      ],
+      ),
     );
   }
 }

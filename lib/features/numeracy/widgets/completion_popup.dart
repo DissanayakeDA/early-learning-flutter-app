@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
+import 'math_dub.dart';
 import 'math_theme.dart';
 
 /// Small completion popup shown when a numeracy activity is finished.
@@ -9,13 +11,13 @@ class CompletionPopup extends StatelessWidget {
   const CompletionPopup({
     required this.onReplay,
     required this.onNext,
-    this.title = 'හරිම හොඳයි! 🎉',
-    this.subtitle = 'ක්‍රියාකාරකම සම්පූර්ණයි!',
+    this.title,
+    this.subtitle,
     super.key,
   });
 
-  final String title;
-  final String subtitle;
+  final String? title;
+  final String? subtitle;
   final VoidCallback onReplay;
   final VoidCallback onNext;
 
@@ -23,9 +25,10 @@ class CompletionPopup extends StatelessWidget {
     BuildContext context, {
     required VoidCallback onReplay,
     required VoidCallback onNext,
-    String title = 'හරිම හොඳයි! 🎉',
-    String subtitle = 'ක්‍රියාකාරකම සම්පූර්ණයි!',
+    String? title,
+    String? subtitle,
   }) {
+    MathDub.activityComplete();
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -40,6 +43,11 @@ class CompletionPopup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final resolvedTitle = title ??
+        LocalizedText('හරිම හොඳයි! 🎉', ta: 'மிகவும் நன்று! 🎉', en: 'Very good! 🎉').current;
+    final resolvedSubtitle = subtitle ??
+        LocalizedText('ක්‍රියාකාරකම සම්පූර්ණයි!', ta: 'செயல்பாடு முடிந்தது!', en: 'Activity complete!').current;
+
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       child: Padding(
@@ -61,7 +69,7 @@ class CompletionPopup extends StatelessWidget {
             ),
             const SizedBox(height: 14),
             Text(
-              title,
+              resolvedTitle,
               textAlign: TextAlign.center,
               style: const TextStyle(
                 fontSize: 22,
@@ -71,7 +79,7 @@ class CompletionPopup extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Text(
-              subtitle,
+              resolvedSubtitle,
               textAlign: TextAlign.center,
               style: const TextStyle(fontSize: 15, height: 1.4),
             ),
@@ -89,7 +97,7 @@ class CompletionPopup extends StatelessWidget {
                     ),
                     onPressed: onReplay,
                     icon: const Icon(Icons.replay_rounded),
-                    label: const Text('ආයෙත්'),
+                    label: Text(LocalizedText('ආයෙත්', ta: 'மீண்டும்', en: 'Again').current),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -106,7 +114,7 @@ class CompletionPopup extends StatelessWidget {
                     ),
                     onPressed: onNext,
                     icon: const Icon(Icons.arrow_forward_rounded),
-                    label: const Text('ඊළඟට'),
+                    label: Text(LocalizedText('ඊළඟට', ta: 'அடுத்து', en: 'Next').current),
                   ),
                 ),
               ],

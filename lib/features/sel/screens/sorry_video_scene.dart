@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
+import '../widgets/sel_dub.dart';
 
 class SorryVideoScene extends StatefulWidget {
   const SorryVideoScene({super.key});
@@ -18,11 +20,13 @@ class SorryVideoScene extends StatefulWidget {
 
 class _SorryVideoSceneState extends State<SorryVideoScene>
     with TickerProviderStateMixin {
+  bool get _isTamil => AppLanguageScope.code == 'ta';
+  bool get _isEnglish => AppLanguageScope.code == 'en';
   late VideoPlayerController _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
-  String _guideText = 'ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
+  String _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: 'If you make a mistake, what would you do?').current;
   late final AnimationController _sparkleCtrl;
 
   @override
@@ -34,8 +38,12 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
     ]);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
-    _controller =
-        VideoPlayerController.asset('assets/images/math-func/videos/sorry.mp4')
+    final videoPath = AppLanguageScope.code == 'en'
+        ? 'assets/images/math-func/videos/englsih/sorry.mp4'
+        : AppLanguageScope.code == 'ta'
+            ? 'assets/images/math-func/videos/tamil/sorry.mp4'
+            : 'assets/images/math-func/videos/sorry.mp4';
+    _controller = VideoPlayerController.asset(videoPath)
           ..initialize().then((_) {
             // Ensure the first frame is shown after the video is initialized
             setState(() {});
@@ -56,6 +64,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
         setState(() {
           _isVideoCompleted = true;
         });
+        _playQuizThenAnsLoop();
       }
     } else if (_isVideoCompleted) {
       // The video has restarted (e.g. after replay) — hide the overlay.
@@ -65,11 +74,26 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
     }
   }
 
+  void _playQuizThenAnsLoop() {
+    if (_isTamil) {
+      SelDub.playTamilFeeling('sorry.mp3');
+    } else if (_isEnglish) {
+      SelDub.englishSpeak('If you make a mistake, what would you do?');
+    } else {
+      SelDub.quizThenAnsLoop(
+        quizFile: 'sorry-quiz.wav',
+        ansLoopFile: 'sorry-ans.wav',
+        isCorrect: () => _isCorrect,
+      );
+    }
+  }
+
   @override
   void dispose() {
     _controller.removeListener(_videoListener);
     _controller.dispose();
     _sparkleCtrl.dispose();
+    SelDub.ansLoopStop();
     SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -80,35 +104,53 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
 
+    SelDub.ansLoopStop();
     setState(() {
       _selectedAnswer = answer;
       if (answer == 'sorry') {
         _isCorrect = true;
-        _guideText = 'හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.';
+        _guideText = const LocalizedText('හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.', ta: 'மிகவும் நன்று! மன்னிப்பு கேட்பது அருமை.', en: 'Very good! Saying sorry is great.').current;
         _sparkleCtrl.forward(from: 0);
+        if (_isTamil) {
+          SelDub.tamilVeryGood();
+        } else if (_isEnglish) {
+          SelDub.englishSpeak('Very good!');
+        } else {
+          SelDub.playFile('sorry-end.wav');
+        }
       } else {
-        _guideText = 'තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
+        _guideText = const LocalizedText('තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'மீண்டும் பாருங்கள். நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: "Let's look again. If you make a mistake, what would you do?").current;
+        SelDub.oneMoreTime();
+        Future.delayed(const Duration(milliseconds: 2500), () {
+          if (mounted && !_isCorrect && !_isTamil && !_isEnglish) SelDub.playLoopFile('sorry-ans.wav');
+        });
       }
     });
   }
 
   Future<void> _replay() async {
+    SelDub.ansLoopStop();
     setState(() {
       _isVideoCompleted = false;
       _selectedAnswer = null;
       _isCorrect = false;
-      _guideText = 'ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?';
+      _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: 'If you make a mistake, what would you do?').current;
       _sparkleCtrl.reset();
     });
     await _controller.seekTo(Duration.zero);
     await _controller.play();
   }
 
+  /// When the child opened this scene — reported as time spent to the parent
+  /// progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
+
   void _finish() {
     awardSelHeartPoints(
       context,
       activityId: 'say-sorry',
       onBackToHome: () => backToFeelingsHome(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
     );
   }
 
@@ -195,7 +237,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                                     PhotoAnswerCard(
                                       imageAsset:
                                           'assets/images/math-func/block-sorry.png',
-                                      label: 'සමාව ඉල්ලනවා',
+                                      label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current,
                                       isSelected: _selectedAnswer == 'sorry',
                                       onTap: () => _onAnswerSelected('sorry'),
                                       width: 180,
@@ -222,7 +264,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                                 PhotoAnswerCard(
                                   imageAsset:
                                       'assets/images/math-func/block-laugh.png',
-                                  label: 'හිනා වෙනවා',
+                                  label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current,
                                   isSelected: _selectedAnswer == 'laugh',
                                   onTap: () => _onAnswerSelected('laugh'),
                                   width: 180,

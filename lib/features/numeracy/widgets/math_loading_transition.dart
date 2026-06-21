@@ -2,23 +2,16 @@ import 'package:flutter/material.dart';
 
 import 'math_loading_screen.dart';
 
-/// Wraps [child] so a [MathLoadingScreen] overlay is shown on top of it for
-/// a brief moment, then fades away.
-///
-/// Used when navigating into a level map: [child] is already building and
-/// painting underneath the overlay from frame one, so by the time the
-/// overlay fades out the destination's background is already on screen —
-/// no intermediate blank/blue flash.
 class MathLoadingTransition extends StatefulWidget {
   const MathLoadingTransition({
     super.key,
     required this.child,
-    this.message = 'සූදානම් වෙමින්... 🎈',
+    this.message,
     this.minDuration = const Duration(milliseconds: 700),
   });
 
   final Widget child;
-  final String message;
+  final String? message;
   final Duration minDuration;
 
   @override

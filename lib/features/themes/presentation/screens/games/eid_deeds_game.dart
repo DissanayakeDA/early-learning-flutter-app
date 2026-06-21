@@ -1,9 +1,11 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../widgets/auto_navigate_overlay.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 
 class EidDeedsGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -60,7 +62,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -92,7 +94,6 @@ class _EidDeedsGameState extends State<EidDeedsGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -113,8 +114,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
         _showError = true;
         _errorMsg = '❌ අනේ! රණ්ඩු වීම නරක පුරුද්දක්! ❌';
       });
-      TtsHelper.speak(
-          'අනේ වැරදියි! රණ්ඩු වෙන එක නරක පුරුද්දක්. රාමසාන් මාසයේදී අපි හැමෝටම ආදරයෙන් සහ කරුණාවෙන් සලකන්න ඕනේ. යහපත් ක්‍රියාවක් තෝරමු!');
+      ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 3000), () {
         if (mounted) setState(() => _showError = false);
@@ -130,12 +130,10 @@ class _EidDeedsGameState extends State<EidDeedsGame>
     });
 
     if (_isCompleted) {
-      TtsHelper.speak(
-          '🎉 වාව්! විශිෂ්ටයි! ඔයා රාමසාන් මාසයේ කරන්න ඕන යහපත් ක්‍රියා දෙකම නිවැරදිව තෝරාගත්තා! හැමදාම මේ විදිහට හොඳ ළමයෙක් වෙන්න!');
+      ThemeSounds.play('audio/themes/eid_deeds_completed.mp3');
       _successCtrl.forward();
     } else {
-      TtsHelper.speak(
-          'නියමයි! "${deed['label']}" යහපත් ක්‍රියාවක්! ඊළඟ යහපත් ක්‍රියාවත් තෝරන්න.');
+      ThemeSounds.play('audio/themes/eid_deeds_correct.mp3');
     }
   }
 
@@ -153,12 +151,9 @@ class _EidDeedsGameState extends State<EidDeedsGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: const Color(0xFF311B92),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: Stack(
         children: [
@@ -299,7 +294,15 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                         child: Row(
                           children: [
                             GestureDetector(
-                              onTap: () => TtsHelper.speak(_speechText),
+                              onTap: () {
+                                if (_isCompleted) {
+                                  ThemeSounds.play('audio/themes/eid_deeds_completed.mp3');
+                                } else if (_showError) {
+                                  ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
+                                } else {
+                                  ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
+                                }
+                              },
                               child: Image.asset(
                                 'assets/images/fairy_guide.png',
                                 height: 60,
@@ -334,8 +337,8 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                                     width: 1.5,
                                   ),
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
@@ -364,40 +367,46 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                     width: double.infinity,
                     alignment: Alignment.center,
                     child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              height: 52,
-                              child: ElevatedButton.icon(
-                                onPressed: () {
-                                  Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
+                        ? Stack(
+                            children: [
+                              AutoNavigateOverlay(
+                                  activity: widget.activity, module: widget.module),
+                              ScaleTransition(
+                                scale: _successAnim,
+                                child: SizedBox(
+                                  width: double.infinity,
+                                  height: 52,
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text(
+                                      'නියමයි! ඊළඟට යමු 🎉',
+                                      style: TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.bold),
                                     ),
-                                  );
-                                },
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text(
-                                  'නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold),
-                                ),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber.shade500,
-                                  foregroundColor: const Color(0xFF311B92),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.amber.shade500,
+                                      foregroundColor: const Color(0xFF311B92),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(20),
+                                      ),
+                                      elevation: 6,
+                                    ),
                                   ),
-                                  elevation: 6,
                                 ),
                               ),
-                            ),
+                            ],
                           )
                         : Container(
                             padding: const EdgeInsets.symmetric(

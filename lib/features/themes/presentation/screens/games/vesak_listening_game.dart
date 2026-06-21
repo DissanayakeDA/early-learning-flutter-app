@@ -1,9 +1,11 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'avurudu_completion_screen.dart';
+import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 
 class SoundQuestion {
   final String textToSpeak;
@@ -33,6 +35,16 @@ class VesakListeningGame extends StatefulWidget {
 
 class _VesakListeningGameState extends State<VesakListeningGame>
     with TickerProviderStateMixin {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+
+  Future<void> _playAudio(String path) async {
+    try {
+      await _audioPlayer.stop();
+      await _audioPlayer.play(AssetSource(path));
+    } catch (e) {
+      debugPrint("Error playing audio $path: $e");
+    }
+  }
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -63,7 +75,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    _playAudio('audio/themes/vesak_listening_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -90,7 +102,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
+    _audioPlayer.dispose();
     _successCtrl.dispose();
     _boxAnimCtrl.dispose();
     super.dispose();
@@ -111,7 +123,14 @@ class _VesakListeningGameState extends State<VesakListeningGame>
     });
 
     _boxAnimCtrl.forward().then((_) => _boxAnimCtrl.reverse());
-    await TtsHelper.speak(_questions[_currentQuestionIndex].textToSpeak);
+    String qText = _questions[_currentQuestionIndex].textToSpeak;
+    String audioPath = 'audio/themes/vesak_listening_sadhu.mp3';
+    if (qText.contains('සීනුව')) {
+      audioPath = 'audio/themes/vesak_listening_bell.mp3';
+    } else if (qText.contains('බෙර')) {
+      audioPath = 'audio/themes/vesak_listening_drum.mp3';
+    }
+    await _playAudio(audioPath);
 
     setState(() {
       _isPlayingSound = false;
@@ -123,7 +142,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
 
     final question = _questions[_currentQuestionIndex];
     if (selectedAnswer == question.correctAnswer) {
-      TtsHelper.speak('හරි! ඒක හරි.');
+      _playAudio('audio/themes/vesak_listening_correct.mp3');
       setState(() {
         _currentQuestionIndex++;
       });
@@ -131,7 +150,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
       if (_currentQuestionIndex >= _questions.length) {
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම හොඳයි! ඔයා හැම ශබ්දයක්ම හඳුනාගත්තා.');
+        _playAudio('audio/themes/vesak_listening_complete.mp3');
       } else {
         // Automatically play next sound after a short delay
         Future.delayed(const Duration(seconds: 2), () {
@@ -139,7 +158,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
         });
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. ආයෙත් ශබ්දය අහලා බලන්න.');
+      _playAudio('audio/themes/vesak_listening_wrong.mp3');
     }
   }
 
@@ -149,12 +168,9 @@ class _VesakListeningGameState extends State<VesakListeningGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 17)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: Colors.white,
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -190,7 +206,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => _playAudio('audio/themes/vesak_listening_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -199,8 +215,8 @@ class _VesakListeningGameState extends State<VesakListeningGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
@@ -288,37 +304,46 @@ class _VesakListeningGameState extends State<VesakListeningGame>
                   padding: const EdgeInsets.symmetric(
                       horizontal: 16.0, vertical: 24.0),
                   child: isCompleted
-                      ? Center(
-                          child: ScaleTransition(
-                            scale: _successAnim,
-                            child: ElevatedButton.icon(
-                              onPressed: () {
-                                Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AvuruduCompletionScreen(
-                                      completedActivity: widget.activity,
-                                      module: widget.module,
+                      ? Stack(
+                          children: [
+                            AutoNavigateOverlay(
+                                activity: widget.activity, module: widget.module),
+                            Center(
+                              child: ScaleTransition(
+                                scale: _successAnim,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(16.0),
+                                  child: ElevatedButton.icon(
+                                    onPressed: () {
+                                      Navigator.pushReplacement(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => AvuruduCompletionScreen(
+                                            completedActivity: widget.activity,
+                                            module: widget.module,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    label: const Text('ඊළඟට',
+                                        style: TextStyle(
+                                            fontSize: 18,
+                                            fontWeight: FontWeight.bold)),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: const Color(0xFFFFB703),
+                                      foregroundColor: const Color(0xFF023047),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 40, vertical: 16),
+                                      shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(20)),
+                                      elevation: 8,
                                     ),
                                   ),
-                                );
-                              },
-                              icon: const Icon(Icons.star_rounded, size: 24),
-                              label: const Text('ඊළඟට',
-                                  style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: const Color(0xFFFFB703),
-                                foregroundColor: const Color(0xFF023047),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 40, vertical: 16),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
-                                elevation: 8,
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         )
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,

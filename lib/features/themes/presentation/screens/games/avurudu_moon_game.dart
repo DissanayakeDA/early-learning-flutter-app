@@ -1,12 +1,14 @@
+import '../../widgets/theme_header_bar.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
+import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 
 class AvuruduMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -26,8 +28,15 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await TtsHelper.stop();
-      await _audioPlayer.play(AssetSource(path));
+    if (ThemeSounds.isEnglish) {
+      await ThemeSounds.play(path);
+      return;
+    }
+      final resolvedPath = ThemeSounds.getLocalizedPath(path);
+      final actualPath = resolvedPath == 'audio/themes/avurudu_moon_wrong.mp3'
+          ? 'audio/wrong.mp3'
+          : resolvedPath;
+      await _audioPlayer.play(AssetSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -78,8 +87,9 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playAudio('audio/avurudu_moon_prompt.mp3');
+      _playAudio('audio/themes/avurudu_moon_prompt.mp3');
     });
 
     // Generate random stars
@@ -135,13 +145,13 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _starController.dispose();
     _moonGlowController.dispose();
     _infoPanelController.dispose();
     _brainBounceController.dispose();
     _successController.dispose();
     _audioPlayer.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -164,7 +174,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
       });
 
       if (_foundSkyItems.length == _totalSkyItems) {
-        _playAudio('audio/avurudu_moon_completed.mp3');
+        _playAudio('audio/themes/avurudu_moon_completed.mp3');
         _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
           if (mounted) {
             setState(() {
@@ -174,13 +184,20 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
             });
             _infoPanelController.forward();
             _successController.forward(from: 0.0);
+            
+            // Auto-navigate after a 2.5s delay to allow reading/seeing the explanation
+            Future.delayed(const Duration(milliseconds: 2500), () {
+              if (mounted) {
+                _goToCompletion();
+              }
+            });
           }
         });
       } else {
         if (item['name'] == 'තරු') {
-          _playAudio('audio/avurudu_moon_choose_moon.mp3');
+          _playAudio('audio/themes/avurudu_moon_choose_moon.mp3');
         } else if (item['name'] == 'හඳ') {
-          _playAudio('audio/avurudu_moon_choose_clouds.mp3');
+          _playAudio('audio/themes/avurudu_moon_choose_clouds.mp3');
         }
       }
     } else {
@@ -188,7 +205,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         _showError = true;
         _lastErrorItem = item['label'];
       });
-      _playAudio('audio/avurudu_moon_wrong.mp3');
+      _playAudio('audio/themes/avurudu_moon_wrong.mp3');
       Future.delayed(const Duration(seconds: 2), () {
         if (mounted) setState(() => _showError = false);
       });
@@ -206,7 +223,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
 
   void _goToCompletion() {
     if (widget.module != null) {
-      Navigator.push(
+      Navigator.pushReplacement(
         context,
         MaterialPageRoute(
           builder: (_) => AvuruduCompletionScreen(
@@ -258,12 +275,23 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        foregroundColor: Colors.white,
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
+        actions: [
+        IconButton(
+          onPressed: () => _playAudio('audio/themes/avurudu_moon_prompt.mp3'),
+          icon: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          ),
+          tooltip: 'නැවත අහන්න',
+          style: IconButton.styleFrom(
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            shape: const CircleBorder(),
+          ),
+        ),
+      ],
       ),
       body: Stack(
         children: [
@@ -417,7 +445,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                           child: const Text(
                                             'තට්ටු කරන්න',
                                             style: TextStyle(
-                                              fontSize: 11,
+                                              fontSize: 10,
                                               fontWeight: FontWeight.bold,
                                               color: Color(0xFF1A237E),
                                             ),
@@ -469,7 +497,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                           style: const TextStyle(
                                             color: Colors.white,
                                             fontWeight: FontWeight.bold,
-                                            fontSize: 13,
+                                            fontSize: 10,
                                           ),
                                         ),
                                       ],
@@ -605,14 +633,14 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                     child: GestureDetector(
                       onTap: () {
                         if (_stage == 2) {
-                          _playAudio('audio/avurudu_moon_completed.mp3');
+                          _playAudio('audio/themes/avurudu_moon_completed.mp3');
                         } else {
                           if (!_foundSkyItems.contains('තරු')) {
-                            _playAudio('audio/avurudu_moon_next_star.mp3');
+                            _playAudio('audio/themes/avurudu_moon_next_star.mp3');
                           } else if (!_foundSkyItems.contains('හඳ')) {
-                            _playAudio('audio/avurudu_moon_next_moon.mp3');
+                            _playAudio('audio/themes/avurudu_moon_next_moon.mp3');
                           } else {
-                            _playAudio('audio/avurudu_moon_next_cloud.mp3');
+                            _playAudio('audio/themes/avurudu_moon_next_cloud.mp3');
                           }
                         }
                       },
@@ -674,10 +702,10 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                     ),
                                   ],
                                 ),
-                                child: HighlightedTtsText(
-                                  text: _speechText,
+                                child: Text(
+_speechText,
                                   style: TextStyle(
-                                    fontSize: 13,
+                                    fontSize: 10,
                                     fontWeight: FontWeight.w700,
                                     color: _showError
                                         ? Colors.red[800]

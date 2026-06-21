@@ -1,10 +1,11 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
-import 'avurudu_completion_screen.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
-import '../../../../../core/utils/tts_helper.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class PlacedDecoration {
   final String emoji;
@@ -35,11 +36,12 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
 
   final List<String> _decorations = ['✨', '🌺', '🎨', '🌟', '🏵️'];
   final List<PlacedDecoration> _placedItems = [];
+  final GlobalKey _targetKey = GlobalKey();
 
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -53,7 +55,6 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
@@ -62,7 +63,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
     if (_placedItems.length >= 5) {
       return 'හරිම ලස්සනයි! ඔයාගේ පහන නියමයි.';
     }
-    return widget.activity.voicePrompt;
+    return 'ඔයාගේ පහන ලස්සනට සරසමු.';
   }
 
   void _onAcceptDecoration(String emoji, Offset localPosition) {
@@ -71,7 +72,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
     });
 
     if (_placedItems.length == 5) {
-      TtsHelper.speak('හරිම ලස්සනයි! ඔයාගේ පහන නියමයි.');
+      ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
     }
@@ -83,70 +84,29 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF3A0CA3), // Deep Purple
-              Color(0xFFF72585), // Bright Pink
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (_placedItems.length >= 5) {
+                    ThemeSounds.playCorrectVoice();
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_decorate_diya_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -157,13 +117,15 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: DragTarget<String>(
+                    key: _targetKey,
                     onWillAcceptWithDetails: (details) => !isCompleted,
                     onAcceptWithDetails: (details) {
-                      RenderBox box = context.findRenderObject() as RenderBox;
-                      final localPos = box.globalToLocal(details.offset);
-                      // Adjust offset relative to the drag target visually
-                      _onAcceptDecoration(details.data,
-                          Offset(localPos.dx - 40, localPos.dy - 180));
+                      final RenderBox? targetBox = _targetKey.currentContext?.findRenderObject() as RenderBox?;
+                      if (targetBox != null) {
+                        final localPos = targetBox.globalToLocal(details.offset);
+                        // Center the emoji (roughly subtracting 25px)
+                        _onAcceptDecoration(details.data, Offset(localPos.dx - 25, localPos.dy - 25));
+                      }
                     },
                     builder: (context, candidateData, rejectedData) {
                       return Stack(
@@ -178,7 +140,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                               shape: BoxShape.circle,
                             ),
                             child: const Text('🪔',
-                                style: TextStyle(fontSize: 250)),
+                                style: TextStyle(fontSize: 250, fontFamily: 'Roboto')),
                           ),
 
                           // Placed Decorations
@@ -187,16 +149,16 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                               left: item.position.dx,
                               top: item.position.dy,
                               child: Text(item.emoji,
-                                  style: const TextStyle(fontSize: 40)),
+                                  style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
                             );
                           }),
 
                           // Success Overlay
                           if (isCompleted)
-                          AutoNavigateOverlay(
-                            activity: widget.activity,
-                            module: widget.module,
-                          ),
+                            AutoNavigateOverlay(
+                              activity: widget.activity,
+                              module: widget.module,
+                            ),
                         ],
                       );
                     },
@@ -206,15 +168,24 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
 
               // --- Draggable Decorations Area ---
               Expanded(
-                flex: 1,
+                flex: 2,
                 child: Container(
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                    color: Colors.white.withValues(alpha: 0.94),
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
+                      width: 3.0,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
+                        blurRadius: 12,
+                        spreadRadius: 2,
+                      ),
+                    ],
                   ),
                   child: Center(
                     child: SingleChildScrollView(
@@ -224,34 +195,40 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: _decorations.map((emoji) {
                           return Padding(
-                            padding:
-                                const EdgeInsets.symmetric(horizontal: 16.0),
+                            padding: const EdgeInsets.symmetric(horizontal: 16.0),
                             child: Draggable<String>(
                               data: emoji,
                               feedback: Material(
                                 color: Colors.transparent,
                                 child: Text(emoji,
-                                    style: const TextStyle(fontSize: 60)),
+                                    style: const TextStyle(fontSize: 60, fontFamily: 'Roboto')),
                               ),
                               childWhenDragging: Opacity(
                                 opacity: 0.3,
                                 child: Text(emoji,
-                                    style: const TextStyle(fontSize: 50)),
+                                    style: const TextStyle(fontSize: 50, fontFamily: 'Roboto')),
                               ),
                               child: Container(
-                                padding: const EdgeInsets.all(8),
+                                width: 76,
+                                height: 76,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: const Color(0xFFFFB703).withValues(alpha: 0.4),
+                                    width: 1.5,
+                                  ),
                                   boxShadow: const [
                                     BoxShadow(
                                         color: Colors.black12,
-                                        blurRadius: 4,
-                                        offset: Offset(0, 2))
+                                        blurRadius: 6,
+                                        offset: Offset(0, 3))
                                   ],
                                 ),
-                                child: Text(emoji,
-                                    style: const TextStyle(fontSize: 50)),
+                                child: Center(
+                                  child: Text(emoji,
+                                      style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
+                                ),
                               ),
                             ),
                           );

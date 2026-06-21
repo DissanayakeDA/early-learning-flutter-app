@@ -1,6 +1,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
+
 /// Compact, square "you got it right" popup for SEL activities. Shows a heart
 /// badge, a "+10 ❤️" points pill, and a back arrow that returns to the SEL
 /// home page.
@@ -93,9 +95,9 @@ class _SelRewardPopupState extends State<SelRewardPopup> {
                       child: Text('❤️', style: TextStyle(fontSize: 24))),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'ඔයා එක කළා!',
-                  style: TextStyle(
+                Text(
+                  const LocalizedText('ඔයා එක කළා!', ta: 'நீ செய்தாய்!', en: 'You did it!').current,
+                  style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w900,
                       color: Color(0xFFE53935)),
@@ -142,7 +144,7 @@ class _SelRewardPopupState extends State<SelRewardPopup> {
                     ),
                     onPressed: widget.onBackToHome,
                     icon: const Icon(Icons.arrow_back_rounded, size: 16),
-                    label: const Text('මගේ හිත වෙත'),
+                    label: Text(const LocalizedText('මගේ හිත වෙත', ta: 'என் உணர்வுகள்', en: 'My Feelings').current),
                   ),
                 ),
               ],

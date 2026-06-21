@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
@@ -12,6 +14,27 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFCE93D8);
+
+const _kInstructionText = LocalizedText(
+  'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.',
+  ta: 'உடைந்த வடிவமைப்பில் விடுபட்டதை சரியான இடத்தில் வையுங்கள்.',
+  en: 'Put the missing piece in the right place in the broken pattern.',
+);
+const _kSuccessText = LocalizedText(
+  'නියමයි! කැඩුණු රටාව හරි කළා.',
+  ta: 'அருமை! உடைந்த வடிவமைப்பை சரிசெய்தீர்கள்.',
+  en: 'Great! You fixed the broken pattern.',
+);
+const _kWrongText = LocalizedText(
+  'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු.',
+  ta: 'வடிவமைப்பு தொடர சரியான வடிவத்தைத் தேர்ந்தெடுப்போம்.',
+  en: 'Choose the right shape for the pattern to continue.',
+);
+const _kHeaderTitle = LocalizedText(
+  '🧩 රටාව හරි කරමු',
+  ta: '🧩 வடிவமைப்பை சரிசெய்வோம்',
+  en: '🧩 Fix Pattern',
+);
 
 class PatternFixScene extends StatefulWidget {
   const PatternFixScene({super.key});
@@ -29,7 +52,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
   bool _completed = false;
   bool _hasInteracted = false;
   bool _showNextArrow = false;
-  String _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
+  String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
 
@@ -50,6 +73,8 @@ class _PatternFixSceneState extends State<PatternFixScene>
         vsync: this, duration: const Duration(milliseconds: 900));
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
+
+    MathDub.patternFixQuiz();
   }
 
   @override
@@ -66,12 +91,14 @@ class _PatternFixSceneState extends State<PatternFixScene>
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'නියමයි! කැඩුණු රටාව හරි කළා.';
+        _subtitle = _kSuccessText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         _showSparkle = true;
       });
       _sparkleCtrl.forward(from: 0);
       _successCtrl.forward(from: 0);
+      MathDub.partialCorrect();
+      MathDub.patternFixEnd();
 
       Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted) setState(() => _showSparkle = false);
@@ -84,8 +111,9 @@ class _PatternFixSceneState extends State<PatternFixScene>
       _attempt.recordAction(false);
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'එකම රටාව දිගටම යන්න හරි හැඩය තෝරමු.';
+        _subtitle = _kWrongText.current;
       });
+      MathDub.patternFixWrong();
     }
   }
 
@@ -113,7 +141,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
       _attempt.wrongActions = 0;
       _attempt.status = AttemptStatus.emerging;
       _attempt.completedAt = null;
-      _subtitle = 'කැඩුණු රටාවට අඩු දේ හරි තැනට දාමු.';
+      _subtitle = _kInstructionText.current;
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
@@ -142,7 +170,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
                 children: [
                   const SizedBox(height: 4),
                   MathHeaderBar(
-                      title: '🧩 රටාව හරි කරමු', accentColor: _kThemeColor),
+                      title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
                   const Spacer(flex: 2),
@@ -154,6 +182,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
                       borderColor: _kThemeColor,
                       padding: const EdgeInsets.symmetric(
                           vertical: 24, horizontal: 16),
+                      onReplayVoice: () => MathDub.patternFixQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [

@@ -1,9 +1,10 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 
 class VesakSizeGame extends StatefulWidget {
@@ -22,6 +23,7 @@ class VesakSizeGame extends StatefulWidget {
 
 class _VesakSizeGameState extends State<VesakSizeGame>
     with TickerProviderStateMixin {
+
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -38,7 +40,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/vesak_size_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -52,14 +54,13 @@ class _VesakSizeGameState extends State<VesakSizeGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
 
   String get _speechText {
     if (_placedItems.every((item) => item != null)) {
-      return 'හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.';
+      return ThemeLocalizer.translate('vesak_size_completed', 'හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.');
     }
     return widget.activity.voicePrompt;
   }
@@ -72,14 +73,14 @@ class _VesakSizeGameState extends State<VesakSizeGame>
       });
 
       if (_placedItems.every((item) => item != null)) {
-        TtsHelper.speak('හරිම ලස්සනයි! ඔයා නෙළුම් මල් පිළිවෙළට හැදුවා.');
+        ThemeSounds.playCorrectVoice();
         widget.activity.isCompleted = true;
         _successCtrl.forward();
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     } else {
-      TtsHelper.speak('අයියෝ, ඒක නෙවෙයි. කුඩා එකේ ඉඳන් ලොකු එකට තියන්න.');
+      ThemeSounds.playWrongVoice();
     }
   }
 
@@ -120,15 +121,9 @@ class _VesakSizeGameState extends State<VesakSizeGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
       body: Container(
         decoration: const BoxDecoration(
@@ -165,7 +160,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
                   child: Row(
                     children: [
                       GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
+                        onTap: () => ThemeSounds.play('audio/themes/vesak_size_prompt.mp3'),
                         child: Image.asset('assets/images/fairy_guide.png',
                             height: 65,
                             fit: BoxFit.contain,
@@ -174,8 +169,8 @@ class _VesakSizeGameState extends State<VesakSizeGame>
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
+                        child: Text(
+_speechText,
                           style: const TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.bold,

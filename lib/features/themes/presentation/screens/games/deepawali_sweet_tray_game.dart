@@ -1,10 +1,12 @@
+import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import '../../../../../core/utils/tts_helper.dart';
-import '../../../../../core/widgets/highlighted_tts_text.dart';
+import '../../../../../core/utils/theme_sounds.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../widgets/deepawali_decorations.dart';
 
 class DeepawaliSweetTrayGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -34,7 +36,7 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
   @override
   void initState() {
     super.initState();
-    TtsHelper.speak(_speechText);
+    ThemeSounds.play('audio/themes/deepawali_sweet_tray_prompt.mp3');
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -48,16 +50,15 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
 
   @override
   void dispose() {
-    TtsHelper.stop();
     _successCtrl.dispose();
     super.dispose();
   }
 
   String get _speechText {
     if (_droppedCount == _totalItems) {
-      return 'හරිම රසයි! ඔයා රසකැවිලි තැටිය ලස්සනට හැදුවා.';
+      return 'නියමයි! ඔයා දීපාවලි රසකැවිලි තැටිය සාර්ථකව සූදානම් කළා.';
     }
-    return widget.activity.voicePrompt;
+    return 'දීපාවලි මේසයට ලඩ්ඩු සහ රසකැවිලි එකතු කරලා තැටිය සම්පූර්ණ කරමු.';
   }
 
   void _onItemDropped(int index) {
@@ -68,11 +69,11 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       });
 
       if (_droppedCount == _totalItems) {
+        ThemeSounds.play('audio/themes/deepawali_sweet_tray_completed.mp3');
         widget.activity.isCompleted = true;
         _successCtrl.forward();
-        TtsHelper.speak('හරිම රසයි! ඔයා රසකැවිලි තැටිය ලස්සනට හැදුවා.');
       } else {
-        TtsHelper.speak('හරි!');
+        ThemeSounds.playCorrectVoice();
       }
     }
   }
@@ -83,70 +84,29 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        title: Text(widget.activity.title,
-            style: const TextStyle(
-                fontWeight: FontWeight.bold,
-                fontSize: 17,
-                color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
+      appBar: ThemeAppBar(
+        title: widget.activity.title,
+        themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFFFBE0B), // Deepawali Yellow
-              Color(0xFFFB5607), // Deepawali Orange
-            ],
-          ),
-        ),
+      body: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFF8338EC), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => TtsHelper.speak(_speechText),
-                        child: Image.asset('assets/images/fairy_guide.png',
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: HighlightedTtsText(
-                          text: _speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
+              DeepawaliInstructionCard(
+                onPlayPrompt: () {
+                  if (isCompleted) {
+                    ThemeSounds.play('audio/themes/deepawali_sweet_tray_completed.mp3');
+                  } else {
+                    ThemeSounds.play('audio/themes/deepawali_sweet_tray_prompt.mp3');
+                  }
+                },
+                child: Text(
+_speechText,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF7A1F2B),
                   ),
                 ),
               ),
@@ -156,7 +116,7 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                 flex: 3,
                 child: Center(
                   child: DragTarget<int>(
-                    onWillAcceptWithDetails: (details) => true,
+                    onWillAcceptWithDetails: (details) => !_isDropped[details.data],
                     onAcceptWithDetails: (details) {
                       _onItemDropped(details.data);
                     },
@@ -164,44 +124,97 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                       final isHovering = candidateData.isNotEmpty;
                       return AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
-                        width: 250,
-                        height: 250,
+                        width: 260,
+                        height: 260,
                         decoration: BoxDecoration(
-                          color: isHovering ? Colors.white54 : Colors.white30,
+                          color: isHovering 
+                              ? const Color(0xFFFFF3CD).withValues(alpha: 0.9)
+                              : const Color(0xFFFFFDF0).withValues(alpha: 0.8),
                           shape: BoxShape.circle,
                           border: Border.all(
                             color: isHovering
-                                ? const Color(0xFF8338EC)
-                                : Colors.white60,
-                            width: isHovering ? 8 : 4,
+                                ? const Color(0xFFFB5607)
+                                : const Color(0xFFFFB703),
+                            width: isHovering ? 8 : 6,
                           ),
-                          boxShadow: isHovering
-                              ? const [
-                                  BoxShadow(
-                                      color: Colors.black26, blurRadius: 20)
-                                ]
-                              : [],
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFFFFB703).withValues(alpha: 0.4),
+                              blurRadius: isHovering ? 25 : 15,
+                              spreadRadius: isHovering ? 4 : 2,
+                            ),
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.15),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
                         child: Stack(
                           alignment: Alignment.center,
                           children: [
                             if (_droppedCount == 0)
-                              const Center(
-                                  child: Text('🍽️',
-                                      style: TextStyle(fontSize: 120))),
+                              Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    const Text(
+                                      '🏵️',
+                                      style: TextStyle(
+                                        fontSize: 80,
+                                        fontFamily: 'Roboto',
+                                      ),
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      'රසකැවිලි තැටිය',
+                                      style: TextStyle(
+                                        color: const Color(0xFF7A1F2B).withValues(alpha: 0.7),
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 14,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
 
                             // Show items in the tray
                             if (_droppedCount > 0)
                               Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
+                                spacing: 14,
+                                runSpacing: 14,
                                 alignment: WrapAlignment.center,
                                 children: List.generate(_items.length, (index) {
                                   if (_isDropped[index]) {
-                                    return Text(_items[index],
-                                        style: const TextStyle(fontSize: 60));
+                                    return Container(
+                                      width: 70,
+                                      height: 70,
+                                      alignment: Alignment.center,
+                                      decoration: BoxDecoration(
+                                        color: Colors.white,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: const Color(0xFFFFD166),
+                                          width: 2,
+                                        ),
+                                        boxShadow: const [
+                                          BoxShadow(
+                                            color: Colors.black12,
+                                            blurRadius: 4,
+                                            offset: Offset(0, 2),
+                                          )
+                                        ],
+                                      ),
+                                      child: Text(
+                                        _items[index],
+                                        style: const TextStyle(
+                                          fontSize: 42,
+                                          fontFamily: 'Roboto',
+                                        ),
+                                      ),
+                                    );
                                   }
-                                  return const SizedBox(width: 60, height: 60);
+                                  return const SizedBox(width: 70, height: 70);
                                 }),
                               ),
 
@@ -209,8 +222,13 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                               ScaleTransition(
                                 scale: _successAnim,
                                 child: const Center(
-                                  child: Text('✨',
-                                      style: TextStyle(fontSize: 150)),
+                                  child: Text(
+                                    '✨',
+                                    style: TextStyle(
+                                      fontSize: 150,
+                                      fontFamily: 'Roboto',
+                                    ),
+                                  ),
                                 ),
                               ),
                           ],
@@ -228,14 +246,25 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
+                    color: Colors.white.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFF8338EC), width: 3),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703).withValues(alpha: 0.6),
+                      width: 2.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.2),
+                        blurRadius: 10,
+                        offset: const Offset(0, 4),
+                      )
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
-                          activity: widget.activity, module: widget.module)
+                          activity: widget.activity, 
+                          module: widget.module,
+                        )
                       : Center(
                           child: SingleChildScrollView(
                             scrollDirection: Axis.horizontal,
@@ -245,40 +274,84 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
                               children: List.generate(_items.length, (index) {
                                 if (_isDropped[index]) {
                                   return const Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 16.0),
+                                    padding: EdgeInsets.symmetric(horizontal: 16.0),
                                     child: SizedBox(width: 80, height: 80),
                                   );
                                 }
                                 return Padding(
                                   padding: const EdgeInsets.symmetric(
-                                      horizontal: 16.0),
+                                    horizontal: 16.0,
+                                  ),
                                   child: Draggable<int>(
                                     data: index,
                                     feedback: Material(
                                       color: Colors.transparent,
-                                      child: Text(_items[index],
-                                          style: const TextStyle(fontSize: 80)),
+                                      child: Container(
+                                        width: 80,
+                                        height: 80,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFFFE5D9).withValues(alpha: 0.9),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: const Color(0xFFFFB703),
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: Text(
+                                          _items[index],
+                                          style: const TextStyle(
+                                            fontSize: 50,
+                                            fontFamily: 'Roboto',
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                     childWhenDragging: Opacity(
                                       opacity: 0.3,
-                                      child: Text(_items[index],
-                                          style: const TextStyle(fontSize: 60)),
+                                      child: Container(
+                                        width: 85,
+                                        height: 85,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withValues(alpha: 0.2),
+                                          shape: BoxShape.circle,
+                                        ),
+                                        child: Text(
+                                          _items[index],
+                                          style: const TextStyle(
+                                            fontSize: 50,
+                                            fontFamily: 'Roboto',
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                     child: Container(
-                                      padding: const EdgeInsets.all(12),
+                                      width: 85,
+                                      height: 85,
+                                      alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(16),
-                                        boxShadow: const [
+                                        color: Colors.white.withValues(alpha: 0.95),
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                          color: const Color(0xFFFFB703),
+                                          width: 3,
+                                        ),
+                                        boxShadow: [
                                           BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
+                                            color: Colors.black.withValues(alpha: 0.1),
+                                            blurRadius: 4,
+                                            offset: const Offset(0, 2),
+                                          )
                                         ],
                                       ),
-                                      child: Text(_items[index],
-                                          style: const TextStyle(fontSize: 60)),
+                                      child: Text(
+                                        _items[index],
+                                        style: const TextStyle(
+                                          fontSize: 50,
+                                          fontFamily: 'Roboto',
+                                        ),
+                                      ),
                                     ),
                                   ),
                                 );

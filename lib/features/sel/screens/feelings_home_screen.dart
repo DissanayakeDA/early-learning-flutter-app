@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
-import '../../numeracy/widgets/math_header_bar.dart';
 import '../models/sel_progress.dart';
 import '../models/sel_summary.dart';
 import '../widgets/sel_points_card.dart';
@@ -22,8 +22,6 @@ class FeelingsHomeScreen extends StatefulWidget {
 }
 
 class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
-  final PageController _pageController = PageController(viewportFraction: 0.6);
-  int _currentPage = 0;
   final SelService _selService = SelService();
   final AuthService _authService = AuthService();
   SelSummary _summary = const SelSummary(childName: '', points: 0);
@@ -32,131 +30,245 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   late final List<_ActivityCardData> _activities = [
     _ActivityCardData(
       slug: 'share-toy',
-      emoji: '🧸',
-      title: 'සෙල්ලම් බඩුව බෙදාගමු',
-      colors: const [Color(0xFFFFD54F), Color(0xFFFFB300)],
-      shadowColor: Colors.orange,
+      title: const LocalizedText('සෙල්ලම් බඩුව බෙදාගමු',
+              ta: 'பொம்மையைப் பகிர்வோம்', en: "Let's share toys")
+          .current,
+      subtitle: const LocalizedText(
+              'යාළුවන්ට සෙල්ලම් බඩු බෙදාගන්න ඉගෙන ගමු',
+              ta: 'நண்பர்களுடன் பொம்மைகளைப் பகிர்ந்து கொள்வோம்',
+              en: 'Learn to share toys with friends')
+          .current,
+      color: const Color(0xFFF5A623),
+      animalAsset: 'assets/images/math-func/animals/animal1.png',
       onTap: () => _openActivity(const ShareToyStoryScene()),
     ),
     _ActivityCardData(
       slug: 'help-friend',
-      emoji: '🤝',
-      title: 'උදව් කිරීම',
-      colors: const [Color(0xFF81D4FA), Color(0xFF0288D1)],
-      shadowColor: Colors.blue,
+      title: const LocalizedText('උදව් කිරීම',
+              ta: 'உதவி செய்தல்', en: 'Helping')
+          .current,
+      subtitle: const LocalizedText(
+              'අපි යාළුවන්ට උදව් කරමු',
+              ta: 'நண்பர்களுக்கு உதவி செய்வோம்',
+              en: "Let's help our friends")
+          .current,
+      color: const Color(0xFF7B68AE),
+      animalAsset: 'assets/images/math-func/animals/animal2.png',
       onTap: () => _openActivity(const HelpFriendVideoScene()),
     ),
     _ActivityCardData(
       slug: 'calm-down',
-      emoji: '🧘',
-      title: 'සන්සුන් වෙමු',
-      colors: const [Color(0xFFA5D6A7), Color(0xFF43A047)],
-      shadowColor: Colors.green,
+      title: const LocalizedText('සන්සුන් වෙමු',
+              ta: 'அமைதியாவோம்', en: "Let's calm down")
+          .current,
+      subtitle: const LocalizedText(
+              'තරහ ආවම සන්සුන් වෙන්නේ කොහොමද?',
+              ta: 'கோபம் வரும்போது அமைதியாவது எப்படி?',
+              en: 'How to calm down when angry?')
+          .current,
+      color: const Color(0xFF4DB6AC),
+      animalAsset: 'assets/images/math-func/animals/animal3.png',
       onTap: () => _openActivity(const CalmDownVideoScene()),
     ),
     _ActivityCardData(
       slug: 'say-sorry',
-      emoji: '🙏',
-      title: 'සමාව ඉල්ලමු',
-      colors: const [Color(0xFFCE93D8), Color(0xFF8E24AA)],
-      shadowColor: Colors.purple,
+      title: const LocalizedText('සමාව ඉල්ලමු',
+              ta: 'மன்னிப்பு கேட்போம்', en: "Let's say sorry")
+          .current,
+      subtitle: const LocalizedText(
+              'වැරදුනාම සමාව ඉල්ලන්න ඉගෙන ගමු',
+              ta: 'தவறு செய்யும்போது மன்னிப்பு கேட்போம்',
+              en: 'Learn to say sorry when wrong')
+          .current,
+      color: const Color(0xFFAB7EC6),
+      animalAsset: 'assets/images/math-func/animals/animal4.png',
       onTap: () => _openActivity(const SorryVideoScene()),
     ),
     _ActivityCardData(
       slug: 'kind-words-ask',
-      emoji: '💬',
-      title: 'කරුණාවන්ත වචන',
-      colors: const [Color(0xFFFFF59D), Color(0xFFFBC02D)],
-      shadowColor: Colors.amber,
-      onTap: () => _openActivity(const KindWordsHomeScene()),
+      title: const LocalizedText('කරුණාවන්ත වචන',
+              ta: 'அன்பான வார்த்தைகள்', en: 'Kind words')
+          .current,
+      subtitle: const LocalizedText(
+              'කරුණාවෙන් කතා කරන්න ඉගෙන ගමු',
+              ta: 'அன்பாகப் பேசுவது கற்றுக்கொள்வோம்',
+              en: 'Learn to speak kindly')
+          .current,
+      color: const Color(0xFFE8A735),
+      animalAsset: 'assets/images/math-func/animals/animal5.png',
+      onTap: () => _openActivity(const KindWordsHomeScene(),
+          routeName: '/kind-words-home'),
     ),
     _ActivityCardData(
       slug: 'garu-karamu',
-      emoji: '🙇',
-      title: 'ගරු කරමු',
-      colors: const [Color(0xFF80CBC4), Color(0xFF00796B)],
-      shadowColor: Colors.teal,
-      onTap: () => _openActivity(const VideoQuestionScene(
+      title: const LocalizedText('ගරු කරමු',
+              ta: 'மரியாதை செய்வோம்', en: "Let's respect")
+          .current,
+      subtitle: const LocalizedText(
+              'අනුන්ට ගරු කරමු, ආදරෙන් හිටිමු',
+              ta: 'பிறரை மதிப்போம், அன்பாக இருப்போம்',
+              en: "Let's respect others and be kind")
+          .current,
+      color: const Color(0xFF26A69A),
+      animalAsset: 'assets/images/math-func/animals/animal6.png',
+      onTap: () => _openActivity(VideoQuestionScene(
         activityId: 'garu-karamu',
         videoAsset: 'assets/images/math-func/videos/culture.mp4',
-        questionText: 'යාළුවා කෑම ආඩුවෙන් ගෙනල්ල තිබ්බොත් ඔයා මොකද කරන්නේ?',
-        correctFeedbackText: 'හරිම හොඳයි! යාළුවත් එක්ක කෑම බෙදාගන්න එක නියමයි.',
-        incorrectFeedbackText:
-            'තව වරක් බලමු. යාළුවා කෑම ආඩුවෙන් ගෙනල්ල තිබ්බොත් ඔයා මොකද කරන්නේ?',
+        questionText: const LocalizedText(
+                'යාළුවා කෑම ආඩුවෙන් ගෙනල්ල තිබ්බොත් ඔයා මොකද කරන්නේ?',
+                ta: 'நண்பன் உணவைக் கொண்டு வந்தால் நீ என்ன செய்வாய்?',
+                en: 'If your friend brought food, what would you do?')
+            .current,
+        correctFeedbackText: const LocalizedText(
+                'හරිම හොඳයි! යාළුවත් එක්ක කෑම බෙදාගන්න එක නියමයි.',
+                ta: 'மிகவும் நன்று! நண்பனுடன் உணவைப் பகிர்வது அருமை.',
+                en: 'Very good! Sharing food with your friend is great.')
+            .current,
+        incorrectFeedbackText: const LocalizedText(
+                'තව වරක් බලමු. යාළුවා කෑම ආඩුවෙන් ගෙනල්ල තිබ්බොත් ඔයා මොකද කරන්නේ?',
+                ta: 'மீண்டும் பாருங்கள். நண்பன் உணவைக் கொண்டு வந்தால் நீ என்ன செய்வாய்?',
+                en: "Let's look again. If your friend brought food, what would you do?")
+            .current,
         answers: [
           VideoQuestionAnswer(
             key: 'share',
             imageAsset: 'assets/images/math-func/food-share.png',
-            label: 'යාළුවත් එක්ක කෑම එක බෙදාගන්නවා',
+            label: const LocalizedText(
+                    'යාළුවත් එක්ක කෑම එක බෙදාගන්නවා',
+                    ta: 'நண்பனுடன் உணவைப் பகிர்வேன்',
+                    en: "I'll share food with my friend")
+                .current,
             isCorrect: true,
           ),
           VideoQuestionAnswer(
             key: 'laugh',
             imageAsset: 'assets/images/math-func/food-laugh.png',
-            label: 'යාළුවට කෑම දෙන් නැතුව හිනා වෙනවා',
+            label: const LocalizedText(
+                    'යාළුවට කෑම දෙන් නැතුව හිනා වෙනවා',
+                    ta: 'நண்பனுக்கு உணவு கொடுக்காமல் சிரிப்பேன்',
+                    en: "I'll laugh without giving food to my friend")
+                .current,
             isCorrect: false,
           ),
         ],
+        quizAudio: 'culture-quiz.wav',
+        ansLoopAudio: 'culture-ans.wav',
+        endAudio: 'culture-end.wav',
+        tamilQuizAudio: 'respect.mp3',
       )),
     ),
     _ActivityCardData(
       slug: 'mata-puluwan',
-      emoji: '💪',
-      title: 'මට පුළුවන්',
-      colors: const [Color(0xFFFFAB91), Color(0xFFD84315)],
-      shadowColor: Colors.deepOrange,
-      onTap: () => _openActivity(const VideoQuestionScene(
+      title: const LocalizedText('මට පුළුවන්',
+              ta: 'என்னால் முடியும்', en: 'I can do it')
+          .current,
+      subtitle: const LocalizedText(
+              'අපිට පුළුවන් කියලා විශ්වාස කරමු',
+              ta: 'நம்மால் முடியும் என்று நம்புவோம்',
+              en: "Let's believe we can do it")
+          .current,
+      color: const Color(0xFFEF7B45),
+      animalAsset: 'assets/images/math-func/animals/animal7.png',
+      onTap: () => _openActivity(VideoQuestionScene(
         activityId: 'mata-puluwan',
         videoAsset: 'assets/images/math-func/videos/i-can.mp4',
-        questionText: 'එක පාරක් ඔයාට වැඩක් වැරදුනොත් ඔයා මොකක්ද කරන්න ඕන?',
-        correctFeedbackText: 'හරිම හොඳයි! ආයෙත් උත්සහ කරන එක නියමයි.',
-        incorrectFeedbackText:
-            'තව වරක් බලමු. එක පාරක් ඔයාට වැඩක් වැරදුනොත් ඔයා මොකක්ද කරන්න ඕන?',
+        questionText: const LocalizedText(
+                'එක පාරක් ඔයාට වැඩක් වැරදුනොත් ඔයා මොකක්ද කරන්න ඕන?',
+                ta: 'ஒருமுறை உனக்கு ஒரு வேலை தவறாகப் போனால் நீ என்ன செய்ய வேண்டும்?',
+                en: 'If something goes wrong, what should you do?')
+            .current,
+        correctFeedbackText: const LocalizedText(
+                'හරිම හොඳයි! ආයෙත් උත්සහ කරන එක නියමයි.',
+                ta: 'மிகவும் நன்று! மீண்டும் முயற்சிப்பது அருமை.',
+                en: 'Very good! Trying again is great.')
+            .current,
+        incorrectFeedbackText: const LocalizedText(
+                'තව වරක් බලමු. එක පාරක් ඔයාට වැඩක් වැරදුනොත් ඔයා මොකක්ද කරන්න ඕන?',
+                ta: 'மீண்டும் பாருங்கள். ஒருமுறை உனக்கு ஒரு வேலை தவறாகப் போனால் நீ என்ன செய்ய வேண்டும்?',
+                en: "Let's look again. If something goes wrong, what should you do?")
+            .current,
         answers: [
           VideoQuestionAnswer(
             key: 'try-again',
             imageAsset: 'assets/images/try-again.png',
-            label: 'ආයෙත් කරලා බලනවා',
+            label: const LocalizedText('ආයෙත් කරලා බලනවා',
+                    ta: 'மீண்டும் செய்து பார்ப்பேன்', en: "I'll try again")
+                .current,
             isCorrect: true,
           ),
           VideoQuestionAnswer(
             key: 'not-try',
             imageAsset: 'assets/images/not-try.png',
-            label: 'වැඩේ අත අරලා දානවා',
+            label: const LocalizedText('වැඩේ අත අරලා දානවා',
+                    ta: 'வேலையை விட்டுவிடுவேன்', en: "I'll give up")
+                .current,
             isCorrect: false,
           ),
         ],
+        quizAudio: 'i-can-quiz.wav',
+        ansLoopAudio: 'i-can-ans.wav',
+        endAudio: 'i-can-end.wav',
+        tamilQuizAudio: 'i can do it.mp3',
       )),
     ),
     _ActivityCardData(
       slug: 'yaluwant-hirihara-nokaramu',
-      emoji: '🎨',
-      title: 'යාළුවන්ට හිරිහැර නොකරමු',
-      colors: const [Color(0xFFB39DDB), Color(0xFF5E35B1)],
-      shadowColor: Colors.deepPurple,
-      onTap: () => _openActivity(const VideoQuestionScene(
+      title: const LocalizedText('යාළුවන්ට හිරිහැර නොකරමු',
+              ta: 'நண்பர்களை கேலி செய்யாதீர்கள்',
+              en: "Don't tease friends")
+          .current,
+      subtitle: const LocalizedText(
+              'යාළුවන්ට හිරිහැර නොකර ආදරෙන් හිටිමු',
+              ta: 'நண்பர்களை கேலி செய்யாமல் அன்பாக இருப்போம்',
+              en: "Let's not tease friends and be kind")
+          .current,
+      color: const Color(0xFF7E57C2),
+      animalAsset: 'assets/images/math-func/animals/animal8.png',
+      onTap: () => _openActivity(VideoQuestionScene(
         activityId: 'yaluwant-hirihara-nokaramu',
         videoAsset: 'assets/images/math-func/videos/good-words.mp4',
-        questionText:
-            'යාළුවා එයාගේ චිත්‍රයක් ඔයාට පෙන්නුවොත් ඔයා මොකද කරන්න ඕන?',
-        correctFeedbackText:
-            'හරිම හොඳයි! යාළුවාගේ චිත්‍රයට ලස්සනයි කියන එක නියමයි.',
-        incorrectFeedbackText:
-            'තව වරක් බලමු. යාළුවා එයාගේ චිත්‍රයක් ඔයාට පෙන්නුවොත් ඔයා මොකද කරන්න ඕන?',
+        questionText: const LocalizedText(
+                'යාළුවා එයාගේ චිත්‍රයක් ඔයාට පෙන්නුවොත් ඔයා මොකද කරන්න ඕන?',
+                ta: 'நண்பன் தன் ஓவியத்தை உனக்குக் காட்டினால் நீ என்ன செய்ய வேண்டும்?',
+                en: "If your friend shows you their drawing, what should you do?")
+            .current,
+        correctFeedbackText: const LocalizedText(
+                'හරිම හොඳයි! යාළුවාගේ චිත්‍රයට ලස්සනයි කියන එක නියමයි.',
+                ta: 'மிகவும் நன்று! நண்பனின் ஓவியத்திற்கு அழகு என்று சொல்வது அருமை.',
+                en: "Very good! Saying your friend's drawing is beautiful is great.")
+            .current,
+        incorrectFeedbackText: const LocalizedText(
+                'තව වරක් බලමු. යාළුවා එයාගේ චිත්‍රයක් ඔයාට පෙන්නුවොත් ඔයා මොකද කරන්න ඕන?',
+                ta: 'மீண்டும் பாருங்கள். நண்பன் தன் ஓவியத்தை உனக்குக் காட்டினால் நீ என்ன செய்ய வேண்டும்?',
+                en: "Let's look again. If your friend shows you their drawing, what should you do?")
+            .current,
         answers: [
           VideoQuestionAnswer(
             key: 'laugh',
             imageAsset: 'assets/images/math-func/laugh-friend.png',
-            label: 'යාළුවාගේ චිත්‍රයට හිනා වෙනවා',
+            label: const LocalizedText(
+                    'යාළුවාගේ චිත්‍රයට හිනා වෙනවා',
+                    ta: 'நண்பனின் ஓவியத்தைப் பார்த்து சிரிப்பேன்',
+                    en: "I'll laugh at my friend's drawing")
+                .current,
             isCorrect: false,
           ),
           VideoQuestionAnswer(
             key: 'support',
             imageAsset: 'assets/images/math-func/support-friend.png',
-            label: 'යාළුවාගේ චිත්‍රයට ලස්සනයි කියනවා',
+            label: const LocalizedText(
+                    'යාළුවාගේ චිත්‍රයට ලස්සනයි කියනවා',
+                    ta: 'நண்பனின் ஓவியத்திற்கு அழகு என்று சொல்வேன்',
+                    en: "I'll say my friend's drawing is beautiful")
+                .current,
             isCorrect: true,
           ),
         ],
+        quizAudio: 'good-words-quiz.wav',
+        ansLoopAudio: 'good-words-ans.wav',
+        endAudio: 'good-words-end.wav',
+        tamilQuizAudio: 'friends-art/friends-art1.mp3',
+        tamilQuizAudio2: 'friends-art/friends-art2.mp3',
       )),
     ),
   ];
@@ -165,8 +277,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   void initState() {
     super.initState();
     SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     _loadSummary();
   }
@@ -188,250 +300,268 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
               progress.where((p) => p.completed).map((p) => p.slug).toSet();
         });
       }
-    } catch (_) {
-      // Ignore — header simply shows defaults if the request fails.
-    }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
-    _pageController.dispose();
     super.dispose();
   }
 
-  Future<void> _openActivity(Widget scene) async {
+  Future<void> _openActivity(Widget scene, {String? routeName}) async {
     await Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => scene),
+      MaterialPageRoute(
+        builder: (_) => scene,
+        settings: RouteSettings(name: routeName),
+      ),
     );
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _loadSummary();
-  }
-
-  void _goToNextCard() {
-    if (_currentPage < _activities.length - 1) {
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOut,
-      );
-    }
-  }
-
-  void _goToPreviousCard() {
-    if (_currentPage > 0) {
-      _pageController.previousPage(
-        duration: const Duration(milliseconds: 350),
-        curve: Curves.easeInOut,
-      );
-    }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: const Color(0xFFFFF8E1),
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Image.asset(
-            'assets/images/background/bg_01.jpg',
-            fit: BoxFit.cover,
-          ),
-          SafeArea(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const SizedBox(height: 8),
-                Stack(
-                  alignment: Alignment.topCenter,
-                  children: [
-                    Center(
-                      child: SizedBox(
-                        width: 520,
-                        child: MathHeaderBar(
-                          title: 'මගේ හිත',
-                          accentColor: const Color(0xFFFF7043),
-                          onBack: () => Navigator.of(context).maybePop(),
-                        ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // ── Header ──────────────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+              child: Row(
+                children: [
+                  IconButton(
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_ios_rounded),
+                    color: const Color(0xFFE65100),
+                  ),
+                  Expanded(
+                    child: Text(
+                      const LocalizedText('මගේ හිත',
+                              ta: 'என் உணர்வுகள்', en: 'My Feelings')
+                          .current,
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontSize: 22,
+                        fontWeight: FontWeight.w900,
+                        color: Color(0xFF4E342E),
                       ),
                     ),
-                    Positioned(
-                      right: 16,
-                      child: SelPointsCard(summary: _summary),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Expanded(
-                  child: Row(
-                    children: [
-                      // Left arrow
-                      IconButton(
-                        onPressed: _currentPage > 0 ? _goToPreviousCard : null,
-                        icon: const Icon(Icons.arrow_back_ios_rounded),
-                        iconSize: 36,
-                        color: const Color(0xFFE65100),
-                      ),
-
-                      // Vertical activity cards, navigated horizontally
-                      Expanded(
-                        child: PageView.builder(
-                          controller: _pageController,
-                          itemCount: _activities.length,
-                          onPageChanged: (index) =>
-                              setState(() => _currentPage = index),
-                          itemBuilder: (context, index) {
-                            final activity = _activities[index];
-                            return Center(
-                              child: _ActivityCard(
-                                data: activity,
-                                completed:
-                                    _completedSlugs.contains(activity.slug),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-
-                      // Right arrow
-                      IconButton(
-                        onPressed: _currentPage < _activities.length - 1
-                            ? _goToNextCard
-                            : null,
-                        icon: const Icon(Icons.arrow_forward_ios_rounded),
-                        iconSize: 36,
-                        color: const Color(0xFFE65100),
-                      ),
-                    ],
                   ),
-                ),
-
-                // Page indicator dots
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 16.0),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(_activities.length, (index) {
-                      final isActive = index == _currentPage;
-                      return AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        width: isActive ? 16 : 10,
-                        height: 10,
-                        decoration: BoxDecoration(
-                          color: isActive
-                              ? const Color(0xFFE65100)
-                              : Colors.orange.shade100,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-              ],
+                  SelPointsCard(summary: _summary),
+                ],
+              ),
             ),
-          ),
-        ],
+
+            const SizedBox(height: 16),
+
+            // ── Scrollable card list ────────────────────────────────
+            Expanded(
+              child: ListView.builder(
+                padding: const EdgeInsets.fromLTRB(32, 8, 24, 24),
+                itemCount: _activities.length,
+                itemBuilder: (context, index) {
+                  final a = _activities[index];
+                  return Padding(
+                    padding: const EdgeInsets.only(bottom: 18),
+                    child: _AnimalActivityCard(
+                      data: a,
+                      completed: _completedSlugs.contains(a.slug),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+
 class _ActivityCardData {
   _ActivityCardData({
     required this.slug,
-    required this.emoji,
     required this.title,
-    required this.colors,
-    required this.shadowColor,
+    required this.subtitle,
+    required this.color,
+    required this.animalAsset,
     required this.onTap,
   });
 
   final String slug;
-  final String emoji;
   final String title;
-  final List<Color> colors;
-  final Color shadowColor;
+  final String subtitle;
+  final Color color;
+  final String animalAsset;
   final VoidCallback onTap;
 }
 
-class _ActivityCard extends StatelessWidget {
-  const _ActivityCard({required this.data, required this.completed});
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _AnimalActivityCard extends StatefulWidget {
+  const _AnimalActivityCard({required this.data, required this.completed});
 
   final _ActivityCardData data;
   final bool completed;
 
   @override
+  State<_AnimalActivityCard> createState() => _AnimalActivityCardState();
+}
+
+class _AnimalActivityCardState extends State<_AnimalActivityCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pressCtrl;
+
+  @override
+  void initState() {
+    super.initState();
+    _pressCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 100),
+      lowerBound: 0.95,
+      upperBound: 1.0,
+    )..value = 1.0;
+  }
+
+  @override
+  void dispose() {
+    _pressCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final d = widget.data;
+
     return GestureDetector(
-      onTap: data.onTap,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            width: 340,
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: data.colors,
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: [
-                BoxShadow(
-                  color: data.shadowColor.withValues(alpha: 0.4),
-                  blurRadius: 16,
-                  offset: const Offset(0, 8),
-                ),
-              ],
-              border: Border.all(color: Colors.white, width: 4),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  data.emoji,
-                  style: const TextStyle(fontSize: 60),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  data.title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                    height: 1.2,
+      onTapDown: (_) => _pressCtrl.reverse(),
+      onTapUp: (_) {
+        _pressCtrl.forward();
+        d.onTap();
+      },
+      onTapCancel: () => _pressCtrl.forward(),
+      child: ScaleTransition(
+        scale: _pressCtrl,
+        child: SizedBox(
+          height: 130,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              // ── Card body (starts 40px from left for animal overlap) ─
+              Positioned(
+                left: 40,
+                right: 0,
+                top: 0,
+                bottom: 0,
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: d.color,
+                    borderRadius: BorderRadius.circular(24),
+                    boxShadow: [
+                      BoxShadow(
+                        color: d.color.withValues(alpha: 0.45),
+                        blurRadius: 14,
+                        offset: const Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  padding: const EdgeInsets.only(left: 60),
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 18, 18, 18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          d.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w900,
+                            color: Colors.white,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          d.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white.withValues(alpha: 0.85),
+                            height: 1.3,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ],
-            ),
-          ),
-          if (completed)
-            Positioned(
-              top: -10,
-              right: -10,
-              child: Container(
-                width: 40,
-                height: 40,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                        color: Color(0x33000000),
-                        blurRadius: 6,
-                        offset: Offset(0, 2)),
-                  ],
-                ),
-                child: const Icon(
-                  Icons.favorite,
-                  color: Color(0xFFE53935),
-                  size: 26,
+              ),
+
+              // ── Animal image (half outside, half inside, vertically centered) ─
+              Positioned(
+                left: -20,
+                top: 0,
+                bottom: 0,
+                width: 110,
+                child: Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: d.color.withValues(alpha: 0.7),
+                        blurRadius: 18,
+                        spreadRadius: 8,
+                      ),
+                    ],
+                  ),
+                  child: Image.asset(
+                    d.animalAsset,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+                  ),
                 ),
               ),
-            ),
-        ],
+
+              // ── Completed heart badge ─────────────────────────────
+              if (widget.completed)
+                Positioned(
+                  top: -6,
+                  right: -4,
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x33000000),
+                          blurRadius: 6,
+                          offset: Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.favorite,
+                      color: Color(0xFFE53935),
+                      size: 22,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
       ),
     );
   }

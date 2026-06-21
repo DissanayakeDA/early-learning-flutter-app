@@ -14,7 +14,30 @@ class AuthService {
   final http.Client _client;
 
   static const _tokenKey = 'auth.accessToken';
-  static const _activeChildKey = 'auth.activeChildId';
+
+  /// Prefs key holding the id of the child the app is currently acting for.
+  /// Exposed so other features (e.g. screen-time) can read the active child
+  /// without duplicating the literal.
+  static const activeChildIdPrefsKey = 'auth.activeChildId';
+  static const _activeChildKey = activeChildIdPrefsKey;
+
+  /// Prefs key caching the signed-in account's email, so flows that run while
+  /// the app is locked (the screen-time PIN recovery) can prefill it.
+  static const accountEmailPrefsKey = 'screentime.account.email';
+
+  static AuthUser? _cachedUser;
+  static String? _cachedChildId;
+  static DateTime? _cacheTime;
+  static const _cacheTtl = Duration(minutes: 2);
+
+  static bool get _cacheValid =>
+      _cacheTime != null && DateTime.now().difference(_cacheTime!) < _cacheTtl;
+
+  static void clearCache() {
+    _cachedUser = null;
+    _cachedChildId = null;
+    _cacheTime = null;
+  }
 
   Map<String, String> get _jsonHeaders => const {
         'Content-Type': 'application/json',
@@ -30,26 +53,27 @@ class AuthService {
 
   // ── Session persistence ──────────────────────────────────────────────────
 
+  static SharedPreferences? _prefs;
+  static Future<SharedPreferences> _getPrefs() async =>
+      _prefs ??= await SharedPreferences.getInstance();
+
   Future<String?> readToken() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     return prefs.getString(_tokenKey);
   }
 
   Future<void> _saveToken(String token) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     await prefs.setString(_tokenKey, token);
   }
 
-  /// The child profile the app is currently acting for. Persisted locally so a
-  /// parent's choice survives app restarts; resolved against the live account
-  /// via [activeChildId] in case the stored child was removed.
   Future<String?> readActiveChildId() async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     return prefs.getString(_activeChildKey);
   }
 
   Future<void> _saveActiveChildId(String? childId) async {
-    final prefs = await SharedPreferences.getInstance();
+    final prefs = await _getPrefs();
     if (childId == null) {
       await prefs.remove(_activeChildKey);
     } else {
@@ -57,8 +81,16 @@ class AuthService {
     }
   }
 
-  Future<void> logout() async {
+  /// Cache the account email locally so the screen-time PIN-recovery form can
+  /// prefill it (recovery itself still verifies the password against the server).
+  Future<void> _cacheAccountEmail(String email) async {
     final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(accountEmailPrefsKey, email);
+  }
+
+  Future<void> logout() async {
+    clearCache();
+    final prefs = await _getPrefs();
     await prefs.remove(_tokenKey);
     await prefs.remove(_activeChildKey);
   }
@@ -103,12 +135,14 @@ class AuthService {
     if (email.trim() == _demoEmail && password == _demoPassword) {
       final result = _demoAuthResult();
       await _saveToken(result.accessToken);
+      await _cacheAccountEmail(result.user.email);
       return result;
     }
     final body = {'email': email.trim(), 'password': password};
     final json = await _post('/auth/login', body);
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _cacheAccountEmail(result.user.email);
     await _seedActiveChild(result.user);
     return result;
   }
@@ -165,17 +199,40 @@ class AuthService {
     final json = await _post('/auth/register-parent', body);
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _cacheAccountEmail(result.user.email);
     await _seedActiveChild(result.user);
     return result;
   }
 
+  /// Verifies the account login [password] against the server **without**
+  /// touching the saved session token. Used by the screen-time lock's
+  /// "forgot PIN" recovery so confirming identity does not disrupt the current
+  /// (possibly child-scoped) token. Returns true when the credentials are valid.
+  Future<bool> verifyPassword({
+    required String email,
+    required String password,
+  }) async {
+    if (email.trim() == _demoEmail && password == _demoPassword) return true;
+    try {
+      await _post('/auth/login', {'email': email.trim(), 'password': password});
+      return true;
+    } on AuthException {
+      return false;
+    }
+  }
+
   /// GET /auth/me — used to validate a stored token on app start.
   Future<AuthUser?> me() async {
+    if (_cacheValid && _cachedUser != null) return _cachedUser;
+
     final token = await readToken();
     if (token == null) return null;
 
-    // Demo mode — return mock user without hitting the server
-    if (token == _demoToken) return _demoAuthResult().user;
+    if (token == _demoToken) {
+      _cachedUser = _demoAuthResult().user;
+      _cacheTime = DateTime.now();
+      return _cachedUser;
+    }
 
     try {
       final response = await _client.get(
@@ -185,11 +242,11 @@ class AuthService {
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
-        return AuthUser.fromJson(json['user'] as Map<String, dynamic>);
+        _cachedUser = AuthUser.fromJson(json['user'] as Map<String, dynamic>);
+        _cacheTime = DateTime.now();
+        return _cachedUser;
       }
-    } catch (_) {
-      // Network error or invalid token — treat as logged out.
-    }
+    } catch (_) {}
     return null;
   }
 
@@ -200,13 +257,16 @@ class AuthService {
   /// Returns null when the account has no children. Pass [user] to avoid an
   /// extra `/auth/me` round-trip when the caller already has it.
   Future<String?> activeChildId([AuthUser? user]) async {
+    if (_cacheValid && _cachedChildId != null) return _cachedChildId;
     user ??= await me();
     if (user == null || user.children.isEmpty) return null;
     final stored = await readActiveChildId();
     if (stored != null && user.children.any((c) => c.id == stored)) {
+      _cachedChildId = stored;
       return stored;
     }
-    return user.children.first.id;
+    _cachedChildId = user.children.first.id;
+    return _cachedChildId;
   }
 
   /// The resolved active [ChildProfile], or null when there are no children.

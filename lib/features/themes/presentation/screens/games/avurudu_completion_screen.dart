@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
@@ -33,10 +35,12 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
   late Animation<double> _photoEntry;
   late Animation<double> _textEntry;
   late Animation<double> _floatAnim;
+  bool _isNavigating = false;
 
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
 
     _entryController = AnimationController(
       vsync: this,
@@ -62,12 +66,82 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
       parent: _entryController,
       curve: const Interval(0.5, 1.0, curve: Curves.easeOut),
     );
+
+    // Auto-navigate to the next activity or finale screen after 4 seconds
+    Future.delayed(const Duration(seconds: 4), () {
+      if (mounted) {
+        _navigateNext();
+      }
+    });
+  }
+
+  void _navigateNext() {
+    if (!mounted || _isNavigating) return;
+    setState(() {
+      _isNavigating = true;
+    });
+
+    final activities = widget.module.activities;
+    final currentIndex = activities.indexWhere(
+        (a) => a.id == widget.completedActivity.id);
+    final hasNext = currentIndex != -1 &&
+        currentIndex < activities.length - 1;
+    final nextActivity =
+        hasNext ? activities[currentIndex + 1] : null;
+
+    if (hasNext && nextActivity != null) {
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) => getGameScreen(nextActivity, widget.module),
+        ),
+      );
+    } else {
+      final allDone = widget.module.activities
+          .every((a) => a.isCompleted);
+      if (allDone) {
+        Navigator.pushReplacement(
+          context,
+          PageRouteBuilder(
+            pageBuilder: (_, a, __) {
+              if (widget.module.id == 'eid') {
+                return const EidGrandFinaleScreen();
+              } else if (widget.module.id == 'vesak') {
+                return VesakGrandFinaleScreen(module: widget.module);
+              } else if (widget.module.id == 'christmas') {
+                return ChristmasGrandFinaleScreen(module: widget.module);
+              } else if (widget.module.id == 'deepawali') {
+                return DeepawaliGrandFinaleScreen(module: widget.module);
+              } else {
+                return const AvuruduGrandFinaleScreen();
+              }
+            },
+            transitionDuration: const Duration(milliseconds: 800),
+            transitionsBuilder: (_, anim, __, child) {
+              return FadeTransition(
+                opacity: anim,
+                child: ScaleTransition(
+                  scale: Tween(begin: 0.85, end: 1.0).animate(
+                    CurvedAnimation(parent: anim, curve: Curves.easeOut),
+                  ),
+                  child: child,
+                ),
+              );
+            },
+          ),
+        );
+      } else {
+        Navigator.of(context).popUntil((route) =>
+            route.settings.name == '/themes');
+      }
+    }
   }
 
   @override
   void dispose() {
     _entryController.dispose();
     _floatController.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -235,45 +309,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             return SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
-                                onPressed: () => Navigator.pushReplacement(
-                                  context,
-                                  PageRouteBuilder(
-                                    pageBuilder: (_, a, __) {
-                                      if (widget.module.id == 'eid') {
-                                        return const EidGrandFinaleScreen();
-                                      } else if (widget.module.id == 'vesak') {
-                                        return VesakGrandFinaleScreen(
-                                            module: widget.module);
-                                      } else if (widget.module.id ==
-                                          'christmas') {
-                                        return ChristmasGrandFinaleScreen(
-                                            module: widget.module);
-                                      } else if (widget.module.id ==
-                                          'deepawali') {
-                                        return DeepawaliGrandFinaleScreen(
-                                            module: widget.module);
-                                      } else {
-                                        return const AvuruduGrandFinaleScreen();
-                                      }
-                                    },
-                                    transitionDuration:
-                                        const Duration(milliseconds: 800),
-                                    transitionsBuilder: (_, anim, __, child) {
-                                      return FadeTransition(
-                                        opacity: anim,
-                                        child: ScaleTransition(
-                                          scale: Tween(begin: 0.85, end: 1.0)
-                                              .animate(
-                                            CurvedAnimation(
-                                                parent: anim,
-                                                curve: Curves.easeOut),
-                                          ),
-                                          child: child,
-                                        ),
-                                      );
-                                    },
-                                  ),
-                                ),
+                                onPressed: _navigateNext,
                                 icon: const Text('🎆 ',
                                     style: TextStyle(fontSize: 24)),
                                 label: Text(
@@ -285,7 +321,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                               ? 'ජය! 10ම ඉවරයි! 🏆'
                                               : widget.module.id == 'deepawali'
                                                   ? 'ජය! 15ම ඉවරයි! 🏆'
-                                                  : 'ජය! 12ම ඉවරයි! 🏆',
+                                                  : 'ජය! 10ම ඉවරයි! 🏆',
                                   style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.w900),
@@ -312,20 +348,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton.icon(
-                                onPressed: () {
-                                  if (hasNext) {
-                                    Navigator.pushReplacement(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (_) => getGameScreen(
-                                            nextActivity!, widget.module),
-                                      ),
-                                    );
-                                  } else {
-                                    Navigator.of(context).popUntil((route) =>
-                                        route.settings.name == '/themes');
-                                  }
-                                },
+                                onPressed: _navigateNext,
                                 icon: Icon(
                                   hasNext
                                       ? Icons.arrow_forward_rounded
@@ -357,6 +380,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             const SizedBox(height: 10),
                             TextButton(
                               onPressed: () {
+                                _isNavigating = true;
                                 Navigator.of(context).popUntil(
                                     (route) => route.settings.name == '/map');
                               },
