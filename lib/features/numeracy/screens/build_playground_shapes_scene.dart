@@ -14,7 +14,7 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
 
-const Color _kThemeColor = Color(0xFFF48FB1);
+const Color _kThemeColor = Color(0xFF7E57C2);
 
 const _kOutlineLabels = {
   ShapeType.triangle: LocalizedText('සරුංගල් වහල', ta: 'கூடார மேற்கூரை', en: 'Tent roof'),

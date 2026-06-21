@@ -7,7 +7,7 @@ import 'math_theme.dart';
 class MathHeaderBar extends StatelessWidget {
   const MathHeaderBar({
     required this.title,
-    this.accentColor = kMathPinkBorder,
+    this.accentColor = const Color(0xFF7B68AE),
     this.progressLabel,
     this.points,
     this.onBack,
@@ -84,8 +84,7 @@ class MathHeaderBar extends StatelessWidget {
                       Flexible(
                         child: Text(
                           title,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,

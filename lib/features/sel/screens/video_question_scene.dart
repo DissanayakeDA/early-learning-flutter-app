@@ -147,8 +147,8 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     _sparkleCtrl.dispose();
     if (widget.ansLoopAudio != null) SelDub.ansLoopStop();
     SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     super.dispose();
   }

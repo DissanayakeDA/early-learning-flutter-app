@@ -50,6 +50,10 @@ flutter:
     - assets/images/
     - assets/images/background/
     - assets/images/login-signup/
+    - assets/images/icons/home_page/
+    - assets/images/icons/on_board/
+    - assets/title-audio/sinhala/
+    - assets/title-audio/tamil/
     - assets/images/math-func/
     - assets/images/math-func/animals/
     - assets/images/math-func/videos/
