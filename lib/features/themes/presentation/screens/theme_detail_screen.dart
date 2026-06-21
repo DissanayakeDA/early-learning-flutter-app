@@ -9,6 +9,7 @@ import 'theme_game_screen.dart';
 import 'avurudu_node_painters.dart';
 import 'games/avurudu_game_resolver.dart';
 import 'fairy_guide.dart';
+import '../widgets/theme_header_bar.dart';
 
 class ThemeDetailScreen extends ConsumerStatefulWidget {
   final ThemeModule module;
@@ -103,37 +104,9 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
 
     return Scaffold(
       backgroundColor: colors.scaffoldBg,
-      appBar: AppBar(
-        title: Text(
-          appBarTitle,
-          style: TextStyle(
-            fontWeight: FontWeight.w900,
-            fontSize: 22,
-            color: colors.appBarFg,
-            letterSpacing: 0.5,
-            shadows: const [
-              Shadow(
-                color: Colors.black26,
-                blurRadius: 4,
-                offset: Offset(0, 2),
-              ),
-            ],
-          ),
-        ),
-        centerTitle: true,
-        backgroundColor: colors.appBarBg,
-        foregroundColor: colors.appBarFg,
-        elevation: 0,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            border: Border(
-              bottom: BorderSide(
-                color: colors.progressCardBorder.withOpacity(0.4),
-                width: 1.5,
-              ),
-            ),
-          ),
-        ),
+      appBar: ThemeAppBar(
+        title: appBarTitle,
+        themeColor: colors.appBarBg,
       ),
       body: Stack(
         children: [
