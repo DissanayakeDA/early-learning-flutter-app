@@ -723,7 +723,7 @@ class _ActivityGrid extends StatelessWidget {
       crossAxisCount: 2,
       mainAxisSpacing: 16,
       crossAxisSpacing: 16,
-      childAspectRatio: 0.92,
+      childAspectRatio: 0.85,
       children: tiles,
     );
   }
@@ -820,7 +820,7 @@ class _ActivityTileState extends State<_ActivityTile>
               end: Alignment.bottomRight,
               colors: widget.colors,
             ),
-            borderRadius: BorderRadius.circular(28),
+            borderRadius: BorderRadius.circular(24),
             border: Border.all(
                 color: Colors.white.withValues(alpha: 0.6), width: 3),
             boxShadow: [
@@ -831,54 +831,39 @@ class _ActivityTileState extends State<_ActivityTile>
               ),
             ],
           ),
-          child: Stack(
+          child: Column(
             children: [
+              // Image area placeholder — will be replaced with actual images.
+              Expanded(
+                child: Container(
+                  margin: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                  child: Center(
+                    child: Text(widget.emoji,
+                        style: const TextStyle(fontSize: 48)),
+                  ),
+                ),
+              ),
+              // Title text below the image area.
               Padding(
-                padding: const EdgeInsets.all(12),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    // Emoji inside a soft white badge.
-                    Container(
-                      width: 56,
-                      height: 56,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.22),
-                        shape: BoxShape.circle,
-                      ),
-                      child: Text(widget.emoji,
-                          style: const TextStyle(fontSize: 30)),
+                padding:
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.title,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
                     ),
-                    const SizedBox(height: 10),
-                    // Title kept to a single line so a long word never pushes
-                    // the tile's content past its bounds.
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 21,
-                          fontWeight: FontWeight.w900,
-                          height: 1.05,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      widget.subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: Colors.white.withValues(alpha: 0.85),
-                        fontSize: 12,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ],
