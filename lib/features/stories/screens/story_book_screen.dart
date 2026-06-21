@@ -7,6 +7,7 @@ import '../../../core/localization/localized_text.dart';
 import '../../../core/localization/tr.dart';
 import '../../../core/services/audio_playback_service.dart';
 import '../../../core/utils/english_tts.dart';
+import '../../../core/services/learning_progress_service.dart';
 import '../models/story_model.dart';
 
 class StoryBookScreen extends StatefulWidget {
@@ -26,6 +27,11 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
   Timer? _audioTimer;
   final AudioPlaybackService _audioService = AudioPlaybackService();
   StreamSubscription<void>? _audioCompleteSub;
+  bool _completionSynced = false;
+
+  /// When the child opened this story — used to report reading time to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
 
   late final List<_BookPage> _pages = _buildPages();
 
@@ -260,6 +266,18 @@ class _StoryBookScreenState extends State<StoryBookScreen> {
       Future.delayed(const Duration(milliseconds: 300), () {
         if (mounted && _currentPage == index) _startAudio();
       });
+    }
+    // Reaching the final page means the child finished the story — sync once
+    // to the teacher dashboard (Communication & Language).
+    if (index == _pages.length - 1 && !_completionSynced) {
+      _completionSynced = true;
+      recordLearningCompletion(
+        source: 'stories',
+        gameActivityId: widget.story.id,
+        domainId: LearningDomains.communicationLanguage,
+        title: widget.story.title.of(context),
+        durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
+      );
     }
   }
 

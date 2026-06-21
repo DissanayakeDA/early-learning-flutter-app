@@ -7,6 +7,7 @@ enum ExplorerActivityType {
   communityMatch,
   steamChallenge,
   ecoMission,
+  animalExploration,
 }
 
 class ExplorerActivity {

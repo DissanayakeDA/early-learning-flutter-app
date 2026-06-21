@@ -6,11 +6,13 @@ import 'package:video_player/video_player.dart';
 import 'dart:math' as math;
 
 import '../../../core/localization/localized_text.dart';
+import '../../../core/services/learning_progress_service.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
+import 'animal_exploration_screen.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
 
@@ -38,8 +40,13 @@ class _ExplorerActivityPlayerScreenState
   bool _completed = false;
   bool _speaking = false;
   int _videoIndex = 0;
+
+  /// When the child opened this activity — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
   late _ActivityPhase _phase;
   late final FlutterTts _tts;
+  final _animalKey = GlobalKey<AnimalExplorationActivityState>();
 
   void _setLandscape() {
     SystemChrome.setPreferredOrientations([
@@ -81,7 +88,7 @@ class _ExplorerActivityPlayerScreenState
       final available = await _tts.isLanguageAvailable(ttsLang);
       await _tts.setLanguage(available ? ttsLang : lang);
     } catch (_) {}
-    await _tts.setSpeechRate(lang == 'si' ? 0.42 : 0.45);
+    await _tts.setSpeechRate(lang == 'si' ? 0.42 : 0.35);
     await _tts.setPitch(1.0);
     _tts.setCompletionHandler(() {
       if (mounted) setState(() => _speaking = false);
@@ -92,10 +99,18 @@ class _ExplorerActivityPlayerScreenState
     if (_speaking) {
       await _tts.stop();
       if (mounted) setState(() => _speaking = false);
-    } else {
-      setState(() => _speaking = true);
-      await _tts.speak(widget.activity.prompt.current);
+      return;
     }
+
+    if (widget.activity.type == ExplorerActivityType.animalExploration) {
+      setState(() => _speaking = true);
+      await _animalKey.currentState?.replayIntroAudio();
+      if (mounted) setState(() => _speaking = false);
+      return;
+    }
+
+    setState(() => _speaking = true);
+    await _tts.speak(widget.activity.prompt.current);
   }
 
   @override
@@ -227,6 +242,14 @@ class _ExplorerActivityPlayerScreenState
           color: widget.color,
           onCompleted: _showCompleted,
         );
+      case ExplorerActivityType.animalExploration:
+        return AnimalExplorationActivity(
+          key: _animalKey,
+          data: data,
+          color: widget.color,
+          onCompleted: _showCompleted,
+          promptText: widget.activity.prompt.current,
+        );
     }
   }
 
@@ -237,6 +260,18 @@ class _ExplorerActivityPlayerScreenState
 
   void _finish() {
     widget.activity.isCompleted = true;
+    // Sub-area "Inquiring Mind" rolls up to Inquiry; everything else to
+    // Understanding the World (matches the backend tracked-activity catalog).
+    final domainId = widget.activity.subArea == 'Inquiring Mind'
+        ? LearningDomains.inquiry
+        : LearningDomains.understandingWorld;
+    recordLearningCompletion(
+      source: 'little_explorer',
+      gameActivityId: widget.activity.id,
+      domainId: domainId,
+      title: widget.activity.title.of(context),
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
+    );
     Navigator.of(context).pop();
   }
 }

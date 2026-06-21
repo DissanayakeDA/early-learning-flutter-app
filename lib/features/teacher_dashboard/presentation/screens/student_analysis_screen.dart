@@ -1,0 +1,873 @@
+import 'package:flutter/material.dart';
+
+import '../../../auth/data/services/auth_service.dart';
+import '../../data/models/analysis_models.dart';
+import '../../data/services/teacher_analysis_service.dart';
+
+/// Teacher dashboard → student analysis.
+///
+/// The teacher picks a student and a curriculum framework; the screen shows the
+/// child's standing across every global learning domain — what they did
+/// correctly (strengths) and where they need more attention — re-labelled for
+/// the chosen framework. Backed by `/analytics/*` and `/curriculum/*`.
+class StudentAnalysisScreen extends StatefulWidget {
+  const StudentAnalysisScreen({
+    super.key,
+    this.authService,
+    this.analysisService,
+  });
+
+  final AuthService? authService;
+  final TeacherAnalysisService? analysisService;
+
+  @override
+  State<StudentAnalysisScreen> createState() => _StudentAnalysisScreenState();
+}
+
+// ── Design tokens (match teacher_dashboard_screen) ───────────────────────────
+class _T {
+  static const primary = Color(0xFF0D8B6F);
+  static const primaryDark = Color(0xFF0A6E58);
+  static const accent = Color(0xFFFF8F00);
+  static const bg = Color(0xFFF3F6F5);
+  static const surface = Colors.white;
+  static const ink = Color(0xFF18302A);
+  static const inkSoft = Color(0xFF6B7C77);
+  static const line = Color(0xFFE6ECEA);
+  static const danger = Color(0xFFE05757);
+  static const muted = Color(0xFF9AA8A3);
+}
+
+class _StudentAnalysisScreenState extends State<StudentAnalysisScreen> {
+  late final AuthService _authService = widget.authService ?? AuthService();
+  late final TeacherAnalysisService _service = widget.analysisService ??
+      TeacherAnalysisService(authService: _authService);
+
+  List<Framework> _frameworks = const [];
+  List<StudentSummary> _students = const [];
+  String _frameworkId = 'global';
+  String? _studentId;
+
+  ChildAnalysis? _analysis;
+  bool _loadingMeta = true;
+  bool _loadingAnalysis = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadMeta();
+  }
+
+  Future<void> _loadMeta() async {
+    setState(() {
+      _loadingMeta = true;
+      _error = null;
+    });
+    try {
+      final frameworks = await _service.fetchFrameworks();
+      final students = await _service.fetchStudents();
+      if (!mounted) return;
+      setState(() {
+        _frameworks = frameworks;
+        _students = students;
+        _loadingMeta = false;
+      });
+    } on AnalysisException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loadingMeta = false;
+      });
+    }
+  }
+
+  Future<void> _loadAnalysis() async {
+    final childId = _studentId;
+    if (childId == null) return;
+    setState(() {
+      _loadingAnalysis = true;
+      _error = null;
+    });
+    try {
+      final analysis =
+          await _service.fetchAnalysis(childId, framework: _frameworkId);
+      if (!mounted) return;
+      setState(() {
+        _analysis = analysis;
+        _loadingAnalysis = false;
+      });
+    } on AnalysisException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _error = e.message;
+        _loadingAnalysis = false;
+      });
+    }
+  }
+
+  void _onStudentChanged(String? id) {
+    if (id == null) return;
+    setState(() => _studentId = id);
+    _loadAnalysis();
+  }
+
+  void _onFrameworkChanged(String? id) {
+    if (id == null) return;
+    setState(() => _frameworkId = id);
+    if (_studentId != null) _loadAnalysis();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: _T.bg,
+      appBar: AppBar(
+        backgroundColor: _T.surface,
+        foregroundColor: _T.ink,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        surfaceTintColor: _T.surface,
+        title: const Text(
+          'Student analysis • සිසු විශ්ලේෂණය',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16),
+        ),
+      ),
+      body: _loadingMeta
+          ? const Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation(_T.primary),
+              ),
+            )
+          : _buildBody(),
+    );
+  }
+
+  Widget _buildBody() {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+      children: [
+        _ControlsCard(
+          students: _students,
+          frameworks: _frameworks,
+          studentId: _studentId,
+          frameworkId: _frameworkId,
+          onStudentChanged: _onStudentChanged,
+          onFrameworkChanged: _onFrameworkChanged,
+        ),
+        const SizedBox(height: 16),
+        if (_error != null)
+          _Banner(
+            icon: Icons.error_outline_rounded,
+            color: _T.danger,
+            message: _error!,
+            onRetry: _studentId == null ? _loadMeta : _loadAnalysis,
+          )
+        else if (_studentId == null)
+          const _EmptyHint(
+            icon: Icons.person_search_rounded,
+            title: 'සිසුවෙකු තෝරන්න',
+            subtitle: 'Pick a student to see their learning analysis.',
+          )
+        else if (_loadingAnalysis)
+          const Padding(
+            padding: EdgeInsets.only(top: 48),
+            child: Center(
+              child: CircularProgressIndicator(
+                valueColor: AlwaysStoppedAnimation(_T.primary),
+              ),
+            ),
+          )
+        else if (_analysis != null)
+          ..._buildAnalysis(_analysis!),
+      ],
+    );
+  }
+
+  List<Widget> _buildAnalysis(ChildAnalysis a) {
+    return [
+      _ChildHeader(analysis: a),
+      const SizedBox(height: 18),
+      _SummarySection(analysis: a),
+      const SizedBox(height: 18),
+      const _SectionLabel(
+          label: 'Learning domains', sinhala: 'ඉගෙනුම් ක්ෂේත්‍ර'),
+      const SizedBox(height: 10),
+      for (final d in a.domains) ...[
+        _DomainCard(domain: d),
+        const SizedBox(height: 12),
+      ],
+    ];
+  }
+}
+
+// ── Status colours / labels ──────────────────────────────────────────────────
+Color _statusColor(String level) {
+  switch (level) {
+    case 'extending':
+      return const Color(0xFF2E7D32);
+    case 'achieved':
+      return _T.primary;
+    case 'developing':
+      return _T.accent;
+    case 'emerging':
+      return _T.danger;
+    default:
+      return _T.muted;
+  }
+}
+
+// ── Controls (student + framework pickers) ───────────────────────────────────
+class _ControlsCard extends StatelessWidget {
+  const _ControlsCard({
+    required this.students,
+    required this.frameworks,
+    required this.studentId,
+    required this.frameworkId,
+    required this.onStudentChanged,
+    required this.onFrameworkChanged,
+  });
+
+  final List<StudentSummary> students;
+  final List<Framework> frameworks;
+  final String? studentId;
+  final String frameworkId;
+  final ValueChanged<String?> onStudentChanged;
+  final ValueChanged<String?> onFrameworkChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _T.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _T.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _FieldLabel(icon: Icons.groups_2_rounded, text: 'සිසුවා • Student'),
+          const SizedBox(height: 8),
+          if (students.isEmpty)
+            const Text(
+              'No enrolled children with profiles yet.\nසිසුන් නොමැත.',
+              style: TextStyle(color: _T.inkSoft, fontSize: 13),
+            )
+          else
+            _Dropdown<String>(
+              value: studentId,
+              hint: 'සිසුවෙකු තෝරන්න',
+              items: [
+                for (final s in students)
+                  DropdownMenuItem(
+                    value: s.id,
+                    child: Text(
+                      s.activitiesCompleted > 0
+                          ? '${s.displayName}  •  ${s.activitiesCompleted} ✓'
+                          : s.displayName,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+              ],
+              onChanged: onStudentChanged,
+            ),
+          const SizedBox(height: 16),
+          const _FieldLabel(
+              icon: Icons.layers_rounded, text: 'රාමුව • Framework'),
+          const SizedBox(height: 8),
+          _Dropdown<String>(
+            value: frameworkId,
+            hint: 'රාමුවක් තෝරන්න',
+            items: [
+              for (final f in frameworks)
+                DropdownMenuItem(
+                  value: f.id,
+                  child: Text(f.label, overflow: TextOverflow.ellipsis),
+                ),
+            ],
+            onChanged: onFrameworkChanged,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _FieldLabel extends StatelessWidget {
+  const _FieldLabel({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 18, color: _T.primary),
+        const SizedBox(width: 8),
+        Text(
+          text,
+          style: const TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w700,
+            color: _T.ink,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Dropdown<T> extends StatelessWidget {
+  const _Dropdown({
+    required this.value,
+    required this.hint,
+    required this.items,
+    required this.onChanged,
+  });
+
+  final T? value;
+  final String hint;
+  final List<DropdownMenuItem<T>> items;
+  final ValueChanged<T?> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(
+        color: _T.bg,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: _T.line),
+      ),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<T>(
+          value: value,
+          isExpanded: true,
+          hint: Text(hint,
+              style: const TextStyle(color: _T.inkSoft, fontSize: 14)),
+          icon: const Icon(Icons.keyboard_arrow_down_rounded,
+              color: _T.inkSoft),
+          borderRadius: BorderRadius.circular(14),
+          style: const TextStyle(
+              color: _T.ink, fontSize: 14.5, fontWeight: FontWeight.w600),
+          items: items,
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Child header ─────────────────────────────────────────────────────────────
+class _ChildHeader extends StatelessWidget {
+  const _ChildHeader({required this.analysis});
+
+  final ChildAnalysis analysis;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_T.primary, _T.primaryDark],
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: _T.primary.withValues(alpha: 0.25),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 26,
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            child: const Text('🧒', style: TextStyle(fontSize: 26)),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  analysis.childName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.18),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Text(
+                    analysis.frameworkLabel,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Column(
+            children: [
+              Text(
+                '${analysis.totalAchieved}/${analysis.totalActivities}',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              Text(
+                'done • සම්පූර්ණයි',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.85),
+                  fontSize: 10.5,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Summary (strengths / needs attention / not started) ──────────────────────
+class _SummarySection extends StatelessWidget {
+  const _SummarySection({required this.analysis});
+
+  final ChildAnalysis analysis;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (analysis.strengths.isNotEmpty) ...[
+          _ChipGroup(
+            title: 'Strengths • ශක්තීන්',
+            color: _T.primary,
+            labels: analysis.strengths.map((d) => d.label).toList(),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (analysis.needsAttention.isNotEmpty) ...[
+          _ChipGroup(
+            title: 'Needs attention • අවධානය යොමු කරන්න',
+            color: _T.accent,
+            labels: analysis.needsAttention.map((d) => d.label).toList(),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (analysis.noData.isNotEmpty)
+          _ChipGroup(
+            title: 'No data yet • දත්ත නැත',
+            color: _T.muted,
+            labels: analysis.noData.map((d) => d.label).toList(),
+          ),
+      ],
+    );
+  }
+}
+
+class _ChipGroup extends StatelessWidget {
+  const _ChipGroup({
+    required this.title,
+    required this.color,
+    required this.labels,
+  });
+
+  final String title;
+  final Color color;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: _T.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _T.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 10,
+                height: 10,
+                decoration:
+                    BoxDecoration(color: color, shape: BoxShape.circle),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                  color: _T.ink,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final l in labels)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.10),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: color.withValues(alpha: 0.35)),
+                  ),
+                  child: Text(
+                    l,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: color == _T.muted ? _T.inkSoft : _T.ink,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Domain card ──────────────────────────────────────────────────────────────
+class _DomainCard extends StatelessWidget {
+  const _DomainCard({required this.domain});
+
+  final DomainAnalysis domain;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = _statusColor(domain.statusLevel);
+    final hasDetail =
+        domain.strengths.isNotEmpty || domain.attention.isNotEmpty;
+
+    final header = Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  domain.label,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                    color: _T.ink,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 10),
+              _StatusChip(
+                  label: domain.statusLabel.si.isNotEmpty
+                      ? domain.statusLabel.si
+                      : domain.statusLabel.en,
+                  color: color),
+            ],
+          ),
+          const SizedBox(height: 12),
+          if (domain.hasData) ...[
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: domain.completionPercent / 100,
+                      minHeight: 8,
+                      backgroundColor: _T.line,
+                      valueColor: AlwaysStoppedAnimation(color),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  '${domain.achieved}/${domain.total}',
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: _T.inkSoft,
+                  ),
+                ),
+              ],
+            ),
+          ] else
+            const Text(
+              'No tracked activities yet • තවම ක්‍රියාකාරකම් නැත',
+              style: TextStyle(fontSize: 12.5, color: _T.muted),
+            ),
+        ],
+      ),
+    );
+
+    return Container(
+      decoration: BoxDecoration(
+        color: _T.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _T.line),
+      ),
+      child: hasDetail
+          ? Theme(
+              data: Theme.of(context)
+                  .copyWith(dividerColor: Colors.transparent),
+              child: ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                childrenPadding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                shape: const RoundedRectangleBorder(),
+                title: header,
+                children: [
+                  if (domain.strengths.isNotEmpty)
+                    _ActivityList(
+                      title: 'Done correctly • නිවැරදිව කළා',
+                      color: _T.primary,
+                      icon: Icons.check_circle_rounded,
+                      items: domain.strengths,
+                    ),
+                  if (domain.attention.isNotEmpty)
+                    _ActivityList(
+                      title: 'Needs attention • අවධානය යොමු කරන්න',
+                      color: _T.accent,
+                      icon: Icons.flag_rounded,
+                      items: domain.attention,
+                    ),
+                ],
+              ),
+            )
+          : header,
+    );
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  const _StatusChip({required this.label, required this.color});
+
+  final String label;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w800,
+          color: color,
+        ),
+      ),
+    );
+  }
+}
+
+class _ActivityList extends StatelessWidget {
+  const _ActivityList({
+    required this.title,
+    required this.color,
+    required this.icon,
+    required this.items,
+  });
+
+  final String title;
+  final Color color;
+  final IconData icon;
+  final List<ActivityItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 6, bottom: 6),
+          child: Text(
+            title,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w800,
+              color: color,
+            ),
+          ),
+        ),
+        for (final item in items)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(
+              children: [
+                Icon(icon, size: 16, color: color),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    item.title,
+                    style: const TextStyle(fontSize: 13, color: _T.ink),
+                  ),
+                ),
+                if (item.isAchieved && item.score > 0)
+                  Text(
+                    '⭐ ${item.score}',
+                    style: const TextStyle(fontSize: 12, color: _T.inkSoft),
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+// ── Small shared pieces ──────────────────────────────────────────────────────
+class _SectionLabel extends StatelessWidget {
+  const _SectionLabel({required this.label, required this.sinhala});
+
+  final String label;
+  final String sinhala;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 4),
+      child: Row(
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w800,
+              color: _T.ink,
+            ),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            sinhala,
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: _T.inkSoft,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _EmptyHint extends StatelessWidget {
+  const _EmptyHint({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String subtitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 56),
+      child: Column(
+        children: [
+          Icon(icon, size: 52, color: _T.muted),
+          const SizedBox(height: 14),
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: _T.ink,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            subtitle,
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 13, color: _T.inkSoft),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Banner extends StatelessWidget {
+  const _Banner({
+    required this.icon,
+    required this.color,
+    required this.message,
+    required this.onRetry,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String message;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: color.withValues(alpha: 0.3)),
+      ),
+      child: Column(
+        children: [
+          Icon(icon, color: color, size: 36),
+          const SizedBox(height: 10),
+          Text(message, textAlign: TextAlign.center),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh_rounded),
+            label: const Text('Retry • නැවත'),
+            style: FilledButton.styleFrom(backgroundColor: _T.primary),
+          ),
+        ],
+      ),
+    );
+  }
+}
