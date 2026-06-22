@@ -5,6 +5,7 @@ import '../models/health_module.dart';
 import '../models/health_activity.dart';
 import 'activity_player_screen.dart';
 import '../widgets/healthy_header_bar.dart';
+import '../../../core/localization/tr.dart';
 
 class ModuleDetailScreen extends StatefulWidget {
   final HealthModule module;
@@ -159,7 +160,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                           padding: const EdgeInsets.only(
                               left: 20, right: 20, top: 24, bottom: 8),
                           child: Text(
-                            'ක්‍රියාකාරකම්',
+                            tr(context, 'ක්‍රියාකාරකම්', ta: 'செயல்பாடுகள்', en: 'Activities'),
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -181,7 +182,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
                           child: Text(
-                            'ක්‍රියාකාරකම්',
+                            tr(context, 'ක්‍රියාකාරකම්', ta: 'செயல்பாடுகள்', en: 'Activities'),
                             style: TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
@@ -256,6 +257,25 @@ class _ActivityCardState extends State<_ActivityCard>
   void dispose() {
     _anim.dispose();
     super.dispose();
+  }
+
+  String _getActivityTitle(BuildContext context, HealthActivity activity) {
+    final langCode = Localizations.localeOf(context).languageCode;
+    String title = activity.title;
+    if (langCode == 'en') {
+      if (activity.gameData.containsKey('english') &&
+          activity.gameData['english'] is Map &&
+          activity.gameData['english'].containsKey('title')) {
+        title = activity.gameData['english']['title'] as String;
+      }
+    } else if (langCode == 'ta') {
+      if (activity.gameData.containsKey('tamil') &&
+          activity.gameData['tamil'] is Map &&
+          activity.gameData['tamil'].containsKey('title')) {
+        title = activity.gameData['tamil']['title'] as String;
+      }
+    }
+    return title;
   }
 
   @override
@@ -452,9 +472,13 @@ class _ActivityCardState extends State<_ActivityCard>
                       children: [
                         Expanded(
                           child: Text(
-                            widget.activity.title
+                            _getActivityTitle(context, widget.activity)
                                 .replaceAll('කතන්දරය: ', '')
                                 .replaceAll('ක්‍රියාකාරකම: ', '')
+                                .replaceAll('Story: ', '')
+                                .replaceAll('Activity: ', '')
+                                .replaceAll('கதை: ', '')
+                                .replaceAll('செயல்பாடு: ', '')
                                 .replaceAll('🐰', '')
                                 .replaceAll('🤢', '')
                                 .replaceAll('🧼', '')
