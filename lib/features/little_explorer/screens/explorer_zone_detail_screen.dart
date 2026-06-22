@@ -53,7 +53,14 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
   }
 
   Future<void> _playZoneIntroAudio() async {
-    if (AppLanguageScope.code != 'si') return;
+    final lang = AppLanguageScope.code;
+    if (lang == 'ta') {
+      final paths = widget.zone.taIntroAudioPaths;
+      if (paths.isEmpty) return;
+      await _playAudioSequence(paths);
+      return;
+    }
+    if (lang != 'si') return;
     final paths = widget.zone.siIntroAudioPaths;
     if (paths.isEmpty) return;
     await _playAudioSequence(paths);
@@ -129,7 +136,7 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
 
 // ── Zone Banner ───────────────────────────────────────────────────────────────
 
-class _ZoneBanner extends StatelessWidget {
+class _ZoneBanner extends StatefulWidget {
   const _ZoneBanner({
     required this.zone,
     required this.completed,
@@ -141,90 +148,216 @@ class _ZoneBanner extends StatelessWidget {
   final int total;
 
   @override
+  State<_ZoneBanner> createState() => _ZoneBannerState();
+}
+
+class _ZoneBannerState extends State<_ZoneBanner>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _float;
+
+  @override
+  void initState() {
+    super.initState();
+    _float = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final color = Color(zone.color);
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [color, _darken(color, 0.15)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(24),
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.7), width: 3),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.3),
-            blurRadius: 14,
-            offset: const Offset(0, 8),
+    final color = Color(widget.zone.color);
+    final allDone = widget.completed == widget.total && widget.total > 0;
+    return AnimatedBuilder(
+      animation: _float,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_float.value);
+        return Transform.translate(
+          offset: Offset(0, -2 * t),
+          child: child,
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              _lighten(color, 0.08),
+              color,
+              _darken(color, 0.15),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.2),
-              shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: allDone
+                ? const Color(0xFFFFD700).withValues(alpha: 0.8)
+                : Colors.white.withValues(alpha: 0.7),
+            width: 3.5,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: color.withValues(alpha: 0.35),
+              blurRadius: 18,
+              offset: const Offset(0, 10),
             ),
-            child: zone.imageAsset != null
-                ? ClipOval(
-                    child: Image.asset(
-                      zone.imageAsset!,
-                      width: 58,
-                      height: 58,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                : Text(zone.icon, style: const TextStyle(fontSize: 36)),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -4,
+              top: -6,
+              child: Text(
+                allDone ? '🌟' : '🦋',
+                style: TextStyle(fontSize: allDone ? 24 : 20),
+              ),
+            ),
+            Row(
               children: [
-                Text(
-                  zone.title.of(context),
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
-                    height: 1.15,
+                Container(
+                  width: 68,
+                  height: 68,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.22),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.4),
+                      width: 2.5,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.1),
+                        blurRadius: 8,
+                        offset: const Offset(0, 3),
+                      ),
+                    ],
                   ),
+                  child: widget.zone.imageAsset != null
+                      ? ClipOval(
+                          child: Image.asset(
+                            widget.zone.imageAsset!,
+                            width: 60,
+                            height: 60,
+                            fit: BoxFit.cover,
+                          ),
+                        )
+                      : Text(widget.zone.icon,
+                          style: const TextStyle(fontSize: 36)),
                 ),
-                const SizedBox(height: 10),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: total == 0 ? 0 : completed / total,
-                    minHeight: 8,
-                    backgroundColor: Colors.black.withValues(alpha: 0.16),
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(Colors.white),
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  '$completed / $total',
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.85),
-                    fontSize: 11,
-                    fontWeight: FontWeight.w800,
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.zone.title.of(context),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900,
+                          height: 1.15,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Stack(
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(10),
+                            child: LinearProgressIndicator(
+                              value: widget.total == 0
+                                  ? 0
+                                  : widget.completed / widget.total,
+                              minHeight: 10,
+                              backgroundColor:
+                                  Colors.black.withValues(alpha: 0.16),
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                allDone
+                                    ? const Color(0xFFFFD700)
+                                    : Colors.white,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            top: 0,
+                            left: 0,
+                            right: 0,
+                            height: 5,
+                            child: ClipRRect(
+                              borderRadius: const BorderRadius.vertical(
+                                  top: Radius.circular(10)),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.25),
+                                      Colors.white.withValues(alpha: 0.0),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      Row(
+                        children: [
+                          Text(
+                            '${widget.completed} / ${widget.total}',
+                            style: TextStyle(
+                              color: Colors.white.withValues(alpha: 0.9),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                          if (allDone) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFD700)
+                                    .withValues(alpha: 0.3),
+                                borderRadius: BorderRadius.circular(999),
+                              ),
+                              child: const Text(
+                                '⭐',
+                                style: TextStyle(fontSize: 11),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ],
                   ),
                 ),
               ],
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
+}
+
+Color _lighten(Color color, [double amount = 0.1]) {
+  final hsv = HSVColor.fromColor(color);
+  return hsv
+      .withValue((hsv.value + amount).clamp(0.0, 1.0))
+      .withSaturation((hsv.saturation - amount * 0.3).clamp(0.0, 1.0))
+      .toColor();
 }
 
 // ── Activity list ─────────────────────────────────────────────────────────────
@@ -334,6 +467,7 @@ class _AnimalCard extends StatefulWidget {
 class _AnimalCardState extends State<_AnimalCard> {
   VideoPlayerController? _thumbController;
   bool _ready = false;
+  bool _pressed = false;
 
   @override
   void initState() {
@@ -365,6 +499,9 @@ class _AnimalCardState extends State<_AnimalCard> {
     final completed = widget.activity.isCompleted;
 
     return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
       onTap: () async {
         await widget.onActivityOpen();
         if (!context.mounted) return;
@@ -380,123 +517,186 @@ class _AnimalCardState extends State<_AnimalCard> {
         );
         widget.onDone();
       },
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [color.withValues(alpha: 0.82), _darken(color, 0.18)],
-          ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: completed
-                ? Colors.white.withValues(alpha: 0.82)
-                : Colors.white.withValues(alpha: 0.62),
-            width: 3,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: color.withValues(alpha: 0.15),
-              blurRadius: 14,
-              offset: const Offset(0, 7),
+      child: AnimatedScale(
+        scale: _pressed ? 0.94 : 1.0,
+        duration: const Duration(milliseconds: 110),
+        curve: Curves.easeOut,
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                _lighten(color, 0.06),
+                color.withValues(alpha: 0.88),
+                _darken(color, 0.18),
+              ],
             ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: Container(
-                margin: const EdgeInsets.all(10),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(18),
-                ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(18),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      if (_ready && _thumbController != null)
-                        FittedBox(
-                          fit: BoxFit.cover,
-                          child: SizedBox(
-                            width: _thumbController!.value.size.width,
-                            height: _thumbController!.value.size.height,
-                            child: VideoPlayer(_thumbController!),
-                          ),
-                        )
-                      else
-                        Container(
-                          color: Colors.white.withValues(alpha: 0.14),
-                          child: const Center(
-                            child: CircularProgressIndicator(
-                              color: Colors.white,
-                              strokeWidth: 2,
-                            ),
-                          ),
-                        ),
-                      Center(
-                        child: Container(
-                          width: 44,
-                          height: 44,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.15),
-                                blurRadius: 8,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: completed
+                  ? const Color(0xFFFFD700).withValues(alpha: 0.75)
+                  : Colors.white.withValues(alpha: 0.65),
+              width: completed ? 3.5 : 3,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: color.withValues(alpha: 0.25),
+                blurRadius: 16,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Container(
+                      margin: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(20),
+                        child: Stack(
+                          fit: StackFit.expand,
+                          children: [
+                            if (_ready && _thumbController != null)
+                              FittedBox(
+                                fit: BoxFit.cover,
+                                child: SizedBox(
+                                  width: _thumbController!.value.size.width,
+                                  height: _thumbController!.value.size.height,
+                                  child: VideoPlayer(_thumbController!),
+                                ),
+                              )
+                            else
+                              Container(
+                                color: Colors.white.withValues(alpha: 0.14),
+                                child: const Center(
+                                  child: CircularProgressIndicator(
+                                    color: Colors.white,
+                                    strokeWidth: 2,
+                                  ),
+                                ),
                               ),
-                            ],
-                          ),
-                          child: Icon(
-                            Icons.play_arrow_rounded,
-                            color: color,
-                            size: 28,
-                          ),
+                            Center(
+                              child: Container(
+                                width: 48,
+                                height: 48,
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topCenter,
+                                    end: Alignment.bottomCenter,
+                                    colors: [
+                                      Colors.white.withValues(alpha: 0.95),
+                                      Colors.white.withValues(alpha: 0.85),
+                                    ],
+                                  ),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white.withValues(alpha: 0.5),
+                                    width: 2,
+                                  ),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.18),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ],
+                                ),
+                                child: Icon(
+                                  Icons.play_arrow_rounded,
+                                  color: color,
+                                  size: 30,
+                                ),
+                              ),
+                            ),
+                            if (completed)
+                              Positioned(
+                                top: 8,
+                                right: 8,
+                                child: Container(
+                                  width: 30,
+                                  height: 30,
+                                  decoration: BoxDecoration(
+                                    gradient: const LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        Color(0xFF66BB6A),
+                                        Color(0xFF43A047),
+                                      ],
+                                    ),
+                                    shape: BoxShape.circle,
+                                    border: Border.all(
+                                        color: Colors.white, width: 2.5),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.green
+                                            .withValues(alpha: 0.3),
+                                        blurRadius: 6,
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(Icons.check,
+                                      color: Colors.white, size: 16),
+                                ),
+                              ),
+                          ],
                         ),
                       ),
-                      if (completed)
-                        Positioned(
-                          top: 8,
-                          right: 8,
-                          child: Container(
-                            width: 28,
-                            height: 28,
-                            decoration: BoxDecoration(
-                              color: Colors.green,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
-                            ),
-                            child: const Icon(Icons.check,
-                                color: Colors.white, size: 16),
-                          ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 2, 10, 10),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        widget.activity.title.of(context),
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w900,
+                          color: Colors.white,
+                          height: 1.2,
                         ),
-                    ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 14,
+                child: ClipRRect(
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(24)),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.25),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  widget.activity.title.of(context),
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  softWrap: false,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
-                    height: 1.2,
-                  ),
-                ),
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -505,7 +705,7 @@ class _AnimalCardState extends State<_AnimalCard> {
 
 // ── Activity card (standard) ─────────────────────────────────────────────────
 
-class _ActivityCard extends StatelessWidget {
+class _ActivityCard extends StatefulWidget {
   const _ActivityCard({
     required this.activity,
     required this.zoneColor,
@@ -523,94 +723,183 @@ class _ActivityCard extends StatelessWidget {
   final VoidCallback onDone;
 
   @override
+  State<_ActivityCard> createState() => _ActivityCardState();
+}
+
+class _ActivityCardState extends State<_ActivityCard>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _enter;
+  bool _pressed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _enter = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 500),
+    );
+    Future.delayed(Duration(milliseconds: widget.activityIndex * 80), () {
+      if (mounted) _enter.forward();
+    });
+  }
+
+  @override
+  void dispose() {
+    _enter.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            zoneColor.withValues(alpha: 0.82),
-            _darken(zoneColor, 0.18),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border:
-            Border.all(color: Colors.white.withValues(alpha: 0.62), width: 3),
-        boxShadow: [
-          BoxShadow(
-            color: zoneColor.withValues(alpha: 0.28),
-            blurRadius: 16,
-            offset: const Offset(0, 8),
+    final completed = widget.activity.isCompleted;
+    final color = widget.zoneColor;
+    final hasImage = widget.activity.iconAsset != null;
+
+    return AnimatedBuilder(
+      animation: _enter,
+      builder: (context, child) {
+        final t = CurvedAnimation(parent: _enter, curve: Curves.easeOutBack);
+        return Opacity(
+          opacity: _enter.value.clamp(0.0, 1.0),
+          child: Transform.translate(
+            offset: Offset(0, 20 * (1.0 - t.value)),
+            child: Transform.scale(
+              scale: t.value.clamp(0.0, 1.0),
+              child: child,
+            ),
           ),
-        ],
-      ),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        );
+      },
+      child: GestureDetector(
+        onTapDown: (_) => setState(() => _pressed = true),
+        onTapUp: (_) => setState(() => _pressed = false),
+        onTapCancel: () => setState(() => _pressed = false),
         onTap: () async {
-          await onActivityOpen();
+          await widget.onActivityOpen();
           if (!context.mounted) return;
           await Navigator.of(context).push(
             MaterialPageRoute(
               builder: (_) => ExplorerActivityPlayerScreen(
-                activity: activity,
-                color: zoneColor,
-                activityIndex: activityIndex,
-                totalActivities: totalActivities,
+                activity: widget.activity,
+                color: widget.zoneColor,
+                activityIndex: widget.activityIndex,
+                totalActivities: widget.totalActivities,
               ),
             ),
           );
-          onDone();
+          widget.onDone();
         },
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          child: Row(
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: activity.isCompleted
-                      ? Colors.white.withValues(alpha: 0.9)
-                      : Colors.white.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: activity.isCompleted
-                        ? Colors.green.shade300
-                        : Colors.white.withValues(alpha: 0.3),
-                    width: 2,
+        child: AnimatedScale(
+          scale: _pressed ? 0.96 : 1.0,
+          duration: const Duration(milliseconds: 100),
+          child: Container(
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: completed
+                    ? const Color(0xFFFFD700).withValues(alpha: 0.5)
+                    : color.withValues(alpha: 0.18),
+                width: 2,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: color.withValues(alpha: 0.12),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: color.withValues(alpha: 0.15),
+                      width: 1.5,
+                    ),
+                  ),
+                  child: hasImage
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.asset(
+                            widget.activity.iconAsset!,
+                            fit: BoxFit.cover,
+                            width: 56,
+                            height: 56,
+                            errorBuilder: (_, __, ___) =>
+                                _buildFallbackIcon(color, completed),
+                          ),
+                        )
+                      : _buildFallbackIcon(color, completed),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.activity.title.of(context),
+                        style: TextStyle(
+                          fontSize: 14,
+                          height: 1.25,
+                          fontWeight: FontWeight.w800,
+                          color: _darken(color, 0.1),
+                        ),
+                      ),
+                      if (completed) ...[
+                        const SizedBox(height: 4),
+                        Row(
+                          children: [
+                            const Icon(Icons.check_circle_rounded,
+                                color: Color(0xFF4CAF50), size: 14),
+                            const SizedBox(width: 4),
+                            Text(
+                              'Completed',
+                              style: TextStyle(
+                                color: Colors.green.shade600,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                child: Icon(
-                  activity.isCompleted
-                      ? Icons.check_circle_rounded
-                      : _iconFor(activity.type),
-                  color: activity.isCompleted
-                      ? Colors.green.shade700
-                      : Colors.white,
-                  size: 26,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  activity.title.of(context),
-                  style: const TextStyle(
-                    fontSize: 15,
-                    height: 1.2,
-                    fontWeight: FontWeight.w900,
-                    color: Colors.white,
+                const SizedBox(width: 4),
+                Container(
+                  width: 34,
+                  height: 34,
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
                   ),
+                  child: Icon(Icons.play_arrow_rounded,
+                      color: color, size: 20),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Icon(Icons.chevron_right_rounded,
-                  color: Colors.white.withValues(alpha: 0.84)),
-            ],
+              ],
+            ),
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildFallbackIcon(Color color, bool completed) {
+    return Icon(
+      completed
+          ? Icons.check_circle_rounded
+          : _iconFor(widget.activity.type),
+      color: completed ? Colors.green.shade600 : color,
+      size: 28,
     );
   }
 

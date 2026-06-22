@@ -4,6 +4,7 @@ import '../../core/audio/audio_service.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import 'age_level_screen.dart';
+import 'home_meadow_screen.dart';
 
 /// Entry point for the merged BrightSteps **fine-motor** module.
 ///
@@ -14,8 +15,7 @@ import 'age_level_screen.dart';
 class FineMotorEntryScreen extends StatefulWidget {
   const FineMotorEntryScreen({super.key, this.languageCode});
 
-  /// The host app's active locale code (e.g. `si`, `ta`). `ta` maps to Tamil;
-  /// anything else falls back to the module's Sinhala-first default.
+  /// The host app's active locale code (e.g. `si`, `ta`, `en`).
   final String? languageCode;
 
   @override
@@ -28,8 +28,11 @@ class _FineMotorEntryScreenState extends State<FineMotorEntryScreen> {
   Future<void> _bootstrap() async {
     await ProgressRepository.instance.load();
     await AudioService.instance.init();
-    final language =
-        widget.languageCode == 'ta' ? AppLanguage.tamil : AppLanguage.sinhala;
+    final language = switch (widget.languageCode) {
+      'ta' => AppLanguage.tamil,
+      'en' => AppLanguage.english,
+      _ => AppLanguage.sinhala,
+    };
     if (ProgressRepository.instance.selectedLanguage != language) {
       await ProgressRepository.instance.setLanguage(language);
     }
@@ -46,7 +49,9 @@ class _FineMotorEntryScreenState extends State<FineMotorEntryScreen> {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return const AgeLevelScreen();
+        return ProgressRepository.instance.selectedAgeBand == null
+            ? const AgeLevelScreen()
+            : const HomeMeadowScreen();
       },
     );
   }

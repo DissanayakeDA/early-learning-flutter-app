@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../widgets/app_background.dart';
+import 'age_level_screen.dart';
 
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key});
@@ -30,9 +31,15 @@ class LanguageSelectionScreen extends StatelessWidget {
                   iconText: 'අ',
                   title: 'සිංහල',
                   subtitle: 'ආයුබෝවන්',
-                  onTap: () {
-                    ProgressRepository.instance.setLanguage(
+                  onTap: () async {
+                    await ProgressRepository.instance.setLanguage(
                       AppLanguage.sinhala,
+                    );
+                    if (!context.mounted) return;
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (_) => const AgeLevelScreen(),
+                      ),
                     );
                   },
                 ),
@@ -42,9 +49,15 @@ class LanguageSelectionScreen extends StatelessWidget {
                   iconText: 'த',
                   title: 'தமிழ்',
                   subtitle: 'வணக்கம்',
-                  onTap: () {
-                    ProgressRepository.instance.setLanguage(
+                  onTap: () async {
+                    await ProgressRepository.instance.setLanguage(
                       AppLanguage.tamil,
+                    );
+                    if (!context.mounted) return;
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (_) => const AgeLevelScreen(),
+                      ),
                     );
                   },
                 ),
@@ -54,9 +67,15 @@ class LanguageSelectionScreen extends StatelessWidget {
                   iconText: 'A',
                   title: 'English',
                   subtitle: 'Hello',
-                  onTap: () {
-                    ProgressRepository.instance.setLanguage(
+                  onTap: () async {
+                    await ProgressRepository.instance.setLanguage(
                       AppLanguage.english,
+                    );
+                    if (!context.mounted) return;
+                    Navigator.of(context).pushReplacement(
+                      MaterialPageRoute(
+                        builder: (_) => const AgeLevelScreen(),
+                      ),
                     );
                   },
                 ),
@@ -124,9 +143,7 @@ class _LanguageCard extends StatelessWidget {
                   ),
                 ),
               ),
-
               const SizedBox(width: 18),
-
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,9 +156,7 @@ class _LanguageCard extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
-
                     const SizedBox(height: 4),
-
                     Text(
                       subtitle,
                       style: const TextStyle(
@@ -153,7 +168,6 @@ class _LanguageCard extends StatelessWidget {
                   ],
                 ),
               ),
-
               Icon(
                 Icons.arrow_forward_rounded,
                 color: color,
@@ -166,5 +180,3 @@ class _LanguageCard extends StatelessWidget {
     );
   }
 }
-
-

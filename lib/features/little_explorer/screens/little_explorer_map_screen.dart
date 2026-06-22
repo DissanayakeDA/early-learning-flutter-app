@@ -98,14 +98,14 @@ class _ExplorerZoneGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final tileWidth = (constraints.maxWidth - 56) / 2;
-        final tileHeight = tileWidth / 0.84;
+        final tileHeight = tileWidth / 0.78;
         final rows = <Widget>[];
 
         for (int i = 0; i < zones.length; i += 2) {
           final first = _ZoneTile(
             zone: zones[i],
             phase: i * 0.45,
-            delayMs: i * 90,
+            delayMs: i * 120,
             onTap: () => _openZone(context, zones[i]),
           );
 
@@ -121,7 +121,7 @@ class _ExplorerZoneGrid extends StatelessWidget {
                     child: _ZoneTile(
                       zone: zones[i + 1],
                       phase: (i + 1) * 0.45,
-                      delayMs: (i + 1) * 90,
+                      delayMs: (i + 1) * 120,
                       onTap: () => _openZone(context, zones[i + 1]),
                     ),
                   ),
@@ -187,7 +187,12 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
 
   late final AnimationController _enter = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 520),
+    duration: const Duration(milliseconds: 600),
+  );
+
+  late final AnimationController _pulseGlow = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
   );
 
   bool _pressed = false;
@@ -198,12 +203,18 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
     Future.delayed(Duration(milliseconds: widget.delayMs), () {
       if (mounted) _enter.forward();
     });
+    final completedCount =
+        widget.zone.activities.where((a) => a.isCompleted).length;
+    if (completedCount < widget.zone.activities.length) {
+      _pulseGlow.repeat(reverse: true);
+    }
   }
 
   @override
   void dispose() {
     _float.dispose();
     _enter.dispose();
+    _pulseGlow.dispose();
     super.dispose();
   }
 
@@ -213,19 +224,39 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
     final completedCount =
         widget.zone.activities.where((a) => a.isCompleted).length;
     final totalCount = widget.zone.activities.length;
-    final enter = CurvedAnimation(parent: _enter, curve: Curves.easeOutBack);
+    final allDone = completedCount == totalCount;
+    final enter = CurvedAnimation(parent: _enter, curve: Curves.elasticOut);
 
     return AnimatedBuilder(
-      animation: Listenable.merge([_float, _enter]),
+      animation: Listenable.merge([_float, _enter, _pulseGlow]),
       builder: (context, child) {
         final t = Curves.easeInOut.transform(_float.value);
         final dy = math.sin((t + widget.phase) * math.pi * 2) * 4;
-        final scale = (_pressed ? 0.93 : 1.0) * enter.value.clamp(0.0, 1.0);
+        final scale = (_pressed ? 0.92 : 1.0) * enter.value.clamp(0.0, 1.0);
+        final glowT = _pulseGlow.value;
         return Opacity(
           opacity: _enter.value.clamp(0.0, 1.0),
           child: Transform.translate(
             offset: Offset(0, dy),
-            child: Transform.scale(scale: scale, child: child),
+            child: Transform.scale(
+              scale: scale,
+              child: Container(
+                decoration: allDone
+                    ? null
+                    : BoxDecoration(
+                        borderRadius: BorderRadius.circular(24),
+                        boxShadow: [
+                          BoxShadow(
+                            color:
+                                color.withValues(alpha: 0.15 + 0.15 * glowT),
+                            blurRadius: 12 + 8 * glowT,
+                            spreadRadius: 2 * glowT,
+                          ),
+                        ],
+                      ),
+                child: child,
+              ),
+            ),
           ),
         );
       },
@@ -239,98 +270,198 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [color.withValues(alpha: 0.84), _darken(color, 0.18)],
+              colors: [color, _darken(color, 0.15)],
             ),
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.65),
+              color: Colors.white.withValues(alpha: 0.6),
               width: 3,
             ),
             boxShadow: [
               BoxShadow(
-                color: _darken(color, 0.12).withValues(alpha: 0.42),
+                color: _darken(color, 0.15).withValues(alpha: 0.45),
                 blurRadius: 18,
                 offset: const Offset(0, 10),
               ),
             ],
           ),
-          child: Column(
+          child: Stack(
             children: [
-              Expanded(
-                child: Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ClipRRect(
+              Column(
+                children: [
+                  Expanded(
+                    child: Container(
+                      width: double.infinity,
+                      margin: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(18),
-                        child: widget.zone.imageAsset != null
-                            ? Image.asset(
-                                widget.zone.imageAsset!,
-                                fit: BoxFit.cover,
-                              )
-                            : Center(
-                                child: Text(
-                                  widget.zone.icon,
-                                  style: const TextStyle(fontSize: 48),
-                                ),
-                              ),
                       ),
-                      Positioned(
-                        top: 8,
-                        right: 8,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 4,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(18),
+                            child: widget.zone.imageAsset != null
+                                ? Image.asset(
+                                    widget.zone.imageAsset!,
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                    height: double.infinity,
+                                    errorBuilder: (_, __, ___) => Center(
+                                      child: Text(
+                                        widget.zone.icon,
+                                        style: const TextStyle(fontSize: 48),
+                                      ),
+                                    ),
+                                  )
+                                : Center(
+                                    child: Text(
+                                      widget.zone.icon,
+                                      style: const TextStyle(fontSize: 48),
+                                    ),
+                                  ),
                           ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            borderRadius: BorderRadius.circular(999),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.play_circle_outline_rounded,
-                                size: 13,
-                                color: _darken(color, 0.12),
+                          Positioned(
+                            top: 8,
+                            right: 8,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 9,
+                                vertical: 5,
                               ),
-                              const SizedBox(width: 3),
-                              Text(
-                                '$completedCount/$totalCount',
-                                style: TextStyle(
-                                  color: _darken(color, 0.12),
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
+                              decoration: BoxDecoration(
+                                color: allDone
+                                    ? Colors.green.shade50
+                                        .withValues(alpha: 0.95)
+                                    : Colors.white.withValues(alpha: 0.92),
+                                borderRadius: BorderRadius.circular(999),
+                                border: Border.all(
+                                  color: allDone
+                                      ? Colors.green.shade300
+                                      : Colors.white.withValues(alpha: 0.5),
+                                  width: 1.5,
                                 ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: Colors.black.withValues(alpha: 0.1),
+                                    blurRadius: 6,
+                                    offset: const Offset(0, 2),
+                                  ),
+                                ],
                               ),
-                            ],
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    allDone
+                                        ? Icons.check_circle_rounded
+                                        : Icons.play_circle_outline_rounded,
+                                    size: 14,
+                                    color: allDone
+                                        ? Colors.green.shade600
+                                        : _darken(color, 0.12),
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    '$completedCount/$totalCount',
+                                    style: TextStyle(
+                                      color: allDone
+                                          ? Colors.green.shade700
+                                          : _darken(color, 0.12),
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w900,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          if (allDone)
+                            Positioned(
+                              top: 8,
+                              left: 8,
+                              child: Container(
+                                width: 28,
+                                height: 28,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFD700),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                      color: Colors.white, width: 2),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFFFFD700)
+                                          .withValues(alpha: 0.4),
+                                      blurRadius: 8,
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(Icons.star_rounded,
+                                    color: Colors.white, size: 16),
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 2, 10, 10),
+                    child: Column(
+                      children: [
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(
+                            widget.zone.title.of(context),
+                            maxLines: 1,
+                            softWrap: false,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
+                              height: 1.1,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 6),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: LinearProgressIndicator(
+                            value:
+                                totalCount == 0 ? 0 : completedCount / totalCount,
+                            minHeight: 5,
+                            backgroundColor:
+                                Colors.white.withValues(alpha: 0.25),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              allDone
+                                  ? const Color(0xFFFFD700)
+                                  : Colors.white.withValues(alpha: 0.9),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ],
               ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10, 0, 10, 12),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    widget.zone.title.of(context),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      height: 1.1,
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                height: 14,
+                child: ClipRRect(
+                  borderRadius:
+                      const BorderRadius.vertical(top: Radius.circular(24)),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.28),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -347,3 +478,4 @@ Color _darken(Color color, [double amount = 0.2]) {
   final hsv = HSVColor.fromColor(color);
   return hsv.withValue((hsv.value - amount).clamp(0.0, 1.0)).toColor();
 }
+
