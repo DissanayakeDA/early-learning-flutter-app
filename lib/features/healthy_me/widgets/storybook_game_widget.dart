@@ -273,17 +273,24 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     }
   }
 
+  bool _isAutoTransitioning = false;
+
   void _handleVideoCompleted() async {
-    if (!mounted) return;
-    if (_showingChoiceVideo) {
-      setState(() {
-        _showingChoiceVideo = false;
-      });
-      
+    if (!mounted || _isAutoTransitioning) return;
+
+    // Case 1: A choice video or choice audio finished playing
+    if (_showingChoiceVideo || _selectedChoiceIndex != null) {
       if (_isCorrectChoice == true) {
-        widget.onCompleted();
-      } else {
         setState(() {
+          _isAutoTransitioning = true;
+        });
+        // Wait a short moment so the user sees the feedback
+        await Future.delayed(const Duration(milliseconds: 1500));
+        if (!mounted) return;
+        widget.onCompleted();
+      } else if (_isCorrectChoice == false) {
+        setState(() {
+          _showingChoiceVideo = false;
           _selectedChoiceIndex = null;
           _isCorrectChoice = null;
           _feedbackText = '';
@@ -291,6 +298,31 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
           _isProcessingChoice = false;
         });
         await _playPageAudio(_currentPageIndex);
+      }
+    }
+    // Case 2: Main page narration finished playing
+    else {
+      final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
+      final currentPage = pages[_currentPageIndex];
+      final hasChoices = currentPage['choices'] != null;
+
+      if (!hasChoices) {
+        // If this page has no choices, we automatically go to the next page or finish
+        final isLastPage = _currentPageIndex == pages.length - 1;
+
+        setState(() {
+          _isAutoTransitioning = true;
+        });
+
+        // Wait a short moment (e.g. 1.8 seconds) so the page transition doesn't feel abrupt
+        await Future.delayed(const Duration(milliseconds: 1800));
+        if (!mounted) return;
+
+        if (isLastPage) {
+          widget.onCompleted();
+        } else {
+          _changePage(1);
+        }
       }
     }
   }
@@ -683,7 +715,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                               SizedBox(
                                 height: 90,
                                 child: Image.asset(
-                                  'assets/images/THEME/baby_scratching_head.png',
+                                  'assets/images/baby_scratching_head.png',
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -737,7 +769,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                               SizedBox(
                                 height: 90,
                                 child: Image.asset(
-                                  'assets/images/THEME/baby_proud.png',
+                                  'assets/images/baby_proud.png',
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -861,6 +893,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       _cancelIdleTimer();
       setState(() {
         _currentPageIndex = newIndex;
+        _isAutoTransitioning = false;
         _isPlayingAudio = false;
         _audioProgress = 0.0;
         _selectedChoiceIndex = null;

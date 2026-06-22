@@ -114,7 +114,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
           // Background image
           Positioned.fill(
             child: Image.asset(
-              widget.module.background ?? 'assets/images/THEME/avurudu_map_bg.jpg',
+              widget.module.background ?? 'assets/images/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(color: colors.scaffoldBg);
@@ -436,9 +436,54 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   }
 
   String _getImagePathForActivity(String id) {
-    if (id.startsWith('avurudu_') || id.startsWith('eid_') || id.startsWith('vesak_') || id.startsWith('christmas_') || id.startsWith('deepawali_')) {
+    if (id.startsWith('deepawali_')) {
       return '';
     }
+
+    if (id.startsWith('christmas_')) {
+      switch (id) {
+        case 'christmas_counting': return 'assets/icons/theme/Christmas/christmas_counting.png';
+        case 'christmas_sorting': return 'assets/icons/theme/Christmas/christmas_sorting.png';
+        case 'christmas_finding': return 'assets/icons/theme/Christmas/christmas_finding.png';
+        case 'christmas_drawing': return 'assets/icons/theme/Christmas/christmas_drawing.png';
+        case 'christmas_pattern': return 'assets/icons/theme/Christmas/christmas_pattern.png';
+        case 'christmas_shadow': return 'assets/icons/theme/Christmas/christmas_shadow.png';
+        case 'christmas_memory': return 'assets/icons/theme/Christmas/christmas_memory.png';
+        case 'christmas_size': return ''; // Missing, waiting for quota
+        default: return '';
+      }
+    }
+
+    // Eid Icons
+    if (id.startsWith('eid_')) {
+      switch (id) {
+        case 'eid_charity': return 'assets/icons/theme/Eid/eid_charity.png';
+        case 'eid_deeds': return 'assets/icons/theme/Eid/eid_deeds.png';
+        case 'eid_drawing': return 'assets/icons/theme/Eid/eid_drawing.png';
+        case 'eid_iftar': return 'assets/icons/theme/Eid/eid_iftar.png';
+        case 'eid_memory': return 'assets/icons/theme/Eid/eid_memory.png';
+        case 'eid_moon': return 'assets/icons/theme/Eid/eid_moon.png';
+        case 'eid_mosque': return 'assets/icons/theme/Eid/eid_mosque.png';
+        case 'eid_shadow': return 'assets/icons/theme/Eid/eid_shadow.png';
+        default: return '';
+      }
+    }
+
+    // Vesak Icons
+    if (id.startsWith('vesak_')) {
+      switch (id) {
+        case 'vesak_counting': return 'assets/icons/theme/Vesak/vesak_counting.png';
+        case 'vesak_finding': return 'assets/icons/theme/Vesak/vesak_finding.png';
+        case 'vesak_listening': return 'assets/icons/theme/Vesak/vesak_listening.png';
+        case 'vesak_pattern': return 'assets/icons/theme/Vesak/vesak_pattern.png';
+        case 'vesak_shadow': return 'assets/icons/theme/Vesak/vesak_shadow.png';
+        case 'vesak_size': return 'assets/icons/theme/Vesak/vesak_size.png';
+        case 'vesak_memory': return 'assets/icons/theme/Vesak/vesak_memory.png';
+        case 'vesak_sharing': return 'assets/icons/theme/Vesak/vesak_sharing.png';
+        default: return '';
+      }
+    }
+
     switch (id) {
       case 'avurudu_koha':
         return 'assets/images/avurudu_koha.png';

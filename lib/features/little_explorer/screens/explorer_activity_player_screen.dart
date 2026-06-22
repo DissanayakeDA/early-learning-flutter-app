@@ -2692,7 +2692,7 @@ class _CompletionOverlay extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Image.asset(
-                  'assets/images/THEME/baby_proud.png',
+                  'assets/images/baby_proud.png',
                   width: 110,
                   height: 110,
                   fit: BoxFit.contain,

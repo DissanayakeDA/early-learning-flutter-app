@@ -55,7 +55,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       'options': [2, 3, 4, 5],
     },
     {
-      'imagePath': 'assets/images/THEME/aluwa.png',
+      'imagePath': 'assets/images/aluwa.png',
       'label': 'අළුවා',
       'count': 2,
       'options': [1, 2, 3, 4],
