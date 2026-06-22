@@ -13,7 +13,7 @@ import '../admin/content_admin_screen.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../chat/presentation/screens/chat_list_screen.dart';
-import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../fine_motor/presentation/screens/letter_practice_entry_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../pre_reading/presentation/screens/pre_reading_entry_screen.dart';
 import '../fine_motor/presentation/screens/fine_motor_entry_screen.dart';
@@ -220,8 +220,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onStories: () =>
                             _open(const StoryLibraryScreen(), landscape: true),
                         onLetters: () => _open(
-                          const LetterPracticeScreen(
-                              initialLetterId: 'a_ayanna'),
+                          LetterPracticeEntryScreen(
+                            languageCode:
+                                Localizations.localeOf(context).languageCode,
+                          ),
                           landscape: false,
                         ),
                         onMaths: () => _open(
