@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/constants/activity_videos.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
@@ -18,14 +19,16 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (_shown || L.isTamil) return;
+    if (_shown) return;
 
-    final videoAsset = ActivityVideos.byActivityId[widget.activityId];
+    final videoAsset = ActivityVideos.assetFor(widget.activityId, L.language);
     if (videoAsset == null) return;
 
     _shown = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _openVideo(videoAsset);
+      if (mounted) {
+        _openVideo(videoAsset);
+      }
     });
   }
 
@@ -35,8 +38,15 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
     try {
       await controller.initialize();
       await controller.setLooping(true);
-      await controller.setVolume(0);
+      await controller.setVolume((L.isTamil || L.isEnglish) ? 0.0 : 1.0);
       await controller.play();
+
+      if (!mounted) return;
+
+      await SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.landscapeLeft,
+        DeviceOrientation.landscapeRight,
+      ]);
 
       if (!mounted) return;
 
@@ -45,48 +55,32 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
         barrierDismissible: true,
         builder: (dialogContext) {
           return Dialog(
-            backgroundColor: Colors.transparent,
-            insetPadding: const EdgeInsets.all(16),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(30),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, 10)),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(22),
-                      child: AspectRatio(
-                        aspectRatio: controller.value.aspectRatio == 0 ? 9 / 16 : controller.value.aspectRatio,
-                        child: VideoPlayer(controller),
+            backgroundColor: Colors.black,
+            insetPadding: const EdgeInsets.all(8),
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AspectRatio(
+                  aspectRatio: controller.value.aspectRatio == 0 ? 16 / 9 : controller.value.aspectRatio,
+                  child: VideoPlayer(controller),
+                ),
+                Positioned(
+                  right: 8,
+                  top: 8,
+                  child: Material(
+                    color: const Color(0xAA000000),
+                    shape: const CircleBorder(),
+                    child: InkWell(
+                      customBorder: const CircleBorder(),
+                      onTap: () => Navigator.of(dialogContext).pop(),
+                      child: const Padding(
+                        padding: EdgeInsets.all(10),
+                        child: Icon(Icons.close_rounded, color: Colors.white, size: 28),
                       ),
                     ),
                   ),
-                  Positioned(
-                    right: -8,
-                    top: -8,
-                    child: Material(
-                      color: const Color(0xFFFF6B6B),
-                      shape: const CircleBorder(),
-                      child: InkWell(
-                        customBorder: const CircleBorder(),
-                        onTap: () => Navigator.of(dialogContext).pop(),
-                        child: const Padding(
-                          padding: EdgeInsets.all(10),
-                          child: Icon(Icons.close_rounded, color: Colors.white, size: 28),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           );
         },
@@ -94,6 +88,10 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
     } catch (_) {
       // If a popup video cannot be loaded, the activity should continue normally.
     } finally {
+      await SystemChrome.setPreferredOrientations(const [
+        DeviceOrientation.portraitUp,
+        DeviceOrientation.portraitDown,
+      ]);
       await controller.dispose();
     }
   }

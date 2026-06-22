@@ -438,7 +438,7 @@ final List<ThemeModule> themesData = [
     title: 'Christmas',
     sinhalaTitle: 'නත්තල් තරු ගමන',
     icon: 'assets/images/background/christmas_cover.png',
-    background: 'assets/images/christmas_map_bg.png',
+    background: 'assets/images/covers_and_bgs/christmas_map_bg.png',
     description: 'සෙල්ලම් කරමින් නත්තල් සතුට ඉගෙන ගනිමු',
     englishDescription: "Let's play and learn the joy of Christmas.",
     activities: [
@@ -562,7 +562,7 @@ final List<ThemeModule> themesData = [
     title: 'Deepawali',
     sinhalaTitle: 'දීපාවලි',
     icon: 'assets/images/background/deepavali_cover.png',
-    background: 'assets/images/deepawali_map_bg.png',
+    background: 'assets/images/covers_and_bgs/deepawali_map_bg.png',
     description: 'දීපාවලි සතුටින් ඉගෙන ගනිමු.',
     activities: [
       ThemeActivity(

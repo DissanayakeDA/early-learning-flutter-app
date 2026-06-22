@@ -34,7 +34,6 @@ class PartSelectionScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final language = EvidenceService.instance.selectedLanguage ?? AppLanguage.sinhala;
     return GradientScaffold(
       backgroundAsset: ImgAssets.uiMeadowOpen,
       darkScrim: .10,
@@ -54,27 +53,6 @@ class PartSelectionScreen extends StatelessWidget {
                 ),
               ),
             ],
-          ),
-          const SizedBox(height: 14),
-          FrostedCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                const Icon(Icons.translate_rounded, color: AppColors.berry),
-                const SizedBox(width: 8),
-                Text(
-                  language == AppLanguage.tamil ? 'தமிழ்' : 'සිංහල',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppColors.ink),
-                ),
-                const SizedBox(width: 12),
-                TextButton.icon(
-                  onPressed: () => EvidenceService.instance.resetOnboarding(),
-                  icon: const Icon(Icons.edit_rounded),
-                  label: Text(L.pick('වෙනස් කරන්න', 'மாற்றவும்')),
-                ),
-              ],
-            ),
           ),
           const SizedBox(height: 18),
           _PartCard(
