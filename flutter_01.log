@@ -1,0 +1,86 @@
+Flutter crash report.
+Please report a bug at https://github.com/flutter/flutter/issues.
+
+## command
+
+flutter run
+
+## exception
+
+OutOfMemoryError: Out of Memory
+
+```
+#0      new Uint8List (dart:typed_data-patch/typed_data_patch.dart:2403:3)
+#1      Uint8Buffer._createBuffer (package:typed_data/src/typed_buffer.dart:322:40)
+#2      TypedDataBuffer._createBiggerBuffer (package:typed_data/src/typed_buffer.dart:253:12)
+#3      TypedDataBuffer._ensureCapacity (package:typed_data/src/typed_buffer.dart:235:21)
+#4      TypedDataBuffer._insertKnownLength (package:typed_data/src/typed_buffer.dart:203:5)
+#5      TypedDataBuffer._addAll (package:typed_data/src/typed_buffer.dart:180:7)
+#6      TypedDataBuffer.addAll (package:typed_data/src/typed_buffer.dart:85:5)
+#7      HashSink.add (package:crypto/src/hash_sink.dart:79:18)
+#8      _ByteAdapterSink.add (dart:convert/byte_conversion.dart:50:11)
+#9      Hash.convert (package:crypto/src/hash.dart:28:15)
+#10     _calculateSha (package:flutter_tools/src/android/gradle.dart:1058:20)
+#11     AndroidGradleBuilder.buildGradleApp (package:flutter_tools/src/android/gradle.dart:645:36)
+#12     _rootRunUnary (dart:async/zone.dart:1538:47)
+#13     Future._propagateToListeners.handleValueCallback (dart:async/future_impl.dart:948:45)
+#14     Future._propagateToListeners (dart:async/future_impl.dart:977:13)
+#15     _rootRunUnary (dart:async/zone.dart:1538:47)
+#16     Future._propagateToListeners.handleValueCallback (dart:async/future_impl.dart:948:45)
+#17     Future._propagateToListeners (dart:async/future_impl.dart:977:13)
+#18     Future._asyncCompleteWithValue.<anonymous closure> (dart:async/future_impl.dart:804:7)
+#19     _rootRun (dart:async/zone.dart:1525:13)
+#20     _CustomZone.runGuarded (dart:async/zone.dart:1321:7)
+#21     _CustomZone.bindCallbackGuarded.<anonymous closure> (dart:async/zone.dart:1362:23)
+#22     _startMicrotaskLoop (dart:async/schedule_microtask.dart:49:5)
+#23     _RawReceivePort._handleMessage (dart:isolate-patch/isolate_patch.dart:194:5)
+```
+
+## flutter doctor
+
+```
+[32m[✓][39m Flutter (Channel stable, 3.38.9, on Microsoft Windows [Version 10.0.26200.8655], locale en-US)
+    [537ms]
+    [32m•[39m Flutter version 3.38.9 on channel stable at D:\flutter
+    [32m•[39m Upstream repository https://github.com/flutter/flutter.git
+    [32m•[39m Framework revision 67323de285 (5 months ago), 2026-01-28 13:43:12 -0800
+    [32m•[39m Engine revision 587c18f873
+    [32m•[39m Dart version 3.10.8
+    [32m•[39m DevTools version 2.51.1
+    [32m•[39m Feature flags: enable-web, enable-linux-desktop, enable-macos-desktop,
+      enable-windows-desktop, enable-android, enable-ios, cli-animations, enable-native-assets,
+      omit-legacy-version-file, enable-lldb-debugging
+
+[32m[✓][39m Windows Version (11 Home 64-bit, 25H2, 2009) [5.2s]
+
+[32m[✓][39m Android toolchain - develop for Android devices (Android SDK version 36.1.0) [8.4s]
+    [32m•[39m Android SDK at C:\Users\chani\AppData\Local\Android\sdk
+    [32m•[39m Emulator version 35.5.10.0 (build_id 13402964) (CL:N/A)
+    [32m•[39m Platform android-36, build-tools 36.1.0
+    [32m•[39m Java binary at: C:\Program Files\Android\Android Studio\jbr\bin\java
+      This is the JDK bundled with the latest Android Studio installation on this machine.
+      To manually set the JDK path, use: `flutter config --jdk-dir="path/to/jdk"`.
+    [32m•[39m Java version OpenJDK Runtime Environment (build 21.0.6+-13391695-b895.109)
+    [32m•[39m All Android licenses accepted.
+
+[32m[✓][39m Chrome - develop for the web [190ms]
+    [32m•[39m Chrome at C:\Program Files\Google\Chrome\Application\chrome.exe
+
+[32m[✓][39m Visual Studio - develop Windows apps (Visual Studio Community 2022 17.10.5) [188ms]
+    [32m•[39m Visual Studio at C:\Program Files\Microsoft Visual Studio\2022\Community
+    [32m•[39m Visual Studio Community 2022 version 17.10.35122.118
+    [32m•[39m Windows 10 SDK version 10.0.22621.0
+
+[32m[✓][39m Connected device (4 available) [1,028ms]
+    [32m•[39m sdk gphone64 x86 64 (mobile) • emulator-5554 • android-x64    • Android 16 (API 36)
+      (emulator)
+    [32m•[39m Windows (desktop)            • windows       • windows-x64    • Microsoft Windows [Version
+      10.0.26200.8655]
+    [32m•[39m Chrome (web)                 • chrome        • web-javascript • Google Chrome 149.0.7827.155
+    [32m•[39m Edge (web)                   • edge          • web-javascript • Microsoft Edge 149.0.4022.80
+
+[32m[✓][39m Network resources [1,512ms]
+    [32m•[39m All expected network resources are available.
+
+[32m•[39m No issues found!
+```

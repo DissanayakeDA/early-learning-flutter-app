@@ -54,17 +54,17 @@ flutter:
     - assets/images/icons/on_board/
     - assets/title-audio/sinhala/
     - assets/title-audio/tamil/
-    - assets/images/math-func/
-    - assets/images/math-func/animals/
-    - assets/images/math-func/videos/
-    - assets/images/math-func/videos/tamil/
-    - assets/images/math-func/videos/englsih/
-    - assets/images/math-func/audio/
-    - assets/images/math-func/audio/dub/
-    - assets/images/math-func/audio-tamil/activities/
-    - assets/images/math-func/audio-tamil/feelings/
-    - assets/images/math-func/audio-tamil/feelings/feelings/
-    - assets/images/math-func/audio-tamil/feelings/friends-art/
+    # - assets/images/math-func/
+    # - assets/images/math-func/animals/
+    # - assets/images/math-func/videos/
+    # - assets/images/math-func/videos/tamil/
+    # - assets/images/math-func/videos/englsih/
+    # - assets/images/math-func/audio/
+    # - assets/images/math-func/audio/dub/
+    # - assets/images/math-func/audio-tamil/activities/
+    # - assets/images/math-func/audio-tamil/feelings/
+    # - assets/images/math-func/audio-tamil/feelings/feelings/
+    # - assets/images/math-func/audio-tamil/feelings/friends-art/
     - assets/images/story_01/
     - assets/images/story_02/
     - assets/images/story_03/
@@ -74,73 +74,73 @@ flutter:
     - assets/images/story_07/
     - assets/images/story_08/
     - assets/images/story_09/
-    - assets/images/hurt-animals/
-    - assets/images/hurt-animals/tamil/
-    - assets/images/hurt-animals/english/
+    # - assets/images/hurt-animals/
+    # - assets/images/hurt-animals/tamil/
+    # - assets/images/hurt-animals/english/
     - assets/icons/
     - assets/icons/healthy_me/
-    - assets/audio/
-    - assets/audio/tamil/
-    - assets/audio/themes/
-    - assets/audio/themes/tamil/
-    - assets/audio/story_01/
-    - assets/audio/story_01/sinhala/
-    - assets/audio/story_01/tamil/
-    - assets/audio/story_02/
-    - assets/audio/story_02/sinhala/
-    - assets/audio/story_02/tamil/
-    - assets/audio/story_03/
-    - assets/audio/story_03/sinhala/
-    - assets/audio/story_03/tamil/
-    - assets/audio/story_04/
-    - assets/audio/story_04/sinhala/
-    - assets/audio/story_04/tamil/
-    - assets/audio/story_05/
-    - assets/audio/story_05/sinhala/
-    - assets/audio/story_05/tamil/
-    - assets/audio/story_06/
-    - assets/audio/story_06/sinhala/
-    - assets/audio/story_06/tamil/
-    - assets/audio/story_07/
-    - assets/audio/story_07/sinhala/
-    - assets/audio/story_07/tamil/
-    - assets/audio/story_08/
-    - assets/audio/story_08/sinhala/
-    - assets/audio/story_08/tamil/
-    - assets/audio/story_09/
-    - assets/audio/story_09/sinhala/
-    - assets/audio/story_09/tamil/
+    # - assets/audio/
+    # - assets/audio/tamil/
+    # - assets/audio/themes/
+    # - assets/audio/themes/tamil/
+    # - assets/audio/story_01/
+    # - assets/audio/story_01/sinhala/
+    # - assets/audio/story_01/tamil/
+    # - assets/audio/story_02/
+    # - assets/audio/story_02/sinhala/
+    # - assets/audio/story_02/tamil/
+    # - assets/audio/story_03/
+    # - assets/audio/story_03/sinhala/
+    # - assets/audio/story_03/tamil/
+    # - assets/audio/story_04/
+    # - assets/audio/story_04/sinhala/
+    # - assets/audio/story_04/tamil/
+    # - assets/audio/story_05/
+    # - assets/audio/story_05/sinhala/
+    # - assets/audio/story_05/tamil/
+    # - assets/audio/story_06/
+    # - assets/audio/story_06/sinhala/
+    # - assets/audio/story_06/tamil/
+    # - assets/audio/story_07/
+    # - assets/audio/story_07/sinhala/
+    # - assets/audio/story_07/tamil/
+    # - assets/audio/story_08/
+    # - assets/audio/story_08/sinhala/
+    # - assets/audio/story_08/tamil/
+    # - assets/audio/story_09/
+    # - assets/audio/story_09/sinhala/
+    # - assets/audio/story_09/tamil/
     - assets/lottie/
     - assets/fonts/
     - assets/placeholders/
     - assets/letters/sinhala_letters.json
-    - assets/videos/
-    - assets/videos/storybook/handwash_storybook/
-    - assets/videos/storybook/handwash_dirty_hands_storybook/
-    - assets/videos/storybook/brush_teeth_storybook/
-    - assets/videos/storybook/brush_teeth_dentist_storybook/
-    - assets/videos/storybook/handwash_steps_sequence/
-    - assets/videos/good_habits/
-    - assets/videos/good_habits/tamil/
-    - assets/videos/good_habits/english/
-    - assets/videos/story_01/
-    - assets/videos/story_02/
-    - assets/videos/story_03/
-    - assets/videos/story_04/
-    - assets/videos/story_05/
-    - assets/videos/story_06/
-    - assets/videos/story_07/
-    - assets/videos/story_08/
-    - assets/videos/story_09/
-    - assets/videos/explorer/leaf_living_sort/
-    - assets/videos/explorer/plant_needs/
-    - assets/videos/explorer/weather_watcher/
-    - assets/videos/explorer/water_explorer/
-    - assets/videos/explorer/shadow_light/
-    - assets/videos/explorer/natural_or_made/
-    - assets/videos/explorer/community_helpers/
-    - assets/videos/explorer/mosquito_detective/
-    - assets/videos/explorer/build_bridge/
+    # - assets/videos/
+    # - assets/videos/storybook/handwash_storybook/
+    # - assets/videos/storybook/handwash_dirty_hands_storybook/
+    # - assets/videos/storybook/brush_teeth_storybook/
+    # - assets/videos/storybook/brush_teeth_dentist_storybook/
+    # - assets/videos/storybook/handwash_steps_sequence/
+    # - assets/videos/good_habits/
+    # - assets/videos/good_habits/tamil/
+    # - assets/videos/good_habits/english/
+    # - assets/videos/story_01/
+    # - assets/videos/story_02/
+    # - assets/videos/story_03/
+    # - assets/videos/story_04/
+    # - assets/videos/story_05/
+    # - assets/videos/story_06/
+    # - assets/videos/story_07/
+    # - assets/videos/story_08/
+    # - assets/videos/story_09/
+    # - assets/videos/explorer/leaf_living_sort/
+    # - assets/videos/explorer/plant_needs/
+    # - assets/videos/explorer/weather_watcher/
+    # - assets/videos/explorer/water_explorer/
+    # - assets/videos/explorer/shadow_light/
+    # - assets/videos/explorer/natural_or_made/
+    # - assets/videos/explorer/community_helpers/
+    # - assets/videos/explorer/mosquito_detective/
+    # - assets/videos/explorer/build_bridge/
     # ── Merged pre_reading + fine_motor (BrightSteps) module assets ──
     - assets/data/
     - assets/letters/
@@ -162,4 +162,4 @@ flutter:
     - assets/images/stories/story_02/
     - assets/images/stories/story_03/
     - assets/images/vehicles/
-    - assets/videos/popups/sinhala/
+    # - assets/videos/popups/sinhala/
