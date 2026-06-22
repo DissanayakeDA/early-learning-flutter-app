@@ -219,7 +219,6 @@ import 'package:early_learning_flutter_app/features/pre_reading/data/repositorie
 import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/home_meadow_screen.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/language_selection_screen.dart';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -244,15 +243,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
   }
 
   Future<void> _backToLanguage() async {
-    await EvidenceService.instance.resetOnboarding();
-
-    if (!mounted) return;
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => const LanguageSelectionScreen(),
-      ),
-    );
+    Navigator.of(context).pop();
   }
 
   @override

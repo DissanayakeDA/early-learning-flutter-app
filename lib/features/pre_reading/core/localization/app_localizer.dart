@@ -15,7 +15,10 @@ class L {
   }
 
   static String v(String text) {
-    if (isTamil) return _ta[text] ?? text;
+    if (isTamil) {
+      final englishKey = _siInverse[text] ?? text;
+      return _ta[englishKey] ?? _ta[text] ?? text;
+    }
     if (isEnglish) return _en[text] ?? _siInverse[text] ?? text;
     return _si[text] ?? text;
   }

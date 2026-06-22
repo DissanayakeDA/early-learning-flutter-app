@@ -52,6 +52,10 @@
   "tileAdventureSubtitle": "World",
   "tileExplorerTitle": "Little Explorer",
   "tileExplorerSubtitle": "Nature & STEAM",
+  "tilePreReadingTitle": "Pre-Reading",
+  "tilePreReadingSubtitle": "Sounds • Pictures • Stories",
+  "tileFineMotorTitle": "Fine Motor",
+  "tileFineMotorSubtitle": "Fingers • Lines • Patterns",
 
   "dashboard": "Dashboard",
   "refresh": "Refresh",

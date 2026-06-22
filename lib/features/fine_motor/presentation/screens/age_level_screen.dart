@@ -7,7 +7,6 @@ import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../widgets/app_background.dart';
 import 'home_meadow_screen.dart';
-import 'language_selection_screen.dart';
 
 class AgeLevelScreen extends StatelessWidget {
   const AgeLevelScreen({super.key});
@@ -66,17 +65,10 @@ class _TopButtons extends StatelessWidget {
     return Row(
       children: [
         _CircleButton(
-          icon: Icons.translate_rounded,
+          icon: Icons.arrow_back_rounded,
           color: AppColors.berry,
-          onTap: () async {
-            await ProgressRepository.instance.clearLanguageAndAge();
-
-            if (!context.mounted) return;
-            Navigator.of(context).pushReplacement(
-              MaterialPageRoute(
-                builder: (_) => const LanguageSelectionScreen(),
-              ),
-            );
+          onTap: () {
+            Navigator.of(context).pop();
           },
         ),
         const Spacer(),

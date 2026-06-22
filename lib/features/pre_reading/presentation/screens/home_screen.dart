@@ -91,31 +91,7 @@ class _TopBar extends StatelessWidget {
             ),
           ),
 
-          const SizedBox(width: 8),
-
-          const Spacer(),
-
-          const _StarPill(),
         ],
-      ),
-    );
-  }
-}
-
-class _StarPill extends StatelessWidget {
-  const _StarPill();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(.92),
-        borderRadius: BorderRadius.circular(22),
-      ),
-      child: Image.asset(
-        ImgAssets.uiStar,
-        height: 26,
       ),
     );
   }
@@ -128,8 +104,20 @@ class _LevelPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return FrostedCard(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(
+        horizontal: 14,
+        vertical: 8,
+      ),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.92),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: AppColors.sun,
+          width: 2,
+        ),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -138,18 +126,17 @@ class _LevelPill extends StatelessWidget {
             color: AppColors.sunDeep,
             size: 22,
           ),
-
           const SizedBox(width: 8),
-
           Flexible(
             child: Text(
               level.title(L.language),
+              textAlign: TextAlign.center,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
                 color: AppColors.ink,
+                fontSize: 15,
                 fontWeight: FontWeight.w900,
-                fontSize: 16,
               ),
             ),
           ),

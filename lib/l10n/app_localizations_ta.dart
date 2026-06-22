@@ -127,6 +127,18 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tileExplorerSubtitle => 'இயற்கை & STEAM';
 
   @override
+  String get tilePreReadingTitle => 'முன் வாசிப்பு';
+
+  @override
+  String get tilePreReadingSubtitle => 'ஒலி • படம் • கதை';
+
+  @override
+  String get tileFineMotorTitle => 'கைகளை பழகுவோம்';
+
+  @override
+  String get tileFineMotorSubtitle => 'விரல் • கோடு • முறை';
+
+  @override
   String get dashboard => 'டாஷ்போர்டு';
 
   @override

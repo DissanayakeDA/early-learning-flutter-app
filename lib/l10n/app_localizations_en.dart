@@ -127,6 +127,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tileExplorerSubtitle => 'Nature & STEAM';
 
   @override
+  String get tilePreReadingTitle => 'Pre-Reading';
+
+  @override
+  String get tilePreReadingSubtitle => 'Sounds • Pictures • Stories';
+
+  @override
+  String get tileFineMotorTitle => 'Fine Motor';
+
+  @override
+  String get tileFineMotorSubtitle => 'Fingers • Lines • Patterns';
+
+  @override
   String get dashboard => 'Dashboard';
 
   @override

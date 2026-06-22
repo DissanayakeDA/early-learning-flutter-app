@@ -127,6 +127,18 @@ class AppLocalizationsSi extends AppLocalizations {
   String get tileExplorerSubtitle => 'පරිසරය සහ STEAM';
 
   @override
+  String get tilePreReadingTitle => 'පෙර කියවීම';
+
+  @override
+  String get tilePreReadingSubtitle => 'හඬ • රූප • කතාව';
+
+  @override
+  String get tileFineMotorTitle => 'අත හුරු කරමු';
+
+  @override
+  String get tileFineMotorSubtitle => 'ඇඟිලි • රේඛා • රටා';
+
+  @override
   String get dashboard => 'පුවරුව';
 
   @override

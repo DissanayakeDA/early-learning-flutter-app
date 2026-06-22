@@ -679,8 +679,8 @@ class _ActivityGrid extends StatelessWidget {
       // ── Merged BrightSteps modules ──────────────────────────────────────
       _ActivityTile(
         emoji: '📚',
-        title: 'පෙර කියවීම',
-        subtitle: 'හඬ • රූප • කතාව',
+        title: l.tilePreReadingTitle,
+        subtitle: l.tilePreReadingSubtitle,
         colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
         phase: 4.0,
         delayMs: 960,
@@ -689,8 +689,8 @@ class _ActivityGrid extends StatelessWidget {
       ),
       _ActivityTile(
         emoji: '✋',
-        title: 'අත හුරු කරමු',
-        subtitle: 'ඇඟිලි • රේඛා • රටා',
+        title: l.tileFineMotorTitle,
+        subtitle: l.tileFineMotorSubtitle,
         colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
         phase: 4.5,
         delayMs: 1080,

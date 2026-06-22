@@ -4,5 +4,9 @@
   "myHome": "Rumahku",
   "myVillage": "Desaku",
   "mySchool": "Sekolahku",
-  "theMarket": "Pasar"
+  "theMarket": "Pasar",
+  "tilePreReadingTitle": "Pre-Reading",
+  "tilePreReadingSubtitle": "Sounds • Pictures • Stories",
+  "tileFineMotorTitle": "Fine Motor",
+  "tileFineMotorSubtitle": "Fingers • Lines • Patterns"
 }

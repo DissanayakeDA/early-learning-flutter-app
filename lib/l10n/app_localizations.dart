@@ -330,6 +330,30 @@ abstract class AppLocalizations {
   /// **'Nature & STEAM'**
   String get tileExplorerSubtitle;
 
+  /// No description provided for @tilePreReadingTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-Reading'**
+  String get tilePreReadingTitle;
+
+  /// No description provided for @tilePreReadingSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sounds • Pictures • Stories'**
+  String get tilePreReadingSubtitle;
+
+  /// No description provided for @tileFineMotorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fine Motor'**
+  String get tileFineMotorTitle;
+
+  /// No description provided for @tileFineMotorSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fingers • Lines • Patterns'**
+  String get tileFineMotorSubtitle;
+
   /// No description provided for @dashboard.
   ///
   /// In en, this message translates to:
