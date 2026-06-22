@@ -52,6 +52,9 @@ flutter:
     - assets/images/login-signup/
     - assets/images/icons/home_page/
     - assets/images/icons/on_board/
+    - assets/images/icons/feelings/
+    - assets/images/icons/age_selection/
+    - assets/images/icons/activity/
     - assets/title-audio/sinhala/
     - assets/title-audio/tamil/
     # - assets/images/math-func/
@@ -79,37 +82,47 @@ flutter:
     # - assets/images/hurt-animals/english/
     - assets/icons/
     - assets/icons/healthy_me/
-    # - assets/audio/
-    # - assets/audio/tamil/
-    # - assets/audio/themes/
-    # - assets/audio/themes/tamil/
-    # - assets/audio/story_01/
-    # - assets/audio/story_01/sinhala/
-    # - assets/audio/story_01/tamil/
-    # - assets/audio/story_02/
-    # - assets/audio/story_02/sinhala/
-    # - assets/audio/story_02/tamil/
-    # - assets/audio/story_03/
-    # - assets/audio/story_03/sinhala/
-    # - assets/audio/story_03/tamil/
-    # - assets/audio/story_04/
-    # - assets/audio/story_04/sinhala/
-    # - assets/audio/story_04/tamil/
-    # - assets/audio/story_05/
-    # - assets/audio/story_05/sinhala/
-    # - assets/audio/story_05/tamil/
-    # - assets/audio/story_06/
-    # - assets/audio/story_06/sinhala/
-    # - assets/audio/story_06/tamil/
-    # - assets/audio/story_07/
-    # - assets/audio/story_07/sinhala/
-    # - assets/audio/story_07/tamil/
-    # - assets/audio/story_08/
-    # - assets/audio/story_08/sinhala/
-    # - assets/audio/story_08/tamil/
-    # - assets/audio/story_09/
-    # - assets/audio/story_09/sinhala/
-    # - assets/audio/story_09/tamil/
+    - assets/audio/
+    - assets/audio/tamil/
+    - assets/audio/little_explorer/
+    - assets/audio/little_explorer/sinhala/
+    - assets/audio/little_explorer/sinhala/ui_strings/
+    - assets/audio/little_explorer/sinhala/nature_detective/
+    - assets/audio/little_explorer/sinhala/nature_detective/learn_about_animals/
+    - assets/audio/little_explorer/sinhala/nature_detective/learn_about_animals/bee/
+    - assets/audio/little_explorer/sinhala/nature_detective/natural_vs_manmade/
+    - assets/audio/little_explorer/sinhala/nature_detective/plant_needs/
+    - assets/audio/little_explorer/sinhala/nature_detective/wild_or_domestic/
+    - assets/audio/little_explorer/tamil/
+    - assets/audio/themes/
+    - assets/audio/themes/tamil/
+    - assets/audio/story_01/
+    - assets/audio/story_01/sinhala/
+    - assets/audio/story_01/tamil/
+    - assets/audio/story_02/
+    - assets/audio/story_02/sinhala/
+    - assets/audio/story_02/tamil/
+    - assets/audio/story_03/
+    - assets/audio/story_03/sinhala/
+    - assets/audio/story_03/tamil/
+    - assets/audio/story_04/
+    - assets/audio/story_04/sinhala/
+    - assets/audio/story_04/tamil/
+    - assets/audio/story_05/
+    - assets/audio/story_05/sinhala/
+    - assets/audio/story_05/tamil/
+    - assets/audio/story_06/
+    - assets/audio/story_06/sinhala/
+    - assets/audio/story_06/tamil/
+    - assets/audio/story_07/
+    - assets/audio/story_07/sinhala/
+    - assets/audio/story_07/tamil/
+    - assets/audio/story_08/
+    - assets/audio/story_08/sinhala/
+    - assets/audio/story_08/tamil/
+    - assets/audio/story_09/
+    - assets/audio/story_09/sinhala/
+    - assets/audio/story_09/tamil/
     - assets/lottie/
     - assets/fonts/
     - assets/placeholders/
@@ -161,5 +174,38 @@ flutter:
     - assets/images/stories/story_01/
     - assets/images/stories/story_02/
     - assets/images/stories/story_03/
+    - assets/images/THEME/
+    - assets/images/animals_and_behaviors/
+    - assets/images/f7_activities/
+    - assets/images/home_games/
+    - assets/images/school_games/
+    - assets/images/market_games/
+    - assets/images/items_and_objects/
+    - assets/images/covers_and_bgs/
+    - assets/images/onboarding_and_general/
+    - assets/images/family_members/
+    - assets/images/healthy_me/handwashing/
+    - assets/images/healthy_me/bright_smile/
+    - assets/images/healthy_me/healthy_food/
+    - assets/images/healthy_me/good_manners/
+    - assets/images/healthy_me/safe_home/
+    - assets/images/healthy_me/medicine_safety/
+    - assets/images/healthy_me/electricity_safety/
+    - assets/images/healthy_me/trusted_adult/
+    - assets/images/healthy_me/body_safety/
+    - assets/images/healthy_me/mosquito_detective/
+    - assets/images/healthy_me/road_safety/
+    - assets/images/healthy_me/fire_safety/
+    - assets/images/healthy_me/active_body/
+    - assets/images/healthy_me/good_sleep/
+    - assets/images/healthy_me/hydration_hero/
+    - assets/images/healthy_me/animal_safety/
+    - assets/images/healthy_me/eye_care/
+    - assets/images/healthy_me/nail_care/
+    - assets/images/healthy_me/ear_care/
+    - assets/images/healthy_me/clean_surroundings/
+    - assets/icons/theme/Eid/
+    - assets/icons/theme/Vesak/
+    - assets/icons/theme/Christmas/
     - assets/images/vehicles/
     # - assets/videos/popups/sinhala/

@@ -5,7 +5,6 @@ import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
 import '../models/sel_summary.dart';
-import '../widgets/sel_points_card.dart';
 import 'video_question_scene.dart';
 
 class KindWordsHomeScene extends StatefulWidget {
@@ -152,29 +151,38 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
         title: const LocalizedText('අහලා ඉමු',
                 ta: 'கேட்போம்', en: "Let's ask")
             .current,
-        color: const Color(0xFFEF7B45),
+        color: const Color(0xFF26A69A),
         onTap: _openAskScene,
+        imageAsset: 'assets/images/icons/feelings/asking.png',
       ),
       _KindWordsCardData(
         title: const LocalizedText('ස්තූතියි කියමු',
                 ta: 'நன்றி சொல்வோம்',
                 en: "Let's say thank you")
             .current,
-        color: const Color(0xFF26A69A),
+        color: const Color(0xFFEF7B45),
         onTap: _openThanksScene,
+        imageAsset: 'assets/images/icons/feelings/thanku.png',
       ),
     ];
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8E1),
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/icons/home_page/background.jpeg',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+          ),
+          SafeArea(
         child: Column(
           children: [
             // ── Header ──────────────────────────────────────────────
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF8E1),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.06),
@@ -258,8 +266,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
-                  SelPointsCard(summary: _summary),
+                  const SizedBox(width: 42 + 4),
                 ],
               ),
             ),
@@ -317,6 +324,8 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
             ),
           ],
         ),
+        ),
+        ],
       ),
     );
   }
@@ -329,11 +338,13 @@ class _KindWordsCardData {
     required this.title,
     required this.color,
     required this.onTap,
+    this.imageAsset,
   });
 
   final String title;
   final Color color;
   final VoidCallback onTap;
+  final String? imageAsset;
 }
 
 class _KindWordsCard extends StatefulWidget {
@@ -401,6 +412,17 @@ class _KindWordsCardState extends State<_KindWordsCard>
                     color: Colors.white.withValues(alpha: 0.22),
                     borderRadius: BorderRadius.circular(18),
                   ),
+                  child: d.imageAsset != null
+                      ? ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: Image.asset(
+                            d.imageAsset!,
+                            fit: BoxFit.cover,
+                            width: double.infinity,
+                            height: double.infinity,
+                          ),
+                        )
+                      : null,
                 ),
               ),
               Padding(

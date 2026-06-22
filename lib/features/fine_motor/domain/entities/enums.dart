@@ -4,22 +4,25 @@ import '../../core/constants/app_strings_si.dart';
 
 
 /// Child-facing app language.
-enum AppLanguage { sinhala, tamil }
+enum AppLanguage { sinhala, tamil, english }
 
 extension AppLanguageX on AppLanguage {
   String get code => switch (this) {
         AppLanguage.sinhala => 'si',
         AppLanguage.tamil => 'ta',
+        AppLanguage.english => 'en',
       };
 
   String get localeCode => switch (this) {
         AppLanguage.sinhala => 'si_LK',
         AppLanguage.tamil => 'ta_IN',
+        AppLanguage.english => 'en_US',
       };
 
   String get displayNameNative => switch (this) {
         AppLanguage.sinhala => 'සිංහල',
         AppLanguage.tamil => 'தமிழ்',
+        AppLanguage.english => 'English',
       };
 }
 

@@ -127,7 +127,7 @@ class LetterTracingPainter extends CustomPainter {
     canvas.drawCircle(
       head,
       11,
-      Paint()..color = _demoColor.withOpacity(0.25),
+      Paint()..color = _demoColor.withValues(alpha: 0.25),
     );
     canvas.drawCircle(head, 6, Paint()..color = _demoColor);
   }

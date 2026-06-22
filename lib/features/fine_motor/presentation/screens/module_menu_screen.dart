@@ -6,6 +6,7 @@ import '../../core/localization/app_localizer.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_launcher.dart';
+import '../widgets/app_background.dart';
 
 /// A single module's activity menu. Each micro-activity is a big, tappable
 /// picture card (image-driven, non-reader friendly). Difficulty rises down the
@@ -20,49 +21,49 @@ class ModuleMenuScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final activities = module.activities;
     return Scaffold(
-      body: Stack(
-        children: [
-          Positioned.fill(child: Image.asset(module.heroAsset, fit: BoxFit.cover)),
-          // Soft scrim so the cards read clearly over the busy illustration.
-          Positioned.fill(child: Container(color: Colors.black.withOpacity(0.28))),
-          SafeArea(
-            child: Column(
-              children: [
-                _Header(module: module),
-                Expanded(
-                  child: GridView.builder(
-                    padding: const EdgeInsets.fromLTRB(14, 8, 14, 22),
-                    gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                      maxCrossAxisExtent: 200,
-                      childAspectRatio: 0.86,
-                      crossAxisSpacing: 14,
-                      mainAxisSpacing: 14,
-                    ),
-                    itemCount: activities.length,
-                    itemBuilder: (context, i) => _ActivityCard(
-                      activity: activities[i],
-                      index: i,
-                      onTap: () {
-                        AudioService.instance.say(activities[i].titleSi);
-                        final next = i + 1 < activities.length ? activities[i + 1] : null;
-                        openActivity(context, activities[i], next: next);
-                      },
+      backgroundColor: Colors.transparent,
+      body: AppBackground(
+        child: Stack(
+          children: [
+            SafeArea(
+              child: Column(
+                children: [
+                  _Header(module: module),
+                  Expanded(
+                    child: GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(14, 8, 14, 22),
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 200,
+                        childAspectRatio: 0.86,
+                        crossAxisSpacing: 14,
+                        mainAxisSpacing: 14,
+                      ),
+                      itemCount: activities.length,
+                      itemBuilder: (context, i) => _ActivityCard(
+                        activity: activities[i],
+                        index: i,
+                        onTap: () {
+                          AudioService.instance.say(activities[i].titleSi.l10n);
+                          final next = i + 1 < activities.length ? activities[i + 1] : null;
+                          openActivity(context, activities[i], next: next);
+                        },
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-          Positioned(
-            top: MediaQuery.of(context).padding.top + 6,
-            left: 10,
-            child: _CircleBtn(
-              icon: Icons.arrow_back_rounded,
-              color: AppColors.berry,
-              onTap: () => Navigator.of(context).maybePop(),
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 6,
+              left: 10,
+              child: _CircleBtn(
+                icon: Icons.arrow_back_rounded,
+                color: AppColors.berry,
+                onTap: () => Navigator.of(context).maybePop(),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -110,12 +111,6 @@ class _Header extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-          const SizedBox(width: 10),
-          _CircleBtn(
-            icon: Icons.volume_up_rounded,
-            color: AppColors.mint,
-            onTap: () => AudioService.instance.say('සෙල්ලමක් තෝරන්න'),
           ),
         ],
       ),
@@ -228,3 +223,5 @@ class _CircleBtn extends StatelessWidget {
     );
   }
 }
+
+

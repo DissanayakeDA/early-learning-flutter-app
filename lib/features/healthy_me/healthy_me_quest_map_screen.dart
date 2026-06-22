@@ -56,6 +56,140 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
     );
   }
 
+  String _getModuleTitle(BuildContext context, HealthModule module) {
+    final langCode = Localizations.localeOf(context).languageCode;
+    final Map<String, Map<String, String>> localizations = {
+      'handwashing_hero': {
+        'si': 'අත් සේදීම',
+        'ta': 'கை கழுவுதல்',
+        'en': 'Handwashing Hero',
+      },
+      'bright_smile': {
+        'si': 'දත් මදින්න',
+        'ta': 'பல் துலக்குதல்',
+        'en': 'Bright Smile',
+      },
+      'healthy_plate': {
+        'si': 'සෞඛ්‍ය ආහාර',
+        'ta': 'ஆரோக்கிய உணவு',
+        'en': 'Healthy Plate',
+      },
+      'good_manners': {
+        'si': 'හොඳ හැසිරීම්',
+        'ta': 'நற்பண்புகள்',
+        'en': 'Good Manners',
+      },
+      'safe_home': {
+        'si': 'ආරක්ෂිත ගෙදර',
+        'ta': 'பாதுகாப்பான இல்லம்',
+        'en': 'Safe Home',
+      },
+      'medicine_safety': {
+        'si': 'බෙහෙත් ආරක්ෂාව',
+        'ta': 'மருந்து பாதுகாப்பு',
+        'en': 'Medicine Safety',
+      },
+      'electricity_safety': {
+        'si': 'විදුලි ආරක්ෂාව',
+        'ta': 'மின்சார பாதுகாப்பு',
+        'en': 'Electricity Safety',
+      },
+      'trusted_adult': {
+        'si': 'විශ්වාසවන්තයින්',
+        'ta': 'நம்பகமான பெரியவர்கள்',
+        'en': 'Trusted Adult',
+      },
+      'body_safety': {
+        'si': 'ශරීර ආරක්ෂාව',
+        'ta': 'உடல் பாதுகாப்பு',
+        'en': 'Body Safety',
+      },
+      'mosquito_detective': {
+        'si': 'මදුරු මාරකයා',
+        'ta': 'கொசு ஒழிப்பு',
+        'en': 'Mosquito Detective',
+      },
+      'road_safety': {
+        'si': 'පාරේ ආරක්ෂාව',
+        'ta': 'சாலை பாதுகாப்பு',
+        'en': 'Road Safety',
+      },
+      'fire_safety': {
+        'si': 'ගින්නෙන් ආරක්ෂාව',
+        'ta': 'தீ பாதுகாப்பு',
+        'en': 'Fire Safety',
+      },
+      'active_body': {
+        'si': 'ක්‍රියාශීලී දිවිය',
+        'ta': 'சுறுசுறுப்பான உடல்',
+        'en': 'Active Body',
+      },
+      'good_sleep': {
+        'si': 'සුව නින්ද',
+        'ta': 'நல்ல தூக்கம்',
+        'en': 'Good Sleep',
+      },
+      'hydration_hero': {
+        'si': 'නීරෝගී පැන්',
+        'ta': 'ஆரோக்கியமான நீர் அருந்துதல்',
+        'en': 'Hydration Hero',
+      },
+      'animal_safety': {
+        'si': 'සත්ව ආරක්ෂාව',
+        'ta': 'விலங்கு பாதுகாப்பு',
+        'en': 'Animal Safety',
+      },
+      'eye_care': {
+        'si': 'නෙත් සුරකිමු',
+        'ta': 'கண் பாதுகாப்பு',
+        'en': 'Eye Care',
+      },
+      'nail_care': {
+        'si': 'පිරිසිදු නියපොතු',
+        'ta': 'நகப் பராமரிப்பு',
+        'en': 'Nail Care',
+      },
+      'ear_care': {
+        'si': 'කන් සුරකිමු',
+        'ta': 'காது பாதுகாப்பு',
+        'en': 'Ear Care',
+      },
+      'clean_surroundings': {
+        'si': 'පිරිසිදු වටපිටාව',
+        'ta': 'சுத்தமான சுற்றுப்புறம்',
+        'en': 'Clean Surroundings',
+      },
+      'sneeze_safe': {
+        'si': 'කිවිසුම් සහ කැස්ස',
+        'ta': 'தும்மல் மற்றும் இருமல் பாதுகாப்பு',
+        'en': 'Sneeze Safe',
+      },
+      'clean_belongings': {
+        'si': 'බඩුමුට්ටු පරිස්සම් කරමු',
+        'ta': 'பொருட்களைப் பாதுகாத்தல்',
+        'en': 'Clean Belongings',
+      },
+      'clean_room': {
+        'si': 'පිරිසිදු කාමරය',
+        'ta': 'சுத்தமான அறை',
+        'en': 'Clean Room',
+      },
+      'garbage_disposal': {
+        'si': 'කසළ බඳුනට දමමු',
+        'ta': 'குப்பைகளை அகற்றுதல்',
+        'en': 'Garbage Disposal',
+      },
+    };
+
+    final mapped = localizations[module.id];
+    if (mapped != null) {
+      return mapped[langCode] ?? mapped['si'] ?? module.sinhalaTitle;
+    }
+
+    if (langCode == 'en') return module.title;
+    return module.sinhalaTitle.isNotEmpty ? module.sinhalaTitle : module.title;
+  }
+
   void _showParentGate(HealthModule module) {
     const num1 = 12;
     const num2 = 8;
@@ -73,10 +207,10 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
             children: [
               const Text('🔒', style: TextStyle(fontSize: 24)),
               const SizedBox(width: 8),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'මව්පියන් සඳහා පමණයි',
-                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF5D4037)),
+                  tr(context, 'මව්පියන් සඳහා පමණයි', ta: 'பெற்றோருக்கு மட்டும்', en: 'For Parents Only'),
+                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF5D4037)),
                 ),
               ),
             ],
@@ -85,9 +219,9 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'මෙම කොටස විවෘත කිරීමට පහත ගණිත ගැටලුව විසඳන්න:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54),
+              Text(
+                tr(context, 'මෙම කොටස විවෘත කිරීමට පහත ගණිත ගැටලුව විසඳන්න:', ta: 'இந்தப் பகுதியைத் திறக்க கீழே உள்ள கணிதப் புதிரைத் தீர்க்கவும்:', en: 'Solve the math problem below to unlock this section:'),
+                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54),
               ),
               const SizedBox(height: 16),
               Container(
@@ -113,7 +247,7 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                 textAlign: TextAlign.center,
                 style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
-                  hintText: 'පිළිතුර මෙතන ලියන්න',
+                  hintText: tr(context, 'පිළිතුර මෙතන ලියන්න', ta: 'பதிலை இங்கே எழுதவும்', en: 'Write the answer here'),
                   hintStyle: const TextStyle(fontSize: 14),
                   fillColor: const Color(0xFFF5F5F5),
                   filled: true,
@@ -128,7 +262,10 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
           actions: [
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('අවලංගු කරන්න', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+              child: Text(
+                tr(context, 'අවලංගု කරන්න', ta: 'ரத்துசெய்', en: 'Cancel'),
+                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+              ),
             ),
             ElevatedButton(
               onPressed: () {
@@ -149,16 +286,27 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                       );
                     }
                   });
+                  final moduleTitle = _getModuleTitle(context, module);
+                  final successMsg = tr(
+                    context,
+                    '$moduleTitle කොටස සාර්ථකව විවෘත විය!',
+                    ta: '$moduleTitle பகுதி வெற்றிகரமாக திறக்கப்பட்டது!',
+                    en: '$moduleTitle section successfully unlocked!',
+                  );
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('ශරීර ආරක්ෂාව කොටස සාර්ථකව විවෘත විය!')),
+                    SnackBar(content: Text(successMsg)),
                   );
                   _navigateToModule(
                       _modules.firstWhere((m) => m.id == module.id));
                 } else {
+                  final errorMsg = tr(
+                    context,
+                    'වැරදි පිළිතුරකි! නැවත උත්සාහ කරන්න.',
+                    ta: 'தவறான பதில்! மீண்டும் முயற்சிக்கவும்.',
+                    en: 'Incorrect answer! Try again.',
+                  );
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(
-                        content: Text('වැරදි පිළිතුරකි! නැවත උත්සාහ කරන්න.')),
+                    SnackBar(content: Text(errorMsg)),
                   );
                 }
               },
@@ -170,7 +318,10 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
               ),
-              child: const Text('තහවුරු කරන්න', style: TextStyle(fontWeight: FontWeight.bold)),
+              child: Text(
+                tr(context, 'තහවුරු කරන්න', ta: 'உறுதிப்படுத்து', en: 'Confirm'),
+                style: const TextStyle(fontWeight: FontWeight.bold),
+              ),
             ),
           ],
         );
@@ -671,9 +822,14 @@ class _HealthyBunnyBanner extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'අපි සෙල්ලම් කරමින් නීරෝගීව ඉඳිමු!',
-                        style: TextStyle(
+                      Text(
+                        tr(
+                          context,
+                          'අපි සෙල්ලම් කරමින් නීරෝගීව ඉඳිමු!',
+                          ta: 'விளையாடிக்கொண்டே ஆரோக்கியமாக இருப்போம்!',
+                          en: "Let's stay healthy while playing!",
+                        ),
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 15,
                           fontWeight: FontWeight.w900,
@@ -694,7 +850,12 @@ class _HealthyBunnyBanner extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'සම්පූර්ණ ප්‍රගතිය: $completed / $total  ⭐',
+                        tr(
+                          context,
+                          'සම්පූර්ණ ප්‍රගතිය: $completed / $total  ⭐',
+                          ta: 'ஒட்டுமொத்த முன்னேற்றம்: $completed / $total  ⭐',
+                          en: 'Overall Progress: $completed / $total  ⭐',
+                        ),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.92),
                           fontWeight: FontWeight.w800,

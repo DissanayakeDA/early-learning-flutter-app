@@ -40,8 +40,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFF5A623),
       animalAsset: 'assets/images/math-func/animals/animal1.png',
+      imageAsset: 'assets/images/icons/feelings/share.png',
       onTap: () {
-
         _openActivity(const ShareToyStoryScene());
       },
     ),
@@ -57,6 +57,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF7B68AE),
       animalAsset: 'assets/images/math-func/animals/animal2.png',
+      imageAsset: 'assets/images/icons/feelings/help.png',
       onTap: () {
 
         _openActivity(const HelpFriendVideoScene());
@@ -74,6 +75,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF4DB6AC),
       animalAsset: 'assets/images/math-func/animals/animal3.png',
+      imageAsset: 'assets/images/icons/feelings/breathing.png',
       onTap: () {
 
         _openActivity(const CalmDownVideoScene());
@@ -91,6 +93,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFAB7EC6),
       animalAsset: 'assets/images/math-func/animals/animal4.png',
+      imageAsset: 'assets/images/icons/feelings/sorry.png',
       onTap: () {
 
         _openActivity(const SorryVideoScene());
@@ -108,6 +111,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFE8A735),
       animalAsset: 'assets/images/math-func/animals/animal5.png',
+      imageAsset: 'assets/images/icons/feelings/good-words.png',
       onTap: () {
 
         _openActivity(const KindWordsHomeScene(),
@@ -126,8 +130,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF26A69A),
       animalAsset: 'assets/images/math-func/animals/animal6.png',
+      imageAsset: 'assets/images/icons/feelings/respect.png',
       onTap: () {
-
         _openActivity(VideoQuestionScene(
         activityId: 'garu-karamu',
         videoAsset: 'assets/images/math-func/videos/culture.mp4',
@@ -187,8 +191,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFFEF7B45),
       animalAsset: 'assets/images/math-func/animals/animal7.png',
+      imageAsset: 'assets/images/icons/feelings/i-can.png',
       onTap: () {
-
         _openActivity(VideoQuestionScene(
         activityId: 'mata-puluwan',
         videoAsset: 'assets/images/math-func/videos/i-can.mp4',
@@ -245,8 +249,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
           .current,
       color: const Color(0xFF7E57C2),
       animalAsset: 'assets/images/math-func/animals/animal8.png',
+      imageAsset: 'assets/images/icons/feelings/not-hurt.png',
       onTap: () {
-
         _openActivity(VideoQuestionScene(
         activityId: 'yaluwant-hirihara-nokaramu',
         videoAsset: 'assets/images/math-func/videos/good-words.mp4',
@@ -349,15 +353,22 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8E1),
-      body: SafeArea(
+      body: Stack(
+        fit: StackFit.expand,
+        children: [
+          Image.asset(
+            'assets/images/icons/home_page/background.jpeg',
+            fit: BoxFit.cover,
+            width: double.infinity,
+            height: double.infinity,
+          ),
+          SafeArea(
         child: Column(
           children: [
             // ── Header ──────────────────────────────────────────────
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF8E1),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.black.withValues(alpha: 0.06),
@@ -506,6 +517,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
             ),
           ],
         ),
+        ),
+        ],
       ),
     );
   }
@@ -521,6 +534,7 @@ class _ActivityCardData {
     required this.color,
     required this.animalAsset,
     required this.onTap,
+    this.imageAsset,
   });
 
   final String slug;
@@ -529,6 +543,7 @@ class _ActivityCardData {
   final Color color;
   final String animalAsset;
   final VoidCallback onTap;
+  final String? imageAsset;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -578,6 +593,7 @@ class _FeelingsCardState extends State<_FeelingsCard>
       child: ScaleTransition(
         scale: _pressCtrl,
         child: Container(
+          clipBehavior: Clip.none,
           decoration: BoxDecoration(
             color: d.color,
             borderRadius: BorderRadius.circular(24),
@@ -592,10 +608,10 @@ class _FeelingsCardState extends State<_FeelingsCard>
             ],
           ),
           child: Stack(
+            clipBehavior: Clip.none,
             children: [
               Column(
                 children: [
-                  // Image area placeholder.
                   Expanded(
                     child: Container(
                       margin: const EdgeInsets.all(10),
@@ -603,12 +619,22 @@ class _FeelingsCardState extends State<_FeelingsCard>
                         color: Colors.white.withValues(alpha: 0.22),
                         borderRadius: BorderRadius.circular(18),
                       ),
+                      child: d.imageAsset != null
+                          ? ClipRRect(
+                              borderRadius: BorderRadius.circular(18),
+                              child: Image.asset(
+                                d.imageAsset!,
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity,
+                              ),
+                            )
+                          : null,
                     ),
                   ),
-                  // Title only.
                   Padding(
                     padding: const EdgeInsets.only(
-                        left: 10, right: 10, bottom: 12),
+                        left: 10, right: 10, bottom: 10),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -617,7 +643,7 @@ class _FeelingsCardState extends State<_FeelingsCard>
                         softWrap: false,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           height: 1.1,
                         ),
@@ -626,7 +652,6 @@ class _FeelingsCardState extends State<_FeelingsCard>
                   ),
                 ],
               ),
-              // Completed heart badge.
               if (widget.completed)
                 Positioned(
                   top: -2,

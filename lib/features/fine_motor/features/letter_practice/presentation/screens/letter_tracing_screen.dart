@@ -8,6 +8,7 @@ import '../painters/letter_tracing_painter.dart';
 import '../utils/letter_tracing_geometry.dart';
 import '../../../../core/localization/app_localizer.dart';
 import '../../../../domain/entities/enums.dart';
+import '../../../../presentation/widgets/app_background.dart';
 
 /// Phases of the guided experience.
 enum _TracePhase { demo, ready, tracing, success }
@@ -246,27 +247,31 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F5EE),
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(widget.letter.displayName),
+        title: Text(widget.letter.displayName.l10n),
         backgroundColor: Colors.transparent,
         foregroundColor: const Color(0xFF111827),
         elevation: 0,
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(20),
-          child: widget.letter.hasStrokePaths
-              ? _buildContent()
-              : Center(
-                  child: Text(
-                    AppLocalizer.currentLanguage == AppLanguage.tamil
-                        ? 'இந்த எழுத்துக்கான வழிகாட்டி விரைவில் வரும்.'
-                        : 'මෙම අකුරට මාර්ගෝපදේශය ඉදිරියේදී එයි.',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: Color(0xFF64748B), fontSize: 16),
+      body: AppBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: widget.letter.hasStrokePaths
+                ? _buildContent()
+                : Center(
+                    child: Text(
+                      switch (AppLocalizer.currentLanguage) {
+                        AppLanguage.tamil => 'இந்த எழுத்துக்கான வழிகாட்டி விரைவில் வரும்.',
+                        AppLanguage.english => 'A guide for this letter will come soon.',
+                        AppLanguage.sinhala => 'මෙම අකුරට මාර්ගෝපදේශය ඉදිරියේදී එයි.',
+                      },
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 16),
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );
@@ -303,20 +308,20 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
   }
 
   Widget _buildHeader() {
-    final isTamil = AppLocalizer.currentLanguage == AppLanguage.tamil;
-    final (title, subtitle) = switch (_phase) {
-      _TracePhase.demo => isTamil
-          ? ('பார் — எப்படி எழுதுவது', 'நகரும் புள்ளியை எழுத்து வழியாக பின்பற்று.')
-          : ('බලන්න — ලියන විදිහ', 'අකුර දිගේ ගමන් කරන තිත අනුගමනය කරන්න.'),
-      _TracePhase.ready => isTamil
-          ? ('இப்போது நீ முயற்சி செய்!', 'தொடக்கத்திலிருந்து விரலால் எழுத்தை தடவு.')
-          : ('දැන් ඔයා උත්සාහ කරන්න!', 'ආරම්භයේ සිට ඇඟිල්ලෙන් අකුර ලියන්න.'),
-      _TracePhase.tracing => isTamil
-          ? ('நன்றாக செய்கிறாய்!', 'கோட்டில் இரு — தவறான பாதையில் போனால் அதிரும்.')
-          : ('හොඳයි! ඉදිරියට යමු', 'රේඛාව මතම යන්න — වැරදි මගට ගියොත් phone එක vibrate වෙයි.'),
-      _TracePhase.success => isTamil
-          ? ('அருமை! முடிந்தது 🎉', '${widget.letter.displayName} சரியாக எழுதினாய்.')
-          : ('සුපිරි! හරියට ලිව්වා 🎉', '${widget.letter.displayName} හරියට ලිව්වා.'),
+    final lang = AppLocalizer.currentLanguage;
+    final (title, subtitle) = switch ((_phase, lang)) {
+      (_TracePhase.demo, AppLanguage.tamil) => ('பார் — எப்படி எழுதுவது', 'நகரும் புள்ளியை எழுத்து வழியாக பின்பற்று.'),
+      (_TracePhase.demo, AppLanguage.english) => ('Watch — how to write', 'Follow the moving dot along the letter.'),
+      (_TracePhase.demo, AppLanguage.sinhala) => ('බලන්න — ලියන විදිහ', 'අකුර දිගේ ගමන් කරන තිත අනුගමනය කරන්න.'),
+      (_TracePhase.ready, AppLanguage.tamil) => ('இப்போது நீ முயற்சி செய்!', 'தொடக்கத்திலிருந்து விரலால் எழுத்தை தடவு.'),
+      (_TracePhase.ready, AppLanguage.english) => ('Now you try!', 'Trace the letter with your finger from the start.'),
+      (_TracePhase.ready, AppLanguage.sinhala) => ('දැන් ඔයා උත්සාහ කරන්න!', 'ආරම්භයේ සිට ඇඟිල්ලෙන් අකුර ලියන්න.'),
+      (_TracePhase.tracing, AppLanguage.tamil) => ('நன்றாக செய்கிறாய்!', 'கோட்டில் இரு — தவறான பாதையில் போனால் அதிரும்.'),
+      (_TracePhase.tracing, AppLanguage.english) => ('Good work! Keep going', 'Stay on the line — the phone vibrates if you move away.'),
+      (_TracePhase.tracing, AppLanguage.sinhala) => ('හොඳයි! ඉදිරියට යමු', 'රේඛාව මතම යන්න — වැරදි මගට ගියොත් phone එක vibrate වෙයි.'),
+      (_TracePhase.success, AppLanguage.tamil) => ('அருமை! முடிந்தது 🎉', '${widget.letter.displayName.l10n} சரியாக எழுதினாய்.'),
+      (_TracePhase.success, AppLanguage.english) => ('Great! You traced it 🎉', 'You traced ${widget.letter.displayName.l10n} correctly.'),
+      (_TracePhase.success, AppLanguage.sinhala) => ('සුපිරි! හරියට ලිව්වා 🎉', '${widget.letter.displayName.l10n} හරියට ලිව්වා.'),
     };
 
     return Column(
@@ -350,10 +355,10 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: Colors.black.withOpacity(0.08)),
+        border: Border.all(color: Colors.black.withValues(alpha: 0.08)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 18,
             offset: const Offset(0, 10),
           ),
@@ -396,7 +401,7 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
           child: OutlinedButton.icon(
             onPressed: _phase == _TracePhase.demo ? null : _replayDemo,
             icon: const Icon(Icons.play_circle_outline_rounded),
-            label: Text(AppLocalizer.currentLanguage == AppLanguage.tamil ? 'மீண்டும் பார்' : 'නැවත බලමු'),
+            label: Text('නැවත බලමු'.l10n),
           ),
         ),
         const SizedBox(width: 12),
@@ -404,10 +409,11 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
           child: FilledButton.icon(
             onPressed: _phase == _TracePhase.demo ? null : _restartTracing,
             icon: const Icon(Icons.refresh_rounded),
-            label: Text(AppLocalizer.currentLanguage == AppLanguage.tamil ? 'மீண்டும் முயற்சி' : 'නැවත උත්සාහ කරන්න'),
+            label: Text('නැවත උත්සාහ කරන්න'.l10n),
           ),
         ),
       ],
     );
   }
 }
+

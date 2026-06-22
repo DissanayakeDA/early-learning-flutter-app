@@ -10,6 +10,7 @@ class BrightStepsNodeData {
   final int id;
   final String title;
   final String emoji;
+  final String? imageAsset;
   final Color color;
   final bool completed;
   final bool unlocked;
@@ -18,6 +19,7 @@ class BrightStepsNodeData {
     required this.id,
     required this.title,
     required this.emoji,
+    this.imageAsset,
     required this.color,
     required this.completed,
     required this.unlocked,
@@ -63,8 +65,8 @@ class BrightStepsLevelMap extends StatefulWidget {
 }
 
 class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
-  static const double _nodeR = 46.0;
-  static const double _levelHeight = 220.0;
+  static const double _nodeR = 62.0;
+  static const double _levelHeight = 240.0;
 
   bool _busy = false;
   bool _showLoading = true;
@@ -84,9 +86,19 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
 
   Offset _pos(int i, double width, double height) {
     final n = widget.levels.length;
-    final dx = width / 2 + math.sin(i * 1.3) * (width * 0.32);
+    if (n == 0) return Offset(width / 2, height / 2);
+
+    final leftX = width * 0.24;
+    final rightX = width * 0.76;
+
+    // Group nodes in pairs on the same side, then cross over.
+    // Pattern: right, right, left, left, right, right, ...
+    final group = i ~/ 2;
+    final isRight = group.isEven;
+    final dx = isRight ? rightX : leftX;
+
     final dy = height - 160 - (i * _levelHeight);
-    return Offset(dx, n == 0 ? height / 2 : dy);
+    return Offset(dx, dy);
   }
 
   Future<void> _handleTap(int i) async {
@@ -129,7 +141,6 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
                       clipBehavior: Clip.none,
                       children: [
                         _buildRoad(width, height, positions, widget.levels),
-                        ..._buildDecorations(height),
                         ..._buildNodes(positions),
                       ],
                     ),
@@ -155,29 +166,12 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
   }
 
   Widget _buildBackground() => Positioned.fill(
-        child: widget.backgroundImageAsset != null
-            ? ImageFiltered(
-                imageFilter: ImageFilter.blur(sigmaX: 4, sigmaY: 4),
-                child: GameAsset(
-                  widget.backgroundImageAsset!,
-                  fit: BoxFit.cover,
-                ),
-              )
-            : Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF5BA3D9),
-                      Color(0xFFA8D8EA),
-                      Color(0xFFD4EDDA),
-                      Color(0xFF7CB342),
-                    ],
-                    stops: [0.0, 0.32, 0.58, 1.0],
-                  ),
-                ),
-              ),
+        child: Image.asset(
+          'assets/images/icons/home_page/background.jpeg',
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        ),
       );
 
   Widget _buildRoad(double width, double height, List<Offset> positions,
@@ -442,7 +436,7 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
     final lv = widget.level;
     final d = widget.radius * 2;
     final locked = !lv.unlocked;
-    final nodeColor = locked ? const Color(0xFFB0BEC5) : lv.color;
+    final nodeColor = locked ? const Color(0xFFBDBDBD) : lv.color;
 
     return ScaleTransition(
       scale: _scaleAnim,
@@ -451,7 +445,7 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
         onTap: widget.onTap,
         child: SizedBox(
           width: d,
-          height: d + 44,
+          height: d,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
@@ -475,7 +469,9 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                     ),
                   ],
                 ),
-                child: Center(child: _nodeContent(lv, locked)),
+                child: ClipOval(
+                  child: Center(child: _nodeContent(lv, locked)),
+                ),
               ),
               Positioned(
                 top: -9,
@@ -506,33 +502,6 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                   ),
                 ),
               ),
-              Positioned(
-                top: d + 6,
-                left: -20,
-                right: -20,
-                child: Center(
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.88),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x22000000), blurRadius: 5),
-                      ],
-                    ),
-                    child: Text(
-                      lv.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF37474F),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -542,32 +511,35 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
 
   Widget _nodeContent(BrightStepsNodeData lv, bool locked) {
     if (locked) {
-      return const Text('🔒', style: TextStyle(fontSize: 28));
+      return Padding(
+        padding: const EdgeInsets.all(14.0),
+        child: Image.asset(
+          'assets/images/icons/activity/lock.png',
+          fit: BoxFit.contain,
+        ),
+      );
     }
+
+    final Widget icon = lv.imageAsset != null
+        ? Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Image.asset(lv.imageAsset!, fit: BoxFit.contain),
+          )
+        : Text(lv.emoji, style: const TextStyle(fontSize: 30));
+
     if (lv.completed) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
+      return Stack(
+        alignment: Alignment.center,
         children: [
-          Text(lv.emoji, style: const TextStyle(fontSize: 24)),
-          const Text('⭐', style: TextStyle(fontSize: 14)),
+          icon,
+          Positioned(
+            bottom: 4,
+            child: const Text('⭐', style: TextStyle(fontSize: 14)),
+          ),
         ],
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(lv.emoji, style: const TextStyle(fontSize: 26)),
-        const Text(
-          'GO!',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-            shadows: [Shadow(color: Color(0x55000000), blurRadius: 4)],
-          ),
-        ),
-      ],
-    );
+    return icon;
   }
 }
 
