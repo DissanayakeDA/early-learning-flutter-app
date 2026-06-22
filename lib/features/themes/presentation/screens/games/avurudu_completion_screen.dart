@@ -163,7 +163,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                           ? 'assets/images/christmas_map_bg.png'
                           : widget.module.id == 'deepawali'
                               ? 'assets/images/deepawali_map_bg.png'
-                              : 'assets/images/THEME/avurudu_map_bg.jpg',
+                              : 'assets/images/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return CustomPaint(
