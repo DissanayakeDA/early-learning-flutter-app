@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:early_learning_flutter_app/core/localization/tr.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/christmas_decorations.dart';
@@ -284,9 +285,9 @@ class _ChristmasGrandFinaleScreenState extends State<ChristmasGrandFinaleScreen>
                   BoxShadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
                 ],
               ),
-              child: const Text(
-                'පුංචි නත්තල් මිතුරා',
-                style: TextStyle(
+              child: Text(
+                tr(context, 'පුංචි නත්තල් මිතුරා', ta: 'சிறிய கிறிஸ்துமஸ் நண்பன்', en: 'Little Christmas Friend'),
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -320,9 +321,9 @@ class _ChristmasGrandFinaleScreenState extends State<ChristmasGrandFinaleScreen>
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          const Text(
-            '🎊 සුපිරි! 🎊',
-            style: TextStyle(
+          Text(
+            tr(context, '🎊 සුපිරි! 🎊', ta: '🎊 அற்புதம்! 🎊', en: '🎊 Great! 🎊'),
+            style: const TextStyle(
               fontSize: 32,
               fontWeight: FontWeight.w900,
               color: Color(0xFFE63946),
@@ -340,9 +341,9 @@ class _ChristmasGrandFinaleScreenState extends State<ChristmasGrandFinaleScreen>
               borderRadius: BorderRadius.circular(18),
               border: Border.all(color: const Color(0xFFFFD166).withValues(alpha: 0.4), width: 1.5),
             ),
-            child: const Text(
-              'ඔයා නත්තල් තරු ගමන\nසම්පූර්ණ කළා! 🎄⭐',
-              style: TextStyle(
+            child: Text(
+              tr(context, 'ඔයා නත්තල් තරු ගමන\nසම්පූර්ණ කළා! 🎄⭐', ta: 'நீங்கள் கிறிஸ்துமஸ் நட்சத்திரப் பயணத்தை\nமுடித்துவிட்டீர்கள்! 🎄⭐', en: 'You completed the\nChristmas Star Journey! 🎄⭐'),
+              style: const TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w900,
                 color: Color(0xFF49111C),
@@ -432,7 +433,19 @@ class _ChristmasGrandFinaleScreenState extends State<ChristmasGrandFinaleScreen>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      badge['label'] as String,
+                      switch (badge['label'] as String) {
+                        'තෑගි' => tr(context, 'තෑගි', ta: 'பரிசுகள்', en: 'Gifts'),
+                        'නත්තල් ගස' => tr(context, 'නත්තල් ගස', ta: 'கிறிஸ்துமஸ் மரம்', en: 'Christmas Tree'),
+                        'ශබ්දය' => tr(context, 'ශබ්දය', ta: 'ஒலி', en: 'Sound'),
+                        'සෙවීම' => tr(context, 'සෙවීම', ta: 'தேடுதல்', en: 'Finding'),
+                        'චිත්‍රය' => tr(context, 'චිත්‍රය', ta: 'ஓவியம்', en: 'Drawing'),
+                        'රටාව' => tr(context, 'රටාව', ta: 'வடிவமைப்பு', en: 'Pattern'),
+                        'සෙවණැල්ල' => tr(context, 'සෙවණැල්ල', ta: 'நிழல்', en: 'Shadow'),
+                        'මතකය' => tr(context, 'මතකය', ta: 'நினைவாற்றல்', en: 'Memory'),
+                        'ප්‍රමාණය' => tr(context, 'ප්‍රමාණය', ta: 'அளவு', en: 'Size'),
+                        'සතුට' => tr(context, 'සතුට', ta: 'மகிழ்ச்சி', en: 'Happiness'),
+                        final other => other,
+                      },
                       style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
@@ -470,9 +483,9 @@ class _ChristmasGrandFinaleScreenState extends State<ChristmasGrandFinaleScreen>
           Navigator.popUntil(context, (route) => route.isFirst);
         },
         icon: const Icon(Icons.star_rounded, color: Colors.white, size: 24),
-        label: const Text(
-          'තවත් සෙල්ලම් කරමු',
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+        label: Text(
+          tr(context, 'තවත් සෙල්ලම් කරමු', ta: 'மேலும் விளையாடுவோம்', en: "Let's play more"),
+          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: const Color(0xFF2A9D8F),

@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:early_learning_flutter_app/core/localization/tr.dart';
 import 'package:flutter/services.dart';
 import '../avurudu_node_painters.dart';
 
@@ -222,9 +223,9 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           children: [
-                            const Text(
-                              '🎊 ජය! ජය! ජය! 🎊',
-                              style: TextStyle(
+                            Text(
+                              tr(context, '🎊 ජය! ජය! ජය! 🎊', ta: '🎊 வெற்றி! வெற்றி! வெற்றி! 🎊', en: '🎊 Victory! Victory! Victory! 🎊'),
+                              style: const TextStyle(
                                 fontSize: 28,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF5D4037),
@@ -251,9 +252,9 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                                   width: 1,
                                 ),
                               ),
-                              child: const Text(
-                                'සියලු අලුත් අවුරුදු චාරිත්‍ර 12ම\nසාර්ථකව අවසන් කළා! 🏆',
-                                style: TextStyle(
+                              child: Text(
+                                tr(context, 'සියලු අලුත් අවුරුදු චාරිත්‍ර 12ම\nසාර්ථකව අවසන් කළා! 🏆', ta: 'அனைத்து 12 புத்தாண்டு சடங்குகளையும்\nவெற்றிகரமாக முடித்துவிட்டீர்கள்! 🏆', en: 'Successfully completed all 12\nNew Year rituals! 🏆'),
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,
                                   color: Color(0xFF5D4037),
@@ -297,21 +298,21 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                             ),
                           ],
                         ),
-                        child: const Column(
+                        child: Column(
                           children: [
                             Text(
-                              '🌟 ඔයා හරිම දක්ෂයි! 🌟',
-                              style: TextStyle(
+                              tr(context, '🌟 ඔයා හරිම දක්ෂයි! 🌟', ta: '🌟 நீங்கள் மிகவும் சமத்து! 🌟', en: '🌟 You are very smart! 🌟'),
+                              style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF5D4037),
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            SizedBox(height: 6),
+                            const SizedBox(height: 6),
                             Text(
-                              'අලුත් අවුරුද්ද සම්පූර්ණයෙන්ම\nජය ගත් පුංචි ශූරයා ඔයායි! 🏆',
-                              style: TextStyle(
+                              tr(context, 'අලුත් අවුරුද්ද සම්පූර්ණයෙන්ම\nජය ගත් පුංචි ශූරයා ඔයායි! 🏆', ta: 'புத்தாண்டை முழுமையாக\nவென்ற சிறிய வெற்றியாளர் நீங்கள்தான்! 🏆', en: 'You are the little champion who\nfully won the New Year! 🏆'),
+                              style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF5D4037),
@@ -335,9 +336,9 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                           onPressed: () => Navigator.of(context)
                               .popUntil((route) => route.isFirst),
                           icon: const Icon(Icons.home_rounded, size: 28),
-                          label: const Text(
-                            'ගෙදරට යමු! 🏠',
-                            style: TextStyle(
+                          label: Text(
+                            tr(context, 'ගෙදරට යමු! 🏠', ta: 'வீட்டிற்குச் செல்வோம்! 🏠', en: 'Let\'s go home! 🏠'),
+                            style: const TextStyle(
                               fontSize: 20,
                               fontWeight: FontWeight.bold,
                             ),
@@ -479,7 +480,21 @@ class _AvuruduGrandFinaleScreenState extends State<AvuruduGrandFinaleScreen>
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  label,
+                  switch (label) {
+                    'කොහා' => tr(context, 'කොහා', ta: 'குயில்', en: 'Koha Bird'),
+                    'සූදානම' => tr(context, 'සූදානම', ta: 'ஆயத்தம்', en: 'Preparation'),
+                    'අලුත් අවුරුදු\nඋදාව' => tr(context, 'අලුත් අවුරුදු\nඋදාව', ta: 'புத்தாண்டு\nபிறப்பு', en: 'New Year\nDawn'),
+                    'නෑම' => tr(context, 'නෑම', ta: 'நீராடல்', en: 'Bathing'),
+                    'නැගීම' => tr(context, 'නැගීම', ta: 'சூரியன்', en: 'Sunrise'),
+                    'පන්සල' => tr(context, 'පන්සල', ta: 'கோவில்', en: 'Temple'),
+                    'ලිප හැදීම' => tr(context, 'ලිප හැදීම', ta: 'அடுப்பு மூட்டல்', en: 'Lighting Hearth'),
+                    'කවිලි' => tr(context, 'කවිලි', ta: 'இனிப்புகள்', en: 'Sweets'),
+                    'ආහාර\nඅනුභව' => tr(context, 'ආහාර\nඅනුභව', ta: 'உணவு\nஉண்ணல்', en: 'Eating'),
+                    'වැඩිහිටි\nගෞරව' => tr(context, 'වැඩිහිටි\nගෞරව', ta: 'பெரியோர்\nவணக்கம்', en: 'Respecting\nElders'),
+                    'තෙල් ගෑම' => tr(context, 'තෙල් ගෑම', ta: 'எண்ணெய்\nதேய்த்தல்', en: 'Anointing Oil'),
+                    'ශාක\nරෝපණය' => tr(context, 'ශාක\nරෝපණය', ta: 'மரக்கன்று\nநடுதல்', en: 'Planting'),
+                    final other => other,
+                  },
                   style: const TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.w900,

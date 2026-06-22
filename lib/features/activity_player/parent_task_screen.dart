@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/tr.dart';
 
 class ParentTaskScreen extends StatelessWidget {
   const ParentTaskScreen({super.key});
@@ -6,12 +7,12 @@ class ParentTaskScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('දෙමාපිය කාර්යය')),
-      body: const Center(
+      appBar: AppBar(title: Text(tr(context, 'දෙමාපිය කාර්යය', ta: 'பெற்றோர் பணி', en: 'Parent Task'))),
+      body: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'Parent task screen placeholder.',
+            tr(context, 'දෙමාපිය කාර්යය තිරය.', ta: 'பெற்றோர் பணித் திரை.', en: 'Parent task screen placeholder.'),
             textAlign: TextAlign.center,
           ),
         ),

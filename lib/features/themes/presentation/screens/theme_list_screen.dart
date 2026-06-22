@@ -8,6 +8,7 @@ import '../../../../core/localization/language_controller.dart';
 import '../../../../core/models/mission_model.dart';
 import '../../../missions/screens/mission_screen.dart';
 import '../widgets/theme_header_bar.dart';
+import '../../../../core/localization/tr.dart';
 
 class ThemeListScreen extends StatelessWidget {
   const ThemeListScreen({super.key});
@@ -48,7 +49,7 @@ class _ThemesHeader extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ThemeHeaderBar(
-        title: 'අපේ සංස්කෘතිය',
+        title: tr(context, 'අපේ සංස්කෘතිය', ta: 'எங்கள் கலாச்சாரம்', en: 'Our Culture'),
         themeColor: const Color(0xFFE85D04),
         onBack: () => Navigator.of(context).maybePop(),
       ),
