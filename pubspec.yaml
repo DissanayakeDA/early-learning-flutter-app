@@ -205,6 +205,11 @@ flutter:
     - assets/images/healthy_me/nail_care/
     - assets/images/healthy_me/ear_care/
     - assets/images/healthy_me/clean_surroundings/
+    - assets/images/healthy_me/clean_belongings/
+    - assets/images/healthy_me/clean_room/
+    - assets/images/healthy_me/garbage_disposal/
+    - assets/images/healthy_me/sneeze_safe/
+    - assets/images/healthy_me/spit_safety/
     - assets/icons/theme/Eid/
     - assets/icons/theme/Vesak/
     - assets/icons/theme/Christmas/
