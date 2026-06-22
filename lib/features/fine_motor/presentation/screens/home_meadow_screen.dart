@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/features/profile/parent_dashboard_screen.dart';
+import 'package:early_learning_flutter_app/features/teacher/teacher_dashboard_screen.dart';
 
 import '../../core/audio/audio_service.dart';
 import '../../core/constants/asset_paths.dart';
@@ -10,10 +12,9 @@ import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_launcher.dart';
 import 'age_level_screen.dart';
+import 'language_selection_screen.dart';
 import 'module_menu_screen.dart';
-import 'parent_home_screen.dart';
-import 'portfolio_screen.dart';
-import 'teacher_dashboard_screen.dart';
+import 'fine_motor_progress_screen.dart';
 import '../widgets/app_background.dart';
 
 /// Main dashboard after language + age level selection.
@@ -52,7 +53,8 @@ class HomeMeadowScreen extends StatelessWidget {
                                 child: Text(AppLocalizer.noActivitiesForLevel),
                               )
                             : GridView.builder(
-                                padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                                padding:
+                                    const EdgeInsets.fromLTRB(14, 6, 14, 20),
                                 gridDelegate:
                                     const SliverGridDelegateWithMaxCrossAxisExtent(
                                   maxCrossAxisExtent: 230,
@@ -96,9 +98,7 @@ class _TopBar extends StatelessWidget {
             Assets.pandaWave,
             height: 56,
           ),
-
           const SizedBox(width: 8),
-
           Expanded(
             child: Text(
               'අත හුරු කරමු'.l10n,
@@ -111,7 +111,6 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-
           AnimatedBuilder(
             animation: repo,
             builder: (_, __) => Container(
@@ -129,9 +128,7 @@ class _TopBar extends StatelessWidget {
                     Assets.star,
                     height: 26,
                   ),
-
                   const SizedBox(width: 4),
-
                   Text(
                     '${repo.stars}',
                     style: const TextStyle(
@@ -144,17 +141,21 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-
           const SizedBox(width: 6),
-
           _RoleButton(
             icon: Icons.translate_rounded,
             color: AppColors.berry,
-            onTap: () => repo.clearLanguageAndAge(),
+            onTap: () async {
+              await repo.clearLanguageAndAge();
+              if (!context.mounted) return;
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(
+                  builder: (_) => const LanguageSelectionScreen(),
+                ),
+              );
+            },
           ),
-
           const SizedBox(width: 6),
-
           _RoleButton(
             icon: Icons.child_care_rounded,
             color: AppColors.tangerine,
@@ -165,9 +166,7 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-
           const SizedBox(width: 6),
-
           _RoleButton(
             icon: Icons.insights_rounded,
             color: AppColors.grape,
@@ -178,29 +177,25 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-
           const SizedBox(width: 6),
-
           _RoleButton(
             icon: Icons.home_filled,
             color: AppColors.mintDeep,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const ParentHomeScreen(),
+                builder: (_) => const ParentDashboardScreen(),
               ),
             ),
           ),
-
           const SizedBox(width: 6),
-
           _RoleButton(
             icon: Icons.collections_bookmark_rounded,
             color: AppColors.skyDeep,
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const PortfolioScreen(),
+                builder: (_) => const FineMotorProgressScreen(),
               ),
             ),
           ),
@@ -239,9 +234,7 @@ class _LevelPill extends StatelessWidget {
             color: AppColors.sunDeep,
             size: 22,
           ),
-
           const SizedBox(width: 8),
-
           Flexible(
             child: Text(
               AppLocalizer.ageLevelTitle(ageBand),
@@ -358,7 +351,6 @@ class _ModuleCard extends StatelessWidget {
                 ),
               ),
             ),
-
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(
@@ -384,6 +376,3 @@ class _ModuleCard extends StatelessWidget {
     );
   }
 }
-
-
-

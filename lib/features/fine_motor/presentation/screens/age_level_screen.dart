@@ -6,6 +6,8 @@ import '../../core/theme/app_colors.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../widgets/app_background.dart';
+import 'home_meadow_screen.dart';
+import 'language_selection_screen.dart';
 
 class AgeLevelScreen extends StatelessWidget {
   const AgeLevelScreen({super.key});
@@ -36,7 +38,6 @@ class AgeLevelScreen extends StatelessWidget {
                         color: AppColors.mintDeep,
                         mainIcon: Icons.toys_rounded,
                         numberIcon: Icons.looks_one_rounded,
-                        titleSi: 'මට්ටම 01',
                       ),
                       SizedBox(height: 18),
                       _AgeCard(
@@ -44,7 +45,6 @@ class AgeLevelScreen extends StatelessWidget {
                         color: AppColors.grape,
                         mainIcon: Icons.school_rounded,
                         numberIcon: Icons.looks_two_rounded,
-                        titleSi: 'මට්ටම 02',
                       ),
                     ],
                   ),
@@ -71,14 +71,15 @@ class _TopButtons extends StatelessWidget {
           onTap: () async {
             await ProgressRepository.instance.clearLanguageAndAge();
 
-            if (context.mounted && Navigator.of(context).canPop()) {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-            }
+            if (!context.mounted) return;
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (_) => const LanguageSelectionScreen(),
+              ),
+            );
           },
         ),
-
         const Spacer(),
-
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           decoration: BoxDecoration(
@@ -86,7 +87,8 @@ class _TopButtons extends StatelessWidget {
             borderRadius: BorderRadius.circular(20),
           ),
           child: Text(
-            ProgressRepository.instance.selectedLanguage?.displayNameNative ?? '',
+            ProgressRepository.instance.selectedLanguage?.displayNameNative ??
+                '',
             style: const TextStyle(
               color: AppColors.ink,
               fontSize: 16,
@@ -105,14 +107,12 @@ class _AgeCard extends StatelessWidget {
     required this.color,
     required this.mainIcon,
     required this.numberIcon,
-    required this.titleSi,
   });
 
   final AgeBand ageBand;
   final Color color;
   final IconData mainIcon;
   final IconData numberIcon;
-  final String titleSi;
 
   @override
   Widget build(BuildContext context) {
@@ -126,9 +126,12 @@ class _AgeCard extends StatelessWidget {
         onTap: () async {
           await ProgressRepository.instance.setAgeBand(ageBand);
 
-          if (context.mounted && Navigator.of(context).canPop()) {
-            Navigator.of(context).pop();
-          }
+          if (!context.mounted) return;
+          Navigator.of(context).pushReplacement(
+            MaterialPageRoute(
+              builder: (_) => const HomeMeadowScreen(),
+            ),
+          );
         },
         child: Container(
           height: 126,
@@ -157,7 +160,6 @@ class _AgeCard extends StatelessWidget {
                       color: Colors.white,
                       size: 46,
                     ),
-
                     Positioned(
                       right: 10,
                       bottom: 8,
@@ -178,9 +180,7 @@ class _AgeCard extends StatelessWidget {
                   ],
                 ),
               ),
-
               const SizedBox(width: 18),
-
               Expanded(
                 child: Text(
                   AppLocalizer.ageLevelShort(ageBand),
@@ -232,6 +232,3 @@ class _CircleButton extends StatelessWidget {
     );
   }
 }
-
-
-

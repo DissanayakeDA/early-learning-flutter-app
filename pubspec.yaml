@@ -51,6 +51,16 @@ flutter:
     - assets/images/background/
     - assets/images/login-signup/
     - assets/images/icons/home_page/
+    - assets/images/little_explorer/
+    - assets/images/little_explorer/nature_detective/
+    - assets/images/little_explorer/climate/
+    - assets/images/little_explorer/community_helpers/
+    - assets/images/little_explorer/eco_hero/
+    - assets/images/little_explorer/floating_sinking/
+    - assets/images/little_explorer/light_shadow/
+    - assets/images/little_explorer/man_made/
+    - assets/images/little_explorer/plant/
+    - assets/images/little_explorer/steam/
     - assets/images/icons/on_board/
     - assets/images/icons/feelings/
     - assets/images/icons/age_selection/

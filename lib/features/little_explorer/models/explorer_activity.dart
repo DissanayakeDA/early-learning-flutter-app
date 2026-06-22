@@ -25,6 +25,8 @@ class ExplorerActivity {
     this.videoPaths = const [],
     this.voiceOverPaths = const {},
     this.siIntroAudio = const [],
+    this.taIntroAudio = const [],
+    this.iconAsset,
     this.isCompleted = false,
   });
 
@@ -39,17 +41,12 @@ class ExplorerActivity {
   final bool requiresAdult;
   final Map<String, dynamic> data;
 
-  /// Ordered sequence of intro/teaching videos played before the activity
-  /// (e.g. intro -> teaching -> demo -> questioning). Empty if none.
   final List<String> videoPaths;
 
-  /// Language-keyed voice-over audio paths that play in sync with [videoPaths].
-  /// Key = language code ('ta', 'en'), value = list of audio file paths
-  /// (same length and order as [videoPaths]).
   final Map<String, List<String>> voiceOverPaths;
 
-  /// Sinhala audio sequence played when the main activity screen opens.
-  /// Typically [title, prompt] or [title] for animal exploration.
   final List<String> siIntroAudio;
+  final List<String> taIntroAudio;
+  final String? iconAsset;
   bool isCompleted;
 }
