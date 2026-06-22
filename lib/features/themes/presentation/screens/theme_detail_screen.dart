@@ -436,9 +436,40 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   }
 
   String _getImagePathForActivity(String id) {
-    if (id.startsWith('avurudu_') || id.startsWith('eid_') || id.startsWith('vesak_') || id.startsWith('christmas_') || id.startsWith('deepawali_')) {
+    if (id.startsWith('christmas_') || id.startsWith('deepawali_')) {
       return '';
     }
+
+    // Eid Icons
+    if (id.startsWith('eid_')) {
+      switch (id) {
+        case 'eid_charity': return 'assets/icons/theme/Eid/eid_charity.png';
+        case 'eid_deeds': return 'assets/icons/theme/Eid/eid_deeds.png';
+        case 'eid_drawing': return 'assets/icons/theme/Eid/eid_drawing.png';
+        case 'eid_iftar': return 'assets/icons/theme/Eid/eid_iftar.png';
+        case 'eid_memory': return 'assets/icons/theme/Eid/eid_memory.png';
+        case 'eid_moon': return 'assets/icons/theme/Eid/eid_moon.png';
+        case 'eid_mosque': return 'assets/icons/theme/Eid/eid_mosque.png';
+        case 'eid_shadow': return 'assets/icons/theme/Eid/eid_shadow.png';
+        default: return '';
+      }
+    }
+
+    // Vesak Icons
+    if (id.startsWith('vesak_')) {
+      switch (id) {
+        case 'vesak_counting': return 'assets/icons/theme/Vesak/vesak_counting.png';
+        case 'vesak_finding': return 'assets/icons/theme/Vesak/vesak_finding.png';
+        case 'vesak_listening': return 'assets/icons/theme/Vesak/vesak_listening.png';
+        case 'vesak_pattern': return 'assets/icons/theme/Vesak/vesak_pattern.png';
+        case 'vesak_shadow': return 'assets/icons/theme/Vesak/vesak_shadow.png';
+        case 'vesak_size': return 'assets/icons/theme/Vesak/vesak_size.png';
+        case 'vesak_memory': return ''; // Missing icon, will fallback to emoji
+        case 'vesak_sharing': return ''; // Missing icon, will fallback to emoji
+        default: return '';
+      }
+    }
+
     switch (id) {
       case 'avurudu_koha':
         return 'assets/images/avurudu_koha.png';
