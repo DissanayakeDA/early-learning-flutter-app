@@ -29,13 +29,16 @@ class ChatService {
 
   // Streams for UI to listen to
   final _messageController = StreamController<ChatMessage>.broadcast();
-  Stream<ChatMessage> get onMessageReceived => _messageController.stream;
-
   final _notificationController = StreamController<AppNotification>.broadcast();
-  Stream<AppNotification> get onNotificationReceived => _notificationController.stream;
-
   final _errorController = StreamController<String>.broadcast();
+  final _messagePinController = StreamController<ChatMessage>.broadcast();
+  final _messageUnpinController = StreamController<String>.broadcast();
+
+  Stream<ChatMessage> get onMessageReceived => _messageController.stream;
+  Stream<AppNotification> get onNotificationReceived => _notificationController.stream;
   Stream<String> get onError => _errorController.stream;
+  Stream<ChatMessage> get onMessagePinned => _messagePinController.stream;
+  Stream<String> get onMessageUnpinned => _messageUnpinController.stream;
 
   Map<String, String> get _jsonHeaders => const {
         'Content-Type': 'application/json',
@@ -110,6 +113,24 @@ class ChatService {
       }
     });
 
+    _socket!.on('messagePinned', (data) {
+      try {
+        final message = ChatMessage.fromJson(data as Map<String, dynamic>);
+        _messagePinController.add(message);
+      } catch (e) {
+        debugPrint('Error parsing messagePinned: $e');
+      }
+    });
+
+    _socket!.on('messageUnpinned', (data) {
+      try {
+        final messageId = data['messageId'] as String;
+        _messageUnpinController.add(messageId);
+      } catch (e) {
+        debugPrint('Error parsing messageUnpinned: $e');
+      }
+    });
+
     _socket!.on('notification', (data) {
       debugPrint('WebSocket received notification event: $data');
       try {
@@ -141,6 +162,8 @@ class ChatService {
     _messageController.close();
     _errorController.close();
     _notificationController.close();
+    _messagePinController.close();
+    _messageUnpinController.close();
   }
 
   // ── WebSocket Emits ──────────────────────────────────────────────────────
@@ -228,6 +251,19 @@ class ChatService {
       return json.map((e) => ChatMessage.fromJson(e as Map<String, dynamic>)).toList();
     }
     throw Exception('Failed to load messages');
+  }
+
+  Future<ChatMessage> togglePinMessage(String roomId, String messageId) async {
+    final headers = await _authHeaders();
+    final response = await _client.post(
+      Uri.parse('${ApiConfig.baseUrl}/chat/groups/$roomId/messages/$messageId/toggle-pin'),
+      headers: headers,
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return ChatMessage.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to toggle pin message');
   }
 
   Future<ChatRoom> createGroup({

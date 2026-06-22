@@ -14,6 +14,8 @@ class ChatMessage {
     this.assignedUserId,
     this.parentMessage,
     this.assignedUser,
+    this.isPinned = false,
+    this.pinnedUntil,
   });
 
   final String id;
@@ -28,6 +30,8 @@ class ChatMessage {
   final String? assignedUserId;
   final ChatMessage? parentMessage;
   final AuthUser? assignedUser;
+  final bool isPinned;
+  final DateTime? pinnedUntil;
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
     return ChatMessage(
@@ -49,6 +53,8 @@ class ChatMessage {
       assignedUser: json['assignedUser'] != null
           ? AuthUser.fromJson(json['assignedUser'] as Map<String, dynamic>)
           : null,
+      isPinned: json['isPinned'] as bool? ?? false,
+      pinnedUntil: json['pinnedUntil'] != null ? DateTime.parse(json['pinnedUntil'] as String) : null,
     );
   }
 }
