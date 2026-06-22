@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/theme_activity.dart';
 import '../widgets/theme_header_bar.dart';
+import '../../../../core/localization/tr.dart';
 
 class ThemeGameScreen extends StatefulWidget {
   final ThemeActivity activity;
@@ -213,9 +214,9 @@ class _ThemeGameScreenState extends State<ThemeGameScreen> {
                         child: ElevatedButton.icon(
                           onPressed: () => Navigator.pop(context),
                           icon: const Icon(Icons.check_circle_rounded),
-                          label: const Text(
-                            'නියමයි! ඊළඟට යමු',
-                            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          label: Text(
+                            tr(context, 'නියමයි! ඊළඟට යමු', ta: 'மிக நன்று! அடுத்து செல்வோம்', en: 'Great! Let\'s go next'),
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.green,

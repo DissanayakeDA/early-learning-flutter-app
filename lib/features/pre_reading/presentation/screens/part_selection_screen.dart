@@ -48,6 +48,7 @@ class PartSelectionScreen extends StatelessWidget {
                   subtitle: L.pick(
                     'පළමුව කොටස තෝරන්න. ඊට පස්සේ ඒ කොටසට වයස් මට්ටම තෝරන්න.',
                     'முதலில் பகுதியைத் தேர்வு செய்க. பிறகு அந்தப் பகுதிக்கான வயது நிலையைத் தேர்வு செய்க.',
+                    'First choose the section. Then choose the age level for that section.',
                   ),
                   asset: ImgAssets.uiPandaWave,
                 ),
@@ -56,8 +57,8 @@ class PartSelectionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           _PartCard(
-            title: L.pick('පෙර කියවීම', 'முன் வாசிப்பு'),
-            subtitle: L.pick('හඬ, රූප, කතාව, පොත් සහ අකුරු ක්‍රීඩා', 'ஒலி, படம், கதை, புத்தகம் மற்றும் எழுத்து விளையாட்டுகள்'),
+            title: L.pick('පෙර කියවීම', 'முன் வாசிப்பு', 'Pre-Reading'),
+            subtitle: L.pick('හඬ, රූප, කතාව, පොත් සහ අකුරු ක්‍රීඩා', 'ஒலி, படம், கதை, புத்தகம் மற்றும் எழுத்து விளையாட்டுகள்', 'Sounds, pictures, stories, books, and letter games'),
             image: ImgAssets.uiRabbit,
             color: AppColors.skyDeep,
             icon: Icons.menu_book_rounded,
@@ -65,8 +66,8 @@ class PartSelectionScreen extends StatelessWidget {
           ),
           const SizedBox(height: 18),
           _PartCard(
-            title: L.pick('අත හුරු කරමු', 'கைகளை பழகுவோம்'),
-            subtitle: L.pick('ඇඟිලි, රේඛා, හැඩතල, රටා, පාට සහ ප්‍රහේලිකා ක්‍රීඩා', 'விரல், கோடு, வடிவம், முறை, நிறம் மற்றும் புதிர் விளையாட்டுகள்'),
+            title: L.pick('අත හුරු කරමු', 'கைகளை பழகுவோம்', 'Fine Motor Skills'),
+            subtitle: L.pick('ඇඟිලි, රේඛා, හැඩතල, රටා, පාට සහ ප්‍රහේලිකා ක්‍රීඩා', 'விரல், கோடு, வடிவம், முறை, நிறம் மற்றும் புதிர் விளையாட்டுகள்', 'Fingers, lines, shapes, patterns, colors, and puzzle games'),
             image: ImgAssets.uiElephant,
             color: AppColors.grape,
             icon: Icons.touch_app_rounded,

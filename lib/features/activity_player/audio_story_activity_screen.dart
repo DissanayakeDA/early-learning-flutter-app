@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/tr.dart';
 
 class AudioStoryActivityScreen extends StatelessWidget {
   const AudioStoryActivityScreen({super.key});
@@ -6,12 +7,12 @@ class AudioStoryActivityScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('ශ්‍රව්‍ය කතාව')),
-      body: const Center(
+      appBar: AppBar(title: Text(tr(context, 'ශ්‍රව්‍ය කතාව', ta: 'ஒலி கதை', en: 'Audio Story'))),
+      body: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'Audio story activity screen placeholder.',
+            tr(context, 'ශ්‍රව්‍ය කතන්දර ක්‍රියාකාරකම් තිරය.', ta: 'ஒலி கதை செயல்பாடு திரை.', en: 'Audio story activity screen placeholder.'),
             textAlign: TextAlign.center,
           ),
         ),

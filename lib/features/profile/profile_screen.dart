@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/localization/tr.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import 'parent_dashboard_screen.dart';
@@ -52,7 +53,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _activeChildId = child.id);
       HapticFeedback.selectionClick();
-      _toast('දැන් සෙල්ලම් කරන්නේ: ${_displayName(child)}');
+      _toast(tr(context, 'දැන් සෙල්ලම් කරන්නේ: {name}', ta: 'இப்போது விளையாடுவது: {name}', en: 'Now playing: {name}').replaceAll('{name}', _displayName(child)));
     } on AuthException catch (e) {
       _toast(e.message, error: true);
     } finally {
@@ -101,9 +102,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF0D5C49),
-        title: const Text(
-          'ගිණුම',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
+        title: Text(
+          tr(context, 'ගිණුම', ta: 'கணக்கு', en: 'Account'),
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
         ),
       ),
       body: SafeArea(
@@ -115,10 +116,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               )
             : user == null
-                ? const _Message(
+                ? _Message(
                     emoji: '🔒',
                     text:
-                        'තොරතුරු පූරණය කළ නොහැක.\n(Could not load your profile.)',
+                        tr(context, 'තොරතුරු පූරණය කළ නොහැක.', ta: 'தகவலை ஏற்ற முடியவில்லை.', en: 'Could not load your profile.'),
                   )
                 : Stack(
                     children: [
@@ -130,9 +131,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const _SectionTitle('දරුවන් (Children)'),
+                              _SectionTitle(tr(context, 'දරුවන්', ta: 'குழந்தைகள்', en: 'Children')),
                               Text(
-                                'ගිණුම මාරු කිරීමට තට්ටු කරන්න',
+                                tr(context, 'ගිණුම මාරු කිරීමට තට්ටු කරන්න', ta: 'கணக்கை மாற்ற தட்டவும்', en: 'Tap to switch account'),
                                 style: TextStyle(
                                   color: const Color(0xFF1A6B57)
                                       .withValues(alpha: 0.75),
@@ -261,7 +262,7 @@ class _ParentCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          'උපකරණ පුවරුව',
+                          tr(context, 'උපකරණ පුවරුව', ta: 'கட்டுப்பாட்டு பலகை', en: 'Dashboard'),
                           style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.95),
                             fontSize: 12.5,
@@ -305,14 +306,14 @@ class _ChildCard extends StatelessWidget {
   final bool active;
   final VoidCallback onTap;
 
-  String _genderLabel(String gender) =>
-      gender == 'FEMALE' ? 'ගැහැණු' : 'පිරිමි';
+  String _genderLabel(BuildContext context, String gender) =>
+      gender == 'FEMALE' ? tr(context, 'ගැහැණු', ta: 'பெண்', en: 'Girl') : tr(context, 'පිරිමි', ta: 'ஆண்', en: 'Boy');
 
   @override
   Widget build(BuildContext context) {
     final subtitle = <String>[
-      _genderLabel(child.gender),
-      if (child.age != null) '${child.age} අවුරුදු',
+      _genderLabel(context, child.gender),
+      if (child.age != null) tr(context, '${child.age} අවුරුදු', ta: '${child.age} வயது', en: '${child.age} years'),
       child.gradeLevel,
     ].join(' · ');
 
@@ -368,7 +369,7 @@ class _ChildCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (active) const _ActiveBadge(),
+            if (active) _ActiveBadge(),
           ],
         ),
       ),
@@ -387,14 +388,14 @@ class _ActiveBadge extends StatelessWidget {
         color: const Color(0xFF12B886),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_circle_rounded, color: Colors.white, size: 16),
-          SizedBox(width: 4),
+          const Icon(Icons.check_circle_rounded, color: Colors.white, size: 16),
+          const SizedBox(width: 4),
           Text(
-            'සක්‍රීයයි',
-            style: TextStyle(
+            tr(context, 'සක්‍රීයයි', ta: 'செயலில்', en: 'Active'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.w800,

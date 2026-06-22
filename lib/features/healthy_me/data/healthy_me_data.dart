@@ -1826,6 +1826,68 @@ final List<HealthModule> healthyMeModules = [
               }
             ]
           },
+          'tamil': {
+            'title': 'கதை: வண்ண வண்ண மாத்திரைகள் 💊',
+            'voicePrompt': 'தங்கம், வண்ண வண்ண மாத்திரைகளை மிட்டாய் என்று நினைத்து சாப்பிட முயன்ற கரடி குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'கரடி குட்டி மேசையில் இருந்த வண்ண வண்ண மாத்திரைகளைப் பார்த்து, அவை மிட்டாய்கள் என்று நினைத்தது.'
+              },
+              {
+                'text': 'கரடி குட்டி அவற்றைச் சாப்பிட முயன்றபோது, அம்மா ஓடிவந்து, "கரடி குட்டியே, அவை மிட்டாய்கள் அல்ல, மருந்துகள்!" என்றார்.'
+              },
+              {
+                'text': 'அம்மா கூறினார், "நமக்கு உடம்பு சரியில்லாதபோது அப்பா அல்லது அம்மா தரும் மருந்துகளை மட்டுமே நாம் உட்கொள்ள வேண்டும்."'
+              },
+              {
+                'text': 'அன்று முதல், கரடி குட்டி அம்மாவிடம் கேட்காமல் எந்த மருந்தையும் தொடவே இல்லை.'
+              },
+              {
+                'text': 'நமக்கு உடம்பு சரியில்லாதபோது மருந்து யாரிடமிருந்து பெற வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'நாமாகவே எடுத்து உட்கொள்வது 💊',
+                    'feedback': 'இல்லை, நாமாகவே மருந்து உட்கொள்வது மிகவும் ஆபத்தானது, நோய் அதிகரிக்கலாம்.'
+                  },
+                  {
+                    'text': 'பெற்றோர் அல்லது மருத்துவரிடம் மட்டும் 👩‍⚕️',
+                    'feedback': 'சரி! பெரியவர்கள் தரும் மருந்துகளை மட்டுமே சரியான அளவில் உட்கொள்ள வேண்டும்.'
+                  }
+                ]
+              }
+            ]
+          },
+          'english': {
+            'title': 'Story: Bear Cub and Colorful Pills 🐻',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the bear cub who thought colorful pills were sweet candies and tried to eat them?',
+            'pages': [
+              {
+                'text': 'The bear cub saw colorful medicine pills on the table and thought they were candies.'
+              },
+              {
+                'text': 'Just as he was about to eat them, his mother ran over and said, \'Bear cub, those are not candies, they are medicine pills!\''
+              },
+              {
+                'text': 'Mother said, \'We should only take medicines given to us by mom or dad when we are sick.\''
+              },
+              {
+                'text': 'From that day, the bear cub never touched any medicine without asking his mother.'
+              },
+              {
+                'text': 'Who should we take medicine from when we are sick?',
+                'choices': [
+                  {
+                    'text': 'Take it by ourselves from table 🚫',
+                    'feedback': 'No, taking medicine by yourself is very dangerous and can make you sicker.'
+                  },
+                  {
+                    'text': 'Only from parents or doctor 👩‍⚕️',
+                    'feedback': 'Correct! Only take medicine given by adults in the correct dose.'
+                  }
+                ]
+              }
+            ]
+          },
 
           'pages': [
             {
@@ -1879,6 +1941,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තනිවම කැස්ස සිරප් බෝතලයක් බොන්න ගිය බිම්බා මුවන් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Sweet Syrup and Deer Cub 🦌',
+            'voicePrompt': 'Sweetheart, shall we hear the story of Bimba the deer cub who tried to drink sweet cough syrup by himself?',
+            'pages': [
+              {
+                'text': 'Bimba the deer cub got a severe cough one day.'
+              },
+              {
+                'text': 'He tried to drink the sweet cough syrup bottle left on the table by himself.'
+              },
+              {
+                'text': 'His father saw him, took the bottle and said, \'Never drink medicine alone. The wrong dose can make you sick!\''
+              },
+              {
+                'text': 'Father measured the correct amount in a spoon and gave it to Bimba. Bimba\'s cough was cured.'
+              },
+              {
+                'text': 'Is it suitable to drink medicines or sweet syrups by ourselves without adults\' permission?',
+                'choices': [
+                  {
+                    'text': 'No, never drink medicine alone 🚫',
+                    'feedback': 'Exactly right! Taking the wrong dose can be harmful, so never drink medicine by yourself.'
+                  },
+                  {
+                    'text': 'Yes, because it tastes sweet 😋',
+                    'feedback': 'Oh no! We should not touch any medicine without adults.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: இனிப்பு சிரப்பும் மான் குட்டியும் 🦌',
+            'voicePrompt': 'தங்கம், இனிப்பான இருமல் சிரப்பைத் தானே குடிக்க முயன்ற பிம்பா மான் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'மான் குட்டி பிம்பாவிற்கு ஒரு நாள் கடுமையான இருமல் ஏற்பட்டது.'
+              },
+              {
+                'text': 'அவன் மேசையில் இருந்த இனிப்பான இருமல் சிரப் பாட்டிலைத் தானே குடிக்க முயன்றான்.'
+              },
+              {
+                'text': 'அவனது தந்தை அதைப் பார்த்து பாட்டிலை வாங்கி, "ஒருபோதும் தனியாக மருந்து குடிக்காதே. அளவு மாறினால் அது உடம்பைக் கெடுத்துவிடும்!" என்றார்.'
+              },
+              {
+                'text': 'தந்தை ஒரு கரண்டியில் சரியான அளவை அளந்து பிம்பாவிற்கு ஊட்டினார். பிம்பாவின் இருமல் குணமாகியது.'
+              },
+              {
+                'text': 'பெரியவர்களின் அனுமதியின்றி நாமாகவே மருந்துகள் அல்லது இனிப்பு சிரப்புகளைக் குடிப்பது சரியா?',
+                'choices': [
+                  {
+                    'text': 'இல்லை, அது மிகவும் ஆபத்தானது 🚫',
+                    'feedback': 'மிகவும் சரி! தவறான அளவு ஆபத்தை விளைவிக்கும் என்பதால் ஒருபோதும் தனியாக மருந்து உட்கொள்ளக் கூடாது.'
+                  },
+                  {
+                    'text': 'ஆம், அது இனிப்பாக இருப்பதால் 😋',
+                    'feedback': 'ஐயோ வேண்டாம்! பெரியவர்கள் இல்லாமல் நாம் எந்த மருந்தையும் தொடக் கூடாது.'
+                  }
+                ]
+              }
+            ]
+          },
           'english': {
             'title': 'Story: Sweet Syrup and Deer Cub 🦌',
             'voicePrompt': 'Sweetheart, shall we hear the story of Bimba the deer cub who tried to drink sweet cough syrup by himself?',
@@ -2091,6 +2215,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කුණාටුවෙන් පසු බිම වැටුණු විදුලි කම්බියක් අල්ලන්න ගිය කුරුළු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Fallen Electric Wire 💨',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the bird who was saved from touching a fallen wire after a storm?',
+            'pages': [
+              {
+                'text': 'Spari the little bird had a beautiful nest in a tree in the yard.'
+              },
+              {
+                'text': 'One day after a storm, an electric wire broke, fell to the ground, and was smoking.'
+              },
+              {
+                'text': 'When the bird went to touch the shiny wire, Owl uncle screamed, \'Do not touch! It has electricity!\''
+              },
+              {
+                'text': 'Owl uncle informed the electricity board and they fixed the wire. The little bird was saved!'
+              },
+              {
+                'text': 'What should we do if we see a broken or fallen electric wire on the street or at home?',
+                'choices': [
+                  {
+                    'text': 'Try to pick it up or go near it 🚫',
+                    'feedback': 'Extremely dangerous! It can cause a severe electric shock.'
+                  },
+                  {
+                    'text': 'Stay away and tell an adult immediately 🗣️',
+                    'feedback': 'Exactly right! Stay far away and inform adults to call for help.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: அறுந்து விழுந்த மின்சாரக் கம்பி ⚡',
+            'voicePrompt': 'தங்கம், புயலுக்குப் பிறகு தரையில் விழுந்த மின்சாரக் கம்பியைத் தொடப் போன பறவைக் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பறவைக் குட்டி முற்றத்தில் இருந்த ஒரு மரத்தில் அழகான கூடு கட்டி வாழ்ந்தது.'
+              },
+              {
+                'text': 'ஒரு நாள் புயலுக்குப் பிறகு, ஒரு மின்சாரக் கம்பி அறுந்து தரையில் விழுந்து புகைந்து கொண்டிருந்தது.'
+              },
+              {
+                'text': 'பறவைக் குட்டி அந்தப் பளபளப்பான கம்பியைத் தொடச் சென்றபோது, ஆந்தை மாமா கத்தினார், "தொடாதே! அதில் மின்சாரம் இருக்கிறது!" என்று.'
+              },
+              {
+                'text': 'ஆந்தை மாமா உடனடியாக மின்சாரச் சபைக்குத் தெரிவித்து கம்பியைச் சரிசெய்தார். பறவைக் குட்டி தப்பியது!'
+              },
+              {
+                'text': 'தெருவிலோ அல்லது வீட்டிலோ அறுந்து விழுந்த மின்சாரக் கம்பியைக் கண்டால் நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'அருகில் சென்று அதைத் தொட முயல்வது 🔌',
+                    'feedback': 'மிகவும் ஆபத்தானது! கடுமையான மின்சார அதிர்ச்சி (electric shock) ஏற்படலாம்.'
+                  },
+                  {
+                    'text': 'தள்ளி இருந்து உடனடியாக ஒரு பெரியவரிடம் கூறுவது 🗣️',
+                    'feedback': 'மிகவும் சரி! தூரமாக நின்று பெரியவர்களிடம் கூறி உதவி பெற வேண்டும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'english': {
             'title': 'Story: Fallen Electric Wire 💨',
             'voicePrompt': 'Sweetheart, shall we hear the story of the bird who was saved from touching a fallen wire after a storm?',
@@ -2397,6 +2583,68 @@ final List<HealthModule> healthyMeModules = [
               }
             ]
           },
+          'tamil': {
+            'title': 'கதை: தெரியாத நபரிடம் மிட்டாய் பெறாமை 🍬',
+            'voicePrompt': 'தங்கம், தெரியாத ஒரு நபர் தந்த மிட்டாய்களை வாங்க மறுத்த முயல் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'பள்ளிக்கு அருகில் நரி மாமா சின்ன முயல் குட்டிக்கு இனிப்பான மிட்டாய்களைத் தர முயன்றார்.'
+              },
+              {
+                'text': 'நரி மாமா கூறினார், "நான் உன்னை எனது காரில் வீட்டில் விடுகிறேன், என்னோடு வா" என்று.'
+              },
+              {
+                'text': 'முயல் குட்டி அம்மா சொன்ன அறிவுரையை நினைத்து, "வேண்டாம், தெரியாதவர்களிடம் நான் எதுவும் வாங்க மாட்டேன்" என்று மறுத்தது.'
+              },
+              {
+                'text': 'முயல் குட்டி உடனடியாகத் தன் ஆசிரியரிடம் ஓடிச் சென்றது. பின்னர் அம்மா வந்து அவளை அன்போடு அணைத்துக் கொண்டார்.'
+              },
+              {
+                'text': 'யாராவது தெரியாத நபர் நமக்கு மிட்டாய்கள் அல்லது பரிசுகள் தர முயன்றால் நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'மகிழ்ச்சியாகப் பெற்றுக்கொண்டு அவர்களுடன் செல்வது 🚗',
+                    'feedback': 'ஐயோ வேண்டாம்! அது மிகவும் ஆபத்தானது, அவர்கள் நம்மை கடத்திச் செல்லலாம்.'
+                  },
+                  {
+                    'text': 'மறுத்துவிட்டு உடனடியாகப் பெற்றோர் அல்லது ஆசிரியரிடம் கூறுவது 🗣️',
+                    'feedback': 'அருமை! தெரியாதவர்களிடம் எதுவும் வாங்காமல் உடனடியாகப் பெரியவர்களிடம் கூற வேண்டும்.'
+                  }
+                ]
+              }
+            ]
+          },
+          'english': {
+            'title': 'Story: Rosie and the Clever Squirrel 🐿️',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the squirrel who refused candy from a stranger?',
+            'pages': [
+              {
+                'text': 'A fox tried to give delicious candies to the little squirrel near the school.'
+              },
+              {
+                'text': 'The fox said, \'I will drop you home in my car, come with me.\''
+              },
+              {
+                'text': 'The squirrel remembered her mother\'s advice and said, \'No, I don\'t take anything from strangers.\''
+              },
+              {
+                'text': 'The squirrel ran to her teacher. Later, her mother came and hugged her lovingly.'
+              },
+              {
+                'text': 'What should we do if a stranger offers us candies or gifts?',
+                'choices': [
+                  {
+                    'text': 'Accept them because they look delicious 🍬',
+                    'feedback': 'Oh no! It is dangerous. Strangers might harm or take you away.'
+                  },
+                  {
+                    'text': 'Refuse and tell a parent or teacher immediately 🗣️',
+                    'feedback': 'Great! Never take anything from strangers and inform trusted adults immediately.'
+                  }
+                ]
+              }
+            ]
+          },
 
           'pages': [
             {
@@ -2554,6 +2802,68 @@ final List<HealthModule> healthyMeModules = [
               }
             ]
           },
+          'tamil': {
+            'title': 'கதை: எனது உடல் எனது உரிமை 🛡️',
+            'voicePrompt': 'தங்கம், நமது உடலின் பாதுகாப்பு மற்றும் உரிமை பற்றிய இந்த முக்கிய கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'நமது உடலின் நீச்சல் உடையால் மறையக்கூடிய பகுதிகள் நமது அந்தரங்கப் பகுதிகளாகும்.'
+              },
+              {
+                'text': 'அம்மா, அப்பா அல்லது மருத்துவர் தவிர வேறு யாரும் அந்த அந்தரங்கப் பகுதிகளைத் தொட அனுமதிக்கக் கூடாது.'
+              },
+              {
+                'text': 'யாராவது நமக்கு அசௌகரியம் ஏற்படும் வகையில் தொட்டால், சத்தமாக "வேண்டாம்!" என்று கூறி விலகிச் செல்ல வேண்டும்.'
+              },
+              {
+                'text': 'அசௌகரியமான தொடுதல் ஏற்பட்டால் அதை மறைக்காமல் உடனடியாக அம்மா, அப்பா அல்லது ஆசிரியரிடம் கூற வேண்டும்.'
+              },
+              {
+                'text': 'யாராவது நமக்கு அசௌகரியம் ஏற்படும் வகையில் தொட்டால் நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'பயந்துபோய் யாரிடமும் சொல்லாமல் அமைதியாக இருப்பது 🤐',
+                    'feedback': 'ஐயோ வேண்டாம்! பயப்படாமல் உடனடியாக அம்மா, அப்பா அல்லது ஆசிரியரிடம் கூற வேண்டும்.'
+                  },
+                  {
+                    'text': 'சத்தமாக "வேண்டாம்" என்று கூறி பெரியவர்களிடம் தெரிவிப்பது 🗣️',
+                    'feedback': 'மிகவும் சரி! சத்தமாக மறுத்துவிட்டு உடனடியாகப் பெரியவர்களிடம் கூற வேண்டும்.'
+                  }
+                ]
+              }
+            ]
+          },
+          'english': {
+            'title': 'Story: My Body is Mine 🌟',
+            'voicePrompt': 'Sweetheart, shall we listen to this important lesson about our body safety?',
+            'pages': [
+              {
+                'text': 'The areas of our body covered by a swimsuit are our private parts.'
+              },
+              {
+                'text': 'No one is allowed to touch these private parts except parents or a doctor during checkups.'
+              },
+              {
+                'text': 'If someone touches you in a way that makes you feel uncomfortable, say a loud \'No!\' and walk away.'
+              },
+              {
+                'text': 'Always tell a trusted adult (like mom, dad, or teacher) if anyone touches you unsafely.'
+              },
+              {
+                'text': 'What should we do if someone tries to touch us in an uncomfortable way?',
+                'choices': [
+                  {
+                    'text': 'Keep it a secret and stay quiet 🤫',
+                    'feedback': 'Oh no! Never keep body safety issues a secret. You must tell parents.'
+                  },
+                  {
+                    'text': 'Say \'No\' loudly and tell a trusted adult 🗣️',
+                    'feedback': 'Exactly right! Speak up loudly and tell a trusted adult immediately.'
+                  }
+                ]
+              }
+            ]
+          },
 
           'pages': [
             {
@@ -2609,6 +2919,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තමන්ට සිදුවූ නරක රහසක් අම්මාට පවසලා ආරක්ෂා වුණු බනී පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Body Secrets and Trusted Mom 👩',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the bunny who was protected by sharing a bad secret with her mother?',
+            'pages': [
+              {
+                'text': 'Bunny learned that her body is a private area that belongs only to her.'
+              },
+              {
+                'text': 'If someone touches you in an uncomfortable way and says, "This is our secret, don\'t tell anyone," don\'t be scared.'
+              },
+              {
+                'text': 'As soon as Bunny felt an uncomfortable touch, she told her mother the secret.'
+              },
+              {
+                'text': 'Mother said, "Bunny, you did the right thing. Never keep any bad secrets in your heart," and protected her.'
+              },
+              {
+                'text': 'Who has the right to touch the private parts of our body covered by a swimsuit?',
+                'choices': [
+                  {
+                    'text': 'Only ourselves, and parents/doctor only for medical needs 🛡️',
+                    'feedback': 'Exactly right! Our body is a private area that belongs only to us.'
+                  },
+                  {
+                    'text': 'Anyone we know 🤝',
+                    'feedback': 'Oh no! No one has the right to touch our private parts without our permission.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: உடலின் ரகசியங்களும் நம்பிக்கையான அம்மாவும் 👩',
+            'voicePrompt': 'தங்கம், தனக்கு நேர்ந்த அசௌகரியமான ரகசியத்தை அம்மாவிடம் கூறி பாதுகாப்படைந்த முயல் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'முயல் குட்டி தன் உடல் தனக்கு மட்டுமே உரிமையான ஒரு அந்தரங்கப் பகுதி என்பதைப் புரிந்துகொண்டது.'
+              },
+              {
+                'text': 'யாராவது நமக்கு அசௌகரியம் தரும்படி தொட்டுவிட்டு "இதை யாரிடமும் சொல்லாதே, இது ரகசியம்" என்று கூறினால் பயப்படக் கூடாது.'
+              },
+              {
+                'text': 'முயல் குட்டி தனக்கு அசௌகரியமான தொடுதல் ஏற்பட்டவுடன் அம்மாவிடம் அந்த ரகசியத்தைக் கூறியது.'
+              },
+              {
+                'text': 'அம்மா கூறினார், "முயல் குட்டியே, நீ செய்தது தான் சரி. எந்தவொரு கெட்ட ரகசியத்தையும் மனதில் மறைத்து வைக்கக் கூடாது" என்று அவளைப் பாதுகாத்தார்.'
+              },
+              {
+                'text': 'நமது உடலின் நீச்சல் உடையால் மறையக்கூடிய அந்தரங்கப் பகுதிகளைத் தொட யாருக்கு உரிமை உண்டு?',
+                'choices': [
+                  {
+                    'text': 'நமக்கு மட்டுமே, தேவைப்பட்டால் பெற்றோர்/மருத்துவருக்கு மட்டுமே 🛡️',
+                    'feedback': 'மிகவும் சரி! நமது உடல் நமக்கு மட்டுமே உரிமையான அந்தரங்கப் பகுதியாகும்.'
+                  },
+                  {
+                    'text': 'நமக்குத் தெரிந்த எவருக்கும் 🤝',
+                    'feedback': 'ஐயோ இல்லை! நமது அனுமதியின்றி வேறு எவருக்கும் நமது அந்தரங்கப் பகுதிகளைத் தொட உரிமை இல்லை.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐰🛡️',
@@ -2675,6 +3047,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, වත්තේ වතුර පිරෙන බඳුන් ඉවත් කර ඩෙංගු මදුරුවන් පලවා හැරීමට උදව් කළ කුරුළු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Mosquito Hunting Bird 🐦',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the bird who helped chase away dengue mosquitoes by clearing water containers in the garden?',
+            'pages': [
+              {
+                'text': 'The little bird was flying over the trees in the garden and singing happily.'
+              },
+              {
+                'text': 'Because it was the rainy season, empty coconut shells and tires in the garden filled with water, and mosquitoes started breeding.'
+              },
+              {
+                'text': 'The little bird worked with friends to empty all the water-filled coconut shells and clean the garden.'
+              },
+              {
+                'text': 'Now mosquitoes don\'t breed in the garden, and the little bird stays healthy and safe.'
+              },
+              {
+                'text': 'What should we do to completely prevent dengue mosquitoes from breeding in our garden?',
+                'choices': [
+                  {
+                    'text': 'Leave water-filled shells and tires as they are 🦟',
+                    'feedback': 'No, mosquitoes lay eggs in stagnant water and spread diseases like dengue.'
+                  },
+                  {
+                    'text': 'Remove water containers and keep the garden clean and dry 🧹',
+                    'feedback': 'Excellent! Removing water-storing items prevents mosquitoes from breeding.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: கொசுக்களை ஒழித்த பறவை 🐦',
+            'voicePrompt': 'தங்கம், தோட்டத்தில் தேங்கியிருந்த தண்ணீரை அகற்றி டெங்கு கொசுக்களை விரட்ட உதவிய பறவைக் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பறவைக் குட்டி தோட்டத்தில் மரங்களுக்கு மேலே பறந்து மகிழ்ச்சியாகப் பாடியது.'
+              },
+              {
+                'text': 'மழைக்காலம் என்பதால் தோட்டத்தில் இருந்த வெற்று சிரட்டைகள் மற்றும் டயர்களில் தண்ணீர் தேங்கி கொசுக்கள் பெருகத் தொடங்கின.'
+              },
+              {
+                'text': 'பறவைக் குட்டி நண்பர்களுடன் சேர்ந்து தண்ணீர் தேங்கிய சிரட்டைகளைக் கவிழ்த்து, தோட்டத்தைச் சுத்தம் செய்தது.'
+              },
+              {
+                'text': 'இப்போது தோட்டத்தில் கொசுக்கள் பெருகுவதில்லை. பறவைக் குட்டி ஆரோக்கியமாக இருக்கிறது.'
+              },
+              {
+                'text': 'தோட்டத்தில் டெங்கு கொசுக்கள் பெருகுவதைத் தடுக்க நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'தண்ணீர் தேங்கிய சிரட்டைகள் மற்றும் டயர்களை அப்படியே வைப்பது 🦟',
+                    'feedback': 'இல்லை, தேங்கிய தண்ணீரில் கொசுக்கள் முட்டையிட்டு டெங்கு போன்ற நோய்களைப் பரப்பும்.'
+                  },
+                  {
+                    'text': 'தண்ணீர் தேங்கும் பொருட்களை அகற்றி தோட்டத்தைச் சுத்தமாகவும் உலர்வாகவும் வைப்பது 🧹',
+                    'feedback': 'அருமை! தண்ணீர் தேங்கும் பொருட்களை அகற்றுவதன் மூலம் கொசுக்கள் பெருகுவதைத் தடுக்கலாம்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐦🏡',
@@ -2730,6 +3164,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, මල් පෝච්චි යට පිඟන්වල වතුර හලලා මදුරුවන් බෝවීම වැළැක්වූ කූඹි පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Flowerpot Water and Little Ant 🐜',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the little ant who prevented mosquitoes by throwing away water from flowerpot trays?',
+            'pages': [
+              {
+                'text': 'The little ant was playing and walking along the beautiful flowerpots in the living room.'
+              },
+              {
+                'text': 'The ant noticed that water had accumulated in the tray under the flowerpot for many days.'
+              },
+              {
+                'text': 'In that stagnant water, dengue mosquitoes had laid eggs and larvae had started to form.'
+              },
+              {
+                'text': 'The ant showed it to his mother and cleaned it by emptying the water. Now the home is safe from mosquitoes!'
+              },
+              {
+                'text': 'What should we do if we see water collected in indoor flowerpot trays or containers?',
+                'choices': [
+                  {
+                    'text': 'Immediately empty the water and keep it dry and clean 🧹',
+                    'feedback': 'Excellent! Regularly cleaning indoor water-holding spots completely prevents mosquitoes.'
+                  },
+                  {
+                    'text': 'Leave them as they are 💧',
+                    'feedback': 'No, mosquitoes can breed inside the house and cause dengue fever.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: பூந்தொட்டி தண்ணீரும் எறும்பு குட்டியும் 🐜',
+            'voicePrompt': 'தங்கம், பூந்தொட்டியின் கீழ் தட்டில் தேங்கிய தண்ணீரை அகற்றி கொசுக்கள் பெருகுவதைத் தடுத்த எறும்பு குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன எறும்பு குட்டி வரவேற்பறையில் இருந்த அழகான பூந்தொட்டிகளில் ஏறி விளையாடியது.'
+              },
+              {
+                'text': 'பூந்தொட்டியின் கீழ் இருந்த தட்டில் பல நாட்களாகத் தண்ணீர் தேங்கியிருப்பதை எறும்பு குட்டி பார்த்தது.'
+              },
+              {
+                'text': 'தேங்கியிருந்த அந்தத் தண்ணீரில் டெங்கு கொசுக்கள் முட்டையிட்டுப் புழுக்கள் உருவாகத் தொடங்கியிருந்தன.'
+              },
+              {
+                'text': 'எறும்பு குட்டி அதை அம்மாவிடம் காட்டி, தட்டில் இருந்த தண்ணீரை ஊற்றிச் சுத்தம் செய்தது. இப்போது வீடு பாதுகாப்பாக உள்ளது!'
+              },
+              {
+                'text': 'வீட்டிற்குள் இருக்கும் பூந்தொட்டிகள் அல்லது பாத்திரங்களில் தண்ணீர் தேங்கியிருப்பதை கண்டால் நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'உடனடியாக அந்தத் தண்ணீரை அகற்றி உலர்வாகச் சுத்தம் செய்வது 🧹',
+                    'feedback': 'அருமை! வீட்டிற்குள் தண்ணீர் தேங்கும் இடங்களை அடிக்கடி சுத்தம் செய்வதன் மூலம் கொசுக்கள் பெருகுவதைத் தடுக்கலாம்.'
+                  },
+                  {
+                    'text': 'அப்படியே விட்டுவிடுவது 💧',
+                    'feedback': 'இல்லை, வீட்டிற்குள்ளேயே கொசுக்கள் பெருகி டெங்கு காய்ச்சல் வரக்கூடும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐜🏡',
@@ -2794,6 +3290,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, අනතුරක් නැතිව කහ ඉරි උඩින් පාර පැනපු පැන්ඩා පැටියාගේ කතන්දරය අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Zebra Crossing and Panda Cub 🐼',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the panda cub who crossed the road safely on the zebra crossing?',
+            'pages': [
+              {
+                'text': 'Little panda cub went to the city with his mother in the afternoon to buy tasty buns.'
+              },
+              {
+                'text': 'Seeing the shop on the other side of the road, the panda cub let go of his mother\'s hand and tried to cross the road.'
+              },
+              {
+                'text': 'Mother held panda and said, "Son, you must only cross the busy road on the zebra crossing."'
+              },
+              {
+                'text': 'Both went to the zebra crossing, and crossed safely after the vehicles stopped. Now the panda cub is eating buns happily.'
+              },
+              {
+                'text': 'What should we use to cross the road safely without any danger?',
+                'choices': [
+                  {
+                    'text': 'Run across the middle of the road when vehicles are coming 🏃',
+                    'feedback': 'No sweetheart, running across the middle of the road when vehicles are coming is very dangerous.'
+                  },
+                  {
+                    'text': 'Cross only on the zebra crossing 🦓',
+                    'feedback': 'Exactly right! You must always cross the road only on the zebra crossing.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: கறுப்பு வெள்ளை கோடுகளும் பாண்டா குட்டியும் 🐼',
+            'voicePrompt': 'தங்கம், ஆபத்து இல்லாமல் கறுப்பு வெள்ளை கோடுகள் மூலம் பாதையைக் கடந்த பாண்டா குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பாண்டா குட்டி தன் அம்மாவுடன் மாலையில் நகரத்திற்கு சுவையான பன்கள் வாங்கச் சென்றது.'
+              },
+              {
+                'text': 'பாதையின் மறுபுறத்தில் கடை இருப்பதைப் பார்த்து, பாண்டா குட்டி அம்மாவின் கையை விட்டுவிட்டு பாதையைக் கடக்க முயன்றது.'
+              },
+              {
+                'text': 'அம்மா பாண்டாவைத் தடுத்து, "மகனே, வாகனங்கள் வேகமாகச் செல்லும் பாதையில் நாம் கறுப்பு வெள்ளை கோடுகள் (வரிக்குதிரை கடவை) வழியாக மட்டுமே கடக்க வேண்டும்" என்று கூறினார்.'
+              },
+              {
+                'text': 'இருவரும் கறுப்பு வெள்ளை கோடுகளுக்குச் சென்று, வாகனங்கள் நின்ற பிறகு பாதுகாப்பாகப் பாதையைக் கடந்தனர். இப்போது பாண்டா குட்டி மகிழ்ச்சியுடன் பன் சாப்பிடுகிறது.'
+              },
+              {
+                'text': 'ஆபத்து இல்லாமல் பாதுகாப்பாகப் பாதையைக் கடக்க நாம் எதைப் பயன்படுத்த வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'வாகனங்கள் வரும்போது பாதையின் நடுவே ஓடுவது 🏃',
+                    'feedback': 'இல்லை தங்கம், வாகனங்கள் வரும்போது பாதையின் நடுவே ஓடுவது மிகவும் ஆபத்தானது.'
+                  },
+                  {
+                    'text': 'கறுப்பு வெள்ளை கோடுகள் வழியாக மட்டுமே பாதையைக் கடப்பது 🦓',
+                    'feedback': 'சரியாகச் சொன்னாய்! எப்போதும் கறுப்பு வெள்ளை கோடுகள் வழியாக மட்டுமே பாதையைக் கடக்க வேண்டும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐼🏙️',
@@ -2847,6 +3405,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, නගරයේ පාර පනින්න සංඥා එළි වැටෙනකන් ඉවසගෙන හිටපු හාවා පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Red Light and Bunny Cub 🐰',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the bunny cub who waited for the traffic lights to turn green before crossing?',
+            'pages': [
+              {
+                'text': 'Little bunny cub was walking in the city with his father.'
+              },
+              {
+                'text': 'When they tried to cross the road, a red light turned on on a tall pole by the side of the road.'
+              },
+              {
+                'text': 'Father said, "Son, when the red light is on for pedestrians we must stop, and we should only go when the green light is on."'
+              },
+              {
+                'text': 'Bunny cub waited patiently for the green light, and then crossed the road safely holding his father\'s hand.'
+              },
+              {
+                'text': 'What is the correct color that should light up on the signal tower for pedestrians to cross the road?',
+                'choices': [
+                  {
+                    'text': 'Green signal for pedestrians 🟢',
+                    'feedback': 'Excellent! After the green light turns on, you should cross safely looking both sides.'
+                  },
+                  {
+                    'text': 'Red signal for pedestrians 🔴',
+                    'feedback': 'No sweetheart, you should never cross the road when the red light is on.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: சிவப்பு விளக்கும் முயல் குட்டியும் 🐰',
+            'voicePrompt': 'தங்கம், நகரத்தில் பாதையைக் கடக்க சமிஞ்ஞை விளக்குகள் ஒளிரும் வரை பொறுமையாக இருந்த முயல் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன முயல் குட்டி தன் தந்தையுடன் நகரத்தில் நடந்து சென்று கொண்டிருந்தது.'
+              },
+              {
+                'text': 'பாதையைக் கடக்க முயன்றபோது, பாதையோரத்தில் இருந்த பெரிய கம்பத்தில் சிவப்பு விளக்கு எரிந்தது.'
+              },
+              {
+                'text': 'தந்தை கூறினார், "மகனே, பாதசாரிகளுக்குச் சிவப்பு விளக்கு எரியும்போது நாம் நிற்க வேண்டும், பச்சை விளக்கு எரியும்போது மட்டுமே செல்ல வேண்டும்" என்று.'
+              },
+              {
+                'text': 'முயல் குட்டி பச்சை விளக்கு எரியும் வரை பொறுமையாகக் காத்திருந்து, தந்தையின் கையைப் பிடித்துக்கொண்டு பாதுகாப்பாகப் பாதையைக் கடந்தது.'
+              },
+              {
+                'text': 'பாதசாரிகள் பாதையைக் கடக்க சமிஞ்ஞை விளக்கில் எரிய வேண்டிய சரியான நிறம் எது?',
+                'choices': [
+                  {
+                    'text': 'பாதசாரிகளுக்குப் பச்சை விளக்கு எளிர்வது 🟢',
+                    'feedback': 'அருமை! பச்சை விளக்கு எரிந்ததும் இருபுறமும் பார்த்துப் பாதுகாப்பாகக் கடக்க வேண்டும்.'
+                  },
+                  {
+                    'text': 'பாதசாரிகளுக்குச் சிவப்பு விளக்கு ஒளிர்வது 🔴',
+                    'feedback': 'இல்லை தங்கம், சிவப்பு விளக்கு எரியும்போது ஒருபோதும் பாதையைக் கடக்கக் கூடாது.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐰🚶',
@@ -2891,7 +3511,7 @@ final List<HealthModule> healthyMeModules = [
             }
           ]
         },
-      ),
+      )
     ],
   ),
 
@@ -2912,6 +3532,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, ගිනිකූරු එක්ක සෙල්ලම් කරන්න ගිහින් අනතුරක් කරගන්න හැදුව බළල් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Matches and Kitten 🐱',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the kitten who tried to play with matches and almost had an accident?',
+            'pages': [
+              {
+                'text': 'The little kitten was playing in the kitchen and saw a matchbox on the table.'
+              },
+              {
+                'text': '"I can light a beautiful fire with this," the kitten thought and tried to strike a match.'
+              },
+              {
+                'text': 'His mother ran over, took the match, and said, "Children should not touch matches; the whole house can catch fire!"'
+              },
+              {
+                'text': 'The kitten understood that fire is dangerous, took his toy ball, and went to the living room.'
+              },
+              {
+                'text': 'Is it suitable for young children to play with matches or lighters?',
+                'choices': [
+                  {
+                    'text': 'Yes, playing with fire is fun 🔥',
+                    'feedback': 'Oh no! Fire is very dangerous and can burn your skin.'
+                  },
+                  {
+                    'text': 'No, fire is dangerous and we should never touch it 🚫',
+                    'feedback': 'Exactly right! Children should never touch matchboxes or lighters.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: தீக்குச்சியும் பூனைக்குட்டியும் 🐱',
+            'voicePrompt': 'தங்கம், தீக்குச்சிகளுடன் விளையாடப் போய் ஆபத்தில் மாட்டிக் கொள்ளவிருந்த பூனைக்குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பூனைக்குட்டி சமையலறையில் விளையாடும்போது மேசையில் இருந்த தீப்பெட்டியைக் கண்டது.'
+              },
+              {
+                'text': '"இதனால் என்னால் அழகான நெருப்பை உண்டாக்க முடியும்" என்று நினைத்து பூனைக்குட்டி தீக்குச்சியை உரச முயன்றது.'
+              },
+              {
+                'text': 'அம்மா ஓடிவந்து தீக்குச்சியை வாங்கி, "குழந்தைகள் தீப்பெட்டியைத் தொடக் கூடாது. வீடு முழுவதும் தீப்பற்றிக் கொள்ளலாம்!" என்றார்.'
+              },
+              {
+                'text': 'நெருப்பு ஆபத்தானது என்பதைப் புரிந்துகொண்ட பூனைக்குட்டி, தன் விளையாட்டுப் பந்தை எடுத்துக்கொண்டு வரவேற்பறைக்குச் சென்றது.'
+              },
+              {
+                'text': 'சிறு குழந்தைகளாகிய நாம் தீக்குச்சி அல்லது லைட்டர்களைப் பயன்படுத்தி விளையாடுவது சரியா?',
+                'choices': [
+                  {
+                    'text': 'ஆம், நெருப்புடன் விளையாடுவது வேடிக்கையானது 🔥',
+                    'feedback': 'ஐயோ வேண்டாம்! நெருப்பு மிகவும் ஆபத்தானது, உடல் பொங்கிவிடும்.'
+                  },
+                  {
+                    'text': 'இல்லை, நெருப்பு ஆபத்தானது என்பதால் அதைத் தொடவே கூடாது 🚫',
+                    'feedback': 'மிகவும் சரி! தீக்குச்சிகள் அல்லது லைட்டர்களைக் குழந்தைகள் தொடவே கூடாது.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐱📦',
@@ -2966,6 +3648,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කුස්සියේ රත් වුණු ලිප ළඟට ගිය චූටි මී පැටියා බේරුණු කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Hot Stove and Little Mouse 🐭',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the mouse who was saved from the hot stove in the kitchen?',
+            'pages': [
+              {
+                'text': 'The little mouse smelled the delicious soup his mother was making in the kitchen and ran there.'
+              },
+              {
+                'text': 'He reached out to touch the hot soup pot warming on the stove.'
+              },
+              {
+                'text': 'Mother screamed, "Little mouse, don\'t touch the hot stove or pots! You can burn your hand badly!"'
+              },
+              {
+                'text': 'The mouse pulled his hand back. Mother gave him a cup of cooled soup on the table to drink.'
+              },
+              {
+                'text': 'What should we do when we see a hot stove, kettle, or pot in the kitchen?',
+                'choices': [
+                  {
+                    'text': 'Stay away and do not touch them 🚫',
+                    'feedback': 'Correct! Touching hot appliances can cause severe burns.'
+                  },
+                  {
+                    'text': 'Try to touch them to see if they are hot 🖐️',
+                    'feedback': 'Oh no, you could get hurt! It can cause a severe burn.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: சூடான அடுப்பும் எலிக்குட்டியும் 🐭',
+            'voicePrompt': 'தங்கம், சமையலறையில் சூடான அடுப்பின் அருகில் சென்ற எலிக்குட்டி தப்பிய கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன எலிக்குட்டி சமையலறையில் அம்மா தயாரித்த சுவையான சூப்பின் வாசனையை உணர்ந்து அங்கு ஓடி வந்தது.'
+              },
+              {
+                'text': 'அடுப்பில் சூடேறிக் கொண்டிருந்த சூப் பாத்திரத்தைத் தொட்டுப் பார்க்க எலிக்குட்டி கையை நீட்டியது.'
+              },
+              {
+                'text': 'அம்மா கத்தினார், "எலிக்குட்டியே, சூடான அடுப்பு அல்லது பாத்திரங்களைத் தொடாதே! கை வெந்துவிடும்!" என்று.'
+              },
+              {
+                'text': 'எலிக்குட்டி கையைத் திரும்பப் பெற்றது. அம்மா மேசையில் இருந்த ஆறிய சூப் கிண்ணத்தை எலிக்குட்டிக்குக் குடிக்கக் கொடுத்தார்.'
+              },
+              {
+                'text': 'சமையலறையில் சூடான அடுப்பு, கெட்டில் அல்லது பாத்திரத்தைக் காணும்போது நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'அவற்றைத் தொடாமல் தள்ளி நிற்பது 🚫',
+                    'feedback': 'மிகவும் சரி! சூடான பொருட்களைத் தொடுவதால் கடுமையான காயங்கள் ஏற்படலாம்.'
+                  },
+                  {
+                    'text': 'சூடாக இருக்கிறதா என்று தொட்டுப் பார்க்க முயல்வது 🖐️',
+                    'feedback': 'ஐயோ ஆபத்து வரலாம்! கை கடுமையாக வெந்துவிடக்கூடும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐭🍲',
@@ -3031,6 +3775,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, දවස පුරාම ෆෝන් එක බලලා ඔලුව රිදුණු බනී පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Bunny Who Watched Tab All Day 🐰',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the bunny whose head and eyes hurt from watching the phone all day?',
+            'pages': [
+              {
+                'text': 'Little bunny got used to watching videos on the phone from morning till night.'
+              },
+              {
+                'text': 'Because he kept watching the phone continuously without playing, his head and eyes started to hurt.'
+              },
+              {
+                'text': 'Father came and said, "Son, don\'t watch the phone all the time. Go play in the yard."'
+              },
+              {
+                'text': 'Bunny put the phone away and played in the yard. Now his eyes don\'t hurt, and he feels very healthy!'
+              },
+              {
+                'text': 'How should we manage our daily phone or tablet use to be healthy children?',
+                'choices': [
+                  {
+                    'text': 'Watch videos continuously all day 📱',
+                    'feedback': 'No, watching continuously strains your eyesight and makes your brain tired.'
+                  },
+                  {
+                    'text': 'Watch for a very short time and play outdoors 🏃',
+                    'feedback': 'Exactly right! Limiting screen time and playing outdoors is very healthy.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: நாள் முழுவதும் டேப்லெட் பார்த்த முயல் 🐰',
+            'voicePrompt': 'தங்கம், நாள் முழுவதும் போன் பார்த்துவிட்டு தலைவலி மற்றும் கண்வலி வந்த முயல் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன முயல் குட்டி காலையிலிருந்து இரவு வரை போனில் வீடியோ பார்க்கும் பழக்கத்தைக் கொண்டிருந்தது.'
+              },
+              {
+                'text': 'விளையாடாமல் தொடர்ந்து போன் பார்த்ததால் முயல் குட்டிக்குத் தலையும் கண்களும் வலிக்கத் தொடங்கின.'
+              },
+              {
+                'text': 'அப்பா வந்து கூறினார், "மகனே, எப்போதும் போன் பார்க்காமல் முற்றத்திற்குச் சென்று விளையாடு" என்று.'
+              },
+              {
+                'text': 'முயல் குட்டி போனை வைத்துவிட்டு முற்றத்தில் விளையாடியது. இப்போது கண்வலி இல்லை, உடலும் புத்துணர்ச்சியாக உள்ளது!'
+              },
+              {
+                'text': 'ஆரோக்கியமான குழந்தையாக இருக்க நாம் போன் அல்லது டேப்லெட்டை எவ்வாறு பயன்படுத்த வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'நாள் முழுவதும் தொடர்ந்து வீடியோ பார்ப்பது 📱',
+                    'feedback': 'இல்லை, தொடர்ந்து பார்ப்பதால் கண் பார்வை பாதிக்கப்பட்டு மூளை சோர்வடையும்.'
+                  },
+                  {
+                    'text': 'மிகக் குறைந்த நேரம் மட்டும் பார்த்துவிட்டு வெளியில் விளையாடுவது 🏃',
+                    'feedback': 'மிகவும் சரி! குறைந்த நேரம் மட்டும் பார்த்துவிட்டு வெளியில் விளையாடுவது ஆரோக்கியத்திற்கு நல்லது.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐰📱',
@@ -3085,6 +3891,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, එළිමහනේ දුව පැන සෙල්ලම් කරලා ශක්තිමත් වුණු සිංහ පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Lion Cub Who Played in the Yard 🦁',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the lion cub who became strong by running and playing outdoors?',
+            'pages': [
+              {
+                'text': 'Every evening, the little lion cub gathered with friends in the yard to play.'
+              },
+              {
+                'text': 'Because he ran, jumped, and played ball, the lion cub\'s body became very strong.'
+              },
+              {
+                'text': 'The lion cub invited the little koala, who always stayed inside the house, to come and play.'
+              },
+              {
+                'text': 'They both ran and played happily. Now the koala\'s laziness is gone, and he is very happy!'
+              },
+              {
+                'text': 'What should we tell a friend who always stays inside watching the phone and feels lazy?',
+                'choices': [
+                  {
+                    'text': 'Invite them to come outdoors in the evening and play together 🦁🥳',
+                    'feedback': 'Exactly right! Getting them to play outdoors removes laziness and keeps them healthy.'
+                  },
+                  {
+                    'text': 'Tell them to stay inside and play more games on the phone 📱',
+                    'feedback': 'No sweetheart, that will make your friend even more tired and lazy.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: வெளியில் விளையாடிய சிங்கக் குட்டி 🦁',
+            'voicePrompt': 'தங்கம், வெளியில் ஓடி விளையாடி உடலை ஆரோக்கியமாக்கிக் கொண்ட சிங்கக் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன சிங்கக் குட்டி ஒவ்வொரு நாளும் மாலையில் நண்பர்களுடன் சேர்ந்து தோட்டத்தில் விளையாடியது.'
+              },
+              {
+                'text': 'ஓடி, சாடி, பந்து விளையாடியதால் சிங்கக் குட்டியின் உடல் மிகவும் வலிமையாகியது.'
+              },
+              {
+                'text': 'எப்போதும் வீட்டிற்குள்ளேயே இருக்கும் கோலா குட்டியை விளையாட வருமாறு சிங்கக் குட்டி அழைத்தது.'
+              },
+              {
+                'text': 'இருவரும் சேர்ந்து மகிழ்ச்சியாக ஓடினர். இப்போது கோலா குட்டியின் சோர்வு நீங்கி மகிழ்ச்சியாக இருக்கிறது.'
+              },
+              {
+                'text': 'வீட்டிற்குள்ளேயே இருந்து போன் பார்த்துச் சோம்பேறியாக இருக்கும் நண்பனிடம் நாம் என்ன கூற வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'மாலை வேளையில் வெளியில் வந்து சேர்ந்து விளையாடுமாறு அழைப்பது 🦁🥳',
+                    'feedback': 'மிகவும் சரி! நண்பனின் சோர்வை நீக்கி ஆரோக்கியமாக வைக்க அவனை வெளியில் விளையாட அழைக்க வேண்டும்.'
+                  },
+                  {
+                    'text': 'வீட்டிற்குள்ளேயே இருந்து இன்னும் அதிகமாக கேம்ஸ் விளையாடச் சொல்வது 📱',
+                    'feedback': 'இல்லை தங்கம், அது நண்பனை மேலும் சோம்பேறியாகவும் நோய்வாய்ப்படவும் செய்யும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🦁⚽',
@@ -3268,6 +4136,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, නින්දට කලින් ෆෝන් එක තියලා සුව නින්දක් ලබාගත්ත වලස් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Bear Cub Having Sweet Dreams 🐻',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the bear cub who put the phone away before bed and got a good sleep?',
+            'pages': [
+              {
+                'text': 'Every night before going to sleep, the little bear cub played games on the phone in bed.'
+              },
+              {
+                'text': 'Because of the blue light from the phone, the bear cub couldn\'t sleep easily at night.'
+              },
+              {
+                'text': 'Father said, "We must put phones and tablets away an hour before sleep," and kept them away.'
+              },
+              {
+                'text': 'The bear cub closed his eyes peacefully. He had beautiful dreams and got a great sleep.'
+              },
+              {
+                'text': 'What should we do before going to sleep at night to get a peaceful sleep?',
+                'choices': [
+                  {
+                    'text': 'Stop using phones and tablets before sleeping 💤',
+                    'feedback': 'Exactly right! Stopping screen time before sleep helps your brain rest.'
+                  },
+                  {
+                    'text': 'Listen to music or play games in bed 📱',
+                    'feedback': 'No, looking at screens before sleep disturbs your sleep cycle.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: இனிமையான கனவுகள் கண்ட கரடி குட்டி 🐻',
+            'voicePrompt': 'தங்கம், தூங்குவதற்கு முன் போனை வைத்துவிட்டு நன்றாக உறங்கிய கரடி குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன கரடி குட்டி ஒவ்வொரு நாளும் இரவு தூங்கச் செல்வதற்கு முன் கட்டிலில் இருந்து போனில் கேம்ஸ் விளையாடியது.'
+              },
+              {
+                'text': 'போனின் நீல நிற ஒளியால் கரடி குட்டிக்கு இரவில் எளிதாகத் தூக்கம் வரவில்லை.'
+              },
+              {
+                'text': 'அப்பா கூறினார், "தூங்குவதற்கு ஒரு மணி நேரத்திற்கு முன் போன் மற்றும் டேப்லெட்டுகளை ஒதுக்கி வைக்க வேண்டும்" என்று அவற்றை வாங்கி வைத்தார்.'
+              },
+              {
+                'text': 'கரடி குட்டி நிம்மதியாகக் கண்களை மூடியது. அது அழகான கனவுகளைக் கண்டு நன்றாக உறங்கியது.'
+              },
+              {
+                'text': 'இரவில் நல்ல உறக்கத்தைப் பெற தூங்குவதற்கு முன் நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'போன் மற்றும் டேப்லெட் பயன்பாட்டை நிறுத்திவிட்டுத் தூங்குவது 💤',
+                    'feedback': 'மிகவும் சரி! தூங்குவதற்கு முன் திரைகளைப் பார்ப்பதை நிறுத்துவது மூளைக்கு ஓய்வைத் தரும்.'
+                  },
+                  {
+                    'text': 'கட்டிலில் அமர்ந்து பாட்டு கேட்பது அல்லது விளையாடுவது 📱',
+                    'feedback': 'இல்லை, தூங்குவதற்கு முன் திரைகளைப் பார்ப்பது தூக்கத்திற்கு இடையூறு விளைவிக்கும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐻📱',
@@ -3332,6 +4262,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තිබහට සෝඩා බීලා බඩ රිදුණු මුව පැටියා වතුර බොන්න පුරුදු වුණු හැටි අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Deer Cub Who Drank Sweet Drinks 🦌',
+            'voicePrompt': 'Sweetheart, shall we hear how the deer cub whose stomach hurt from drinking soda learned to drink water?',
+            'pages': [
+              {
+                'text': 'Every time the little deer cub felt thirsty after playing, he asked for sweet soda bottles.'
+              },
+              {
+                'text': 'Because he drank a lot of sweet drinks, the deer cub got frequent stomachaches and felt very tired.'
+              },
+              {
+                'text': 'Doctor Elephant uncle said, "Sweet drinks contain harmful sugar; the best thing for thirst is clean water."'
+              },
+              {
+                'text': 'From that day on, whenever he was thirsty, the deer cub drank clean water. Now he is very active!'
+              },
+              {
+                'text': 'What is the best drink for us when we feel tired and thirsty after playing?',
+                'choices': [
+                  {
+                    'text': 'Artificial sweet drinks and sodas 🥤',
+                    'feedback': 'No, the harmful chemicals and sugars in them are bad for your body.'
+                  },
+                  {
+                    'text': 'Clean and healthy water 🥛',
+                    'feedback': 'Excellent! Clean water keeps our body healthy and refreshed.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: இனிப்பு பானங்கள் குடித்த மான் குட்டி 🦌',
+            'voicePrompt': 'தங்கம், தாகத்திற்கு சோடா குடித்து வயிற்று வலி வந்த மான் குட்டி, தண்ணீர் குடிக்கப் பழகிய கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன மான் குட்டி விளையாடிவிட்டு தாகமாக இருக்கும் போதெல்லாம் இனிப்பு பானங்களை குடிக்கக் கேட்டது.'
+              },
+              {
+                'text': 'இனிப்பு பானங்களை அதிகமாகக் குடித்ததால் மான் குட்டிக்கு அடிக்கடி வயிற்று வலி ஏற்பட்டு உடல் சோர்வடைந்தது.'
+              },
+              {
+                'text': 'யானை மருத்துவர் மாமா கூறினார், "இனிப்பு பானங்களில் உடலுக்குக் கேடான சர்க்கரை உள்ளது, தாகத்திற்குச் சிறந்த பொருள் சுத்தமான தண்ணீர்" என்று.'
+              },
+              {
+                'text': 'அன்று முதல் தாகம் ஏற்படும் போதெல்லாம் மான் குட்டி சுத்தமான தண்ணீரைக் குடித்தது. இப்போது அது மிகவும் சுறுசுறுப்பாக உள்ளது!'
+              },
+              {
+                'text': 'விளையாடிவிட்டுச் சோர்வடைந்து தாகமாக இருக்கும்போது நாம் குடிக்க வேண்டிய சிறந்த பானம் எது?',
+                'choices': [
+                  {
+                    'text': 'செயற்கை இனிப்பு பானங்கள் மற்றும் சோடாக்கள் 🥤',
+                    'feedback': 'இல்லை, அவற்றில் உள்ள இரசாயனங்கள் மற்றும் சர்க்கரை உடலுக்குக் கெடுதியானவை.'
+                  },
+                  {
+                    'text': 'சுத்தமான மற்றும் ஆரோக்கியமான தண்ணீர் 🥛',
+                    'feedback': 'அருமை! சுத்தமான தண்ணீர் உடலை ஆரோக்கியமாகவும் புத்துணர்ச்சியுடனும் வைத்திருக்கும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🦌🥤',
@@ -3385,6 +4377,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, වතුර බොන්න අමතක කරලා ඇඟට පණ නැති වුණු ඔටු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Lazy Camel and the Glass of Water 🐪',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the camel cub who felt weak because he forgot to drink water?',
+            'pages': [
+              {
+                'text': 'The little camel cub kept playing all day and forgot to drink water.'
+              },
+              {
+                'text': 'Because he didn\'t drink water, the camel cub\'s lips became dry, and his body started hurting.'
+              },
+              {
+                'text': 'Mother said, "When our body lacks water, we feel tired. We should drink at least 6 glasses of water a day."'
+              },
+              {
+                'text': 'The camel cub immediately drank a glass of water. Now his lips are not dry, and he has got his energy back!'
+              },
+              {
+                'text': 'How many glasses of water should we drink daily to keep our body healthy?',
+                'choices': [
+                  {
+                    'text': 'About 6 to 8 glasses of water 🥛',
+                    'feedback': 'Excellent! Drinking enough water is essential to keep the body refreshed and healthy.'
+                  },
+                  {
+                    'text': 'Not drinking even a single glass of water 🚫',
+                    'feedback': 'No, not drinking water makes the body dehydrated and sick.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: சோம்பேறி ஒட்டகக் குட்டியும் தண்ணீர் குவளையும் 🐪',
+            'voicePrompt': 'தங்கம், தண்ணீர் குடிக்க மறந்து சோர்வடைந்த ஒட்டகக் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன ஒட்டகக் குட்டி நாள் முழுவதும் தண்ணீர் குடிக்க மறந்து விளையாடிக்கொண்டே இருந்தது.'
+              },
+              {
+                'text': 'தண்ணீர் குடிக்காததால் ஒட்டகக் குட்டியின் உதடுகள் வறண்டு, உடல் வலிக்கத் தொடங்கியது.'
+              },
+              {
+                'text': 'அம்மா கூறினார், "உடலில் தண்ணீர் குறையும் போது நமக்குச் சோர்வு ஏற்படும். ஒரு நாளைக்குக் குறைந்தபட்சம் 6 குவளை தண்ணீராவது குடிக்க வேண்டும்" என்று.'
+              },
+              {
+                'text': 'ஒட்டகக் குட்டி உடனடியாக ஒரு குவளைத் தண்ணீரைக் குடித்தது. இப்போது அதன் உதடுகள் வறண்டு போகவில்லை, உடலும் புத்துணர்ச்சி பெற்றது!'
+              },
+              {
+                'text': 'உடலை ஆரோக்கியமாக வைத்திருக்க ஒரு நாளைக்குக் குறைந்தபட்சம் எத்தனை குவளை தண்ணீர் குடிக்க வேண்டும்?',
+                'choices': [
+                  {
+                    'text': '6 அல்லது 8 குவளைகள் 🥛',
+                    'feedback': 'அருமை! உடலைச் சுறுசுறுப்பாக வைத்திருக்கத் தேவையான அளவு தண்ணீர் குடிப்பது அவசியம்.'
+                  },
+                  {
+                    'text': 'ஒரு குவளை கூட குடிக்காமல் இருப்பது 🚫',
+                    'feedback': 'இல்லை, தண்ணீர் குடிக்காமல் இருந்தால் உடல் வறண்டு நோய்கள் வரக்கூடும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐪☀️',
@@ -3449,6 +4503,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, පාරේ ඉන්න බල්ලෙක් කුපිත කරන්න ගිහින් බේරුණු ලේන් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Squirrel Who Didn\'t Tease Dogs 🐿️',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the squirrel who learned not to tease street dogs?',
+            'pages': [
+              {
+                'text': 'The little squirrel saw an unknown, untied dog on the street and tried to throw a stone at it.'
+              },
+              {
+                'text': 'The dog got angry, barked loudly, and chased after the squirrel to bite him.'
+              },
+              {
+                'text': 'Father picked up the squirrel and saved him, saying, "Son, we should not throw stones at street animals and tease them."'
+              },
+              {
+                'text': 'The squirrel learned to love animals. The dog calmly walked away.'
+              },
+              {
+                'text': 'What should we avoid doing when we see dogs on the street?',
+                'choices': [
+                  {
+                    'text': 'Throwing stones or teasing them with sticks 🐕',
+                    'feedback': 'Oh no! The dog can get angry and bite you, which is very dangerous.'
+                  },
+                  {
+                    'text': 'Walking past quietly from a distance without disturbing them 🚶',
+                    'feedback': 'Exactly right! Passing quietly without provoking animals is the safest way.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: நாய்களைத் தொந்தரவு செய்யாத அணில் 🐿️',
+            'voicePrompt': 'தங்கம், தெருவில் இருந்த நாயை வம்புக்கு இழுக்கப் போய் தப்பிய அணில் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன அணில் குட்டி தெருவில் கட்டப்படாமல் நின்ற ஒரு நாய் மீது கல்லை எறிய முயன்றது.'
+              },
+              {
+                'text': 'நாய் கோபமடைந்து அணில் குட்டியைக் கடிக்க உரக்கக் குரைத்துக்கொண்டு பின்னால் ஓடிவந்தது.'
+              },
+              {
+                'text': 'அப்பா அணில் குட்டியைத் தூக்கி காப்பாற்றி, "மகனே, தெருவில் இருக்கும் விலங்குகள் மீது கல்லெறிந்து அவற்றை வம்புக்கு இழுக்கக் கூடாது" என்றார்.'
+              },
+              {
+                'text': 'அணில் குட்டி விலங்குகளிடம் அன்பு செலுத்தக் கற்றுக்கொண்டது. நாய் அமைதியாக அங்கிருந்து சென்றது.'
+              },
+              {
+                'text': 'தெருவில் இருக்கும் நாய்களைக் காணும்போது நாம் செய்யக் கூடாதது எது?',
+                'choices': [
+                  {
+                    'text': 'கல் எறிவது அல்லது குச்சியால் குத்தி கோபமூட்டுவது 🐕',
+                    'feedback': 'ஐயோ வேண்டாம்! நாய் கோபமடைந்து கடிக்கக்கூடும், அது மிகவும் ஆபத்தானது.'
+                  },
+                  {
+                    'text': 'அவற்றுக்குத் தொந்தரவு தராமல் தள்ளி அமைதியாக நடப்பது 🚶',
+                    'feedback': 'மிகவும் சரி! விலங்குகளைக் கோபமூட்டாமல் நம் வழியே செல்வதே பாதுகாப்பான முறை.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐿️🐕',
@@ -3502,6 +4618,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, පාරේ ඉන්න වල් බළලෙක් වඩාගන්න ගිහින් නියපොතු පාර කන්න හැදුව කිටීගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Kitty and the Wild Cat 🐱',
+            'voicePrompt': 'Sweetheart, shall we hear the story of Kitty who tried to carry a stray cat and almost got scratched?',
+            'pages': [
+              {
+                'text': 'Little Kitty saw a dirty stray cat on the side of the road and tried to carry it.'
+              },
+              {
+                'text': 'The stray cat got scared, growled, and reached out with its claws to scratch Kitty.'
+              },
+              {
+                'text': 'Sister pulled Kitty back and said, "Unknown animals can carry diseases; do not touch them unnecessarily."'
+              },
+              {
+                'text': 'Kitty washed her hands and played with her pet dog at home. Now she is safe.'
+              },
+              {
+                'text': 'What should we do when we see unknown or stray animals?',
+                'choices': [
+                  {
+                    'text': 'Try to touch and carry them 🐈',
+                    'feedback': 'No sweetheart, stray animals might scratch, bite or spread diseases.'
+                  },
+                  {
+                    'text': 'Avoid touching them and stay away 🚫',
+                    'feedback': 'Exactly right! Avoid touching unknown animals for your safety.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: காட்டுப் பூனையைத் தொட முயன்ற கிட்டி 🐱',
+            'voicePrompt': 'தங்கம், தெருவில் இருந்த காட்டுப் பூனையைத் தூக்கப் போய் நகக்கடி வாங்கவிருந்த கிட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பூனைக்குட்டி (கிட்டி) தெருவோரத்தில் இருந்த அழுக்கான காட்டுப் பூனையைப் பார்த்து அதைத் தூக்க முயன்றது.'
+              },
+              {
+                'text': 'காட்டுப் பூனை பயந்து, உறுமி, கிட்டியின் கையைச் கீற நகங்களை நீட்டியது.'
+              },
+              {
+                'text': 'அக்கா கிட்டியைப் பின்னால் இழுத்து, "தெரியாத விலங்குகள் நோய்களைப் பரப்பலாம், தேவையின்றி அவற்றைத் தொடாதே" என்றார்.'
+              },
+              {
+                'text': 'கிட்டி கைகளைக் கழுவிவிட்டு வீட்டில் இருக்கும் செல்ல நாயுடன் விளையாடியது. இப்போது அவள் பாதுகாப்பாக இருக்கிறாள்!'
+              },
+              {
+                'text': 'தெரியாத அல்லது காட்டு விலங்குகளைக் காணும்போது நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'அவற்றைத் தொட்டுத் தூக்க முயல்வது 🐈',
+                    'feedback': 'இல்லை தங்கம், காட்டு விலங்குகள் கீறலாம், கடிக்கலாம் அல்லது நோய்களைப் பரப்பலாம்.'
+                  },
+                  {
+                    'text': 'அவற்றைத் தொடாமல் தள்ளி இருப்பது 🚫',
+                    'feedback': 'மிகவும் சரி! நமது பாதுகாப்பிற்காகத் தெரியாத விலங்குகளைத் தொடக் கூடாது.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐱🐈',
@@ -3567,6 +4745,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, මඩ ගෑවුණු අත්වලින් ඇස් අතුල්ලා ලෙඩ වුණු වඳුරු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Deer Cub Rubbing His Eyes 🦌',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the deer cub who rubbed his eyes with dirty hands and got a red eye?',
+            'pages': [
+              {
+                'text': 'The little deer cub was playing in the dust and got dirt in his eyes.'
+              },
+              {
+                'text': 'Without washing his hands, he rubbed his eyes hard with his dirty fingers.'
+              },
+              {
+                'text': 'His eyes became red and started hurting. Mother washed his eyes with clean water.'
+              },
+              {
+                'text': 'Doctor said, "Never rub your eyes with dirty hands. It spreads germs and hurts them."'
+              },
+              {
+                'text': 'What should we do when dust gets in our eyes or they itch?',
+                'choices': [
+                  {
+                    'text': 'Rub hard with our hands 🚫',
+                    'feedback': 'No! Rubbing damages the eyes and spreads germs.'
+                  },
+                  {
+                    'text': 'Wash eyes gently with clean water 💧',
+                    'feedback': 'Exactly right! Washing gently with clean water cleans dust safely.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: கண்ணைத் தேய்த்த மான் குட்டி 🦌',
+            'voicePrompt': 'தங்கம், அழுக்கு கைகளால் கண்களைத் தேய்த்து கண் சிவந்து போன மான் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன மான் குட்டி தூசியில் விளையாடும்போது அதன் கண்ணில் தூசு விழுந்தது.'
+              },
+              {
+                'text': 'கைகளைக் கழுவாமல், தன் அழுக்கு விரல்களால் கண்களைப் பலமாகத் தேய்த்தது.'
+              },
+              {
+                'text': 'அதன் கண்கள் சிவந்து வலிக்கத் தொடங்கின. அம்மா சுத்தமான தண்ணீரால் கண்களைக் கழுவினார்.'
+              },
+              {
+                'text': 'மருத்துவர் கூறினார், "அழுக்கு கைகளால் கண்களைத் தேய்க்கக் கூடாது. அது கிருமிகளைப் பரப்பி கண்களைப் பாதிக்கும்" என்று.'
+              },
+              {
+                'text': 'கண்ணில் தூசு விழுந்தால் அல்லது அரிப்பு ஏற்பட்டால் நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'கைகளால் பலமாகத் தேய்ப்பது 🚫',
+                    'feedback': 'இல்லை! தேய்ப்பதால் கண் பாதிக்கப்பட்டு கிருமிகள் பரவக்கூடும்.'
+                  },
+                  {
+                    'text': 'சுத்தமான நீரால் மெதுவாகக் கழுவுவது 💧',
+                    'feedback': 'மிகவும் சரி! சுத்தமான நீரால் மெதுவாகக் கழுவுவது தூசியை அகற்றும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐒🪵',
@@ -3620,6 +4860,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, අඳුරේ පොත් කියවන්න ගිහින් ඇස් රිදුණු පූස් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Owl Uncle and Bright Light 🦉',
+            'voicePrompt': 'Sweetheart, shall we listen to Owl uncle\'s story about keeping eyes safe in bright light?',
+            'pages': [
+              {
+                'text': 'The little owl loved reading books but read under very dim light.'
+              },
+              {
+                'text': 'Sometimes, he also looked directly at the bright sun and mobile screens.'
+              },
+              {
+                'text': 'His eyes got tired and started tearing. Owl uncle said, "Dim light and looking directly at very bright light damage eyes."'
+              },
+              {
+                'text': 'From that day, the little owl read books under proper light and wore sunglasses in bright sun.'
+              },
+              {
+                'text': 'What is the correct way to read and protect our eyes from bright light?',
+                'choices': [
+                  {
+                    'text': 'Read books in proper light and avoid looking directly at the sun 💡🌞',
+                    'feedback': 'Exactly right! Proper light keeps your eyes healthy and strain-free.'
+                  },
+                  {
+                    'text': 'Read in the dark and look directly at bright light 🚫',
+                    'feedback': 'No! Doing this can weaken your eyesight.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: ஆந்தை மாமாவும் பிரகாசமான வெளிச்சமும் 🦉',
+            'voicePrompt': 'தங்கம், பிரகாசமான வெளிச்சத்தில் கண்களைப் பாதுகாப்பது குறித்து ஆந்தை மாமா கூறிய கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன ஆந்தைக்குப் புத்தகங்கள் படிப்பது மிகவும் பிடிக்கும், ஆனால் இருட்டான வெளிச்சத்தில் படித்தது.'
+              },
+              {
+                'text': 'சில நேரங்களில், அது பிரகாசமான சூரியனையும் மொபைல் திரைகளையும் நேரடியாகப் பார்த்தது.'
+              },
+              {
+                'text': 'அதன் கண்கள் சோர்வடைந்து தண்ணீர் வரத் தொடங்கின. ஆந்தை மாமா கூறினார், "போதிய வெளிச்சமின்மையும், பிரகாசமான ஒளியை நேரடியாகப் பார்ப்பதும் கண்களைப் பாதிக்கும்" என்று.'
+              },
+              {
+                'text': 'அன்று முதல், சின்ன ஆந்தை சரியான வெளிச்சத்தில் படித்தது, சூரிய ஒளியில் கூலிங் கிளாஸ் அணிந்தது.'
+              },
+              {
+                'text': 'புத்தகங்கள் படிப்பதற்கும் கண்களைப் பாதுகாப்பதற்கும் சரியான வழி எது?',
+                'choices': [
+                  {
+                    'text': 'சரியான வெளிச்சத்தில் படிப்பது, சூரியனை நேரடியாகப் பார்க்காமல் இருப்பது 💡🌞',
+                    'feedback': 'மிகவும் சரி! சரியான வெளிச்சம் கண்களை ஆரோக்கியமாக வைத்திருக்கும்.'
+                  },
+                  {
+                    'text': 'இருட்டில் படிப்பது மற்றும் பிரகாசமான வெளிச்சத்தை நேரடியாகப் பார்ப்பது 🚫',
+                    'feedback': 'இல்லை! அப்படிச் செய்வதால் கண் பார்வை பலவீனமடையக்கூடும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐱📖',
@@ -3684,6 +4986,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, දිගු නියපොතු නිසා කෑම කද්දී විෂබීජ බඩට ගිය කුරුළු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Monkey Cub and Long Nails 🐒',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the monkey cub who got sick because of long, dirty nails?',
+            'pages': [
+              {
+                'text': 'The little monkey had long nails and loved playing in the mud.'
+              },
+              {
+                'text': 'Black dirt and germs got collected inside his long nails.'
+              },
+              {
+                'text': 'He ate fruits using his hands without cutting his nails. The germs went into his stomach.'
+              },
+              {
+                'text': 'He got a stomachache. Mother cut his nails short and clean. He promised to keep them cut!'
+              },
+              {
+                'text': 'Why should we cut our nails short and keep them clean?',
+                'choices': [
+                  {
+                    'text': 'So that germs do not collect inside them and make us sick 🧼',
+                    'feedback': 'Exactly right! Short, clean nails prevent germs from entering our food.'
+                  },
+                  {
+                    'text': 'So that we can scratch ourselves 🚫',
+                    'feedback': 'No! Long nails collect dirt and cause diseases.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: நீண்ட நகங்களும் குரங்கு குட்டியும் 🐒',
+            'voicePrompt': 'தங்கம், நீண்ட அழுக்கு நகங்களால் நோய்வாய்ப்பட்ட குரங்கு குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன குரங்கு குட்டி நீண்ட நகங்களை வைத்திருந்ததுடன், மண்ணில் விளையாடவும் விரும்பியது.'
+              },
+              {
+                'text': 'அதன் நீண்ட நகங்களுக்குள் கருமையான அழுக்குகளும் கிருமிகளும் சேர்ந்திருந்தன.'
+              },
+              {
+                'text': 'நகங்களை வெட்டாமல் கைகளால் பழங்களைச் சாப்பிட்டது. கிருமிகள் அதன் வயிற்றுக்குள் சென்றன.'
+              },
+              {
+                'text': 'அதற்கு வயிற்று வலி ஏற்பட்டது. அம்மா நகங்களை வெட்டிச் சுத்தப்படுத்தினார். நகங்களை எப்போதும் வெட்டி வைப்பதாக அது உறுதியளித்தது!'
+              },
+              {
+                'text': 'நாம் ஏன் நகங்களை வெட்டிச் சுத்தமாக வைத்திருக்க வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'நகங்களுக்குள் கிருமிகள் சேர்ந்து நோய் வராமல் தடுக்க 🧼',
+                    'feedback': 'மிகவும் சரி! குட்டையான சுத்தமான நகங்கள் கிருமிகள் உணவில் கலப்பதைத் தடுக்கும்.'
+                  },
+                  {
+                    'text': 'உடம்பைச் கீறிக் கொள்வதற்கு 🚫',
+                    'feedback': 'இல்லை! நீண்ட நகங்கள் அழுக்கைச் சேகரித்து நோய்களை உண்டாக்கும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐦🌳',
@@ -3737,6 +5101,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, නියපොතු හපලා බඩේ අමාරුවක් හැදුණු පැන්ඩා පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Squirrel Who Bit Her Nails 🐿️',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the squirrel who got hurt by biting her nails?',
+            'pages': [
+              {
+                'text': 'The little squirrel had a bad habit of biting her nails when she was nervous.'
+              },
+              {
+                'text': 'One day, she bit too deep, and her finger started bleeding and hurting.'
+              },
+              {
+                'text': 'The doctor said, "Biting nails introduces germs into your mouth and damages your fingers."'
+              },
+              {
+                'text': 'Mother put a nice sticker on her finger, and the squirrel stopped biting her nails.'
+              },
+              {
+                'text': 'Is biting nails a good habit?',
+                'choices': [
+                  {
+                    'text': 'No, it is a bad habit that spreads germs and hurts fingers 🚫',
+                    'feedback': 'Exactly right! We should always use a nail clipper instead of biting.'
+                  },
+                  {
+                    'text': 'Yes, it is an easy way to cut nails 😋',
+                    'feedback': 'Oh no! Biting nails is unhygienic and dangerous.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: நகம் கடித்த அணில் குட்டி 🐿️',
+            'voicePrompt': 'தங்கம், நகம் கடிக்கும் பழக்கத்தால் விரலில் காயம் பட்ட அணில் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன அணில் குட்டிக்குக் கவலையாக இருக்கும்போது நகம் கடிக்கும் கெட்ட பழக்கம் இருந்தது.'
+              },
+              {
+                'text': 'ஒரு நாள், அது நகத்தை ஆழமாகக் கடித்ததால் விரலில் இரத்தம் வந்து வலிக்கத் தொடங்கியது.'
+              },
+              {
+                'text': 'மருத்துவர் கூறினார், "நகம் கடிப்பதால் வாய்க்குள் கிருமிகள் சென்று விரல்களும் காயமடையும்" என்று.'
+              },
+              {
+                'text': 'அம்மா விரலில் ஒரு அழகான ஸ்டிக்கரை ஒட்டினார், அணில் குட்டி நகம் கடிப்பதை நிறுத்தியது.'
+              },
+              {
+                'text': 'நகம் கடிப்பது நல்ல பழக்கமா?',
+                'choices': [
+                  {
+                    'text': 'இல்லை, அது கிருமிகளைப் பரப்பும் கெட்ட பழக்கம் 🚫',
+                    'feedback': 'மிகவும் சரி! நகம் கடிக்காமல் நகவெட்டியால் மட்டுமே நகங்களை வெட்ட வேண்டும்.'
+                  },
+                  {
+                    'text': 'ஆம், நகத்தை வெட்ட அது எளிதான வழி 😋',
+                    'feedback': 'ஐயோ இல்லை! நகம் கடிப்பது அசுத்தமானது மற்றும் ஆபத்தானது.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐼🎋',
@@ -3800,6 +5226,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කන ඇතුලට කූරක් දාන්න ගිහින් බේරුණු මී පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Kitten and the Hairpin 🐱',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the kitten who tried to clean his ear with a hairpin and was saved?',
+            'pages': [
+              {
+                'text': 'The little kitten felt an itch in his ear and saw a hairpin on the table.'
+              },
+              {
+                'text': 'He tried to insert the sharp hairpin into his ear to scratch it.'
+              },
+              {
+                'text': 'His father stopped him immediately and said, "Never insert sharp objects into your ears! It can make you deaf!"'
+              },
+              {
+                'text': 'Father cleaned his ear gently using a soft cloth on the outside. The kitten promised to keep ears safe.'
+              },
+              {
+                'text': 'What should we use to clean or scratch our ears?',
+                'choices': [
+                  {
+                    'text': 'Sharp objects like hairpins or matchsticks 🚫',
+                    'feedback': 'Never do this! Sharp objects can damage your eardrum permanently.'
+                  },
+                  {
+                    'text': 'Ask parents to clean gently with a soft towel or cloth 🧼',
+                    'feedback': 'Exactly right! Only clean the outer ear gently with an adult\'s help.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: ஹேர்பின்னும் பூனைக்குட்டியும் 🐱',
+            'voicePrompt': 'தங்கம், ஹேர்பின்னை காதில் நுழைக்கப் போய் தப்பிய பூனைக்குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பூனைக்குட்டிக்குக் காதில் அரிப்பு ஏற்பட்டது, அது மேசையில் இருந்த ஹேர்பின்னைக் கண்டது.'
+              },
+              {
+                'text': 'அரிப்பை நீக்க அந்த கூர்மையான ஹேர்பின்னை காதுக்குள் நுழைக்க முயன்றது.'
+              },
+              {
+                'text': 'தந்தை உடனடியாக அதைத் தடுத்து, "கூர்மையான பொருட்களைக் காதுக்குள் நுழைக்கக் கூடாது! காது கேளாமல் போய்விடும்!" என்றார்.'
+              },
+              {
+                'text': 'தந்தை ஒரு மென்மையான துணியால் காதின் வெளிப்புறத்தைச் சுத்தப்படுத்தினார். பூனைக்குட்டி காதுகளைப் பாதுகாக்க உறுதியளித்தது.'
+              },
+              {
+                'text': 'காதினைச் சுத்தம் செய்ய அல்லது அரிப்பை நீக்க நாம் எதைப் பயன்படுத்த வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'ஹேர்பின் அல்லது தீக்குச்சி போன்ற கூர்மையான பொருட்களை 🚫',
+                    'feedback': 'ஒருபோதும் செய்யக் கூடாது! கூர்மையான பொருட்கள் காதுச் சவ்வைக் கிழிக்கக்கூடும்.'
+                  },
+                  {
+                    'text': 'பெற்றோரை மென்மையான துணியால் சுத்தப்படுத்துமாறு கேட்பது 🧼',
+                    'feedback': 'மிகவும் சரி! பெரியவர்களின் உதவியுடன் வெளிப்புறத்தை மட்டுமே சுத்தம் செய்ய வேண்டும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐭🏡',
@@ -3854,6 +5342,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, හෙඩ්ෆෝන් එකෙන් සද්දෙට සින්දු අහලා කන් රිදුණු වලස් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Puppy and the Loud Speaker 🐶',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the puppy whose ears hurt because of loud speaker music?',
+            'pages': [
+              {
+                'text': 'The little puppy loved listening to music and turned up the TV volume very high.'
+              },
+              {
+                'text': 'He stood right next to the loud speaker. Soon, his ears started paining.'
+              },
+              {
+                'text': 'Mother came and turned down the volume, saying, "Loud sounds damage our ears. Listen to music at a low volume."'
+              },
+              {
+                'text': 'The puppy felt better. From that day, he always kept the volume low and safe.'
+              },
+              {
+                'text': 'How should we listen to TV or music to protect our ears?',
+                'choices': [
+                  {
+                    'text': 'Keep the volume low and stay away from speakers 🔊',
+                    'feedback': 'Exactly right! Safe volume levels protect your hearing.'
+                  },
+                  {
+                    'text': 'Listen at full volume next to the speaker 🚫',
+                    'feedback': 'No! Loud sounds can permanently damage your ears.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: நாய்க்குட்டியும் சத்தமான ஸ்பீக்கரும் 🐶',
+            'voicePrompt': 'தங்கம், சத்தமாகப் பாட்டு கேட்டு காது வலி வந்த நாய்க்குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன நாய்க்குட்டிக்குப் பாட்டு கேட்பது பிடிக்கும், அதனால் டிவியின் சத்தத்தை அதிகமாக வைத்தது.'
+              },
+              {
+                'text': 'அது சத்தமாக ஒலித்த ஸ்பீக்கரின் அருகிலேயே நின்றது. சிறிது நேரத்தில் அதன் காதுகள் வலிக்கத் தொடங்கின.'
+              },
+              {
+                'text': 'அம்மா வந்து சத்தத்தைக் குறைத்து, "அதிக சத்தம் காதுகளைப் பாதிக்கும். குறைந்த சத்தத்தில் பாட்டுக் கேள்" என்றார்.'
+              },
+              {
+                'text': 'நாய்க்குட்டிக்கு வலி குறைந்தது. அன்று முதல் அது எப்போதும் சத்தத்தைக் குறைவாகவே வைத்தது.'
+              },
+              {
+                'text': 'காதுகளைப் பாதுகாக்க டிவி அல்லது பாட்டினை நாம் எவ்வாறு கேட்க வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'குறைந்த சத்தத்தில் கேட்பது, ஸ்பீக்கர்களில் இருந்து தள்ளி இருப்பது 🔊',
+                    'feedback': 'மிகவும் சரி! பாதுகாப்பான சத்தம் நமது கேட்கும் திறனைப் பாதுகாக்கும்.'
+                  },
+                  {
+                    'text': 'முழு சத்தத்தில் ஸ்பீக்கரின் அருகில் நிற்பது 🚫',
+                    'feedback': 'இல்லை! அதிக சத்தம் காதுகளை நிரந்தரமாகப் பாதிக்கும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐻🎧',
@@ -3919,6 +5469,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, සෙල්ලම් බඩු බිම දාලා තාත්තාව ඇදගෙන වැටෙන්න ගිය කුරුළු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Piggy and the Messy Room 🐷',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the piggy who learned to clean his surroundings after stepping on a toy?',
+            'pages': [
+              {
+                'text': 'The little piggy played with his toys and threw them all over the living room floor.'
+              },
+              {
+                'text': 'While running to get water, he stepped on a toy block, slipped, and fell down.'
+              },
+              {
+                'text': 'It hurt a lot! Mother said, "We must always tidy our play areas so no one gets hurt."'
+              },
+              {
+                'text': 'Piggy gathered all the toys and kept them in the toy box. Now the floor is clean and safe!'
+              },
+              {
+                'text': 'What should we do with our toys after we finish playing?',
+                'choices': [
+                  {
+                    'text': 'Keep them neatly back in the toy box 📦',
+                    'feedback': 'Exactly right! Keeping surroundings clean prevents accidents.'
+                  },
+                  {
+                    'text': 'Leave them scattered on the floor 🚫',
+                    'feedback': 'No! Someone might step on them, fall down, and get hurt.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: பொம்மைகளும் பன்றிக்குட்டியும் 🐷',
+            'voicePrompt': 'தங்கம், பொம்மைகளைத் தரையில் போட்டு மிதித்து விழுந்த பன்றிக்குட்டி, சுற்றப்புறத்தைச் சுத்தம் செய்யக் கற்றுக் கொண்ட கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பன்றிக்குட்டி பொம்மைகளுடன் விளையாடிவிட்டு அவற்றை வரவேற்பறை தரை முழுவதும் வீசி எறிந்தது.'
+              },
+              {
+                'text': 'தண்ணீர் குடிக்க ஓடும்போது, அது ஒரு பொம்மையை மிதித்து வழுக்கி கீழே விழுந்தது.'
+              },
+              {
+                'text': 'அதற்குப் பலத்த காயம் ஏற்பட்டது! அம்மா கூறினார், "யாரும் காயமடையாமல் இருக்க விளையாடும் இடத்தை எப்போதும் சுத்தமாக வைக்க வேண்டும்" என்று.'
+              },
+              {
+                'text': 'பன்றிக்குட்டி பொம்மைகளைச் சேகரித்துப் பெட்டியில் வைத்தது. இப்போது தரை சுத்தமாகவும் பாதுகாப்பாகவும் உள்ளது!'
+              },
+              {
+                'text': 'விளையாடி முடிந்ததும் பொம்மைகளை நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'அவற்றை ஒழுங்காகப் பெட்டியில் அடுக்கி வைப்பது 📦',
+                    'feedback': 'மிகவும் சரி! சுற்றப்புறத்தைச் சுத்தமாக வைப்பது விபத்துகளைத் தடுக்கும்.'
+                  },
+                  {
+                    'text': 'தரையிலேயே சிதறிக்கிடக்க விடுவது 🚫',
+                    'feedback': 'இல்லை! யாராவது அதை மிதித்து விழுந்து காயமடையலாம்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐦🧸',
@@ -3973,6 +5585,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, පාරට විසි කරපු කෙසෙල් ලෙල්ලක් නිසා යාළුවෙක් ලිස්සලා වැටුණු වඳුරු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Squirrel and the Fruit Peel 🐿️',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the squirrel who threw a banana peel on the road and learned a lesson?',
+            'pages': [
+              {
+                'text': 'The little squirrel ate a banana and threw the peel on the garden path.'
+              },
+              {
+                'text': 'His friend the rabbit came running, stepped on the peel, slipped, and got hurt.'
+              },
+              {
+                'text': 'The squirrel felt very sorry. He helped the rabbit get up and threw the peel in the bin.'
+              },
+              {
+                'text': 'He promised never to throw garbage on the ground. Keeping surroundings clean protects everyone!'
+              },
+              {
+                'text': 'Where should we throw fruit peels and garbage?',
+                'choices': [
+                  {
+                    'text': 'Only inside the garbage bin 🗑️',
+                    'feedback': 'Exactly right! Throwing garbage in the bin keeps the environment clean and safe.'
+                  },
+                  {
+                    'text': 'Throw them on the ground or street 🚫',
+                    'feedback': 'No! It makes the place dirty and can cause accidents or diseases.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: பழத்தோலும் அணில் குட்டியும் 🐿️',
+            'voicePrompt': 'தங்கம், வாழைப்பழத் தோலைத் தெருவில் போட்டுவிட்டுப் பின்னர் பாடம் கற்றுக் கொண்ட அணில் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன அணில் குட்டி வாழைப்பழம் சாப்பிட்டுவிட்டு அதன் தோலைத் தோட்டப் பாதையில் வீசியது.'
+              },
+              {
+                'text': 'அதன் நண்பனான முயல் குட்டி ஓடிவரும்போது, அந்தத் தோலை மிதித்து வழுக்கி விழுந்து காயமடைந்தது.'
+              },
+              {
+                'text': 'அணில் குட்டி மிகவும் வருந்தியது. அது முயலுக்கு உதவி செய்துவிட்டு பழத்தோலைக் குப்பைத் தொட்டியில் போட்டது.'
+              },
+              {
+                'text': 'குப்பைகளைத் தரையில் போடுவதில்லை என்று அது உறுதியளித்தது. சுற்றப்புறத்தைச் சுத்தமாக வைப்பது அனைவரையும் பாதுகாக்கும்!'
+              },
+              {
+                'text': 'பழத்தோல் மற்றும் குப்பைகளை நாம் எங்கே போட வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'குப்பைத் தொட்டியில் மட்டுமே போட வேண்டும் 🗑️',
+                    'feedback': 'மிகவும் சரி! குப்பைத் தொட்டியில் போடுவது சுற்றுப்புறத்தைத் தூய்மையாகவும் பாதுகாப்பாகவும் வைத்திருக்கும்.'
+                  },
+                  {
+                    'text': 'தரையிலோ அல்லது தெருவிலோ வீசுவது 🚫',
+                    'feedback': 'இல்லை! அது இடத்தை அழுக்காக்கி விபத்து அல்லது நோய்களை உண்டாக்கும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐒🍌',
@@ -4036,6 +5710,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කැස්සක් හැදුණාම අනිත් අයට ලෙඩේ බෝ නොකර ඉන්න වලස් පැටියා කරපු දේ අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Sneezing Bear Cub 🐻',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the bear cub who covered his mouth when coughing?',
+            'pages': [
+              {
+                'text': 'Little bear cub caught a cold one day and started coughing and sneezing heavily.'
+              },
+              {
+                'text': 'When coughing without covering, germs flew everywhere and made others sick too.'
+              },
+              {
+                'text': 'Mother came and gave him a handkerchief, saying "Cover your mouth with this when coughing or sneezing."'
+              },
+              {
+                'text': 'When he didn\'t have a handkerchief, he practiced covering his mouth with his elbow.'
+              },
+              {
+                'text': 'What must we do when we cough or sneeze?',
+                'choices': [
+                  {
+                    'text': 'Sneeze loudly without covering mouth and nose 🚫',
+                    'feedback': 'No sweetheart, doing this releases germs into the air and makes others sick.'
+                  },
+                  {
+                    'text': 'Cover mouth and nose with a handkerchief, tissue or elbow 🧻',
+                    'feedback': 'Excellent! Doing this prevents germs from spreading and protects others.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: இருமும் கரடி குட்டி 🐻',
+            'voicePrompt': 'தங்கம், இருமல் வந்தபோது மற்றவர்களுக்குப் பரவாமல் தடுக்க கரடி குட்டி என்ன செய்தது என்று கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன கரடி குட்டிக்கு ஒரு நாள் சளி பிடித்து, பலமாக இருமவும் தும்மவும் தொடங்கியது.'
+              },
+              {
+                'text': 'கரடி குட்டி வாயை மூடாமல் இருமியதால், வாயிலிருந்து கிருமிகள் எங்கும் பரவி மற்றவர்களுக்கும் நோய் வரத் தொடங்கியது.'
+              },
+              {
+                'text': 'அம்மா வந்து கரடி குட்டிக்கு ஒரு கைக்குட்டை தந்து, "இருமும்போது தும்மும்போது இதைக்கொண்டு வாயை மூடிக்கொள்" என்றார்.'
+              },
+              {
+                'text': 'கைக்குட்டை இல்லாதபோது கரடி குட்டி தன் முழங்கையால் வாயை மூடி இருமப் பழகியது.'
+              },
+              {
+                'text': 'நமக்கு இருமல் அல்லது தும்மல் வரும்போது நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'வாயையும் மூக்கையும் மூடாமல் பலமாகத் தும்முவது 🚫',
+                    'feedback': 'ஐயோ வேண்டாம், அப்படிச் செய்வதால் கிருமிகள் காற்றில் பரவி மற்றவர்களையும் நோய்வாய்ப்படுத்தும்.'
+                  },
+                  {
+                    'text': 'கைக்குட்டை, டிஷ்யூ அல்லது முழங்கையால் வாயையும் மூக்கையும் மூடுவது 🧻',
+                    'feedback': 'அருமை! அப்படிச் செய்வதால் கிருமிகள் பரவுவதைத் தடுத்து மற்றவர்களையும் பாதுகாக்கலாம்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐻🤧',
@@ -4089,6 +5825,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කිවිසුම් යවලා අත් සෝදන්නේ නැතුව යාළුවොත් එක්ක සෙල්ලම් කරන්න ගිය බලු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Handwashing Puppy 🐶',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the puppy who went to play without washing his hands after sneezing?',
+            'pages': [
+              {
+                'text': 'Little puppy sneezed right onto both of his hands while playing.'
+              },
+              {
+                'text': 'Without washing his hands, the puppy went to play ball with his friends.'
+              },
+              {
+                'text': 'The next day, his friend the kitten got sick because of the puppy\'s germs.'
+              },
+              {
+                'text': 'The puppy felt very sad. From that day on, he always washed his hands with soap after sneezing.'
+              },
+              {
+                'text': 'What should we do after sneezing or coughing on our hands?',
+                'choices': [
+                  {
+                    'text': 'Play with others without washing hands ⚽',
+                    'feedback': 'No sweetheart, doing this spreads the germs on our hands to others.'
+                  },
+                  {
+                    'text': 'Wash hands well with soap 🧼',
+                    'feedback': 'Excellent! Washing hands kills germs and keeps you and others safe.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: கைகழுவும் நாய்க்குட்டி 🐶',
+            'voicePrompt': 'தங்கம், தும்மிய பிறகு கைகழுவாமல் நண்பர்களுடன் விளையாடச் சென்ற நாய்க்குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன நாய்க்குட்டி விளையாடும்போது தன் இரு கைகளிலும் தும்மியது.'
+              },
+              {
+                'text': 'கைகளைக் கழுவாமல் நாய்க்குட்டி நண்பர்களுடன் பந்து விளையாடச் சென்றது.'
+              },
+              {
+                'text': 'அடுத்த நாள், நாய்க்குட்டியின் கிருமிகளால் அவனது நண்பனான பூனைக்குட்டிக்கும் உடல்நிலை சரியில்லாமல் போனது.'
+              },
+              {
+                'text': 'நாய்க்குட்டி மிகவும் வருத்தப்பட்டது. அன்று முதல் தும்மிய பிறகு எப்போதும் சோப்பு போட்டு கைகளைக் கழுவியது.'
+              },
+              {
+                'text': 'கைகளில் தும்மிய அல்லது இருமிய பிறகு நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'கைகளைக் கழுவாமல் மற்றவர்களுடன் விளையாடுவது ⚽',
+                    'feedback': 'ஐயோ வேண்டாம், அப்படிச் செய்வதால் நம் கைகளில் உள்ள கிருமிகள் மற்றவர்களுக்கும் பரவும்.'
+                  },
+                  {
+                    'text': 'சோப்பு போட்டு கைகளை நன்றாகக் கழுவுவது 🧼',
+                    'feedback': 'அருமை! கைகளைக் கழுவுவதன் மூலம் கிருமிகள் அழிந்து நம்மையும் மற்றவர்களையும் பாதுகாக்கும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐶🤧',
@@ -4142,6 +5940,74 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, බිමට කෙළ ගහන්න ගිහින් ජර්ම් බබාගෙන් බේරුණු චූටි බනී පැටියාගේ කතන්දරය කියවමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Secret of the Little Spit 🦠',
+            'voicePrompt': 'Sweetheart, shall we read the story of the bunny who was saved from Baby Germ by not spitting on the floor?',
+            'pages': [
+              {
+                'text': 'Little bunny went to school happily. But he had a little cough.'
+              },
+              {
+                'text': 'The bunny spat on the floor during his cough. A tiny germ named "Baby Germ" fell on the floor and laughed loudly.'
+              },
+              {
+                'text': 'Baby Germ said, "Haha! Now I can travel from this floor onto other friends\' hands, shoes, and toys!"'
+              },
+              {
+                'text': 'Seeing this, Owl uncle, the health hero, told bunny, "Bunny, spitting everywhere is not good. It spreads germs. If you need to spit, go to the washroom or use a tissue."'
+              },
+              {
+                'text': 'Bunny immediately wiped his mouth with a tissue, threw it in the trash bin, and washed his hands with soap. Now Baby Germ had nowhere to go!'
+              },
+              {
+                'text': 'What should we do when we cough or feel like spitting?',
+                'choices': [
+                  {
+                    'text': 'Spit on the floor everywhere 🚫',
+                    'feedback': 'No sweetheart, spitting on the floor spreads germs and makes others sick.'
+                  },
+                  {
+                    'text': 'Use a washroom or a tissue, and then wash hands 🧻🧼',
+                    'feedback': 'Exactly right! Safely disposing of spit and washing hands stops germs from spreading.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: உமிழ்நீரின் ரகசியம் 🦠',
+            'voicePrompt': 'தங்கம், தரையில் உமிழாமல் கிருமிக்குட்டியிடம் இருந்து தப்பிய முயல் குட்டியின் கதையைப் படிப்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன முயல் குட்டி அன்று மகிழ்ச்சியாகப் பள்ளிக்குச் சென்றது. ஆனால் அவனுக்குச் சிறிய இருமல் இருந்தது.'
+              },
+              {
+                'text': 'இருமும்போது முயல் குட்டி தரையில் உமிழ்ந்தது. அப்போது "கிருமிக்குட்டி" எனப்படும் சிறிய கிருமி தரையில் விழுந்து பலமாகச் சிரித்தது.'
+              },
+              {
+                'text': 'கிருமிக்குட்டி கூறியது, "ஹாஹா! இப்போது என்னால் இந்தத் தரையில் இருந்து மற்ற நண்பர்களின் கைகள், காலணிகள் மற்றும் பொம்மைகளுக்குச் செல்ல முடியும்!" என்று.'
+              },
+              {
+                'text': 'அதைக் கண்ட சுகாதார வீரரான ஆந்தை மாமா முயல் குட்டியிடம் கூறினார், "முயலே, கண்ட இடங்களில் உமிழ்வது நல்லதல்ல. அது கிருமிகளைப் பரப்பும். உமிழ வேண்டும் என்றால் கழிவறைக்குச் செல் அல்லது டிஷ்யூவைப் பயன்படுத்து" என்று.'
+              },
+              {
+                'text': 'முயல் குட்டி உடனடியாக ஒரு டிஷ்யூவை எடுத்து வாயைத் துடைத்து குப்பைத் தொட்டியில் போட்டு சோப்பு போட்டுக் கைகளைக் கழுவியது. இப்போது கிருமிக்குட்டிக்குச் செல்ல இடமில்லாமல் போனது!'
+              },
+              {
+                'text': 'நமக்கு இருமல் வரும்போது அல்லது உமிழ வேண்டும் என்று தோன்றும்போது நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'தரையில் எல்லா இடங்களிலும் உமிழ்வது 🚫',
+                    'feedback': 'இல்லை தங்கம், தரையில் உமிழ்வதால் கிருமிகள் பரவி மற்றவர்களும் நோய்வாய்ப்படலாம்.'
+                  },
+                  {
+                    'text': 'கழிவறை அல்லது டிஷ்யூவைப் பயன்படுத்திவிட்டு பின்னர் கைகளைக் கழுவுவது 🧻🧼',
+                    'feedback': 'சரியாகச் சொன்னாய்! பாதுகாப்பாக உமிழ்ந்து கைகளைக் கழுவுவது கிருமிகள் பரவுவதைத் தடுக்கும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐰🏫',
@@ -4200,6 +6066,142 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, පන්තිය පිරිසිදුව තියලා Healthy Me බැජ් එකක් ලැබුණු චූටි ලේන් පැටියාගේ කතන්දරය අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Clean Friend and the Badge 🥇',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the squirrel who kept the classroom clean and got a Healthy Me badge?',
+            'pages': [
+              {
+                'text': 'Little squirrel was playing in the class with friends. While playing, he tried to spit on the floor.'
+              },
+              {
+                'text': 'Seeing this, his best friend Rosie Bunny said, "Squirrel, don\'t! Spitting on the floor makes it dirty. Other friends might touch it or step on it."'
+              },
+              {
+                'text': 'Squirrel stopped and asked, "Then what should I do, friend?"'
+              },
+              {
+                'text': 'Rosie said, "If you need to spit, go to the washroom. Or use a tissue and throw it in the trash. Then wash your hands with soap."'
+              },
+              {
+                'text': 'Squirrel did exactly that. He received a beautiful "Healthy Me" badge for keeping the class clean!'
+              },
+              {
+                'text': 'What happens to the environment and friends when we spit on the floor?',
+                'choices': [
+                  {
+                    'text': 'The environment becomes beautiful and friends are happy ✨',
+                    'feedback': 'No sweetheart, spitting makes the environment dirty and spreads diseases.'
+                  },
+                  {
+                    'text': 'The environment gets dirty and germs spread 🦠',
+                    'feedback': 'Excellent! Keeping it clean without spitting everywhere keeps everyone healthy.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: சுத்தமான நண்பனும் பதக்கமும் 🥇',
+            'voicePrompt': 'தங்கம், வகுப்பறையைச் சுத்தமாக வைத்திருந்ததற்காக Healthy Me பதக்கம் பெற்ற அணில் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன அணில் குட்டி நண்பர்களுடன் வகுப்பில் விளையாடிக் கொண்டிருந்தது. விளையாடும்போது அணில் குட்டி தரையில் உமிழ முயன்றது.'
+              },
+              {
+                'text': 'அதைக் கண்ட அவனது சிறந்த நண்பனான ரோசி முயல் குட்டி கூறியது, "அணில் குட்டியே, வேண்டாம்! தரையில் உமிழ்ந்தால் அந்த இடம் அழுக்காகும். மற்ற நண்பர்கள் அதைத் தொடலாம் அல்லது காலணியில் படலாம்" என்று.'
+              },
+              {
+                'text': 'அணில் குட்டி நின்றுவிட்டு, "அப்படியானால் நான் என்ன செய்ய வேண்டும் நண்பா?" என்று கேட்டது.'
+              },
+              {
+                'text': 'ரோசி கூறியது, "உமிழ வேண்டும் என்றால் கழிவறைக்குச் செல். அல்லது டிஷ்யூவைப் பயன்படுத்தி குப்பைத் தொட்டியில் போடு. பின்னர் சோப்பு போட்டுக் கைகளைக் கழுவு" என்று.'
+              },
+              {
+                'text': 'அணில் குட்டி அப்படியே செய்தது. வகுப்பறையைச் சுத்தமாக வைத்திருந்ததற்காக அவனுக்கு ஒரு அழகான "Healthy Me" பதக்கம் கிடைத்தது!'
+              },
+              {
+                'text': 'தரையில் உமிழ்வதால் சுற்றுச்சூழல் மற்றும் நண்பர்களுக்கு ஏற்படும் பாதிப்பு என்ன?',
+                'choices': [
+                  {
+                    'text': 'சுற்றுச்சூழல் அழகாகும் மற்றும் நண்பர்கள் மகிழ்ச்சியடைவார்கள் ✨',
+                    'feedback': 'இல்லை தங்கம், உமிழ்வதால் சுற்றுச்சூழல் அழுக்காகி நோய்கள் பரவும்.'
+                  },
+                  {
+                    'text': 'சுற்றுச்சூழல் அழுக்காகி கிருமிகள் பரவும் 🦠',
+                    'feedback': 'அருமை! கண்ட இடங்களில் உமிழாமல் சுத்தமாக வைத்திருப்பதால் நாம் அனைவரும் ஆரோக்கியமாக இருக்கலாம்.'
+                  }
+                ]
+              }
+            ]
+          },
+          'english': {
+            'title': 'Story: Clean Friend and the Badge 🥇',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the squirrel who kept the classroom clean and got a Healthy Me badge?',
+            'pages': [
+              {
+                'text': 'Little squirrel was playing in the class with friends. While playing, he tried to spit on the floor.'
+              },
+              {
+                'text': 'Seeing this, his best friend Rosie Bunny said, "Squirrel, don\'t! Spitting on the floor makes it dirty. Other friends might touch it or step on it."'
+              },
+              {
+                'text': 'Squirrel stopped and asked, "Then what should I do, friend?"'
+              },
+              {
+                'text': 'Rosie said, "If you need to spit, go to the washroom. Or use a tissue and throw it in the trash. Then wash your hands with soap."'
+              },
+              {
+                'text': 'Squirrel did exactly that. He received a beautiful "Healthy Me" badge for keeping the class clean!'
+              },
+              {
+                'text': 'What happens to the environment and friends when we spit on the floor?',
+                'choices': [
+                  {
+                    'text': 'The environment becomes beautiful and friends are happy ✨',
+                    'feedback': 'No sweetheart, spitting makes the environment dirty and spreads diseases.'
+                  },
+                  {
+                    'text': 'The environment gets dirty and germs spread 🦠',
+                    'feedback': 'Excellent! Keeping it clean without spitting everywhere keeps everyone healthy.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: சுத்தமான நண்பனும் பதக்கமும் 🥇',
+            'voicePrompt': 'தங்கம், வகுப்பறையைச் சுத்தமாக வைத்திருந்ததற்காக Healthy Me பதக்கம் பெற்ற அணில் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன அணில் குட்டி நண்பர்களுடன் வகுப்பில் விளையாடிக் கொண்டிருந்தது. விளையாடும்போது அணில் குட்டி தரையில் உமிழ முயன்றது.'
+              },
+              {
+                'text': 'அதைக் கண்ட அவனது சிறந்த நண்பனான ரோசி முயல் குட்டி கூறியது, "அணில் குட்டியೇ, வேண்டாம்! தரையில் உமிழ்ந்தால் அந்த இடம் அழுக்காகும். மற்ற நண்பர்கள் அதைத் தொடலாம் அல்லது காலணியில் படலாம்" என்று.'
+              },
+              {
+                'text': 'அணில் குட்டி நின்றுவிட்டு, "அப்படியானால் நான் என்ன செய்ய வேண்டும் நண்பா?" என்று கேட்டது.'
+              },
+              {
+                'text': 'ரோசி கூறியது, "உமிழ வேண்டும் என்றால் கழிவறைக்குச் செல். அல்லது டிஷ்யூவைப் பயன்படுத்தி குப்பைத் தொட்டியில் போடு. பின்னர் சோப்பு போட்டுக் கைகளைக் கழுவு" என்று.'
+              },
+              {
+                'text': 'அணில் குட்டி அப்படியே செய்தது. வகுப்பறையைச் சுத்தமாக வைத்திருந்ததற்காக அவனுக்கு ஒரு அழகான "Healthy Me" பதக்கம் கிடைத்தது!'
+              },
+              {
+                'text': 'தரையில் உமிழ்வதால் சுற்றுச்சூழல் மற்றும் நண்பர்களுக்கு ஏற்படும் பாதிப்பு என்ன?',
+                'choices': [
+                  {
+                    'text': 'சுற்றுச்சூழல் அழகாகும் மற்றும் நண்பர்கள் மகிழ்ச்சியடைவார்கள் ✨',
+                    'feedback': 'இல்லை தங்கம், உமிழ்வதால் சுற்றுச்சூழல் அழுக்காகி நோய்கள் பரவும்.'
+                  },
+                  {
+                    'text': 'சுற்றுச்சூழல் அழுக்காகி கிருமிகள் பரவும் 🦠',
+                    'feedback': 'அருமை! கண்ட இடங்களில் உமிழாமல் சுத்தமாக வைத்திருப்பதால் நாம் அனைவரும் ஆரோக்கியமாக இருக்கலாம்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐿️🏫',
@@ -4268,6 +6270,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තමන්ගේ ආසම සෙල්ලම් බඩුව බිම දාලා කඩාගත්ත වඳුරු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Monkey and the Broken Toy 🐒',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the monkey who left his toy on the floor and broke it?',
+            'pages': [
+              {
+                'text': 'Little monkey played with his favorite toy car and left it on the floor.'
+              },
+              {
+                'text': 'Later while running, the monkey stepped on the car himself and it broke.'
+              },
+              {
+                'text': 'Monkey was very sad and cried. Father came and fixed the car for him.'
+              },
+              {
+                'text': 'From that day on, after playing, the monkey kept all his toys safely in the toy box.'
+              },
+              {
+                'text': 'What should we do to save our toys and books from breaking or getting dirty?',
+                'choices': [
+                  {
+                    'text': 'Keep them in the right place after playing 📦',
+                    'feedback': 'Excellent! Keeping our things clean and safe is a very good habit.'
+                  },
+                  {
+                    'text': 'Throw them anywhere 🏎️',
+                    'feedback': 'No, doing this might break them or lose them.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: உடைந்த பொம்மையும் குரங்கு குட்டியும் 🐒',
+            'voicePrompt': 'தங்கம், தனக்குப் பிடித்த பொம்மையைத் தரையில் போட்டு உடைத்துக் கொண்ட குரங்கு குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன குரங்கு குட்டி தனக்குப் பிடித்த பொம்மை காரை விளையாடிவிட்டு அப்படியே தரையில் போட்டுவிட்டுச் சென்றது.'
+              },
+              {
+                'text': 'பின்னர் ஓடிவரும்போது குரங்கு குட்டியේ காரை மிதித்ததால் அது உடைந்து போனது.'
+              },
+              {
+                'text': 'குரங்கு குட்டி மிகவும் வருத்தப்பட்டு அழுதது. தந்தை வந்து காரைச் சரிசெய்து கொடுத்தார்.'
+              },
+              {
+                'text': 'அன்று முதல், குரங்கு குட்டி விளையாடி முடிந்ததும் பொம்மைகள் அனைத்தையும் பெட்டியில் போட்டுப் பாதுகாத்தது.'
+              },
+              {
+                'text': 'நமது பொம்மைகளும் பொத்தகங்களும் உடையாமல் அழுக்காகாமல் பாதுகாக்க நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'விளையாடி முடிந்ததும் அவற்றைச் சரியான இடத்தில் அடுக்கி வைப்பது 📦',
+                    'feedback': 'அருமை! நமது பொருட்களைச் சுத்தமாகவும் பாதுகாப்பாகவும் வைத்திருப்பது ஒரு நல்ல பழக்கம்.'
+                  },
+                  {
+                    'text': 'எங்கேயாவது வீசி எறிவது 🏎️',
+                    'feedback': 'இல்லை, அப்படிச் செய்வதால் அவை உடையலாம் அல்லது தொலைந்து போகலாம்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐒🏎️',
@@ -4321,6 +6385,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, තමන්ගේ කතන්දර පොත බිම දාලා ඉරාගත්ත පූස් පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Kitten and Torn Book 🐱',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the kitten who left his storybook on the floor and tore it?',
+            'pages': [
+              {
+                'text': 'Little kitten read a storybook and went to sleep leaving it on the floor.'
+              },
+              {
+                'text': 'A puppy running by stepped on the book and tore the pages.'
+              },
+              {
+                'text': 'When the kitten woke up in the morning, his favorite book was torn. He felt very sad.'
+              },
+              {
+                'text': 'From that day on, after reading, the kitten kept his books neatly on the shelf.'
+              },
+              {
+                'text': 'What should we do with books after we finish reading them?',
+                'choices': [
+                  {
+                    'text': 'Keep them neatly on a bookshelf or table 📚',
+                    'feedback': 'Exactly right! Doing this saves books from tearing or getting dirty.'
+                  },
+                  {
+                    'text': 'Leave them on the floor where we read 📖',
+                    'feedback': 'No, leaving them on the floor can make them get stepped on, torn, or dirty.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: கிழிந்த புத்தகமும் பூனைக்குட்டியும் 🐱',
+            'voicePrompt': 'தங்கம், தன் கதைப் புத்தகத்தைத் தரையில் போட்டுக் கிழித்துக் கொண்ட பூனைக்குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பூனைக்குட்டி கதைப் புத்தகத்தைப் படித்துவிட்டு அதைத் தரையிலேயே போட்டுவிட்டு உறங்கச் சென்றது.'
+              },
+              {
+                'text': 'அங்கிருந்து ஓடிவந்த நாய்க்குட்டி மிதித்ததால் புத்தகத்தின் பக்கங்கள் கிழிந்து போயின.'
+              },
+              {
+                'text': 'பூனைக்குட்டி காலையில் எழுந்து பார்க்கும்போது தனக்குப் பிடித்த புத்தகம் கிழிந்திருந்தது. அது மிகவும் வருத்தப்பட்டது.'
+              },
+              {
+                'text': 'அன்று முதல், பூனைக்குட்டி படித்து முடிந்ததும் புத்தகங்களை அழகாகத் தட்டில் (shelf) அடுக்கிப் பாதுகாத்தது.'
+              },
+              {
+                'text': 'புத்தகங்களைப் படித்து முடித்த பிறகு நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'புத்தகத் தட்டில் அல்லது மேசையில் ஒழுங்காக வைப்பது 📚',
+                    'feedback': 'சரியாகச் சொன்னாய்! அப்படிச் செய்வதால் புத்தகங்கள் கிழிவதையும் அழுக்காவதையும் தடுக்கலாம்.'
+                  },
+                  {
+                    'text': 'படித்த இடத்திலேயே தரையில் போட்டுச் செல்வது 📖',
+                    'feedback': 'இல்லை, தரையில் போடுவதால் புத்தகங்கள் மிதிபட்டு கிழியலாம் அல்லது அழுக்காகலாம்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐱📖',
@@ -4385,6 +6511,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කාමරය අපිරිසිදු නිසා තමන්ගේ ආසම පොත හොයාගන්න බැරිවුණ හාවා පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Messy Room and Bunny 🐰',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the bunny who couldn\'t find his favorite book because his room was messy?',
+            'pages': [
+              {
+                'text': 'Little bunny\'s room had clothes and books scattered everywhere. The room was very messy.'
+              },
+              {
+                'text': 'One day, bunny wanted to find his favorite storybook. But because the room was messy, he couldn\'t find it.'
+              },
+              {
+                'text': 'Bunny worked with his mother to fold the clothes and put the books on the shelf.'
+              },
+              {
+                'text': 'After cleaning the room, he found the storybook easily. Now the room is very beautiful!'
+              },
+              {
+                'text': 'Why is it important to always tidy and clean our room?',
+                'choices': [
+                  {
+                    'text': 'Because diseases and insects can breed in a dirty room 🚫',
+                    'feedback': 'That\'s true, but try to find the best answer.'
+                  },
+                  {
+                    'text': 'Because a clean room is beautiful and we can easily find things we need ✨',
+                    'feedback': 'Exactly right! Being in a clean environment is very good for health and mind.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: அழுக்கான அறையும் முயலும் 🐰',
+            'voicePrompt': 'தங்கம், அறை அழுக்காக இருந்ததால் தனக்குப் பிடித்த புத்தகத்தைக் கண்டுபிடிக்க முடியாமல் போன முயல் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன முயல் குட்டியின் அறை முழுவதும் ஆடைகளும் புத்தகங்களும் சிதறிக்கிடந்தன. அறை மிகவும் அழுக்காக இருந்தது.'
+              },
+              {
+                'text': 'ஒரு நாள், முயல் குட்டிக்குத் தனக்குப் பிடித்த கதைப் புத்தகத்தைக் கண்டுபிடிக்க வேண்டும் போல் இருந்தது. ஆனால் அறை ஒழுங்கற்று இருந்ததால் அவனால் அதைக் கண்டுபிடிக்க முடியவில்லை.'
+              },
+              {
+                'text': 'முயல் குட்டி தன் அம்மாவுடன் சேர்ந்து ஆடைகளை மடித்து வைத்து, புத்தகங்களைத் தட்டில் (shelf) அடுக்கியது.'
+              },
+              {
+                'text': 'அறையைச் சுத்தம் செய்த பிறகு கதைப் புத்தகத்தை எளிதாகக் கண்டுபிடித்தது. இப்போது அறை மிகவும் அழகாக இருக்கிறது!'
+              },
+              {
+                'text': 'நமது அறையை எப்போதும் ஒழுங்குபடுத்திச் சுத்தமாக வைத்திருப்பது ஏன் முக்கியம்?',
+                'choices': [
+                  {
+                    'text': 'அழுக்கான அறையில் நோய்களும் பூச்சிகளும் பெருகக்கூடும் என்பதால் 🚫',
+                    'feedback': 'அது உண்மைதான், ஆனால் சரியான விடையைத் தேர்ந்தெடுக்க முயற்சி செய்.'
+                  },
+                  {
+                    'text': 'சுத்தமான அறை அழகாக இருக்கும் மற்றும் நமக்குத் தேவையான பொருட்களை எளிதாகக் கண்டுபிடிக்க முடியும் என்பதால் ✨',
+                    'feedback': 'சரியாகச் சொன்னாய்! சுத்தமான சூழலில் இருப்பது ஆரோக்கியத்திற்கும் மனத்திற்கும் மிகவும் நல்லது.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐰👗',
@@ -4438,6 +6626,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කාමරේ පුරාම කෑම කොළ දාලා කූඹි කාපු ඌරු පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Piggy\'s Room with Ants 🐷',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the piggy whose bed got infested with ants because he ate in his room?',
+            'pages': [
+              {
+                'text': 'Little piggy sat on the bed and ate toffees, leaving all the wrappers on the bed.'
+              },
+              {
+                'text': 'After a while, a group of ants came onto the bed to get the toffee wrappers.'
+              },
+              {
+                'text': 'The piggy came to sleep and was bitten by ants, hurting him a lot.'
+              },
+              {
+                'text': 'Piggy quickly cleaned the bed and the room, removing all the trash. Now there are no ants in the room!'
+              },
+              {
+                'text': 'What happens when we eat in our room and throw wrappers and crumbs on the floor?',
+                'choices': [
+                  {
+                    'text': 'The room becomes beautiful 🍬',
+                    'feedback': 'No, throwing wrappers makes the room dirty.'
+                  },
+                  {
+                    'text': 'Ants, cockroaches and other bugs can come and trouble us 🐜',
+                    'feedback': 'Excellent! That\'s why keeping the room clean after eating is very important.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: எறும்புகள் வந்த பன்றிக்குட்டியின் அறை 🐷',
+            'voicePrompt': 'தங்கம், அறையில் உணவுப் பொதிகளைப் போட்டு எறும்புகளிடம் கடி வாங்கிய பன்றிக்குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பன்றிக்குட்டி கட்டிலில் அமர்ந்து மிட்டாய்களைச் சாப்பிட்டுவிட்டு, பொதிகள் அனைத்தையும் கட்டிலிலேயே போட்டது.'
+              },
+              {
+                'text': 'சிறிது நேரத்தில் மிட்டாய் பொதிகளுக்காக எறும்பு கூட்டம் கட்டிலுக்கு வந்தது.'
+              },
+              {
+                'text': 'உறங்க வந்த பன்றிக்குட்டியை எறும்புகள் கடித்ததால் அதற்கு மிகவும் வலித்தது.'
+              },
+              {
+                'text': 'பன்றிக்குட்டி விரைவாகக் கட்டிலையும் அறையையும் சுத்தம் செய்து குப்பைகள் அனைத்தையும் அகற்றியது. இப்போது அறையில் எறும்புகள் இல்லை!'
+              },
+              {
+                'text': 'நமது அறையில் சாப்பிட்டுவிட்டுப் பொதிகளையும் துண்டுகளையும் தரையில் போடுவதால் என்ன நடக்கும்?',
+                'choices': [
+                  {
+                    'text': 'அறை அழகாகும் 🍬',
+                    'feedback': 'இல்லை, பொதிகளைத் தரையில் போடுவதால் அறை அழுக்காகும்.'
+                  },
+                  {
+                    'text': 'எறும்புகள், கரப்பான்கள் போன்ற பூச்சிகள் வந்து நமக்குத் தொந்தரவு தரலாம் 🐜',
+                    'feedback': 'அருமை! அதனால்தான் சாப்பிட்ட பிறகு அறையைச் சுத்தமாக வைத்திருப்பது மிகவும் முக்கியம்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐷🍬',
@@ -4502,6 +6752,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, කෙසෙල් ලෙල්ලක් බිමට විසි කරලා යාළුවෙක්ට කරදරයක් කරපු අලි පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Squirrel and the Trash Bin 🐿️',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the squirrel who learned to separate plastic and paper garbage?',
+            'pages': [
+              {
+                'text': 'The little squirrel ate biscuits and sweets, throwing all wrappers in the garden.'
+              },
+              {
+                'text': 'Rosie rabbit came and showed him two bins: a blue one for plastics and a green one for organic waste.'
+              },
+              {
+                'text': 'Squirrel learned that throwing garbage correctly helps recycle and keeps the garden clean.'
+              },
+              {
+                'text': 'From that day, he always separated trash and put it in the right bin.'
+              },
+              {
+                'text': 'What should we do with dry plastic wrappers and papers?',
+                'choices': [
+                  {
+                    'text': 'Throw them in the recycling or plastic bin 🗑️',
+                    'feedback': 'Exactly right! Sorting waste protects nature and keeps the environment clean.'
+                  },
+                  {
+                    'text': 'Throw them in the garden or on the lawn 🚫',
+                    'feedback': 'No! Plastic does not decay and pollutes the earth.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: அணில் குட்டியும் குப்பைத் தொட்டியும் 🐿️',
+            'voicePrompt': 'தங்கம், பிளாஸ்டிக் மற்றும் காகிதக் குப்பைகளைப் பிரித்துப் போடக் கற்றுக் கொண்ட அணில் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன அணில் குட்டி பிஸ்கட் மற்றும் மிட்டாய்களைச் சாப்பிட்டுவிட்டு, பொதிகள் அனைத்தையும் தோட்டத்தில் வீசியது.'
+              },
+              {
+                'text': 'ரோசி முயல் வந்து அவனுக்கு இரண்டு தொட்டிகளைக் காட்டியது: பிளாஸ்டிக்குகளுக்கு நீல நிறத் தொட்டியும், மட்கும் குப்பைகளுக்குப் பச்சை நிறத் தொட்டியும்.'
+              },
+              {
+                'text': 'சரியான முறையில் குப்பைகளைப் போடுவது மறுசுழற்சிக்கு உதவுவதுடன் தோட்டத்தையும் சுத்தமாக வைத்திருக்கும் என்பதை அணில் புரிந்துகொண்டது.'
+              },
+              {
+                'text': 'அன்று முதல், அது எப்போதும் குப்பைகளைப் பிரித்துச் சரியான தொட்டியில் போட்டது.'
+              },
+              {
+                'text': 'உலர்வான பிளாஸ்டிக் பொதிகள் மற்றும் காகிதங்களை நாம் என்ன செய்ய வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'மறுசுழற்சி அல்லது பிளாஸ்டிக் தொட்டியில் போடுவது 🗑️',
+                    'feedback': 'மிகவும் சரி! குப்பைகளைப் பிரித்துப் போடுவது இயற்கையைப் பாதுகாப்பதுடன் சுற்றுப்புறத்தையும் சுத்தமாக வைத்திருக்கும்.'
+                  },
+                  {
+                    'text': 'தோட்டத்திலோ அல்லது புல்வெளியிலோ வீசுவது 🚫',
+                    'feedback': 'இல்லை! பிளாஸ்டிக் மட்காது என்பதால் பூமியை மாசுபடுத்தும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐘🍌',
@@ -4555,6 +6867,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, ලස්සන විලට ප්ලාස්ටික් බෝතල් විසි කරපු තාරා පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Fish in the Dirty Pond 🐟',
+            'voicePrompt': 'Sweetheart, shall we hear the story of the fish who got sick because people threw trash into the pond?',
+            'pages': [
+              {
+                'text': 'Little fish lived happily in a clear pond in the village.'
+              },
+              {
+                'text': 'People started throwing plastic bottles and garbage bags into the pond, making it very dirty.'
+              },
+              {
+                'text': 'The little fish couldn\'t breathe properly and got sick. He asked the villagers for help.'
+              },
+              {
+                'text': 'The villagers realized their mistake, cleaned the pond, and promised never to throw garbage in water.'
+              },
+              {
+                'text': 'What happens when we throw trash or plastics into ponds and rivers?',
+                'choices': [
+                  {
+                    'text': 'The water gets polluted and aquatic animals get sick or die 🦠',
+                    'feedback': 'Exactly right! Water pollution harms fish and other living beings.'
+                  },
+                  {
+                    'text': 'It makes the pond beautiful and fish happy 🚫',
+                    'feedback': 'No! Garbage pollutes the water and kills the fish.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: அழுக்கான குளத்து மீன் 🐟',
+            'voicePrompt': 'தங்கம், மக்கள் குளத்தில் குப்பை போட்டதால் நோய்வாய்ப்பட்ட மீனின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன மீன் கிராமத்தில் இருந்த தெளிவான குளத்தில் மகிழ்ச்சியாக வாழ்ந்தது.'
+              },
+              {
+                'text': 'மக்கள் குளத்திற்குள் பிளாஸ்டிக் பாட்டில்களையும் குப்பைப்பைகளையும் வீசத் தொடங்கியதால் குளம் மிகவும் அழுக்காகியது.'
+              },
+              {
+                'text': 'சின்ன மீனால் சரியாக சுவாசிக்க முடியாமல் நோய்வாய்ப்பட்டது. அது கிராம மக்களிடம் உதவி கேட்டது.'
+              },
+              {
+                'text': 'கிராம மக்கள் தங்கள் தவறை உணர்ந்து, குளத்தைச் சுத்தம் செய்து, இனி தண்ணீரில் குப்பை போடுவதில்லை என்று உறுதியளித்தனர்.'
+              },
+              {
+                'text': 'குளங்கள் மற்றும் ஆறுகளில் குப்பைகள் அல்லது பிளாஸ்டிக்குகளை வீசுவதால் என்ன நடக்கும்?',
+                'choices': [
+                  {
+                    'text': 'தண்ணீர் மாசுபட்டு நீர்வாழ் விலங்குகள் நோய்வாய்ப்படும் அல்லது இறக்கும் 🦠',
+                    'feedback': 'மிகவும் சரி! நீர் மாசுபாடு மீன்கள் மற்றும் இதர உயிரினங்களுக்குப் பெரும் தீங்கை விளைவிக்கும்.'
+                  },
+                  {
+                    'text': 'அது குளத்தை அழகாக்கி மீன்களை மகிழ்ச்சியாக்கும் 🚫',
+                    'feedback': 'இல்லை! குப்பைகள் தண்ணீரை மாசுபடுத்தி மீன்களைக் கொன்றுவிடும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🦆🧃',
