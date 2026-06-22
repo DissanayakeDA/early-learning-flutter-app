@@ -436,8 +436,22 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   }
 
   String _getImagePathForActivity(String id) {
-    if (id.startsWith('christmas_') || id.startsWith('deepawali_')) {
+    if (id.startsWith('deepawali_')) {
       return '';
+    }
+
+    if (id.startsWith('christmas_')) {
+      switch (id) {
+        case 'christmas_counting': return 'assets/icons/theme/Christmas/christmas_counting.png';
+        case 'christmas_sorting': return 'assets/icons/theme/Christmas/christmas_sorting.png';
+        case 'christmas_finding': return 'assets/icons/theme/Christmas/christmas_finding.png';
+        case 'christmas_drawing': return 'assets/icons/theme/Christmas/christmas_drawing.png';
+        case 'christmas_pattern': return 'assets/icons/theme/Christmas/christmas_pattern.png';
+        case 'christmas_shadow': return 'assets/icons/theme/Christmas/christmas_shadow.png';
+        case 'christmas_memory': return 'assets/icons/theme/Christmas/christmas_memory.png';
+        case 'christmas_size': return ''; // Missing, waiting for quota
+        default: return '';
+      }
     }
 
     // Eid Icons
