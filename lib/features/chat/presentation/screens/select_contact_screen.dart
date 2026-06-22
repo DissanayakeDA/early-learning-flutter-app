@@ -3,6 +3,7 @@ import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/chat_room.dart';
 import 'chat_room_screen.dart';
+import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 class SelectContactScreen extends StatefulWidget {
   final AuthUser currentUser;
@@ -105,12 +106,12 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
               child: DropdownButtonHideUnderline(
                 child: DropdownButton<ChatRoom?>(
                   value: _selectedGroupFilter,
-                  hint: const Text('All Contacts'),
+                  hint: Text(AppLocalizations.of(context)!.chatAllContacts),
                   isExpanded: true,
                   items: [
-                    const DropdownMenuItem<ChatRoom?>(
+                    DropdownMenuItem<ChatRoom?>(
                       value: null,
-                      child: Text('All Contacts'),
+                      child: Text(AppLocalizations.of(context)!.chatAllContacts),
                     ),
                     ..._groups.map((group) {
                       return DropdownMenuItem<ChatRoom?>(
@@ -149,7 +150,7 @@ class _SelectContactScreenState extends State<SelectContactScreen> {
         elevation: 0,
         backgroundColor: const Color(0xFFF8FAFC),
         foregroundColor: const Color(0xFF0F172A),
-        title: const Text('Select Contact', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24, letterSpacing: -0.5)),
+        title: Text(AppLocalizations.of(context)!.chatSelectContact, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24, letterSpacing: -0.5)),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D8B6F)))

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../models/health_activity.dart';
-import '../widgets/healthy_header_bar.dart';
 import '../widgets/completion_celebration.dart';
 import '../widgets/sequence_game_widget.dart';
 import '../widgets/sorting_game_widget.dart';
@@ -102,11 +101,6 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
         break;
     }
 
-    final String resolvedTitle = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
-        ? widget.activity.gameData['tamil']['title'] as String? ?? widget.activity.title
-        : widget.languageCode == 'en' && widget.activity.gameData['english'] != null
-            ? widget.activity.gameData['english']['title'] as String? ?? widget.activity.title
-            : widget.activity.title;
 
     final String resolvedVoicePrompt = widget.languageCode == 'ta' && widget.activity.gameData['tamil'] != null
         ? widget.activity.gameData['tamil']['voicePrompt'] as String? ?? widget.activity.voicePrompt
@@ -137,7 +131,7 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
               child: Padding(
                 padding: const EdgeInsets.all(8.0),
                 child: CircleAvatar(
-                  backgroundColor: Colors.white.withOpacity(0.5),
+                  backgroundColor: Colors.white.withValues(alpha: 0.5),
                   child: const BackButton(),
                 ),
               ),
@@ -154,7 +148,7 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
                   child: Container(
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.95),
+                      color: Colors.white.withValues(alpha: 0.95),
                       borderRadius: BorderRadius.circular(24),
                       boxShadow: [
                         BoxShadow(

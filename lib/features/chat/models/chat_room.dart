@@ -8,6 +8,9 @@ class ChatRoom {
     this.description,
     this.profileImageUrl,
     this.isGroup = true,
+    this.isPrivateNote = false,
+    this.requiresReply = false,
+    this.seenAt,
     required this.createdAt,
     required this.updatedAt,
     this.members = const [],
@@ -19,6 +22,9 @@ class ChatRoom {
   final String? description;
   final String? profileImageUrl;
   final bool isGroup;
+  final bool isPrivateNote;
+  final bool requiresReply;
+  final DateTime? seenAt;
   final DateTime createdAt;
   final DateTime updatedAt;
   final List<ChatMember> members;
@@ -31,6 +37,9 @@ class ChatRoom {
       description: json['description'] as String?,
       profileImageUrl: json['profileImageUrl'] as String?,
       isGroup: json['isGroup'] as bool? ?? true,
+      isPrivateNote: json['isPrivateNote'] as bool? ?? false,
+      requiresReply: json['requiresReply'] as bool? ?? false,
+      seenAt: json['seenAt'] != null ? DateTime.parse(json['seenAt'] as String) : null,
       createdAt: DateTime.parse(json['createdAt'] as String),
       updatedAt: DateTime.parse(json['updatedAt'] as String),
       members: (json['members'] as List<dynamic>?)
