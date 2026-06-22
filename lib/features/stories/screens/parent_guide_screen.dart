@@ -86,7 +86,7 @@ class _ParentGuideScreenState extends State<ParentGuideScreen> {
           const _TipsCard(tips: _tips),
           const SizedBox(height: 18),
           const MascotBubble(
-            imagePath: 'assets/images/bunny_happy_face.png',
+            imagePath: 'assets/images/animals_and_behaviors/bunny_happy_face.png',
             message: 'ඔයාට පුළුවන්! දරුවා සමඟ එකට කරන්න.',
           ),
           const SizedBox(height: 16),
@@ -115,7 +115,7 @@ class _ParentGuideScreenState extends State<ParentGuideScreen> {
                 _ParentChildIllustration(height: 200),
                 SizedBox(height: 14),
                 MascotBubble(
-                  imagePath: 'assets/images/bunny_happy_face.png',
+                  imagePath: 'assets/images/animals_and_behaviors/bunny_happy_face.png',
                   message: 'ඔයාට පුළුවන්! දරුවා සමඟ එකට කරන්න.',
                   size: 48,
                 ),

@@ -6,13 +6,23 @@ class L {
 
   static AppLanguage get language => EvidenceService.instance.selectedLanguage ?? AppLanguage.sinhala;
   static bool get isTamil => language == AppLanguage.tamil;
+  static bool get isEnglish => language == AppLanguage.english;
 
-  static String pick(String si, String ta) => isTamil ? ta : si;
+  static String pick(String si, String ta, [String? en]) {
+    if (isTamil) return ta;
+    if (isEnglish) return en ?? _en[si] ?? _siInverse[si] ?? si;
+    return si;
+  }
 
   static String v(String text) {
     if (isTamil) return _ta[text] ?? text;
+    if (isEnglish) return _en[text] ?? _siInverse[text] ?? text;
     return _si[text] ?? text;
   }
+
+  static final Map<String, String> _siInverse = {
+    for (final entry in _si.entries) entry.value: entry.key,
+  };
 
   static const Map<String, String> _si = {
     // English activity titles converted to child-friendly Sinhala.
@@ -69,6 +79,172 @@ class L {
     'Market Word Match': 'පොළේ වචන',
     'Home Label Match': 'ගෙදර label',
     'Word Memory': 'වචන මතකය',
+  };
+
+
+  static const Map<String, String> _en = {
+    'සිංහල පෙර කියවීම': 'Sinhala Pre-Reading',
+    'හඬ • රූප • කතාව • පොත • අකුරු': 'Sounds • Pictures • Stories • Books • Letters',
+    'දරුවාගේ නම': 'Child Name',
+    'උදා: නිමල්': 'Eg: Nimal',
+    'ආරම්භ කරමු': 'Start',
+    'මගේ නම': 'My Name',
+    'හඬ අහමු': 'Listen to Sounds',
+    'හඬට රූපය': 'Sound to Picture',
+    'තාලය හඳුනමු': 'Rhythm Awareness',
+    'එක වගේ හඬ': 'Same or Different Sounds',
+    'පින්තූර කතාව': 'Picture Story',
+    'පොත බලමු': 'Book Exploration',
+    'රූප හඳුනමු': 'Visual Discrimination',
+    'අකුරු හොයමු': 'Letter Search',
+    'වචන ගළපමු': 'Word-Picture Match',
+    'මට්ටම': 'Level',
+    'ක්‍රීඩා': 'Games',
+    'පළමුව භාෂාව තෝරන්න. ඊට පස්සේ දරුවාගේ වයස් මට්ටම තෝරන්න.': "First choose the language. Then choose the child\'s age level.",
+    'වයස 3 - 4: සරල තේරීම්, විශාල රූප, කෙටි ක්‍රීඩා': 'Age 3 - 4: simple choices, big pictures, short play activities',
+    'වයස 4 - 5: පිළිවෙල, අකුරු, සරල වචන, ස්වාධීන උත්සාහ': 'Age 4 - 5: sequence, letters, simple words, independent practice',
+    'මට්ටම 01 - Nursery': 'Level 01 - Nursery',
+    'මට්ටම 02 - School Readiness': 'Level 02 - School Readiness',
+
+    // Module purposes
+    'දරුවා real-world හඬ අසා හඳුනා ගනිමින් attention, listening accuracy සහ sound memory වර්ධනය කරයි.': 'The child listens to real-world sounds and develops attention, listening accuracy, and sound memory.',
+    'හඬක් අසා ඒ හඬට ගැළපෙන රූපය tap/drag කරමින් sound-picture association වර්ධනය කරයි.': 'The child builds sound-picture association by listening and tapping or dragging the matching picture.',
+    'අත් ගසීම, තට්ටු කිරීම සහ කෙටි pattern මගින් phonological awareness සඳහා පදනම ගොඩනගයි.': 'Clapping, tapping, and short patterns build a foundation for phonological awareness.',
+    'හඬ දෙක සසඳා එක වගේද වෙනස්ද, ලොකුද මෘදුද කියා play-based ලෙස තීරණය කරයි.': 'The child compares two sounds and decides whether they are the same or different, loud or soft.',
+    'පින්තූර කියවීම, story order, prediction සහ සිංහල කථනය වර්ධනය කරයි.': 'Builds picture reading, story order, prediction, and speaking skills.',
+    'cover, page turning, pictures, words සහ read-aloud හරහා print awareness ගොඩනගයි.': 'Builds print awareness through cover, page turning, pictures, words, and read-aloud.',
+    'එක වගේ/වෙනස් රූප, sorting, memory, හැඩය සහ ලකුණ හඳුනාගැනීමෙන් letter-shape noticing සඳහා සූදානම ලබා දෙයි.': 'Builds readiness for letter-shape noticing through matching, sorting, memory, shapes, and symbols.',
+    'School Readiness දරුවන්ට selected Sinhala letters ක්‍රීඩාවෙන් හඳුනා ගැනීමට උපකාර කරයි.': 'Helps school readiness children identify selected Sinhala letters through play.',
+    'Level 2 දරුවන් simple familiar Sinhala words රූප සමඟ සම්බන්ධ කර beginning reading readiness වර්ධනය කරයි.': 'Level 2 children connect simple familiar Sinhala words with pictures to build reading readiness.',
+
+    // Activity descriptions
+    'බල්ලා, බළලා, ගවයා, කුරුල්ලා වගේ සත්ව හඬ අසා රූපය තෝරමු.': 'Listen to animal sounds like dog, cat, cow, and bird and choose the correct picture.',
+    'බස්, දුම්රිය, මෝටර් රථය වගේ වාහන හඬ අසා තෝරමු.': 'Listen to vehicle sounds like bus, train, and car and choose the correct one.',
+    'වැස්ස, ජල රළ, සුළඟ වගේ ස්වභාවික හඬ සන්සුන්ව අසා තෝරමු.': 'Listen quietly to nature sounds like rain, water waves, and wind and choose the correct one.',
+    'දොර තට්ටුව, පිටුව, මේසය/බෝතලය තට්ටු කිරීම වගේ ගෙදර හඬ අසා තෝරමු.': 'Listen to home sounds like a door knock, page turning, or table/bottle tapping and choose the correct one.',
+    'ආයෙත් අසා නිවැරදි රූපය විශ්වාසයෙන් තෝරමු.': 'Listen again and choose the correct picture with confidence.',
+    'හඬ අසා ගැළපෙන රූප කාඩ් එක තට්ටු කරන්න.': 'Listen and tap the matching picture card.',
+    'හඬ බබල් එක ගැළපෙන රූපයට ඇද දමන්න.': 'Drag the sound bubble to the matching picture.',
+    'හඬ අසා රූප දෙකෙන් හරි එක තෝරමු.': 'Listen and choose the correct one from two pictures.',
+    'හඬ අසා රූප හතරක් අතරින් හරි එක තෝරමු.': 'Listen and choose the correct one from four pictures.',
+    'දර්ශනයේ හඬ කරන වස්තුව සොයමු.': 'Find the object in the scene that makes the sound.',
+    'පැන්ඩා කරන සරල තාලය අසා නැවත කරන්න.': "Listen to the panda\'s simple rhythm and repeat it.",
+    'ලොකු pad දෙක/තුන තට්ටු කර බෙර pattern එක නැවත කරන්න.': 'Tap the big pads and repeat the drum pattern.',
+    'මන්ද හෝ වේග තාලය අසා ගැළපෙන චලනය තෝරන්න.': 'Listen to a slow or fast rhythm and choose the matching movement.',
+    'කෙටි සිංහල කවි පේළියකට අත් ගසමු.': 'Clap to a short Sinhala rhyme line.',
+    'සත්ව මිතුරාගේ තාලය අනුගමනය කරන්න.': "Follow the animal friend\'s rhythm.",
+    'එකම හඬ දෙක අසා එක වගේ තෝරන්න.': 'Listen to two same sounds and choose “same”.',
+    'වෙනස් හඬ දෙක අසා වෙනස් තෝරන්න.': 'Listen to two different sounds and choose “different”.',
+    'ලොකු හඬ සහ මෘදු හඬ හඳුනා ගන්න.': 'Identify loud and soft sounds.',
+    'පළමු සහ දෙවන හඬ වෙන වෙනම අසා තෝරන්න.': 'Listen to the first and second sounds separately and choose them.',
+    'හඬ යුගල් තුනක් අසා එක වගේ යුගල් මතක තබා ගන්න.': 'Listen to three sound pairs and remember the matching pair.',
+    'කතාව පටන් ගන්න පින්තූරය තෝරන්න.': 'Choose the picture that starts the story.',
+    'story_01 පින්තූර තුන ලොකුවට පිළිවෙලට දමන්න.': 'Arrange the three story_01 pictures in order.',
+    'story_02 පින්තූර තුන ලොකුවට පිළිවෙලට දමන්න.': 'Arrange the three story_02 pictures in order.',
+    'story_03 පින්තූර තුන ලොකුවට පිළිවෙලට දමන්න.': 'Arrange the three story_03 pictures in order.',
+    'ඊළඟට එන පින්තූරය තෝරන්න.': 'Choose the next picture.',
+    'දරුවාගේ හඬෙන් කෙටි කතාව record කරන්න.': "Record a short story in the child\'s voice.",
+    'මුලින් සහ අවසානයේ සිදු වූ දේ මතක තබා ගන්න.': 'Remember what happened first and last.',
+    'front cover එක තෝරන්න.': 'Choose the front cover.',
+    'tap/swipe මගින් පොතේ පිටුව හරවන්න.': 'Turn the book page by tapping or swiping.',
+    'picture area සහ word area තට්ටු කරන්න.': 'Tap the picture area and the word area.',
+    'කෙටි සිංහල story narration අසන්න.': 'Listen to a short Sinhala story narration.',
+    'කුඩා bookshelf එකෙන් පොතක් තෝරන්න.': 'Choose a book from the small bookshelf.',
+    'එකම පලතුර දෙක ගළපන්න.': 'Match the same two fruits.',
+    'එකම සත්ව රූපය හොයන්න.': 'Find the same animal picture.',
+    'කණ්ඩායමක වෙනස් රූපය හොයන්න.': 'Find the different picture in the group.',
+    'පලතුරු සහ සතුන් වර්ග කරන්න.': 'Sort fruits and animals.',
+    'ගෙදර/දෛනික රූප වර්ග කරන්න.': 'Sort home and daily-life pictures.',
+    'කාඩ් flip කර pair සොයන්න.': 'Flip the cards and find the pair.',
+    'රවුම් හැඩය row එකෙන් හොයන්න.': 'Find the round shape in the row.',
+    'සීනු ලකුණ row එකෙන් හොයන්න.': 'Find the bell symbol in the row.',
+    'විශාල අකුරු අතරින් target අකුර හොයන්න.': 'Find the target letter among the large letters.',
+    'අකුරේ හඬ අසා matching letter තෝරන්න.': 'Listen to the letter sound and choose the matching letter.',
+    'අකුර සහ රූප වචනය ගළපන්න.': 'Match the letter and the picture word.',
+    'විවිධ ප්‍රමාණයේ එකම අකුර match කරන්න.': 'Match the same letter in different sizes.',
+    'කණ්ඩායමක වෙනස් Sinhala letter එක හොයන්න.': 'Find the different Sinhala letter in the group.',
+    'රූපයට ගැළපෙන මුල් අකුර drag කරන්න.': 'Drag the first letter that matches the picture.',
+    'අකුරු කාඩ් memory game එකකින් යුගල් හොයන්න.': 'Find matching pairs in the letter memory game.',
+    'අඹ, පොත, මල වචන රූපයට drag කරන්න.': 'Drag the words mango, book, and flower to the matching pictures.',
+    'රූපය/හඬ අසා ගැළපෙන වචනය තෝරන්න.': 'Listen to the picture/sound and choose the matching word.',
+    'fruits සහ market labels match කරන්න.': 'Match the fruits and market labels.',
+    'දොර, පොත, පිටුව, මේසය වගේ labels රූපයට match කරන්න.': 'Match labels like door, book, page, and table to the pictures.',
+    'animals images විතරක් පාවිච්චි කර word-picture flash card memory game එක සෙල්ලම් කරන්න.': 'Play a word-picture flash card memory game using only animal images.',
+
+    // Story titles and narrations
+    'උදෑසන කතාව': 'Morning Story',
+    'වැස්ස කතාව': 'Rain Story',
+    'මලක් වවමු': "Let\'s Grow a Flower",
+    'වැස්ස දවස': 'Rainy Day',
+    'මුලින් වලාකුළු ආවා. ඊළඟට ළමයා කුඩය ගත්තා. අවසානයේ ළමයා සුරක්ෂිතව ගියා.': 'First the clouds came. Next the child took the umbrella. Finally the child went safely.',
+    'මුලින් බීජය පසට දැම්මා. ඊළඟට වතුර දැම්මා. අවසානයේ ලස්සන මලක් පිපුණා.': 'First the seed was put into the soil. Next water was poured. Finally a beautiful flower bloomed.',
+    'මුලින් නින්දෙන් නැගිට්ටා. ඊළඟට මුහුණ සෝදා ගත්තා. අවසානයේ පාසලට යන්න සූදානම් වුණා.': 'First the child woke up. Next the face was washed. Finally the child got ready for school.',
+
+    // Object labels and misc
+    'බල්ලා': 'Dog',
+    'බළලා': 'Cat',
+    'ගවයා': 'Cow',
+    'කුරුල්ලා': 'Bird',
+    'කාක්කා': 'Crow',
+    'සිංහයා': 'Lion',
+    'තාරාවා': 'Duck',
+    'බස් රථය': 'Bus',
+    'දුම්රිය': 'Train',
+    'මෝටර් රථය': 'Car',
+    'ත්‍රීරෝද රථය': 'Three-wheeler',
+    'ගුවන් යානය': 'Airplane',
+    'බෝට්ටුව': 'Boat',
+    'වැස්ස': 'Rain',
+    'මුහුදු රළ': 'Sea waves',
+    'සුළඟ': 'Wind',
+    'වතුර බිංදු': 'Water drops',
+    'දොර තට්ටුව': 'Door knock',
+    'හැන්ද හා කෝප්පය': 'Spoon and cup',
+    'පිටුව හැරවීම': 'Page turning',
+    'පැන්සල ලිවීම': 'Pencil writing',
+    'සීනුව': 'Bell',
+    'පන්සල් සීනුව': 'Temple bell',
+    'ගිගුරුම': 'Thunder',
+    'අලාම් හඬ': 'Alarm',
+    'අත් ගැසීම': 'Clap',
+    'තට්ටු කිරීම': 'Tap',
+    'ඇපල්': 'Apple',
+    'අඹ': 'Mango',
+    'කෙසෙල්': 'Banana',
+    'දොඩම්': 'Orange',
+    'කොමඩු': 'Watermelon',
+    'අවකාඩෝ': 'Avocado',
+    'අම්මා': 'Mother',
+    'තාත්තා': 'Father',
+    'අක්කා': 'Sister',
+    'අයියා': 'Brother',
+    'ආච්චි': 'Grandmother',
+    'සීයා': 'Grandfather',
+    'පැන්ඩා': 'Panda',
+    'හාවා': 'Rabbit',
+    'සමනලයා': 'Butterfly',
+    'පොත': 'Book',
+    'මල': 'Flower',
+    'රථය': 'Vehicle',
+    'ටැප්': 'Tap',
+    'අයන්න': 'Ayanna',
+    'මයන්න': 'Mayanna',
+    'ගයන්න': 'Gayanna',
+    'ටයන්න': 'Tayanna',
+    'රයන්න': 'Rayanna',
+    'මතක කාඩ්': 'Memory Card',
+    'Teacher': 'Teacher',
+    'Assets': 'Assets',
+    'ගෙදර කෙටි ක්‍රියාකාරකම්': 'Short Home Activities',
+    'විනාඩි 1 - 3ක් පමණක්. පීඩනයක් නැතිව, සතුටින්.': 'Just 1 - 3 minutes. Happy and pressure-free.',
+    'පෙර': 'Previous',
+    'ඊළඟ': 'Next',
+    'හරි': 'Correct',
+    'ආයෙත්': 'Again',
+    'Emerging': 'Emerging',
+    'Developing': 'Developing',
+    'Achieved': 'Achieved',
+    'Extending': 'Extending',
   };
 
   static const Map<String, String> _ta = {

@@ -436,7 +436,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                 }
                               },
                               child: Image.asset(
-                                  'assets/images/fairy_guide.png',
+                                  'assets/images/items_and_objects/fairy_guide.png',
                                   height: 58,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',

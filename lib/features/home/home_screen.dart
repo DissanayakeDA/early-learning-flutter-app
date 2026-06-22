@@ -182,11 +182,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [
           // ── Illustrated background ──────────────────────────────────────
-          Image.asset(
-            'assets/images/icons/home_page/background.jpeg',
+          SvgPicture.asset(
+            'assets/images/onboarding_and_general/home-bg.svg',
             fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
+            alignment: Alignment.topCenter,
           ),
 
           // Soft scrim so the tiles and text stay readable over the artwork.
@@ -862,42 +861,23 @@ class _ActivityTileState extends State<_ActivityTile>
                         ),
                 ),
               ),
+              // Title text below the image area.
               Padding(
                 padding:
-                    const EdgeInsets.only(left: 10, right: 10, bottom: 10),
-                child: Column(
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                        ),
-                      ),
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.title,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
                     ),
-                    if (widget.subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          widget.subtitle,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.75),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ],

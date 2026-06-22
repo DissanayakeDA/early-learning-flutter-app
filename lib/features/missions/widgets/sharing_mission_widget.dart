@@ -1,37 +1,37 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../../theme_map/screens/theme_map_screen.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
+import '../../../core/localization/language_controller.dart';
 
-// ─────────────────────────────────────────────────────────────
-// Sharing item data
-// ─────────────────────────────────────────────────────────────
 class _ShareItem {
   final String emoji;
   final String label;
   const _ShareItem(this.emoji, this.label);
 }
 
-class SharingMissionWidget extends StatefulWidget {
+class SharingMissionWidget extends ConsumerStatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
   final VoidCallback? onError;
 
-  const SharingMissionWidget(
-      {super.key,
-      required this.mission,
-      required this.onProgress,
-      this.onError});
+  const SharingMissionWidget({
+    super.key,
+    required this.mission,
+    required this.onProgress,
+    this.onError,
+  });
 
   @override
-  State<SharingMissionWidget> createState() => _SharingMissionWidgetState();
+  ConsumerState<SharingMissionWidget> createState() => _SharingMissionWidgetState();
 }
 
-class _SharingMissionWidgetState extends State<SharingMissionWidget>
+class _SharingMissionWidgetState extends ConsumerState<SharingMissionWidget>
     with TickerProviderStateMixin {
   late List<_ShareItem> _items;
   late String _recipientEmoji;
@@ -49,22 +49,28 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
   @override
   void initState() {
     super.initState();
-    _initThemeData();
-
-
     _successCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
     Future.delayed(const Duration(milliseconds: 500), () {
       if (mounted) _sfxPlayer.play(AssetSource(_audioPromptPath));
     });
   }
 
-  void _initThemeData() {
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final langCode = ref.watch(languageControllerProvider).languageCode;
+    _initThemeData(langCode);
+  }
+
+  void _initThemeData(String langCode) {
+    bool isEn = langCode == 'en';
+    bool isTa = langCode == 'ta';
+
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
         _items = const [
@@ -73,9 +79,10 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
           _ShareItem('🖊️', 'පෑන'),
         ];
         _recipientEmoji = '👧';
-        _recipientLabel = 'යාළුවා';
-        _instructionText = 'යාළුවාට ඉගෙනගන්න ඕනේ දේවල් තෑගි දෙමු';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
+        _recipientLabel = isEn ? 'Friend' : (isTa ? 'நண்பர்' : 'යාළුවා');
+        _instructionText = isEn
+            ? "Let's share school items with your friend"
+            : (isTa ? "நண்பருக்கு பள்ளிப் பொருட்களைப் பகிர்வோம்" : 'යාළුවාට ඉගෙනගන්න ඕනේ දේවල් තෑගි දෙමු');
         break;
       case 'THEME_VILLAGE':
         _items = const [
@@ -84,9 +91,10 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
           _ShareItem('🍌', 'කෙසෙල්'),
         ];
         _recipientEmoji = '👵';
-        _recipientLabel = 'ආච්චි අම්මා';
-        _instructionText = 'ආච්චි අම්මාට අස්වැන්න දෙමු. ඇදගෙන ගිහිල්ලා දෙන්න';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
+        _recipientLabel = isEn ? 'Grandma' : (isTa ? 'பாட்டி' : 'ආච්චි අම්මා');
+        _instructionText = isEn
+            ? "Let's share the harvest with Grandma"
+            : (isTa ? "பாட்டிக்கு அறுவடையைப் பகிர்வோம்" : 'ආච්චි අම්මාට අස්වැන්න දෙමු. ඇදගෙන ගිහිල්ලා දෙන්න');
         break;
       case 'THEME_MARKET':
         _items = const [
@@ -95,9 +103,10 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
           _ShareItem('🐟', 'මාළු'),
         ];
         _recipientEmoji = '🧑';
-        _recipientLabel = 'ගනුදෙනුකරු';
-        _instructionText = 'ගනුදෙනුකරුට භාණ්ඩ දෙමු 🏪\nඇදගෙන ගිහිල්ලා දෙන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
+        _recipientLabel = isEn ? 'Customer' : (isTa ? 'வாடிக்கையாளர்' : 'ගනුදෙනුකරු');
+        _instructionText = isEn
+            ? "Let's give items to the customer"
+            : (isTa ? "வாடிக்கையாளருக்குப் பொருட்களை வழங்குவோம்" : 'ගනුදෙනුකරුට භාණ්ඩ දෙමු 🏪 ඇදගෙන ගිහිල්ලා දෙන්න!');
         break;
       default: // HOME
         _items = const [
@@ -106,10 +115,12 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
           _ShareItem('🍰', 'කේක්'),
         ];
         _recipientEmoji = '👨‍👩‍👧';
-        _recipientLabel = 'පවුල';
-        _instructionText = 'පවුලට කෑම බෙදාදෙමු 🏠\nඇදගෙන ගිහිල්ලා දෙන්න!';
-        _audioPromptPath = 'audio/fairy_lets_play.mp3';
+        _recipientLabel = isEn ? 'Family' : (isTa ? 'குடும்பம்' : 'පවුල');
+        _instructionText = isEn
+            ? "Let's share food with the family"
+            : (isTa ? "குடும்பத்திற்கு உணவைப் பகிர்வோம்" : 'පවුලට කෑම බෙදාදෙමු 🏠 ඇදගෙන ගිහිල්ලා දෙන්න!');
     }
+    _audioPromptPath = 'audio/fairy_lets_play.mp3';
   }
 
   @override
@@ -123,23 +134,25 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
     setState(() {
       _sharedItems.add(emoji);
     });
-    _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+    _sfxPlayer.play(AssetSource('audio/pop.mp3'));
 
     final progress = _sharedItems.length / _items.length;
     widget.onProgress(progress);
 
     if (_sharedItems.length == _items.length) {
       _successCtrl.forward();
-      Future.delayed(const Duration(milliseconds: 600), () async {
+      _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+      Future.delayed(const Duration(milliseconds: 1500), () async {
         if (!mounted) return;
-        // Unlock next theme on drawing_game completion (since sharing is last)
+        
         showDialog(
           context: context,
           barrierDismissible: false,
+          barrierColor: Colors.white.withOpacity(0.4),
           builder: (_) => FeedbackPopup(
             isSuccess: true,
             onAction: () async {
-              // Complete the world — unlock next
+              // Unlock next theme on completion
               final prefs = await SharedPreferences.getInstance();
               int currentUnlocked = prefs.getInt('unlockedThemeCount') ?? 1;
               int completedThemeIndex = 0;
@@ -153,8 +166,7 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
                 completedThemeIndex = 3;
               }
               if (completedThemeIndex == currentUnlocked - 1) {
-                await prefs.setInt(
-                    'unlockedThemeCount', currentUnlocked + 1);
+                await prefs.setInt('unlockedThemeCount', currentUnlocked + 1);
               }
               if (!mounted) return;
               Navigator.of(context).pushAndRemoveUntil(
@@ -168,55 +180,48 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
     }
   }
 
+  // Soft Cute colors
   _ThemeColors _colors() {
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
         return _ThemeColors(
-          bgGradient: [const Color(0xFF1A237E), const Color(0xFF0288D1)],
-          targetBg: const Color(0xFF0D47A1),
-          targetBorder: Colors.cyanAccent,
-          targetGlow: Colors.cyanAccent,
-          draggableBg: Colors.white,
-          draggableBorder: Colors.cyanAccent,
-          draggableShadow: Colors.cyanAccent,
-          sharedBorder: Colors.yellowAccent,
-          labelColor: Colors.white,
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFF90CAF9),
+          targetBg: const Color(0xFFE3F2FD),
+          targetBorder: const Color(0xFF42A5F5),
+          draggableBg: const Color(0xFFBBDEFB),
+          draggableBorder: const Color(0xFF64B5F6),
+          labelColor: const Color(0xFF1565C0),
         );
       case 'THEME_MARKET':
         return _ThemeColors(
-          bgGradient: [const Color(0xFFBF360C), const Color(0xFFFF8F00)],
-          targetBg: const Color(0xFFE65100),
-          targetBorder: Colors.orangeAccent,
-          targetGlow: Colors.orange,
-          draggableBg: const Color(0xFFFFF8F0),
-          draggableBorder: Colors.orange,
-          draggableShadow: Colors.orange,
-          sharedBorder: Colors.greenAccent,
-          labelColor: Colors.white,
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFFFFCC80),
+          targetBg: const Color(0xFFFFF3E0),
+          targetBorder: const Color(0xFFFFA726),
+          draggableBg: const Color(0xFFFFE0B2),
+          draggableBorder: const Color(0xFFFFB74D),
+          labelColor: const Color(0xFFE65100),
         );
       case 'THEME_VILLAGE':
         return _ThemeColors(
-          bgGradient: [const Color(0xFF1B5E20), const Color(0xFF388E3C)],
-          targetBg: Colors.teal.shade800,
-          targetBorder: Colors.greenAccent,
-          targetGlow: Colors.greenAccent,
-          draggableBg: Colors.white,
-          draggableBorder: Colors.greenAccent,
-          draggableShadow: Colors.greenAccent,
-          sharedBorder: Colors.white,
-          labelColor: Colors.white,
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFFA5D6A7),
+          targetBg: const Color(0xFFE8F5E9),
+          targetBorder: const Color(0xFF66BB6A),
+          draggableBg: const Color(0xFFC8E6C9),
+          draggableBorder: const Color(0xFF81C784),
+          labelColor: const Color(0xFF2E7D32),
         );
-      default:
+      default: // HOME
         return _ThemeColors(
-          bgGradient: [const Color(0xFFFFF8DC), const Color(0xFFFFE082)],
-          targetBg: const Color(0xFFFFB300),
-          targetBorder: Colors.orange,
-          targetGlow: const Color(0xFFFFB300),
-          draggableBg: Colors.white,
-          draggableBorder: const Color(0xFFFFB300),
-          draggableShadow: const Color(0xFFFFB300),
-          sharedBorder: Colors.greenAccent,
-          labelColor: const Color(0xFF5D4037),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFFFFE082),
+          targetBg: const Color(0xFFFFFDF7),
+          targetBorder: const Color(0xFFFFCA28),
+          draggableBg: const Color(0xFFFFECB3),
+          draggableBorder: const Color(0xFFFFD54F),
+          labelColor: const Color(0xFFF57F17),
         );
     }
   }
@@ -230,25 +235,10 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
       themeId: widget.mission.themeId,
       child: Column(
         children: [
-          // Gradient overlay at top for readability
-          Container(
-            height: 120,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          ),
-          
-          Transform.translate(
-            offset: const Offset(0, -100),
-            child: MissionInstructionCard(
-              themeId: widget.mission.themeId,
-              text: _instructionText,
-              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
-            ),
+          MissionInstructionCard(
+            themeId: widget.mission.themeId,
+            text: _instructionText,
+            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
           ),
 
           if (isCompleted)
@@ -256,27 +246,7 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
               child: Center(
                 child: ScaleTransition(
                   scale: _successAnim,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('🎉',
-                          style: TextStyle(fontSize: 80)),
-                      const SizedBox(height: 12),
-                      Text(
-                        'ඉතා හොඳයි!',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 28,
-                          fontWeight: FontWeight.w900,
-                          shadows: [
-                            Shadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 6)
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
+                  child: const Text('🎉', style: TextStyle(fontSize: 120)),
                 ),
               ),
             )
@@ -284,104 +254,95 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
             // ── Recipient drop zone (center)
             Expanded(
               flex: 3,
-              child: Transform.translate(
-                offset: const Offset(0, -50),
-                child: Center(
-                  child: DragTarget<String>(
-                    onWillAcceptWithDetails: (d) =>
-                        !_sharedItems.contains(d.data),
-                    onAcceptWithDetails: (d) => _onItemShared(d.data),
-                    builder: (ctx, candidateData, rejectedData) {
-                      final isHovered = candidateData.isNotEmpty;
-                      return AnimatedScale(
-                        scale: isHovered ? 1.12 : 1.0,
-                        duration: const Duration(milliseconds: 200),
-                        curve: Curves.easeOutBack,
-                        child: Container(
-                          width: 150,
-                          height: 150,
-                          decoration: BoxDecoration(
-                            color: isHovered
-                                ? Colors.white.withValues(alpha: 0.9)
-                                : c.draggableBg.withValues(alpha: 0.95),
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: c.targetBorder,
-                              width: isHovered ? 6.0 : 4.0,
-                            ),
-                            boxShadow: [
-                              BoxShadow(
-                                color: c.targetBorder.withValues(alpha: 0.5),
-                                offset: const Offset(0, 8),
-                              ),
-                              BoxShadow(
-                                color: c.targetGlow.withValues(
-                                    alpha: isHovered ? 0.7 : 0.35),
-                                blurRadius: isHovered ? 30 : 16,
-                                spreadRadius: isHovered ? 8 : 4,
-                              ),
-                            ],
-                          ),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                _recipientEmoji,
-                                style: const TextStyle(fontSize: 56),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                _recipientLabel,
-                                style: TextStyle(
-                                  color: c.labelColor,
-                                  fontSize: 14,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              // Received items
-                              if (_sharedItems.isNotEmpty)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: _sharedItems.map((e) {
-                                      return Text(e,
-                                          style: const TextStyle(fontSize: 18));
-                                    }).toList(),
-                                  ),
-                                ),
-                            ],
-                          ),
+              child: Center(
+                child: DragTarget<String>(
+                  onWillAcceptWithDetails: (d) => !_sharedItems.contains(d.data),
+                  onAcceptWithDetails: (d) => _onItemShared(d.data),
+                  builder: (ctx, candidateData, rejectedData) {
+                    final isHovered = candidateData.isNotEmpty;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 300),
+                      width: isHovered ? 200 : 180,
+                      height: isHovered ? 200 : 180,
+                      decoration: BoxDecoration(
+                        color: isHovered ? Colors.white : c.targetBg,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: c.targetBorder,
+                          width: isHovered ? 6.0 : 4.0,
                         ),
-                      );
-                    },
-                  ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: c.targetBorder.withOpacity(isHovered ? 0.6 : 0.3),
+                            blurRadius: isHovered ? 24 : 16,
+                            offset: const Offset(0, 8),
+                          ),
+                        ],
+                      ),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AnimatedScale(
+                            scale: isHovered ? 1.2 : 1.0,
+                            duration: const Duration(milliseconds: 200),
+                            child: Text(
+                              _recipientEmoji,
+                              style: const TextStyle(fontSize: 64),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(color: c.targetBorder, width: 2),
+                            ),
+                            child: Text(
+                              _recipientLabel,
+                              style: TextStyle(
+                                color: c.labelColor,
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                          if (_sharedItems.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: _sharedItems.map((e) {
+                                  return AnimatedScale(
+                                    scale: 1.0,
+                                    duration: const Duration(milliseconds: 300),
+                                    child: Text(e, style: const TextStyle(fontSize: 24)),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  },
                 ),
               ),
             ),
 
             // ── Draggable items row
-            Transform.translate(
-              offset: const Offset(0, -30),
+            Expanded(
+              flex: 2,
               child: Container(
                 margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.95),
-                  borderRadius: BorderRadius.circular(32),
-                  border: Border.all(
-                    color: c.draggableBorder,
-                    width: 6,
-                  ),
+                  color: c.panelBg,
+                  borderRadius: BorderRadius.circular(40),
+                  border: Border.all(color: c.panelBorder, width: 6),
                   boxShadow: [
                     BoxShadow(
-                      color: c.draggableBorder.withValues(alpha: 0.5),
-                      offset: const Offset(0, 8),
-                    ),
-                    const BoxShadow(
-                      color: Colors.black26,
-                      blurRadius: 10,
-                      offset: Offset(0, 10),
+                      color: c.panelBorder.withOpacity(0.3),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
                     ),
                   ],
                 ),
@@ -391,12 +352,11 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
                     final isShared = _sharedItems.contains(item.emoji);
                     if (isShared) {
                       return SizedBox(
-                        width: 88,
-                        height: 100,
+                        width: 80,
+                        height: 80,
                         child: Center(
-                          child: Icon(Icons.check_circle_rounded,
-                              color: Colors.green.withValues(alpha: 0.6),
-                              size: 48),
+                          child: Icon(Icons.favorite_rounded,
+                              color: Colors.redAccent.withOpacity(0.6), size: 56),
                         ),
                       );
                     }
@@ -406,18 +366,25 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
                         Draggable<String>(
                           data: item.emoji,
                           onDraggableCanceled: (_, __) =>
-                              _sfxPlayer.play(AssetSource('audio/tap.mp3')),
+                              _sfxPlayer.play(AssetSource('audio/wrong.mp3')),
                           feedback: Material(
                             color: Colors.transparent,
-                            child: Text(item.emoji,
-                                style: const TextStyle(
-                                    fontSize: 72, fontFamily: 'Roboto')),
+                            child: Text(item.emoji, style: const TextStyle(fontSize: 80)),
                           ),
                           childWhenDragging: Opacity(
                             opacity: 0.3,
-                            child: Text(item.emoji,
-                                style: const TextStyle(
-                                    fontSize: 56, fontFamily: 'Roboto')),
+                            child: Container(
+                              width: 80,
+                              height: 80,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                border: Border.all(color: c.draggableBorder, width: 4),
+                              ),
+                              child: Center(
+                                child: Text(item.emoji, style: const TextStyle(fontSize: 40)),
+                              ),
+                            ),
                           ),
                           child: Container(
                             width: 80,
@@ -425,30 +392,21 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
                             decoration: BoxDecoration(
                               color: c.draggableBg,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                  color: c.draggableBorder, width: 4.0),
+                              border: Border.all(color: c.draggableBorder, width: 4.0),
                               boxShadow: [
                                 BoxShadow(
-                                  color: c.draggableShadow
-                                      .withValues(alpha: 0.5),
-                                  blurRadius: 12,
-                                  spreadRadius: 2,
+                                  color: c.draggableBorder.withOpacity(0.4),
+                                  blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
-                                const BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: 6,
-                                    offset: Offset(0, 3)),
                               ],
                             ),
                             child: Center(
-                              child: Text(item.emoji,
-                                  style: const TextStyle(
-                                      fontSize: 44, fontFamily: 'Roboto')),
+                              child: Text(item.emoji, style: const TextStyle(fontSize: 42)),
                             ),
                           ),
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Text(
                           item.label,
                           style: TextStyle(
@@ -471,25 +429,21 @@ class _SharingMissionWidgetState extends State<SharingMissionWidget>
 }
 
 class _ThemeColors {
-  final List<Color> bgGradient;
+  final Color panelBg;
+  final Color panelBorder;
   final Color targetBg;
   final Color targetBorder;
-  final Color targetGlow;
   final Color draggableBg;
   final Color draggableBorder;
-  final Color draggableShadow;
-  final Color sharedBorder;
   final Color labelColor;
 
   const _ThemeColors({
-    required this.bgGradient,
+    required this.panelBg,
+    required this.panelBorder,
     required this.targetBg,
     required this.targetBorder,
-    required this.targetGlow,
     required this.draggableBg,
     required this.draggableBorder,
-    required this.draggableShadow,
-    required this.sharedBorder,
     required this.labelColor,
   });
 }

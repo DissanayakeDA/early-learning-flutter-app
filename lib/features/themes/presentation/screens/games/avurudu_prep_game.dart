@@ -1055,7 +1055,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                               horizontal: 12, vertical: 10),
                           child: Row(
                             children: [
-                              Image.asset('assets/images/fairy_guide.png',
+                              Image.asset('assets/images/items_and_objects/fairy_guide.png',
                                   height: 65,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',

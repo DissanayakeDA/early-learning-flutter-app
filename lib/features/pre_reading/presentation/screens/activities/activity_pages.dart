@@ -10,7 +10,6 @@ import 'package:early_learning_flutter_app/features/pre_reading/data/repositorie
 import 'package:early_learning_flutter_app/features/pre_reading/core/recording/voice_record_service.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/activity_video_popup.dart';
-import 'package:early_learning_flutter_app/core/services/learning_progress_service.dart';
 
 mixin ActivityEvidenceMixin<T extends StatefulWidget> on State<T> {
   Future<void> saveEvidence({
@@ -35,19 +34,6 @@ mixin ActivityEvidenceMixin<T extends StatefulWidget> on State<T> {
       timestamp: DateTime.now(),
       note: note,
     ));
-
-    // Mirror successful attempts into the shared backend so pre-reading shows
-    // up in the app's own teacher/parent dashboards (early literacy domain).
-    // Fire-and-forget: the helper resolves the active child and swallows
-    // errors itself, so a sync failure never disrupts gameplay.
-    if (correct) {
-      recordLearningCompletion(
-        source: 'pre_reading',
-        gameActivityId: activity.id,
-        domainId: LearningDomains.literacy,
-        title: activity.titleSi,
-      );
-    }
   }
 
   Future<void> reward(bool correct) async {
@@ -388,9 +374,9 @@ class _RhythmActivityPageState extends State<RhythmActivityPage> with ActivityEv
       };
 
   String get _rhythmPrompt {
-    if (widget.activity.id.contains('rhyme')) return L.pick('පැන්ඩා කවි තාලය පෙන්වයි. අහලා අත් ගහමු.', 'பாண்டா பாடல் தாளத்தை காட்டும். கேட்டு கைத்தட்டுவோம்.');
-    if (widget.activity.id.contains('animal')) return L.pick('සත්ව මිතුරාගේ කුඩා තාලය අහලා නැවත කරමු.', 'விலங்கு நண்பனின் சிறிய தாளத்தை கேட்டு மீண்டும் செய்வோம்.');
-    if (widget.activity.id.contains('slow')) return L.pick('මන්ද තාලය සහ වේග තාලය අහලා බොත්තම් තට්ටු කරමු.', 'மெது தாளம், வேக தாளம் கேட்டு பொத்தான்களைத் தட்டுவோம்.');
+    if (widget.activity.id.contains('rhyme')) return L.pick('පැන්ඩා කවි තාලය පෙන්වයි. අහලා අත් ගහමු.', 'பாண்டா பாடல் தாளத்தை காட்டும். கேட்டு கைத்தட்டுவோம்.', 'Panda shows the rhyme rhythm. Listen and clap.');
+    if (widget.activity.id.contains('animal')) return L.pick('සත්ව මිතුරාගේ කුඩා තාලය අහලා නැවත කරමු.', 'விலங்கு நண்பனின் சிறிய தாளத்தை கேட்டு மீண்டும் செய்வோம்.', "Listen to the animal friend\'s small rhythm and do it again.");
+    if (widget.activity.id.contains('slow')) return L.pick('මන්ද තාලය සහ වේග තාලය අහලා බොත්තම් තට්ටු කරමු.', 'மெது தாளம், வேக தாளம் கேட்டு பொத்தான்களைத் தட்டுவோம்.', 'Listen to the slow and fast rhythm and tap the buttons.');
     return L.v('පැන්ඩා කරන කුඩා තාලය අහලා, ඒ වගේම තට්ටු කරමු.');
   }
 
@@ -786,7 +772,7 @@ class _StoryBuilderActivityPageState extends State<StoryBuilderActivityPage> wit
           childAspectRatio: 1.12,
           crossAxisSpacing: 12,
           mainAxisSpacing: 16,
-          children: choices.map((card) => ImageCard(asset: card.imageAsset, label: L.v(' '), showLabel: false, onTap: () => _recordResult(card.order == 1, 'beginning_${card.order}'), color: widget.module.color)).toList(),
+          children: choices.map((card) => ImageCard(asset: card.imageAsset, label: L.v(card.captionSi), onTap: () => _recordResult(card.order == 1, 'beginning_${card.order}'), color: widget.module.color)).toList(),
         ),
       ]),
     );
@@ -805,7 +791,7 @@ class _StoryBuilderActivityPageState extends State<StoryBuilderActivityPage> wit
         _storyHeader(),
         SizedBox(height: 320, child: ImageCard(asset: visible.imageAsset, label: L.v('මුලින්'), color: widget.module.color)),
         const SizedBox(height: 16),
-        Column(children: choices.map((card) => Padding(padding: const EdgeInsets.only(bottom: 12), child: SizedBox(height: 285, child: ImageCard(asset: card.imageAsset, label: L.v('ඊළඟට'), showLabel: false, onTap: () => _recordResult(card.order == correct.order, 'next_${card.order}'), color: widget.module.color)))).toList()),
+        Column(children: choices.map((card) => Padding(padding: const EdgeInsets.only(bottom: 12), child: SizedBox(height: 285, child: ImageCard(asset: card.imageAsset, label: L.v(card.captionSi), onTap: () => _recordResult(card.order == correct.order, 'next_${card.order}'), color: widget.module.color)))).toList()),
       ]),
     );
   }
@@ -829,7 +815,7 @@ class _StoryBuilderActivityPageState extends State<StoryBuilderActivityPage> wit
           children: [
             ImageCard(asset: first.imageAsset, label: L.v('මුලින්'), onTap: () => _recordResult(true, 'first_${story.id}'), color: widget.module.color),
             ImageCard(asset: last.imageAsset, label: L.v('අවසානයේ'), onTap: () => _recordResult(true, 'last_${story.id}'), color: widget.module.color),
-            ...story.cards.skip(1).take(2).map((c) => ImageCard(asset: c.imageAsset, label: L.v(' '), showLabel: false, onTap: () => _recordResult(false, 'memory_${c.order}'), color: widget.module.color)),
+            ...story.cards.skip(1).take(2).map((c) => ImageCard(asset: c.imageAsset, label: L.v(c.captionSi), onTap: () => _recordResult(false, 'memory_${c.order}'), color: widget.module.color)),
           ],
         ),
       ]),
@@ -973,7 +959,9 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
     return pages;
   }
 
-  String get selectedBookTitle => switch (selectedBook) {
+  String get selectedBookTitle => _bookTitleForIndex(selectedBook);
+
+  String _bookTitleForIndex(int index) => switch (index) {
         1 => L.v('උදෑසන කතාව'),
         2 => L.v('වැස්ස කතාව'),
         3 => L.v('මලක් වවමු'),
@@ -1005,7 +993,7 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
     setState(() {
       selectedBook = index;
       page = 0;
-      feedback = L.pick('${selectedBookTitle} තෝරාගත්තා. දැන් පිටු බලමු.', '${selectedBookTitle} தேர்ந்தெடுக்கப்பட்டது. பக்கங்களைப் பார்ப்போம்.');
+      feedback = L.pick('${selectedBookTitle} තෝරාගත්තා. දැන් පිටු බලමු.', '${selectedBookTitle} தேர்ந்தெடுக்கப்பட்டது. பக்கங்களைப் பார்ப்போம்.', "$selectedBookTitle was selected. Now let\'s look at the pages.");
     });
     await AudioService.instance.playAsset(AudioAssets.pageTurn);
     await _record(true, 'book_selected_$index');
@@ -1024,7 +1012,7 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
   Future<void> _readAloud() async {
     await AudioService.instance.playAsset(AudioAssets.pageTurn);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('පොතේ කවරය බලමු. පිටුව හරවමු. පින්තූර බලලා කතාව අහමු.', 'புத்தகத்தின் அட்டையைப் பார்ப்போம். பக்கத்தைத் திருப்புவோம். படங்களைப் பார்த்து கதையை கேட்போம்.')), duration: const Duration(seconds: 4))); 
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('පොතේ කවරය බලමු. පිටුව හරවමු. පින්තූර බලලා කතාව අහමු.', 'புத்தகத்தின் அட்டையைப் பார்ப்போம். பக்கத்தைத் திருப்புவோம். படங்களைப் பார்த்து கதையை கேட்போம்.', "Let\'s look at the book cover. Turn the page. Look at the pictures and listen to the story.")), duration: const Duration(seconds: 4))); 
     }
     await _record(true, 'read_aloud_used');
   }
@@ -1055,7 +1043,7 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
           childAspectRatio: .92,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          children: covers.map((asset) => ImageCard(asset: asset, label: L.v('පොත'), showLabel: false, onTap: () => _record(asset == covers.first, 'cover_identified'), color: widget.module.color)).toList(),
+          children: List.generate(covers.length, (index) => ImageCard(asset: covers[index], label: index == 0 ? L.v('ඉදිරි කවරය') : L.v('පොත'), onTap: () => _record(covers[index] == covers.first, 'cover_identified'), color: widget.module.color)),
         ),
       ]),
     );
@@ -1067,7 +1055,7 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
       activity: widget.activity,
       celebrate: celebrate,
       child: Column(children: [
-        ReadablePrompt(text: L.pick('පොතක් තෝරලා, එහි පිටු බලමු', 'ஒரு புத்தகத்தைத் தேர்ந்தெடுத்து பக்கங்களைப் பார்ப்போம்'), color: widget.module.color, icon: Icons.local_library_rounded, fontSize: 21),
+        ReadablePrompt(text: L.pick('පොතක් තෝරලා, එහි පිටු බලමු', 'ஒரு புத்தகத்தைத் தேர்ந்தெடுத்து பக்கங்களைப் பார்ப்போம்', 'Choose a book and look at its pages'), color: widget.module.color, icon: Icons.local_library_rounded, fontSize: 21),
         const SizedBox(height: 12),
         SizedBox(height: 295, child: ImageCard(asset: covers[selectedBook], label: selectedBookTitle, color: widget.module.color)),
         const SizedBox(height: 12),
@@ -1078,7 +1066,7 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
           childAspectRatio: .92,
           crossAxisSpacing: 12,
           mainAxisSpacing: 12,
-          children: List.generate(covers.length, (index) => ImageCard(asset: covers[index], label: L.v(' '), showLabel: false, selected: selectedBook == index, onTap: () => _selectBook(index), color: widget.module.color)),
+          children: List.generate(covers.length, (index) => ImageCard(asset: covers[index], label: _bookTitleForIndex(index), selected: selectedBook == index, onTap: () => _selectBook(index), color: widget.module.color)),
         ),
       ]),
     );
@@ -1116,7 +1104,7 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
       activity: widget.activity,
       celebrate: celebrate,
       child: Column(children: [
-        ReadablePrompt(text: L.pick('$selectedBookTitle - පිටුව ${page + 1}', '$selectedBookTitle - பக்கம் ${page + 1}'), color: widget.module.color, icon: Icons.swipe_rounded, fontSize: 20),
+        ReadablePrompt(text: L.pick('$selectedBookTitle - පිටුව ${page + 1}', '$selectedBookTitle - பக்கம் ${page + 1}', '$selectedBookTitle - Page ${page + 1}'), color: widget.module.color, icon: Icons.swipe_rounded, fontSize: 20),
         const SizedBox(height: 8),
         Dots(count: activeBookPages.length, active: page + 1, color: widget.module.color),
         const SizedBox(height: 12),
@@ -1238,7 +1226,7 @@ class _VisualDiscriminationActivityPageState extends State<VisualDiscriminationA
     if (id.contains('animal')) {
       target = seeded(animals, id, 1).first;
       choices = [target, ...seeded(animals.where((p) => p.id != target.id).toList(), '${id}d', 3)]..shuffle(Random(id.hashCode));
-      instruction = L.pick('${L.v(target.labelSi)} වගේ රූපය හොයමු.', '${L.v(target.labelSi)} போன்ற படத்தைத் தேடு.');
+      instruction = L.pick('${L.v(target.labelSi)} වගේ රූපය හොයමු.', '${L.v(target.labelSi)} போன்ற படத்தைத் தேடு.', 'Find the picture like ${L.v(target.labelSi)}.');
     } else if (id.contains('diff')) {
       final same = seeded(fruits, id, 3);
       final different = seeded(animals, '${id}x', 1).first;
@@ -1268,7 +1256,7 @@ class _VisualDiscriminationActivityPageState extends State<VisualDiscriminationA
     } else {
       target = seeded(fruits, id, 1).first;
       choices = [target, ...seeded(fruits.where((p) => p.id != target.id).toList(), '${id}d', 3)]..shuffle(Random(id.hashCode));
-      instruction = L.pick('${L.v(target.labelSi)} වගේ රූපය හොයමු.', '${L.v(target.labelSi)} போன்ற படத்தைத் தேடு.');
+      instruction = L.pick('${L.v(target.labelSi)} වගේ රූපය හොයමු.', '${L.v(target.labelSi)} போன்ற படத்தைத் தேடு.', 'Find the picture like ${L.v(target.labelSi)}.');
     }
   }
 
@@ -1459,7 +1447,7 @@ class _LetterSearchActivityPageState extends State<LetterSearchActivityPage> wit
         if (soundMode) BigRoundButton(label: L.v('අකුර අහමු'), icon: Icons.volume_up_rounded, onTap: () async {
           await AudioService.instance.playAsset(AudioAssets.tap);
           if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('අකුර: ${target.letter}', 'எழுத்து: ${target.letter}')), duration: const Duration(seconds: 1)));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('අකුර: ${target.letter}', 'எழுத்து: ${target.letter}', 'Letter: ${target.letter}')), duration: const Duration(seconds: 1)));
           }
         }, color: widget.module.color),
         const SizedBox(height: 12),
@@ -1861,7 +1849,7 @@ class _WordPictureActivityPageState extends State<WordPictureActivityPage> with 
     setState(() => replays++);
     await AudioService.instance.playAsset(pair.audioAsset);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('වචනය: ${pair.word}', 'சொல்: ${L.v(pair.word)}')), duration: const Duration(seconds: 1)));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('වචනය: ${pair.word}', 'சொல்: ${L.v(pair.word)}', 'Word: ${pair.word}')), duration: const Duration(seconds: 1)));
     }
   }
 

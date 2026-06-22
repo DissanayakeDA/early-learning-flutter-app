@@ -20,6 +20,7 @@ class ImgAssets {
   static const String animalsSquirrel = 'assets/images/animals/squirrel.png';
   static const String animalsTiger = 'assets/images/animals/tiger.png';
   static const String backgroundFunction10Background = 'assets/images/background/function_10_background.png';
+  static const String backgroundAppBackground = 'assets/images/background/app_background.jpeg';
   static const String backgroundFunction1Background = 'assets/images/background/function_1_background.png';
   static const String backgroundFunction2Background = 'assets/images/background/function_2_background.png';
   static const String backgroundFunction3Background = 'assets/images/background/function_3_background.png';
@@ -44,7 +45,7 @@ class ImgAssets {
   static const String fruitsOrange = 'assets/images/fruits/orange.png';
   static const String fruitsWatermelon = 'assets/images/fruits/watermelon.png';
   static const String screensBookExploration = 'assets/images/screens/book_exploration.png';
-  static const String screensListenToSounds = 'assets/images/screens/listen_to_sounds.jpg';
+  static const String screensListenToSounds = 'assets/images/screens/listen_to_sounds.png';
   static const String screensMyName = 'assets/images/screens/my_name.png';
   static const String screensPictureRecognitionAndVisualDiscrimination = 'assets/images/screens/picture_recognition_and_visual_discrimination.png';
   static const String screensPictureStoryBuilder = 'assets/images/screens/picture_story_builder.png';
@@ -159,7 +160,7 @@ class ImgAssets {
     'assets/images/fruits/orange.png',
     'assets/images/fruits/watermelon.png',
     'assets/images/screens/book_exploration.png',
-    'assets/images/screens/listen_to_sounds.jpg',
+    'assets/images/screens/listen_to_sounds.png',
     'assets/images/screens/my_name.png',
     'assets/images/screens/picture_recognition_and_visual_discrimination.png',
     'assets/images/screens/picture_story_builder.png',

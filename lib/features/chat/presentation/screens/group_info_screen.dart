@@ -5,7 +5,6 @@ import '../../../../core/config/api_config.dart';
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/chat_room.dart';
-import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 class GroupInfoScreen extends StatefulWidget {
   const GroupInfoScreen({
@@ -55,16 +54,16 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.chatLeaveGroup),
-        content: Text(AppLocalizations.of(context)!.chatLeaveConfirm),
+        title: const Text('Leave Group'),
+        content: const Text('Are you sure you want to leave this group?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.chatCancel),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context)!.chatLeaveGroup, style: const TextStyle(color: Colors.red)),
+            child: const Text('Leave', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -260,9 +259,9 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                   TextField(
                     controller: nameController,
                     style: const TextStyle(color: Colors.white),
-                    decoration: InputDecoration(
-                      labelText: AppLocalizations.of(context)!.chatGroupName,
-                      labelStyle: const TextStyle(color: Color(0xFF38BDF8)),
+                    decoration: const InputDecoration(
+                      labelText: 'Group Name',
+                      labelStyle: TextStyle(color: Color(0xFF38BDF8)),
                       enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: Colors.white24)),
                       focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: Color(0xFF38BDF8))),
                     ),
@@ -283,7 +282,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
               actions: [
                 TextButton(
                   onPressed: () => Navigator.pop(dialogContext),
-                  child: Text(AppLocalizations.of(context)!.chatCancel, style: const TextStyle(color: Colors.grey)),
+                  child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
                 ),
                 if (saving)
                   const CircularProgressIndicator(color: Color(0xFF38BDF8))
@@ -325,7 +324,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                         }
                       }
                     },
-                    child: Text(AppLocalizations.of(context)!.chatSave, style: const TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.bold)),
+                    child: const Text('Save', style: TextStyle(color: Color(0xFF38BDF8), fontWeight: FontWeight.bold)),
                   ),
               ],
             );
@@ -339,16 +338,16 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text(AppLocalizations.of(context)!.chatDeleteGroup),
-        content: Text(AppLocalizations.of(context)!.chatDeleteConfirm),
+        title: const Text('Delete Group'),
+        content: const Text('Are you sure you want to permanently delete this group chat? This will remove all messages and members.'),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: Text(AppLocalizations.of(context)!.chatCancel),
+            child: const Text('Cancel'),
           ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
-            child: Text(AppLocalizations.of(context)!.chatDeleteGroup, style: const TextStyle(color: Colors.red)),
+            child: const Text('Delete', style: TextStyle(color: Colors.red)),
           ),
         ],
       ),
@@ -443,7 +442,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.chatGroupInfo),
+        title: const Text('Group Info'),
         backgroundColor: const Color(0xFF0D8B6F),
         foregroundColor: Colors.white,
       ),
@@ -554,7 +553,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: Text(
-                          '${_chatRoom!.members.length} ${AppLocalizations.of(context)!.chatMembers}',
+                          '${_chatRoom!.members.length} Members',
                           style: const TextStyle(
                               fontSize: 18, fontWeight: FontWeight.bold),
                         ),
@@ -587,7 +586,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                               children: [
                                 Chip(
                                   label: Text(
-                                    user.role == 'PARENT' ? AppLocalizations.of(context)!.chatMembers : AppLocalizations.of(context)!.chatAdmin,
+                                    user.role == 'PARENT' ? 'Member' : 'Admin',
                                     style: TextStyle(
                                       fontSize: 10,
                                       color: user.role == 'PARENT' ? Colors.blue : Colors.orange,
@@ -624,9 +623,9 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                   foregroundColor: Colors.white,
                                 ),
                                 icon: const Icon(Icons.delete_forever),
-                                label: Text(
-                                  AppLocalizations.of(context)!.chatDeleteGroup,
-                                  style: const TextStyle(
+                                label: const Text(
+                                  'Delete Group',
+                                  style: TextStyle(
                                       fontSize: 16, fontWeight: FontWeight.bold),
                                 ),
                                 onPressed: _deleteGroup,
@@ -643,9 +642,9 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                 foregroundColor: Colors.red,
                               ),
                               icon: const Icon(Icons.exit_to_app),
-                              label: Text(
-                                AppLocalizations.of(context)!.chatLeaveGroup,
-                                style: const TextStyle(
+                              label: const Text(
+                                'Leave Group',
+                                style: TextStyle(
                                     fontSize: 16, fontWeight: FontWeight.bold),
                               ),
                               onPressed: _leaveGroup,

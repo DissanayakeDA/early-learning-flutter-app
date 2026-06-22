@@ -109,14 +109,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ඉක්මනින්ම කෑම කනවා 🍌',
-                  'imagePath': 'assets/images/bunny_eating_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_eating_sticker.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, අපිරිසිදු අත්වලින් කෑවොත් බඩේ අමාරු හැදෙන්න පුළුවන්.'
                 },
                 {
                   'text': 'සබන් ගාලා අත් සෝදනවා 🧼',
-                  'imagePath': 'assets/images/bunny_wash_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_wash_sticker.png',
                   'isCorrect': true,
                   'feedback':
                       'හරිම ශෝක්! සබන් ගාලා අත් හෝදන එක තමයි නිවැරදිම ක්‍රමය.'
@@ -225,14 +225,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'තද බඩේ අමාරුවක් 🤢',
-                  'imagePath': 'assets/images/bunny_stomachache_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_stomachache_sticker.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! අපිරිසිදු අත්වල ඇති විෂබීජ බඩට ගොස් බඩේ අමාරු හැදෙන්න පුළුවන්.'
                 },
                 {
                   'text': 'කන් කැක්කුමක් 👂',
-                  'imagePath': 'assets/images/bunny_earache_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_earache_sticker.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, අපිරිසිදු අත්වලින් කෑවොත් හැදෙන්නේ බඩේ අමාරුවක්.'
@@ -427,14 +427,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'එක් වරක් පමණක් 🪥',
-                  'imagePath': 'assets/images/lion_one_finger.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/lion_one_finger.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, දවසකට එක පාරක් විතරක් මදි. හොඳින් දත් ආරක්ෂා කරන්න තව පාරක් මදින්න ඕනේ.'
                 },
                 {
                   'text': 'දෙපාරක් (උදේ සහ රෑ) 🪥🪥',
-                  'imagePath': 'assets/images/lion_two_fingers.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/lion_two_fingers.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! හැමදාම උදේ අවදි වූ පසු සහ රෑ නින්දට පෙර දත් මැදිය යුතුමයි.'
@@ -543,14 +543,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'දත් සුදු වී ලස්සන වීම ✨',
-                  'imagePath': 'assets/images/bunny_smiling_teeth.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_smiling_teeth.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, පැණිරස කෑමවලින් දත් සුදු වෙන්නේ නැහැ.'
                 },
                 {
                   'text': 'දත් පණුවෝ කාලා දිරා යාම 🦷',
-                  'imagePath': 'assets/images/bunny_toothache.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_toothache.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! පැණිරස කෑමවලින් දත් දිරා යන නිසා දවසට දෙපාරක් දත් මදින්න ඕනේ.'
@@ -745,14 +745,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ඩෝනට්ස්, ටොෆි සහ පැණි බීම 🍩🍬🥤',
-                  'imagePath': 'assets/images/mouse_sweet_junk.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/mouse_sweet_junk.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, ඒවා නිතරම කෑවොත් දත් නරක් වෙනවා වගේම බඩේ අමාරු හැදෙනවා.'
                 },
                 {
                   'text': 'එළවළු, පළතුරු, බත් සහ කිරි 🥦🍎🍚🥛',
-                  'imagePath': 'assets/images/mouse_healthy_food.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/mouse_healthy_food.png',
                   'isCorrect': true,
                   'feedback':
                       'හරිම ශෝක්! එළවළු, පළතුරු සහ කිරි අපේ ඇඟ ශක්තිමත් කරනවා.'
@@ -862,14 +862,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'නීරෝගී ශක්තියක් ලැබීම 🍎🥦',
-                  'imagePath': 'assets/images/monkey_fit_gym.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_fit_gym.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! නැවුම් පළතුරු සහ එළවළු අපිට නීරෝගී ශක්තියක් ලබා දී ලෙඩ රෝගවලින් ආරක්ෂා කරයි.'
                 },
                 {
                   'text': 'ඇඟ කම්මැලි වී නිදිමත වීම 😴',
-                  'imagePath': 'assets/images/monkey_lazy_sleep.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_lazy_sleep.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, පළතුරු සහ එළවළු කෑමෙන් අපට ලැබෙන්නේ නැවුම් ප්‍රබෝධයක්.'
@@ -1109,14 +1109,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'කටේ කෑම තියාගෙන කෑගසනවා 🗣️',
-                  'imagePath': 'assets/images/monkey_mouth_full.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_mouth_full.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ, එහෙම කලොත් කෑම හුස්ම හිරවෙන්න පුළුවන්.'
                 },
                 {
                   'text': 'නිශ්ශබ්දව, හොඳින් හපලා කනවා 🤫',
-                  'imagePath': 'assets/images/monkey_eating_quietly.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_eating_quietly.png',
                   'isCorrect': true,
                   'feedback':
                       'ඉතාම නිවැරදියි! ශබ්ද නොකර, වාඩිවෙලා හිමින් හපලා කන්න ඕනේ.'
@@ -1226,14 +1226,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'තනියම සඟවාගෙන කනවා හෝ සෙල්ලම් කරනවා 🤫',
-                  'imagePath': 'assets/images/squirrel_greedy.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/squirrel_greedy.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, තනියම හැමදේම තබා ගැනීම හොඳ පුරුද්දක් නොවේ.'
                 },
                 {
                   'text': 'යාළුවන් සමඟ ආදරයෙන් බෙදා හදා ගන්නවා 🤝',
-                  'imagePath': 'assets/images/squirrels_sharing.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/squirrels_sharing.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! බෙදා හදා ගැනීම ඉතාමත් උතුම් යහපත් පුරුද්දකි.'
@@ -1533,14 +1533,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'මුවහත් කතුර සහ ගිනිපෙට්ටි ✂️🔥',
-                  'imagePath': 'assets/images/item_scissors_matches.png',
+                  'imagePath': 'assets/images/items_and_objects/item_scissors_matches.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, ඒවා අනතුරුදායකයි. ඇඟ කැපෙන්න හෝ ගිනි ගන්න පුළුවන්.'
                 },
                 {
                   'text': 'මෘදු සෙල්ලම් වලහා 🧸',
-                  'imagePath': 'assets/images/item_teddy_bear.png',
+                  'imagePath': 'assets/images/items_and_objects/item_teddy_bear.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! සෙල්ලම් වලහා අපිට සෙල්ලම් කරන්න සම්පූර්ණයෙන්ම ආරක්ෂිතයි.'
@@ -1651,14 +1651,14 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'අතින් නොඅල්ලා වැඩිහිටියන්ට පමණක් භාවිත කිරීමට ඉඩ දීම 🚫',
-                  'imagePath': 'assets/images/cat_safe_knife.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_safe_knife.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! මුවහත් ආයුධ දරුවන්ට අනතුරුදායක බැවින් කිසිවිටක අත නොතැබිය යුතුය.'
                 },
                 {
                   'text': 'තනියම ගෙන සෙල්ලම් කිරීමට උත්සාහ කිරීම 🔪',
-                  'imagePath': 'assets/images/cat_playing_knife.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_playing_knife.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි අනතුරක් විය හැක! තියුණු දේවලින් අත් කැපී තුවාල සිදුවිය හැක.'
@@ -1854,14 +1854,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'තනියම සොයාගෙන බොනවා 💊',
-                  'imagePath': 'assets/images/bear_taking_medicine.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bear_taking_medicine.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, තනියම බෙහෙත් බීම ඉතා භයානකයි, ලෙඩේ වැඩි වෙන්න පුළුවන්.'
                 },
                 {
                   'text': 'අම්මා, තාත්තා හෝ වෛද්‍යවරයාගෙන් 👩‍⚕️',
-                  'imagePath': 'assets/images/bear_parents_medicine.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bear_parents_medicine.png',
                   'isCorrect': true,
                   'feedback':
                       'නිවැරදියි! වැඩිහිටියන් දෙන බෙහෙත් පමණක් නිවැරදි මාත්‍රාවෙන් ගත යුතුයි.'
@@ -1938,14 +1938,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'නැත, එය ඉතා අනතුරුදායක විය හැක 🚫',
-                  'imagePath': 'assets/images/deer_safe_medicine.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/deer_safe_medicine.png',
                   'isCorrect': true,
                   'feedback':
                       'ඉතාමත් නිවැරදියි! වැරදි මාත්‍රාවක් ශරීරගත වීමෙන් අනතුරු විය හැකි බැවින් තනිවම බෙහෙත් නොබිය යුතුය.'
                 },
                 {
                   'text': 'ඔව්, පැණිරස නිසා තනිවම බීව යුතුය 🧴',
-                  'imagePath': 'assets/images/deer_drinking_syrup.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/deer_drinking_syrup.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ! වැඩිහිටියන් නොමැතිව කිසිම බෙහෙතක් අල්ලන්නවත් හොඳ නැත.'
@@ -2066,14 +2066,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'නැත, අත් හොඳින් වියලා ගත යුතුයි 🚫',
-                  'imagePath': 'assets/images/cat_drying_hands.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_drying_hands.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! තෙත වතුරෙන් විදුලිය ගමන් කරන නිසා හැමවිටම අත් වියලිව තියෙන්න ඕනේ.'
                 },
                 {
                   'text': 'ඔව්, කමක් නැත 🔌',
-                  'imagePath': 'assets/images/cat_touching_plug.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_touching_plug.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ! තෙත අතින් ඇල්ලුවොත් කරන්ට් එක වැදී අනතුරක් විය හැක.'
@@ -2151,14 +2151,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ළඟට ගොස් අතින් ඇද බැලීම හෝ සෙල්ලම් කිරීම 🔌',
-                  'imagePath': 'assets/images/bird_playing_wire.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bird_playing_wire.png',
                   'isCorrect': false,
                   'feedback':
                       'අතිශයින්ම අනතුරුදායකයි! දරුණු විදුලි සැර වැදීමක් (electric shock) සිදුවිය හැක.'
                 },
                 {
                   'text': 'කිසිවිටක ළඟට නොගොස් වහාම වැඩිහිටියෙකුට පැවසීම 🗣️',
-                  'imagePath': 'assets/images/bird_reporting_danger.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bird_reporting_danger.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! විදුලි කම්බි අසලට නොගොස් වහාම වැඩිහිටියන් දැනුවත් කළ යුතුය.'
@@ -2340,7 +2340,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'නාඳුනන ඕනෑම කෙනෙක් පිටුපස යනවා 🚶',
-                  'imagePath': 'assets/images/chick_with_stranger.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/chick_with_stranger.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, නාඳුනන අය පිටුපස යාම අනතුරුදායකයි, ලොකු කරදරයක් වෙන්න පුළුවන්.'
@@ -2348,7 +2348,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'පොලිස් නිලධාරියෙක් හෝ කාන්තාවක් වැනි විශ්වාසවන්තයෙකුගෙන් 👮‍♀️',
-                  'imagePath': 'assets/images/chick_with_police.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/chick_with_police.png',
                   'isCorrect': true,
                   'feedback':
                       'නිවැරදියි! පොලිස් නිලධාරියෙක් හෝ එතන සිටින විශ්වාසවන්තයෙකුට පැවසිය යුතුයි.'
@@ -2426,7 +2426,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ඒවා සතුටින් ලබාගෙන ඔවුන් සමඟ යාම 🚗',
-                  'imagePath': 'assets/images/rabbit_with_stranger.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/rabbit_with_stranger.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි එපා! එය ඉතා අනතුරුදායකයි, නාඳුනන අය අපව පැහැර ගැනීමට ඉඩ ඇත.'
@@ -2434,7 +2434,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'ස්ථිරවම "එපා" කියා ප්‍රතික්ෂේප කර වහාම විශ්වාසවන්ත වැඩිහිටියෙකු ළඟට යාම 🚶',
-                  'imagePath': 'assets/images/rabbit_refusing_stranger.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/rabbit_refusing_stranger.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! නාඳුනන අයගෙන් කිසිවක් නොගෙන වහාම මව්පියන් හෝ ගුරුවරුන් දැනුවත් කළ යුතුය.'
@@ -2583,7 +2583,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'බය වෙලා කාටවත් නොකියා නිශ්ශබ්දව ඉන්නවා 🤐',
-                  'imagePath': 'assets/images/cub_scared_silent.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cub_scared_silent.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි එපා! බිය නොවී වහාම ඒ ගැන අම්මාට, තාත්තාට හෝ ගුරුතුමියට කිව යුතුමයි.'
@@ -2591,7 +2591,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'හයියෙන් "එපා!" කියා වහාම ඈතට දුව ගොස් දෙමාපියන්ට පවසනවා 🗣️',
-                  'imagePath': 'assets/images/cub_brave_shout.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cub_brave_shout.png',
                   'isCorrect': true,
                   'feedback':
                       'ඉතාම නිවැරදියි! ඔයාගේ ශරීරයේ අයිතිය තියෙන්නේ ඔයාටම විතරයි.'
@@ -2638,14 +2638,14 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'අපිටම පමණක් වන අතර අවශ්‍යතාවයකදී මව්පියන්ට/වෛද්‍යවරයාට පමණි 🛡️',
-                  'imagePath': 'assets/images/cub_safe_shield.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cub_safe_shield.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! අපේ ශරීරය අපිටම පමණක් අයිති රහස් ප්‍රදේශයකි.'
                 },
                 {
                   'text': 'අප හඳුනන ඕනෑම කෙනෙකුට 🤝',
-                  'imagePath': 'assets/images/cub_shaking_hands.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cub_shaking_hands.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ! කිසිම කෙනෙකුට අපේ අවසරයකින් තොරව අපේ රහස් ප්‍රදේශ ස්පර්ශ කිරීමට අයිතියක් නැත.'
@@ -2703,7 +2703,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'වතුර පිරුණු පොල්කටු සහ ටයර් ඒ ආකාරයෙන්ම තබනවා 🦟',
-                  'imagePath': 'assets/images/item_stagnant_water.png',
+                  'imagePath': 'assets/images/items_and_objects/item_stagnant_water.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, ඒ වතුරේ මදුරුවන් බිත්තර දමා ඩෙංගු වැනි රෝග බෝවිය හැකියි.'
@@ -2711,7 +2711,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'වතුර පිරෙන බඳුන් ඉවත් කර වත්ත නිතරම වියලිව පිරිසිදුව තබනවා 🧹',
-                  'imagePath': 'assets/images/item_clean_garden.png',
+                  'imagePath': 'assets/images/items_and_objects/item_clean_garden.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! වතුර එකතු වන දේවල් ඉවත් කිරීමෙන් මදුරුවන් බෝවීම වැළැක්විය හැකියි.'
@@ -2758,14 +2758,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'වහාම ඒ වතුර ඉවත් කර වියලිව පිරිසිදුව තැබීම 🧹',
-                  'imagePath': 'assets/images/item_clean_flowerpot.png',
+                  'imagePath': 'assets/images/items_and_objects/item_clean_flowerpot.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! නිවස තුළ වතුර රැඳෙන ස්ථාන නිතර පිරිසිදු කිරීමෙන් මදුරුවන් බෝවීම සම්පූර්ණයෙන්ම වැළැක්විය හැක.'
                 },
                 {
                   'text': 'ඒවා එලෙසම තිබෙන්නට හැරීම 💧',
-                  'imagePath': 'assets/images/item_dirty_flowerpot.png',
+                  'imagePath': 'assets/images/items_and_objects/item_dirty_flowerpot.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, නිවස තුළම මදුරුවන් බෝවී ඩෙංගු උණ වැළඳීමට ඉඩ ඇත.'
@@ -2822,14 +2822,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'වාහන එනකොට පාර මැදින් දුවනවා 🏃',
-                  'imagePath': 'assets/images/panda_running_road.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/panda_running_road.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, වාහන එනකොට පාර මැදින් දිවීම ඉතා භයානකයි.'
                 },
                 {
                   'text': 'කහ ඉරි උඩින් පමණක් පාර මාරු වෙනවා 🦓',
-                  'imagePath': 'assets/images/panda_zebra_crossing.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/panda_zebra_crossing.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! හැමවිටම කහ ඉරි උඩින් පමණක් පාර මාරු විය යුතුය.'
@@ -2875,14 +2875,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'පයින් යන අයට කොළ පැහැති සංඥාව වැටීම 🟢',
-                  'imagePath': 'assets/images/rabbit_green_light.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/rabbit_green_light.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! කොළ එළිය වැටුණු පසු ආරක්ෂිතව දෙපස බලා පාර පැනිය යුතුය.'
                 },
                 {
                   'text': 'පයින් යන අයට රතු පැහැති සංඥාව වැටීම 🔴',
-                  'imagePath': 'assets/images/rabbit_red_light.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/rabbit_red_light.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, රතු එළිය වැටී ඇති විට කිසිවිටක පාර පැනීම නොකළ යුතුය.'
@@ -2940,7 +2940,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ඔව්, ගින්දර සමඟ සෙල්ලම් කිරීම විනෝදජනකයි 🔥',
-                  'imagePath': 'assets/images/cat_playing_fire.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_playing_fire.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ! ගින්දර ඉතා අනතුරුදායකයි, සිරුර පිච්චී යා හැක.'
@@ -2948,7 +2948,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'නැත, ගින්දර අනතුරුදායක බැවින් කිසිවිටක අත නොතැබිය යුතුය 🚫',
-                  'imagePath': 'assets/images/cat_safe_fire.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_safe_fire.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! ගිනිකූරු හෝ ලයිටර ළමයින් ස්පර්ශ නොකළ යුතුය.'
@@ -2994,7 +2994,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ඒවා ස්පර්ශ නොකර ඈතින් සිටීම 🚫',
-                  'imagePath': 'assets/images/mouse_safe_stove.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/mouse_safe_stove.png',
                   'isCorrect': true,
                   'feedback':
                       'නිවැරදියි! රත් වූ උපකරණ ස්පර්ශ කිරීමෙන් බරපතල තුවාල සිදුවිය හැක.'
@@ -3002,7 +3002,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'ඒවායේ රස්නය බැලීමට අතින් අල්ලා බැලීමට උත්සාහ කිරීම 🖐️',
-                  'imagePath': 'assets/images/mouse_touching_stove.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/mouse_touching_stove.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි අනතුරක් විය හැක! තදින් පිළිස්සීමට ලක්විය හැක.'
@@ -3059,7 +3059,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'දවස පුරාම එක දිගටම වීඩියෝ බලනවා 📱',
-                  'imagePath': 'assets/images/rabbit_glued_screen.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/rabbit_glued_screen.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, එක දිගටම බැලීමෙන් ඇස් පෙනීම සහ මොළය වෙහෙසට පත්වේ.'
@@ -3067,7 +3067,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'ඉතා කෙටි වෙලාවක් පමණක් බලා ඉතිරි කාලයේ සෙල්ලම් කරනවා 🏃',
-                  'imagePath': 'assets/images/rabbit_playing_ball.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/rabbit_playing_ball.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! සීමිත වෙලාවක් බලා එළිමහනේ ක්‍රීඩා කිරීම ඉතා ගුණදායකයි.'
@@ -3114,14 +3114,14 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'සවස් වරුවේ එළිමහනට පැමිණ එකතු වී සෙල්ලම් කිරීමට පැවසීම 🦁🥳',
-                  'imagePath': 'assets/images/lion_outdoor_play.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/lion_outdoor_play.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! යාළුවාගේ කම්මැලිකම නැති කර සනීපයෙන් තැබීමට එළිමහන් සෙල්ලම්වලට එක් කරගත යුතුය.'
                 },
                 {
                   'text': 'නිවස තුළම වී තව තවත් ගේම් සෙල්ලම් කිරීමට පැවසීම 📱',
-                  'imagePath': 'assets/images/lion_lazy_couch.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/lion_lazy_couch.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, එය යාළුවා තවත් අසනීප හා කම්මැලි කිරීමට හේතු වේ.'
@@ -3242,7 +3242,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'රෑ බෝවන තෙක් අවදි වී සිට පරක්කු වී නිදාගැනීම 🦉',
-                  'imagePath': 'assets/images/owl_tired_sleepy.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/owl_tired_sleepy.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, නිදි වැරීම නිසා මතක ශක්තිය අඩුවී ඇඟ විඩාවට පත්වේ.'
@@ -3250,7 +3250,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'රාත්‍රී කාලයේ වේලාසනින් නින්දට ගොස් ප්‍රමාණවත් නින්දක් ලැබීම 💤',
-                  'imagePath': 'assets/images/owl_sleeping_cozy.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/owl_sleeping_cozy.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! වේලාසනින් නිදාගැනීමෙන් පසුදින උදේ සතුටින් අවදි විය හැක.'
@@ -3296,14 +3296,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ජංගම දුරකථන සහ ටැබ් භාවිතය නතර කර නිදාගැනීම 💤',
-                  'imagePath': 'assets/images/bear_sleeping_peacefully.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bear_sleeping_peacefully.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! නින්දට පෙර තිර (screens) භාවිතය නැවැත්වීමෙන් මොළයට විවේකයක් ලැබේ.'
                 },
                 {
                   'text': 'ඇඳ මත සිට සින්දු ඇසීම හෝ ක්‍රීඩා කිරීම 📱',
-                  'imagePath': 'assets/images/bear_screen_bed.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bear_screen_bed.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, නින්දට පෙර තිර දෙස බැලීමෙන් නින්දට බාධා ඇතිවේ.'
@@ -3360,14 +3360,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'කෘත්‍රිම පැණි බීම සහ සෝඩා වර්ග 🥤',
-                  'imagePath': 'assets/images/deer_unhealthy_drink.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/deer_unhealthy_drink.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, ඒවායේ අඩංගු අහිතකර රසායනික ද්‍රව්‍ය සිරුරට අහිතකරයි.'
                 },
                 {
                   'text': 'පිරිසිදු සහ නීරෝගී වතුර 🥛',
-                  'imagePath': 'assets/images/deer_drinking_water.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/deer_drinking_water.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! පිරිසිදු ජලය අපගේ ශරීරය නිරෝගීව හා ප්‍රබෝධමත්ව තබයි.'
@@ -3413,14 +3413,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'වතුර වීදුරු 6ක් හෝ 8ක් පමණ 🥛',
-                  'imagePath': 'assets/images/camel_drinking_water.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/camel_drinking_water.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! සිරුර ප්‍රබෝධමත්ව තබා ගැනීමට ප්‍රමාණවත් වතුර ප්‍රමාණයක් පානය කිරීම අත්‍යවශ්‍ය වේ.'
                 },
                 {
                   'text': 'එක වතුර වීදුරුවක්වත් නොබී සිටීම 🚫',
-                  'imagePath': 'assets/images/camel_dehydrated.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/camel_dehydrated.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, වතුර නොබී සිටීමෙන් සිරුර වියලි වී ලෙඩ රෝග සාදයි.'
@@ -3477,14 +3477,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'උන්ට ගල් ගැසීම හෝ කූරු වලින් ඇන කුපිත කිරීම 🐕',
-                  'imagePath': 'assets/images/squirrel_teasing_dog.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/squirrel_teasing_dog.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි එපා! බල්ලා කෝප වී සපා කෑමට ඉඩ ඇති අතර එය අනතුරුදායකයි.'
                 },
                 {
                   'text': 'උන්ට කරදර නොකර ඈතින් නිහඬව ගමන් කිරීම 🚶',
-                  'imagePath': 'assets/images/squirrel_safe_dog.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/squirrel_safe_dog.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! සතුන් කුපිත නොකර අපගේ ගමන යාම ආරක්ෂිතම ක්‍රමයයි.'
@@ -3531,14 +3531,14 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'ඔවුන් අප දැක බිය වී තමන්ව ආරක්ෂා කර ගැනීමට උත්සාහ කරන නිසා 🚫',
-                  'imagePath': 'assets/images/item_friendly_cat.png',
+                  'imagePath': 'assets/images/items_and_objects/item_friendly_cat.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! සතුන් බිය වූ විට ප්‍රහාර එල්ල කරන බැවින් ඔවුන්ට කරදර නොකර ඈතින් සිටිය යුතුය.'
                 },
                 {
                   'text': 'ඔවුන් අප සමඟ සෙල්ලම් කිරීමට ආදරයෙන් පැමිණෙන නිසා 🐈',
-                  'imagePath': 'assets/images/item_angry_wild_cat.png',
+                  'imagePath': 'assets/images/items_and_objects/item_angry_wild_cat.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ, නන්නාදුනන සතුන් බිය වී අපට හානි කළ හැකි බැවින් ළඟට නොයා යුතුය.'
@@ -3595,14 +3595,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'අපිරිසිදු දෑත්වලින් ඇස් තදින් ඇතිල්ලීම 🚫',
-                  'imagePath': 'assets/images/monkey_rubbing_eyes.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_rubbing_eyes.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, ඇස් ඇතිල්ලීමෙන් විෂබීජ ඇතුළු වී පෙනීම හානි විය හැක.'
                 },
                 {
                   'text': 'පිරිසිදු සීතල වතුරෙන් ඇස සෝදා දෙමාපියන්ට පැවසීම 💦',
-                  'imagePath': 'assets/images/monkey_washing_eyes.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_washing_eyes.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! වතුරෙන් සෝදා වහාම දෙමාපියන්ගේ සහය ලබාගත යුතුය.'
@@ -3648,14 +3648,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ප්‍රමාණවත් ආලෝකයක් ඇති ස්ථානයක පමණක් කියවීම 💡',
-                  'imagePath': 'assets/images/cat_reading_lamp.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_reading_lamp.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! හොඳ ආලෝකයක් ඇති තැනක කියවීමෙන් ඇස් ආරක්ෂා වේ.'
                 },
                 {
                   'text': 'රූපවාහිනිය ළඟටම වී හෝ අඳුරේ පොත් කියවීම 📺',
-                  'imagePath': 'assets/images/cat_watching_tv.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_watching_tv.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, එයින් ඇස්වලට දැඩි තෙරපුමක් සහ හානියක් සිදුවේ.'
@@ -3719,7 +3719,7 @@ final List<HealthModule> healthyMeModules = [
                 },
                 {
                   'text': 'සතිපතා නියපොතු කපා පිරිසිදුව තබාගැනීම ✂️',
-                  'imagePath': 'assets/images/item_clean_nails.png',
+                  'imagePath': 'assets/images/items_and_objects/item_clean_nails.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! නියපොතු කොටට කපා පිරිසිදුව තැබීම සෞඛ්‍යාරක්ෂිතයි.'
@@ -3764,14 +3764,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'නැත, නියපොතුවල ඇති විෂබීජ බඩට ගොස් ලෙඩ විය හැක 🚫',
-                  'imagePath': 'assets/images/panda_refusing_bite.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/panda_refusing_bite.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! නියපොතු හැපීමෙන් දත්වලට මෙන්ම බඩටද හානි සිදුවේ.'
                 },
                 {
                   'text': 'ඔව්, එය පහසු ක්‍රමයකි 🐼',
-                  'imagePath': 'assets/images/panda_biting_nails.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/panda_biting_nails.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, එය ඉතා අපිරිසිදු සහ සෞඛ්‍යයට අහිතකර පුරුද්දකි.'
@@ -3828,7 +3828,7 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'කන ඇතුළට පැන්සල්, කූරු හෝ තියුණු දේවල් දැමීම 🚫',
-                  'imagePath': 'assets/images/mouse_pencil_ear.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/mouse_pencil_ear.png',
                   'isCorrect': false,
                   'feedback':
                       'අතිශයින්ම අනතුරුදායකයි! කන් බෙරයට හානි වී ඇසීම නැතිවිය හැක.'
@@ -3836,7 +3836,7 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'තියුණු දේවල් නොදමා දෙමාපියන්ට පවසා පිරිසිදු කරගැනීම 👂',
-                  'imagePath': 'assets/images/mouse_safe_ear.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/mouse_safe_ear.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! හැමවිටම වැඩිහිටියෙකු ලවා මෘදු ලෙස පිරිසිදු කරගත යුතුය.'
@@ -3883,14 +3883,14 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'කන් ඇසීමේ ස්නායු දුර්වල වී ශ්‍රවණ ශක්තිය නැති වී යා හැක 🎧',
-                  'imagePath': 'assets/images/bear_loud_headphones.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bear_loud_headphones.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! අධික ශබ්දය අපගේ කන් බෙර සහ ඇසීමේ හැකියාව සදහටම අඩපණ කළ හැක.'
                 },
                 {
                   'text': 'කන් පිරිසිදු වී ශබ්ද වඩාත් හොඳින් ඇසීමට පටන් ගනී 🎶',
-                  'imagePath': 'assets/images/bear_soft_music.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bear_soft_music.png',
                   'isCorrect': false,
                   'feedback': 'අපොයි නැහැ, අධික ශබ්දය කන්වලට ඉතා හානිකර වේ.'
                 }
@@ -3948,14 +3948,14 @@ final List<HealthModule> healthyMeModules = [
                 {
                   'text':
                       'වෙනත් අය ලිස්සා වැටෙන ලෙස බිම විසිර තිබෙන්නට හැරීම 🧸',
-                  'imagePath': 'assets/images/item_scattered_toys.png',
+                  'imagePath': 'assets/images/items_and_objects/item_scattered_toys.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි එපා! බිම ඇති සෙල්ලම් බඩුවල පය පැටලී ඕනෑම අයෙක් වැටී තුවාල විය හැක.'
                 },
                 {
                   'text': 'සෙල්ලම් බඩු පෙට්ටියක දමා නියමිත ස්ථානයේ තැබීම 📦',
-                  'imagePath': 'assets/images/item_clean_toybox.png',
+                  'imagePath': 'assets/images/items_and_objects/item_clean_toybox.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! සෙල්ලම් බඩු නිවැරදි තැන තැබීමෙන් අනතුරු වළක්වා ගත හැක.'
@@ -4001,14 +4001,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'කුණු කූඩයට (කුණු බක්කියට) පමණක් දැමීම 🗑️',
-                  'imagePath': 'assets/images/monkey_trash_bin.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_trash_bin.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! කසළ නිවැරදිව බැහැර කිරීමෙන් පරිසරය මෙන්ම අපද නිරෝගී වේ.'
                 },
                 {
                   'text': 'පාර මැදට හෝ බිමට විසි කිරීම 🍌',
-                  'imagePath': 'assets/images/monkey_littering.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_littering.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, එයින් පරිසරය අපිරිසිදු වන අතර අනෙකුත් අයට අනතුරු විය හැක.'
@@ -4064,14 +4064,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'කට සහ නාසය ආවරණය නොකර හයියෙන් කිවිසුම් යැවීම 🚫',
-                  'imagePath': 'assets/images/bunny_earache_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_earache_sticker.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ, එසේ කිරීමෙන් විෂබීජ වාතයට එකතු වී අන් අයද රෝගී වේ.'
                 },
                 {
                   'text': 'ලේන්සුවකින්, ටිෂූ එකකින් හෝ වැලමිටෙන් කට සහ නාසය ආවරණය කිරීම 🧻',
-                  'imagePath': 'assets/images/bunny_wash_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_wash_sticker.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! එසේ කිරීමෙන් විෂබීජ පැතිරීම වළක්වා අන් අයවද ආරක්ෂා කළ හැක.'
@@ -4117,14 +4117,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'අත් නොසෝදා අනෙක් අය සමඟ සෙල්ලම් කිරීම ⚽',
-                  'imagePath': 'assets/images/bunny_eating_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_eating_sticker.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ, එසේ කිරීමෙන් අපේ අතේ ඇති විෂබීජ අන් අයටද බෝ වේ.'
                 },
                 {
                   'text': 'සබන් දා අත් හොඳින් සෝදා පිරිසිදු කරගැනීම 🧼',
-                  'imagePath': 'assets/images/bunny_washing_hands.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_washing_hands.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! අත් සේදීමෙන් විෂබීජ විනාශ වී අපත් අන් අයත් ආරක්ෂා වේ.'
@@ -4175,14 +4175,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'හැමතැනම බිමට කෙළ ගැසීම 🚫',
-                  'imagePath': 'assets/images/bunny_earache_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_earache_sticker.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, බිමට කෙළ ගැසීමෙන් විෂබීජ පැතිරී අන් අය ලෙඩ විය හැක.'
                 },
                 {
                   'text': 'වැසිකිළියක් (washroom) හෝ ටිෂූ එකක් භාවිතා කර පසුව අත් සේදීම 🧻🧼',
-                  'imagePath': 'assets/images/bunny_washing_hands.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_washing_hands.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! සෞඛ්‍යාරක්ෂිතව කෙළ බැහැර කර අත් සේදීමෙන් විෂබීජ පැතිරීම වළක්වයි.'
@@ -4233,14 +4233,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'පරිසරය ලස්සන වීම සහ යාළුවන් සතුටු වීම ✨',
-                  'imagePath': 'assets/images/bunny_eating_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_eating_sticker.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ පැටියෝ, කෙළ ගැසීමෙන් පරිසරය අපිරිසිදු වන අතර ලෙඩ රෝග පැතිරේ.'
                 },
                 {
                   'text': 'පරිසරය අපිරිසිදු වීම සහ විෂබීජ පැතිරීම 🦠',
-                  'imagePath': 'assets/images/bunny_wash_sticker.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bunny_wash_sticker.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! හැමතැනම කෙළ නොගසා පිරිසිදුව තැබීමෙන් අප හැමෝම නිරෝගීව සිටී.'
@@ -4296,14 +4296,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'සෙල්ලම් කර අවසන් වූ පසු ඒවා නිසි තැනක අසුරා තැබීම 📦',
-                  'imagePath': 'assets/images/item_clean_toybox.png',
+                  'imagePath': 'assets/images/items_and_objects/item_clean_toybox.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! අපේ දේවල් පිරිසිදුව හා ආරක්ෂිතව තබා ගැනීම ඉතා හොඳ පුරුද්දක්.'
                 },
                 {
                   'text': 'ඕනෑම තැනක විසි කර දැමීම 🏎️',
-                  'imagePath': 'assets/images/item_scattered_toys.png',
+                  'imagePath': 'assets/images/items_and_objects/item_scattered_toys.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, එසේ කිරීමෙන් ඒවා කැඩී යාමට හෝ නැතිවී යාමට ඉඩ ඇත.'
@@ -4349,14 +4349,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'පොත් රාක්කයක හෝ මේසයක් මත පිළිවෙලට තැබීම 📚',
-                  'imagePath': 'assets/images/cat_reading_lamp.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/cat_reading_lamp.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! එසේ කිරීමෙන් පොත් ඉරීමෙන් හා අපිරිසිදු වීමෙන් බේරාගත හැක.'
                 },
                 {
                   'text': 'කියවූ තැනම බිම දමා යාම 📖',
-                  'imagePath': 'assets/images/item_angry_wild_cat.png',
+                  'imagePath': 'assets/images/items_and_objects/item_angry_wild_cat.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, බිම දැමීමෙන් පොත් පෑගී ඉරී යාමට හෝ කුණු වීමට පුළුවන්.'
@@ -4413,14 +4413,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'අපිරිසිදු කාමරයක ලෙඩ රෝග සහ කෘමීන් බෝ විය හැකි නිසා 🚫',
-                  'imagePath': 'assets/images/cluttered_room_pink.png',
+                  'imagePath': 'assets/images/home_games/cluttered_room_pink.png',
                   'isCorrect': false,
                   'feedback':
                       'ඒක ඇත්ත, ඒත් නිවැරදිම පිළිතුර තෝරන්න බලන්න.'
                 },
                 {
                   'text': 'පිරිසිදු කාමරයක් ලස්සන වන අතර අපට අවශ්‍ය දේවල් පහසුවෙන් සොයාගත හැකි නිසා ✨',
-                  'imagePath': 'assets/images/living_room_bg_new.png',
+                  'imagePath': 'assets/images/home_games/living_room_bg_new.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! පිරිසිදු වටපිටාවක සිටීම සෞඛ්‍යයටත්, මනසටත් ඉතා හොඳයි.'
@@ -4466,14 +4466,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'කාමරය ලස්සන වේ 🍬',
-                  'imagePath': 'assets/images/cluttered_room_bg.png',
+                  'imagePath': 'assets/images/home_games/cluttered_room_bg.png',
                   'isCorrect': false,
                   'feedback':
                       'නැහැ, කෑම කොළ බිම දැමීමෙන් කාමරය අපිරිසිදු වේ.'
                 },
                 {
                   'text': 'කූඹීන්, කැරපොත්තන් වැනි සතුන් පැමිණ අපට කරදර විය හැක 🐜',
-                  'imagePath': 'assets/images/bear_screen_bed.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/bear_screen_bed.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! ඒ නිසා කෑම කෑ පසු කාමරය පිරිසිදුව තබා ගැනීම ඉතා වැදගත්.'
@@ -4530,14 +4530,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'පාරට, මිදුලට හෝ බිමට විසි කිරීම 🍌',
-                  'imagePath': 'assets/images/monkey_littering.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_littering.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ, එසේ කිරීමෙන් අන් අයට අනතුරු විය හැකි අතර පරිසරයද අපිරිසිදු වේ.'
                 },
                 {
                   'text': 'නිතරම නිසි කසළ බඳුනකට දැමීම 🗑️',
-                  'imagePath': 'assets/images/monkey_trash_bin.png',
+                  'imagePath': 'assets/images/animals_and_behaviors/monkey_trash_bin.png',
                   'isCorrect': true,
                   'feedback':
                       'නියමයි! කසළ නිවැරදිව බැහැර කිරීමෙන් අපේ පරිසරය ලස්සනට තියාගන්න පුළුවන්.'
@@ -4583,14 +4583,14 @@ final List<HealthModule> healthyMeModules = [
               'choices': [
                 {
                   'text': 'ඔව්, එයින් ජලය ලස්සන වේ 🧃',
-                  'imagePath': 'assets/images/item_dirty_flowerpot.png',
+                  'imagePath': 'assets/images/items_and_objects/item_dirty_flowerpot.png',
                   'isCorrect': false,
                   'feedback':
                       'අපොයි නැහැ, ජලයට කසළ දැමීමෙන් එහි සිටින සතුන්ට හානි සිදුවේ.'
                 },
                 {
                   'text': 'නැත, කසළ සෑමවිටම කසළ බඳුනකටම දැමිය යුතුය 🗑️',
-                  'imagePath': 'assets/images/item_clean_flowerpot.png',
+                  'imagePath': 'assets/images/items_and_objects/item_clean_flowerpot.png',
                   'isCorrect': true,
                   'feedback':
                       'හරියටම හරි! ජලය සහ පරිසරය ආරක්ෂා කිරීම අප සැමගේ යුතුකමක්.'

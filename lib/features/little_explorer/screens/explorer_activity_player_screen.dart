@@ -856,7 +856,7 @@ class _QuizQuestionGarden extends StatelessWidget {
           Row(
             children: [
               Image.asset(
-                'assets/images/bunny_happy_face.png',
+                'assets/images/animals_and_behaviors/bunny_happy_face.png',
                 width: compact ? 60 : 72,
                 height: compact ? 60 : 72,
                 fit: BoxFit.contain,

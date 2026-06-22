@@ -99,7 +99,7 @@ class _ThemeCard extends ConsumerStatefulWidget {
 }
 
 class _ThemeCardState extends ConsumerState<_ThemeCard>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   late final AnimationController _anim = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 150),
@@ -108,9 +108,19 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
     value: 1.0,
   );
 
+  late final AnimationController _pulseAnim = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1200),
+  )..repeat(reverse: true);
+
+  late final Animation<double> _pulseScale = Tween<double>(begin: 1.0, end: 1.15).animate(
+    CurvedAnimation(parent: _pulseAnim, curve: Curves.easeInOut),
+  );
+
   @override
   void dispose() {
     _anim.dispose();
+    _pulseAnim.dispose();
     super.dispose();
   }
 
@@ -174,7 +184,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
         child: Container(
           decoration: BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.circular(32),
+            borderRadius: BorderRadius.circular(40),
             boxShadow: [
               BoxShadow(
                 color: const Color(0xFFF48C06).withOpacity(0.18),
@@ -185,7 +195,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
             ],
             border: Border.all(
               color: Colors.white,
-              width: 2.0,
+              width: 4.0,
             ),
           ),
           child: Column(
@@ -196,7 +206,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                 flex: 11,
                 child: ClipRRect(
                   borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(30)),
+                      const BorderRadius.vertical(top: Radius.circular(36)),
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
@@ -221,23 +231,26 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                       ),
                       // Play Button overlay
                       Center(
-                        child: Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.9),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFFDC2F02).withOpacity(0.3),
-                                blurRadius: 12,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                          ),
-                          child: const Icon(
-                            Icons.play_arrow_rounded,
-                            color: Color(0xFFDC2F02),
-                            size: 28,
+                        child: ScaleTransition(
+                          scale: _pulseScale,
+                          child: Container(
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(
+                              color: Colors.white.withOpacity(0.95),
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: const Color(0xFFDC2F02).withOpacity(0.4),
+                                  blurRadius: 16,
+                                  spreadRadius: 4,
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.play_arrow_rounded,
+                              color: Color(0xFFDC2F02),
+                              size: 32,
+                            ),
                           ),
                         ),
                       ),
@@ -259,7 +272,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                       ],
                     ),
                     borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(30)),
+                        bottom: Radius.circular(36)),
                   ),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(

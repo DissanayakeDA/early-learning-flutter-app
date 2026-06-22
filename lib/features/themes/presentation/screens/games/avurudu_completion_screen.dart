@@ -160,9 +160,9 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                   : widget.module.id == 'vesak'
                       ? 'assets/images/background/vesak_background.png'
                       : widget.module.id == 'christmas'
-                          ? 'assets/images/christmas_map_bg.png'
+                          ? 'assets/images/covers_and_bgs/christmas_map_bg.png'
                           : widget.module.id == 'deepawali'
-                              ? 'assets/images/deepawali_map_bg.png'
+                              ? 'assets/images/covers_and_bgs/deepawali_map_bg.png'
                               : 'assets/images/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
@@ -449,7 +449,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                   // Shared Success Illustration (Cute Happy Panda)
                   Positioned.fill(
                     child: Image.asset(
-                      'assets/images/happy_cartoon_success.png',
+                      'assets/images/onboarding_and_general/happy_cartoon_success.png',
                       fit: BoxFit.cover,
                     ),
                   ),

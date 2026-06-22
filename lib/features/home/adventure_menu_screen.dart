@@ -85,7 +85,7 @@ class AdventureMenuScreen extends StatelessWidget {
                         title: 'ලෝකය',
                         subtitle: 'පරිසරය සහ සත්තු',
                         imagePath: 'assets/images/world_icon_1.png',
-                        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+                        colors: const [Color(0xFFFFAB91), Color(0xFFFF7043)], // Soft Coral
                         onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
                       ),
                       const SizedBox(height: 32),
@@ -93,7 +93,7 @@ class AdventureMenuScreen extends StatelessWidget {
                         title: 'උත්සව',
                         subtitle: 'සංස්කෘතිය සහ තේමා',
                         imagePath: 'assets/images/world_icon_2.png',
-                        colors: const [Color(0xFFF06292), Color(0xFFD81B60)],
+                        colors: const [Color(0xFFCE93D8), Color(0xFFAB47BC)], // Soft Purple
                         onTap: () => _open(context, const ThemeListScreen(), landscape: true, routeName: '/themes'),
                       ),
                       const SizedBox(height: 64),

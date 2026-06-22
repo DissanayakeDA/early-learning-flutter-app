@@ -92,6 +92,7 @@ flutter:
     # - assets/images/hurt-animals/english/
     - assets/icons/
     - assets/icons/healthy_me/
+    - assets/icons/theme/Avurudu/
     - assets/audio/
     - assets/audio/tamil/
     - assets/audio/little_explorer/
@@ -137,7 +138,7 @@ flutter:
     - assets/fonts/
     - assets/placeholders/
     - assets/letters/sinhala_letters.json
-    # - assets/videos/
+    - assets/videos/
     # - assets/videos/storybook/handwash_storybook/
     # - assets/videos/storybook/handwash_dirty_hands_storybook/
     # - assets/videos/storybook/brush_teeth_storybook/
@@ -207,5 +208,15 @@ flutter:
     - assets/icons/theme/Eid/
     - assets/icons/theme/Vesak/
     - assets/icons/theme/Christmas/
+    - assets/images/THEME/
+    - assets/images/animals_and_behaviors/
+    - assets/images/f7_activities/
+    - assets/images/home_games/
+    - assets/images/school_games/
+    - assets/images/market_games/
+    - assets/images/items_and_objects/
+    - assets/images/covers_and_bgs/
+    - assets/images/onboarding_and_general/
+    - assets/images/family_members/
     - assets/images/vehicles/
-    # - assets/videos/popups/sinhala/
+    - assets/videos/popups/sinhala/

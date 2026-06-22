@@ -231,7 +231,7 @@ class _CelebrationMascot extends StatelessWidget {
             ),
             child: ClipOval(
               child: Image.asset(
-                'assets/images/bunny_happy_face.png',
+                'assets/images/animals_and_behaviors/bunny_happy_face.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Center(
                   child: Text('🐼', style: TextStyle(fontSize: size * 0.55)),

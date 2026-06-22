@@ -6,7 +6,7 @@ final List<ThemeModule> themesData = [
     id: 'avurudu',
     title: 'Sinhala-Tamil New Year',
     sinhalaTitle: 'අලුත් අවුරුද්ද',
-    icon: 'assets/images/avurudu_table.jpg',
+    icon: 'assets/icons/theme/Avurudu/avurudu_table.png',
     background: 'assets/images/avurudu_map_bg.jpg',
     description: 'සිංහල සහ දෙමළ අලුත් අවුරුදු චාරිත්‍ර ඉගෙන ගනිමු.',
     activities: [
@@ -438,7 +438,7 @@ final List<ThemeModule> themesData = [
     title: 'Christmas',
     sinhalaTitle: 'නත්තල් තරු ගමන',
     icon: 'assets/images/background/christmas_cover.png',
-    background: 'assets/images/christmas_map_bg.png',
+    background: 'assets/images/covers_and_bgs/christmas_map_bg.png',
     description: 'සෙල්ලම් කරමින් නත්තල් සතුට ඉගෙන ගනිමු',
     englishDescription: "Let's play and learn the joy of Christmas.",
     activities: [
@@ -562,7 +562,7 @@ final List<ThemeModule> themesData = [
     title: 'Deepawali',
     sinhalaTitle: 'දීපාවලි',
     icon: 'assets/images/background/deepavali_cover.png',
-    background: 'assets/images/deepawali_map_bg.png',
+    background: 'assets/images/covers_and_bgs/deepawali_map_bg.png',
     description: 'දීපාවලි සතුටින් ඉගෙන ගනිමු.',
     activities: [
       ThemeActivity(
