@@ -432,10 +432,8 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   }
 
   String _getImagePathForActivity(String id) {
-    if (id.startsWith('eid_') || id.startsWith('vesak_') || id.startsWith('christmas_') || id.startsWith('deepawali_')) {
-      return '';
-    }
     switch (id) {
+      // Avurudu
       case 'avurudu_koha':
         return 'assets/icons/theme/Avurudu/avurudu_koha.png';
       case 'avurudu_prep':
@@ -456,6 +454,59 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return 'assets/icons/theme/Avurudu/avurudu_elders.png';
       case 'avurudu_plant':
         return 'assets/icons/theme/Avurudu/avurudu_plant.png';
+
+      // Eid
+      case 'eid_drawing':
+        return 'assets/icons/theme/Eid/eid_drawing.png';
+      case 'eid_moon':
+        return 'assets/icons/theme/Eid/eid_moon.png';
+      case 'eid_mosque':
+        return 'assets/icons/theme/Eid/eid_mosque.png';
+      case 'eid_charity':
+        return 'assets/icons/theme/Eid/eid_charity.png';
+      case 'eid_deeds':
+        return 'assets/icons/theme/Eid/eid_deeds.png';
+      case 'eid_iftar':
+        return 'assets/icons/theme/Eid/eid_iftar.png';
+      case 'eid_shadow':
+        return 'assets/icons/theme/Eid/eid_shadow.png';
+      case 'eid_memory':
+        return 'assets/icons/theme/Eid/eid_memory.png';
+
+      // Vesak
+      case 'vesak_counting':
+        return 'assets/icons/theme/Vesak/vesak_counting.png';
+      case 'vesak_listening':
+        return 'assets/icons/theme/Vesak/vesak_listening.png';
+      case 'vesak_finding':
+        return 'assets/icons/theme/Vesak/vesak_finding.png';
+      case 'vesak_pattern':
+        return 'assets/icons/theme/Vesak/vesak_pattern.png';
+      case 'vesak_shadow':
+        return 'assets/icons/theme/Vesak/vesak_shadow.png';
+      case 'vesak_memory':
+        return 'assets/icons/theme/Vesak/vesak_memory.png';
+      case 'vesak_size':
+        return 'assets/icons/theme/Vesak/vesak_size.png';
+      case 'vesak_sharing':
+        return 'assets/icons/theme/Vesak/vesak_sharing.png';
+
+      // Christmas
+      case 'christmas_counting':
+        return 'assets/icons/theme/Christmas/christmas_counting.png';
+      case 'christmas_sorting':
+        return 'assets/icons/theme/Christmas/christmas_sorting.png';
+      case 'christmas_finding':
+        return 'assets/icons/theme/Christmas/christmas_finding.png';
+      case 'christmas_drawing':
+        return 'assets/icons/theme/Christmas/christmas_drawing.png';
+      case 'christmas_pattern':
+        return 'assets/icons/theme/Christmas/christmas_pattern.png';
+      case 'christmas_shadow':
+        return 'assets/icons/theme/Christmas/christmas_shadow.png';
+      case 'christmas_memory':
+        return 'assets/icons/theme/Christmas/christmas_memory.png';
+
       default:
         return '';
     }
