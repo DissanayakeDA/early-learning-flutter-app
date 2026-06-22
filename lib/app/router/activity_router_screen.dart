@@ -8,6 +8,7 @@ import '../../features/activity_player/parent_task_screen.dart';
 import '../../features/activity_player/teacher_observation_screen.dart';
 import '../../features/activity_player/unsupported_activity_screen.dart';
 import '../../features/healthy_me/healthy_me_quest_map_screen.dart';
+import '../../features/unity_game/presentation/unity_activity_screen.dart';
 
 class ActivityRouterScreen extends StatelessWidget {
   const ActivityRouterScreen({
@@ -38,10 +39,7 @@ class ActivityRouterScreen extends StatelessWidget {
           message: 'Video activity support is planned but not yet available.',
         );
       case ActivityRuntimeType.unityModule:
-        return const UnsupportedActivityScreen(
-          title: 'Future activity type',
-          message: 'This activity type will be supported in a future version.',
-        );
+        return const UnityActivityScreen();
     }
   }
 }

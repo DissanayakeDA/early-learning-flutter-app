@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'dart:math' as math;
 import '../../../core/models/mission_model.dart';
+import '../../../core/services/learning_progress_service.dart';
+import '../../themes/data/theme_learning_mapping.dart';
 import '../widgets/listening_mission_widget.dart';
 import '../widgets/finding_mission_widget.dart';
 import '../widgets/sorting_mission_widget.dart';
@@ -24,6 +26,7 @@ class MissionScreen extends StatefulWidget {
 
 class _MissionScreenState extends State<MissionScreen> {
   double _progress = 0.0;
+  bool _completionSynced = false;
   final GlobalKey<FairyInstructionState> _fairyKey = GlobalKey<FairyInstructionState>();
 
   String? _getInstructionAudio() {
@@ -94,6 +97,21 @@ class _MissionScreenState extends State<MissionScreen> {
       _progress = progress;
     });
     // Removed auto-complete logic so individual missions can show their own popups
+
+    // A full progress bar means the mission is finished — mirror it once to the
+    // teacher/parent dashboard under the activity's domain. Fire-and-forget:
+    // the helper resolves the active child and swallows errors, so a sync
+    // failure never disrupts the child's celebration.
+    if (progress >= 1.0 && !_completionSynced) {
+      _completionSynced = true;
+      recordLearningCompletion(
+        source: 'missions',
+        gameActivityId:
+            '${widget.mission.themeId}_${widget.mission.activityType}',
+        domainId: domainForMissionType(widget.mission.activityType),
+        title: titleForMissionType(widget.mission.activityType),
+      );
+    }
   }
 
 

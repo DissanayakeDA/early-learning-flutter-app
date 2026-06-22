@@ -2,6 +2,8 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // Lets Gradle resolve the AARs/jars bundled inside the exported Unity library.
+        flatDir { dirs(file("${project(":unityLibrary").projectDir}/libs")) }
     }
 }
 

@@ -2,6 +2,8 @@ import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/language_controller.dart';
+import '../../../../core/services/learning_progress_service.dart';
+import '../../data/theme_learning_mapping.dart';
 import '../../models/theme_module.dart';
 import '../../models/theme_activity.dart';
 import 'theme_story_screen.dart';
@@ -20,6 +22,26 @@ class ThemeDetailScreen extends ConsumerStatefulWidget {
 }
 
 class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
+  /// Activity ids already synced to the dashboard this session, so replaying a
+  /// finished node doesn't double-post.
+  final Set<String> _syncedActivityIds = {};
+
+  /// Called when a festival game screen pops. If it marked the activity
+  /// complete, mirror that once to the teacher/parent dashboard (fire-and-
+  /// forget) before refreshing the map. Every festival game mutates the shared
+  /// `activity.isCompleted`, so this is the single sync point for them all.
+  void _handleGameReturn(ThemeActivity activity) {
+    if (activity.isCompleted && _syncedActivityIds.add(activity.id)) {
+      recordLearningCompletion(
+        source: 'themes',
+        gameActivityId: activity.id,
+        domainId: domainForFestivalActivity(activity.id),
+        title: activity.title,
+      );
+    }
+    if (mounted) setState(() {});
+  }
+
   ThemeColors _getThemeColors() {
     final themeId = widget.module.id;
     if (themeId == 'THEME_VESAK') {
@@ -663,17 +685,17 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
               context,
               PageCurlRoute(
                   builder: (_) => ThemeStoryScreen(activity: activity)))
-          .then((_) => setState(() {}));
+          .then((_) => _handleGameReturn(activity));
     } else if (activity.gameType == ThemeGameType.custom) {
       Widget customGame = getGameScreen(activity, widget.module);
       Navigator.push(context, PageCurlRoute(builder: (_) => customGame))
-          .then((_) => setState(() {}));
+          .then((_) => _handleGameReturn(activity));
     } else {
       Navigator.push(
               context,
               PageCurlRoute(
                   builder: (_) => ThemeGameScreen(activity: activity)))
-          .then((_) => setState(() {}));
+          .then((_) => _handleGameReturn(activity));
     }
   }
 }

@@ -261,6 +261,13 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           ),
                           landscape: false,
                         ),
+                        onToyAdventure: () => _open(
+                          const ActivityRouterScreen(
+                            activityRuntimeType:
+                                ActivityRuntimeType.unityModule,
+                          ),
+                          landscape: true,
+                        ),
                       ),
                     ),
                   ),
@@ -609,6 +616,7 @@ class _ActivityGrid extends StatelessWidget {
     required this.onLittleExplorer,
     required this.onPreReading,
     required this.onFineMotor,
+    required this.onToyAdventure,
   });
 
   final VoidCallback onStories;
@@ -620,6 +628,7 @@ class _ActivityGrid extends StatelessWidget {
   final VoidCallback onLittleExplorer;
   final VoidCallback onPreReading;
   final VoidCallback onFineMotor;
+  final VoidCallback onToyAdventure;
 
   @override
   Widget build(BuildContext context) {
@@ -631,7 +640,7 @@ class _ActivityGrid extends StatelessWidget {
           emoji: '📖',
           title: l.tileStoriesTitle,
           subtitle: l.tileStoriesSubtitle,
-          colors: const [Color(0xFF12B886), Color(0xFF0D8B6F)],
+          colors: const [Color(0xFF3FCDA6), Color(0xFF2BAE8C)],
           phase: 0.0,
           delayMs: 0,
           onTap: onStories,
@@ -641,7 +650,7 @@ class _ActivityGrid extends StatelessWidget {
           emoji: '✏️',
           title: l.tileLettersTitle,
           subtitle: l.tileLettersSubtitle,
-          colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+          colors: const [Color(0xFF74BEF9), Color(0xFF3D7FD1)],
           phase: 0.5,
           delayMs: 120,
           onTap: onLetters,
@@ -651,7 +660,7 @@ class _ActivityGrid extends StatelessWidget {
           emoji: '🔢',
           title: l.tileMathsTitle,
           subtitle: l.tileMathsSubtitle,
-          colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
+          colors: const [Color(0xFFC3ACFB), Color(0xFF8E63D6)],
           phase: 1.0,
           delayMs: 240,
           onTap: onMaths,
@@ -661,7 +670,7 @@ class _ActivityGrid extends StatelessWidget {
           emoji: '🥗',
           title: l.tileHealthyTitle,
           subtitle: l.tileHealthySubtitle,
-          colors: const [Color(0xFF69DB7C), Color(0xFF2F9E44)],
+          colors: const [Color(0xFF8AE09A), Color(0xFF52BB6A)],
           phase: 1.5,
           delayMs: 360,
           onTap: onHealthyHabits,
@@ -671,7 +680,7 @@ class _ActivityGrid extends StatelessWidget {
           emoji: '🤗',
           title: l.tileFeelingsTitle,
           subtitle: '',
-          colors: const [Color(0xFFFFB300), Color(0xFFE65100)],
+          colors: const [Color(0xFFFFC74D), Color(0xFFF59E3D)],
           phase: 2.5,
           delayMs: 600,
           onTap: onFeelings,
@@ -681,7 +690,7 @@ class _ActivityGrid extends StatelessWidget {
           emoji: '🗺️',
           title: l.tileAdventureTitle,
           subtitle: l.tileAdventureSubtitle,
-          colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+          colors: const [Color(0xFFFF9D96), Color(0xFFEC615B)],
           phase: 3.0,
           delayMs: 720,
           onTap: onAdventure,
@@ -691,7 +700,7 @@ class _ActivityGrid extends StatelessWidget {
           emoji: '🔎',
           title: l.tileExplorerTitle,
           subtitle: l.tileExplorerSubtitle,
-          colors: const [Color(0xFF26A69A), Color(0xFF00695C)],
+          colors: const [Color(0xFF4FBDB1), Color(0xFF2E948A)],
           phase: 3.5,
           delayMs: 840,
           onTap: onLittleExplorer,
@@ -701,7 +710,7 @@ class _ActivityGrid extends StatelessWidget {
         emoji: '📚',
         title: 'පෙර කියවීම',
         subtitle: 'හඬ • රූප • කතාව',
-        colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+        colors: const [Color(0xFF74BEF9), Color(0xFF3D7FD1)],
         phase: 4.0,
         delayMs: 960,
         onTap: onPreReading,
@@ -710,10 +719,20 @@ class _ActivityGrid extends StatelessWidget {
         emoji: '✋',
         title: 'අත හුරු කරමු',
         subtitle: 'ඇඟිලි • රේඛා • රටා',
-        colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
+        colors: const [Color(0xFFC3ACFB), Color(0xFF8E63D6)],
         phase: 4.5,
         delayMs: 1080,
         onTap: onFineMotor,
+      ),
+      // 3D Unity game (UNITY_MODULE) — opens in landscape via ActivityRouterScreen.
+      _ActivityTile(
+        emoji: '🧸',
+        title: 'සෙල්ලම් බඩු',
+        subtitle: '3D වික්‍රමය',
+        colors: const [Color(0xFFFF8FB1), Color(0xFFE05780)],
+        phase: 5.0,
+        delayMs: 1200,
+        onTap: onToyAdventure,
       ),
     ];
 
