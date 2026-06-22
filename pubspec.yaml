@@ -173,8 +173,6 @@ flutter:
     - assets/images/stories/story_01/
     - assets/images/stories/story_02/
     - assets/images/stories/story_03/
-<<<<<<< Updated upstream
-=======
     - assets/images/THEME/
     - assets/images/animals_and_behaviors/
     - assets/images/f7_activities/
@@ -205,6 +203,6 @@ flutter:
     - assets/images/healthy_me/nail_care/
     - assets/images/healthy_me/ear_care/
     - assets/images/healthy_me/clean_surroundings/
->>>>>>> Stashed changes
+    - assets/icons/theme/Eid/
     - assets/images/vehicles/
     - assets/videos/popups/sinhala/
