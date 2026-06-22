@@ -313,9 +313,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
         if (messages.isNotEmpty) {
           final firstMessage = messages.first;
-          final content = firstMessage.content ?? '';
-          if (!widget.chatRoom.isGroup && content.startsWith('🔒 Private Note') && firstMessage.senderId != widget.currentUser.id) {
+          if (widget.chatRoom.isPrivateNote && firstMessage.senderId != widget.currentUser.id) {
             _markPrivateNoteAsRead(firstMessage.id);
+            if (widget.chatRoom.seenAt == null) {
+              _chatService.markRoomAsSeen(widget.chatRoom.id);
+            }
           }
         }
 
@@ -341,8 +343,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             });
             _scrollToBottom();
             
-            if (!widget.chatRoom.isGroup && (message.content ?? '').startsWith('🔒 Private Note') && message.senderId != widget.currentUser.id) {
+            if (widget.chatRoom.isPrivateNote && message.senderId != widget.currentUser.id) {
               _markPrivateNoteAsRead(message.id);
+              if (widget.chatRoom.seenAt == null) {
+                _chatService.markRoomAsSeen(widget.chatRoom.id);
+              }
             }
           }
         }
@@ -796,7 +801,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             }
                           }
 
-                          final bool canReply = widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT' || _requiresParentReply();
+                          final bool canReply = _canParentReply();
 
                           final itemWidget = canReply
                               ? Dismissible(
@@ -1336,30 +1341,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
-  bool _requiresParentReply() {
-    if (widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT') return false;
-
-    // Messages are sorted newest at the end
-    for (int i = _messages.length - 1; i >= 0; i--) {
-      final msg = _messages[i];
-      if (msg.senderId == widget.currentUser.id) {
-        // Parent replied!
-        return false;
-      }
-      
-      final content = msg.content ?? '';
-      if (content.startsWith('🔒 Private Note [RR]')) {
-        return true;
-      }
-      if (content.startsWith('🔒 Private Note [RO]') || content.startsWith('🔒 Private Note from')) {
-        return false;
-      }
+  bool _canParentReply() {
+    if (widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT') return true;
+    if (widget.chatRoom.isPrivateNote) {
+      return widget.chatRoom.requiresReply;
     }
-    return false;
+    return true; // Direct messages
   }
 
   Widget _buildInputBar() {
-    if (!widget.chatRoom.isGroup && widget.currentUser.role == 'PARENT' && !_requiresParentReply()) {
+    if (!_canParentReply()) {
       return Container(
         color: Colors.transparent,
         padding: EdgeInsets.only(
