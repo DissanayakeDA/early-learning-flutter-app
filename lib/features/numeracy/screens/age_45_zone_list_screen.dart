@@ -38,6 +38,14 @@ const List<LocalizedText> _kZoneTitles = [
 
 const List<String> _kZoneEmojis = ['🥭', '🎨', '🏠', '🧩', '🧭'];
 
+const List<String> _kZoneImages = [
+  'assets/images/icons/activity/mango-count.png',
+  'assets/images/icons/activity/color-sort.png',
+  'assets/images/icons/activity/shapes.png',
+  'assets/images/icons/activity/pattern.png',
+  'assets/images/icons/activity/cat-under.png',
+];
+
 const List<Color> _kZoneColors = [
   Color(0xFF7551C7),
   Color(0xFF26A69A),
@@ -82,6 +90,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
   List<String> get _titles => [for (final i in _shown) _kZoneTitles[i].current];
   List<String> get _emojis => [for (final i in _shown) _kZoneEmojis[i]];
   List<Color> get _colors => [for (final i in _shown) _kZoneColors[i]];
+  List<String> get _images => [for (final i in _shown) _kZoneImages[i]];
   Widget Function() _builderAt(int i) => _sceneBuilders[_shown[i]];
 
   @override
@@ -187,6 +196,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
     final titles = _titles;
     final emojis = _emojis;
     final colors = _colors;
+    final images = _images;
     final levels = List.generate(slugs.length, (i) {
       final slug = slugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
@@ -210,6 +220,7 @@ class _Age45ZoneListScreenState extends State<Age45ZoneListScreen> {
         id: i + 1,
         title: titles[i],
         emoji: emojis[i],
+        imageAsset: images[i],
         color: colors[i],
         completed: p?.completed ?? false,
         unlocked: isUnlocked,

@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
@@ -39,6 +40,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entranceCtrl;
   late final AnimationController _floatCtrl;
+  final AudioPlayer _voicePlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
 
   bool _level2Unlocked = false;
 
@@ -46,6 +48,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   void initState() {
     super.initState();
     MathBgMusic.start();
+    _playSelectAgeVoice();
     _entranceCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -55,6 +58,14 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
     _checkLevel1Completion();
+  }
+
+  Future<void> _playSelectAgeVoice() async {
+    try {
+      await _voicePlayer.play(
+        AssetSource('images/math-func/audio/welcome_maths.wav'),
+      );
+    } catch (_) {}
   }
 
   Future<void> _checkLevel1Completion() async {
@@ -77,6 +88,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   void dispose() {
     _entranceCtrl.dispose();
     _floatCtrl.dispose();
+    _voicePlayer.dispose();
     MathBgMusic.stop();
     super.dispose();
   }
@@ -133,7 +145,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               ),
             ),
           ),
-          ..._buildFloatingDecorations(),
           SafeArea(
             child: _buildContent(),
           ),
@@ -160,13 +171,14 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         ),
         const SizedBox(height: 18),
         Expanded(
-          child: Padding(
+          child: SingleChildScrollView(
             padding: const EdgeInsets.symmetric(horizontal: 18),
+            physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                Expanded(child: _animatedCard(first: true)),
+                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: true)),
                 const SizedBox(height: 18),
-                Expanded(child: _animatedCard(first: false)),
+                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: false)),
               ],
             ),
           ),
@@ -236,7 +248,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: locked
-                  ? [Colors.grey.shade300, Colors.grey.shade400]
+                  ? [const Color(0xFF534F34), const Color(0xFF433F2A)]
                   : [accent, primary],
             ),
             borderRadius: BorderRadius.circular(28),
@@ -246,7 +258,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             ),
             boxShadow: [
               BoxShadow(
-                color: (locked ? Colors.grey : primary).withValues(alpha: 0.4),
+                color: (locked ? const Color(0xFF534F34) : primary).withValues(alpha: 0.4),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -255,49 +267,37 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
           child: Column(
             children: [
               Expanded(
-                child: Container(
-                  margin: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(20),
-                    child: locked
-                        ? ColorFiltered(
-                            colorFilter: const ColorFilter.mode(
-                                Colors.grey, BlendMode.saturation),
-                            child: Image.asset(imageAsset,
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: double.infinity),
-                          )
-                        : Image.asset(imageAsset,
-                            fit: BoxFit.cover,
-                            width: double.infinity,
-                            height: double.infinity),
-                  ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(25),
+                  child: locked
+                      ? Container(
+                          color: const Color(0xFF534F34),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(28.0),
+                              child: Image.asset(
+                                'assets/images/icons/activity/lock.png',
+                                fit: BoxFit.contain,
+                              ),
+                            ),
+                          ),
+                        )
+                      : Image.asset(imageAsset,
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity),
                 ),
               ),
               Padding(
                 padding:
                     const EdgeInsets.only(left: 10, right: 10, bottom: 14),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (locked)
-                      Icon(Icons.lock_rounded,
-                          color: Colors.grey.shade600, size: 18),
-                    if (locked) const SizedBox(width: 6),
-                    Text(
-                      title,
-                      style: TextStyle(
-                        color: locked ? Colors.grey.shade600 : Colors.white,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: locked ? const Color(0xFFBDB99A) : Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
             ],
