@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+
 import '../../core/constants/asset_paths.dart';
-import '../../core/localization/app_localizer.dart';
 import '../../core/theme/app_colors.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
+import '../widgets/app_background.dart';
 
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key});
@@ -11,68 +12,59 @@ class LanguageSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.sky,
-      body: Stack(
-        children: [
-          Positioned.fill(
-            child: Image.asset(
-              Assets.meadowOpen,
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: AppColors.sky),
+      backgroundColor: Colors.transparent,
+      body: AppBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              children: [
+                const SizedBox(height: 18),
+                Image.asset(
+                  Assets.pandaWave,
+                  height: 130,
+                ),
+                const Spacer(),
+                _LanguageCard(
+                  color: AppColors.mintDeep,
+                  iconText: 'අ',
+                  title: 'සිංහල',
+                  subtitle: 'ආයුබෝවන්',
+                  onTap: () {
+                    ProgressRepository.instance.setLanguage(
+                      AppLanguage.sinhala,
+                    );
+                  },
+                ),
+                const SizedBox(height: 18),
+                _LanguageCard(
+                  color: AppColors.grape,
+                  iconText: 'த',
+                  title: 'தமிழ்',
+                  subtitle: 'வணக்கம்',
+                  onTap: () {
+                    ProgressRepository.instance.setLanguage(
+                      AppLanguage.tamil,
+                    );
+                  },
+                ),
+                const SizedBox(height: 18),
+                _LanguageCard(
+                  color: AppColors.sunDeep,
+                  iconText: 'A',
+                  title: 'English',
+                  subtitle: 'Hello',
+                  onTap: () {
+                    ProgressRepository.instance.setLanguage(
+                      AppLanguage.english,
+                    );
+                  },
+                ),
+                const Spacer(),
+              ],
             ),
           ),
-          Positioned.fill(child: Container(color: Colors.black.withOpacity(0.12))),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.all(22),
-              child: Column(
-                children: [
-                  const SizedBox(height: 10),
-                  Image.asset(Assets.pandaWave, height: 120),
-                  const SizedBox(height: 12),
-                  Text(
-                    AppLocalizer.tr('මුලින්ම භාෂාව තෝරමු', language: AppLanguage.sinhala),
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      shadows: [Shadow(color: Colors.black45, blurRadius: 8, offset: Offset(0, 2))],
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'முதலில் மொழியைத் தேர்வோம்',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 22,
-                      fontWeight: FontWeight.w800,
-                      shadows: [Shadow(color: Colors.black45, blurRadius: 8, offset: Offset(0, 2))],
-                    ),
-                  ),
-                  const Spacer(),
-                  _LanguageCard(
-                    color: AppColors.mintDeep,
-                    iconText: 'අ',
-                    title: 'සිංහල',
-                    subtitle: 'ආයුබෝවන්',
-                    onTap: () => ProgressRepository.instance.setLanguage(AppLanguage.sinhala),
-                  ),
-                  const SizedBox(height: 18),
-                  _LanguageCard(
-                    color: AppColors.grape,
-                    iconText: 'த',
-                    title: 'தமிழ்',
-                    subtitle: 'வணக்கம்',
-                    onTap: () => ProgressRepository.instance.setLanguage(AppLanguage.tamil),
-                  ),
-                  const Spacer(),
-                ],
-              ),
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
@@ -108,7 +100,10 @@ class _LanguageCard extends StatelessWidget {
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: color, width: 4),
+            border: Border.all(
+              color: color,
+              width: 4,
+            ),
           ),
           child: Row(
             children: [
@@ -129,7 +124,9 @@ class _LanguageCard extends StatelessWidget {
                   ),
                 ),
               ),
+
               const SizedBox(width: 18),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -142,7 +139,9 @@ class _LanguageCard extends StatelessWidget {
                         fontWeight: FontWeight.w900,
                       ),
                     ),
+
                     const SizedBox(height: 4),
+
                     Text(
                       subtitle,
                       style: const TextStyle(
@@ -154,7 +153,12 @@ class _LanguageCard extends StatelessWidget {
                   ],
                 ),
               ),
-              Icon(Icons.arrow_forward_rounded, color: color, size: 34),
+
+              Icon(
+                Icons.arrow_forward_rounded,
+                color: color,
+                size: 34,
+              ),
             ],
           ),
         ),
@@ -162,3 +166,5 @@ class _LanguageCard extends StatelessWidget {
     );
   }
 }
+
+

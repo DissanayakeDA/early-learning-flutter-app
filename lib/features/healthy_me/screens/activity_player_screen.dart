@@ -36,16 +36,11 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
   @override
   void initState() {
     super.initState();
-    if (widget.activity.gameType == HealthGameType.storybook) {
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.landscapeLeft,
-        DeviceOrientation.landscapeRight,
-      ]);
-    } else {
-      SystemChrome.setPreferredOrientations([
-        DeviceOrientation.portraitUp,
-      ]);
-    }
+    // Force landscape and block auto-rotate for this screen
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     
     // Auto-hide the guide after 6 seconds
     Future.delayed(const Duration(seconds: 6), () {
@@ -59,7 +54,10 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
 
   @override
   void dispose() {
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    // Reset to portrait only, blocking auto-rotate globally
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+    ]);
     super.dispose();
   }
 
