@@ -464,8 +464,8 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         case 'vesak_pattern': return 'assets/icons/theme/Vesak/vesak_pattern.png';
         case 'vesak_shadow': return 'assets/icons/theme/Vesak/vesak_shadow.png';
         case 'vesak_size': return 'assets/icons/theme/Vesak/vesak_size.png';
-        case 'vesak_memory': return ''; // Missing icon, will fallback to emoji
-        case 'vesak_sharing': return ''; // Missing icon, will fallback to emoji
+        case 'vesak_memory': return 'assets/icons/theme/Vesak/vesak_memory.png';
+        case 'vesak_sharing': return 'assets/icons/theme/Vesak/vesak_sharing.png';
         default: return '';
       }
     }
