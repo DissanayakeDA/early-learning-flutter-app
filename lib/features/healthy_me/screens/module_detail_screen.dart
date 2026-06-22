@@ -278,6 +278,63 @@ class _ActivityCardState extends State<_ActivityCard>
     return title;
   }
 
+  String? _getActivityCoverImage(HealthActivity activity) {
+    final Map<String, String> covers = {
+      'handwash_storybook': 'assets/images/healthy_me/handwashing/clean_bunny.png',
+      'handwash_dirty_hands_storybook': 'assets/images/healthy_me/handwashing/dirty_hands_bunny.png',
+      'handwash_steps_sequence': 'assets/images/healthy_me/handwashing/handwash_steps.jpg',
+      'brush_teeth_storybook': 'assets/images/healthy_me/bright_smile/lazy_lion.png',
+      'brush_teeth_dentist_storybook': 'assets/images/healthy_me/bright_smile/dentist_bunny.png',
+      'healthy_food_storybook': 'assets/images/healthy_me/healthy_food/bloated_mouse.png',
+      'healthy_food_fruits_storybook': 'assets/images/healthy_me/healthy_food/fruit_monkey.png',
+      'good_manners_storybook': 'assets/images/healthy_me/good_manners/choking_monkey.png',
+      'good_manners_sharing_storybook': 'assets/images/healthy_me/good_manners/sharing_squirrel.png',
+      'safe_home_storybook': 'assets/images/healthy_me/safe_home/naughty_squirrel.png',
+      'safe_home_knife_storybook': 'assets/images/healthy_me/safe_home/curious_kitten.png',
+      'medicine_safety_storybook': 'assets/images/healthy_me/medicine_safety/colorful_pills.png',
+      'medicine_safety_syrup_storybook': 'assets/images/healthy_me/medicine_safety/syrup_deer.png',
+      'electricity_safety_storybook': 'assets/images/healthy_me/electricity_safety/kitten_switch.png',
+      'electricity_safety_wire_storybook': 'assets/images/healthy_me/electricity_safety/bird_wire.png',
+      'trusted_adult_storybook': 'assets/images/healthy_me/trusted_adult/lost_chick.png',
+      'trusted_adult_strangers_storybook': 'assets/images/healthy_me/trusted_adult/refusing_bunny.png',
+      'body_safety_storybook': 'assets/images/healthy_me/body_safety/bear_shield.png',
+      'body_safety_secrets_storybook': 'assets/images/healthy_me/body_safety/bunny_whisper.png',
+      'mosquito_detective_storybook': 'assets/images/healthy_me/mosquito_detective/detective_bird.png',
+      'mosquito_detective_flowerpot_storybook': 'assets/images/healthy_me/mosquito_detective/ant_flowerpot.png',
+      'road_safety_zebra_storybook': 'assets/images/healthy_me/road_safety/panda_zebra.png',
+      'road_safety_lights_storybook': 'assets/images/healthy_me/road_safety/bunny_traffic.png',
+      'fire_safety_matches_storybook': 'assets/images/healthy_me/fire_safety/kitten_match.png',
+      'fire_safety_hot_stove_storybook': 'assets/images/healthy_me/fire_safety/mouse_stove.png',
+      'active_body_screen_time_storybook': 'assets/images/healthy_me/active_body/tired_bunny.png',
+      'active_body_outdoor_play_storybook': 'assets/images/healthy_me/active_body/lion_ball.png',
+      'good_sleep_early_storybook': 'assets/images/healthy_me/good_sleep/sleepy_owl.png',
+      'good_sleep_screens_storybook': 'assets/images/healthy_me/good_sleep/sleeping_bear.png',
+      'hydration_hero_sodas_storybook': 'assets/images/healthy_me/hydration_hero/deer_soda.png',
+      'hydration_hero_importance_storybook': 'assets/images/healthy_me/hydration_hero/thirsty_camel.png',
+      'animal_safety_dogs_storybook': 'assets/images/healthy_me/animal_safety/squirrel_dog.png',
+      'animal_safety_cats_storybook': 'assets/images/healthy_me/animal_safety/kitty_wildcat.png',
+      'eye_care_rubbing_storybook': 'assets/images/healthy_me/eye_care/monkey_eyes.png',
+      'eye_care_light_storybook': 'assets/images/healthy_me/eye_care/kitten_dark.png',
+      'nail_care_cutting_storybook': 'assets/images/healthy_me/nail_care/bird_nails.png',
+      'nail_care_biting_storybook': 'assets/images/healthy_me/nail_care/panda_nails.png',
+      'ear_care_safe_storybook': 'assets/images/healthy_me/ear_care/mouse_ear.png',
+      'ear_care_loud_sounds_storybook': 'assets/images/healthy_me/ear_care/bear_headphones.png',
+      'clean_surroundings_toys_storybook': 'assets/images/healthy_me/clean_surroundings/bird_messy.png',
+      'clean_surroundings_garbage_storybook': 'assets/images/healthy_me/clean_surroundings/monkey_garbage.png',
+      'sneeze_safe_storybook': 'assets/images/healthy_me/sneeze_safe/bear_cough.png',
+      'sneeze_safe_wash_hands_storybook': 'assets/images/healthy_me/sneeze_safe/puppy_wash_hands.png',
+      'spit_safety_germ_storybook': 'assets/images/healthy_me/spit_safety/spit_germ.png',
+      'spit_safety_friend_storybook': 'assets/images/healthy_me/spit_safety/friend_badge.png',
+      'clean_belongings_storybook': 'assets/images/healthy_me/clean_belongings/monkey_broken_toy.png',
+      'clean_belongings_books_storybook': 'assets/images/healthy_me/clean_belongings/kitten_torn_book.png',
+      'clean_room_storybook': 'assets/images/healthy_me/clean_room/bunny_cleaning_room.png',
+      'clean_room_bugs_storybook': 'assets/images/healthy_me/clean_room/pig_room_ants.png',
+      'garbage_disposal_storybook': 'assets/images/healthy_me/garbage_disposal/elephant_garbage.png',
+      'garbage_disposal_pond_storybook': 'assets/images/healthy_me/garbage_disposal/duck_pond_cleanup.png',
+    };
+    return covers[activity.id];
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = widget.activity.isCompleted;
@@ -309,142 +366,31 @@ class _ActivityCardState extends State<_ActivityCard>
               fit: StackFit.expand,
               children: [
                 // Background Image or Default Icon
-                if (widget.activity.id == 'handwash_storybook' || 
-                    widget.activity.id == 'handwash_dirty_hands_storybook' || 
-                    widget.activity.id == 'handwash_steps_sequence' ||
-                    widget.activity.id == 'brush_teeth_storybook' ||
-                    widget.activity.id == 'brush_teeth_dentist_storybook' ||
-                    widget.activity.id == 'healthy_food_storybook' ||
-                    widget.activity.id == 'healthy_food_fruits_storybook' ||
-                    widget.activity.id == 'good_manners_storybook' ||
-                    widget.activity.id == 'good_manners_sharing_storybook' ||
-                    widget.activity.id == 'safe_home_storybook' ||
-                    widget.activity.id == 'safe_home_knife_storybook' ||
-                    widget.activity.id == 'medicine_safety_storybook' ||
-                    widget.activity.id == 'medicine_safety_syrup_storybook' ||
-                    widget.activity.id == 'electricity_safety_storybook' ||
-                    widget.activity.id == 'electricity_safety_wire_storybook' ||
-                    widget.activity.id == 'trusted_adult_storybook' ||
-                    widget.activity.id == 'trusted_adult_strangers_storybook' ||
-                    widget.activity.id == 'body_safety_storybook' ||
-                    widget.activity.id == 'body_safety_secrets_storybook' ||
-                    widget.activity.id == 'mosquito_detective_storybook' ||
-                    widget.activity.id == 'mosquito_detective_flowerpot_storybook' ||
-                    widget.activity.id == 'road_safety_zebra_storybook' ||
-                    widget.activity.id == 'road_safety_lights_storybook' ||
-                    widget.activity.id == 'fire_safety_matches_storybook' ||
-                    widget.activity.id == 'fire_safety_hot_stove_storybook' ||
-                    widget.activity.id == 'active_body_screen_time_storybook' ||
-                    widget.activity.id == 'active_body_outdoor_play_storybook' ||
-                    widget.activity.id == 'good_sleep_early_storybook' ||
-                    widget.activity.id == 'good_sleep_screens_storybook' ||
-                    widget.activity.id == 'hydration_hero_sodas_storybook' ||
-                    widget.activity.id == 'hydration_hero_importance_storybook' ||
-                    widget.activity.id == 'animal_safety_dogs_storybook' ||
-                    widget.activity.id == 'animal_safety_cats_storybook' ||
-                    widget.activity.id == 'eye_care_rubbing_storybook' ||
-                    widget.activity.id == 'eye_care_light_storybook' ||
-                    widget.activity.id == 'nail_care_cutting_storybook' ||
-                    widget.activity.id == 'nail_care_biting_storybook' ||
-                    widget.activity.id == 'ear_care_safe_storybook' ||
-                    widget.activity.id == 'ear_care_loud_sounds_storybook' ||
-                    widget.activity.id == 'clean_surroundings_toys_storybook')
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(24),
-                    child: Image.asset(
-                      widget.activity.id == 'handwash_storybook' 
-                          ? 'assets/images/healthy_me/handwashing/clean_bunny.png' 
-                          : widget.activity.id == 'handwash_dirty_hands_storybook'
-                              ? 'assets/images/healthy_me/handwashing/dirty_hands_bunny.png'
-                              : widget.activity.id == 'brush_teeth_storybook'
-                                  ? 'assets/images/healthy_me/bright_smile/lazy_lion.png'
-                                  : widget.activity.id == 'brush_teeth_dentist_storybook'
-                                      ? 'assets/images/healthy_me/bright_smile/dentist_bunny.png'
-                                      : widget.activity.id == 'healthy_food_storybook'
-                                          ? 'assets/images/healthy_me/healthy_food/bloated_mouse.png'
-                                          : widget.activity.id == 'healthy_food_fruits_storybook'
-                                              ? 'assets/images/healthy_me/healthy_food/fruit_monkey.png'
-                                              : widget.activity.id == 'good_manners_storybook'
-                                                  ? 'assets/images/healthy_me/good_manners/choking_monkey.png'
-                                                  : widget.activity.id == 'good_manners_sharing_storybook'
-                                                      ? 'assets/images/healthy_me/good_manners/sharing_squirrel.png'
-                                                      : widget.activity.id == 'safe_home_storybook'
-                                                          ? 'assets/images/healthy_me/safe_home/naughty_squirrel.png'
-                                                          : widget.activity.id == 'safe_home_knife_storybook'
-                                                              ? 'assets/images/healthy_me/safe_home/curious_kitten.png'
-                                                              : widget.activity.id == 'medicine_safety_storybook'
-                                                                  ? 'assets/images/healthy_me/medicine_safety/colorful_pills.png'
-                                                                  : widget.activity.id == 'medicine_safety_syrup_storybook'
-                                                                      ? 'assets/images/healthy_me/medicine_safety/syrup_deer.png'
-                                                                      : widget.activity.id == 'electricity_safety_storybook'
-                                                                          ? 'assets/images/healthy_me/electricity_safety/kitten_switch.png'
-                                                                          : widget.activity.id == 'electricity_safety_wire_storybook'
-                                                                              ? 'assets/images/healthy_me/electricity_safety/bird_wire.png'
-                                                                              : widget.activity.id == 'trusted_adult_storybook'
-                                                                                  ? 'assets/images/healthy_me/trusted_adult/lost_chick.png'
-                                                                                  : widget.activity.id == 'trusted_adult_strangers_storybook'
-                                                                                      ? 'assets/images/healthy_me/trusted_adult/refusing_bunny.png'
-                                                                                      : widget.activity.id == 'body_safety_storybook'
-                                                                                          ? 'assets/images/healthy_me/body_safety/bear_shield.png'
-                                                                                          : widget.activity.id == 'body_safety_secrets_storybook'
-                                                                                              ? 'assets/images/healthy_me/body_safety/bunny_whisper.png'
-                                                                                              : widget.activity.id == 'mosquito_detective_storybook'
-                                                                                                  ? 'assets/images/healthy_me/mosquito_detective/detective_bird.png'
-                                                                                                  : widget.activity.id == 'mosquito_detective_flowerpot_storybook'
-                                                                                                      ? 'assets/images/healthy_me/mosquito_detective/ant_flowerpot.png'
-                                                                                                      : widget.activity.id == 'road_safety_zebra_storybook'
-                                                                                                          ? 'assets/images/healthy_me/road_safety/panda_zebra.png'
-                                                                                                          : widget.activity.id == 'road_safety_lights_storybook'
-                                                                                                              ? 'assets/images/healthy_me/road_safety/bunny_traffic.png'
-                                                                                                              : widget.activity.id == 'fire_safety_matches_storybook'
-                                                                                                                  ? 'assets/images/healthy_me/fire_safety/kitten_match.png'
-                                                                                                                  : widget.activity.id == 'fire_safety_hot_stove_storybook'
-                                                                                                                      ? 'assets/images/healthy_me/fire_safety/mouse_stove.png'
-                                                                                                                      : widget.activity.id == 'active_body_screen_time_storybook'
-                                                                                                                          ? 'assets/images/healthy_me/active_body/tired_bunny.png'
-                                                                                                                          : widget.activity.id == 'active_body_outdoor_play_storybook'
-                                                                                                                              ? 'assets/images/healthy_me/active_body/lion_ball.png'
-                                                                                                                              : widget.activity.id == 'good_sleep_early_storybook'
-                                                                                                                                  ? 'assets/images/healthy_me/good_sleep/sleepy_owl.png'
-                                                                                                                                  : widget.activity.id == 'good_sleep_screens_storybook'
-                                                                                                                                      ? 'assets/images/healthy_me/good_sleep/sleeping_bear.png'
-                                                                                                                                      : widget.activity.id == 'hydration_hero_sodas_storybook'
-                                                                                                                                          ? 'assets/images/healthy_me/hydration_hero/deer_soda.png'
-                                                                                                                                          : widget.activity.id == 'hydration_hero_importance_storybook'
-                                                                                                                                              ? 'assets/images/healthy_me/hydration_hero/thirsty_camel.png'
-                                                                                                                                              : widget.activity.id == 'animal_safety_dogs_storybook'
-                                                                                                                                                  ? 'assets/images/healthy_me/animal_safety/squirrel_dog.png'
-                                                                                                                                                  : widget.activity.id == 'animal_safety_cats_storybook'
-                                                                                                                                                      ? 'assets/images/healthy_me/animal_safety/kitty_wildcat.png'
-                                                                                                                                                      : widget.activity.id == 'eye_care_rubbing_storybook'
-                                                                                                                                                          ? 'assets/images/healthy_me/eye_care/monkey_eyes.png'
-                                                                                                                                                          : widget.activity.id == 'eye_care_light_storybook'
-                                                                                                                                                              ? 'assets/images/healthy_me/eye_care/kitten_dark.png'
-                                                                                                                                                              : widget.activity.id == 'nail_care_cutting_storybook'
-                                                                                                                                                                  ? 'assets/images/healthy_me/nail_care/bird_nails.png'
-                                                                                                                                                                  : widget.activity.id == 'nail_care_biting_storybook'
-                                                                                                                                                                      ? 'assets/images/healthy_me/nail_care/panda_nails.png'
-                                                                                                                                                                      : widget.activity.id == 'ear_care_safe_storybook'
-                                                                                                                                                                          ? 'assets/images/healthy_me/ear_care/mouse_ear.png'
-                                                                                                                                                                          : widget.activity.id == 'ear_care_loud_sounds_storybook'
-                                                                                                                                                                              ? 'assets/images/healthy_me/ear_care/bear_headphones.png'
-                                                                                                                                                                              : widget.activity.id == 'clean_surroundings_toys_storybook'
-                                                                                                                                                                                  ? 'assets/images/healthy_me/clean_surroundings/bird_messy.png'
-                                                                                                                                                                                  : 'assets/images/healthy_me/handwashing/handwash_steps.jpg',
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                else
-                  Center(
-                    child: Icon(
-                      key: Key('activity_icon_${widget.activity.id}'),
-                      isCompleted
-                          ? Icons.check_circle_outline_rounded
-                          : Icons.play_arrow_rounded,
-                      color: widget.themeColor.withOpacity(0.3),
-                      size: 80,
-                    ),
-                  ),
+                Builder(
+                  builder: (context) {
+                    final coverImage = _getActivityCoverImage(widget.activity);
+                    if (coverImage != null) {
+                      return ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Image.asset(
+                          coverImage,
+                          fit: BoxFit.cover,
+                        ),
+                      );
+                    } else {
+                      return Center(
+                        child: Icon(
+                          key: Key('activity_icon_${widget.activity.id}'),
+                          isCompleted
+                              ? Icons.check_circle_outline_rounded
+                              : Icons.play_arrow_rounded,
+                          color: widget.themeColor.withOpacity(0.3),
+                          size: 80,
+                        ),
+                      );
+                    }
+                  },
+                ),
 
                 // Text Overlay at the bottom
                 Positioned(
