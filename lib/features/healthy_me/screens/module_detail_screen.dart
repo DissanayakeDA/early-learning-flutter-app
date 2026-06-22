@@ -1,10 +1,8 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/health_module.dart';
 import '../models/health_activity.dart';
 import 'activity_player_screen.dart';
-import '../widgets/healthy_header_bar.dart';
 import '../../../core/localization/tr.dart';
 
 class ModuleDetailScreen extends StatefulWidget {
@@ -86,7 +84,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [
-                    themeColor.withOpacity(0.08),
+                    themeColor.withValues(alpha: 0.08),
                     const Color(0xFFFDFBF7),
                     const Color(0xFFF5EFE0),
                   ],
@@ -110,7 +108,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: CircleAvatar(
-                      backgroundColor: Colors.white.withOpacity(0.5),
+                      backgroundColor: Colors.white.withValues(alpha: 0.5),
                       child: const BackButton(),
                     ),
                   ),
@@ -349,11 +347,11 @@ class _ActivityCardState extends State<_ActivityCard>
         child: Card(
           elevation: 4,
           margin: EdgeInsets.zero,
-          shadowColor: widget.themeColor.withOpacity(0.18),
+          shadowColor: widget.themeColor.withValues(alpha: 0.18),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
             side: BorderSide(
-              color: isCompleted ? Colors.green.shade200 : widget.themeColor.withOpacity(0.15),
+              color: isCompleted ? Colors.green.shade200 : widget.themeColor.withValues(alpha: 0.15),
               width: 2,
             ),
           ),
@@ -384,7 +382,7 @@ class _ActivityCardState extends State<_ActivityCard>
                           isCompleted
                               ? Icons.check_circle_outline_rounded
                               : Icons.play_arrow_rounded,
-                          color: widget.themeColor.withOpacity(0.3),
+                          color: widget.themeColor.withValues(alpha: 0.3),
                           size: 80,
                         ),
                       );
@@ -407,7 +405,7 @@ class _ActivityCardState extends State<_ActivityCard>
                         begin: Alignment.bottomCenter,
                         end: Alignment.topCenter,
                         colors: [
-                          Colors.black.withOpacity(0.8),
+                          Colors.black.withValues(alpha: 0.8),
                           Colors.transparent,
                         ],
                       ),
@@ -463,7 +461,7 @@ class _ActivityCardState extends State<_ActivityCard>
                         Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.2),
+                            color: Colors.white.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
                           ),
                           child: const Icon(
@@ -502,7 +500,7 @@ class BubblePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = color.withOpacity(0.08)
+      ..color = color.withValues(alpha: 0.08)
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(Offset(size.width * 0.1, size.height * 0.2), 40, paint);

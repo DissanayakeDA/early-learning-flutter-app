@@ -1078,9 +1078,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
     final currentPage = pages[_currentPageIndex];
     final pageEmoji = currentPage['emoji'] as String? ?? '📖';
-    final pageText = _selectedChoiceIndex != null
-        ? _feedbackText
-        : (widget.languageCode == 'ta' || widget.languageCode == 'en' ? _getCurrentPageText() : (currentPage['text'] as String? ?? ''));
+
     final isLastPage = _currentPageIndex == pages.length - 1;
 
     final hasChoices = currentPage['choices'] != null;
@@ -1094,7 +1092,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     final showAudioController = widget.languageCode == 'en' || _pageVideoExists || _pageAudioExists;
-    final showReplayButton = widget.languageCode == 'en' || _pageVideoExists || _pageAudioExists || (_selectedChoiceIndex != null);
+
 
     // Animated Illustration
     final showVideo = _pageVideoExists || _showingChoiceVideo;
@@ -1207,53 +1205,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       ),
     );
 
-    // Story Text removed as per request
-    final storyTextContainer = const SizedBox.shrink();
-
-    // Question Header
-    final questionHeader = showReplayButton
-        ? Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const SizedBox(width: 40),
-              Expanded(
-                child: Text(
-                  pageText,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF0D8B6F),
-                    height: 1.3,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              IconButton(
-                icon: const Icon(Icons.replay_rounded),
-                color: const Color(0xFF0D8B6F),
-                iconSize: 20,
-                onPressed: _replayCurrentAudio,
-                style: IconButton.styleFrom(
-                  backgroundColor: const Color(0xFFE0F2F1),
-                  padding: const EdgeInsets.all(4),
-                  shape: const CircleBorder(),
-                ),
-                tooltip: widget.languageCode == 'ta' ? 'மீண்டும் இயக்கு' : 'නැවත අහන්න',
-              ),
-            ],
-          )
-        : Text(
-            pageText,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 10,
-              fontWeight: FontWeight.bold,
-              color: Color(0xFF0D8B6F),
-              height: 1.3,
-            ),
-          );
 
     final hasImageChoices =
         choices.isNotEmpty && choices.every((c) => c['imagePath'] != null);

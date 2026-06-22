@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'data/healthy_me_data.dart';
 import 'models/health_module.dart';
 import 'screens/module_detail_screen.dart';
-import 'widgets/healthy_header_bar.dart';
 import '../../core/localization/tr.dart';
 import '../good_habits/screens/good_habits_library_screen.dart';
 class HealthyMeQuestMapScreen extends StatefulWidget {
@@ -337,8 +336,6 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
       totalActivities += m.activities.length;
       completedActivities += m.activities.where((a) => a.isCompleted).length;
     }
-    final overallProgress =
-        totalActivities > 0 ? completedActivities / totalActivities : 0.0;
 
     final Map<String, _ModuleTheme> moduleThemes = {
       'handwashing_hero': _ModuleTheme(
@@ -433,7 +430,7 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: CircleAvatar(
-                      backgroundColor: Colors.white.withOpacity(0.5),
+                      backgroundColor: Colors.white.withValues(alpha: 0.5),
                       child: const BackButton(),
                     ),
                   ),
@@ -481,11 +478,11 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                       return Card(
                         color: theme.bgColor,
                         elevation: 3,
-                        shadowColor: theme.accentColor.withOpacity(0.3),
+                        shadowColor: theme.accentColor.withValues(alpha: 0.3),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),
                           side: BorderSide(
-                            color: theme.accentColor.withOpacity(0.6),
+                            color: theme.accentColor.withValues(alpha: 0.6),
                             width: 3.5,
                           ),
                         ),
@@ -515,16 +512,16 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                                       child: BackdropFilter(
                                         filter: ImageFilter.blur(sigmaX: 3.5, sigmaY: 3.5),
                                         child: Container(
-                                          color: Colors.black.withOpacity(0.08),
+                                          color: Colors.black.withValues(alpha: 0.08),
                                           alignment: Alignment.center,
                                           child: Container(
                                             padding: const EdgeInsets.all(10),
                                             decoration: BoxDecoration(
-                                              color: Colors.white.withOpacity(0.9),
+                                              color: Colors.white.withValues(alpha: 0.9),
                                               shape: BoxShape.circle,
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: Colors.black.withOpacity(0.15),
+                                                  color: Colors.black.withValues(alpha: 0.15),
                                                   blurRadius: 8,
                                                 )
                                               ],
@@ -606,21 +603,13 @@ class _ModuleTheme {
   _ModuleTheme({required this.bgColor, required this.accentColor});
 }
 
-extension _ColorDarken on Color {
-  Color darken([double amount = 0.2]) {
-    assert(amount >= 0 && amount <= 1);
-    final hsv = HSVColor.fromColor(this);
-    final darkenedValue = (hsv.value - amount).clamp(0.0, 1.0);
-    return hsv.withValue(darkenedValue).toColor();
-  }
-}
 
 // ── BubblePainter ───────────────────────────────────────────────────────────
 class BubblePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFB2DFDB).withOpacity(0.2)
+      ..color = const Color(0xFFB2DFDB).withValues(alpha: 0.2)
       ..style = PaintingStyle.fill;
 
     canvas.drawCircle(Offset(size.width * 0.1, size.height * 0.3), 35, paint);
@@ -675,7 +664,7 @@ class _GoodHabitsBanner extends StatelessWidget {
             border: Border.all(color: Colors.white, width: 3),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFFF8F00).withOpacity(0.35),
+                color: const Color(0xFFFF8F00).withValues(alpha: 0.35),
                 blurRadius: 12,
                 offset: const Offset(0, 5),
               ),
@@ -710,7 +699,7 @@ class _GoodHabitsBanner extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       tr(context, 'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු', ta: 'சிறிய வீடியோக்களைப் பார்த்து நல்ல பழக்கங்களைக் கற்றுக்கொள்வோம்', en: 'Watch short videos and learn good habits'),
-                      style: TextStyle(
+                      style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 11.5,
                         fontWeight: FontWeight.w600,
