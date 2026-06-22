@@ -93,6 +93,12 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
       child: Row(
         children: [
+          _RoleButton(
+            icon: Icons.arrow_back_rounded,
+            color: AppColors.berry,
+            onTap: () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(width: 8),
           Image.asset(
             Assets.pandaWave,
             height: 56,
@@ -107,55 +113,6 @@ class _TopBar extends StatelessWidget {
                 fontSize: 25,
                 fontWeight: FontWeight.w900,
                 color: AppColors.ink,
-              ),
-            ),
-          ),
-          _RoleButton(
-            icon: Icons.arrow_back_rounded,
-            color: AppColors.berry,
-            onTap: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.child_care_rounded,
-            color: AppColors.tangerine,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AgeLevelScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.insights_rounded,
-            color: AppColors.grape,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const TeacherDashboardScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.home_filled,
-            color: AppColors.mintDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ParentDashboardScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.collections_bookmark_rounded,
-            color: AppColors.skyDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const FineMotorProgressScreen(),
               ),
             ),
           ),
