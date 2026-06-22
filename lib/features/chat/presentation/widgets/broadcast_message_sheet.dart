@@ -56,17 +56,16 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
       _sentCount = 0;
     });
 
-    final tag = _replyRequired ? "[RR]" : "[RO]";
-    final messageContent = "🔒 Private Note $tag from ${widget.chatRoom.name}:\n\n${_messageController.text.trim()}";
+    final messageContent = "🔒 Private Note from ${widget.chatRoom.name}:\n\n${_messageController.text.trim()}";
 
     try {
       for (final userId in _selectedUserIds) {
-        // Create or get direct chat
-        final directRoom = await widget.chatService.createDirectChat(userId);
+        // Create new private note chat room
+        final privateRoom = await widget.chatService.createPrivateNoteChat(userId, _replyRequired);
         
         // Send message
         widget.chatService.sendMessage(
-          roomId: directRoom.id,
+          roomId: privateRoom.id,
           content: messageContent,
           messageType: 'TEXT',
         );
@@ -222,7 +221,7 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
                 color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.edit_note_rounded, color: Color(0xFF38BDF8), size: 28),
+              child: const Icon(Icons.lock_person_rounded, color: Color(0xFF38BDF8), size: 28),
             ),
             const SizedBox(width: 16),
             const Expanded(

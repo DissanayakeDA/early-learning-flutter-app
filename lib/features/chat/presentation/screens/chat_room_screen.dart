@@ -14,6 +14,7 @@ import '../widgets/broadcast_message_sheet.dart';
 import 'chat_settings_screen.dart';
 import 'group_info_screen.dart';
 import 'browse_themes_screen.dart';
+import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   const ChatRoomScreen({
@@ -312,9 +313,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
         if (messages.isNotEmpty) {
           final firstMessage = messages.first;
-          final content = firstMessage.content ?? '';
-          if (!widget.chatRoom.isGroup && content.startsWith('🔒 Private Note') && firstMessage.senderId != widget.currentUser.id) {
+          if (widget.chatRoom.isPrivateNote && firstMessage.senderId != widget.currentUser.id) {
             _markPrivateNoteAsRead(firstMessage.id);
+            if (widget.chatRoom.seenAt == null) {
+              _chatService.markRoomAsSeen(widget.chatRoom.id);
+            }
           }
         }
 
@@ -340,8 +343,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             });
             _scrollToBottom();
             
-            if (!widget.chatRoom.isGroup && (message.content ?? '').startsWith('🔒 Private Note') && message.senderId != widget.currentUser.id) {
+            if (widget.chatRoom.isPrivateNote && message.senderId != widget.currentUser.id) {
               _markPrivateNoteAsRead(message.id);
+              if (widget.chatRoom.seenAt == null) {
+                _chatService.markRoomAsSeen(widget.chatRoom.id);
+              }
             }
           }
         }
@@ -712,7 +718,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           if (widget.chatRoom.isGroup && (widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN'))
             IconButton(
               icon: const Icon(Icons.edit_note_rounded),
-              tooltip: 'Private Note',
+              tooltip: AppLocalizations.of(context)!.chatPrivateNote,
               onPressed: () {
                 showModalBottomSheet(
                   context: context,
@@ -752,7 +758,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             },
             itemBuilder: (context) => [
               if (widget.chatRoom.isGroup)
-                const PopupMenuItem(value: 'info', child: Text('Group Info')),
+                PopupMenuItem(value: 'info', child: Text(AppLocalizations.of(context)!.chatGroupInfo)),
               const PopupMenuItem(value: 'themes', child: Text('Themes')),
               const PopupMenuItem(value: 'text_size', child: Text('Text Size')),
               const PopupMenuItem(value: 'settings', child: Text('Settings')),
@@ -795,7 +801,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             }
                           }
 
-                          final bool canReply = widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT' || _requiresParentReply();
+                          final bool canReply = _canParentReply();
 
                           final itemWidget = canReply
                               ? Dismissible(
@@ -1335,30 +1341,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
-  bool _requiresParentReply() {
-    if (widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT') return false;
-
-    // Messages are sorted newest at the end
-    for (int i = _messages.length - 1; i >= 0; i--) {
-      final msg = _messages[i];
-      if (msg.senderId == widget.currentUser.id) {
-        // Parent replied!
-        return false;
-      }
-      
-      final content = msg.content ?? '';
-      if (content.startsWith('🔒 Private Note [RR]')) {
-        return true;
-      }
-      if (content.startsWith('🔒 Private Note [RO]') || content.startsWith('🔒 Private Note from')) {
-        return false;
-      }
+  bool _canParentReply() {
+    if (widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT') return true;
+    if (widget.chatRoom.isPrivateNote) {
+      return widget.chatRoom.requiresReply;
     }
-    return false;
+    return true; // Direct messages
   }
 
   Widget _buildInputBar() {
-    if (!widget.chatRoom.isGroup && widget.currentUser.role == 'PARENT' && !_requiresParentReply()) {
+    if (!_canParentReply()) {
       return Container(
         color: Colors.transparent,
         padding: EdgeInsets.only(
@@ -1432,7 +1424,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 controller: _textController,
                 style: TextStyle(color: Colors.white, fontSize: _textSize),
                 decoration: InputDecoration(
-                  hintText: 'Message...',
+                  hintText: AppLocalizations.of(context)!.chatTypeMessage,
                   hintStyle: TextStyle(color: Colors.white60, fontSize: _textSize),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),

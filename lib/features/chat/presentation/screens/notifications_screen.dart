@@ -3,6 +3,7 @@ import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/notification.dart';
 import 'chat_room_screen.dart';
+import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 class NotificationsScreen extends StatefulWidget {
   final AuthUser currentUser;
@@ -108,13 +109,13 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Notifications', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: Text(AppLocalizations.of(context)!.chatNotifications, style: const TextStyle(fontWeight: FontWeight.bold)),
         backgroundColor: const Color(0xFF0D8B6F),
         foregroundColor: Colors.white,
         actions: [
           IconButton(
             icon: const Icon(Icons.done_all),
-            tooltip: 'Mark all as read',
+            tooltip: AppLocalizations.of(context)!.chatMarkRead,
             onPressed: _notifications.isEmpty ? null : _markAllRead,
           ),
         ],
