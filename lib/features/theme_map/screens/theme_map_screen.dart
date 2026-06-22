@@ -204,12 +204,19 @@ class GlassmorphicContainer extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.62),
+            color: Colors.white.withValues(alpha: 0.85),
             borderRadius: BorderRadius.circular(borderRadius),
             border: border ?? Border.all(
-              color: Colors.white.withValues(alpha: 0.45),
-              width: 1.8,
+              color: Colors.white,
+              width: 3.0,
             ),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 10,
+                offset: Offset(0, 4),
+              ),
+            ],
           ),
           child: child,
         ),
@@ -253,9 +260,9 @@ class PathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.65)
+      ..color = Colors.white.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 4
+      ..strokeWidth = 6.5
       ..strokeCap = StrokeCap.round;
 
     final path = Path();
@@ -281,8 +288,8 @@ class PathPainter extends CustomPainter {
       );
     }
 
-    const dashWidth = 8.0;
-    const dashSpace = 6.0;
+    const dashWidth = 14.0;
+    const dashSpace = 10.0;
     double distance = 0.0;
     final pathMetrics = path.computeMetrics();
     for (final pdf in pathMetrics) {

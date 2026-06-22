@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/localization/tr.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../auth/data/models/auth_models.dart';
@@ -60,7 +61,7 @@ class _ScreenTimeSettingsScreenState
     );
     if (ok == true && mounted) {
       setState(() {});
-      _snack('PIN එක සාදන ලදී. (PIN created.)');
+      _snack(tr(context, 'PIN එක සාදන ලදී.', ta: 'PIN உருவாக்கப்பட்டது.', en: 'PIN created.'));
     }
   }
 
@@ -73,7 +74,7 @@ class _ScreenTimeSettingsScreenState
     );
     if (ok == true && mounted) {
       setState(() {});
-      _snack('PIN එක වෙනස් කරන ලදී. (PIN changed.)');
+      _snack(tr(context, 'PIN එක වෙනස් කරන ලදී.', ta: 'PIN மாற்றப்பட்டது.', en: 'PIN changed.'));
     }
   }
 
@@ -110,9 +111,9 @@ class _ScreenTimeSettingsScreenState
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: _ink,
-        title: const Text(
-          'තිර කාලය (Screen time)',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 20),
+        title: Text(
+          tr(context, 'තිර කාලය', ta: 'திரை நேரம்', en: 'Screen time'),
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 20),
         ),
       ),
       body: SafeArea(
@@ -132,16 +133,16 @@ class _ScreenTimeSettingsScreenState
                     onChange: _changePin,
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'දරුවන් (Children)',
-                    style: TextStyle(
+                  Text(
+                    tr(context, 'දරුවන්', ta: 'குழந்தைகள்', en: 'Children'),
+                    style: const TextStyle(
                         fontSize: 16, fontWeight: FontWeight.w900, color: _ink),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     hasPin
-                        ? 'එක් දරුවෙකුට දිනකට සෙල්ලම් කළ හැකි කාලය තෝරන්න.'
-                        : 'සීමා සක්‍රීය කිරීමට මුලින්ම PIN එකක් සාදන්න.\n(Create a PIN first to switch limits on.)',
+                        ? tr(context, 'එක් දරුවෙකුට දිනකට සෙල්ලම් කළ හැකි කාලය තෝරන්න.', ta: 'ஒரு குழந்தைக்கு ஒரு நாளைக்கு விளையாடும் நேரத்தைத் தேர்ந்தெடுக்கவும்.', en: 'Select the daily play time limit for each child.')
+                        : tr(context, 'සීමා සක්‍රීය කිරීමට මුලින්ම PIN එකක් සාදන්න.', ta: 'வரம்புகளை இயக்க முதலில் ஒரு PIN ஐ உருவாக்கவும்.', en: 'Create a PIN first to switch limits on.'),
                     style: TextStyle(
                       fontSize: 13,
                       height: 1.35,
@@ -212,15 +213,15 @@ class _PinCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  hasPin ? 'PIN එක සකසා ඇත' : 'PIN එකක් සාදන්න',
+                  hasPin ? tr(context, 'PIN එක සකසා ඇත', ta: 'PIN அமைக்கப்பட்டுள்ளது', en: 'PIN is set') : tr(context, 'PIN එකක් සාදන්න', ta: 'PIN ஐ உருவாக்கவும்', en: 'Create a PIN'),
                   style: const TextStyle(
                       fontSize: 16, fontWeight: FontWeight.w800, color: _ink),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   hasPin
-                      ? 'අගුළු ඇරීමට මෙම PIN එක භාවිතා වේ.'
-                      : 'සීමාව ඉවරවුණු විට අගුළු ඇරීමට.',
+                      ? tr(context, 'අගුළු ඇරීමට මෙම PIN එක භාවිතා වේ.', ta: 'திறக்க இந்த PIN பயன்படுத்தப்படும்.', en: 'This PIN will be used to unlock.')
+                      : tr(context, 'සීමාව ඉවරවුණු විට අගුළු ඇරීමට.', ta: 'வரம்பு முடியும் போது திறக்க.', en: 'To unlock when the limit is reached.'),
                   style: const TextStyle(
                       fontSize: 12.5, fontWeight: FontWeight.w600, color: _inkSoft),
                 ),
@@ -238,7 +239,7 @@ class _PinCard extends StatelessWidget {
                   RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
             ),
             child: Text(
-              hasPin ? 'වෙනස් කරන්න' : 'සාදන්න',
+              hasPin ? tr(context, 'වෙනස් කරන්න', ta: 'மாற்று', en: 'Change') : tr(context, 'සාදන්න', ta: 'உருவாக்கு', en: 'Create'),
               style: const TextStyle(fontWeight: FontWeight.w800),
             ),
           ),
@@ -310,7 +311,7 @@ class _ChildLimitCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'දිනකට කාලය (Daily limit)',
+                    tr(context, 'දිනකට කාලය', ta: 'தினசரி வரம்பு', en: 'Daily limit'),
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w700,
@@ -323,7 +324,7 @@ class _ChildLimitCard extends StatelessWidget {
                     children: [
                       for (final m in kScreenTimeLimitOptions)
                         ChoiceChip(
-                          label: Text('මිනිත්තු $m'),
+                          label: Text(tr(context, '$m මිනිත්තු', ta: '$m நிமிடங்கள்', en: '$m mins')),
                           labelStyle: TextStyle(
                             fontWeight: FontWeight.w800,
                             color: limitMinutes == m ? Colors.white : _ink,
@@ -364,8 +365,8 @@ class _EmptyCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: _primary.withValues(alpha: 0.18), width: 1.5),
       ),
-      child: const Text(
-        'දරුවන් නොමැත. (No children yet.)',
+      child: Text(
+        tr(context, 'දරුවන් නොමැත.', ta: 'குழந்தைகள் யாரும் இல்லை.', en: 'No children yet.'),
         textAlign: TextAlign.center,
         style: TextStyle(color: _inkSoft, fontWeight: FontWeight.w600),
       ),
@@ -455,20 +456,20 @@ class _PinCaptureScreenState extends ConsumerState<_PinCaptureScreen> {
     switch (_step) {
       case _Step.verifyCurrent:
         return (
-          title: 'වර්තමාන PIN එක',
-          hint: '(Enter your current PIN)',
-          error: _error ? 'වැරදි PIN එකක්. (Wrong PIN.)' : null,
+          title: tr(context, 'වර්තමාන PIN එක', ta: 'தற்போதைய PIN', en: 'Current PIN'),
+          hint: tr(context, '(වර්තමාන PIN එක ඇතුළත් කරන්න)', ta: '(தற்போதைய PIN ஐ உள்ளிடவும்)', en: '(Enter your current PIN)'),
+          error: _error ? tr(context, 'වැරදි PIN එකක්.', ta: 'தவறான PIN.', en: 'Wrong PIN.') : null,
         );
       case _Step.enterNew:
         return (
-          title: 'නව PIN එකක් සාදන්න',
-          hint: '(Create a new 4-digit PIN)',
-          error: _error ? 'PIN දෙක නොගැලපුණි. (PINs didn\'t match.)' : null,
+          title: tr(context, 'නව PIN එකක් සාදන්න', ta: 'புதிய PIN ஐ உருவாக்கவும்', en: 'Create a new PIN'),
+          hint: tr(context, '(ඉලක්කම් 4ක නව PIN එකක් සාදන්න)', ta: '(புதிய 4 இலக்க PIN ஐ உருவாக்கவும்)', en: '(Create a new 4-digit PIN)'),
+          error: _error ? tr(context, 'PIN දෙක නොගැලපුණි.', ta: 'PINகள் பொருந்தவில்லை.', en: 'PINs didn\'t match.') : null,
         );
       case _Step.confirmNew:
         return (
-          title: 'PIN එක නැවත ඇතුළු කරන්න',
-          hint: '(Re-enter the new PIN)',
+          title: tr(context, 'PIN එක නැවත ඇතුළු කරන්න', ta: 'PIN ஐ மீண்டும் உள்ளிடவும்', en: 'Re-enter PIN'),
+          hint: tr(context, '(නව PIN එක නැවත ඇතුළත් කරන්න)', ta: '(புதிய PIN ஐ மீண்டும் உள்ளிடவும்)', en: '(Re-enter the new PIN)'),
           error: null,
         );
     }

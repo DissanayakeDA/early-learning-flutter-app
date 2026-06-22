@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
-
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/chat_room.dart';
@@ -49,7 +47,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       } else {
         if (_pinnedGroupIds.length >= 3) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(AppLocalizations.of(context)!.chatPinLimitMsg)),
+            const SnackBar(content: Text('You can only pin up to 3 group chats. • ඔබට Pin කළ හැක්කේ Group 3 ක් පමණි.')),
           );
           return;
         }
@@ -216,9 +214,12 @@ class _ChatListScreenState extends State<ChatListScreen> {
         itemCount: rooms.length,
         itemBuilder: (context, index) {
           final room = rooms[index];
-          final isPrivateNote = room.isPrivateNote;
-          final isReplyRequired = room.requiresReply;
-                
+          final isPrivateNote = room.messages.isNotEmpty && 
+              (room.messages.first.content?.startsWith('🔒 Private Note') ?? false);
+          
+          final isReplyRequired = isPrivateNote && 
+              (room.messages.first.content?.startsWith('🔒 Private Note [RR]') ?? false);
+              
           final int priority = _getRoomPriority(room);
           final bool isPinned = priority > 0;
 
@@ -245,10 +246,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ),
             child: Material(
               color: Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),
-                onTap: () {
-                  Navigator.push(
+                onLongPress: room.isGroup
+                    ? () => _toggleGroupPin(room.id)
+                    : null,
+                onTap: () async {
+                  final shouldRefresh = await Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (_) => ChatRoomScreen(
@@ -256,15 +261,16 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         currentUser: widget.currentUser,
                       ),
                     ),
-                  ).then((_) => _fetchRooms());
+                  );
+                  if (shouldRefresh == true) {
+                    _fetchRooms();
+                  }
                 },
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.all(12.0),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Stack(
-                        clipBehavior: Clip.none,
                         children: [
                           Container(
                             decoration: BoxDecoration(
@@ -277,13 +283,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 ),
                               ],
                             ),
-                            child: isPrivateNote 
-                                ? CircleAvatar(
-                                    radius: 28,
-                                    backgroundColor: const Color(0xFF0284C7).withValues(alpha: 0.1),
-                                    child: const Icon(Icons.lock_person_rounded, color: Color(0xFF0284C7), size: 28),
-                                  )
-                                : getRoomAvatar(room),
+                            child: getRoomAvatar(room),
                           ),
                           if (isPinned)
                             Positioned(
@@ -335,7 +335,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                       border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
                                     ),
                                     child: const Text(
-                                      'Reply Required',
+                                      'Reply?',
                                       style: TextStyle(fontSize: 10, color: Color(0xFFEF4444), fontWeight: FontWeight.bold),
                                     ),
                                   )
@@ -357,12 +357,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             const SizedBox(height: 4),
                             isPrivateNote
                                 ? Text(
-                                    room.messages.isNotEmpty 
-                                        ? room.messages.first.content!
-                                            .replaceAll('\n', ' ')
-                                            .replaceAll('[RR] ', '')
-                                            .replaceAll('[RO] ', '')
-                                        : 'New Private Note',
+                                    room.messages.first.content!
+                                        .replaceAll('\n', ' ')
+                                        .replaceAll('[RR] ', '')
+                                        .replaceAll('[RO] ', ''),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600, fontSize: 13),
@@ -393,17 +391,19 @@ class _ChatListScreenState extends State<ChatListScreen> {
     if (room.isGroup) {
       return _pinnedGroupIds.contains(room.id) ? 1 : 0;
     }
-    
-    if (room.isPrivateNote) {
-      if (room.requiresReply) return 2; // Needs reply
-      if (room.seenAt == null) return 1; // Unread Read-Only Note
-    }
-
     if (room.messages.isEmpty) return 0;
     
     final latestMessage = room.messages.first;
+    final content = latestMessage.content ?? '';
+    
+    bool isPrivateNote = content.startsWith('🔒 Private Note');
+    if (!isPrivateNote) return 0;
+
+    bool isReplyRequired = content.startsWith('🔒 Private Note [RR]');
+    if (isReplyRequired) return 2; // Needs reply
+
     bool isUnread = latestMessage.senderId != widget.currentUser.id && !_readMessageIds.contains(latestMessage.id);
-    if (isUnread) return 1;
+    if (isUnread) return 1; // Unread Read-Only
 
     return 0; // Normal or resolved
   }
@@ -441,9 +441,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
           toolbarHeight: 70,
           backgroundColor: const Color(0xFFF8FAFC),
           foregroundColor: const Color(0xFF0F172A),
-          title: Text(
-            AppLocalizations.of(context)!.chatChatsTab,
-            style: const TextStyle(
+          title: const Text(
+            'Messages',
+            style: TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 28,
               letterSpacing: -0.5,
@@ -488,9 +488,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 unselectedLabelColor: const Color(0xFF64748B),
                 labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-                tabs: [
-                  Tab(text: AppLocalizations.of(context)!.chatInbox),
-                  Tab(text: AppLocalizations.of(context)!.chatGroupsTab),
+                tabs: const [
+                  Tab(text: 'Inbox'),
+                  Tab(text: 'Groups'),
                 ],
               ),
             ),

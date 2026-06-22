@@ -38,27 +38,26 @@ class GradientScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: appBar == null,
+      backgroundColor: Colors.white,
+      extendBodyBehindAppBar: appBar != null,
       appBar: appBar,
       floatingActionButton: floatingActionButton,
       body: Stack(
         fit: StackFit.expand,
         children: [
           Image.asset(
-            backgroundAsset,
+            ImgAssets.backgroundAppBackground,
             fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Color(0xFFFFF8C9), Color(0xFFE4F4FF), Color(0xFFFFE7F0)],
-                ),
+            alignment: Alignment.center,
+          ),
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                top: appBar == null ? 0 : appBar!.preferredSize.height,
               ),
+              child: child,
             ),
           ),
-          Container(color: Colors.black.withOpacity(darkScrim)),
-          SafeArea(child: child),
         ],
       ),
     );
