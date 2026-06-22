@@ -10,6 +10,7 @@ import '../../data/services/chat_service.dart';
 import '../../models/chat_message.dart';
 import '../../models/chat_room.dart';
 import '../widgets/chat_themes.dart';
+import '../widgets/broadcast_message_sheet.dart';
 import 'chat_settings_screen.dart';
 import 'group_info_screen.dart';
 import 'browse_themes_screen.dart';
@@ -44,6 +45,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   StreamSubscription? _messageSub;
   StreamSubscription? _errorSub;
+  StreamSubscription? _messagePinSub;
+  StreamSubscription? _messageUnpinSub;
 
   // New reply & assignment fields
   ChatMessage? _replyingTo;
@@ -307,6 +310,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           _loading = false;
         });
 
+        if (messages.isNotEmpty) {
+          final firstMessage = messages.first;
+          final content = firstMessage.content ?? '';
+          if (!widget.chatRoom.isGroup && content.startsWith('🔒 Private Note') && firstMessage.senderId != widget.currentUser.id) {
+            _markPrivateNoteAsRead(firstMessage.id);
+          }
+        }
+
         if (widget.highlightMessageId != null) {
           _scrollToAndHighlightMessage(widget.highlightMessageId!);
         } else {
@@ -328,6 +339,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               _messages.add(message);
             });
             _scrollToBottom();
+            
+            if (!widget.chatRoom.isGroup && (message.content ?? '').startsWith('🔒 Private Note') && message.senderId != widget.currentUser.id) {
+              _markPrivateNoteAsRead(message.id);
+            }
           }
         }
       });
@@ -344,6 +359,45 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         }
       });
 
+      // 6. Listen for pin events
+      _messagePinSub = _chatService.onMessagePinned.listen((pinnedMsg) {
+        if (pinnedMsg.chatRoomId == widget.chatRoom.id && mounted) {
+          setState(() {
+            final idx = _messages.indexWhere((m) => m.id == pinnedMsg.id);
+            if (idx != -1) {
+              _messages[idx] = pinnedMsg;
+            }
+          });
+        }
+      });
+
+      _messageUnpinSub = _chatService.onMessageUnpinned.listen((unpinnedMsgId) {
+        if (mounted) {
+          setState(() {
+            final idx = _messages.indexWhere((m) => m.id == unpinnedMsgId);
+            if (idx != -1) {
+              final oldMsg = _messages[idx];
+              _messages[idx] = ChatMessage(
+                id: oldMsg.id,
+                chatRoomId: oldMsg.chatRoomId,
+                senderId: oldMsg.senderId,
+                content: oldMsg.content,
+                messageType: oldMsg.messageType,
+                mediaUrl: oldMsg.mediaUrl,
+                createdAt: oldMsg.createdAt,
+                sender: oldMsg.sender,
+                parentMessageId: oldMsg.parentMessageId,
+                assignedUserId: oldMsg.assignedUserId,
+                parentMessage: oldMsg.parentMessage,
+                assignedUser: oldMsg.assignedUser,
+                isPinned: false,
+                pinnedUntil: null,
+              );
+            }
+          });
+        }
+      });
+
     } catch (e) {
       if (mounted) {
         setState(() => _loading = false);
@@ -351,6 +405,15 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           SnackBar(content: Text('Error: $e')),
         );
       }
+    }
+  }
+
+  Future<void> _markPrivateNoteAsRead(String messageId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final readList = (prefs.getStringList('read_private_notes') ?? []).toSet();
+    if (!readList.contains(messageId)) {
+      readList.add(messageId);
+      await prefs.setStringList('read_private_notes', readList.toList());
     }
   }
 
@@ -646,6 +709,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         backgroundColor: _currentTheme.appBarColor,
         foregroundColor: Colors.white,
         actions: [
+          if (widget.chatRoom.isGroup && (widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN'))
+            IconButton(
+              icon: const Icon(Icons.edit_note_rounded),
+              tooltip: 'Private Note',
+              onPressed: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => BroadcastMessageSheet(
+                    chatService: _chatService,
+                    chatRoom: widget.chatRoom,
+                    currentUser: widget.currentUser,
+                  ),
+                );
+              },
+            ),
           PopupMenuButton<String>(
             onSelected: (value) async {
               if (value == 'info') {
@@ -689,7 +769,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               Expanded(
                 child: _loading
                     ? const Center(child: CircularProgressIndicator(color: Color(0xFF38BDF8)))
-                    : ListView.builder(
+                    : Column(
+                        children: [
+                          _buildPinnedMessagesBanner(),
+                          Expanded(
+                            child: ListView.builder(
                         controller: _scrollController,
                         padding: const EdgeInsets.all(16),
                         itemCount: _messages.length,
@@ -711,23 +795,27 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             }
                           }
 
-                          final itemWidget = Dismissible(
-                            key: ValueKey(msg.id),
-                            direction: DismissDirection.startToEnd,
-                            background: Container(
-                              alignment: Alignment.centerLeft,
-                              padding: const EdgeInsets.only(left: 16.0),
-                              child: const Icon(Icons.reply_rounded, color: Color(0xFF38BDF8), size: 24),
-                            ),
-                            confirmDismiss: (direction) async {
-                              setState(() {
-                                _replyingTo = msg;
-                                _assignedAdmin = null;
-                              });
-                              return false; // Stay in list
-                            },
-                            child: bubbleWidget,
-                          );
+                          final bool canReply = widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT' || _requiresParentReply();
+
+                          final itemWidget = canReply
+                              ? Dismissible(
+                                  key: ValueKey(msg.id),
+                                  direction: DismissDirection.startToEnd,
+                                  background: Container(
+                                    alignment: Alignment.centerLeft,
+                                    padding: const EdgeInsets.only(left: 16.0),
+                                    child: const Icon(Icons.reply_rounded, color: Color(0xFF38BDF8), size: 24),
+                                  ),
+                                  confirmDismiss: (direction) async {
+                                    setState(() {
+                                      _replyingTo = msg;
+                                      _assignedAdmin = null;
+                                    });
+                                    return false; // Stay in list
+                                  },
+                                  child: bubbleWidget,
+                                )
+                              : bubbleWidget;
 
                           if (showDateSeparator) {
                             return Column(
@@ -742,6 +830,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           return itemWidget;
                         },
                       ),
+                    ),
+                  ],
+                ),
               ),
               if (_uploading) const LinearProgressIndicator(color: Color(0xFF38BDF8)),
               _buildMentionSuggestions(),
@@ -778,22 +869,49 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: Container(
-        key: bubbleKey,
-        margin: const EdgeInsets.symmetric(vertical: 4),
+      child: GestureDetector(
+        onLongPress: () {
+          final isStaff = widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN';
+          if (isStaff && widget.chatRoom.isGroup) {
+            _showPinOptions(msg);
+          }
+        },
+        child: Container(
+          key: bubbleKey,
+          margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.75,
         ),
         decoration: BoxDecoration(
-          color: bubbleColor,
-          gradient: bubbleGradient,
-          border: isHighlighted ? Border.all(color: Colors.amber, width: 2) : null,
+          color: bubbleColor ?? (isMe ? null : _currentTheme.receiverBubbleColor),
+          gradient: bubbleGradient ?? (isMe && !isHighlighted
+              ? LinearGradient(
+                  colors: _currentTheme.senderBubbleGradient,
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                )
+              : null),
+          border: isHighlighted ? Border.all(color: Colors.amber, width: 2) : Border.all(color: Colors.white.withValues(alpha: 0.1), width: 0.5),
+          boxShadow: [
+            if (!isHighlighted) ...[
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 8,
+                offset: Offset(isMe ? -2 : 2, 4),
+              ),
+              BoxShadow(
+                color: Colors.white.withValues(alpha: isMe ? 0.2 : 0.05),
+                blurRadius: 4,
+                offset: Offset(isMe ? 1 : -1, -1),
+              ),
+            ]
+          ],
           borderRadius: BorderRadius.only(
-            topLeft: const Radius.circular(16),
-            topRight: const Radius.circular(16),
-            bottomLeft: Radius.circular(isMe ? 16 : 0),
-            bottomRight: Radius.circular(isMe ? 0 : 16),
+            topLeft: const Radius.circular(20),
+            topRight: const Radius.circular(20),
+            bottomLeft: Radius.circular(isMe ? 20 : 4),
+            bottomRight: Radius.circular(isMe ? 4 : 20),
           ),
         ),
         child: Column(
@@ -926,7 +1044,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               ),
             if (msg.messageType == 'TEXT' && msg.content != null && msg.content!.isNotEmpty)
               Text(
-                msg.content!,
+                msg.content!.replaceAll('[RR] ', '').replaceAll('[RO] ', ''),
                 style: TextStyle(fontSize: _textSize, color: textColor),
               ),
             if (msg.assignedUser != null)
@@ -962,6 +1080,113 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   fontSize: (_textSize - 6 < 8.0) ? 8.0 : _textSize - 6,
                   color: timeColor,
                 ),
+              ),
+            ),
+          ],
+        ),
+      ),
+      ),
+    );
+  }
+
+  void _showPinOptions(ChatMessage msg) {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              ListTile(
+                leading: Icon(
+                  msg.isPinned ? Icons.push_pin_outlined : Icons.push_pin,
+                  color: const Color(0xFF0D8B6F),
+                ),
+                title: Text(msg.isPinned ? 'Unpin Message' : 'Pin Message'),
+                onTap: () async {
+                  Navigator.pop(context);
+                  try {
+                    final updated = await _chatService.togglePinMessage(widget.chatRoom.id, msg.id);
+                    setState(() {
+                      final idx = _messages.indexWhere((m) => m.id == msg.id);
+                      if (idx != -1) _messages[idx] = updated;
+                    });
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Error: $e')),
+                      );
+                    }
+                  }
+                },
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPinnedMessagesBanner() {
+    final pinnedMsgs = _messages.where((m) => m.isPinned).toList();
+    if (pinnedMsgs.isEmpty) return const SizedBox.shrink();
+    
+    // Check expiration (pinnedUntil)
+    final activePins = pinnedMsgs.where((m) {
+      if (m.pinnedUntil == null) return true;
+      return m.pinnedUntil!.isAfter(DateTime.now());
+    }).toList();
+
+    if (activePins.isEmpty) return const SizedBox.shrink();
+
+    // Show latest active pin
+    final latestPin = activePins.last;
+
+    return GestureDetector(
+      onTap: () => _scrollToAndHighlightMessage(latestPin.id),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFEF3C7),
+          border: const Border(bottom: BorderSide(color: Color(0xFFFDE68A))),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.05),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.push_pin, color: Color(0xFFD97706), size: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Pinned Message',
+                    style: TextStyle(
+                      color: Color(0xFFD97706),
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  Text(
+                    latestPin.content ?? 'Attachment',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: Color(0xFF92400E),
+                      fontSize: 14,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
@@ -1110,34 +1335,107 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     );
   }
 
+  bool _requiresParentReply() {
+    if (widget.chatRoom.isGroup || widget.currentUser.role != 'PARENT') return false;
+
+    // Messages are sorted newest at the end
+    for (int i = _messages.length - 1; i >= 0; i--) {
+      final msg = _messages[i];
+      if (msg.senderId == widget.currentUser.id) {
+        // Parent replied!
+        return false;
+      }
+      
+      final content = msg.content ?? '';
+      if (content.startsWith('🔒 Private Note [RR]')) {
+        return true;
+      }
+      if (content.startsWith('🔒 Private Note [RO]') || content.startsWith('🔒 Private Note from')) {
+        return false;
+      }
+    }
+    return false;
+  }
+
   Widget _buildInputBar() {
+    if (!widget.chatRoom.isGroup && widget.currentUser.role == 'PARENT' && !_requiresParentReply()) {
+      return Container(
+        color: Colors.transparent,
+        padding: EdgeInsets.only(
+          left: 12,
+          right: 12,
+          bottom: MediaQuery.of(context).padding.bottom + 20,
+          top: 12,
+        ),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            color: _currentTheme.appBarColor.withValues(alpha: 0.8),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+          ),
+          child: const Text(
+            '🔒 You can only read Private Notes.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Colors.white70,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+      );
+    }
+
     return Container(
-      color: _currentTheme.appBarColor,
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-      child: SafeArea(
+      color: Colors.transparent,
+      padding: EdgeInsets.only(
+        left: 12,
+        right: 12,
+        bottom: MediaQuery.of(context).padding.bottom + 12,
+        top: 8,
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: _currentTheme.appBarColor,
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.2),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+            BoxShadow(
+              color: Colors.white.withValues(alpha: 0.1),
+              blurRadius: 2,
+              offset: const Offset(0, -1),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
         child: Row(
           children: [
-            IconButton(
-              icon: const Icon(Icons.attach_file, color: Color(0xFF38BDF8)),
-              onPressed: _uploading ? null : _pickAndUploadDocument,
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: IconButton(
+                icon: const Icon(Icons.attach_file, color: Color(0xFF38BDF8)),
+                onPressed: _uploading ? null : _pickAndUploadDocument,
+              ),
             ),
+            const SizedBox(width: 8),
             Expanded(
               child: TextField(
                 controller: _textController,
                 style: TextStyle(color: Colors.white, fontSize: _textSize),
                 decoration: InputDecoration(
-                  hintText: 'Type a message...',
+                  hintText: 'Message...',
                   hintStyle: TextStyle(color: Colors.white60, fontSize: _textSize),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(24),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: _currentTheme.backgroundColor,
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 8,
-                  ),
+                  border: InputBorder.none,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
                   suffixIcon: IconButton(
                     icon: const Icon(Icons.camera_alt, color: Color(0xFF38BDF8)),
                     onPressed: _uploading ? null : _pickAndUploadMedia,
@@ -1149,11 +1447,25 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 },
               ),
             ),
-            const SizedBox(width: 8),
-            CircleAvatar(
-              backgroundColor: const Color(0xFF38BDF8),
+            const SizedBox(width: 4),
+            Container(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF38BDF8), Color(0xFF0284C7)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF38BDF8).withValues(alpha: 0.4),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
               child: IconButton(
-                icon: const Icon(Icons.send, color: Colors.white),
+                icon: const Icon(Icons.send_rounded, color: Colors.white),
                 onPressed: () => _sendMessage(content: _textController.text),
               ),
             ),
@@ -1167,6 +1479,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   void dispose() {
     _messageSub?.cancel();
     _errorSub?.cancel();
+    _messagePinSub?.cancel();
+    _messageUnpinSub?.cancel();
     _chatService.leaveRoom(widget.chatRoom.id);
     _chatService.dispose();
     _textController.dispose();

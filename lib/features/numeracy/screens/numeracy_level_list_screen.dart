@@ -41,6 +41,15 @@ const List<LocalizedText> _kLevelTitles = [
 
 const List<String> _kLevelEmojis = ['🌸', '🐦', '🍪', '🍎', '🐘', '🐱'];
 
+const List<String> _kLevelImages = [
+  'assets/images/icons/activity/flower-count.png',
+  'assets/images/icons/activity/bird.png',
+  'assets/images/icons/activity/biscuits.png',
+  'assets/images/icons/activity/fruit-veg.png',
+  'assets/images/icons/activity/big-small.png',
+  'assets/images/icons/activity/cat.png',
+];
+
 const List<Color> _kLevelColors = [
   Color(0xFFFF6B6B),
   Color(0xFFFFAA00),
@@ -88,6 +97,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
   List<String> get _titles => [for (final i in _shown) _kLevelTitles[i].current];
   List<String> get _emojis => [for (final i in _shown) _kLevelEmojis[i]];
   List<Color> get _colors => [for (final i in _shown) _kLevelColors[i]];
+  List<String> get _images => [for (final i in _shown) _kLevelImages[i]];
   Widget Function() _builderAt(int i) => _sceneBuilders[_shown[i]];
 
   @override
@@ -195,6 +205,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
     final titles = _titles;
     final emojis = _emojis;
     final colors = _colors;
+    final images = _images;
     final levels = List.generate(slugs.length, (i) {
       final slug = slugs[i];
       final p = _progress.cast<MathLevelProgress?>().firstWhere(
@@ -218,6 +229,7 @@ class _NumeracyLevelListScreenState extends State<NumeracyLevelListScreen> {
         id: i + 1,
         title: titles[i],
         emoji: emojis[i],
+        imageAsset: images[i],
         color: colors[i],
         completed: p?.completed ?? false,
         unlocked: isUnlocked,

@@ -593,6 +593,7 @@ class _FeelingsCardState extends State<_FeelingsCard>
       child: ScaleTransition(
         scale: _pressCtrl,
         child: Container(
+          clipBehavior: Clip.none,
           decoration: BoxDecoration(
             color: d.color,
             borderRadius: BorderRadius.circular(24),
@@ -607,6 +608,7 @@ class _FeelingsCardState extends State<_FeelingsCard>
             ],
           ),
           child: Stack(
+            clipBehavior: Clip.none,
             children: [
               Column(
                 children: [
@@ -630,10 +632,9 @@ class _FeelingsCardState extends State<_FeelingsCard>
                           : null,
                     ),
                   ),
-                  // Title only.
                   Padding(
                     padding: const EdgeInsets.only(
-                        left: 10, right: 10, bottom: 12),
+                        left: 10, right: 10, bottom: 10),
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       child: Text(
@@ -642,7 +643,7 @@ class _FeelingsCardState extends State<_FeelingsCard>
                         softWrap: false,
                         style: const TextStyle(
                           color: Colors.white,
-                          fontSize: 16,
+                          fontSize: 14,
                           fontWeight: FontWeight.w700,
                           height: 1.1,
                         ),
@@ -651,7 +652,6 @@ class _FeelingsCardState extends State<_FeelingsCard>
                   ),
                 ],
               ),
-              // Completed heart badge.
               if (widget.completed)
                 Positioned(
                   top: -2,

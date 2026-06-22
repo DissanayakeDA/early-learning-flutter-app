@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
@@ -20,11 +21,40 @@ class _ChatListScreenState extends State<ChatListScreen> {
   final _chatService = ChatService();
   List<ChatRoom> _rooms = [];
   bool _loading = true;
+  Set<String> _readMessageIds = {};
+  List<String> _pinnedGroupIds = [];
 
   @override
   void initState() {
     super.initState();
+    _loadReadMessageIds();
     _fetchRooms();
+  }
+
+  Future<void> _loadReadMessageIds() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      _readMessageIds = (prefs.getStringList('read_private_notes') ?? []).toSet();
+      _pinnedGroupIds = prefs.getStringList('pinned_groups') ?? [];
+    });
+  }
+
+  Future<void> _toggleGroupPin(String groupId) async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      if (_pinnedGroupIds.contains(groupId)) {
+        _pinnedGroupIds.remove(groupId);
+      } else {
+        if (_pinnedGroupIds.length >= 3) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('You can only pin up to 3 group chats. • ඔබට Pin කළ හැක්කේ Group 3 ක් පමණි.')),
+          );
+          return;
+        }
+        _pinnedGroupIds.add(groupId);
+      }
+    });
+    await prefs.setStringList('pinned_groups', _pinnedGroupIds);
   }
 
   Future<void> _fetchRooms() async {
@@ -184,60 +214,286 @@ class _ChatListScreenState extends State<ChatListScreen> {
         itemCount: rooms.length,
         itemBuilder: (context, index) {
           final room = rooms[index];
-          return ListTile(
-            leading: getRoomAvatar(room),
-            title: Text(
-              getRoomDisplayName(room),
-              style: const TextStyle(fontWeight: FontWeight.bold),
+          final isPrivateNote = room.messages.isNotEmpty && 
+              (room.messages.first.content?.startsWith('🔒 Private Note') ?? false);
+          
+          final isReplyRequired = isPrivateNote && 
+              (room.messages.first.content?.startsWith('🔒 Private Note [RR]') ?? false);
+              
+          final int priority = _getRoomPriority(room);
+          final bool isPinned = priority > 0;
+
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: isPrivateNote ? const Color(0xFFF0F9FF) : Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.05),
+                  blurRadius: 15,
+                  offset: const Offset(0, 5),
+                ),
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.02),
+                  blurRadius: 5,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+              border: isPrivateNote
+                  ? Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3), width: 1.5)
+                  : Border.all(color: Colors.white, width: 1.5),
             ),
-            subtitle: getRoomSubtitle(room) != null
-                ? Text(
-                    getRoomSubtitle(room)!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  )
-                : null,
-            onTap: () async {
-              final shouldRefresh = await Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ChatRoomScreen(
-                    chatRoom: room,
-                    currentUser: widget.currentUser,
+            child: Material(
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(20),
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onLongPress: room.isGroup
+                    ? () => _toggleGroupPin(room.id)
+                    : null,
+                onTap: () async {
+                  final shouldRefresh = await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ChatRoomScreen(
+                        chatRoom: room,
+                        currentUser: widget.currentUser,
+                      ),
+                    ),
+                  );
+                  if (shouldRefresh == true) {
+                    _fetchRooms();
+                  }
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(12.0),
+                  child: Row(
+                    children: [
+                      Stack(
+                        children: [
+                          Container(
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.1),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: getRoomAvatar(room),
+                          ),
+                          if (isPinned)
+                            Positioned(
+                              top: -2,
+                              right: -2,
+                              child: Container(
+                                padding: const EdgeInsets.all(2),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(alpha: 0.2),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(Icons.push_pin_rounded, color: Colors.white, size: 12),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    getRoomDisplayName(room),
+                                    style: const TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 16,
+                                      color: Color(0xFF1E293B),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                                if (isReplyRequired)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFEF4444).withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: const Color(0xFFEF4444).withValues(alpha: 0.3)),
+                                    ),
+                                    child: const Text(
+                                      'Reply?',
+                                      style: TextStyle(fontSize: 10, color: Color(0xFFEF4444), fontWeight: FontWeight.bold),
+                                    ),
+                                  )
+                                else if (isPrivateNote)
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF0284C7).withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(12),
+                                      border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3)),
+                                    ),
+                                    child: const Text(
+                                      'Note',
+                                      style: TextStyle(fontSize: 10, color: Color(0xFF0284C7), fontWeight: FontWeight.bold),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            isPrivateNote
+                                ? Text(
+                                    room.messages.first.content!
+                                        .replaceAll('\n', ' ')
+                                        .replaceAll('[RR] ', '')
+                                        .replaceAll('[RO] ', ''),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600, fontSize: 13),
+                                  )
+                                : getRoomSubtitle(room) != null
+                                    ? Text(
+                                        getRoomSubtitle(room)!,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                                      )
+                                    : const SizedBox.shrink(),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              );
-              if (shouldRefresh == true) {
-                _fetchRooms();
-              }
-            },
+              ),
+            ),
           );
         },
       ),
     );
   }
 
+  int _getRoomPriority(ChatRoom room) {
+    if (room.isGroup) {
+      return _pinnedGroupIds.contains(room.id) ? 1 : 0;
+    }
+    if (room.messages.isEmpty) return 0;
+    
+    final latestMessage = room.messages.first;
+    final content = latestMessage.content ?? '';
+    
+    bool isPrivateNote = content.startsWith('🔒 Private Note');
+    if (!isPrivateNote) return 0;
+
+    bool isReplyRequired = content.startsWith('🔒 Private Note [RR]');
+    if (isReplyRequired) return 2; // Needs reply
+
+    bool isUnread = latestMessage.senderId != widget.currentUser.id && !_readMessageIds.contains(latestMessage.id);
+    if (isUnread) return 1; // Unread Read-Only
+
+    return 0; // Normal or resolved
+  }
+
   @override
   Widget build(BuildContext context) {
     final inboxRooms = _rooms.where((r) => !r.isGroup).toList();
+    
+    // Sort inbox rooms by priority then by updatedAt
+    inboxRooms.sort((a, b) {
+      int priorityA = _getRoomPriority(a);
+      int priorityB = _getRoomPriority(b);
+      if (priorityA != priorityB) {
+        return priorityB.compareTo(priorityA); // Highest priority first
+      }
+      return b.updatedAt.compareTo(a.updatedAt);
+    });
+
     final groupRooms = _rooms.where((r) => r.isGroup).toList();
+    groupRooms.sort((a, b) {
+      int priorityA = _getRoomPriority(a);
+      int priorityB = _getRoomPriority(b);
+      if (priorityA != priorityB) {
+        return priorityB.compareTo(priorityA);
+      }
+      return b.updatedAt.compareTo(a.updatedAt);
+    });
 
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        backgroundColor: const Color(0xFFF8FAFC),
         appBar: AppBar(
-          title: const Text('Chats', style: TextStyle(fontWeight: FontWeight.bold)),
-          backgroundColor: const Color(0xFF0D8B6F),
-          foregroundColor: Colors.white,
-          bottom: const TabBar(
-            indicatorColor: Colors.white,
-            indicatorWeight: 3.0,
-            labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-            unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal, fontSize: 16),
-            tabs: [
-              Tab(text: 'Inbox'),
-              Tab(text: 'Groups'),
-            ],
+          elevation: 0,
+          toolbarHeight: 70,
+          backgroundColor: const Color(0xFFF8FAFC),
+          foregroundColor: const Color(0xFF0F172A),
+          title: const Text(
+            'Messages',
+            style: TextStyle(
+              fontWeight: FontWeight.w800,
+              fontSize: 28,
+              letterSpacing: -0.5,
+            ),
+          ),
+          bottom: PreferredSize(
+            preferredSize: const Size.fromHeight(60),
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.04),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.02),
+                    blurRadius: 4,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: TabBar(
+                dividerColor: Colors.transparent,
+                indicatorSize: TabBarIndicatorSize.tab,
+                indicator: BoxDecoration(
+                  borderRadius: BorderRadius.circular(25),
+                  color: const Color(0xFF0D8B6F),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0D8B6F).withValues(alpha: 0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+                ),
+                labelColor: Colors.white,
+                unselectedLabelColor: const Color(0xFF64748B),
+                labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                tabs: const [
+                  Tab(text: 'Inbox'),
+                  Tab(text: 'Groups'),
+                ],
+              ),
+            ),
           ),
         ),
         body: _loading
@@ -250,10 +506,23 @@ class _ChatListScreenState extends State<ChatListScreen> {
               ),
         floatingActionButton: widget.currentUser.role == 'PARENT'
             ? null
-            : FloatingActionButton(
-                backgroundColor: const Color(0xFFFF8F00),
-                child: const Icon(Icons.add, color: Colors.white),
-                onPressed: _showNewChatMenu,
+            : Container(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFF8F00).withValues(alpha: 0.4),
+                      blurRadius: 15,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: FloatingActionButton(
+                  backgroundColor: const Color(0xFFFF8F00),
+                  elevation: 0,
+                  child: const Icon(Icons.add, color: Colors.white, size: 28),
+                  onPressed: _showNewChatMenu,
+                ),
               ),
       ),
     );
