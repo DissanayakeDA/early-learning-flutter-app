@@ -14,7 +14,7 @@ import '../widgets/broadcast_message_sheet.dart';
 import 'chat_settings_screen.dart';
 import 'group_info_screen.dart';
 import 'browse_themes_screen.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   const ChatRoomScreen({

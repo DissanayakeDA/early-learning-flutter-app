@@ -3,7 +3,7 @@ import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/notification.dart';
 import 'chat_room_screen.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 class NotificationsScreen extends StatefulWidget {
   final AuthUser currentUser;

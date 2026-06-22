@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 class CreateGroupScreen extends StatefulWidget {
   const CreateGroupScreen({super.key, required this.currentUser});
