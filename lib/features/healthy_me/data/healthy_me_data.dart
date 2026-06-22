@@ -2794,6 +2794,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, අනතුරක් නැතිව කහ ඉරි උඩින් පාර පැනපු පැන්ඩා පැටියාගේ කතන්දරය අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Zebra Crossing and Panda Cub 🐼',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the panda cub who crossed the road safely on the zebra crossing?',
+            'pages': [
+              {
+                'text': 'Little panda cub went to the city with his mother in the afternoon to buy tasty buns.'
+              },
+              {
+                'text': 'Seeing the shop on the other side of the road, the panda cub let go of his mother\'s hand and tried to cross the road.'
+              },
+              {
+                'text': 'Mother held panda and said, "Son, you must only cross the busy road on the zebra crossing."'
+              },
+              {
+                'text': 'Both went to the zebra crossing, and crossed safely after the vehicles stopped. Now the panda cub is eating buns happily.'
+              },
+              {
+                'text': 'What should we use to cross the road safely without any danger?',
+                'choices': [
+                  {
+                    'text': 'Run across the middle of the road when vehicles are coming 🏃',
+                    'feedback': 'No sweetheart, running across the middle of the road when vehicles are coming is very dangerous.'
+                  },
+                  {
+                    'text': 'Cross only on the zebra crossing 🦓',
+                    'feedback': 'Exactly right! You must always cross the road only on the zebra crossing.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: கறுப்பு வெள்ளை கோடுகளும் பாண்டா குட்டியும் 🐼',
+            'voicePrompt': 'தங்கம், ஆபத்து இல்லாமல் கறுப்பு வெள்ளை கோடுகள் மூலம் பாதையைக் கடந்த பாண்டா குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன பாண்டா குட்டி தன் அம்மாவுடன் மாலையில் நகரத்திற்கு சுவையான பன்கள் வாங்கச் சென்றது.'
+              },
+              {
+                'text': 'பாதையின் மறுபுறத்தில் கடை இருப்பதைப் பார்த்து, பாண்டா குட்டி அம்மாவின் கையை விட்டுவிட்டு பாதையைக் கடக்க முயன்றது.'
+              },
+              {
+                'text': 'அம்மா பாண்டாவைத் தடுத்து, "மகனே, வாகனங்கள் வேகமாகச் செல்லும் பாதையில் நாம் கறுப்பு வெள்ளை கோடுகள் (வரிக்குதிரை கடவை) வழியாக மட்டுமே கடக்க வேண்டும்" என்று கூறினார்.'
+              },
+              {
+                'text': 'இருவரும் கறுப்பு வெள்ளை கோடுகளுக்குச் சென்று, வாகனங்கள் நின்ற பிறகு பாதுகாப்பாகப் பாதையைக் கடந்தனர். இப்போது பாண்டா குட்டி மகிழ்ச்சியுடன் பன் சாப்பிடுகிறது.'
+              },
+              {
+                'text': 'ஆபத்து இல்லாமல் பாதுகாப்பாகப் பாதையைக் கடக்க நாம் எதைப் பயன்படுத்த வேண்டும்?',
+                'choices': [
+                  {
+                    'text': 'வாகனங்கள் வரும்போது பாதையின் நடுவே ஓடுவது 🏃',
+                    'feedback': 'இல்லை தங்கம், வாகனங்கள் வரும்போது பாதையின் நடுவே ஓடுவது மிகவும் ஆபத்தானது.'
+                  },
+                  {
+                    'text': 'கறுப்பு வெள்ளை கோடுகள் வழியாக மட்டுமே பாதையைக் கடப்பது 🦓',
+                    'feedback': 'சரியாகச் சொன்னாய்! எப்போதும் கறுப்பு வெள்ளை கோடுகள் வழியாக மட்டுமே பாதையைக் கடக்க வேண்டும்.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐼🏙️',
@@ -2847,6 +2909,68 @@ final List<HealthModule> healthyMeModules = [
         voicePrompt:
             'පැටියෝ, නගරයේ පාර පනින්න සංඥා එළි වැටෙනකන් ඉවසගෙන හිටපු හාවා පැටියාගේ කතාව අහමුද?',
         gameData: {
+          'english': {
+            'title': 'Story: Red Light and Bunny Cub 🐰',
+            'voicePrompt': 'Sweetheart, shall we listen to the story of the bunny cub who waited for the traffic lights to turn green before crossing?',
+            'pages': [
+              {
+                'text': 'Little bunny cub was walking in the city with his father.'
+              },
+              {
+                'text': 'When they tried to cross the road, a red light turned on on a tall pole by the side of the road.'
+              },
+              {
+                'text': 'Father said, "Son, when the red light is on for pedestrians we must stop, and we should only go when the green light is on."'
+              },
+              {
+                'text': 'Bunny cub waited patiently for the green light, and then crossed the road safely holding his father\'s hand.'
+              },
+              {
+                'text': 'What is the correct color that should light up on the signal tower for pedestrians to cross the road?',
+                'choices': [
+                  {
+                    'text': 'Green signal for pedestrians 🟢',
+                    'feedback': 'Excellent! After the green light turns on, you should cross safely looking both sides.'
+                  },
+                  {
+                    'text': 'Red signal for pedestrians 🔴',
+                    'feedback': 'No sweetheart, you should never cross the road when the red light is on.'
+                  }
+                ]
+              }
+            ]
+          },
+          'tamil': {
+            'title': 'கதை: சிவப்பு விளக்கும் முயல் குட்டியும் 🐰',
+            'voicePrompt': 'தங்கம், நகரத்தில் பாதையைக் கடக்க சமிஞ்ஞை விளக்குகள் ஒளிரும் வரை பொறுமையாக இருந்த முயல் குட்டியின் கதையைக் கேட்போமா?',
+            'pages': [
+              {
+                'text': 'சின்ன முயல் குட்டி தன் தந்தையுடன் நகரத்தில் நடந்து சென்று கொண்டிருந்தது.'
+              },
+              {
+                'text': 'பாதையைக் கடக்க முயன்றபோது, பாதையோரத்தில் இருந்த பெரிய கம்பத்தில் சிவப்பு விளக்கு எரிந்தது.'
+              },
+              {
+                'text': 'தந்தை கூறினார், "மகனே, பாதசாரிகளுக்குச் சிவப்பு விளக்கு எரியும்போது நாம் நிற்க வேண்டும், பச்சை விளக்கு எரியும்போது மட்டுமே செல்ல வேண்டும்" என்று.'
+              },
+              {
+                'text': 'முயல் குட்டி பச்சை விளக்கு எரியும் வரை பொறுமையாகக் காத்திருந்து, தந்தையின் கையைப் பிடித்துக்கொண்டு பாதுகாப்பாகப் பாதையைக் கடந்தது.'
+              },
+              {
+                'text': 'பாதசாரிகள் பாதையைக் கடக்க சமிஞ்ஞை விளக்கில் எரிய வேண்டிய சரியான நிறம் எது?',
+                'choices': [
+                  {
+                    'text': 'பாதசாரிகளுக்குப் பச்சை விளக்கு எளிர்வது 🟢',
+                    'feedback': 'அருமை! பச்சை விளக்கு எரிந்ததும் இருபுறமும் பார்த்துப் பாதுகாப்பாகக் கடக்க வேண்டும்.'
+                  },
+                  {
+                    'text': 'பாதசாரிகளுக்குச் சிவப்பு விளக்கு ஒளிர்வது 🔴',
+                    'feedback': 'இல்லை தங்கம், சிவப்பு விளக்கு எரியும்போது ஒருபோதும் பாதையைக் கடக்கக் கூடாது.'
+                  }
+                ]
+              }
+            ]
+          },
           'pages': [
             {
               'emoji': '🐰🚶',
@@ -2891,7 +3015,7 @@ final List<HealthModule> healthyMeModules = [
             }
           ]
         },
-      ),
+      )
     ],
   ),
 
