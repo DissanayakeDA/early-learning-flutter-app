@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/chat_room.dart';
@@ -47,7 +49,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       } else {
         if (_pinnedGroupIds.length >= 3) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('You can only pin up to 3 group chats. • ඔබට Pin කළ හැක්කේ Group 3 ක් පමණි.')),
+            SnackBar(content: Text(AppLocalizations.of(context)!.chatPinLimitMsg)),
           );
           return;
         }
@@ -441,9 +443,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
           toolbarHeight: 70,
           backgroundColor: const Color(0xFFF8FAFC),
           foregroundColor: const Color(0xFF0F172A),
-          title: const Text(
-            'Messages',
-            style: TextStyle(
+          title: Text(
+            AppLocalizations.of(context)!.chatChatsTab,
+            style: const TextStyle(
               fontWeight: FontWeight.w800,
               fontSize: 28,
               letterSpacing: -0.5,
@@ -488,9 +490,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 unselectedLabelColor: const Color(0xFF64748B),
                 labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
-                tabs: const [
-                  Tab(text: 'Inbox'),
-                  Tab(text: 'Groups'),
+                tabs: [
+                  Tab(text: AppLocalizations.of(context)!.chatInbox),
+                  Tab(text: AppLocalizations.of(context)!.chatGroupsTab),
                 ],
               ),
             ),

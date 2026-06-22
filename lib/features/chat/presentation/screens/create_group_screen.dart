@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class CreateGroupScreen extends StatefulWidget {
   const CreateGroupScreen({super.key, required this.currentUser});
@@ -96,7 +97,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
         elevation: 0,
         backgroundColor: const Color(0xFFF8FAFC),
         foregroundColor: const Color(0xFF0F172A),
-        title: const Text('Create Group', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 24, letterSpacing: -0.5)),
+        title: Text(AppLocalizations.of(context)!.chatCreateGroup, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 24, letterSpacing: -0.5)),
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D8B6F)))
@@ -124,7 +125,7 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                           TextFormField(
                             controller: _nameController,
                             decoration: InputDecoration(
-                              labelText: 'Group Name',
+                              labelText: AppLocalizations.of(context)!.chatGroupName,
                               labelStyle: const TextStyle(color: Color(0xFF64748B)),
                               border: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(12),
@@ -267,9 +268,9 @@ class _CreateGroupScreenState extends State<CreateGroupScreen> {
                                   width: 24,
                                   child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2),
                                 )
-                              : const Text(
-                                  'Create Group',
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                              : Text(
+                                  AppLocalizations.of(context)!.chatCreateGroup,
+                                  style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                                 ),
                         ),
                       ),

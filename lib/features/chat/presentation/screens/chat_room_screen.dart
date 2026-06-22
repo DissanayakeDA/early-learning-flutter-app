@@ -14,6 +14,7 @@ import '../widgets/broadcast_message_sheet.dart';
 import 'chat_settings_screen.dart';
 import 'group_info_screen.dart';
 import 'browse_themes_screen.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   const ChatRoomScreen({
@@ -712,7 +713,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           if (widget.chatRoom.isGroup && (widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN'))
             IconButton(
               icon: const Icon(Icons.edit_note_rounded),
-              tooltip: 'Private Note',
+              tooltip: AppLocalizations.of(context)!.chatPrivateNote,
               onPressed: () {
                 showModalBottomSheet(
                   context: context,
@@ -752,7 +753,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             },
             itemBuilder: (context) => [
               if (widget.chatRoom.isGroup)
-                const PopupMenuItem(value: 'info', child: Text('Group Info')),
+                PopupMenuItem(value: 'info', child: Text(AppLocalizations.of(context)!.chatGroupInfo)),
               const PopupMenuItem(value: 'themes', child: Text('Themes')),
               const PopupMenuItem(value: 'text_size', child: Text('Text Size')),
               const PopupMenuItem(value: 'settings', child: Text('Settings')),
@@ -1432,7 +1433,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 controller: _textController,
                 style: TextStyle(color: Colors.white, fontSize: _textSize),
                 decoration: InputDecoration(
-                  hintText: 'Message...',
+                  hintText: AppLocalizations.of(context)!.chatTypeMessage,
                   hintStyle: TextStyle(color: Colors.white60, fontSize: _textSize),
                   border: InputBorder.none,
                   contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
