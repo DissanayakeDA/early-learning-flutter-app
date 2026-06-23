@@ -731,30 +731,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
               child: Container(
+                width: 38,
+                height: 38,
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFF59E0B), Color(0xFFD97706)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: const Color(0xFFEF4444), // Modern red border
+                    width: 2.0,
                   ),
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFD97706).withValues(alpha: 0.4),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                    BoxShadow(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      blurRadius: 2,
-                      offset: const Offset(0, -1),
-                    ),
-                  ],
                 ),
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
+                    customBorder: const CircleBorder(),
                     onTap: () {
                       showModalBottomSheet(
                         context: context,
@@ -767,14 +756,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         ),
                       );
                     },
-                    child: const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 12.0),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
+                    child: Center(
+                      child: Stack(
+                        alignment: Alignment.center,
                         children: [
-                          Icon(Icons.edit_note_rounded, color: Colors.white, size: 18),
-                          SizedBox(width: 4),
-                          Text('Note', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                          const Icon(
+                            Icons.chat_bubble_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 2.0),
+                            child: Icon(
+                              Icons.lock_rounded,
+                              color: _currentTheme.appBarColor,
+                              size: 10,
+                            ),
+                          ),
                         ],
                       ),
                     ),
