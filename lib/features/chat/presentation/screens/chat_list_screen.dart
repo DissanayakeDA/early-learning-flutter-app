@@ -412,7 +412,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         currentUser: widget.currentUser,
                       ),
                     ),
-                  ).then((_) => _fetchRooms());
+                  ).then((_) {
+                    _loadReadMessageIds();
+                    _fetchRooms();
+                  });
                 },
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
@@ -512,13 +515,32 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             ),
                             const SizedBox(height: 4),
                             isPrivateNote
-                                ? Text(
-                                    room.messages.isNotEmpty 
-                                        ? _getPrivateNoteSubtitle(room.messages.first.content!)
-                                        : 'New Private Note',
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600, fontSize: 13),
+                                ? Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                          room.messages.isNotEmpty 
+                                              ? _getPrivateNoteSubtitle(room.messages.first.content!)
+                                              : 'New Private Note',
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600, fontSize: 13),
+                                      ),
+                                      if (!room.requiresReply && room.seenAt != null && room.members.any((m) => m.userId == widget.currentUser.id && m.role == 'ADMIN'))
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 2),
+                                          child: Row(
+                                            children: [
+                                              const Icon(Icons.done_all, size: 12, color: Colors.green),
+                                              const SizedBox(width: 4),
+                                              Text(
+                                                'Seen',
+                                                style: const TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                    ],
                                   )
                                 : getRoomSubtitle(room) != null
                                     ? Text(
