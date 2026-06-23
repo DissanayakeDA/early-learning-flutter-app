@@ -25,6 +25,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
   bool _loading = true;
   Set<String> _readMessageIds = {};
   List<String> _pinnedGroupIds = [];
+  int _adminInboxTabIndex = 0; // 0: Received, 1: Sent
+
+  bool get _isAdmin => widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN';
+
 
   @override
   void initState() {
@@ -193,6 +197,109 @@ class _ChatListScreenState extends State<ChatListScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildAdminInbox(List<ChatRoom> inboxRooms) {
+    final sentRooms = inboxRooms.where((r) => r.members.any((m) => m.userId == widget.currentUser.id && m.role == 'ADMIN')).toList();
+    final receivedRooms = inboxRooms.where((r) => !r.members.any((m) => m.userId == widget.currentUser.id && m.role == 'ADMIN')).toList();
+
+    final displayRooms = _adminInboxTabIndex == 0 ? receivedRooms : sentRooms;
+
+    return Column(
+      children: [
+        _build3DToggle(),
+        Expanded(child: _buildChatList(displayRooms)),
+      ],
+    );
+  }
+
+  Widget _build3DToggle() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+      height: 48,
+      decoration: BoxDecoration(
+        color: const Color(0xFFE2E8F0),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.1),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOutBack,
+            alignment: _adminInboxTabIndex == 0 ? Alignment.centerLeft : Alignment.centerRight,
+            child: FractionallySizedBox(
+              widthFactor: 0.5,
+              child: Container(
+                margin: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF38BDF8), Color(0xFF0284C7)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF0284C7).withValues(alpha: 0.4),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
+                    ),
+                    BoxShadow(
+                      color: Colors.white.withValues(alpha: 0.3),
+                      blurRadius: 2,
+                      offset: const Offset(0, -1),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Row(
+            children: [
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _adminInboxTabIndex = 0),
+                  child: Center(
+                    child: Text(
+                      'Received',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: _adminInboxTabIndex == 0 ? Colors.white : const Color(0xFF64748B),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _adminInboxTabIndex = 1),
+                  child: Center(
+                    child: Text(
+                      'Sent',
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14,
+                        color: _adminInboxTabIndex == 1 ? Colors.white : const Color(0xFF64748B),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 
@@ -500,7 +607,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D8B6F)))
             : TabBarView(
                 children: [
-                  _buildChatList(inboxRooms),
+                  _isAdmin ? _buildAdminInbox(inboxRooms) : _buildChatList(inboxRooms),
                   _buildChatList(groupRooms),
                 ],
               ),
