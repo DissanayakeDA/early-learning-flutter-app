@@ -314,5 +314,18 @@ class AppLocalizationsId extends AppLocalizations {
   String get chatNoPinnedGroups => 'No pinned groups';
 
   @override
-  String get chatPinLimitMsg => 'You can pin up to 3 important groups here.';
+  String get chatPinLimitMsg =>
+      'Anda dapat menyematkan hingga 3 grup penting di sini.';
+
+  @override
+  String get chatReceived => 'Diterima';
+
+  @override
+  String get chatSent => 'Terkirim';
+
+  @override
+  String get chatSeen => 'Dilihat';
+
+  @override
+  String get chatNewPrivateNote => 'Catatan Pribadi Baru';
 }

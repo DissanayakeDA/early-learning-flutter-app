@@ -35,5 +35,9 @@
   "chatMarkRead": "Mark as read",
   "chatGroupCreated": "Group created successfully",
   "chatNoPinnedGroups": "No pinned groups",
-  "chatPinLimitMsg": "You can pin up to 3 important groups here."
+  "chatPinLimitMsg": "Anda dapat menyematkan hingga 3 grup penting di sini.",
+  "chatReceived": "Diterima",
+  "chatSent": "Terkirim",
+  "chatSeen": "Dilihat",
+  "chatNewPrivateNote": "Catatan Pribadi Baru"
 }

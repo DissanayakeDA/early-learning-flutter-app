@@ -132,5 +132,9 @@
   "chatMarkRead": "Mark as read",
   "chatGroupCreated": "Group created successfully",
   "chatNoPinnedGroups": "No pinned groups",
-  "chatPinLimitMsg": "You can pin up to 3 important groups here."
+  "chatPinLimitMsg": "You can pin up to 3 important groups here.",
+  "chatReceived": "Received",
+  "chatSent": "Sent",
+  "chatSeen": "Seen",
+  "chatNewPrivateNote": "New Private Note"
 }

@@ -689,6 +689,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You can pin up to 3 important groups here.'**
   String get chatPinLimitMsg;
+
+  /// No description provided for @chatReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Received'**
+  String get chatReceived;
+
+  /// No description provided for @chatSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get chatSent;
+
+  /// No description provided for @chatSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get chatSeen;
+
+  /// No description provided for @chatNewPrivateNote.
+  ///
+  /// In en, this message translates to:
+  /// **'New Private Note'**
+  String get chatNewPrivateNote;
 }
 
 class _AppLocalizationsDelegate

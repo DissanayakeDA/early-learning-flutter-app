@@ -317,4 +317,16 @@ class AppLocalizationsTa extends AppLocalizations {
   @override
   String get chatPinLimitMsg =>
       'முக்கியமான 3 குழுக்கள் வரை இங்கு பின் செய்யலாம்.';
+
+  @override
+  String get chatReceived => 'பெறப்பட்டவை';
+
+  @override
+  String get chatSent => 'அனுப்பப்பட்டவை';
+
+  @override
+  String get chatSeen => 'பார்க்கப்பட்டது';
+
+  @override
+  String get chatNewPrivateNote => 'புதிய தனிப்பட்ட குறிப்பு';
 }

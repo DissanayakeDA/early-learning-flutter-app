@@ -315,4 +315,16 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatPinLimitMsg => 'You can pin up to 3 important groups here.';
+
+  @override
+  String get chatReceived => 'Received';
+
+  @override
+  String get chatSent => 'Sent';
+
+  @override
+  String get chatSeen => 'Seen';
+
+  @override
+  String get chatNewPrivateNote => 'New Private Note';
 }

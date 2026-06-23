@@ -102,5 +102,9 @@
   "chatMarkRead": "කියවූ ලෙස ලකුණු කරන්න",
   "chatGroupCreated": "කණ්ඩායම සාර්ථකව සාදන ලදී",
   "chatNoPinnedGroups": "පින් කර ඇති කණ්ඩායම් නැත",
-  "chatPinLimitMsg": "ඔබට වැදගත් කණ්ඩායම් 3 ක් දක්වා මෙහි පින් කළ හැක."
+  "chatPinLimitMsg": "ඔබට වැදගත් කණ්ඩායම් 3 ක් දක්වා මෙහි පින් කළ හැක.",
+  "chatReceived": "ලැබුණු",
+  "chatSent": "යැවූ",
+  "chatSeen": "කියවන ලදී",
+  "chatNewPrivateNote": "නව පුද්ගලික සටහනක්"
 }

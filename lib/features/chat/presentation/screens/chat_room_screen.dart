@@ -1121,12 +1121,30 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             const SizedBox(height: 4),
             Align(
               alignment: Alignment.bottomRight,
-              child: Text(
-                _formatTime(msg.createdAt),
-                style: TextStyle(
-                  fontSize: (_textSize - 6 < 8.0) ? 8.0 : _textSize - 6,
-                  color: timeColor,
-                ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isMe && !widget.chatRoom.requiresReply && widget.chatRoom.seenAt != null) ...[
+                    const Icon(Icons.done_all, size: 14, color: Colors.greenAccent),
+                    const SizedBox(width: 4),
+                    Text(
+                      '${AppLocalizations.of(context)!.chatSeen} ${_formatTime(widget.chatRoom.seenAt!)}',
+                      style: TextStyle(
+                        fontSize: (_textSize - 6 < 8.0) ? 8.0 : _textSize - 6,
+                        color: Colors.greenAccent,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Text(
+                    _formatTime(msg.createdAt),
+                    style: TextStyle(
+                      fontSize: (_textSize - 6 < 8.0) ? 8.0 : _textSize - 6,
+                      color: timeColor,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],

@@ -316,4 +316,16 @@ class AppLocalizationsSi extends AppLocalizations {
   @override
   String get chatPinLimitMsg =>
       'ඔබට වැදගත් කණ්ඩායම් 3 ක් දක්වා මෙහි පින් කළ හැක.';
+
+  @override
+  String get chatReceived => 'ලැබුණු';
+
+  @override
+  String get chatSent => 'යැවූ';
+
+  @override
+  String get chatSeen => 'කියවන ලදී';
+
+  @override
+  String get chatNewPrivateNote => 'නව පුද්ගලික සටහනක්';
 }

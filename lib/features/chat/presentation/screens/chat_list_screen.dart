@@ -337,10 +337,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
   Widget _build3DToggle(int unreadReceived, int unreadSent) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-      height: 48,
+      height: 38,
       decoration: BoxDecoration(
         color: const Color(0xFFE2E8F0),
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(19),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.1),
@@ -365,7 +365,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(15),
                   boxShadow: [
                     BoxShadow(
                       color: const Color(0xFF0284C7).withValues(alpha: 0.4),
@@ -393,7 +393,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Received',
+                          AppLocalizations.of(context)!.chatReceived,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -428,7 +428,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Sent',
+                          AppLocalizations.of(context)!.chatSent,
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             fontSize: 14,
@@ -694,7 +694,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                       Text(
                                           room.messages.isNotEmpty 
                                               ? _getPrivateNoteSubtitle(room.messages.first.content!)
-                                              : 'New Private Note',
+                                              : AppLocalizations.of(context)!.chatNewPrivateNote,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(color: Color(0xFF0284C7), fontWeight: FontWeight.w600, fontSize: 13),
@@ -707,7 +707,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                               const Icon(Icons.done_all, size: 12, color: Colors.green),
                                               const SizedBox(width: 4),
                                               Text(
-                                                'Seen',
+                                                AppLocalizations.of(context)!.chatSeen,
                                                 style: const TextStyle(color: Colors.green, fontSize: 11, fontWeight: FontWeight.w600),
                                               ),
                                             ],
