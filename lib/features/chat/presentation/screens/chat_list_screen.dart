@@ -411,29 +411,52 @@ class _ChatListScreenState extends State<ChatListScreen> {
     );
   }
 
-  Widget _buildUnreadBadge(ChatRoom room) {
-    if (!_isRoomUnread(room)) return const SizedBox.shrink();
+  int _getUnreadMessageCount(ChatRoom room) {
+    if (room.messages.isEmpty) return 0;
+    if (room.isPrivateNote) return 0;
+
+    final lastRead = _roomLastReadTimes[room.id];
+    if (lastRead == null) {
+      return room.messages.where((m) => m.senderId != widget.currentUser.id).length;
+    }
+    
+    return room.messages
+        .where((m) => m.senderId != widget.currentUser.id && m.createdAt.isAfter(lastRead))
+        .length;
+  }
+
+  Widget _buildGlassmorphicUnreadCount(int count) {
+    if (count <= 0) return const SizedBox.shrink();
     
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      constraints: const BoxConstraints(
+        minWidth: 24,
+        minHeight: 24,
+      ),
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFF22C55E),
+        color: const Color(0xFF0D8B6F).withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: const Color(0xFF0D8B6F).withValues(alpha: 0.3),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF22C55E).withValues(alpha: 0.4),
-            blurRadius: 6,
+            color: const Color(0xFF0D8B6F).withValues(alpha: 0.08),
+            blurRadius: 4,
             offset: const Offset(0, 2),
           ),
         ],
       ),
-      child: const Text(
-        'NEW',
-        style: TextStyle(
-          color: Colors.white,
-          fontSize: 9,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.5,
+      child: Center(
+        child: Text(
+          count.toString(),
+          style: const TextStyle(
+            color: Color(0xFF096C56),
+            fontSize: 11,
+            fontWeight: FontWeight.w900,
+          ),
         ),
       ),
     );
@@ -520,7 +543,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       Stack(
                         clipBehavior: Clip.none,
@@ -564,28 +587,6 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 child: const Icon(Icons.push_pin_rounded, color: Colors.white, size: 12),
                               ),
                             ),
-                          // Unread dot indicator on avatar
-                          if (isUnread)
-                            Positioned(
-                              top: -2,
-                              right: -2,
-                              child: Container(
-                                width: 14,
-                                height: 14,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF22C55E),
-                                  shape: BoxShape.circle,
-                                  border: Border.all(color: Colors.white, width: 2),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: const Color(0xFF22C55E).withValues(alpha: 0.4),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 1),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
                         ],
                       ),
                       const SizedBox(width: 16),
@@ -607,11 +608,6 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
-                                // Unread badge for group chats
-                                if (room.isGroup && isUnread) ...[
-                                  const SizedBox(width: 8),
-                                  _buildUnreadBadge(room),
-                                ],
                                 if (isReplyRequired)
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -684,6 +680,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           ],
                         ),
                       ),
+                      if (!room.isPrivateNote) ...[
+                        const SizedBox(width: 12),
+                        _buildGlassmorphicUnreadCount(_getUnreadMessageCount(room)),
+                      ],
                     ],
                   ),
                 ),
