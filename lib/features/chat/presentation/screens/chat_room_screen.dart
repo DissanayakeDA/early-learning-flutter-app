@@ -729,17 +729,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         actions: [
           if (widget.chatRoom.isGroup && (widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN'))
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 8.0),
-              child: Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: const Color(0xFFEF4444), // Modern red border
-                    width: 2.0,
-                  ),
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: 4.0, vertical: 8.0),
+              child: SizedBox(
+                width: 40,
+                height: 40,
                 child: Material(
                   color: Colors.transparent,
                   child: InkWell(
@@ -763,14 +756,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           const Icon(
                             Icons.chat_bubble_rounded,
                             color: Colors.white,
-                            size: 20,
+                            size: 26,
                           ),
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 2.0),
+                          Positioned(
+                            top: 4,
                             child: Icon(
                               Icons.lock_rounded,
                               color: _currentTheme.appBarColor,
-                              size: 10,
+                              size: 13,
                             ),
                           ),
                         ],
