@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -5,6 +6,7 @@ import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
+import '../../models/chat_message.dart';
 import '../../models/chat_room.dart';
 import 'chat_room_screen.dart';
 import 'create_group_screen.dart';
@@ -26,6 +28,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
   Set<String> _readMessageIds = {};
   List<String> _pinnedGroupIds = [];
   int _adminInboxTabIndex = 0; // 0: Received, 1: Sent
+  StreamSubscription? _realtimeMessageSub;
 
   // Per-room last-read timestamps for proper unread tracking
   Map<String, DateTime> _roomLastReadTimes = {};
@@ -38,6 +41,53 @@ class _ChatListScreenState extends State<ChatListScreen> {
     super.initState();
     _loadReadMessageIds();
     _fetchRooms();
+    _initRealtimeListener();
+  }
+
+  @override
+  void dispose() {
+    _realtimeMessageSub?.cancel();
+    super.dispose();
+  }
+
+  void _initRealtimeListener() {
+    _chatService.connect();
+
+    _realtimeMessageSub = _chatService.onMessageReceived.listen((message) {
+      if (!mounted) return;
+      
+      bool roomFound = false;
+      setState(() {
+        for (int i = 0; i < _rooms.length; i++) {
+          if (_rooms[i].id == message.chatRoomId) {
+            roomFound = true;
+            final updatedMessages = List<ChatMessage>.from(_rooms[i].messages);
+            updatedMessages.removeWhere((m) => m.id == message.id);
+            updatedMessages.insert(0, message);
+            
+            _rooms[i] = ChatRoom(
+              id: _rooms[i].id,
+              name: _rooms[i].name,
+              description: _rooms[i].description,
+              profileImageUrl: _rooms[i].profileImageUrl,
+              isGroup: _rooms[i].isGroup,
+              isPrivateNote: _rooms[i].isPrivateNote,
+              requiresReply: _rooms[i].requiresReply,
+              seenAt: _rooms[i].seenAt,
+              createdAt: _rooms[i].createdAt,
+              updatedAt: message.createdAt,
+              members: _rooms[i].members,
+              messages: updatedMessages,
+            );
+            break;
+          }
+        }
+      });
+
+      if (!roomFound) {
+        _fetchRooms();
+      }
+    });
   }
 
   Future<void> _loadReadMessageIds() async {
@@ -198,7 +248,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       return true;
     }
     // If the latest message was created after we last read, it's unread
-    return latestMessage.createdAt.isAfter(lastRead);
+    return latestMessage.createdAt.millisecondsSinceEpoch > lastRead.millisecondsSinceEpoch;
   }
 
   void _showNewChatMenu() {
