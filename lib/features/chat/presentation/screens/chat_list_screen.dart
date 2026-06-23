@@ -134,6 +134,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
     );
   }
 
+  String _getPrivateNoteSubtitle(String content) {
+    if (content.contains(':\n\n')) {
+      return content.split(':\n\n').first;
+    }
+    return content.replaceAll('\n', ' ').replaceAll('[RR] ', '').replaceAll('[RO] ', '');
+  }
+
+  bool _isRoomUnread(ChatRoom room) {
+    if (room.messages.isEmpty) return false;
+    final latestMessage = room.messages.first;
+    if (latestMessage.senderId == widget.currentUser.id) return false;
+    return !_readMessageIds.contains(latestMessage.id);
+  }
+
   void _showNewChatMenu() {
     final isStaff = widget.currentUser.role == 'INSTITUTE_ADMIN' ||
         widget.currentUser.role == 'TEACHER';
@@ -204,17 +218,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final sentRooms = inboxRooms.where((r) => r.members.any((m) => m.userId == widget.currentUser.id && m.role == 'ADMIN')).toList();
     final receivedRooms = inboxRooms.where((r) => !r.members.any((m) => m.userId == widget.currentUser.id && m.role == 'ADMIN')).toList();
 
+    final int unreadReceived = receivedRooms.where(_isRoomUnread).length;
+    final int unreadSent = sentRooms.where(_isRoomUnread).length;
+
     final displayRooms = _adminInboxTabIndex == 0 ? receivedRooms : sentRooms;
 
     return Column(
       children: [
-        _build3DToggle(),
+        _build3DToggle(unreadReceived, unreadSent),
         Expanded(child: _buildChatList(displayRooms)),
       ],
     );
   }
 
-  Widget _build3DToggle() {
+  Widget _build3DToggle(int unreadReceived, int unreadSent) {
     return Container(
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       height: 48,
@@ -269,13 +286,29 @@ class _ChatListScreenState extends State<ChatListScreen> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _adminInboxTabIndex = 0),
                   child: Center(
-                    child: Text(
-                      'Received',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: _adminInboxTabIndex == 0 ? Colors.white : const Color(0xFF64748B),
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Received',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: _adminInboxTabIndex == 0 ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                        if (unreadReceived > 0) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            child: Text(
+                              unreadReceived.toString(),
+                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
+                          )
+                        ]
+                      ],
                     ),
                   ),
                 ),
@@ -285,13 +318,29 @@ class _ChatListScreenState extends State<ChatListScreen> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _adminInboxTabIndex = 1),
                   child: Center(
-                    child: Text(
-                      'Sent',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 14,
-                        color: _adminInboxTabIndex == 1 ? Colors.white : const Color(0xFF64748B),
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(
+                          'Sent',
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 14,
+                            color: _adminInboxTabIndex == 1 ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                        if (unreadSent > 0) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            child: Text(
+                              unreadSent.toString(),
+                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
+                          )
+                        ]
+                      ],
                     ),
                   ),
                 ),
@@ -465,10 +514,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             isPrivateNote
                                 ? Text(
                                     room.messages.isNotEmpty 
-                                        ? room.messages.first.content!
-                                            .replaceAll('\n', ' ')
-                                            .replaceAll('[RR] ', '')
-                                            .replaceAll('[RO] ', '')
+                                        ? _getPrivateNoteSubtitle(room.messages.first.content!)
                                         : 'New Private Note',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
@@ -539,6 +585,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
       return b.updatedAt.compareTo(a.updatedAt);
     });
 
+    final int unreadInboxCount = inboxRooms.where(_isRoomUnread).length;
+    final int unreadGroupsCount = groupRooms.where(_isRoomUnread).length;
+
     return DefaultTabController(
       length: 2,
       child: Scaffold(
@@ -596,8 +645,44 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                 tabs: [
-                  Tab(text: AppLocalizations.of(context)!.chatInbox),
-                  Tab(text: AppLocalizations.of(context)!.chatGroupsTab),
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(AppLocalizations.of(context)!.chatInbox),
+                        if (unreadInboxCount > 0) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            child: Text(
+                              unreadInboxCount.toString(),
+                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
+                          )
+                        ]
+                      ],
+                    ),
+                  ),
+                  Tab(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text(AppLocalizations.of(context)!.chatGroupsTab),
+                        if (unreadGroupsCount > 0) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            padding: const EdgeInsets.all(4),
+                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            child: Text(
+                              unreadGroupsCount.toString(),
+                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                            ),
+                          )
+                        ]
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
