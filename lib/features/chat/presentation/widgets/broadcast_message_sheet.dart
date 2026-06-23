@@ -81,17 +81,16 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
       }
 
       if (mounted) {
-        setState(() {
-          _isSending = false;
-          _success = true;
-        });
-        
-        // Close sheet after short delay
-        Future.delayed(const Duration(seconds: 2), () {
-          if (mounted && Navigator.canPop(context)) {
-            Navigator.pop(context);
-          }
-        });
+        if (Navigator.canPop(context)) {
+          Navigator.pop(context);
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Sent Successfully!'),
+            backgroundColor: Color(0xFF0D8B6F),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
       }
     } catch (e) {
       if (mounted) {
