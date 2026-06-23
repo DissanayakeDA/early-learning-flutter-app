@@ -543,7 +543,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           final bool isPinned = priority > 0;
 
           return Container(
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
             decoration: BoxDecoration(
               color: isPrivateNote 
                   ? const Color(0xFFF0F9FF) 
@@ -562,10 +562,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 ),
               ],
               border: isPrivateNote
-                  ? Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3), width: 1.5)
+                  ? Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.08), width: 1.0)
                   : isUnread
-                      ? Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.3), width: 1.5)
-                      : Border.all(color: Colors.white, width: 1.5),
+                      ? Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.08), width: 1.0)
+                      : Border.all(color: Colors.transparent, width: 1.0),
             ),
             child: Material(
               color: Colors.transparent,
