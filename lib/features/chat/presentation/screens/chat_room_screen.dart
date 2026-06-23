@@ -760,9 +760,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
-                          Icon(Icons.lock_person_rounded, color: Colors.white, size: 16),
+                          Icon(Icons.edit_note_rounded, color: Colors.white, size: 18),
                           SizedBox(width: 4),
-                          Text('Private', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                          Text('Note', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
                         ],
                       ),
                     ),
