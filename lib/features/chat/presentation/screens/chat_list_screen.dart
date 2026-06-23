@@ -348,7 +348,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                       border: Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3)),
                                     ),
                                     child: const Text(
-                                      'Note',
+                                      'Read Only',
                                       style: TextStyle(fontSize: 10, color: Color(0xFF0284C7), fontWeight: FontWeight.bold),
                                     ),
                                   ),
