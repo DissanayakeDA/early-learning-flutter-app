@@ -123,7 +123,28 @@ class _ChatListScreenState extends State<ChatListScreen> {
   }
 
   String? getRoomSubtitle(ChatRoom room) {
-    if (room.isGroup) return room.description;
+    if (room.isGroup) {
+      if (room.messages.isNotEmpty) {
+        final latestMessage = room.messages.first;
+        final sender = latestMessage.sender;
+        final isMe = latestMessage.senderId == widget.currentUser.id;
+        final senderName = isMe ? 'You' : (sender?.chatNickname ?? sender?.name ?? 'Unknown');
+        
+        String msgContent = '';
+        if (latestMessage.messageType == 'IMAGE') {
+          msgContent = '📷 Photo';
+        } else if (latestMessage.messageType == 'VIDEO') {
+          msgContent = '🎥 Video';
+        } else if (latestMessage.messageType == 'DOCUMENT') {
+          msgContent = '📄 Document';
+        } else {
+          msgContent = latestMessage.content ?? '';
+        }
+        
+        return '$senderName: $msgContent';
+      }
+      return room.description ?? 'No messages yet';
+    }
     if (room.members.any((m) => m.userId == widget.currentUser.id)) {
       final otherMembers = room.members.where((m) => m.userId != widget.currentUser.id).toList();
       if (otherMembers.isNotEmpty) return otherMembers.first.user?.role;
