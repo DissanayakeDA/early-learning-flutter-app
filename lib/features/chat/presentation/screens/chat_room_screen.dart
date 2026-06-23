@@ -302,6 +302,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   Future<void> _initChat() async {
     try {
+      // Mark room as read immediately on entry
+      await _markRoomAsReadTimestamp();
+
       // 1. Fetch historical messages
       final messages = await _chatService.getGroupMessages(widget.chatRoom.id);
       
@@ -343,6 +346,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             });
             _scrollToBottom();
             
+            // Mark room read immediately since user is inside the chat
+            _markRoomAsReadTimestamp();
+
             if (widget.chatRoom.isPrivateNote && message.senderId != widget.currentUser.id) {
               _markPrivateNoteAsRead(message.id);
               if (widget.chatRoom.seenAt == null) {
@@ -412,6 +418,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         );
       }
     }
+  }
+
+  /// Mark this room's last-read timestamp in SharedPreferences
+  Future<void> _markRoomAsReadTimestamp() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt('room_last_read_${widget.chatRoom.id}', DateTime.now().millisecondsSinceEpoch);
   }
 
   Future<void> _markPrivateNoteAsRead(String messageId) async {

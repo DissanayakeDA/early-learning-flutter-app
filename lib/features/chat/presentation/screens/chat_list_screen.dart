@@ -27,6 +27,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
   List<String> _pinnedGroupIds = [];
   int _adminInboxTabIndex = 0; // 0: Received, 1: Sent
 
+  // Per-room last-read timestamps for proper unread tracking
+  Map<String, DateTime> _roomLastReadTimes = {};
+
   bool get _isAdmin => widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN';
 
 
@@ -39,9 +42,28 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   Future<void> _loadReadMessageIds() async {
     final prefs = await SharedPreferences.getInstance();
+    final keys = prefs.getKeys().where((k) => k.startsWith('room_last_read_'));
+    final Map<String, DateTime> readTimes = {};
+    for (final key in keys) {
+      final roomId = key.replaceFirst('room_last_read_', '');
+      final ms = prefs.getInt(key);
+      if (ms != null) {
+        readTimes[roomId] = DateTime.fromMillisecondsSinceEpoch(ms);
+      }
+    }
     setState(() {
       _readMessageIds = (prefs.getStringList('read_private_notes') ?? []).toSet();
       _pinnedGroupIds = prefs.getStringList('pinned_groups') ?? [];
+      _roomLastReadTimes = readTimes;
+    });
+  }
+
+  Future<void> _markRoomAsRead(String roomId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final now = DateTime.now();
+    await prefs.setInt('room_last_read_$roomId', now.millisecondsSinceEpoch);
+    setState(() {
+      _roomLastReadTimes[roomId] = now;
     });
   }
 
@@ -141,11 +163,21 @@ class _ChatListScreenState extends State<ChatListScreen> {
     return content.replaceAll('\n', ' ').replaceAll('[RR] ', '').replaceAll('[RO] ', '');
   }
 
+  /// Check if a room is unread based on per-room last-read timestamp
   bool _isRoomUnread(ChatRoom room) {
     if (room.messages.isEmpty) return false;
     final latestMessage = room.messages.first;
+    // Own messages don't count as unread
     if (latestMessage.senderId == widget.currentUser.id) return false;
-    return !_readMessageIds.contains(latestMessage.id);
+
+    // Check per-room last-read timestamp
+    final lastRead = _roomLastReadTimes[room.id];
+    if (lastRead == null) {
+      // Never read this room - it's unread if there's a message from someone else
+      return true;
+    }
+    // If the latest message was created after we last read, it's unread
+    return latestMessage.createdAt.isAfter(lastRead);
   }
 
   void _showNewChatMenu() {
@@ -300,11 +332,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         if (unreadReceived > 0) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             child: Text(
                               unreadReceived.toString(),
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                           )
                         ]
@@ -332,11 +367,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         if (unreadSent > 0) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             child: Text(
                               unreadSent.toString(),
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                           )
                         ]
@@ -348,6 +386,34 @@ class _ChatListScreenState extends State<ChatListScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildUnreadBadge(ChatRoom room) {
+    if (!_isRoomUnread(room)) return const SizedBox.shrink();
+    
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xFF22C55E),
+        borderRadius: BorderRadius.circular(12),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF22C55E).withValues(alpha: 0.4),
+            blurRadius: 6,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: const Text(
+        'NEW',
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 9,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 0.5,
+        ),
       ),
     );
   }
@@ -367,13 +433,17 @@ class _ChatListScreenState extends State<ChatListScreen> {
     }
 
     return RefreshIndicator(
-      onRefresh: _fetchRooms,
+      onRefresh: () async {
+        await _loadReadMessageIds();
+        await _fetchRooms();
+      },
       child: ListView.builder(
         itemCount: rooms.length,
         itemBuilder: (context, index) {
           final room = rooms[index];
           final isPrivateNote = room.isPrivateNote;
           final isReplyRequired = room.requiresReply;
+          final bool isUnread = _isRoomUnread(room);
                 
           final int priority = _getRoomPriority(room);
           final bool isPinned = priority > 0;
@@ -381,7 +451,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
           return Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: isPrivateNote ? const Color(0xFFF0F9FF) : Colors.white,
+              color: isPrivateNote 
+                  ? const Color(0xFFF0F9FF) 
+                  : (isUnread ? const Color(0xFFF0FDF4) : Colors.white),
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
@@ -397,13 +469,18 @@ class _ChatListScreenState extends State<ChatListScreen> {
               ],
               border: isPrivateNote
                   ? Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.3), width: 1.5)
-                  : Border.all(color: Colors.white, width: 1.5),
+                  : isUnread
+                      ? Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.3), width: 1.5)
+                      : Border.all(color: Colors.white, width: 1.5),
             ),
             child: Material(
               color: Colors.transparent,
               child: InkWell(
                 borderRadius: BorderRadius.circular(20),
-                onTap: () {
+                onTap: () async {
+                  // Mark room as read immediately when tapping
+                  await _markRoomAsRead(room.id);
+                  if (!mounted) return;
                   Navigator.push(
                     context,
                     MaterialPageRoute(
@@ -412,9 +489,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         currentUser: widget.currentUser,
                       ),
                     ),
-                  ).then((_) {
-                    _loadReadMessageIds();
-                    _fetchRooms();
+                  ).then((_) async {
+                    // Mark as read again when coming back (in case new messages arrived while inside)
+                    await _markRoomAsRead(room.id);
+                    await _loadReadMessageIds();
+                    await _fetchRooms();
                   });
                 },
                 child: Padding(
@@ -464,6 +543,28 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 child: const Icon(Icons.push_pin_rounded, color: Colors.white, size: 12),
                               ),
                             ),
+                          // Unread dot indicator on avatar
+                          if (isUnread)
+                            Positioned(
+                              top: -2,
+                              right: -2,
+                              child: Container(
+                                width: 14,
+                                height: 14,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF22C55E),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 2),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF22C55E).withValues(alpha: 0.4),
+                                      blurRadius: 4,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
                         ],
                       ),
                       const SizedBox(width: 16),
@@ -476,15 +577,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 Expanded(
                                   child: Text(
                                     getRoomDisplayName(room),
-                                    style: const TextStyle(
-                                      fontWeight: FontWeight.bold,
+                                    style: TextStyle(
+                                      fontWeight: isUnread ? FontWeight.w900 : FontWeight.bold,
                                       fontSize: 16,
-                                      color: Color(0xFF1E293B),
+                                      color: const Color(0xFF1E293B),
                                     ),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
                                 ),
+                                // Unread badge for group chats
+                                if (room.isGroup && isUnread) ...[
+                                  const SizedBox(width: 8),
+                                  _buildUnreadBadge(room),
+                                ],
                                 if (isReplyRequired)
                                   Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -547,7 +653,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                         getRoomSubtitle(room)!,
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
-                                        style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                                        style: TextStyle(
+                                          color: isUnread ? const Color(0xFF1E293B) : const Color(0xFF64748B),
+                                          fontSize: 13,
+                                          fontWeight: isUnread ? FontWeight.w600 : FontWeight.normal,
+                                        ),
                                       )
                                     : const SizedBox.shrink(),
                           ],
@@ -566,6 +676,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   int _getRoomPriority(ChatRoom room) {
     if (room.isGroup) {
+      if (_isRoomUnread(room)) return 2; // Unread groups get higher priority
       return _pinnedGroupIds.contains(room.id) ? 1 : 0;
     }
     
@@ -574,11 +685,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       if (room.seenAt == null) return 1; // Unread Read-Only Note
     }
 
-    if (room.messages.isEmpty) return 0;
-    
-    final latestMessage = room.messages.first;
-    bool isUnread = latestMessage.senderId != widget.currentUser.id && !_readMessageIds.contains(latestMessage.id);
-    if (isUnread) return 1;
+    if (_isRoomUnread(room)) return 1;
 
     return 0; // Normal or resolved
   }
@@ -675,11 +782,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         if (unreadInboxCount > 0) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             child: Text(
                               unreadInboxCount.toString(),
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                           )
                         ]
@@ -694,11 +804,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         if (unreadGroupsCount > 0) ...[
                           const SizedBox(width: 6),
                           Container(
-                            padding: const EdgeInsets.all(4),
-                            decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: Colors.redAccent,
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                             child: Text(
                               unreadGroupsCount.toString(),
-                              style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold),
+                              style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.bold),
                             ),
                           )
                         ]
