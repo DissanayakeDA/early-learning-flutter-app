@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../core/localization/tr.dart';
+
 import '../../../auth/data/services/auth_service.dart';
 import '../../data/models/analysis_models.dart';
 import '../../data/services/teacher_analysis_service.dart';
@@ -253,7 +255,7 @@ class _ControlsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _FieldLabel(icon: Icons.groups_2_rounded, text: 'සිසුවා • Student'),
+          _FieldLabel(icon: Icons.groups_2_rounded, text: tr(context, 'සිසුවා', ta: 'மாணவர்', en: 'Student')),
           const SizedBox(height: 8),
           if (students.isEmpty)
             const Text(
@@ -263,7 +265,7 @@ class _ControlsCard extends StatelessWidget {
           else
             _Dropdown<String>(
               value: studentId,
-              hint: 'සිසුවෙකු තෝරන්න',
+              hint: tr(context, 'සිසුවෙකු තෝරන්න', ta: 'மாணவரைத் தேர்ந்தெடுக்கவும்', en: 'Choose a student'),
               items: [
                 for (final s in students)
                   DropdownMenuItem(
@@ -284,7 +286,7 @@ class _ControlsCard extends StatelessWidget {
           const SizedBox(height: 8),
           _Dropdown<String>(
             value: frameworkId,
-            hint: 'රාමුවක් තෝරන්න',
+            hint: tr(context, 'රාමුවක් තෝරන්න', ta: 'கட்டமைப்பைத் தேர்ந்தெடுக்கவும்', en: 'Choose a framework'),
             items: [
               for (final f in frameworks)
                 DropdownMenuItem(

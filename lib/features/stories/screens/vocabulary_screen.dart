@@ -36,27 +36,27 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
     _VocabWord(
       word: 'අත්',
       example: 'මගේ අත් දෙක පුංචියි.',
-      imagePath: 'assets/images/bunny_washing_hands.png',
+      imagePath: 'assets/images/animals_and_behaviors/bunny_washing_hands.png',
     ),
     _VocabWord(
       word: 'සබන්',
       example: 'අත් සෝදන්න සබන් භාවිතා කරමු.',
-      imagePath: 'assets/images/item_clean_nails.png',
+      imagePath: 'assets/images/items_and_objects/item_clean_nails.png',
     ),
     _VocabWord(
       word: 'ජලය',
       example: 'අත් සෝදන්න ජලය අවශ්‍යයි.',
-      imagePath: 'assets/images/deer_drinking_water.png',
+      imagePath: 'assets/images/animals_and_behaviors/deer_drinking_water.png',
     ),
     _VocabWord(
       word: 'තුවාය',
       example: 'අත් සෝදාගත් පසු තුවායෙන් පිස දමන්න.',
-      imagePath: 'assets/images/cat_drying_hands.png',
+      imagePath: 'assets/images/animals_and_behaviors/cat_drying_hands.png',
     ),
     _VocabWord(
       word: 'දත්',
       example: 'හැමදාම උදේ සවසේ දත් මදින්න.',
-      imagePath: 'assets/images/bunny_smiling_teeth.png',
+      imagePath: 'assets/images/animals_and_behaviors/bunny_smiling_teeth.png',
     ),
   ];
 
@@ -191,7 +191,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
           ),
           const SizedBox(height: 20),
           const MascotBubble(
-            imagePath: 'assets/images/bunny_happy_face.png',
+            imagePath: 'assets/images/animals_and_behaviors/bunny_happy_face.png',
             message: 'හරිම ලස්සනයි! "සවන් දෙමු" බටන් එක ඔබලා\nවචනයේ හඬ අහන්න.',
           ),
           const SizedBox(height: 16),
@@ -286,7 +286,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
                 ),
                 const SizedBox(height: 14),
                 const MascotBubble(
-                  imagePath: 'assets/images/bunny_happy_face.png',
+                  imagePath: 'assets/images/animals_and_behaviors/bunny_happy_face.png',
                   message: 'හඬ අහලා  \nනැවත කියමු!',
                   size: 44,
                 ),

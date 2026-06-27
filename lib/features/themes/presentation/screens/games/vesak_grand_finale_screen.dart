@@ -2,6 +2,8 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
+import '../../../../../core/localization/tr.dart';
+
 
 class VesakGrandFinaleScreen extends StatefulWidget {
   final ThemeModule module;
@@ -206,9 +208,9 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           children: [
-                            const Text(
-                              '🎊 සුපිරි! 🎊',
-                              style: TextStyle(
+                            Text(
+                              tr(context, '🎊 සුපිරි! 🎊', ta: '🎊 அற்புதம்! 🎊', en: '🎊 Great! 🎊'),
+                              style: const TextStyle(
                                 fontSize: 32,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFFE63946),
@@ -231,9 +233,9 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
                                 border:
                                     Border.all(color: Colors.white, width: 2),
                               ),
-                              child: const Text(
-                                'ඔයා වෙසක් තරු ගමන\nසම්පූර්ණ කළා!',
-                                style: TextStyle(
+                              child: Text(
+                                tr(context, 'ඔයා වෙසක් තරු ගමන\nසම්පූර්ණ කළා!', ta: 'நீங்கள் விசாக நட்சத்திரப் பயணத்தை\nமுடித்துவிட்டீர்கள்!', en: 'You completed the\nVesak Star Journey!'),
+                                style: const TextStyle(
                                   fontSize: 18,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF1D3557),
@@ -261,9 +263,11 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
                           Navigator.popUntil(context, (route) => route.isFirst);
                         },
                         icon: const Icon(Icons.star, color: Colors.white),
-                        label: const Text('තවත් සෙල්ලම් කරමු',
-                            style: TextStyle(
-                                fontSize: 20, fontWeight: FontWeight.bold)),
+                        label: Text(
+                          tr(context, 'තවත් සෙල්ලම් කරමු', ta: 'மேலும் விளையாடுவோம்', en: "Let's play more"),
+                          style: const TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.bold),
+                        ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF2A9D8F),
                           foregroundColor: Colors.white,
@@ -336,9 +340,9 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
                     color: Colors.black26, blurRadius: 4, offset: Offset(0, 2)),
               ],
             ),
-            child: const Text(
-              'පුංචි නත්තල් මිතුරා',
-              style: TextStyle(
+            child: Text(
+              tr(context, 'පුංචි වෙසක් මිතුරා', ta: 'சிறிய விசாக நண்பன்', en: 'Little Vesak Friend'),
+              style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
                 fontSize: 14,
@@ -392,7 +396,19 @@ class _VesakGrandFinaleScreenState extends State<VesakGrandFinaleScreen>
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      badge['label'] as String,
+                      switch (badge['label'] as String) {
+                        'පහන්' => tr(context, 'පහන්', ta: 'விளக்குகள்', en: 'Lamps'),
+                        'මල්' => tr(context, 'මල්', ta: 'பூக்கள்', en: 'Flowers'),
+                        'ගීත' => tr(context, 'ගීත', ta: 'பாடல்கள்', en: 'Songs'),
+                        'සෙවීම' => tr(context, 'සෙවීම', ta: 'தேடுதல்', en: 'Finding'),
+                        'චිත්‍රය' => tr(context, 'චිත්‍රය', ta: 'ஓவியம்', en: 'Drawing'),
+                        'රටාව' => tr(context, 'රටාව', ta: 'வடிவமைப்பு', en: 'Pattern'),
+                        'සෙවණැල්ල' => tr(context, 'සෙවණැල්ල', ta: 'நிழல்', en: 'Shadow'),
+                        'මතකය' => tr(context, 'මතකය', ta: 'நினைவாற்றல்', en: 'Memory'),
+                        'ප්‍රමාණය' => tr(context, 'ප්‍රමාණය', ta: 'அளவு', en: 'Size'),
+                        'දන්සැල' => tr(context, 'දන්සැල', ta: 'அன்னதானம்', en: 'Alms-giving'),
+                        final other => other,
+                      },
                       style: const TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,

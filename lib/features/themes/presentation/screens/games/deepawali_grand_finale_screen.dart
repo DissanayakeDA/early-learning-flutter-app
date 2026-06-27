@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:early_learning_flutter_app/core/localization/tr.dart';
 import '../../../models/theme_module.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 
@@ -478,9 +479,9 @@ class _DeepawaliGrandFinaleScreenState
           const SizedBox(height: 14),
 
           // Main congratulation text
-          const Text(
-            '🎊 දීපාවලිය ජය ගත්තා! 🎊',
-            style: TextStyle(
+          Text(
+            tr(context, '🎊 දීපාවලිය ජය ගත්තා! 🎊', ta: '🎊 தீபாவளி வென்றது! 🎊', en: '🎊 Won Deepawali! 🎊'),
+            style: const TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w900,
               color: Color(0xFFB8001F),
@@ -512,9 +513,9 @@ class _DeepawaliGrandFinaleScreenState
             ),
             child: Column(
               children: [
-                const Text(
-                  'ඔයා දීපාවලි එළිය ගමන',
-                  style: TextStyle(
+                Text(
+                  tr(context, 'ඔයා දීපාවලි එළිය ගමන', ta: 'நீங்கள் தீபாவளி ஒளிப் பயணத்தை', en: 'You completed the'),
+                  style: const TextStyle(
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
                     color: Color(0xFF7A1F2B),
@@ -522,9 +523,9 @@ class _DeepawaliGrandFinaleScreenState
                   ),
                   textAlign: TextAlign.center,
                 ),
-                const Text(
-                  'සම්පූර්ණ කළා! 🪔✨',
-                  style: TextStyle(
+                Text(
+                  tr(context, 'සම්පූර්ණ කළා! 🪔✨', ta: 'முடித்துவிட்டீர்கள்! 🪔✨', en: 'Deepawali Light Journey! 🪔✨'),
+                  style: const TextStyle(
                     fontSize: 19,
                     fontWeight: FontWeight.w900,
                     color: Color(0xFFAB0000),
@@ -536,11 +537,11 @@ class _DeepawaliGrandFinaleScreenState
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _statChip('🎮', '${_badges.length}', 'ක්‍රීඩා'),
+                    _statChip('🎮', '${_badges.length}', tr(context, 'ක්‍රීඩා', ta: 'செயல்கள்', en: 'Games')),
                     const SizedBox(width: 10),
-                    _statChip('⭐', '100%', 'ලකුණු'),
+                    _statChip('⭐', '100%', tr(context, 'ලකුණු', ta: 'மதிப்பெண்', en: 'Score')),
                     const SizedBox(width: 10),
-                    _statChip('🏆', '1', 'ශූරතාව'),
+                    _statChip('🏆', '1', tr(context, 'ශූරතාව', ta: 'வெற்றி', en: 'Champion')),
                   ],
                 ),
               ],
@@ -639,7 +640,21 @@ class _DeepawaliGrandFinaleScreenState
                     style: const TextStyle(fontSize: 28)),
                 const SizedBox(height: 3),
                 Text(
-                  badge['label'] as String,
+                  switch (badge['label'] as String) {
+                    'පහන්' => tr(context, 'පහන්', ta: 'விளக்குகள்', en: 'Lamps'),
+                    'මල්' => tr(context, 'මල්', ta: 'பூக்கள்', en: 'Flowers'),
+                    'රංගෝලි' => tr(context, 'රංගෝලි', ta: 'கோலம்', en: 'Rangoli'),
+                    'රසකැවිලි' => tr(context, 'රසකැවිලි', ta: 'இனிப்புகள்', en: 'Sweets'),
+                    'ශබ්දය' => tr(context, 'ශබ්දය', ta: 'ஒலி', en: 'Sound'),
+                    'තරු' => tr(context, 'තරු', ta: 'நட்சத்திரங்கள்', en: 'Stars'),
+                    'රටාව' => tr(context, 'රටාව', ta: 'வடிவமைப்பு', en: 'Pattern'),
+                    'සෙවණැල්ල' => tr(context, 'සෙවණැල්ල', ta: 'நிழல்', en: 'Shadow'),
+                    'මතකය' => tr(context, 'මතකය', ta: 'நினைவாற்றல்', en: 'Memory'),
+                    'ප්‍රමාණය' => tr(context, 'ප්‍රමාණය', ta: 'அளவு', en: 'Size'),
+                    'චිත්‍රය' => tr(context, 'චිත්‍රය', ta: 'ஓவியம்', en: 'Drawing'),
+                    'සතුට' => tr(context, 'සතුට', ta: 'மகிழ்ச்சி', en: 'Happiness'),
+                    final other => other,
+                  },
                   style: const TextStyle(
                     fontSize: 9,
                     fontWeight: FontWeight.bold,
@@ -682,9 +697,9 @@ class _DeepawaliGrandFinaleScreenState
         onPressed: () =>
             Navigator.of(context).popUntil((route) => route.isFirst),
         icon: const Icon(Icons.home_rounded, color: Colors.white, size: 24),
-        label: const Text(
-          'ප්‍රධාන මෙනුවට',
-          style: TextStyle(
+        label: Text(
+          tr(context, 'ප්‍රධාන මෙනුවට', ta: 'முதன்மை மெனுவிற்கு', en: 'To Main Menu'),
+          style: const TextStyle(
               fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
         ),
         style: ElevatedButton.styleFrom(
@@ -722,9 +737,9 @@ class _DeepawaliGrandFinaleScreenState
         onPressed: () =>
             Navigator.of(context).popUntil((route) => route.isFirst),
         icon: const Icon(Icons.home_rounded, size: 24),
-        label: const Text(
-          'ප්‍රධාන මෙනුවට',
-          style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+        label: Text(
+          tr(context, 'ප්‍රධාන මෙනුවට', ta: 'முதன்மை மெனுவிற்கு', en: 'To Main Menu'),
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
         ),
         style: ElevatedButton.styleFrom(
           backgroundColor: Colors.transparent,

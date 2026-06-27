@@ -1,36 +1,36 @@
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
+import '../../../core/localization/language_controller.dart';
 
-// ─────────────────────────────────────────────────────────────
-// Card Pair Data
-// ─────────────────────────────────────────────────────────────
 class _CardPair {
   final String emoji;
   final String label;
   const _CardPair(this.emoji, this.label);
 }
 
-class MemoryMissionWidget extends StatefulWidget {
+class MemoryMissionWidget extends ConsumerStatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
   final VoidCallback? onError;
 
-  const MemoryMissionWidget(
-      {super.key,
-      required this.mission,
-      required this.onProgress,
-      this.onError});
+  const MemoryMissionWidget({
+    super.key,
+    required this.mission,
+    required this.onProgress,
+    this.onError,
+  });
 
   @override
-  State<MemoryMissionWidget> createState() => _MemoryMissionWidgetState();
+  ConsumerState<MemoryMissionWidget> createState() => _MemoryMissionWidgetState();
 }
 
-class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
+class _MemoryMissionWidgetState extends ConsumerState<MemoryMissionWidget>
     with TickerProviderStateMixin {
   late List<_CardPair> _pairs;
   late List<bool> _isFlipped;
@@ -50,23 +50,29 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
   @override
   void initState() {
     super.initState();
-    _initThemeData();
+    Future.delayed(const Duration(milliseconds: 500), () {
+      if (mounted) _sfxPlayer.play(AssetSource(_audioPromptPath));
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final langCode = ref.watch(languageControllerProvider).languageCode;
+    _initThemeData(langCode);
 
     // Build card list: each pair appears twice
     final List<_CardPair> cards = [..._pairs, ..._pairs];
     
-    // Shuffle ensuring no adjacent matches in a 3-column grid
     bool hasAdjacentMatch = true;
     while (hasAdjacentMatch) {
       cards.shuffle();
       hasAdjacentMatch = false;
       for (int i = 0; i < cards.length; i++) {
-        // Check right (horizontal)
         if (i % 3 != 2 && i + 1 < cards.length && cards[i].emoji == cards[i+1].emoji) {
           hasAdjacentMatch = true;
           break;
         }
-        // Check bottom (vertical)
         if (i + 3 < cards.length && cards[i].emoji == cards[i+3].emoji) {
           hasAdjacentMatch = true;
           break;
@@ -76,37 +82,32 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
 
     _isFlipped = List.generate(cards.length, (_) => false);
     _isMatched = List.generate(cards.length, (_) => false);
-
-    // Store shuffled cards
-    _pairs = cards; // reuse _pairs as the display list
+    _pairs = cards;
 
     _flipControllers = List.generate(
       cards.length,
-      (_) => AnimationController(
-        vsync: this,
-        duration: const Duration(milliseconds: 400),
-      ),
+      (_) => AnimationController(vsync: this, duration: const Duration(milliseconds: 300)),
     );
     _flipAnims = _flipControllers.map((ctrl) {
-      return Tween<double>(begin: 0.0, end: 1.0).animate(
-        CurvedAnimation(parent: ctrl, curve: Curves.easeInOut),
-      );
+      return Tween<double>(begin: 0.0, end: 1.0).animate(CurvedAnimation(parent: ctrl, curve: Curves.easeInOut));
     }).toList();
-
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) _sfxPlayer.play(AssetSource(_audioPromptPath));
-    });
   }
 
-  void _initThemeData() {
+  void _initThemeData(String langCode) {
+    bool isEn = langCode == 'en';
+    bool isTa = langCode == 'ta';
+
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
         _pairs = const [
           _CardPair('✏️', 'පෑන'),
           _CardPair('📏', 'රූල'),
-          _CardPair('📐', 'ත්‍රිකෝණය'),
+          _CardPair('🎒', 'බෑගය'),
           _CardPair('📚', 'පොත'),
         ];
+        _instructionText = isEn
+            ? "Let's find the matching school items"
+            : (isTa ? "பள்ளியில் உதவும் பொருட்களின் ஒத்த படங்களைக் கண்டுபிடிப்போம்" : 'පාසලේදී උදව් වෙන දේවල් වල සමාන පින්තූර සොයමු');
         break;
       case 'THEME_VILLAGE':
         _pairs = const [
@@ -115,6 +116,9 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
           _CardPair('🐓', 'කුකුළා'),
           _CardPair('🌴', 'පොල්ගස'),
         ];
+        _instructionText = isEn
+            ? "Pick the two matching village pictures"
+            : (isTa ? "கிராமத்துப் பொருட்களின் ஒத்த இரண்டு படங்களை ஒரே நேரத்தில் தேர்ந்தெடுக்கவும்" : 'ගමේ දේවල් වල සමාන රූප දෙක එකවර තෝරාගන්න');
         break;
       case 'THEME_MARKET':
         _pairs = const [
@@ -123,6 +127,9 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
           _CardPair('🐟', 'මාළු'),
           _CardPair('🪙', 'කාසිය'),
         ];
+        _instructionText = isEn
+            ? "Let's match the market items"
+            : (isTa ? "சந்தையில் உள்ள பொருட்களின் ஒத்த படங்களைக் கண்டுபிடிப்போம்" : 'කඩේ තියන දේවල් වල සමාන පින්තූර සොයමු');
         break;
       default: // THEME_HOME
         _pairs = const [
@@ -131,14 +138,9 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
           _CardPair('🪴', 'පැළය'),
           _CardPair('🕯️', 'පන්දම'),
         ];
-    }
-    
-    if (widget.mission.themeId == 'THEME_SCHOOL') {
-      _instructionText = 'පාසලේදී උදව් වෙන දේවල් වල සමාන පින්තූර සොයමු';
-    } else if (widget.mission.themeId == 'THEME_VILLAGE') {
-      _instructionText = 'ගමේ දේවල් වල සමාන රූප දෙක එකවර තෝරාගන්න';
-    } else {
-      _instructionText = 'සමාන රූප ගලපමු, දිනමු, කාඩ් ඔබලා තෝරන්න';
+        _instructionText = isEn
+            ? "Match the pictures and win! Tap the cards"
+            : (isTa ? "ஒத்த படங்களைப் பொருத்தி வெற்றிபெறுங்கள், அட்டைகளைத் தட்டவும்" : 'සමාන රූප ගලපමු, දිනමු, කාඩ් ඔබලා තෝරන්න');
     }
     
     _audioPromptPath = 'audio/fairy_lets_play.mp3';
@@ -156,7 +158,6 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
   void _onCardTap(int index) {
     if (_isFlipped[index] || _isMatched[index]) return;
 
-    // Auto-close previous unmatched pair on 3rd click
     if (_firstFlippedIndex != null && _secondFlippedIndex != null) {
       _flipControllers[_firstFlippedIndex!].reverse();
       _flipControllers[_secondFlippedIndex!].reverse();
@@ -170,7 +171,7 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
     setState(() {
       _isFlipped[index] = true;
     });
-    _sfxPlayer.play(AssetSource('audio/tap.mp3'));
+    _sfxPlayer.play(AssetSource('audio/pop.mp3'));
 
     if (_firstFlippedIndex == null) {
       _firstFlippedIndex = index;
@@ -179,13 +180,11 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
       final second = index;
       _secondFlippedIndex = second;
 
-      // Check if same emoji
       if (_pairs[first].emoji == _pairs[second].emoji) {
-        // Match!
         _firstFlippedIndex = null;
         _secondFlippedIndex = null;
         
-        Future.delayed(const Duration(milliseconds: 500), () {
+        Future.delayed(const Duration(milliseconds: 400), () {
           if (!mounted) return;
           setState(() {
             _isMatched[first] = true;
@@ -197,23 +196,21 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
           widget.onProgress(progress);
 
           if (_matchedCount == _pairs.length ~/ 2) {
-            Future.delayed(const Duration(milliseconds: 400), () {
+            Future.delayed(const Duration(milliseconds: 600), () {
               if (!mounted) return;
               showDialog(
                 context: context,
                 barrierDismissible: false,
+                barrierColor: Colors.white.withOpacity(0.4),
                 builder: (_) => FeedbackPopup(
                   isSuccess: true,
                   onAction: () {
                     final nextMission = MissionModel()
-                      ..missionId = 'M_DEMO_006'
+                      ..missionId = 'M_DEMO_007'
                       ..themeId = widget.mission.themeId
-                      ..activityType = 'pattern_game'
-                      ..learningOutcomes = []
-                      ..evidenceTypes = [];
+                      ..activityType = 'pattern_game';
                     Navigator.of(context).pushReplacement(
-                      MaterialPageRoute(
-                          builder: (_) => MissionScreen(mission: nextMission)),
+                      MaterialPageRoute(builder: (_) => MissionScreen(mission: nextMission)),
                     );
                   },
                 ),
@@ -222,10 +219,8 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
           }
         });
       } else {
-        // No match — flip back
-        Future.delayed(const Duration(milliseconds: 1000), () {
+        Future.delayed(const Duration(milliseconds: 800), () {
           if (!mounted) return;
-          // Only flip back if not already handled by a 3rd click
           if (_firstFlippedIndex == first && _secondFlippedIndex == second) {
             _flipControllers[first].reverse();
             _flipControllers[second].reverse();
@@ -243,63 +238,44 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
     }
   }
 
+  // Soft Cute Theme colors
   _ThemeColors _colors() {
     switch (widget.mission.themeId) {
       case 'THEME_SCHOOL':
         return _ThemeColors(
-          bgStart: const Color(0xFF1A237E),
-          bgEnd: const Color(0xFF0288D1),
-          cardBack: const Color(0xFF0D47A1),
-          cardBackBorder: Colors.cyanAccent,
-          cardFace: Colors.white,
-          cardFaceBorder: Colors.cyanAccent,
-          matchedBg: Colors.yellowAccent,
-          matchedBorder: Colors.amber,
-          panelBg: const Color(0xFF1A237E).withValues(alpha: 0.85),
-          panelBorder: Colors.cyanAccent,
-          labelColor: const Color(0xFF0D47A1),
+          cardBack: const Color(0xFF64B5F6),
+          cardBackBorder: const Color(0xFF42A5F5),
+          cardFaceBorder: const Color(0xFF90CAF9),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFF90CAF9),
+          labelColor: const Color(0xFF1565C0),
         );
       case 'THEME_MARKET':
         return _ThemeColors(
-          bgStart: const Color(0xFFBF360C),
-          bgEnd: const Color(0xFFFF8F00),
-          cardBack: const Color(0xFFE65100),
-          cardBackBorder: Colors.orangeAccent,
-          cardFace: const Color(0xFFFFF8F0),
-          cardFaceBorder: Colors.orange,
-          matchedBg: Colors.greenAccent.shade400,
-          matchedBorder: Colors.green,
-          panelBg: Colors.black.withValues(alpha: 0.6),
-          panelBorder: Colors.orangeAccent,
-          labelColor: Colors.deepOrange.shade700,
+          cardBack: const Color(0xFFFFB74D),
+          cardBackBorder: const Color(0xFFFFA726),
+          cardFaceBorder: const Color(0xFFFFCC80),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFFFFCC80),
+          labelColor: const Color(0xFFE65100),
         );
       case 'THEME_VILLAGE':
         return _ThemeColors(
-          bgStart: const Color(0xFF1B5E20),
-          bgEnd: const Color(0xFF388E3C),
-          cardBack: Colors.teal.shade800,
-          cardBackBorder: Colors.greenAccent,
-          cardFace: Colors.white,
-          cardFaceBorder: Colors.greenAccent,
-          matchedBg: Colors.greenAccent.shade400,
-          matchedBorder: Colors.white,
-          panelBg: Colors.black.withValues(alpha: 0.7),
-          panelBorder: Colors.greenAccent,
-          labelColor: Colors.teal.shade900,
+          cardBack: const Color(0xFF81C784),
+          cardBackBorder: const Color(0xFF66BB6A),
+          cardFaceBorder: const Color(0xFFA5D6A7),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFFA5D6A7),
+          labelColor: const Color(0xFF2E7D32),
         );
-      default:
+      default: // HOME
         return _ThemeColors(
-          bgStart: const Color(0xFFFFF8DC),
-          bgEnd: const Color(0xFFFFE082),
-          cardBack: const Color(0xFFFFB300),
-          cardBackBorder: Colors.orange,
-          cardFace: Colors.white,
-          cardFaceBorder: const Color(0xFFFFB300),
-          matchedBg: Colors.greenAccent.shade400,
-          matchedBorder: Colors.green,
-          panelBg: Colors.white.withValues(alpha: 0.88),
-          panelBorder: const Color(0xFFFFB300),
-          labelColor: const Color(0xFF5D4037),
+          cardBack: const Color(0xFFFFD54F),
+          cardBackBorder: const Color(0xFFFFCA28),
+          cardFaceBorder: const Color(0xFFFFE082),
+          panelBg: Colors.white.withOpacity(0.9),
+          panelBorder: const Color(0xFFFFE082),
+          labelColor: const Color(0xFFF57F17),
         );
     }
   }
@@ -311,90 +287,63 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
       themeId: widget.mission.themeId,
       child: Column(
         children: [
-          // Gradient overlay at top for readability
-          Container(
-            height: 120,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.black.withValues(alpha: 0.6), Colors.transparent],
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-              ),
-            ),
-          ),
-          
-          Transform.translate(
-            offset: const Offset(0, -100),
-            child: MissionInstructionCard(
-              themeId: widget.mission.themeId,
-              text: _instructionText,
-              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
-            ),
+          MissionInstructionCard(
+            themeId: widget.mission.themeId,
+            text: _instructionText,
+            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
           ),
 
           // Progress indicator
-          Transform.translate(
-            offset: const Offset(0, -80),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 4),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(_pairs.length ~/ 2, (i) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(_pairs.length ~/ 2, (i) {
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: AnimatedScale(
+                    scale: i < _matchedCount ? 1.2 : 1.0,
+                    duration: const Duration(milliseconds: 300),
                     child: Icon(
-                      i < _matchedCount
-                          ? Icons.star_rounded
-                          : Icons.star_outline_rounded,
+                      i < _matchedCount ? Icons.star_rounded : Icons.star_outline_rounded,
                       color: i < _matchedCount ? Colors.amber : Colors.white38,
-                      size: 32,
+                      size: 40,
                     ),
-                  );
-                }),
-              ),
+                  ),
+                );
+              }),
             ),
           ),
 
           // Card grid
           Expanded(
-            child: Transform.translate(
-              offset: const Offset(0, -60),
-              child: Center(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 16),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: c.panelBg,
-                    borderRadius: BorderRadius.circular(32),
-                    border: Border.all(
-                      color: c.panelBorder,
-                      width: 6,
+            child: Center(
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(
+                  color: c.panelBg,
+                  borderRadius: BorderRadius.circular(40),
+                  border: Border.all(color: c.panelBorder, width: 6),
+                  boxShadow: [
+                    BoxShadow(
+                      color: c.panelBorder.withOpacity(0.3),
+                      blurRadius: 20,
+                      offset: const Offset(0, 10),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: c.panelBorder.withValues(alpha: 0.5),
-                        offset: const Offset(0, 8),
-                      ),
-                      const BoxShadow(
-                        color: Colors.black26,
-                        blurRadius: 10,
-                        offset: Offset(0, 10),
-                      ),
-                    ],
+                  ],
+                ),
+                child: GridView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 3,
+                    mainAxisSpacing: 16,
+                    crossAxisSpacing: 16,
+                    childAspectRatio: 0.9,
                   ),
-                  child: GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-                      mainAxisSpacing: 12,
-                      crossAxisSpacing: 12,
-                      childAspectRatio: 1.0,
-                    ),
-                    itemCount: _pairs.length,
-                    itemBuilder: (ctx, index) =>
-                        _buildCard(index, c),
-                  ),
+                  itemCount: _pairs.length,
+                  itemBuilder: (ctx, index) => _buildCard(index, c),
                 ),
               ),
             ),
@@ -424,23 +373,17 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               decoration: BoxDecoration(
-                color: isMatched
-                    ? c.matchedBg
-                    : (isFrontVisible ? c.cardFace : c.cardBack),
-                borderRadius: BorderRadius.circular(16),
+                color: isMatched ? Colors.white.withOpacity(0.5) : (isFrontVisible ? Colors.white : c.cardBack),
+                borderRadius: BorderRadius.circular(24),
                 border: Border.all(
-                  color: isMatched
-                      ? c.matchedBorder
-                      : (isFrontVisible ? c.cardFaceBorder : c.cardBackBorder),
-                  width: isMatched ? 3.0 : 2.0,
+                  color: isMatched ? Colors.transparent : (isFrontVisible ? c.cardFaceBorder : c.cardBackBorder),
+                  width: 4.0,
                 ),
-                boxShadow: [
+                boxShadow: isMatched ? [] : [
                   BoxShadow(
-                    color: isMatched
-                        ? c.matchedBg.withValues(alpha: 0.5)
-                        : Colors.black.withValues(alpha: 0.2),
-                    blurRadius: isMatched ? 14 : 6,
-                    offset: const Offset(0, 3),
+                    color: (isFrontVisible ? c.cardFaceBorder : c.cardBackBorder).withOpacity(0.4),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
                   ),
                 ],
               ),
@@ -452,9 +395,13 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
                           Transform(
                             transform: Matrix4.identity()..rotateY(3.14159),
                             alignment: Alignment.center,
-                            child: Text(
-                              card.emoji,
-                              style: const TextStyle(fontSize: 36),
+                            child: AnimatedScale(
+                              scale: isMatched ? 1.2 : 1.0,
+                              duration: const Duration(milliseconds: 300),
+                              child: Text(
+                                card.emoji,
+                                style: const TextStyle(fontSize: 42),
+                              ),
                             ),
                           ),
                           const SizedBox(height: 4),
@@ -465,7 +412,7 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
                               card.label,
                               textAlign: TextAlign.center,
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 12,
                                 fontWeight: FontWeight.bold,
                                 color: c.labelColor,
                               ),
@@ -473,10 +420,10 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
                           ),
                         ],
                       )
-                    : Icon(
-                        Icons.auto_awesome_rounded,
-                        color: Colors.white.withValues(alpha: 0.6),
-                        size: 28,
+                    : const Icon(
+                        Icons.star_rounded,
+                        color: Colors.white,
+                        size: 40,
                       ),
               ),
             ),
@@ -488,27 +435,17 @@ class _MemoryMissionWidgetState extends State<MemoryMissionWidget>
 }
 
 class _ThemeColors {
-  final Color bgStart;
-  final Color bgEnd;
   final Color cardBack;
   final Color cardBackBorder;
-  final Color cardFace;
   final Color cardFaceBorder;
-  final Color matchedBg;
-  final Color matchedBorder;
   final Color panelBg;
   final Color panelBorder;
   final Color labelColor;
 
   const _ThemeColors({
-    required this.bgStart,
-    required this.bgEnd,
     required this.cardBack,
     required this.cardBackBorder,
-    required this.cardFace,
     required this.cardFaceBorder,
-    required this.matchedBg,
-    required this.matchedBorder,
     required this.panelBg,
     required this.panelBorder,
     required this.labelColor,

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../../core/localization/language_controller.dart';
 import '../theme_map/screens/theme_map_screen.dart';
 import '../themes/presentation/screens/theme_list_screen.dart';
 
-class AdventureMenuScreen extends StatelessWidget {
+class AdventureMenuScreen extends ConsumerWidget {
   const AdventureMenuScreen({super.key});
 
   void _open(BuildContext context, Widget screen, {required bool landscape, String? routeName}) {
@@ -43,7 +45,47 @@ class AdventureMenuScreen extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final currentLanguage = ref.watch(languageControllerProvider);
+    final isTamil = currentLanguage.languageCode == AppLanguage.tamil.code;
+    final isEnglish = currentLanguage.languageCode == AppLanguage.english.code;
+
+    final String appBarTitle = isEnglish
+        ? 'Adventure'
+        : isTamil
+            ? 'சாகசம்'
+            : 'වික්‍රමය';
+
+    final String worldTitle = isEnglish
+        ? 'World'
+        : isTamil
+            ? 'உலகம்'
+            : 'ලෝකය';
+
+    final String worldSubtitle = isEnglish
+        ? 'Environment & Animals'
+        : isTamil
+            ? 'சுற்றுச்சூழல் & விலங்குகள்'
+            : 'පරිසරය සහ සත්තු';
+
+    final String festivalsTitle = isEnglish
+        ? 'Festivals'
+        : isTamil
+            ? 'விழாக்கள்'
+            : 'උත්සව';
+
+    final String festivalsSubtitle = isEnglish
+        ? 'Culture & Themes'
+        : isTamil
+            ? 'கலாச்சாரம் & கருப்பொருள்கள்'
+            : 'සංස්කෘතිය සහ තේමා';
+
+    final String playNowText = isEnglish
+        ? 'Play Now'
+        : isTamil
+            ? 'விளையாடு'
+            : 'සෙල්ලම් කරමු';
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
@@ -54,9 +96,9 @@ class AdventureMenuScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back_rounded, color: Color(0xFF0D5C49), size: 32),
           onPressed: () => Navigator.of(context).pop(),
         ),
-        title: const Text(
-          'වික්‍රමය',
-          style: TextStyle(
+        title: Text(
+          appBarTitle,
+          style: const TextStyle(
             color: Color(0xFF0D5C49),
             fontSize: 28,
             fontWeight: FontWeight.w900,
@@ -82,18 +124,20 @@ class AdventureMenuScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _MenuCard(
-                        title: 'ලෝකය',
-                        subtitle: 'පරිසරය සහ සත්තු',
+                        title: worldTitle,
+                        subtitle: worldSubtitle,
+                        playNowText: playNowText,
                         imagePath: 'assets/images/world_icon_1.png',
-                        colors: const [Color(0xFFFF8787), Color(0xFFE03131)],
+                        colors: const [Color(0xFFFFAB91), Color(0xFFFF7043)], // Soft Coral
                         onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
                       ),
                       const SizedBox(height: 32),
                       _MenuCard(
-                        title: 'උත්සව',
-                        subtitle: 'සංස්කෘතිය සහ තේමා',
+                        title: festivalsTitle,
+                        subtitle: festivalsSubtitle,
+                        playNowText: playNowText,
                         imagePath: 'assets/images/world_icon_2.png',
-                        colors: const [Color(0xFFF06292), Color(0xFFD81B60)],
+                        colors: const [Color(0xFFCE93D8), Color(0xFFAB47BC)], // Soft Purple
                         onTap: () => _open(context, const ThemeListScreen(), landscape: true, routeName: '/themes'),
                       ),
                       const SizedBox(height: 64),
@@ -112,6 +156,7 @@ class AdventureMenuScreen extends StatelessWidget {
 class _MenuCard extends StatelessWidget {
   final String title;
   final String subtitle;
+  final String playNowText;
   final String imagePath;
   final List<Color> colors;
   final VoidCallback onTap;
@@ -119,6 +164,7 @@ class _MenuCard extends StatelessWidget {
   const _MenuCard({
     required this.title,
     required this.subtitle,
+    required this.playNowText,
     required this.imagePath,
     required this.colors,
     required this.onTap,
@@ -183,7 +229,7 @@ class _MenuCard extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           subtitle,
-                          style: TextStyle(
+                          style: const TextStyle(
                             color: Colors.white,
                             fontSize: 18,
                             fontWeight: FontWeight.w700,
@@ -196,18 +242,18 @@ class _MenuCard extends StatelessWidget {
                             color: Colors.white.withOpacity(0.2),
                             borderRadius: BorderRadius.circular(20),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                'Play Now',
-                                style: TextStyle(
+                                playNowText,
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
-                              SizedBox(width: 4),
-                              Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
+                              const SizedBox(width: 4),
+                              const Icon(Icons.arrow_forward_rounded, color: Colors.white, size: 16),
                             ],
                           ),
                         ),

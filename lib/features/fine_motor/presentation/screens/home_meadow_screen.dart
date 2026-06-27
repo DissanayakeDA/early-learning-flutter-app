@@ -12,7 +12,6 @@ import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_launcher.dart';
 import 'age_level_screen.dart';
-import 'language_selection_screen.dart';
 import 'module_menu_screen.dart';
 import 'fine_motor_progress_screen.dart';
 import '../widgets/app_background.dart';
@@ -94,6 +93,12 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
       child: Row(
         children: [
+          _RoleButton(
+            icon: Icons.arrow_back_rounded,
+            color: AppColors.berry,
+            onTap: () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(width: 8),
           Image.asset(
             Assets.pandaWave,
             height: 56,
@@ -108,94 +113,6 @@ class _TopBar extends StatelessWidget {
                 fontSize: 25,
                 fontWeight: FontWeight.w900,
                 color: AppColors.ink,
-              ),
-            ),
-          ),
-          AnimatedBuilder(
-            animation: repo,
-            builder: (_, __) => Container(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 10,
-                vertical: 6,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.92),
-                borderRadius: BorderRadius.circular(22),
-              ),
-              child: Row(
-                children: [
-                  Image.asset(
-                    Assets.star,
-                    height: 26,
-                  ),
-                  const SizedBox(width: 4),
-                  Text(
-                    '${repo.stars}',
-                    style: const TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.ink,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.translate_rounded,
-            color: AppColors.berry,
-            onTap: () async {
-              await repo.clearLanguageAndAge();
-              if (!context.mounted) return;
-              Navigator.of(context).pushReplacement(
-                MaterialPageRoute(
-                  builder: (_) => const LanguageSelectionScreen(),
-                ),
-              );
-            },
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.child_care_rounded,
-            color: AppColors.tangerine,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AgeLevelScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.insights_rounded,
-            color: AppColors.grape,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const TeacherDashboardScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.home_filled,
-            color: AppColors.mintDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ParentDashboardScreen(),
-              ),
-            ),
-          ),
-          const SizedBox(width: 6),
-          _RoleButton(
-            icon: Icons.collections_bookmark_rounded,
-            color: AppColors.skyDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const FineMotorProgressScreen(),
               ),
             ),
           ),

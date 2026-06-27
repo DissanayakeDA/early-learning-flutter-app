@@ -661,7 +661,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                             // Brain mascot
                             // Brain mascot
                             Image.asset(
-                              'assets/images/fairy_guide.png',
+                              'assets/images/items_and_objects/fairy_guide.png',
                               height: 72,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => const Text('🧚',

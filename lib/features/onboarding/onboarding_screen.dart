@@ -3,6 +3,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/presentation/widgets/kid_button.dart';
+import '../../core/localization/tr.dart';
 
 /// First-run intro for BrightSteps. Three playful, Sinhala-first pages, each a
 /// framed hero illustration on a soft gradient backdrop with the Sinhala copy
@@ -37,38 +38,40 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   // Sinhala-first copy with a small English support line, matching the tone of
   // the auth screens. Each pairs with its illustration in assets/images/, and
   // carries the base tone of that artwork so the scrim blends seamlessly.
-  static const _pages = <_OnboardingPage>[
-    _OnboardingPage(
-      asset: 'assets/images/icons/on_board/splash screen 01.png',
-      title: 'BrightSteps වෙත සාදරයෙන් පිළිගනිමු!',
-      subtitle: 'සෙල්ලම් කරමින්, විනෝද වෙමින් ඉගෙන ගන්න.',
-      english: 'Learning made playful for little ones',
-      accent: Color(0xFF0D8B6F),
-      isSvg: false,
-      fit: BoxFit.contain,
-      artPadding: 12,
-    ),
-    _OnboardingPage(
-      asset: 'assets/images/icons/on_board/splash screen 02.png',
-      title: 'ගණිතය, අකුරු සහ තවත් බොහෝ දේ',
-      subtitle: 'වර්ණවත් ක්‍රියාකාරකම් සමඟ දිනපතා දක්ෂ වෙමු.',
-      english: 'Numbers, letters, health & little adventures',
-      accent: Color(0xFFFF8F00),
-      isSvg: false,
-      artPadding: 12,
-    ),
-    _OnboardingPage(
-      asset: 'assets/images/icons/on_board/splash screen 03.png',
-      title: 'ඔබේ දරුවාගේ ප්‍රගතිය බලන්න',
-      subtitle: 'තරු එකතු කරමින් ඉදිරියට යමු. අදම ආරම්භ කරමු!',
-      english: 'Track every star — start the journey today',
-      accent: Color(0xFF7E57C2),
-      isSvg: false,
-      artPadding: 12,
-    ),
-  ];
+  List<_OnboardingPage> _getPages(BuildContext context) {
+    return [
+      _OnboardingPage(
+        asset: 'assets/images/icons/on_board/splash screen 01.png',
+        title: tr(context, 'BrightSteps වෙත සාදරයෙන් පිළිගනිමු!', ta: 'BrightSteps-க்கு வரவேற்கிறோம்!', en: 'Welcome to BrightSteps!'),
+        subtitle: tr(context, 'සෙල්ලම් කරමින්, විනෝද වෙමින් ඉගෙන ගන්න.', ta: 'விளையாடி, மகிழ்ந்து கற்றுக்கொள்ளுங்கள்.', en: 'Play, have fun and learn.'),
+        english: tr(context, 'Learning made playful for little ones', ta: 'குழந்தைகளுக்கு விளையாட்டு மூலம் கற்றல்', en: 'Learning made playful for little ones'),
+        accent: const Color(0xFF0D8B6F),
+        isSvg: false,
+        fit: BoxFit.contain,
+        artPadding: 12,
+      ),
+      _OnboardingPage(
+        asset: 'assets/images/icons/on_board/splash screen 02.png',
+        title: tr(context, 'ගණිතය, අකුරු සහ තවත් බොහෝ දේ', ta: 'கணிதம், எழுத்துக்கள் மற்றும் பல', en: 'Math, letters and much more'),
+        subtitle: tr(context, 'වර්ණවත් ක්‍රියාකාරකම් සමඟ දිනපතා දක්ෂ වෙමු.', ta: 'வண்ணமயமான செயல்பாடுகளுடன் தினமும் சிறந்தவராவோம்.', en: 'Get smarter every day with colorful activities.'),
+        english: tr(context, 'Numbers, letters, health & little adventures', ta: 'எண்கள், எழுத்துக்கள், சுகாதாரம் & சிறு சாகசங்கள்', en: 'Numbers, letters, health & little adventures'),
+        accent: const Color(0xFFFF8F00),
+        isSvg: false,
+        artPadding: 12,
+      ),
+      _OnboardingPage(
+        asset: 'assets/images/icons/on_board/splash screen 03.png',
+        title: tr(context, 'ඔබේ දරුවාගේ ප්‍රගතිය බලන්න', ta: 'உங்கள் குழந்தையின் முன்னேற்றத்தைக் காணுங்கள்', en: 'Track your child\'s progress'),
+        subtitle: tr(context, 'තරු එකතු කරමින් ඉදිරියට යමු. අදම ආරම්භ කරමු!', ta: 'நட்சத்திரங்களைச் சேகரித்து முன்னேறுங்கள். இன்றே தொடங்குங்கள்!', en: 'Collect stars and move forward. Start today!'),
+        english: tr(context, 'Track every star — start the journey today', ta: 'ஒவ்வொரு நட்சத்திரத்தையும் கண்காணியுங்கள் - இன்றே பயணத்தைத் தொடங்குங்கள்', en: 'Track every star — start the journey today'),
+        accent: const Color(0xFF7E57C2),
+        isSvg: false,
+        artPadding: 12,
+      ),
+    ];
+  }
 
-  bool get _isLast => _page == _pages.length - 1;
+  bool get _isLast => _page == 3 - 1;
 
   @override
   void dispose() {
@@ -95,6 +98,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
+    final pages = _getPages(context);
     // Reserve space at the top (clear of the Skip pill) and bottom (clear of
     // the dots + button) so a page's content never collides with the chrome.
     final topReserve = media.padding.top + 48;
@@ -107,10 +111,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             // Swipeable pages: a framed hero illustration with the copy beneath.
             PageView.builder(
               controller: _controller,
-              itemCount: _pages.length,
+              itemCount: pages.length,
               onPageChanged: (i) => setState(() => _page = i),
               itemBuilder: (_, i) => _OnboardingPageView(
-                page: _pages[i],
+                page: pages[i],
                 topReserve: topReserve,
                 bottomReserve: bottomReserve,
               ),
@@ -136,9 +140,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           borderRadius: BorderRadius.circular(20),
                         ),
                       ),
-                      child: const Text(
-                        'මඟ හරින්න  •  Skip',
-                        style: TextStyle(fontWeight: FontWeight.w700),
+                      child: Text(
+                        tr(context, 'මඟ හරින්න', ta: 'தவிர்', en: 'Skip'),
+                        style: const TextStyle(fontWeight: FontWeight.w700),
                       ),
                     ),
                   ),
@@ -160,15 +164,15 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       _Dots(
-                        count: _pages.length,
+                        count: pages.length,
                         active: _page,
-                        activeColor: _pages[_page].accent,
+                        activeColor: pages[_page].accent,
                       ),
                       const SizedBox(height: 18),
                       KidButton(
                         label: _isLast
-                            ? 'අරඹමු  •  Get started'
-                            : 'ඊළඟට  •  Next',
+                            ? tr(context, 'අරඹමු', ta: 'தொடங்குவோம்', en: 'Get started')
+                            : tr(context, 'ඊළඟට', ta: 'அடுத்தது', en: 'Next'),
                         icon: _isLast
                             ? Icons.rocket_launch_rounded
                             : Icons.arrow_forward_rounded,
