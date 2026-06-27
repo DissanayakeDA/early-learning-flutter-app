@@ -228,7 +228,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     setState(() => _playingAudio = false);
 
     if (_tappedHotspots.length == _hotspots.length) {
-      _playSfx('audio/correct_ans_feed_01.mp3');
+      _playSfx('audio/correct.mp3');
       final completionAudio = _resolveCompletionPath();
       if (completionAudio != null) {
         setState(() => _playingAudio = true);
@@ -238,10 +238,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
         if (!mounted) return;
         setState(() => _playingAudio = false);
       }
-      _playSfx('audio/explorer_happy_feed.mp3');
-      Future.delayed(const Duration(milliseconds: 600), () {
-        if (mounted) widget.onCompleted();
-      });
+      if (mounted) widget.onCompleted();
     }
   }
 
