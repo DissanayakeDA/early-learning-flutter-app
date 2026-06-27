@@ -252,7 +252,6 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     context,
                     MaterialPageRoute(
                       builder: (_) => ChatRoomScreen(
-                        chatService: _chatService,
                         chatRoom: room,
                         currentUser: widget.currentUser,
                       ),
