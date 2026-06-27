@@ -5,6 +5,7 @@ import '../../../../core/localization/tr.dart';
 import '../../../auth/data/services/auth_service.dart';
 import '../../data/models/analysis_models.dart';
 import '../../data/services/teacher_analysis_service.dart';
+import '../widgets/analysis_charts.dart';
 
 /// Teacher dashboard → student analysis.
 ///
@@ -189,6 +190,11 @@ class _StudentAnalysisScreenState extends State<StudentAnalysisScreen> {
   List<Widget> _buildAnalysis(ChildAnalysis a) {
     return [
       _ChildHeader(analysis: a),
+      const SizedBox(height: 18),
+      const _SectionLabel(
+          label: 'Visual insights', sinhala: 'දෘශ්‍ය විශ්ලේෂණය'),
+      const SizedBox(height: 10),
+      _VisualInsights(analysis: a),
       const SizedBox(height: 18),
       _SummarySection(analysis: a),
       const SizedBox(height: 18),
@@ -562,6 +568,246 @@ class _ChipGroup extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── Visual insights (interactive charts) ─────────────────────────────────────
+/// A single card with a Bars / Donut / Pie toggle. Each view is animated and
+/// tap-interactive, giving the teacher three lenses on the same child:
+///   • Bars  — completion % per learning domain
+///   • Donut — overall activity outcomes (done / attention / not started)
+///   • Pie   — how the domains are spread across status bands
+class _VisualInsights extends StatefulWidget {
+  const _VisualInsights({required this.analysis});
+
+  final ChildAnalysis analysis;
+
+  @override
+  State<_VisualInsights> createState() => _VisualInsightsState();
+}
+
+enum _ChartMode { bars, donut, pie }
+
+class _VisualInsightsState extends State<_VisualInsights> {
+  _ChartMode _mode = _ChartMode.bars;
+
+  String _statusText(String level) {
+    switch (level) {
+      case 'extending':
+        return 'Extending • ඉදිරියට';
+      case 'achieved':
+        return 'Achieved • සපුරා ඇත';
+      case 'developing':
+        return 'Developing • වර්ධනය වෙමින්';
+      case 'emerging':
+        return 'Emerging • ඇරඹෙමින්';
+      default:
+        return 'No data • දත්ත නැත';
+    }
+  }
+
+  List<ChartDatum> _bars() {
+    return [
+      for (final d in widget.analysis.domains)
+        ChartDatum(
+          label: d.label,
+          value: d.completionPercent.toDouble(),
+          color: d.hasData ? _statusColor(d.statusLevel) : _T.muted,
+          detail: d.hasData
+              ? '${d.achieved}/${d.total} done • ${_statusText(d.statusLevel)}'
+              : 'No tracked activities yet • තවම ක්‍රියාකාරකම් නැත',
+        ),
+    ];
+  }
+
+  /// Overall activity outcomes across every domain.
+  ({List<ChartDatum> data, int percent}) _outcomes() {
+    var achieved = 0, attention = 0, total = 0;
+    for (final d in widget.analysis.domains) {
+      total += d.total;
+      achieved += d.achieved;
+      attention += d.needsAttentionCount;
+    }
+    final notStarted = (total - achieved - attention).clamp(0, total);
+    final percent = total > 0 ? (achieved / total * 100).round() : 0;
+    return (
+      data: [
+        ChartDatum(
+            label: 'Done correctly • නිවැරදිව',
+            value: achieved.toDouble(),
+            color: _T.primary),
+        ChartDatum(
+            label: 'Needs attention • අවධානය',
+            value: attention.toDouble(),
+            color: _T.accent),
+        ChartDatum(
+            label: 'Not started • ආරම්භ නැත',
+            value: notStarted.toDouble(),
+            color: _T.muted),
+      ],
+      percent: percent,
+    );
+  }
+
+  /// How many domains fall into each status band.
+  List<ChartDatum> _statusSpread() {
+    const order = ['extending', 'achieved', 'developing', 'emerging', 'none'];
+    final counts = <String, int>{};
+    for (final d in widget.analysis.domains) {
+      final key = d.hasData ? d.statusLevel : 'none';
+      counts[key] = (counts[key] ?? 0) + 1;
+    }
+    return [
+      for (final level in order)
+        if ((counts[level] ?? 0) > 0)
+          ChartDatum(
+            label: _statusText(level),
+            value: counts[level]!.toDouble(),
+            color: level == 'none' ? _T.muted : _statusColor(level),
+          ),
+    ];
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final outcomes = _outcomes();
+
+    final Widget chart;
+    switch (_mode) {
+      case _ChartMode.bars:
+        chart = HBarChart(key: const ValueKey('bars'), data: _bars());
+        break;
+      case _ChartMode.donut:
+        chart = ArcChart(
+          key: const ValueKey('donut'),
+          data: outcomes.data,
+          holeRatio: 0.62,
+          centerValue: '${outcomes.percent}%',
+          centerLabel: 'complete • සම්පූර්ණ',
+        );
+        break;
+      case _ChartMode.pie:
+        chart = ArcChart(
+          key: const ValueKey('pie'),
+          data: _statusSpread(),
+          holeRatio: 0,
+          emptyHint: 'No domains with data yet',
+        );
+        break;
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: _T.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _T.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _ChartToggle(
+            mode: _mode,
+            onChanged: (m) => setState(() => _mode = m),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            switch (_mode) {
+              _ChartMode.bars => 'Completion by learning domain',
+              _ChartMode.donut => 'Overall activity outcomes',
+              _ChartMode.pie => 'Domains by progress level',
+            },
+            style: const TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: _T.inkSoft,
+            ),
+          ),
+          const SizedBox(height: 14),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            switchInCurve: Curves.easeOut,
+            transitionBuilder: (child, anim) => FadeTransition(
+              opacity: anim,
+              child: SizeTransition(
+                sizeFactor: anim,
+                axisAlignment: -1,
+                child: child,
+              ),
+            ),
+            child: chart,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ChartToggle extends StatelessWidget {
+  const _ChartToggle({required this.mode, required this.onChanged});
+
+  final _ChartMode mode;
+  final ValueChanged<_ChartMode> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: _T.bg,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          _seg(_ChartMode.bars, Icons.bar_chart_rounded, 'Bars'),
+          _seg(_ChartMode.donut, Icons.donut_large_rounded, 'Donut'),
+          _seg(_ChartMode.pie, Icons.pie_chart_rounded, 'Pie'),
+        ],
+      ),
+    );
+  }
+
+  Widget _seg(_ChartMode value, IconData icon, String label) {
+    final selected = mode == value;
+    return Expanded(
+      child: GestureDetector(
+        onTap: () => onChanged(value),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          padding: const EdgeInsets.symmetric(vertical: 9),
+          decoration: BoxDecoration(
+            color: selected ? _T.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(11),
+            boxShadow: selected
+                ? [
+                    BoxShadow(
+                      color: _T.primary.withValues(alpha: 0.28),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon,
+                  size: 17,
+                  color: selected ? Colors.white : _T.inkSoft),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: selected ? Colors.white : _T.inkSoft,
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
