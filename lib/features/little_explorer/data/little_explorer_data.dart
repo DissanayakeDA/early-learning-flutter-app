@@ -56,15 +56,12 @@ final List<ExplorerZone> littleExplorerZones = [
         videoPaths: [
           'assets/videos/explorer/leaf_living_sort/activity_01.mp4',
           'assets/videos/explorer/leaf_living_sort/activity_01_teaching.mp4',
-          'assets/videos/explorer/leaf_living_sort/activity_01_sorting.mp4',
           'assets/videos/explorer/leaf_living_sort/activity_01_questioning.mp4',
         ],
         voiceOverPaths: {
           'si': [
             _siAudio(
                 'nature_detective/natural_vs_manmade/natural_vs_manmade_title1.mp3'),
-            _siAudio(
-                'nature_detective/natural_vs_manmade/natural_vs_manmade_prompt.mp3'),
             _siAudio(
                 'nature_detective/natural_vs_manmade/natural_vs_manmade_ins.mp3'),
             _siAudio(
@@ -79,11 +76,12 @@ final List<ExplorerZone> littleExplorerZones = [
         siIntroAudio: [
           _siAudio(
               'nature_detective/natural_vs_manmade/natural_vs_manmade_title1.mp3'),
-          _siAudio(
-              'nature_detective/natural_vs_manmade/natural_vs_manmade_prompt.mp3')
         ],
         taIntroAudio: [_taAudio('19'), _taAudio('20')],
         data: {
+          'titleSiAudio': _siAudio(
+              'nature_detective/natural_vs_manmade/natural_vs_manmade_title1.mp3'),
+          'titleTaAudio': _taAudio('19'),
           'videoQuestionAudioPaths': [
             [
               _siAudio(
@@ -103,6 +101,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'question': _t('කොළය කොහෙන් ලැබෙයිද?',
                   ta: 'இலை எங்கிருந்து கிடைக்கும்?',
                   en: 'Where does a leaf come from?'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_leaf.png',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_q1.mp3'),
               'taAudioPath': _taAudio('22'),
@@ -110,7 +110,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 {
                   'label':
                       _t('පොළොවෙන්', ta: 'இயற்கையிலிருந்து', en: 'From nature'),
-                  'emoji': '🌱',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/detector/ac_1_basket_leaf.png',
                   'correct': true,
                   'siAudioPath': _siAudio(
                       'nature_detective/natural_vs_manmade/natural_vs_manmade_options.mp3'),
@@ -119,7 +120,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 {
                   'label':
                       _t('අපි හදනවා', ta: 'நாம் செய்கிறோம்', en: 'We make it'),
-                  'emoji': '🧱',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/detector/ac_1_basket_hammer.png',
                   'correct': false,
                   'siAudioPath': _siAudio(
                       'nature_detective/natural_vs_manmade/natural_vs_manmade_options.mp3'),
@@ -131,6 +133,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'question': _t('පුටුව කොහොම ලැබෙයිද?',
                   ta: 'நாற்காலி எப்படி கிடைக்கும்?',
                   en: 'How do we get a chair?'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_chair.png',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_q2.mp3'),
               'taAudioPath': _taAudio('25'),
@@ -138,7 +142,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 {
                   'label':
                       _t('අපි හදනවා', ta: 'நாம் செய்கிறோம்', en: 'We make it'),
-                  'emoji': '🪑',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/detector/ac_1_basket_hammer.png',
                   'correct': true,
                   'siAudioPath': _siAudio(
                       'nature_detective/natural_vs_manmade/natural_vs_manmade_q2_options.mp3'),
@@ -147,7 +152,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 {
                   'label':
                       _t('පොළොවෙන්', ta: 'இயற்கையிலிருந்து', en: 'From nature'),
-                  'emoji': '🌿',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/detector/ac_1_basket_leaf.png',
                   'correct': false,
                   'siAudioPath': _siAudio(
                       'nature_detective/natural_vs_manmade/natural_vs_manmade_q2_options.mp3'),
@@ -167,7 +173,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'id': 'natural',
               'name': _t('පොළොවෙන් ලැබෙන දේවල්',
                   ta: 'இயற்கையிலிருந்து கிடைப்பவை', en: 'From nature'),
-              'icon': '🌿',
+              'iconAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_basket_leaf.png',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_category.mp3'),
               'taAudioPath': _taAudio('28'),
@@ -175,7 +182,8 @@ final List<ExplorerZone> littleExplorerZones = [
             {
               'id': 'made',
               'name': _t('අපිම හදපු දේවල්', ta: 'நாமே செய்தவை', en: 'Man-made'),
-              'icon': '🧱',
+              'iconAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_basket_hammer.png',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_category2.mp3'),
               'taAudioPath': _taAudio('29'),
@@ -184,7 +192,8 @@ final List<ExplorerZone> littleExplorerZones = [
           'items': [
             {
               'name': _t('ගස', ta: 'மரம்', en: 'Tree'),
-              'emoji': '🌳',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_tree.png',
               'category': 'natural',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_tree.mp3'),
@@ -192,23 +201,17 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('මල්', ta: 'பூக்கள்', en: 'Flowers'),
-              'emoji': '🌸',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_flower.png',
               'category': 'natural',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_flower.mp3'),
               'taAudioPath': _taAudio('31'),
             },
             {
-              'name': _t('ගල්', ta: 'கற்கள்', en: 'Rocks'),
-              'emoji': '🪨',
-              'category': 'natural',
-              'siAudioPath': _siAudio(
-                  'nature_detective/natural_vs_manmade/natural_vs_manmade_rock.mp3'),
-              'taAudioPath': _taAudio('32'),
-            },
-            {
               'name': _t('වතුර', ta: 'தண்ணீர்', en: 'Water'),
-              'emoji': '💧',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_water.png',
               'category': 'natural',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_water.mp3'),
@@ -216,7 +219,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('පුටුව', ta: 'நாற்காலி', en: 'Chair'),
-              'emoji': '🪑',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_chair.png',
               'category': 'made',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_chair.mp3'),
@@ -224,7 +228,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('බස් රථය', ta: 'பேருந்து', en: 'Bus'),
-              'emoji': '🚌',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/detector/ac_1_bus.png',
               'category': 'made',
               'siAudioPath': _siAudio(
                   'nature_detective/natural_vs_manmade/natural_vs_manmade_bus.mp3'),
@@ -277,18 +282,24 @@ final List<ExplorerZone> littleExplorerZones = [
         ],
         taIntroAudio: [_taAudio('36'), _taAudio('37')],
         data: {
+          'titleSiAudio':
+              _siAudio('nature_detective/plant_needs/plant_needs_title2.mp3'),
+          'titleTaAudio': _taAudio('36'),
           'videoQuestions': [
             {
               'question': _t('පැළයට ජීවිතය දෙන්නේ...',
                   ta: 'செடிக்கு உயிர் கொடுப்பது...',
                   en: 'What gives life to a plant...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_water.png',
               'siAudioPath':
                   _siAudio('nature_detective/plant_needs/plant_needs_q1.mp3'),
               'taAudioPath': _taAudio('39'),
               'options': [
                 {
                   'label': _t('වතුර', ta: 'தண்ணீர்', en: 'Water'),
-                  'emoji': '💧',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/plant_needs/ac_2_water.png',
                   'correct': true,
                   'siAudioPath': _siAudio(
                       'nature_detective/plant_needs/plant_needs_options_q1.mp3'),
@@ -296,7 +307,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 },
                 {
                   'label': _t('ගිනි', ta: 'நெருப்பு', en: 'Fire'),
-                  'emoji': '🔥',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/plant_needs/ac_2_fire.png',
                   'correct': false,
                   'siAudioPath': _siAudio(
                       'nature_detective/plant_needs/plant_needs_options_q1.mp3'),
@@ -307,13 +319,16 @@ final List<ExplorerZone> littleExplorerZones = [
             {
               'question': _t('හිරු පැළයට...',
                   ta: 'சூரியன் செடிக்கு...', en: 'Sunlight for a plant is...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_sun.png',
               'siAudioPath':
                   _siAudio('nature_detective/plant_needs/plant_needs_q2.mp3'),
               'taAudioPath': _taAudio('42'),
               'options': [
                 {
                   'label': _t('හොඳයි', ta: 'நல்லது', en: 'Good'),
-                  'emoji': '☀️',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/plant_needs/ac_2_want.png',
                   'correct': true,
                   'siAudioPath': _siAudio(
                       'nature_detective/plant_needs/plant_needs_options.mp3'),
@@ -321,7 +336,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 },
                 {
                   'label': _t('ඕනෑ නෑ', ta: 'தேவையில்லை', en: 'Not needed'),
-                  'emoji': '🚫',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/plant_needs/ac_2_don\'t_want.png',
                   'correct': false,
                   'siAudioPath': _siAudio(
                       'nature_detective/plant_needs/plant_needs_options.mp3'),
@@ -341,7 +357,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'id': 'needs',
               'name': _t('පැළයට උදව් කරයි',
                   ta: 'செடிக்கு உதவும்', en: 'Helps the plant'),
-              'icon': '🌿',
+              'iconAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_want.png',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category1.mp3'),
               'taAudioPath': _taAudio('45'),
@@ -349,7 +366,8 @@ final List<ExplorerZone> littleExplorerZones = [
             {
               'id': 'not_needs',
               'name': _t('ඕනෑ නැහැ', ta: 'தேவையில்லை', en: 'Not needed'),
-              'icon': '🚫',
+              'iconAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_don\'t_want.png',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category2.mp3'),
               'taAudioPath': _taAudio('46'),
@@ -358,7 +376,8 @@ final List<ExplorerZone> littleExplorerZones = [
           'items': [
             {
               'name': _t('වතුර', ta: 'தண்ணீர்', en: 'Water'),
-              'emoji': '💧',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_water.png',
               'category': 'needs',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category2_water.mp3'),
@@ -366,7 +385,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('හිරු එළිය', ta: 'சூரிய ஒளி', en: 'Sunlight'),
-              'emoji': '☀️',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_sun.png',
               'category': 'needs',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category2_sun.mp3'),
@@ -374,7 +394,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('පස්', ta: 'மண்', en: 'Soil'),
-              'emoji': '🟫',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_soil.png',
               'category': 'needs',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category2_soil.mp3'),
@@ -382,7 +403,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('ප්ලාස්ටික්', ta: 'பிளாஸ்டிக்', en: 'Plastic'),
-              'emoji': '🥤',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_plastic.png',
               'category': 'not_needs',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category2_plastic.mp3'),
@@ -390,7 +412,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('දුම්', ta: 'புகை', en: 'Smoke'),
-              'emoji': '💨',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/plant_needs/ac_2_air.png',
               'category': 'not_needs',
               'siAudioPath': _siAudio(
                   'nature_detective/plant_needs/plant_needs_category2_smoke.mp3'),
@@ -435,11 +458,16 @@ final List<ExplorerZone> littleExplorerZones = [
         ],
         taIntroAudio: [_taAudio('52'), _taAudio('53')],
         data: {
+          'titleSiAudio': _siAudio(
+              'nature_detective/wild_or_domestic/wild_or_domestic_title.mp3'),
+          'titleTaAudio': _taAudio('52'),
           'videoQuestions': [
             {
               'question': _t('වීඩියෝවේ සතුන් ඉන්නේ...',
                   ta: 'வீடியோவில் விலங்குகள் இருப்பது...',
                   en: 'The animals in the video live in...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_environment.webp',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_q1.mp3'),
               'taAudioPath': _taAudio('55'),
@@ -447,7 +475,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 {
                   'label': _t('ස්වභාවික පරිසරයේ',
                       ta: 'இயற்கையான சூழலில்', en: 'In the wild'),
-                  'emoji': '🌳',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_environment.webp',
                   'correct': true,
                   'siAudioPath': _siAudio(
                       'nature_detective/wild_or_domestic/wild_or_domestic_q1_options.mp3'),
@@ -455,7 +484,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 },
                 {
                   'label': _t('කඩයක', ta: 'கடையில்', en: 'In a shop'),
-                  'emoji': '🏪',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_shop.jpg',
                   'correct': false,
                   'siAudioPath': _siAudio(
                       'nature_detective/wild_or_domestic/wild_or_domestic_q1_options.mp3'),
@@ -466,13 +496,16 @@ final List<ExplorerZone> littleExplorerZones = [
             {
               'question': _t('සිංහයා වාසය කරන්නේ...',
                   ta: 'சிங்கம் வாழ்வது...', en: 'The lion lives in...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_lion.png',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_q2.mp3'),
               'taAudioPath': _taAudio('58'),
               'options': [
                 {
                   'label': _t('වනාන්තරයේ', ta: 'காட்டில்', en: 'The forest'),
-                  'emoji': '🌲',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_jungle.jpg',
                   'correct': true,
                   'siAudioPath': _siAudio(
                       'nature_detective/wild_or_domestic/wild_or_domestic_q2_options.mp3'),
@@ -480,7 +513,8 @@ final List<ExplorerZone> littleExplorerZones = [
                 },
                 {
                   'label': _t('ගෙදර', ta: 'வீட்டில்', en: 'At home'),
-                  'emoji': '🏠',
+                  'imageAsset':
+                      'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_home.png',
                   'correct': false,
                   'siAudioPath': _siAudio(
                       'nature_detective/wild_or_domestic/wild_or_domestic_q2_options.mp3'),
@@ -500,7 +534,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'id': 'wild',
               'name':
                   _t('කැලෑ සතුන්', ta: 'காட்டு விலங்குகள்', en: 'Wild animals'),
-              'icon': '🦁',
+              'iconAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_jungle.jpg',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_category_01.mp3'),
               'taAudioPath': _taAudio('61'),
@@ -509,7 +544,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'id': 'domestic',
               'name': _t('සුරතල් සතුන්',
                   ta: 'வீட்டு விலங்குகள்', en: 'Domestic animals'),
-              'icon': '🐕',
+              'iconAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_home.png',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_category_02.mp3'),
               'taAudioPath': _taAudio('62'),
@@ -518,7 +554,8 @@ final List<ExplorerZone> littleExplorerZones = [
           'items': [
             {
               'name': _t('සිංහයා', ta: 'சிங்கம்', en: 'Lion'),
-              'emoji': '🦁',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_lion.png',
               'category': 'wild',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_lion.mp3'),
@@ -526,7 +563,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('වඳුරා', ta: 'குரங்கு', en: 'Monkey'),
-              'emoji': '🐒',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_monkey.png',
               'category': 'wild',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_monkey.mp3'),
@@ -534,7 +572,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('අලියා', ta: 'யானை', en: 'Elephant'),
-              'emoji': '🐘',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_elephant.png',
               'category': 'wild',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_elephant.mp3'),
@@ -542,7 +581,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('බල්ලා', ta: 'நாய்', en: 'Dog'),
-              'emoji': '🐕',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_dog.png',
               'category': 'domestic',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_dog.mp3'),
@@ -550,7 +590,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('පූසා', ta: 'பூனை', en: 'Cat'),
-              'emoji': '🐈',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_cat.png',
               'category': 'domestic',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_cat.mp3'),
@@ -558,7 +599,8 @@ final List<ExplorerZone> littleExplorerZones = [
             },
             {
               'name': _t('කුකුළා', ta: 'சேவல்', en: 'Rooster'),
-              'emoji': '🐓',
+              'imageAsset':
+                  'assets/images/little_explorer/nature_detective/wild_or_domestic/ac_3_cock.png',
               'category': 'domestic',
               'siAudioPath': _siAudio(
                   'nature_detective/wild_or_domestic/wild_or_domestic_cock.mp3'),
