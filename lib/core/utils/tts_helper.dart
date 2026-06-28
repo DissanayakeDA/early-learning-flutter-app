@@ -16,6 +16,13 @@ class TtsHelper {
   static Future<void> init() async {
     if (_isInitialized) return;
     await setLanguage("si-LK"); // Default to Sinhala
+    // Make `speak()` await actual speech completion so callers can reliably
+    // wait for narration to finish before navigating (English TTS path).
+    try {
+      await _flutterTts.awaitSpeakCompletion(true);
+    } catch (e) {
+      debugPrint("TTS_DEBUG: awaitSpeakCompletion not supported: $e");
+    }
     await _flutterTts.setSpeechRate(0.46); // Slightly slower for childlike pronunciation clarity (adjusted to be more natural)
     await _flutterTts.setPitch(1.30); // High pitch for cartoon/cute child voice style (adjusted from 1.85 to be less squeaky)
     await _flutterTts.setVolume(1.0);

@@ -2,6 +2,7 @@ import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -26,6 +27,10 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play(path, text: _speechText);
+        return;
+      }
       final actualPath = path == 'audio/themes/avurudu_sweets_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
@@ -188,22 +193,35 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
     }
   }
 
+  String _localizedLabel(String label) {
+    switch (label) {
+      case 'කොකිස්':
+        return ThemeLocalizer.translate('sweets_label_kokis', label);
+      case 'අළුවා':
+        return ThemeLocalizer.translate('sweets_label_aluwa', label);
+    }
+    return label;
+  }
+
   String get _speechText {
     if (_isCompleted) {
-      return '🎉 නියමයි! රස කැවිලි ඔක්කොම හරි!';
+      return ThemeLocalizer.translate(
+          'sweets_done', '🎉 නියමයි! රස කැවිලි ඔක්කොම හරි!');
     }
     if (_roundSuccess) {
-      return '🌟 නියමයි! ඊළඟ එක බලමු!';
+      return ThemeLocalizer.translate(
+          'sweets_next', '🌟 නියමයි! ඊළඟ එක බලමු!');
     }
 
     final roundData = _rounds[_currentRound];
     final label = roundData['label'] as String;
 
     if (_showError) {
-      return '❌ ආයෙත් ගණන් කරමු!';
+      return ThemeLocalizer.translate('sweets_err', '❌ ආයෙත් ගණන් කරමු!');
     }
 
-    return '🧮 $label කීයද?';
+    return ThemeLocalizer.translate('sweets_count_q', '🧮 {item} කීයද?')
+        .replaceFirst('{item}', _localizedLabel(label));
   }
 
   @override
@@ -232,7 +250,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
               duration: const Duration(milliseconds: 300),
               child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
             ),
-            tooltip: 'නැවත අහන්න',
+            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
             style: IconButton.styleFrom(
               backgroundColor: Colors.white.withValues(alpha: 0.2),
               shape: const CircleBorder(),
@@ -335,7 +353,11 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                             style: TextStyle(fontSize: 48)),
                                         const SizedBox(height: 6),
                                         Text(
-                                          'හරිම දක්ෂයි! ($count)',
+                                          ThemeLocalizer.translate(
+                                                  'sweets_great',
+                                                  'හරිම දක්ෂයි! ({count})')
+                                              .replaceFirst(
+                                                  '{count}', '$count'),
                                           style: const TextStyle(
                                             color: Color(0xFFC2185B),
                                             fontWeight: FontWeight.w900,
@@ -490,8 +512,10 @@ _speechText,
                                   ),
                                   icon:
                                       const Icon(Icons.star_rounded, size: 24),
-                                  label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                                      style: TextStyle(
+                                  label: Text(
+                                      ThemeLocalizer.translate(
+                                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                      style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.bold)),
                                   style: ElevatedButton.styleFrom(

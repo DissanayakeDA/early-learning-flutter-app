@@ -1,4 +1,4 @@
-package com.example.early_learning_flutter_app
+package com.smartbuds.kidslearning
 
 import io.flutter.embedding.android.FlutterActivity
 
