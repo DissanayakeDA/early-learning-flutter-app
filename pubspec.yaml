@@ -61,12 +61,17 @@ flutter:
     - assets/images/little_explorer/nature_detective/plant_needs/
     - assets/images/little_explorer/nature_detective/wild_or_domestic/
     - assets/images/little_explorer/climate/
+    - assets/images/little_explorer/climate/weather_watcher/
+    - assets/images/little_explorer/climate/rainy_day_effects/
     - assets/images/little_explorer/community_helpers/
     - assets/images/little_explorer/eco_hero/
     - assets/images/little_explorer/floating_sinking/
     - assets/images/little_explorer/light_shadow/
+    - assets/images/little_explorer/light_shadow/day_night/
+    - assets/images/little_explorer/light_shadow/shadow_puppet/
     - assets/images/little_explorer/man_made/
     - assets/images/little_explorer/plant/
+    - assets/images/little_explorer/plant/plant_lab/
     - assets/images/little_explorer/steam/
     - assets/images/icons/on_board/
     - assets/images/icons/feelings/
