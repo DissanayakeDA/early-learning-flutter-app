@@ -183,8 +183,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        _buildMascotWelcome(),
         const SizedBox(height: 16),
       ],
     );
@@ -202,8 +200,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
           )
         : _buildLevelCard(
             title: _kLevel2Title.current,
-            primary: const Color(0xFF7C6FE8),
-            accent: const Color(0xFF67B0EC),
+            primary: const Color(0xFFD0C682),
+            accent: const Color(0xFFD0C682),
             imageAsset: 'assets/images/icons/age_selection/Level2.png',
             onTap: _navigateToLevel2,
             locked: !_level2Unlocked,

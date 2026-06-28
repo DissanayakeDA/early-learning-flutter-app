@@ -132,7 +132,9 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
 
-    MathDub.roundShapeQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.roundShapeQuiz();
+    });
   }
 
   @override
@@ -173,6 +175,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       GameSounds.wrong();
       setState(() {
         _subtitle = _kRetrySubtitle.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.roundShapeWrong();
     }

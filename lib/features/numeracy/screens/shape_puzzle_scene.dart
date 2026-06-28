@@ -157,7 +157,8 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kWrongText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override

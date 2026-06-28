@@ -89,8 +89,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.birdFeedQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.birdFeedQuiz();
     });
   }
@@ -168,6 +167,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       _onNextPressed();
     } else {
       MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     }
   }
 
@@ -178,7 +178,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     MathDub.tryAgain();
     setState(() {
       _subtitle = _kWrongDropText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override

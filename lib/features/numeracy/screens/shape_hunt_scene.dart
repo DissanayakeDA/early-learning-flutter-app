@@ -124,6 +124,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
       GameSounds.wrong();
       setState(() {
         _subtitle = _kWrongText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
     }
   }

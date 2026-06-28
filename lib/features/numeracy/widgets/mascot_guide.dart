@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-
-import 'math_theme.dart';
+import 'package:lottie/lottie.dart';
+import 'math_dub.dart';
 
 class MascotGuide extends StatefulWidget {
   const MascotGuide({
@@ -14,8 +14,7 @@ class MascotGuide extends StatefulWidget {
   final String text;
   final String? imageAsset;
 
-  /// When provided, shows a small green sound button on the speech bubble
-  /// so the child can replay the instruction as audio.
+  /// When provided, the child can tap the mascot to replay the instruction as audio.
   final VoidCallback? onSoundTap;
 
   /// Maximum width of the mascot + speech bubble row. Increase this to let
@@ -51,90 +50,57 @@ class _MascotGuideState extends State<MascotGuide>
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topLeft,
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxWidth: widget.maxWidth),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: AnimatedBuilder(
-            animation: _floatAnim,
-            builder: (context, child) => Transform.translate(
-              offset: Offset(0, _floatAnim.value),
-              child: child,
+    // Only the image is rendered, centered, and tappable for voice
+    Widget mascot = widget.imageAsset != null
+        ? AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+            child: Image.asset(
+              widget.imageAsset!,
+              key: ValueKey(widget.imageAsset),
+              width: 160,
+              height: 160,
+              fit: BoxFit.contain,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
+          )
+        : const SizedBox.shrink();
+
+    if (widget.onSoundTap != null) {
+      mascot = GestureDetector(
+        onTap: widget.onSoundTap,
+        child: mascot,
+      );
+    }
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: AnimatedBuilder(
+        animation: _floatAnim,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, _floatAnim.value),
+          child: child,
+        ),
+        child: ValueListenableBuilder<bool>(
+          valueListenable: MathDub.isSpeaking,
+          builder: (context, isSpeaking, _) {
+            if (!isSpeaking) return mascot;
+            return Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topRight,
               children: [
-                if (widget.imageAsset != null) ...[
-                  Image.asset(
-                    widget.imageAsset!,
-                    width: 132,
-                    height: 132,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    children: [
-                      Container(
-                        padding: EdgeInsets.fromLTRB(
-                            14, 10, widget.onSoundTap != null ? 34 : 14, 10),
-                        decoration: BoxDecoration(
-                          color: kMathCream,
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(4),
-                            topRight: Radius.circular(18),
-                            bottomRight: Radius.circular(18),
-                            bottomLeft: Radius.circular(18),
-                          ),
-                          border: Border.all(color: kMathPinkBorder, width: 3),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x26000000),
-                              blurRadius: 8,
-                              offset: Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          widget.text,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: kMathBrownText,
-                            height: 1.35,
-                          ),
-                        ),
-                      ),
-                      if (widget.onSoundTap != null)
-                        Positioned(
-                          right: -8,
-                          top: -8,
-                          child: Material(
-                            color: Colors.transparent,
-                            child: InkWell(
-                              customBorder: const CircleBorder(),
-                              onTap: widget.onSoundTap,
-                              child: Container(
-                                width: 32,
-                                height: 32,
-                                decoration: mathGreenCircleDecoration(),
-                                child: const Icon(Icons.volume_up_rounded,
-                                    color: Colors.white, size: 18),
-                              ),
-                            ),
-                          ),
-                        ),
-                    ],
+                mascot,
+                Positioned(
+                  right: -24,
+                  top: -12,
+                  child: Lottie.asset(
+                    'assets/images/math-func/basic/voice.json',
+                    width: 48,
+                    height: 48,
                   ),
                 ),
               ],
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

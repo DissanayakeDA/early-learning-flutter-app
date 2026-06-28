@@ -172,7 +172,8 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kWrongText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   void _goToNextSubLevel() {

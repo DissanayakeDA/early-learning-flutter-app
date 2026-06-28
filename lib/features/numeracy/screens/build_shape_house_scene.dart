@@ -144,8 +144,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.catShapeIntro();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.catShapeQuiz();
     });
   }
@@ -167,6 +166,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       MathDub.catShapeEnd();
     } else {
       MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     }
     setState(() {
       _placed.add(type);
@@ -196,7 +196,8 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     setState(() {
       _hoveringZone = null;
       _subtitle = _kTryAgainText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   // ── Build ──────────────────────────────────────────────────────────────────

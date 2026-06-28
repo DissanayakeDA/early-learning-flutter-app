@@ -79,7 +79,9 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
 
-    MathDub.patternCreateQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.patternCreateQuiz();
+    });
   }
 
   @override
@@ -92,9 +94,25 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
   void _onAccept(int index, String data) {
     if (_completed) return;
 
+    bool isWrong = false;
+    if (index > 0 && _slots[index - 1] == data) isWrong = true;
+    if (index < 3 && _slots[index + 1] == data) isWrong = true;
+
+    if (isWrong) {
+      _mistakes++;
+      GameSounds.wrong();
+      setState(() {
+        _subtitle = _kWrongPatternText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
+      MathDub.patternCreateWrong();
+      return;
+    }
+
     GameSounds.tap();
     setState(() {
       _slots[index] = data;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
     });
 
     _checkPattern();
@@ -104,6 +122,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     if (_completed) return;
     setState(() {
       _slots[index] = null;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
     });
   }
 
@@ -145,12 +164,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
         GameSounds.wrong();
         setState(() {
           _subtitle = _kWrongPatternText.current;
+          _mascotAsset = 'assets/images/math-func/bunny-sad.png';
         });
         MathDub.patternCreateWrong();
       }
     } else {
       // Not full yet — each slot fill is a correct step
       MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
       setState(() {
         _subtitle = _kPartialText.current;
       });

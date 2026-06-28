@@ -121,7 +121,9 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
       if (mounted) _entranceCtrl.forward();
     });
 
-    MathDub.sortByShapeQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.sortByShapeQuiz();
+    });
   }
 
   @override
@@ -215,7 +217,8 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kRetrySubtitle.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
     MathDub.sortByShapeWrong();
   }
 
