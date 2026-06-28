@@ -212,15 +212,6 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
                 ],
               ),
             ),
-            if (_attempt.correctDrops == 0 && !_completed)
-              Positioned(
-                bottom: 110,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
-                ),
-              ),
             if (_celebrating) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
@@ -262,10 +253,18 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
             if (_seedPlaced[i]) {
               return const SizedBox(width: 72, height: 72);
             }
-            return DraggableSeed(
-              key: ValueKey('seed_$i'),
-              seedIndex: i,
-              onDragFailed: _onSeedDropFailed,
+            return Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                DraggableSeed(
+                  key: ValueKey('seed_$i'),
+                  seedIndex: i,
+                  onDragFailed: _onSeedDropFailed,
+                ),
+                if (i == 0 && _attempt.correctDrops == 0)
+                  DragHintArrow(visible: _attempt.correctDrops == 0),
+              ],
             );
           }),
         ),

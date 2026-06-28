@@ -331,10 +331,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                         ),
                       ),
                       if (i == 0 && _tapCount == 0)
-                        Positioned(
-                          top: -58,
-                          child: BlackTapHintArrow(visible: _tapCount == 0),
-                        ),
+                        BlackTapHintArrow(visible: _tapCount == 0),
                       if (_showSparkle[i])
                         Positioned(top: 0, right: 6, child: _SparkleOverlay()),
                       if (_countBubble[i] != null)

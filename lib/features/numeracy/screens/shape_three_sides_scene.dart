@@ -38,11 +38,6 @@ const _kHeaderTitle = LocalizedText(
   ta: '⭕ வட்ட வடிவம்',
   en: '⭕ Round Shapes',
 );
-const _kFindThreeLabel = LocalizedText(
-  'රවුම් හැඩ 3ක් හොයාගන්න!',
-  ta: '3 வட்ட வடிவங்களைக் கண்டுபிடியுங்கள்!',
-  en: 'Find 3 round shapes!',
-);
 
 class _SceneObject {
   final String asset;
@@ -238,18 +233,6 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                             text: _subtitle, imageAsset: _mascotAsset),
                       ),
                       const SizedBox(height: 16),
-                      Text(
-                        _kFindThreeLabel.current,
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          shadows: const [
-                            Shadow(color: Colors.black54, blurRadius: 6)
-                          ],
-                        ),
-                      ),
                       const SizedBox(height: 12),
                       Expanded(
                         child: Padding(

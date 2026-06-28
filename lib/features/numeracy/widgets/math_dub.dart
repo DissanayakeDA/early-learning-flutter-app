@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -20,29 +21,47 @@ class MathDub {
   static bool get _isTamil => AppLanguageScope.code == 'ta';
   static bool get _isEnglish => AppLanguageScope.code == 'en';
 
-  static Future<void> _tts(String text) => EnglishTts.speak(text);
-  static Future<void> _ttsWait(String text) => EnglishTts.speakAndWait(text);
+  static Future<void> _tts(String text) async {
+    isSpeaking.value = true;
+    try {
+      await EnglishTts.speakAndWait(text);
+    } finally {
+      isSpeaking.value = false;
+    }
+  }
 
   static FlutterTts? _tamilTts;
-  static bool _tamilTtsReady = false;
-
   static Future<FlutterTts> _getTamilTts() async {
-    if (_tamilTtsReady && _tamilTts != null) return _tamilTts!;
-    _tamilTts = FlutterTts();
-    try { await _tamilTts!.setLanguage('ta-IN'); } catch (_) {}
-    try { await _tamilTts!.setSpeechRate(0.38); } catch (_) {}
-    try { await _tamilTts!.setPitch(1.0); } catch (_) {}
-    try { await _tamilTts!.setVolume(1.0); } catch (_) {}
-    _tamilTtsReady = true;
-    return _tamilTts!;
+    if (_tamilTts != null) return _tamilTts!;
+    final tts = FlutterTts();
+    try { await tts.setLanguage('ta-IN'); } catch (_) {}
+    try { await tts.setSpeechRate(0.38); } catch (_) {}
+    try { await tts.setPitch(1.0); } catch (_) {}
+    _tamilTts = tts;
+    return tts;
   }
 
-  static Future<void> _ttsTamil(String text) async {
+  static Future<void> _ttsTamilWait(String text) async {
+    isSpeaking.value = true;
     try {
       final tts = await _getTamilTts();
+      final completer = Completer<void>();
+      tts.setCompletionHandler(() { if (!completer.isCompleted) completer.complete(); });
+      tts.setErrorHandler((_) { if (!completer.isCompleted) completer.complete(); });
       await tts.speak(text);
-    } catch (_) {}
+      await completer.future;
+    } catch (_) {
+    } finally {
+      isSpeaking.value = false;
+    }
   }
+
+  static Future<void> _ttsWait(String text) => _tts(text);
+
+  static Future<void> welcomeMaths() =>
+      _isEnglish ? _tts('Hello! Shall we go on a math adventure together?')
+      : _isTamil ? _ttsTamilWait('வணக்கம்! நாம் ஒன்றாக கணித பயணம் செல்லலாமா?') 
+      : _play('welcome_maths.wav');
 
   static final ValueNotifier<bool> isSpeaking = ValueNotifier(false);
 
@@ -110,7 +129,7 @@ class MathDub {
   static Future<void> flowerQuiz() {
     resetIntermediate();
     return _isEnglish ? _tts('How many flowers are there? Count and tell me!')
-      : _isTamil ? _ttsTamil('எத்தனை பூக்கள் இருக்கின்றன? எண்ணிச் சொல்லுங்கள்!')
+      : _isTamil ? _playTamil('count-flowers.mp3')
       : _play('flower-quiz.wav');
   }
 
@@ -125,7 +144,7 @@ class MathDub {
   static Future<void> birdFeedQuiz() {
     resetIntermediate();
     return _isEnglish ? _tts('Give one food to each bird. Drag the food!')
-      : _isTamil ? _ttsTamil('ஒவ்வொரு பறவைக்கும் ஒரு உணவு கொடுங்கள்!')
+      : _isTamil ? _playTamil('bird-feed.mp3')
       : _play('bird-feed-quiz.wav');
   }
 
@@ -140,7 +159,7 @@ class MathDub {
   static Future<void> biscuitQuiz() {
     resetIntermediate();
     return _isEnglish ? _tts('Which plate has more biscuits? Tap it!')
-      : _isTamil ? _ttsTamil('எந்த தட்டில் அதிக பிஸ்கட் உள்ளது? அதைத் தொடுங்கள்!')
+      : _isTamil ? _playTamil('more-biscuits.mp3')
       : _play('biscuit-quiz.wav');
   }
 
@@ -159,7 +178,7 @@ class MathDub {
   static Future<void> fruitVegQuiz() {
     resetIntermediate();
     return _isEnglish ? _tts('Sort the fruits and vegetables into the right baskets!')
-      : _isTamil ? _ttsTamil('பழங்களையும் காய்கறிகளையும் சரியான கூடைகளில் வகைப்படுத்துங்கள்!')
+      : _isTamil ? _playTamil('sort-fruit-veg.mp3')
       : _play('fruit-veg-quiz.wav');
   }
 
@@ -178,7 +197,7 @@ class MathDub {
   static Future<void> bigSmallQuiz() {
     resetIntermediate();
     return _isEnglish ? _tts('Which one is big and which one is small? Sort them!')
-      : _isTamil ? _ttsTamil('எது பெரியது எது சிறியது? வகைப்படுத்துங்கள்!')
+      : _isTamil ? _playTamil('big-small.mp3')
       : _play('big-small-quiz.wav');
   }
 
@@ -197,7 +216,7 @@ class MathDub {
   static Future<void> catShapeQuiz() {
     resetIntermediate();
     return _isEnglish ? _tts("Put the shapes in the right places to build the cat's face!")
-      : _isTamil ? _ttsTamil('பூனையின் முகத்தை உருவாக்க வடிவங்களை சரியான இடங்களில் வையுங்கள்!')
+      : _isTamil ? _playTamil('shape-cat.mp3')
       : _play('cat-shape-quiz.wav');
   }
 

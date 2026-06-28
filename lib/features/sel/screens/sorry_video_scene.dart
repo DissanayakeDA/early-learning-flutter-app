@@ -28,6 +28,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   bool _isCorrect = false;
   String _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: 'If you make a mistake, what would you do?').current;
   late final AnimationController _sparkleCtrl;
+  String? _voicedAnswer; // key of answer currently being voiced
 
   @override
   void initState() {
@@ -64,7 +65,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
         setState(() {
           _isVideoCompleted = true;
         });
-        _playQuizThenAnsLoop();
+        _playQuizThenAns();
       }
     } else if (_isVideoCompleted) {
       // The video has restarted (e.g. after replay) — hide the overlay.
@@ -74,18 +75,47 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
     }
   }
 
-  void _playQuizThenAnsLoop() {
+  Future<void> _playQuizThenAns() async {
     if (_isTamil) {
       SelDub.playTamilFeeling('sorry.mp3');
     } else if (_isEnglish) {
-      SelDub.englishSpeak('If you make a mistake, what would you do?');
+      await SelDub.englishSpeakAndWait('If you make a mistake, what would you do?');
+      if (!mounted || _isCorrect) return;
+      // Voice each answer once
+      final answers = [
+        ('sorry', "I'll say sorry"),
+        ('laugh', "I'll laugh"),
+      ];
+      for (final pair in answers) {
+        if (!mounted || _isCorrect) break;
+        setState(() => _voicedAnswer = pair.$1);
+        await SelDub.englishSpeakAndWait(pair.$2);
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (mounted) setState(() => _voicedAnswer = null);
+      }
     } else {
-      SelDub.quizThenAnsLoop(
-        quizFile: 'sorry-quiz.wav',
-        ansLoopFile: 'sorry-ans.wav',
-        isCorrect: () => _isCorrect,
-      );
+      await SelDub.playFileAndWait('sorry-quiz.wav');
+      if (!mounted || _isCorrect) return;
+      await Future.delayed(const Duration(milliseconds: 600));
+      // Voice each Sinhala answer once with splash
+      final answers = [('sorry', 'sorry-ans.wav')];
+      for (final pair in answers) {
+        if (!mounted || _isCorrect) break;
+        setState(() => _voicedAnswer = pair.$1);
+        await SelDub.playFileAndWait(pair.$2);
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (mounted) setState(() => _voicedAnswer = null);
+      }
     }
+  }
+
+  void _togglePause() {
+    if (_controller.value.isPlaying) {
+      _controller.pause();
+    } else {
+      _controller.play();
+    }
+    setState(() {});
   }
 
   @override
@@ -107,6 +137,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
     SelDub.ansLoopStop();
     setState(() {
       _selectedAnswer = answer;
+      _voicedAnswer = null;
       if (answer == 'sorry') {
         _isCorrect = true;
         _guideText = const LocalizedText('හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.', ta: 'மிகவும் நன்று! மன்னிப்பு கேட்பது அருமை.', en: 'Very good! Saying sorry is great.').current;
@@ -121,9 +152,6 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       } else {
         _guideText = const LocalizedText('තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'மீண்டும் பாருங்கள். நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: "Let's look again. If you make a mistake, what would you do?").current;
         SelDub.oneMoreTime();
-        Future.delayed(const Duration(milliseconds: 2500), () {
-          if (mounted && !_isCorrect && !_isTamil && !_isEnglish) SelDub.playLoopFile('sorry-ans.wav');
-        });
       }
     });
   }
@@ -134,6 +162,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       _isVideoCompleted = false;
       _selectedAnswer = null;
       _isCorrect = false;
+      _voicedAnswer = null;
       _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: 'If you make a mistake, what would you do?').current;
       _sparkleCtrl.reset();
     });
@@ -215,6 +244,22 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                         Row(
                           mainAxisAlignment: MainAxisAlignment.end,
                           children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (_isEnglish) SelDub.englishSpeak('If you make a mistake, what would you do?');
+                                else SelDub.playFile('sorry-quiz.wav');
+                              },
+                              child: Container(
+                                width: 40,
+                                height: 40,
+                                margin: const EdgeInsets.only(right: 8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.2),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22),
+                              ),
+                            ),
                             MascotGuide(
                               text: _guideText,
                               imageAsset: null,
@@ -227,48 +272,25 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                           child: Center(
                             child: Wrap(
                               alignment: WrapAlignment.center,
-                              spacing: 24,
+                              spacing: 32,
                               runSpacing: 24,
                               children: [
-                                Stack(
-                                  alignment: Alignment.center,
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    PhotoAnswerCard(
-                                      imageAsset:
-                                          'assets/images/math-func/block-sorry.png',
-                                      label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current,
-                                      isSelected: _selectedAnswer == 'sorry',
-                                      onTap: () => _onAnswerSelected('sorry'),
-                                      width: 180,
-                                      height: 220,
-                                    ),
-                                    if (_isCorrect)
-                                      AnimatedBuilder(
-                                        animation: _sparkleCtrl,
-                                        builder: (context, child) {
-                                          return Positioned(
-                                            top: -40 * (1 - _sparkleCtrl.value),
-                                            child: Opacity(
-                                              opacity: 1 - _sparkleCtrl.value,
-                                              child: const Icon(
-                                                  Icons.star_rounded,
-                                                  color: Colors.amber,
-                                                  size: 80),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                  ],
+                                _buildAnswerCard(
+                                  key: 'sorry',
+                                  imageAsset: 'assets/images/math-func/block-sorry.png',
+                                  label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current,
+                                  onReplay: () {
+                                    if (_isEnglish) SelDub.englishSpeak("I'll say sorry");
+                                    else SelDub.playFile('sorry-ans.wav');
+                                  },
                                 ),
-                                PhotoAnswerCard(
-                                  imageAsset:
-                                      'assets/images/math-func/block-laugh.png',
+                                _buildAnswerCard(
+                                  key: 'laugh',
+                                  imageAsset: 'assets/images/math-func/block-laugh.png',
                                   label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current,
-                                  isSelected: _selectedAnswer == 'laugh',
-                                  onTap: () => _onAnswerSelected('laugh'),
-                                  width: 180,
-                                  height: 220,
+                                  onReplay: () {
+                                    if (_isEnglish) SelDub.englishSpeak("I'll laugh");
+                                  },
                                 ),
                               ],
                             ),
@@ -281,13 +303,32 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
               ),
             ),
 
-          // Replay & Next Buttons
+          // Pause, Replay & Next Buttons
           Positioned(
             bottom: 8,
             right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (!_isVideoCompleted) ...[
+                  GestureDetector(
+                    onTap: _togglePause,
+                    child: Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        color: Colors.deepPurple,
+                        size: 30,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 GestureDetector(
                   onTap: _replay,
                   child: Container(
@@ -315,6 +356,75 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildAnswerCard({
+    required String key,
+    required String imageAsset,
+    required String label,
+    required VoidCallback onReplay,
+  }) {
+    final isVoiced = _voicedAnswer == key;
+    final isSelected = _selectedAnswer == key;
+    final isCorrectSelected = _isCorrect && isSelected;
+    return Stack(
+      alignment: Alignment.center,
+      clipBehavior: Clip.none,
+      children: [
+        if (isVoiced)
+          Positioned.fill(
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.amber.withValues(alpha: 0.7),
+                    blurRadius: 24,
+                    spreadRadius: 6,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        PhotoAnswerCard(
+          imageAsset: imageAsset,
+          label: label,
+          isSelected: isSelected || isVoiced,
+          onTap: () => _onAnswerSelected(key),
+          width: 180,
+          height: 220,
+        ),
+        if (isCorrectSelected)
+          AnimatedBuilder(
+            animation: _sparkleCtrl,
+            builder: (context, child) => Positioned(
+              top: -40 * (1 - _sparkleCtrl.value),
+              child: Opacity(
+                opacity: 1 - _sparkleCtrl.value,
+                child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80),
+              ),
+            ),
+          ),
+        Positioned(
+          left: -18,
+          top: 12,
+          child: GestureDetector(
+            onTap: onReplay,
+            child: Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: isVoiced ? Colors.amber : Colors.white.withValues(alpha: 0.85),
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)],
+              ),
+              child: Icon(Icons.volume_up_rounded, size: 18,
+                  color: isVoiced ? Colors.white : Colors.deepPurple),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

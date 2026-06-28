@@ -1,84 +1,143 @@
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 
-/// A small bouncing arrow + "tap" icon that hints the child to tap an object.
-///
-/// Place it just above (or beside) the object you want to draw attention to,
-/// and hide it (e.g. via `visible: false`) once the child has interacted.
+/// A click hint that renders via OverlayPortal so it is always on top.
+/// The anchor SizedBox is intentionally tiny (0×0) so it doesn't push layout;
+/// the Lottie plays at [size] logically-centred over the anchor.
 class TapHintArrow extends StatefulWidget {
   const TapHintArrow({
     super.key,
     this.visible = true,
+    this.size = 45.0,
     this.color = const Color(0xFFFFC107),
   });
-
   final bool visible;
+  final double size;
   final Color color;
 
   @override
   State<TapHintArrow> createState() => _TapHintArrowState();
 }
 
-/// A bold, animated black arrow that bounces up and down to draw a child's
-/// attention to a tappable object. More visible than [TapHintArrow] against
-/// light, busy backgrounds.
-class BlackTapHintArrow extends StatefulWidget {
-  const BlackTapHintArrow({super.key, this.visible = true});
-
-  final bool visible;
-
-  @override
-  State<BlackTapHintArrow> createState() => _BlackTapHintArrowState();
-}
-
-class _BlackTapHintArrowState extends State<BlackTapHintArrow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _bob;
+class _TapHintArrowState extends State<TapHintArrow> {
+  final LayerLink _link = LayerLink();
+  final OverlayPortalController _ctrl = OverlayPortalController();
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 600),
-    )..repeat(reverse: true);
-    _bob = Tween<double>(begin: 0, end: 14).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
+    if (widget.visible) _ctrl.show();
+  }
+
+  @override
+  void didUpdateWidget(covariant TapHintArrow old) {
+    super.didUpdateWidget(old);
+    if (widget.visible != old.visible) {
+      if (widget.visible) {
+        _ctrl.show();
+      } else {
+        _ctrl.hide();
+      }
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_ctrl.isShowing) _ctrl.hide();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedOpacity(
-        opacity: widget.visible ? 1 : 0,
-        duration: const Duration(milliseconds: 250),
-        child: AnimatedBuilder(
-          animation: _bob,
-          builder: (context, child) => Transform.translate(
-            offset: Offset(0, _bob.value),
-            child: child,
-          ),
-          child: const Icon(
-            Icons.keyboard_double_arrow_down_rounded,
-            color: Colors.black,
-            size: 40,
+    return CompositedTransformTarget(
+      link: _link,
+      child: OverlayPortal(
+        controller: _ctrl,
+        overlayChildBuilder: (_) => CompositedTransformFollower(
+          link: _link,
+          showWhenUnlinked: false,
+          // Centre the Lottie over the anchor point
+          offset: Offset(-widget.size / 2, -widget.size / 2),
+          child: IgnorePointer(
+            child: Lottie.asset(
+              'assets/images/math-func/basic/click.json',
+              width: widget.size,
+              height: widget.size,
+              fit: BoxFit.contain,
+            ),
           ),
         ),
+        child: const SizedBox.shrink(),
       ),
     );
   }
 }
 
-/// An animated upward arrow that repeatedly travels from a starting point
-/// toward a target, hinting that the child should drag an object from one
-/// place to another (e.g. drag a seed up to a bird).
+/// Same as [TapHintArrow] but with default black-ish color — legacy alias.
+class BlackTapHintArrow extends StatefulWidget {
+  const BlackTapHintArrow({super.key, this.visible = true, this.size = 45.0});
+  final bool visible;
+  final double size;
+
+  @override
+  State<BlackTapHintArrow> createState() => _BlackTapHintArrowState();
+}
+
+class _BlackTapHintArrowState extends State<BlackTapHintArrow> {
+  final LayerLink _link = LayerLink();
+  final OverlayPortalController _ctrl = OverlayPortalController();
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.visible) _ctrl.show();
+  }
+
+  @override
+  void didUpdateWidget(covariant BlackTapHintArrow old) {
+    super.didUpdateWidget(old);
+    if (widget.visible != old.visible) {
+      if (widget.visible) {
+        _ctrl.show();
+      } else {
+        _ctrl.hide();
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    if (_ctrl.isShowing) _ctrl.hide();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return CompositedTransformTarget(
+      link: _link,
+      child: OverlayPortal(
+        controller: _ctrl,
+        overlayChildBuilder: (_) => CompositedTransformFollower(
+          link: _link,
+          showWhenUnlinked: false,
+          offset: Offset(-widget.size / 2, -widget.size / 2),
+          child: IgnorePointer(
+            child: Lottie.asset(
+              'assets/images/math-func/basic/click.json',
+              width: widget.size,
+              height: widget.size,
+              fit: BoxFit.contain,
+            ),
+          ),
+        ),
+        child: const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+/// A drag hint that shows an animated arrow indicating the user should drag.
+/// Renders via OverlayPortal so it is always on the top layer.
 class DragHintArrow extends StatefulWidget {
   const DragHintArrow({
     super.key,
@@ -86,129 +145,71 @@ class DragHintArrow extends StatefulWidget {
     this.travel = 70,
     this.color = Colors.black,
     this.pointDown = false,
+    this.size = 90.0,
   });
 
   final bool visible;
-
-  /// How far (in logical pixels) the arrow travels each cycle.
   final double travel;
-
   final Color color;
-
-  /// When true, the arrow points downward and travels downward, hinting
-  /// that the child should drag an object down to a target below it.
   final bool pointDown;
+  final double size;
 
   @override
   State<DragHintArrow> createState() => _DragHintArrowState();
 }
 
-class _DragHintArrowState extends State<DragHintArrow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _progress;
-  late final Animation<double> _fade;
+class _DragHintArrowState extends State<DragHintArrow> {
+  final LayerLink _link = LayerLink();
+  final OverlayPortalController _ctrl = OverlayPortalController();
 
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1100),
-    )..repeat();
-    _progress = CurvedAnimation(parent: _controller, curve: Curves.easeInOut);
-    _fade = TweenSequence<double>([
-      TweenSequenceItem(tween: Tween(begin: 0.0, end: 1.0), weight: 25),
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 1.0), weight: 50),
-      TweenSequenceItem(tween: Tween(begin: 1.0, end: 0.0), weight: 25),
-    ]).animate(_controller);
+    if (widget.visible) _ctrl.show();
+  }
+
+  @override
+  void didUpdateWidget(covariant DragHintArrow old) {
+    super.didUpdateWidget(old);
+    if (widget.visible != old.visible) {
+      if (widget.visible) {
+        _ctrl.show();
+      } else {
+        _ctrl.hide();
+      }
+    }
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_ctrl.isShowing) _ctrl.hide();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedOpacity(
-        opacity: widget.visible ? 1 : 0,
-        duration: const Duration(milliseconds: 250),
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) => Opacity(
-            opacity: _fade.value,
-            child: Transform.translate(
-              offset: Offset(
-                0,
-                (widget.pointDown ? 1 : -1) * widget.travel * _progress.value,
+    return CompositedTransformTarget(
+      link: _link,
+      child: OverlayPortal(
+        controller: _ctrl,
+        overlayChildBuilder: (_) => CompositedTransformFollower(
+          link: _link,
+          showWhenUnlinked: false,
+          // Offset so the animation's base sits at the anchor point
+          offset: Offset(-widget.size / 2, -widget.size * 0.7),
+          child: IgnorePointer(
+            child: RotatedBox(
+              quarterTurns: widget.pointDown ? 2 : 0,
+              child: Lottie.asset(
+                'assets/images/math-func/basic/Drag animation.json',
+                width: widget.size,
+                height: widget.size,
+                fit: BoxFit.contain,
               ),
-              child: child,
             ),
           ),
-          child: Icon(
-            widget.pointDown
-                ? Icons.arrow_downward_rounded
-                : Icons.arrow_upward_rounded,
-            color: widget.color,
-            size: 36,
-          ),
         ),
-      ),
-    );
-  }
-}
-
-class _TapHintArrowState extends State<TapHintArrow>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _bob;
-  late final Animation<double> _fade;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    )..repeat(reverse: true);
-    _bob = Tween<double>(begin: 0, end: 10).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-    _fade = Tween<double>(begin: 0.45, end: 1.0).animate(
-      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-    );
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: AnimatedOpacity(
-        opacity: widget.visible ? 1 : 0,
-        duration: const Duration(milliseconds: 250),
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) => Transform.translate(
-            offset: Offset(0, _bob.value),
-            child: Opacity(opacity: _fade.value, child: child),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.touch_app_rounded, color: widget.color, size: 28),
-              Icon(Icons.keyboard_double_arrow_down_rounded,
-                  color: widget.color, size: 26),
-            ],
-          ),
-        ),
+        child: const SizedBox.shrink(),
       ),
     );
   }

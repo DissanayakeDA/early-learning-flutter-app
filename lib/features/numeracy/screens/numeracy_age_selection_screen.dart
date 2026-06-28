@@ -12,6 +12,7 @@ import '../widgets/math_bg_music.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/math_dub.dart';
 import '../../../core/utils/title_audio.dart';
 
 const _kHeaderTitle = LocalizedText('මට්ටම තෝරන්න', ta: 'நிலையைத் தேர்ந்தெடுங்கள்', en: 'Choose Your Level');
@@ -62,9 +63,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   Future<void> _playSelectAgeVoice() async {
     try {
-      await _voicePlayer.play(
-        AssetSource('images/math-func/audio/welcome_maths.wav'),
-      );
+      await MathDub.welcomeMaths();
     } catch (_) {}
   }
 
@@ -94,7 +93,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   }
 
   void _navigateToLevel1() {
-    TitleAudio.play('level1-title.mp3');
+    TitleAudio.play('level1-title.mp3', enText: 'Level 1');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const NumeracyLevelListScreen())),
     ).then((_) => _checkLevel1Completion());
@@ -112,7 +111,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       );
       return;
     }
-    TitleAudio.play('level2-title.mp3');
+    TitleAudio.play('level2-title.mp3', enText: 'Level 2');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const Age45ZoneListScreen())),
     );
@@ -172,13 +171,13 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         const SizedBox(height: 18),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 48),
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: true)),
+                AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: true)),
                 const SizedBox(height: 18),
-                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: false)),
+                AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: false)),
               ],
             ),
           ),
