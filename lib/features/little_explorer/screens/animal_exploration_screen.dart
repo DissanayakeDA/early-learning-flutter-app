@@ -37,8 +37,11 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
   final AudioPlayer _sfxPlayer = AudioPlayer();
   final FlutterTts _tts = FlutterTts();
   late AnimationController _pulseController;
+  late AnimationController _demoController;
+  late Animation<double> _demoProgress;
   bool _videoReady = false;
   bool _introAudioDone = false;
+  bool _showDemo = false;
   bool _playingAudio = false;
   bool _isTamil = false;
   bool _isEnglish = false;
@@ -58,6 +61,21 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat(reverse: true);
+    _demoController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2400),
+    );
+    _demoProgress = CurvedAnimation(
+      parent: _demoController,
+      curve: Curves.easeInOut,
+    );
+    _demoController.addStatusListener((status) {
+      if (status == AnimationStatus.completed && mounted) {
+        Future.delayed(const Duration(milliseconds: 400), () {
+          if (mounted) setState(() { _showDemo = false; });
+        });
+      }
+    });
     _audioPlayer.setVolume(1.0);
     _initTts();
     _initVideo();
@@ -126,7 +144,13 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     } else if (widget.promptText != null && widget.promptText!.isNotEmpty) {
       try { await _speakTts(widget.promptText!); } catch (_) {}
     }
-    if (mounted) setState(() => _introAudioDone = true);
+    if (mounted) {
+      setState(() {
+        _introAudioDone = true;
+        _showDemo = true;
+      });
+      _demoController.forward();
+    }
   }
 
   /// Called by the parent's repeat/speaker button.
@@ -250,6 +274,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     _sfxPlayer.dispose();
     _tts.stop();
     _pulseController.dispose();
+    _demoController.dispose();
     super.dispose();
   }
 
@@ -318,6 +343,53 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
                                 ),
                               );
                             }),
+                          if (_showDemo && _hotspots.isNotEmpty)
+                            AnimatedBuilder(
+                              animation: _demoProgress,
+                              builder: (context, _) {
+                                final t = _demoProgress.value;
+                                final firstHot = _hotspots.first;
+                                final targetX =
+                                    (firstHot['x'] as num).toDouble() * w;
+                                final targetY =
+                                    (firstHot['y'] as num).toDouble() * h;
+                                final startX = w * 0.5;
+                                final startY = h * 0.85;
+
+                                final moveT = (t * 1.6).clamp(0.0, 1.0);
+                                final tapT =
+                                    ((t - 0.625) * 4.0).clamp(0.0, 1.0);
+
+                                final cx = startX + (targetX - startX) * moveT;
+                                final cy = startY + (targetY - startY) * moveT;
+
+                                final tapScale = tapT < 0.5
+                                    ? 1.0 - 0.2 * (tapT * 2)
+                                    : 0.8 + 0.2 * ((tapT - 0.5) * 2);
+
+                                return Positioned(
+                                  left: cx - 20,
+                                  top: cy - 6,
+                                  child: IgnorePointer(
+                                    child: Transform.scale(
+                                      scale: tapScale,
+                                      child: Icon(
+                                        Icons.touch_app_rounded,
+                                        size: 40,
+                                        color: Colors.white.withValues(
+                                            alpha: 0.9),
+                                        shadows: const [
+                                          Shadow(
+                                            blurRadius: 12,
+                                            color: Colors.black54,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              },
+                            ),
                           if (!_introAudioDone)
                             Positioned(
                               bottom: 12,
