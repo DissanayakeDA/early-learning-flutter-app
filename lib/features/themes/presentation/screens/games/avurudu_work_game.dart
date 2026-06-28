@@ -30,7 +30,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -187,6 +187,36 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   }
 
 
+  String _localizedLabel(String label) {
+    switch (label) {
+      case 'පැන්සල':
+        return ThemeLocalizer.translate('work_label_pencil', label);
+      case 'කාසිය':
+        return ThemeLocalizer.translate('work_label_coin', label);
+      case 'කිරිබත්':
+        return ThemeLocalizer.translate('work_label_kiribath', label);
+      case 'පොත':
+        return ThemeLocalizer.translate('work_label_book', label);
+      case 'මුදල් පසුම්බිය':
+        return ThemeLocalizer.translate('work_label_wallet', label);
+      case 'පිඟාන':
+        return ThemeLocalizer.translate('work_label_plate', label);
+    }
+    return label;
+  }
+
+  String _localizedDesc(String desc) {
+    switch (desc) {
+      case 'වැඩ ඇල්ලීමට':
+        return ThemeLocalizer.translate('work_desc_pencil', desc);
+      case 'ගනුදෙනු කිරීමට':
+        return ThemeLocalizer.translate('work_desc_coin', desc);
+      case 'ආහාර අනුභවයට':
+        return ThemeLocalizer.translate('work_desc_kiribath', desc);
+    }
+    return desc;
+  }
+
   String get _speechText {
     if (_isCompleted)
       return ThemeLocalizer.translate('work_completed', '🎉 පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!');
@@ -216,7 +246,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -244,7 +274,8 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: Text(
-                    '🤝 චාරිත්‍ර අයිතම ගැලපෙන තැනට යා කරමු!',
+                    ThemeLocalizer.translate('work_match_hint',
+                        '🤝 චාරිත්‍ර අයිතම ගැලපෙන තැනට යා කරමු!'),
                     style: TextStyle(
                       color: const Color(0xFF0D47A1),
                       fontSize: 14,
@@ -303,7 +334,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      item['label'] as String,
+                                      _localizedLabel(item['label'] as String),
                                       style: TextStyle(
                                         fontSize: 14,
                                         fontWeight: FontWeight.w800,
@@ -313,7 +344,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                       ),
                                     ),
                                     Text(
-                                      item['desc'] as String,
+                                      _localizedDesc(item['desc'] as String),
                                       style: TextStyle(
                                         fontSize: 10,
                                         color: isMatched
@@ -361,7 +392,8 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                               style: const TextStyle(
                                                   fontSize: 36)),
                                           Text(
-                                            item['label'] as String,
+                                            _localizedLabel(
+                                                item['label'] as String),
                                             style: const TextStyle(
                                                 fontSize: 10,
                                                 fontWeight: FontWeight.bold,
@@ -468,7 +500,14 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                           ),
                                           const SizedBox(height: 6),
                                           Text(
-                                            '${target['label']} ගැලපුණා! 🎉',
+                                            ThemeLocalizer.translate(
+                                                    'work_matched',
+                                                    '{item} ගැලපුණා! 🎉')
+                                                .replaceFirst(
+                                                    '{item}',
+                                                    _localizedLabel(
+                                                        target['label']
+                                                            as String)),
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.bold,
@@ -481,7 +520,8 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                                   fontSize: 50)),
                                           const SizedBox(height: 4),
                                           Text(
-                                            target['label'] as String,
+                                            _localizedLabel(
+                                                target['label'] as String),
                                             style: const TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.w700,
@@ -606,8 +646,10 @@ _speechText,
                             ),
                           ),
                           icon: const Icon(Icons.star_rounded, size: 24),
-                          label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                              style: TextStyle(
+                          label: Text(
+                              ThemeLocalizer.translate(
+                                  'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                              style: const TextStyle(
                                   fontSize: 16, fontWeight: FontWeight.bold)),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.amber[500],

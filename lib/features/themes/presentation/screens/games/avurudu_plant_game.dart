@@ -2,6 +2,7 @@ import '../../widgets/theme_header_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
+import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -35,6 +36,10 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play(path, text: _speechText);
+        return;
+      }
       await _audioPlayer.play(AssetSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -253,7 +258,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = '❌ ආයෙත් බලලා උදැල්ල තෝරමු!';
+        _errorMsg = ThemeLocalizer.translate(
+            'plant_err', '❌ ආයෙත් බලලා උදැල්ල තෝරමු!');
       });
       _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
@@ -271,13 +277,14 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     }
     switch (_currentStep) {
       case 1:
-        return '🏺 පෝච්චියක් තෝරමු!';
+        return ThemeLocalizer.translate('plant_step1', '🏺 පෝච්චියක් තෝරමු!');
       case 2:
-        return '🌱 පැළයක් තෝරමු!';
+        return ThemeLocalizer.translate('plant_step2', '🌱 පැළයක් තෝරමු!');
       case 3:
-        return '⛏️ උදැල්ල තෝරමු!';
+        return ThemeLocalizer.translate('plant_step3', '⛏️ උදැල්ල තෝරමු!');
       case 4:
-        return '🎉 නියමයි! ලස්සන පැළය සිටෙව්වා! 💧🌱';
+        return ThemeLocalizer.translate(
+            'plant_step4', '🎉 නියමයි! ලස්සන පැළය සිටෙව්වා! 💧🌱');
       default:
         return '';
     }
@@ -309,7 +316,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
               duration: const Duration(milliseconds: 300),
               child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
             ),
-            tooltip: 'නැවත අහන්න',
+            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
             style: IconButton.styleFrom(
               backgroundColor: Colors.white.withValues(alpha: 0.2),
               shape: const CircleBorder(),
@@ -610,8 +617,10 @@ _speechText,
     if (_currentStep == 1) {
       return Column(
         children: [
-          const Text('🏺 මල් පෝච්චියක් තෝරන්න:',
-              style: TextStyle(
+          Text(
+              ThemeLocalizer.translate(
+                  'plant_choose_pot', '🏺 මල් පෝච්චියක් තෝරන්න:'),
+              style: const TextStyle(
                   color: Color(0xFF1B5E20),
                   fontSize: 12,
                   fontWeight: FontWeight.w800)),
@@ -630,8 +639,9 @@ _speechText,
     } else if (_currentStep == 2) {
       return Column(
         children: [
-          const Text('🌱 පැළයක් තෝරන්න:',
-              style: TextStyle(
+          Text(
+              ThemeLocalizer.translate('plant_choose_plant', '🌱 පැළයක් තෝරන්න:'),
+              style: const TextStyle(
                   color: Color(0xFF1B5E20),
                   fontSize: 12,
                   fontWeight: FontWeight.w800)),
@@ -650,8 +660,10 @@ _speechText,
     } else if (_currentStep == 3) {
       return Column(
         children: [
-          const Text('⛏️ වළ හාරන්න උදැල්ල තෝරන්න:',
-              style: TextStyle(
+          Text(
+              ThemeLocalizer.translate(
+                  'plant_choose_tool', '⛏️ වළ හාරන්න උදැල්ල තෝරන්න:'),
+              style: const TextStyle(
                   color: Color(0xFF1B5E20),
                   fontSize: 12,
                   fontWeight: FontWeight.w800)),
@@ -670,10 +682,10 @@ _speechText,
     } else {
       // Step 4: Celebration proceed button
       if (!_isCompleted) {
-        return const Center(
+        return Center(
           child: Text(
-            '🎉 පැළය සිටුවා අවසන්!',
-            style: TextStyle(
+            ThemeLocalizer.translate('plant_done_label', '🎉 පැළය සිටුවා අවසන්!'),
+            style: const TextStyle(
               color: Color(0xFF1B5E20),
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -697,8 +709,10 @@ _speechText,
                 ),
               ),
               icon: const Icon(Icons.star_rounded, size: 22),
-              label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+              label: Text(
+                  ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber[500],
                 foregroundColor: const Color(0xFF1B5E20),
