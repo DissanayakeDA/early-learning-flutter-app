@@ -35,7 +35,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -265,22 +265,32 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         widget.activity.isCompleted = true;
       });
       _successCtrl.forward();
-      _playAudio('audio/themes/avurudu_prep_completed.mp3');
-      Future.delayed(const Duration(milliseconds: 2000)).then((_) {
-        if (mounted) {
-          _audioPlayer.stop();
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AvuruduCompletionScreen(
-                completedActivity: widget.activity,
-                module: widget.module,
-              ),
-            ),
-          );
-        }
-      });
+      _completeAndNavigate();
     }
+  }
+
+  Future<void> _completeAndNavigate() async {
+    const path = 'audio/themes/avurudu_prep_completed.mp3';
+    // English uses TTS — wait for the spoken line to finish (capped) so it
+    // isn't cut off by navigation. Other languages keep the recorded-clip delay.
+    if (ThemeSounds.isEnglish) {
+      await _playAudio(path)
+          .timeout(const Duration(seconds: 12), onTimeout: () {});
+    } else {
+      _playAudio(path);
+      await Future.delayed(const Duration(milliseconds: 2000));
+    }
+    if (!mounted) return;
+    _audioPlayer.stop();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AvuruduCompletionScreen(
+          completedActivity: widget.activity,
+          module: widget.module,
+        ),
+      ),
+    );
   }
 
   Set<Color> get _usedColors {
@@ -650,32 +660,44 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   String get _speechText {
     if (_stage == 1) {
       if (_cleanedItems.length == _dustItems.length) {
-        return '🧹 නියමයි! සාලය අතුගාලා ඉවරයි!';
+        return ThemeLocalizer.translate(
+            'prep_speech_clean_done', '🧹 නියමයි! සාලය අතුගාලා ඉවරයි!');
       }
-      return '🧹 ටොෆී කොළ, ටිෂූ කඩදාසි, මකුළු දැල් අතුගාමු!';
+      return ThemeLocalizer.translate(
+          'prep_speech_clean', '🧹 ටොෆී කොළ, ටිෂූ කඩදාසි, මකුළු දැල් අතුගාමු!');
     } else if (_stage == 2) {
       final step = _roomStep;
       if (step == 1) {
-        return '🪑 සාලය ලස්සනට සකසමු! මුලින්ම වම් පැත්තේ තියෙන පුටුව මේසය ළඟින් තියමු!';
+        return ThemeLocalizer.translate('prep_speech_room_step1',
+            '🪑 සාලය ලස්සනට සකසමු! මුලින්ම වම් පැත්තේ තියෙන පුටුව මේසය ළඟින් තියමු!');
       } else if (step == 2) {
-        return '🪑 දැන් දකුණු පැත්තේ තියෙන පුටුව මේසය ළඟින් තියමු!';
+        return ThemeLocalizer.translate('prep_speech_room_step2',
+            '🪑 දැන් දකුණු පැත්තේ තියෙන පුටුව මේසය ළඟින් තියමු!');
       } else if (step == 3) {
-        return '🏺 ඊළඟට මල් වාස් එක මේසය මැදින් තියමු!';
+        return ThemeLocalizer.translate(
+            'prep_speech_room_step3', '🏺 ඊළඟට මල් වාස් එක මේසය මැදින් තියමු!');
       } else if (step == 4) {
-        return '🌸 අන්තිමට මල් වාස් එකට මල් ටික දාමු!';
+        return ThemeLocalizer.translate(
+            'prep_speech_room_step4', '🌸 අන්තිමට මල් වාස් එකට මල් ටික දාමු!');
       }
-      return '🎨 නියමයි! සාලය සකස් කරලා ඉවරයි!';
+      return ThemeLocalizer.translate(
+          'prep_speech_room_done', '🎨 නියමයි! සාලය සකස් කරලා ඉවරයි!');
     } else {
       if (_paintStep == 1) {
-        return '🎨 වහලය පාට කරමු. වහලය ළඟ තියෙන එරබදු මල් දිහා බලලා, වහලයට රතු පාට තෝරාගන්න!';
+        return ThemeLocalizer.translate('prep_speech_paint_roof',
+            '🎨 වහලය පාට කරමු. වහලය ළඟ තියෙන එරබදු මල් දිහා බලලා, වහලයට රතු පාට තෝරාගන්න!');
       } else if (_paintStep == 2) {
-        return '🎨 දැන් බිත්ති පාට කරමු. බිත්තිවලට කහ පාට තෝරාගන්න!';
+        return ThemeLocalizer.translate('prep_speech_paint_walls',
+            '🎨 දැන් බිත්ති පාට කරමු. බිත්තිවලට කහ පාට තෝරාගන්න!');
       } else if (_paintStep == 3) {
-        return '🎨 දැන් දොර පාට කරමු. දොරට තැඹිලි පාට තෝරාගන්න!';
+        return ThemeLocalizer.translate('prep_speech_paint_door',
+            '🎨 දැන් දොර පාට කරමු. දොරට තැඹිලි පාට තෝරාගන්න!');
       } else if (_paintStep == 4) {
-        return '🎨 අවසාන වශයෙන් ජනේලය පාට කරමු. ජනේලයට කොළ පාට තෝරාගන්න!';
+        return ThemeLocalizer.translate('prep_speech_paint_window',
+            '🎨 අවසාන වශයෙන් ජනේලය පාට කරමු. ජනේලයට කොළ පාට තෝරාගන්න!');
       }
-      return '🏡 වාව්! දැන් අපේ ගෙදර ලස්සනයි! 🏡✨';
+      return ThemeLocalizer.translate(
+          'prep_speech_paint_done', '🏡 වාව්! දැන් අපේ ගෙදර ලස්සනයි! 🏡✨');
     }
   }
 
@@ -696,7 +718,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -1133,8 +1155,10 @@ _speechText,
                                   ),
                                 ),
                                 icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                                    style: TextStyle(
+                                label: Text(
+                                    ThemeLocalizer.translate(
+                                        'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                    style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold)),
                                 style: ElevatedButton.styleFrom(
@@ -1187,8 +1211,11 @@ _speechText,
                                                 '🪑',
                                                 'වම් පුටුව'),
                                             const SizedBox(height: 4),
-                                            const Text('වම් පුටුව',
-                                                style: TextStyle(
+                                            Text(
+                                                ThemeLocalizer.translate(
+                                                    'prep_label_left_chair',
+                                                    'වම් පුටුව'),
+                                                style: const TextStyle(
                                                     fontSize: 10,
                                                     fontWeight:
                                                         FontWeight.bold)),
@@ -1203,8 +1230,11 @@ _speechText,
                                                 '🪑',
                                                 'දකුණු පුටුව'),
                                             const SizedBox(height: 4),
-                                            const Text('දකුණු පුටුව',
-                                                style: TextStyle(
+                                            Text(
+                                                ThemeLocalizer.translate(
+                                                    'prep_label_right_chair',
+                                                    'දකුණු පුටුව'),
+                                                style: const TextStyle(
                                                     fontSize: 10,
                                                     fontWeight:
                                                         FontWeight.bold)),
@@ -1217,8 +1247,11 @@ _speechText,
                                             _buildDraggableRoomItem(
                                                 'vase', '🏺', 'මල් බඳුන'),
                                             const SizedBox(height: 4),
-                                            const Text('මල් බඳුන',
-                                                style: TextStyle(
+                                            Text(
+                                                ThemeLocalizer.translate(
+                                                    'prep_label_vase',
+                                                    'මල් බඳුන'),
+                                                style: const TextStyle(
                                                     fontSize: 10,
                                                     fontWeight:
                                                         FontWeight.bold)),
@@ -1231,8 +1264,11 @@ _speechText,
                                             _buildDraggableRoomItem(
                                                 'flowers', '🌸', 'මල්'),
                                             const SizedBox(height: 4),
-                                            const Text('මල්',
-                                                style: TextStyle(
+                                            Text(
+                                                ThemeLocalizer.translate(
+                                                    'prep_label_flowers',
+                                                    'මල්'),
+                                                style: const TextStyle(
                                                     fontSize: 10,
                                                     fontWeight:
                                                         FontWeight.bold)),

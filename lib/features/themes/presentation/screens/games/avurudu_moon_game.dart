@@ -29,7 +29,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -238,35 +238,62 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     }
   }
 
+  String _localizedLabel(String label) {
+    switch (label) {
+      case 'හඳ':
+        return ThemeLocalizer.translate('moon_label_moon', label);
+      case 'කාර්':
+        return ThemeLocalizer.translate('moon_label_car', label);
+      case 'තරු':
+        return ThemeLocalizer.translate('moon_label_stars', label);
+      case 'ගහ':
+        return ThemeLocalizer.translate('moon_label_tree', label);
+      case 'වලාකුළු':
+        return ThemeLocalizer.translate('moon_label_clouds', label);
+      case 'මාළු':
+        return ThemeLocalizer.translate('moon_label_fish', label);
+    }
+    return label;
+  }
+
   String get _speechText {
     if (_foundSkyItems.length == _totalSkyItems) {
-      return '🌟 ජය! අහසේ ඔක්කොම දේවල් හොයා ගත්තා! ඊළඟට යමු!';
+      return ThemeLocalizer.translate('moon_speech_all_done',
+          '🌟 ජය! අහසේ ඔක්කොම දේවල් හොයා ගත්තා! ඊළඟට යමු!');
     }
     if (_showError) {
       if (_lastErrorItem == 'හඳ' ||
           _lastErrorItem == 'තරු' ||
           _lastErrorItem == 'වලාකුළු') {
         if (!_foundSkyItems.contains('තරු')) {
-          return '😅 මුලින්ම තාරකාව (තරුව) හොයමු!';
+          return ThemeLocalizer.translate(
+              'moon_err_find_stars', '😅 මුලින්ම තාරකාව (තරුව) හොයමු!');
         } else if (!_foundSkyItems.contains('හඳ')) {
-          return '😅 ඊළඟට හඳ හොයමු!';
+          return ThemeLocalizer.translate(
+              'moon_err_find_moon', '😅 ඊළඟට හඳ හොයමු!');
         } else {
-          return '😅 ඊළඟට වලාකුළ හොයමු!';
+          return ThemeLocalizer.translate(
+              'moon_err_find_clouds', '😅 ඊළඟට වලාකුළ හොයමු!');
         }
       }
-      return '😅 "$_lastErrorItem" අහසේ නෑ! ආයෙත් බලමු!';
+      return ThemeLocalizer.translate(
+              'moon_err_not_sky', '😅 "{item}" අහසේ නෑ! ආයෙත් බලමු!')
+          .replaceFirst('{item}', _localizedLabel(_lastErrorItem));
     }
     final found = _foundSkyItems.length;
     if (found == 0) {
-      return '⭐ හෙයි! අහසේ තියෙන දේවල් හොයමු!\nමුලින්ම තාරකාව (තරුව) තෝරන්නකෝ!';
+      return ThemeLocalizer.translate('moon_speech_find_stars',
+          '⭐ හෙයි! අහසේ තියෙන දේවල් හොයමු!\nමුලින්ම තාරකාව (තරුව) තෝරන්නකෝ!');
     }
     if (found == 1) {
-      return '🌙 නියමයි! දැන් අහසේ තියෙන හඳ තෝරන්නකෝ!';
+      return ThemeLocalizer.translate(
+          'moon_speech_find_moon', '🌙 නියමයි! දැන් අහසේ තියෙන හඳ තෝරන්නකෝ!');
     }
     if (found == 2) {
-      return '☁️ ඉතා හොඳයි! අවසාන වශයෙන් අහසේ තියෙන වලාකුළ තෝරන්නකෝ!';
+      return ThemeLocalizer.translate('moon_speech_find_clouds',
+          '☁️ ඉතා හොඳයි! අවසාන වශයෙන් අහසේ තියෙන වලාකුළ තෝරන්නකෝ!');
     }
-    return '🎉 හොඳ කළා!';
+    return ThemeLocalizer.translate('moon_speech_good', '🎉 හොඳ කළා!');
   }
 
   @override
@@ -285,7 +312,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -442,9 +469,10 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                               ),
                                             ],
                                           ),
-                                          child: const Text(
-                                            'තට්ටු කරන්න',
-                                            style: TextStyle(
+                                          child: Text(
+                                            ThemeLocalizer.translate(
+                                                'moon_tap', 'තට්ටු කරන්න'),
+                                            style: const TextStyle(
                                               fontSize: 10,
                                               fontWeight: FontWeight.bold,
                                               color: Color(0xFF1A237E),
@@ -577,24 +605,28 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                             style: TextStyle(fontSize: 30)),
                                       ),
                                       const SizedBox(width: 14),
-                                      const Expanded(
+                                      Expanded(
                                         child: Column(
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
                                             Text(
-                                              'නව සඳ බැලීම 🌙',
-                                              style: TextStyle(
+                                              ThemeLocalizer.translate(
+                                                  'moon_info_title',
+                                                  'නව සඳ බැලීම 🌙'),
+                                              style: const TextStyle(
                                                 fontSize: 17,
                                                 fontWeight: FontWeight.w900,
                                                 color: Colors.amber,
                                               ),
                                             ),
-                                            SizedBox(height: 6),
+                                            const SizedBox(height: 6),
                                             Text(
-                                              'නව වසරේ ශුභ ආරම්භය සිහිකිරීම සඳහා සඳ නැරඹීම සිදු කරනවා. අලුත් අවුරුදු උදාවේදී සඳ නැරඹීම ශ්‍රී ලාංකේය ජනප්‍රිය සිරිතකි.',
-                                              style: TextStyle(
+                                              ThemeLocalizer.translate(
+                                                  'moon_info_desc',
+                                                  'නව වසරේ ශුභ ආරම්භය සිහිකිරීම සඳහා සඳ නැරඹීම සිදු කරනවා. අලුත් අවුරුදු උදාවේදී සඳ නැරඹීම ශ්‍රී ලාංකේය ජනප්‍රිය සිරිතකි.'),
+                                              style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w500,
                                                 color: Colors.white,
@@ -752,9 +784,10 @@ _speechText,
                             Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 10),
-                              child: const Text(
-                                'අහසේ තියෙන දේ තෝරන්න',
-                                style: TextStyle(
+                              child: Text(
+                                ThemeLocalizer.translate(
+                                    'moon_pick_sky', 'අහසේ තියෙන දේ තෝරන්න'),
+                                style: const TextStyle(
                                   color: Colors.white,
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
@@ -838,7 +871,7 @@ _speechText,
                                           ),
                                           const SizedBox(height: 3),
                                           Text(
-                                            item['label'],
+                                            _localizedLabel(item['label']),
                                             style: TextStyle(
                                               fontSize: 12,
                                               fontWeight: FontWeight.w800,
@@ -878,8 +911,10 @@ _speechText,
                               child: ElevatedButton.icon(
                                 onPressed: _goToCompletion,
                                 icon: const Icon(Icons.star_rounded, size: 22),
-                                label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                                    style: TextStyle(
+                                label: Text(
+                                    ThemeLocalizer.translate(
+                                        'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                    style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold)),
                                 style: ElevatedButton.styleFrom(
