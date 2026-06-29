@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:early_learning_flutter_app/core/localization/language_controller.dart';
 import 'package:early_learning_flutter_app/core/localization/tr.dart';
 import 'package:flutter/services.dart';
 import '../../../models/theme_activity.dart';
@@ -87,8 +87,10 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
         (a) => a.id == widget.completedActivity.id);
     final hasNext = currentIndex != -1 &&
         currentIndex < activities.length - 1;
-    final nextActivity =
-        hasNext ? activities[currentIndex + 1] : null;
+    final nextActivity = hasNext
+        ? activities[currentIndex + 1].copyWithLocalizedStrings(
+            AppLanguage.fromCode(Localizations.localeOf(context).languageCode))
+        : null;
 
     if (hasNext && nextActivity != null) {
       Navigator.pushReplacement(
@@ -300,8 +302,6 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             (a) => a.id == widget.completedActivity.id);
                         final hasNext = currentIndex != -1 &&
                             currentIndex < activities.length - 1;
-                        final nextActivity =
-                            hasNext ? activities[currentIndex + 1] : null;
 
                         if (!hasNext) {
                           final allDone = widget.module.activities
