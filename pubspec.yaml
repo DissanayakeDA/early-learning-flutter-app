@@ -82,6 +82,8 @@ flutter:
     - assets/images/little_explorer/climate/rainy_day_effects/
     - assets/images/little_explorer/community_helpers/
     - assets/images/little_explorer/eco_hero/
+    - assets/images/little_explorer/eco_hero/clean_habits/
+    - assets/images/little_explorer/eco_hero/mosquito/
     - assets/images/little_explorer/floating_sinking/
     - assets/images/little_explorer/light_shadow/
     - assets/images/little_explorer/light_shadow/day_night/
