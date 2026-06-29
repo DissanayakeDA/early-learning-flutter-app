@@ -1629,6 +1629,8 @@ final List<ExplorerZone> littleExplorerZones = [
             'text': _t('මගේ සෙවන රූකඩය ගැන මම කියනවා.',
                 ta: 'என் நிழல் பொம்மை பற்றி நான் சொல்கிறேன்.',
                 en: 'I\'ll tell about my shadow puppet.'),
+            'imageAsset':
+                'assets/images/little_explorer/light_shadow/shadow_puppet/share.jpg',
             'siAudioPath': _siAudio('shadow_puppet_share.mp3'),
             'taAudioPath': _taAudio('159'),
           },
@@ -1680,18 +1682,13 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/natural_or_made/makes_sorting.mp4',
         ],
         voiceOverPaths: {
-          'si': [
-            _siAudio('natural_or_made_title.mp3'),
-            _siAudio('natural_or_made_item_tree.mp3'),
-            _siAudio('natural_or_made_item_river.mp3'),
-            _siAudio('natural_or_made_item_house.mp3'),
-            _siAudio('natural_or_made_item_car.mp3'),
-            _siAudio('natural_or_made_instruction.mp3'),
-          ],
           'ta': [
-            'assets/audio/little_explorer/m1_intro.wav',
-            'assets/audio/little_explorer/m2_teaching.wav',
-            'assets/audio/little_explorer/m3_activity.wav',
+            _taAudio('162'),
+            _taAudio('167'),
+            _taAudio('168'),
+            _taAudio('171'),
+            _taAudio('170'),
+            _taAudio('164'),
           ],
         },
         siIntroAudio: [
@@ -1709,57 +1706,65 @@ final List<ExplorerZone> littleExplorerZones = [
             {
               'id': 'natural',
               'name': _t('ස්වභාවික', ta: 'இயற்கை', en: 'Natural'),
-              'icon': '🌿',
-              'siAudioPath': _siAudio('natural_or_made_category_natural.mp3'),
+              'iconAsset':
+                  'assets/images/little_explorer/man_made/natural.webp',
+              'siAudioPath': _siAudio('natural_or_made_natural.mp3'),
               'taAudioPath': _taAudio('165'),
             },
             {
               'id': 'made',
               'name': _t('මිනිසා හැදූ', ta: 'மனிதன் செய்தது', en: 'Man-made'),
-              'icon': '🧱',
-              'siAudioPath': _siAudio('natural_or_made_category_manmade.mp3'),
+              'iconAsset':
+                  'assets/images/little_explorer/man_made/manmade.webp',
+              'siAudioPath': _siAudio('natural_or_made_man_made.mp3'),
               'taAudioPath': _taAudio('166'),
             },
           ],
           'items': [
             {
               'name': _t('ගස', ta: 'மரம்', en: 'Tree'),
-              'emoji': '🌳',
+              'imageAsset':
+                  'assets/images/little_explorer/man_made/tree.png',
               'category': 'natural',
               'siAudioPath': _siAudio('natural_or_made_item_tree.mp3'),
               'taAudioPath': _taAudio('167'),
             },
             {
               'name': _t('ගඟ', ta: 'ஆறு', en: 'River'),
-              'emoji': '🏞️',
+              'imageAsset':
+                  'assets/images/little_explorer/man_made/river.webp',
               'category': 'natural',
               'siAudioPath': _siAudio('natural_or_made_item_river.mp3'),
               'taAudioPath': _taAudio('168'),
             },
             {
               'name': _t('ගල්', ta: 'கற்கள்', en: 'Rocks'),
-              'emoji': '🪨',
+              'imageAsset':
+                  'assets/images/little_explorer/man_made/rocks.png',
               'category': 'natural',
               'siAudioPath': _siAudio('natural_or_made_item_rocks.mp3'),
               'taAudioPath': _taAudio('169'),
             },
             {
               'name': _t('කාර්', ta: 'கார்', en: 'Car'),
-              'emoji': '🚗',
+              'imageAsset':
+                  'assets/images/little_explorer/man_made/car.jpg',
               'category': 'made',
               'siAudioPath': _siAudio('natural_or_made_item_car.mp3'),
               'taAudioPath': _taAudio('170'),
             },
             {
               'name': _t('නිවස', ta: 'வீடு', en: 'House'),
-              'emoji': '🏠',
+              'imageAsset':
+                  'assets/images/little_explorer/man_made/home.png',
               'category': 'made',
-              'siAudioPath': _siAudio('natural_or_made_item_house.mp3'),
+              'siAudioPath': _siAudio('natural_or_made_item_home.mp3'),
               'taAudioPath': _taAudio('171'),
             },
             {
               'name': _t('බස් රථය', ta: 'பேருந்து', en: 'Bus'),
-              'emoji': '🚌',
+              'imageAsset':
+                  'assets/images/little_explorer/man_made/bus.png',
               'category': 'made',
               'siAudioPath': _siAudio('natural_or_made_item_bus.mp3'),
               'taAudioPath': _taAudio('172'),
@@ -1817,18 +1822,13 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/community_helpers/helpers_question.mp4',
         ],
         voiceOverPaths: {
-          'si': [
-            _siAudio('helper_match_title.mp3'),
-            _siAudio('helper_match_helper_doctor.mp3'),
-            _siAudio('helper_match_helper_teacher.mp3'),
-            _siAudio('helper_match_helper_farmer.mp3'),
-            _siAudio('helper_match_helper_bus_driver.mp3'),
-            _siAudio('helper_match_prompt.mp3'),
-          ],
           'ta': [
-            'assets/audio/little_explorer/ch1_intro.wav',
-            'assets/audio/little_explorer/ch2_teaching.wav',
-            'assets/audio/little_explorer/ch3_question.wav',
+            _taAudio('175'),
+            _taAudio('183'),
+            _taAudio('185'),
+            _taAudio('187'),
+            _taAudio('189'),
+            _taAudio('176'),
           ],
         },
         siIntroAudio: [
@@ -1837,28 +1837,42 @@ final List<ExplorerZone> littleExplorerZones = [
         ],
         taIntroAudio: [_taAudio('175'), _taAudio('176')],
         data: {
+          'videoQuestionAudioPaths': [
+            [
+              _siAudio('helper_quiz_q1.mp3'),
+              _siAudio('helper_quiz_q1_options.mp3'),
+            ],
+            [
+              _siAudio('helper_quiz_q2.mp3'),
+              _siAudio('helper_quiz_q2_options.mp3'),
+            ],
+          ],
           'videoQuestions': [
             {
               'question': _t('වෛද්‍යවරයා වැඩ කරන්නේ...',
                   ta: 'மருத்துவர் பணிபுரிவது...', en: 'The doctor works at...'),
-              'siAudioPath': _siAudio('helper_match_quiz_q1.mp3'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/community_helpers/doctor.jpg',
+              'siAudioPath': _siAudio('helper_quiz_q1.mp3'),
               'taAudioPath': _taAudio('177'),
               'options': [
                 {
                   'label':
                       _t('රෝහලේ', ta: 'மருத்துவமனையில்', en: 'The hospital'),
-                  'emoji': '🏥',
+                  'imageAsset':
+                      'assets/images/little_explorer/community_helpers/hospital.jpg',
                   'correct': true,
                   'siAudioPath':
-                      _siAudio('helper_match_quiz_q1_option_hospital.mp3'),
+                      _siAudio('helper_quiz_q1_options.mp3'),
                   'taAudioPath': _taAudio('178'),
                 },
                 {
                   'label': _t('කුඹුරේ', ta: 'வயலில்', en: 'The field'),
-                  'emoji': '🌾',
+                  'imageAsset':
+                      'assets/images/little_explorer/community_helpers/paddy_field.jpg',
                   'correct': false,
                   'siAudioPath':
-                      _siAudio('helper_match_quiz_q1_option_field.mp3'),
+                      _siAudio('helper_quiz_q1_options.mp3'),
                   'taAudioPath': _taAudio('179'),
                 },
               ],
@@ -1867,25 +1881,29 @@ final List<ExplorerZone> littleExplorerZones = [
               'question': _t('අසනීප වුණාම අපි යන්නේ...',
                   ta: 'நோய்வாய்ப்பட்டால் நாம் செல்வது...',
                   en: 'When we are sick we go to...'),
-              'siAudioPath': _siAudio('helper_match_quiz_q2.mp3'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/community_helpers/sick.jpg',
+              'siAudioPath': _siAudio('helper_quiz_q2.mp3'),
               'taAudioPath': _taAudio('180'),
               'options': [
                 {
                   'label': _t('වෛද්‍යවරයා ළඟට',
                       ta: 'மருத்துவரிடம்', en: 'The doctor'),
-                  'emoji': '👩‍⚕️',
+                  'imageAsset':
+                      'assets/images/little_explorer/community_helpers/the_doctor.jpg',
                   'correct': true,
                   'siAudioPath':
-                      _siAudio('helper_match_quiz_q2_option_doctor.mp3'),
+                      _siAudio('helper_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('181'),
                 },
                 {
                   'label': _t('බස් නැවතුමට',
                       ta: 'பேருந்து நிலையத்திற்கு', en: 'The bus stop'),
-                  'emoji': '🚌',
+                  'imageAsset':
+                      'assets/images/little_explorer/community_helpers/bus_stop.jpg',
                   'correct': false,
                   'siAudioPath':
-                      _siAudio('helper_match_quiz_q2_option_bus_stop.mp3'),
+                      _siAudio('helper_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('182'),
                 },
               ],
@@ -1894,42 +1912,49 @@ final List<ExplorerZone> littleExplorerZones = [
           'pairs': [
             {
               'helper': _t('වෛද්‍යවරයා', ta: 'மருத்துவர்', en: 'Doctor'),
-              'emoji': '👩‍⚕️',
+              'imageAsset':
+                  'assets/images/little_explorer/community_helpers/the_doctor.jpg',
               'place': _t('රෝහල', ta: 'மருத்துவமனை', en: 'Hospital'),
-              'placeEmoji': '🏥',
-              'helperSiAudio': _siAudio('helper_match_helper_doctor.mp3'),
-              'placeSiAudio': _siAudio('helper_match_place_hospital.mp3'),
+              'placeImageAsset':
+                  'assets/images/little_explorer/community_helpers/hospital.jpg',
+              'helperSiAudio': _siAudio('helper_doctor.mp3'),
+              'placeSiAudio': _siAudio('helper_hospital.mp3'),
               'helperTaAudio': _taAudio('183'),
               'placeTaAudio': _taAudio('184'),
             },
             {
               'helper': _t('ගුරුවරයා', ta: 'ஆசிரியர்', en: 'Teacher'),
-              'emoji': '👩‍🏫',
+              'imageAsset':
+                  'assets/images/little_explorer/community_helpers/teacher.jpg',
               'place': _t('පාසල', ta: 'பள்ளிக்கூடம்', en: 'School'),
               'placeEmoji': '🏫',
-              'helperSiAudio': _siAudio('helper_match_helper_teacher.mp3'),
-              'placeSiAudio': _siAudio('helper_match_place_school.mp3'),
+              'helperSiAudio': _siAudio('helper_teacher.mp3'),
+              'placeSiAudio': _siAudio('helper_school.mp3'),
               'helperTaAudio': _taAudio('185'),
               'placeTaAudio': _taAudio('186'),
             },
             {
               'helper': _t('ගොවියා', ta: 'விவசாயி', en: 'Farmer'),
-              'emoji': '🧑‍🌾',
+              'imageAsset':
+                  'assets/images/little_explorer/community_helpers/farmer.jpg',
               'place': _t('කුඹුර', ta: 'வயல்', en: 'Paddy field'),
-              'placeEmoji': '🌾',
-              'helperSiAudio': _siAudio('helper_match_helper_farmer.mp3'),
-              'placeSiAudio': _siAudio('helper_match_place_paddy_field.mp3'),
+              'placeImageAsset':
+                  'assets/images/little_explorer/community_helpers/paddy_field.jpg',
+              'helperSiAudio': _siAudio('helper_farmer.mp3'),
+              'placeSiAudio': _siAudio('helper_paddy_field.mp3'),
               'helperTaAudio': _taAudio('187'),
               'placeTaAudio': _taAudio('188'),
             },
             {
               'helper':
                   _t('බස් රියදුරු', ta: 'பேருந்து ஓட்டுநர்', en: 'Bus driver'),
-              'emoji': '🧑‍✈️',
+              'imageAsset':
+                  'assets/images/little_explorer/community_helpers/bus_driver.jpg',
               'place': _t('බස් නැවතුම', ta: 'பேருந்து நிலையம்', en: 'Bus stop'),
-              'placeEmoji': '🚌',
-              'helperSiAudio': _siAudio('helper_match_helper_bus_driver.mp3'),
-              'placeSiAudio': _siAudio('helper_match_place_bus_stop.mp3'),
+              'placeImageAsset':
+                  'assets/images/little_explorer/community_helpers/bus_stop.jpg',
+              'helperSiAudio': _siAudio('helper_bus_driver.mp3'),
+              'placeSiAudio': _siAudio('helper_bus_stand.mp3'),
               'helperTaAudio': _taAudio('189'),
               'placeTaAudio': _taAudio('190'),
             },
@@ -1950,7 +1975,7 @@ final List<ExplorerZone> littleExplorerZones = [
     color: 0xFF00796B,
     imageAsset: 'assets/images/little_explorer/eco_hero.png',
     description: _t(
-      'පිරිසිදු පරිසරයක්, වතුර ඉතිරි කිරීම සහ මදුරු වළක්වා ගැනීම.',
+      'පිරිසිදු පරිසරයක් සහ මදුරු වළක්වා ගැනීම.',
       ta: 'சுத்தமான சூழல், நீர் சேமிப்பு மற்றும் கொசு தடுப்பு.',
       en: 'Clean environment, saving water and preventing mosquitoes.',
     ),
@@ -1981,15 +2006,10 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/mosquito_detective/mosquito_misson.mp4',
         ],
         voiceOverPaths: {
-          'si': [
-            _siAudio('mosquito_detective_title.mp3'),
-            _siAudio('mosquito_detective_prompt.mp3'),
-            _siAudio('mosquito_detective_mission.mp3'),
-          ],
           'ta': [
-            'assets/audio/little_explorer/eh1_intro.wav',
-            'assets/audio/little_explorer/eh2_teaching.wav',
-            'assets/audio/little_explorer/eh3_mission.wav',
+            _taAudio('193'),
+            _taAudio('194'),
+            _taAudio('195'),
           ],
         },
         siIntroAudio: [
@@ -1998,30 +2018,44 @@ final List<ExplorerZone> littleExplorerZones = [
         ],
         taIntroAudio: [_taAudio('193'), _taAudio('194')],
         data: {
+          'videoQuestionAudioPaths': [
+            [
+              _siAudio('mosquito_detective_quiz_q1.mp3'),
+              _siAudio('mosquito_detective_quize_q1_options.mp3'),
+            ],
+            [
+              _siAudio('mosquito_detective_quiz_q2.mp3'),
+              _siAudio('mosquito_detective_quiz_q2_options.mp3'),
+            ],
+          ],
           'videoQuestions': [
             {
               'question': _t('මදුරුවන් බෝ වෙන්නේ...',
                   ta: 'கொசுக்கள் உற்பத்தியாவது...',
                   en: 'Mosquitoes breed in...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/eco_hero/mosquito/mosquito.png',
               'siAudioPath': _siAudio('mosquito_detective_quiz_q1.mp3'),
               'taAudioPath': _taAudio('196'),
               'options': [
                 {
                   'label': _t('නැවතුණු වතුරේ',
                       ta: 'தேங்கிய நீரில்', en: 'Stagnant water'),
-                  'emoji': '🪣',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/mosquito/stagnant_water.png',
                   'correct': true,
                   'siAudioPath': _siAudio(
-                      'mosquito_detective_quiz_q1_option_stagnant.mp3'),
+                      'mosquito_detective_quize_q1_options.mp3'),
                   'taAudioPath': _taAudio('197'),
                 },
                 {
                   'label':
                       _t('වියළි පස්වල', ta: 'உலர்ந்த மண்ணில்', en: 'Dry soil'),
-                  'emoji': '🟫',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/mosquito/dry_soil.png',
                   'correct': false,
                   'siAudioPath': _siAudio(
-                      'mosquito_detective_quiz_q1_option_dry_soil.mp3'),
+                      'mosquito_detective_quize_q1_options.mp3'),
                   'taAudioPath': _taAudio('198'),
                 },
               ],
@@ -2030,25 +2064,29 @@ final List<ExplorerZone> littleExplorerZones = [
               'question': _t('මදුරුවන්ගෙන් බේරෙන්න අපි...',
                   ta: 'கொசுக்களிலிருந்து காக்க நாம்...',
                   en: 'To prevent mosquitoes we...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/eco_hero/mosquito/prevent_mosquitos.png',
               'siAudioPath': _siAudio('mosquito_detective_quiz_q2.mp3'),
               'taAudioPath': _taAudio('199'),
               'options': [
                 {
                   'label': _t('වතුර ඉවත් කරමු',
                       ta: 'நீரை அகற்றுவோம்', en: 'Remove water'),
-                  'emoji': '🚮',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/mosquito/remove_water.png',
                   'correct': true,
                   'siAudioPath':
-                      _siAudio('mosquito_detective_quiz_q2_option_remove.mp3'),
+                      _siAudio('mosquito_detective_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('200'),
                 },
                 {
                   'label': _t('වතුර තියාගමු',
                       ta: 'நீரை வைத்திருப்போம்', en: 'Keep water'),
-                  'emoji': '🪣',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/mosquito/keep_water.png',
                   'correct': false,
                   'siAudioPath':
-                      _siAudio('mosquito_detective_quiz_q2_option_keep.mp3'),
+                      _siAudio('mosquito_detective_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('201'),
                 },
               ],
@@ -2062,43 +2100,49 @@ final List<ExplorerZone> littleExplorerZones = [
           'choices': [
             {
               'label': _t('පොල් කටුව', ta: 'தேங்காய் ஓடு', en: 'Coconut shell'),
-              'emoji': '🥥',
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/mosquito/coconut_shell.png',
               'safe': false,
               'siAudioPath':
-                  _siAudio('mosquito_detective_choice_coconut_shell.mp3'),
+                  _siAudio('mosquito_detective_coconut_shell.mp3'),
               'taAudioPath': _taAudio('202'),
             },
             {
               'label': _t('ආවරණය කළ බාල්දිය',
                   ta: 'மூடிய வாளி', en: 'Covered bucket'),
-              'emoji': '🪣',
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/mosquito/covered_bucket.png',
               'safe': true,
               'siAudioPath':
-                  _siAudio('mosquito_detective_choice_covered_bucket.mp3'),
+                  _siAudio('mosquito_detective_covered_bucket.mp3'),
               'taAudioPath': _taAudio('203'),
             },
             {
-              'label': _t('මල් ටැංකියේ වතුර',
-                  ta: 'பூந்தொட்டி நீர்', en: 'Flower pot water'),
-              'emoji': '🪴',
+              'label': _t('මල් පෝච්චියේ වතුර',
+                  ta: 'பூந்தொட்டி நீர்', en: 'Flower vase water'),
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/mosquito/flower_vase_water.png',
               'safe': false,
               'siAudioPath':
-                  _siAudio('mosquito_detective_choice_flower_pot.mp3'),
+                  _siAudio('mosquito_detective_flower_vase.mp3'),
               'taAudioPath': _taAudio('204'),
             },
             {
               'label': _t('පිරිසිදු කුණු බක්කිය',
                   ta: 'சுத்தமான குப்பைத்தொட்டி', en: 'Clean bin'),
-              'emoji': '🗑️',
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/mosquito/clean_bin.png',
               'safe': true,
               'siAudioPath':
-                  _siAudio('mosquito_detective_choice_clean_bin.mp3'),
+                  _siAudio('mosquito_detective_clean_bin.mp3'),
               'taAudioPath': _taAudio('205'),
             },
           ],
           'promise': _t('මම පරිසරය පිරිසිදුව තබාගන්නම්.',
               ta: 'நான் சுற்றுச்சூழலை சுத்தமாக வைப்பேன்.',
               en: 'I will keep the environment clean.'),
+          'promiseImageAsset':
+              'assets/images/little_explorer/eco_hero/mosquito/keep_environment_clean.webp',
           'promiseSiAudio': _siAudio('mosquito_detective_promise.mp3'),
           'promiseTaAudio': _taAudio('206'),
         },
@@ -2109,7 +2153,7 @@ final List<ExplorerZone> littleExplorerZones = [
         id: 'clean_habits',
         title: _t('පිරිසිදු පුරුදු',
             ta: 'சுத்தமான பழக்கங்கள்', en: 'Clean Habits'),
-        description: _t('වීඩියෝව බලලා, ජර්ම් පැතිරෙන පුරුදු තෝරමු.',
+        description: _t('වීඩියෝව බලලා, විෂබීජ පැතිරෙන පුරුදු තෝරමු.',
             ta: 'வீடியோவைப் பார்த்து, கிருமி பரவும் பழக்கங்களைத் தேர்வோம்.',
             en: 'Watch the video and pick habits that spread germs.'),
         iconAsset: 'assets/images/little_explorer/eco_hero/clean.jpg',
@@ -2123,8 +2167,8 @@ final List<ExplorerZone> littleExplorerZones = [
         requiresAdult: true,
         videoPaths: ['assets/videos/cleaning_scene.mp4'],
         voiceOverPaths: {
-          'si': [
-            _siAudio('clean_habits_title.mp3'),
+          'ta': [
+            _taAudio('207'),
           ],
         },
         siIntroAudio: [
@@ -2133,28 +2177,44 @@ final List<ExplorerZone> littleExplorerZones = [
         ],
         taIntroAudio: [_taAudio('207'), _taAudio('208')],
         data: {
+          'videoQuestionAudioPaths': [
+            [
+              _siAudio('clean_habits_quiz_q1.mp3'),
+              _siAudio('clean_habits_quiz_q1_options.mp3'),
+            ],
+            [
+              _siAudio('clean_habits_quiz_q2.mp3'),
+              _siAudio('clean_habits_quiz_q2_options.mp3'),
+            ],
+          ],
           'videoQuestions': [
             {
               'question': _t('කෑමට කලින් අත් සෝදන එක...',
                   ta: 'சாப்பிடும் முன் கை கழுவுவது...',
                   en: 'Washing hands before eating is...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/eco_hero/clean_habits/wash_hands.png',
               'siAudioPath': _siAudio('clean_habits_quiz_q1.mp3'),
               'taAudioPath': _taAudio('210'),
               'options': [
                 {
                   'label': _t('හොඳ පුරුද්දක්',
                       ta: 'நல்ல பழக்கம்', en: 'A good habit'),
-                  'emoji': '🧼',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/clean_habits/good.png',
                   'correct': true,
                   'siAudioPath':
-                      _siAudio('clean_habits_quiz_q1_option_good.mp3'),
+                      _siAudio('clean_habits_quiz_q1_options.mp3'),
                   'taAudioPath': _taAudio('211'),
                 },
                 {
                   'label':
                       _t('වැදගත් නෑ', ta: 'முக்கியமில்லை', en: 'Not important'),
-                  'emoji': '🚫',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/clean_habits/bad.png',
                   'correct': false,
+                  'siAudioPath':
+                      _siAudio('clean_habits_quiz_q1_options.mp3'),
                   'taAudioPath': _taAudio('212'),
                 },
               ],
@@ -2163,38 +2223,43 @@ final List<ExplorerZone> littleExplorerZones = [
               'question': _t('කුණු එහෙට මෙහෙට දැමීම...',
                   ta: 'குப்பையை அங்கும் இங்கும் போடுவது...',
                   en: 'Throwing rubbish everywhere is...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/eco_hero/clean_habits/throw_rubbish_everywhere.jpg',
               'siAudioPath': _siAudio('clean_habits_quiz_q2.mp3'),
               'taAudioPath': _taAudio('213'),
               'options': [
                 {
                   'label': _t('නරක පුරුද්දක්',
                       ta: 'கெட்ட பழக்கம்', en: 'A bad habit'),
-                  'emoji': '🚮',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/clean_habits/bad.png',
                   'correct': true,
                   'siAudioPath':
-                      _siAudio('clean_habits_quiz_q2_option_bad.mp3'),
+                      _siAudio('clean_habits_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('214'),
                 },
                 {
                   'label': _t('හොඳයි', ta: 'நல்லது', en: 'Good'),
-                  'emoji': '👍',
+                  'imageAsset':
+                      'assets/images/little_explorer/eco_hero/clean_habits/good.png',
                   'correct': false,
                   'siAudioPath':
-                      _siAudio('clean_habits_quiz_q2_option_good.mp3'),
+                      _siAudio('clean_habits_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('215'),
                 },
               ],
             },
           ],
-          'mission': _t('ජර්ම් පැතිරෙන නරක පුරුදු තෝරන්න.',
-              ta: 'கிருமி பரவும் கெட்ட பழக்கங்களைத் தேர்ந்தெடுங்கள்.',
+          'mission': _t('විෂබීජ පැතිරෙන නරක පුරුදු තෝරන්න.',
+              ta: 'விஷம் பரவும் கெட்ட பழக்கங்களைத் தேர்ந்தெடுங்கள்.',
               en: 'Pick the bad habits that spread germs.'),
-          'missionSiAudio': _siAudio('clean_habits_mission.mp3'),
+          'missionSiAudio': _siAudio('clean_habits_prompt.mp3'),
           'missionTaAudio': _taAudio('209'),
           'choices': [
             {
-              'label': _t('අත් සෝදීම', ta: 'கை கழுவுதல்', en: 'Washing hands'),
-              'emoji': '🧼',
+              'label': _t('අත් සේදීම', ta: 'கை கழுவுதல்', en: 'Washing hands'),
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/clean_habits/wash_hands.png',
               'safe': true,
               'siAudioPath': _siAudio('clean_habits_choice_washing_hands.mp3'),
               'taAudioPath': _taAudio('216'),
@@ -2202,33 +2267,38 @@ final List<ExplorerZone> littleExplorerZones = [
             {
               'label': _t('අත් නොසෝදා කෑම',
                   ta: 'கை கழுவாமல் சாப்பிடுதல்', en: 'Eating without washing'),
-              'emoji': '🍽️',
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/clean_habits/don\'t_wash_hands.jpg',
               'safe': false,
               'siAudioPath':
-                  _siAudio('clean_habits_choice_eating_without_washing.mp3'),
+                  _siAudio('clean_habits_choice_don\'t_wash_hands.mp3'),
               'taAudioPath': _taAudio('217'),
             },
             {
               'label': _t('කුණු බක්කියට දැමීම',
                   ta: 'குப்பையை தொட்டியில் போடுதல்',
                   en: 'Putting rubbish in bin'),
-              'emoji': '🗑️',
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/clean_habits/throw_in_bin.png',
               'safe': true,
-              'siAudioPath': _siAudio('clean_habits_choice_rubbish_in_bin.mp3'),
+              'siAudioPath': _siAudio('clean_habits_choice_putting_rubbish_in_bin.mp3'),
               'taAudioPath': _taAudio('218'),
             },
             {
               'label': _t('කුණු එහෙට මෙහෙට දැමීම',
                   ta: 'குப்பையை எங்கும் போடுதல்', en: 'Littering'),
-              'emoji': '🚮',
+              'imageAsset':
+                  'assets/images/little_explorer/eco_hero/clean_habits/throw_rubbish_everywhere.jpg',
               'safe': false,
-              'siAudioPath': _siAudio('clean_habits_choice_littering.mp3'),
+              'siAudioPath': _siAudio('clean_habits_choice_rubbish_everywhere.mp3'),
               'taAudioPath': _taAudio('219'),
             },
           ],
           'promise': _t('මම සෑම විටම අත් සෝදා පිරිසිදුව ඉන්නම්.',
               ta: 'நான் எப்போதும் கை கழுவி சுத்தமாக இருப்பேன்.',
               en: 'I will always wash my hands and stay clean.'),
+          'promiseImageAsset':
+              'assets/images/little_explorer/eco_hero/clean_habits/promise.jpg',
           'promiseSiAudio': _siAudio('clean_habits_promise.mp3'),
           'promiseTaAudio': _taAudio('220'),
         },
@@ -2257,9 +2327,9 @@ final List<ExplorerZone> littleExplorerZones = [
         id: 'build_bridge',
         title:
             _t('පාලමක් හදමු', ta: 'ஒரு பாலம் கட்டுவோம்', en: 'Build a Bridge'),
-        description: _t('කූරු හෝ බ්ලොක් වලින් ශක්තිමත් පාලමක් හදමු.',
+        description: _t('කූරු සහ බ්ලොක් වලින් ශක්තිමත් පාලමක් හදමු.',
             ta: 'குச்சிகள் அல்லது பிளாக்கில் வலிமையான பாலம் கட்டுவோம்.',
-            en: 'Let\'s build a strong bridge using sticks or blocks.'),
+            en: 'Let\'s build a strong bridge using sticks and blocks.'),
         iconAsset: 'assets/images/little_explorer/steam/bridge.jpg',
         type: ExplorerActivityType.steamChallenge,
         prompt: _t('අපි කුඩා පාලමක් හදලා එය ශක්තිමත්ද බලමු.',
@@ -2276,17 +2346,11 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/build_bridge/bridge_sticks.mp4',
         ],
         voiceOverPaths: {
-          'si': [
-            _siAudio('build_bridge_title.mp3'),
-            _siAudio('build_bridge_material_blocks.mp3'),
-            _siAudio('build_bridge_step_2.mp3'),
-            _siAudio('build_bridge_step_3.mp3'),
-          ],
           'ta': [
-            'assets/audio/little_explorer/sc1_intro.wav',
-            'assets/audio/little_explorer/sc2_materials.wav',
-            'assets/audio/little_explorer/sc3_step1.wav',
-            'assets/audio/little_explorer/sc4_step2.wav',
+            _taAudio('223'),
+            _taAudio('231'),
+            _taAudio('235'),
+            _taAudio('236'),
           ],
         },
         siIntroAudio: [
@@ -2295,30 +2359,48 @@ final List<ExplorerZone> littleExplorerZones = [
         ],
         taIntroAudio: [_taAudio('223'), _taAudio('224')],
         data: {
+          'titleSiAudio': _siAudio('build_bridge_title.mp3'),
+          'promptSiAudio': _siAudio('build_bridge_prompt.mp3'),
+          'completionSiAudio':
+              _siAudio('ui_strings/challenge_complete.mp3'),
+          'videoQuestionAudioPaths': [
+            [
+              _siAudio('build_bridge_quiz_q1.mp3'),
+              _siAudio('build_bridge_quiz_q1_options.mp3'),
+            ],
+            [
+              _siAudio('build_bridge_quiz_q2_.mp3'),
+              _siAudio('build_bridge_quiz_q2_options.mp3'),
+            ],
+          ],
           'videoQuestions': [
             {
               'question': _t('පාලමක් ශක්තිමත් වෙන්නේ...',
                   ta: 'பாலம் வலிமையாவது...',
                   en: 'A bridge becomes strong when...'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/bridge_becomes_strong.png',
               'siAudioPath': _siAudio('build_bridge_quiz_q1.mp3'),
               'taAudioPath': _taAudio('225'),
               'options': [
                 {
                   'label': _t('හොඳට හදුවොත්',
                       ta: 'நன்றாக கட்டினால்', en: 'Built well'),
-                  'emoji': '🛠️',
+                  'imageAsset':
+                      'assets/images/little_explorer/steam/built_well.png',
                   'correct': true,
                   'siAudioPath':
-                      _siAudio('build_bridge_quiz_q1_option_built_well.mp3'),
+                      _siAudio('build_bridge_quiz_q1_options.mp3'),
                   'taAudioPath': _taAudio('226'),
                 },
                 {
                   'label': _t('ඉක්මනින් හැදුවොත්',
                       ta: 'வேகமாக கட்டினால்', en: 'Built quickly'),
-                  'emoji': '⏱️',
+                  'imageAsset':
+                      'assets/images/little_explorer/steam/built_quickly.png',
                   'correct': false,
                   'siAudioPath':
-                      _siAudio('build_bridge_quiz_q1_option_built_quickly.mp3'),
+                      _siAudio('build_bridge_quiz_q1_options.mp3'),
                   'taAudioPath': _taAudio('227'),
                 },
               ],
@@ -2327,24 +2409,28 @@ final List<ExplorerZone> littleExplorerZones = [
               'question': _t('පාලම වැටුණොත් අපි...',
                   ta: 'பாலம் விழுந்தால் நாம்...',
                   en: 'If the bridge falls we...'),
-              'siAudioPath': _siAudio('build_bridge_quiz_q2.mp3'),
+              'questionImageAsset':
+                  'assets/images/little_explorer/steam/bridge_falls.png',
+              'siAudioPath': _siAudio('build_bridge_quiz_q2_.mp3'),
               'taAudioPath': _taAudio('228'),
               'options': [
                 {
                   'label': _t('නැවත හදමු',
                       ta: 'மீண்டும் கட்டுவோம்', en: 'Build again'),
-                  'emoji': '🔁',
+                  'imageAsset':
+                      'assets/images/little_explorer/steam/build_again.png',
                   'correct': true,
                   'siAudioPath':
-                      _siAudio('build_bridge_quiz_q2_option_build_again.mp3'),
+                      _siAudio('build_bridge_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('229'),
                 },
                 {
                   'label': _t('නවත්වමු', ta: 'நிறுத்துவோம்', en: 'Give up'),
-                  'emoji': '🚫',
+                  'imageAsset':
+                      'assets/images/little_explorer/steam/give_up.png',
                   'correct': false,
                   'siAudioPath':
-                      _siAudio('build_bridge_quiz_q2_option_give_up.mp3'),
+                      _siAudio('build_bridge_quiz_q2_options.mp3'),
                   'taAudioPath': _taAudio('230'),
                 },
               ],
@@ -2353,24 +2439,31 @@ final List<ExplorerZone> littleExplorerZones = [
           'materials': [
             {
               'text': _t('බ්ලොක්', ta: 'பிளாக்குகள்', en: 'Blocks'),
-              'siAudioPath': _siAudio('build_bridge_material_blocks.mp3'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/blocks.png',
+              'siAudioPath': _siAudio('build_bridge_material_block.mp3'),
               'taAudioPath': _taAudio('231'),
             },
             {
               'text': _t('අයිස්ක්‍රීම් කූරු',
                   ta: 'ஐஸ்கிரீம் குச்சிகள்', en: 'Ice-cream sticks'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/sticks.png',
               'siAudioPath':
                   _siAudio('build_bridge_material_icecream_sticks.mp3'),
               'taAudioPath': _taAudio('232'),
             },
             {
               'text': _t('කඩදාසි', ta: 'காகிதம்', en: 'Paper'),
-              'siAudioPath': _siAudio('build_bridge_material_paper.mp3'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/paper.webp',
               'taAudioPath': _taAudio('233'),
             },
             {
               'text': _t('කුඩා සෙල්ලම් වස්තුවක්',
                   ta: 'சிறிய பொம்மை', en: 'A small toy'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/toy.png',
               'siAudioPath': _siAudio('build_bridge_material_small_toy.mp3'),
               'taAudioPath': _taAudio('234'),
             },
@@ -2380,13 +2473,17 @@ final List<ExplorerZone> littleExplorerZones = [
               'text': _t('පාලමක් කොහොමද හදන්නේ කියලා හිතන්න.',
                   ta: 'பாலத்தை எப்படி கட்டுவது என்று யோசியுங்கள்.',
                   en: 'Think about how to build the bridge.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/step_01.png',
               'siAudioPath': _siAudio('build_bridge_step_1.mp3'),
               'taAudioPath': _taAudio('235'),
             },
             {
-              'text': _t('බ්ලොක් හෝ කූරු භාවිතයෙන් හදන්න.',
+              'text': _t('බ්ලොක් සහ කූරු භාවිතයෙන් හදන්න.',
                   ta: 'பிளாக்குகள் அல்லது குச்சிகளைப் பயன்படுத்தி கட்டுங்கள்.',
-                  en: 'Build using blocks or sticks.'),
+                  en: 'Build using blocks and sticks.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/step_02.png',
               'siAudioPath': _siAudio('build_bridge_step_2.mp3'),
               'taAudioPath': _taAudio('236'),
             },
@@ -2394,19 +2491,26 @@ final List<ExplorerZone> littleExplorerZones = [
               'text': _t('කුඩා සෙල්ලම් වස්තුවක් මත තබා බලන්න.',
                   ta: 'ஒரு சிறிய பொம்மையை மேல் வைத்து பாருங்கள்.',
                   en: 'Place a small toy on top to test.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/step_03.png',
               'siAudioPath': _siAudio('build_bridge_step_3.mp3'),
             },
             {
               'text': _t('වැටුණොත් තවත් ශක්තිමත් කරලා නැවත බලන්න.',
                   ta: 'விழுந்தால் மேலும் வலுவாக்கி மீண்டும் பாருங்கள்.',
                   en: 'If it falls, make it stronger and try again.'),
+              'imageAsset':
+                  'assets/images/little_explorer/steam/step_04.png',
               'siAudioPath': _siAudio('build_bridge_step_4.mp3'),
             },
           ],
-          'share': _t('මගේ පාලම හදන්න භාවිත කළ කෑලි ගණන් කරමි.',
-              ta: 'என் பாலத்தை கட்ட பயன்படுத்திய துண்டுகளை எண்ணுவேன்.',
-              en: 'I\'ll count the pieces I used to build my bridge.'),
-          'shareSiAudio': _siAudio('build_bridge_share.mp3'),
+          'share': {
+            'text': _t('මගේ පාලම හදන්න භාවිත කළ කෑලි ගණන් කරමි.',
+                ta: 'என் பாலத்தை கட்ட பயன்படுத்திய துண்டுகளை எண்ணுவேன்.',
+                en: 'I\'ll count the pieces I used to build my bridge.'),
+            'siAudioPath': _siAudio('build_bridge_share.mp3'),
+            'imageAsset': 'assets/images/little_explorer/steam/share.png',
+          },
         },
       ),
     ],
