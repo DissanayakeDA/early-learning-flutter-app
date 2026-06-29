@@ -1,14 +1,29 @@
 import 'package:flutter/material.dart';
 import 'package:lottie/lottie.dart';
 
-/// A click hint that renders via OverlayPortal so it is always on top.
-/// The anchor SizedBox is intentionally tiny (0×0) so it doesn't push layout;
-/// the Lottie plays at [size] logically-centred over the anchor.
+Widget _hintOverlay({
+  required LayerLink link,
+  required double size,
+  required Widget lottie,
+  Offset offset = Offset.zero,
+}) {
+  return Positioned(
+    width: size,
+    height: size,
+    child: CompositedTransformFollower(
+      link: link,
+      showWhenUnlinked: false,
+      offset: offset,
+      child: IgnorePointer(child: lottie),
+    ),
+  );
+}
+
 class TapHintArrow extends StatefulWidget {
   const TapHintArrow({
     super.key,
     this.visible = true,
-    this.size = 45.0,
+    this.size = 80.0,
     this.color = const Color(0xFFFFC107),
   });
   final bool visible;
@@ -32,13 +47,8 @@ class _TapHintArrowState extends State<TapHintArrow> {
   @override
   void didUpdateWidget(covariant TapHintArrow old) {
     super.didUpdateWidget(old);
-    if (widget.visible != old.visible) {
-      if (widget.visible) {
-        _ctrl.show();
-      } else {
-        _ctrl.hide();
-      }
-    }
+    if (widget.visible && !_ctrl.isShowing) _ctrl.show();
+    if (!widget.visible && _ctrl.isShowing) _ctrl.hide();
   }
 
   @override
@@ -53,12 +63,13 @@ class _TapHintArrowState extends State<TapHintArrow> {
       link: _link,
       child: OverlayPortal(
         controller: _ctrl,
-        overlayChildBuilder: (_) => CompositedTransformFollower(
+        overlayChildBuilder: (_) => _hintOverlay(
           link: _link,
-          showWhenUnlinked: false,
-          // Centre the Lottie over the anchor point
+          size: widget.size,
           offset: Offset(-widget.size / 2, -widget.size / 2),
-          child: IgnorePointer(
+          lottie: SizedBox(
+            width: widget.size,
+            height: widget.size,
             child: Lottie.asset(
               'assets/images/math-func/basic/click.json',
               width: widget.size,
@@ -73,9 +84,8 @@ class _TapHintArrowState extends State<TapHintArrow> {
   }
 }
 
-/// Same as [TapHintArrow] but with default black-ish color — legacy alias.
 class BlackTapHintArrow extends StatefulWidget {
-  const BlackTapHintArrow({super.key, this.visible = true, this.size = 45.0});
+  const BlackTapHintArrow({super.key, this.visible = true, this.size = 72.0});
   final bool visible;
   final double size;
 
@@ -96,13 +106,8 @@ class _BlackTapHintArrowState extends State<BlackTapHintArrow> {
   @override
   void didUpdateWidget(covariant BlackTapHintArrow old) {
     super.didUpdateWidget(old);
-    if (widget.visible != old.visible) {
-      if (widget.visible) {
-        _ctrl.show();
-      } else {
-        _ctrl.hide();
-      }
-    }
+    if (widget.visible && !_ctrl.isShowing) _ctrl.show();
+    if (!widget.visible && _ctrl.isShowing) _ctrl.hide();
   }
 
   @override
@@ -117,11 +122,13 @@ class _BlackTapHintArrowState extends State<BlackTapHintArrow> {
       link: _link,
       child: OverlayPortal(
         controller: _ctrl,
-        overlayChildBuilder: (_) => CompositedTransformFollower(
+        overlayChildBuilder: (_) => _hintOverlay(
           link: _link,
-          showWhenUnlinked: false,
+          size: widget.size,
           offset: Offset(-widget.size / 2, -widget.size / 2),
-          child: IgnorePointer(
+          lottie: SizedBox(
+            width: widget.size,
+            height: widget.size,
             child: Lottie.asset(
               'assets/images/math-func/basic/click.json',
               width: widget.size,
@@ -136,8 +143,6 @@ class _BlackTapHintArrowState extends State<BlackTapHintArrow> {
   }
 }
 
-/// A drag hint that shows an animated arrow indicating the user should drag.
-/// Renders via OverlayPortal so it is always on the top layer.
 class DragHintArrow extends StatefulWidget {
   const DragHintArrow({
     super.key,
@@ -171,13 +176,8 @@ class _DragHintArrowState extends State<DragHintArrow> {
   @override
   void didUpdateWidget(covariant DragHintArrow old) {
     super.didUpdateWidget(old);
-    if (widget.visible != old.visible) {
-      if (widget.visible) {
-        _ctrl.show();
-      } else {
-        _ctrl.hide();
-      }
-    }
+    if (widget.visible && !_ctrl.isShowing) _ctrl.show();
+    if (!widget.visible && _ctrl.isShowing) _ctrl.hide();
   }
 
   @override
@@ -192,12 +192,13 @@ class _DragHintArrowState extends State<DragHintArrow> {
       link: _link,
       child: OverlayPortal(
         controller: _ctrl,
-        overlayChildBuilder: (_) => CompositedTransformFollower(
+        overlayChildBuilder: (_) => _hintOverlay(
           link: _link,
-          showWhenUnlinked: false,
-          // Offset so the animation's base sits at the anchor point
-          offset: Offset(-widget.size / 2, -widget.size * 0.7),
-          child: IgnorePointer(
+          size: widget.size,
+          offset: Offset(-widget.size / 2, -widget.size),
+          lottie: SizedBox(
+            width: widget.size,
+            height: widget.size,
             child: RotatedBox(
               quarterTurns: widget.pointDown ? 2 : 0,
               child: Lottie.asset(

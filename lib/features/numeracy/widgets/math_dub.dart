@@ -78,6 +78,7 @@ class MathDub {
   static Future<void> _play(String fileName) async {
     try {
       await _player.stop();
+      try { await EnglishTts.stop(); } catch (_) {}
       await _player.play(AssetSource('images/math-func/audio/$fileName'));
     } catch (_) {}
   }
@@ -119,6 +120,12 @@ class MathDub {
     } catch (_) {}
   }
 
+
+  static Future<void> stop() async {
+    try { await _player.stop(); } catch (_) {}
+    try { await EnglishTts.stop(); } catch (_) {}
+    isSpeaking.value = false;
+  }
 
   // ── Age 3-4 activities ────────────────────────────────────────────────
 

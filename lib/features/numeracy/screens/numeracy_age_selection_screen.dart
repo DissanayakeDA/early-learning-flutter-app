@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lottie/lottie.dart';
 
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
@@ -88,11 +89,13 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     _entranceCtrl.dispose();
     _floatCtrl.dispose();
     _voicePlayer.dispose();
+    MathDub.stop();
     MathBgMusic.stop();
     super.dispose();
   }
 
   void _navigateToLevel1() {
+    MathDub.stop();
     TitleAudio.play('level1-title.mp3', enText: 'Level 1');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const NumeracyLevelListScreen())),
@@ -100,6 +103,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   }
 
   void _navigateToLevel2() {
+    MathDub.stop();
     if (!_level2Unlocked) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -178,6 +182,14 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                 AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: true)),
                 const SizedBox(height: 18),
                 AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: false)),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 150,
+                  child: Lottie.asset(
+                    'assets/images/math-func/basic/plane.json',
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ],
             ),
           ),

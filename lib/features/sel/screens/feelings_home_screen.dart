@@ -136,9 +136,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         activityId: 'garu-karamu',
         videoAsset: 'assets/images/math-func/videos/culture.mp4',
         questionText: const LocalizedText(
-                'යාළුවා කෑම ආඩුවෙන් ගෙනල්ල තිබ්බොත් ඔයා මොකද කරන්නේ?',
-                ta: 'நண்பன் உணவைக் கொண்டு வந்தால் நீ என்ன செய்வாய்?',
-                en: 'If your friend brought food, what would you do?')
+                'යාළුවා කෑම ආඩුවෙන් ගෙනල්ල නැත්තම් ඔයා මොකද කරන්නේ?',
+                ta: 'நண்பன் உணவு கொண்டு வரவில்லை என்றால் நீ என்ன செய்வாய்?',
+                en: "If your friend didn't bring food, what would you do?")
             .current,
         correctFeedbackText: const LocalizedText(
                 'හරිම හොඳයි! යාළුවත් එක්ක කෑම බෙදාගන්න එක නියමයි.',
@@ -146,9 +146,9 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
                 en: 'Very good! Sharing food with your friend is great.')
             .current,
         incorrectFeedbackText: const LocalizedText(
-                'තව වරක් බලමු. යාළුවා කෑම ආඩුවෙන් ගෙනල්ල තිබ්බොත් ඔයා මොකද කරන්නේ?',
-                ta: 'மீண்டும் பாருங்கள். நண்பன் உணவைக் கொண்டு வந்தால் நீ என்ன செய்வாய்?',
-                en: "Let's look again. If your friend brought food, what would you do?")
+                'තව වරක් බලමු. යාළුවා කෑම ආඩුවෙන් ගෙනල්ල නැත්තම් ඔයා මොකද කරන්නේ?',
+                ta: 'மீண்டும் பாருங்கள். நண்பன் உணவு கொண்டு வரவில்லை என்றால் நீ என்ன செய்வாய்?',
+                en: "Let's look again. If your friend didn't bring food, what would you do?")
             .current,
         answers: [
           VideoQuestionAnswer(
@@ -176,6 +176,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         ansLoopAudio: 'culture-ans.wav',
         endAudio: 'culture-end.wav',
         tamilQuizAudio: 'respect.mp3',
+        tamilAnsDelayMs: 5000,
       ));
       },
     ),
@@ -233,6 +234,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         ansLoopAudio: 'i-can-ans.wav',
         endAudio: 'i-can-end.wav',
         tamilQuizAudio: 'i can do it.mp3',
+        tamilAnsDelayMs: 7000,
       ));
       },
     ),
@@ -296,6 +298,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         endAudio: 'good-words-end.wav',
         tamilQuizAudio: 'friends-art/friends-art1.mp3',
         tamilQuizAudio2: 'friends-art/friends-art2.mp3',
+        tamilAnsDelayMs: 7000,
       ));
       },
     ),

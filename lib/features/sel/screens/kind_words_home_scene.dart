@@ -81,6 +81,9 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
           quizAudio: 'asking-quiz.wav',
           ansLoopAudio: 'asking-answers.wav',
           endAudio: 'asking-end.wav',
+          tamilQuizAudio: 'asking.mp3',
+          tamilAnsDelayMs: 5000,
+          answerZoomMs: 2000,
         ),
       ),
     );
@@ -134,6 +137,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
           ansLoopAudio: 'thanks-ans.wav',
           endAudio: 'thanks-end.wav',
           tamilQuizAudio: 'thanks.mp3',
+          tamilAnsDelayMs: 7000,
         ),
       ),
     );
@@ -249,8 +253,8 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                                         ta: 'அன்பான வார்த்தைகள்',
                                         en: 'Kind Words')
                                     .current,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w900,

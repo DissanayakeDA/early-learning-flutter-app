@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'math_dub.dart';
 import 'math_theme.dart';
 
 class GameBackButton extends StatelessWidget {
@@ -15,7 +16,7 @@ class GameBackButton extends StatelessWidget {
           color: Colors.transparent,
           child: InkWell(
             customBorder: const CircleBorder(),
-            onTap: () => Navigator.of(context).pop(),
+            onTap: () { MathDub.stop(); Navigator.of(context).pop(); },
             child: Container(
               width: 52,
               height: 52,

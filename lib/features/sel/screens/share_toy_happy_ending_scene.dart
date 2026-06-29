@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../numeracy/widgets/shared_next_button.dart';
@@ -21,6 +22,7 @@ class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene> {
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations(const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]);
     Future.delayed(const Duration(seconds: 3), () {
       if (mounted) {
         setState(() {
@@ -33,9 +35,7 @@ class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene> {
 
   void _finish() {
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => const ShareToyVideoScene(),
-      ),
+      MaterialPageRoute(builder: (_) => const ShareToyVideoScene()),
     );
   }
 

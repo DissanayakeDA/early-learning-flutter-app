@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'math_dub.dart';
 import 'math_theme.dart';
 
 /// Shared header for numeracy screens, refactored to match the
@@ -51,7 +52,7 @@ class MathHeaderBar extends StatelessWidget {
                   splashRadius: 22,
                   icon: const Icon(Icons.arrow_back_rounded,
                       color: Colors.white, size: 20),
-                  onPressed: onBack ?? () => Navigator.of(context).maybePop(),
+                  onPressed: onBack ?? () { MathDub.stop(); Navigator.of(context).maybePop(); },
                 ),
               ),
             ),

@@ -80,28 +80,30 @@ class _MascotGuideState extends State<MascotGuide>
           offset: Offset(0, _floatAnim.value),
           child: child,
         ),
-        child: ValueListenableBuilder<bool>(
-          valueListenable: MathDub.isSpeaking,
-          builder: (context, isSpeaking, _) {
-            if (!isSpeaking) return mascot;
-            return Stack(
-              clipBehavior: Clip.none,
-              alignment: Alignment.topRight,
-              children: [
-                mascot,
-                Positioned(
-                  right: -24,
-                  top: -12,
-                  child: Lottie.asset(
-                    'assets/images/math-func/basic/voice.json',
-                    width: 48,
-                    height: 48,
-                  ),
-                ),
-              ],
-            );
-          },
-        ),
+        child: widget.imageAsset != null
+            ? ValueListenableBuilder<bool>(
+                valueListenable: MathDub.isSpeaking,
+                builder: (context, isSpeaking, _) {
+                  if (!isSpeaking) return mascot;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.topRight,
+                    children: [
+                      mascot,
+                      Positioned(
+                        right: -24,
+                        top: -12,
+                        child: Lottie.asset(
+                          'assets/images/math-func/basic/voice.json',
+                          width: 48,
+                          height: 48,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              )
+            : mascot,
       ),
     );
   }

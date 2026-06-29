@@ -176,10 +176,10 @@ class EnglishTts {
   static Completer<void>? _speaking;
 
   static Future<void> _speakInternal(String text, {required bool wait}) async {
-    for (var attempt = 0; attempt < 2; attempt++) {
+    for (var attempt = 0; attempt < 3; attempt++) {
       try {
         final tts = await _engine();
-        await tts.stop();
+        try { await tts.stop(); } catch (_) {}
         _speaking?.complete();
         _speaking = null;
 
@@ -210,12 +210,14 @@ class EnglishTts {
         _ready = false;
         _speaking?.complete();
         _speaking = null;
+        await Future.delayed(Duration(milliseconds: 300 * (attempt + 1)));
       } catch (e) {
         debugPrint(
             'EnglishTts: speak error: $e, reinitialising (attempt $attempt)');
         _ready = false;
         _speaking?.complete();
         _speaking = null;
+        await Future.delayed(Duration(milliseconds: 300 * (attempt + 1)));
       }
     }
     debugPrint('EnglishTts: speech failed after retries for "$text"');

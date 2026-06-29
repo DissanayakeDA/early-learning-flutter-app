@@ -13,6 +13,7 @@ import 'shape_hunt_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFF7E57C2);
 
@@ -260,36 +261,46 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                       ),
                       const SizedBox(height: 8),
                       if (!_completed)
-                        SizedBox(
-                          height: piecesH,
-                          child: ClipRect(
-                            child: SlideTransition(
-                              position: _entranceSlide,
-                              child: FadeTransition(
-                                opacity: _entranceFade,
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(
-                                      horizontal: 16),
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 8),
-                                  decoration: mathCardDecoration(radius: 24),
-                                  child: Wrap(
-                                    alignment: WrapAlignment.center,
-                                    spacing: 16,
-                                    runSpacing: 8,
-                                    children: ShapeType.values.map((t) {
-                                      return DraggableShapePiece(
-                                        key: ValueKey(t),
-                                        type: t,
-                                        isPlaced: _placed.contains(t),
-                                        onDragCanceled: _onDragCanceled,
-                                      );
-                                    }).toList(),
+                        Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            SizedBox(
+                              height: piecesH,
+                              child: ClipRect(
+                                child: SlideTransition(
+                                  position: _entranceSlide,
+                                  child: FadeTransition(
+                                    opacity: _entranceFade,
+                                    child: Container(
+                                      margin: const EdgeInsets.symmetric(
+                                          horizontal: 16),
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 8),
+                                      decoration: mathCardDecoration(radius: 24),
+                                      child: Wrap(
+                                        alignment: WrapAlignment.center,
+                                        spacing: 16,
+                                        runSpacing: 8,
+                                        children: ShapeType.values.map((t) {
+                                          return DraggableShapePiece(
+                                            key: ValueKey(t),
+                                            type: t,
+                                            isPlaced: _placed.contains(t),
+                                            onDragCanceled: _onDragCanceled,
+                                          );
+                                        }).toList(),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),
                             ),
-                          ),
+                            if (_placed.isEmpty)
+                              Positioned(
+                                top: -8,
+                                child: DragHintArrow(visible: _placed.isEmpty),
+                              ),
+                          ],
                         ),
                       const SizedBox(height: 10),
                     ],

@@ -63,10 +63,12 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
   }
 
   Future<void> _replay() async {
+    _controller.removeListener(_videoListener);
     setState(() {
       _isVideoCompleted = false;
     });
     await _controller.seekTo(Duration.zero);
+    _controller.addListener(_videoListener);
     await _controller.play();
   }
 
@@ -129,13 +131,38 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
             ),
           ),
 
-          // Replay & Next Buttons
           Positioned(
             bottom: 8,
             right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (!_isVideoCompleted) ...[
+                  GestureDetector(
+                    onTap: () {
+                      if (_controller.value.isPlaying) {
+                        _controller.pause();
+                      } else {
+                        _controller.play();
+                      }
+                      setState(() {});
+                    },
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        _controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        color: Colors.deepPurple,
+                        size: 34,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 GestureDetector(
                   onTap: _replay,
                   child: Container(

@@ -29,6 +29,7 @@ class SelDub {
   static Future<void> _play(String fileName) async {
     try {
       await _player.stop();
+      try { await EnglishTts.stop(); } catch (_) {}
       isSpeaking.value = true;
       await _player.play(AssetSource('images/math-func/audio/$fileName'));
       _player.onPlayerComplete.first.then((_) => isSpeaking.value = false);
@@ -89,6 +90,17 @@ class SelDub {
     if (!isCorrect()) await _play(ansLoopFile);
   }
 
+  static Future<void> playFileFrom(String fileName, Duration from) async {
+    if (_isTamil || _isEnglish) return;
+    try {
+      await _player.stop();
+      isSpeaking.value = true;
+      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.seek(from);
+      _player.onPlayerComplete.first.then((_) => isSpeaking.value = false);
+    } catch (_) {}
+  }
+
   static Future<void> playFile(String fileName) =>
       (_isTamil || _isEnglish) ? Future.value() : _play(fileName);
 
@@ -110,6 +122,11 @@ class SelDub {
   }
 
   static Future<void> ansLoopStop() => _stopPlayer();
+
+  static Future<void> stopAll() async {
+    await _stopPlayer();
+    try { await EnglishTts.stop(); } catch (_) {}
+  }
 
   /// No-op kept for back-compat.
   static Future<void> playLoopFile(String fileName) => Future.value();

@@ -12,6 +12,7 @@ import '../widgets/shape_drop_outline.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFF5A623);
 
@@ -227,7 +228,17 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
               child: mathGlassCard(
                 borderColor: _kThemeColor,
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                child: SizedBox(height: piecesH, child: _buildPiecesRow()),
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    SizedBox(height: piecesH, child: _buildPiecesRow()),
+                    if (_matched.isEmpty)
+                      Positioned(
+                        top: -8,
+                        child: DragHintArrow(visible: _matched.isEmpty),
+                      ),
+                  ],
+                ),
               ),
             ),
             const SizedBox(height: vPad),
