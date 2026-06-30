@@ -79,6 +79,8 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
     with TickerProviderStateMixin {
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
+  final GlobalKey _firstItemKey = GlobalKey();
+  final GlobalKey _circleBoxKey = GlobalKey();
 
   final List<SortItem> _circleBox = [];
   final List<SortItem> _squareBox = [];
@@ -270,6 +272,12 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstItemKey,
+                toKey: _circleBoxKey,
+                visible: _sortedIds.isEmpty,
+              ),
           ],
         ),
       ),
@@ -288,6 +296,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
           children: [
             Expanded(
               child: _ShapeSortingBox(
+                key: _circleBoxKey,
                 category: SortCategory.shapeCircle,
                 iconData: Icons.circle_outlined,
                 droppedItems: _circleBox,
@@ -330,34 +339,22 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: mathCardDecoration(radius: 24),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: availableItems.map((item) {
-                    return AnimatedOpacity(
-                      duration: const Duration(milliseconds: 300),
-                      opacity: _removingIds.contains(item.id) ? 0.0 : 1.0,
-                      child: DraggableSortItem(
-                        item: item,
-                        onDragCanceled: _onDragCanceled,
-                      ),
-                    );
-                  }).toList(),
-                ),
-                if (_sortedIds.isEmpty)
-                  Positioned(
-                    top: -54,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: DragHintArrow(visible: _sortedIds.isEmpty),
-                    ),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 12,
+              children: availableItems.map((item) {
+                final isFirst = item.id == _allItems.first.id;
+                return AnimatedOpacity(
+                  duration: const Duration(milliseconds: 300),
+                  opacity: _removingIds.contains(item.id) ? 0.0 : 1.0,
+                  child: DraggableSortItem(
+                    key: isFirst ? _firstItemKey : null,
+                    item: item,
+                    onDragCanceled: _onDragCanceled,
                   ),
-              ],
+                );
+              }).toList(),
             ),
           ),
         ),
@@ -373,6 +370,7 @@ class _ShapeSortingBox extends StatefulWidget {
   final void Function(SortItem item) onCorrectDrop;
 
   const _ShapeSortingBox({
+    super.key,
     required this.category,
     required this.iconData,
     required this.droppedItems,

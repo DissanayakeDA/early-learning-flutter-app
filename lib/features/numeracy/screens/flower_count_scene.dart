@@ -330,8 +330,6 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                           ],
                         ),
                       ),
-                      if (i == 0 && _tapCount == 0)
-                        BlackTapHintArrow(visible: _tapCount == 0),
                       if (_showSparkle[i])
                         Positioned(top: 0, right: 6, child: _SparkleOverlay()),
                       if (_countBubble[i] != null)
@@ -340,6 +338,11 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                           child: TapCountBubble(
                               key: ValueKey('bubble-$i-${_countBubble[i]}'),
                               count: _countBubble[i]!),
+                        ),
+                      if (i == 0)
+                        Positioned(
+                          top: -36,
+                          child: BlackTapHintArrow(visible: _tapCount == 0),
                         ),
                     ],
                   ),

@@ -86,6 +86,8 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     with TickerProviderStateMixin {
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
+  final GlobalKey _firstItemKey = GlobalKey();
+  final GlobalKey _fruitBasketKey = GlobalKey();
   final List<SortItem> _fruitBasket = [];
   final List<SortItem> _vegBasket = [];
 
@@ -288,14 +290,11 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                 },
               ),
             ),
-            if (_attempt.correctDrops == 0 && !_completed)
-              Positioned(
-                bottom: 110,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
-                ),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstItemKey,
+                toKey: _fruitBasketKey,
+                visible: _attempt.correctDrops == 0,
               ),
             if (_celebrating) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
@@ -316,6 +315,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
           children: [
             Expanded(
               child: SortingBasket(
+                key: _fruitBasketKey,
                 category: SortCategory.fruit,
                 imageAsset: 'assets/images/math-func/fruit-basket.jpg',
                 droppedItems: _fruitBasket,
@@ -369,6 +369,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                   children: _allItems.map((item) {
                     final isSorted = _sortedIds.contains(item.id);
                     final isRemoving = _removingIds.contains(item.id);
+                    final isFirst = item.id == _allItems.first.id;
                     return AnimatedOpacity(
                       duration: const Duration(milliseconds: 260),
                       opacity: (isSorted || isRemoving) ? 0.0 : 1.0,
@@ -379,7 +380,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                         child: isSorted
                             ? const SizedBox.shrink()
                             : DraggableSortItem(
-                                key: ValueKey(item.id),
+                                key: isFirst ? _firstItemKey : ValueKey(item.id),
                                 item: item,
                                 size: imgSz,
                                 onDragCanceled: _onDragCanceled,

@@ -55,6 +55,8 @@ class _PatternFixSceneState extends State<PatternFixScene>
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
+  final GlobalKey _correctOptionKey = GlobalKey();
+  final GlobalKey _dropTargetKey = GlobalKey();
 
   final String _circlePath = 'assets/images/math-func/round1.png';
   final String _squarePath = 'assets/images/math-func/square1.png';
@@ -211,25 +213,14 @@ class _PatternFixSceneState extends State<PatternFixScene>
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 12),
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.topCenter,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _buildDraggableOption(_squarePath),
-                                const SizedBox(width: 20),
-                                _buildDraggableOption(_trianglePath),
-                                const SizedBox(width: 20),
-                                _buildDraggableOption(_circlePath),
-                              ],
-                            ),
-                            if (!_hasInteracted)
-                              Positioned(
-                                top: -8,
-                                child: DragHintArrow(visible: !_hasInteracted),
-                              ),
+                            _buildDraggableOption(_squarePath, key: _correctOptionKey),
+                            const SizedBox(width: 20),
+                            _buildDraggableOption(_trianglePath),
+                            const SizedBox(width: 20),
+                            _buildDraggableOption(_circlePath),
                           ],
                         ),
                       ),
@@ -240,6 +231,12 @@ class _PatternFixSceneState extends State<PatternFixScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _correctOptionKey,
+                toKey: _dropTargetKey,
+                visible: !_hasInteracted,
+              ),
           ],
         ),
       ),
@@ -257,6 +254,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
 
   Widget _buildDropTarget() {
     return DragTarget<String>(
+      key: _dropTargetKey,
       builder: (context, candidateData, rejectedData) {
         final bool isHovering = candidateData.isNotEmpty;
         return Container(
@@ -306,7 +304,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
     );
   }
 
-  Widget _buildDraggableOption(String assetPath) {
+  Widget _buildDraggableOption(String assetPath, {Key? key}) {
     final image = Image.asset(
       assetPath,
       width: 70,
@@ -320,6 +318,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
     );
 
     return Draggable<String>(
+      key: key,
       data: assetPath,
       feedback: DragLiftFeedback(scale: 1.2, child: card),
       childWhenDragging: Opacity(opacity: 0.3, child: card),

@@ -365,7 +365,7 @@ class _SceneObjectTile extends StatelessWidget {
                   width: size, height: size, fit: BoxFit.contain),
               if (showHint)
                 Positioned(
-                  top: -58,
+                  top: -36,
                   child: BlackTapHintArrow(visible: showHint),
                 ),
             ],

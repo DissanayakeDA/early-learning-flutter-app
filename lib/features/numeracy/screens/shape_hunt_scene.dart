@@ -228,7 +228,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                                                 children: [
                                                   child,
                                                   Positioned(
-                                                    top: -58,
+                                                    top: -36,
                                                     child: BlackTapHintArrow(
                                                         visible:
                                                             _selected.isEmpty),
