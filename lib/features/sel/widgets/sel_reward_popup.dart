@@ -52,11 +52,14 @@ class _SelRewardPopupState extends State<SelRewardPopup> {
 
   @override
   Widget build(BuildContext context) {
+    final maxDialogHeight = MediaQuery.of(context).size.height * 0.85;
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
-        child: Column(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: maxDialogHeight),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+          child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Lottie.asset(
@@ -99,6 +102,7 @@ class _SelRewardPopupState extends State<SelRewardPopup> {
               ),
             ),
           ],
+          ),
         ),
       ),
     );

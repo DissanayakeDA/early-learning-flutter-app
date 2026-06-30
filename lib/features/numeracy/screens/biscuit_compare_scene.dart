@@ -166,15 +166,19 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          BiscuitPlate(
-                            biscuitCount: 2,
-                            onTap: () => _onPlateTap(2),
-                            isCorrect: _answered && _correct && _choice == 2,
+                          Flexible(
+                            child: BiscuitPlate(
+                              biscuitCount: 2,
+                              onTap: () => _onPlateTap(2),
+                              isCorrect: _answered && _correct && _choice == 2,
+                            ),
                           ),
-                          BiscuitPlate(
-                            biscuitCount: 4,
-                            onTap: () => _onPlateTap(4),
-                            isCorrect: _answered && _correct && _choice == 4,
+                          Flexible(
+                            child: BiscuitPlate(
+                              biscuitCount: 4,
+                              onTap: () => _onPlateTap(4),
+                              isCorrect: _answered && _correct && _choice == 4,
+                            ),
                           ),
                         ],
                       ),

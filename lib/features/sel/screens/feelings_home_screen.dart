@@ -416,7 +416,11 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
                             horizontal: 18, vertical: 9),
                         decoration: BoxDecoration(
                           color: const Color(0xFFE65100),
-                          borderRadius: BorderRadius.circular(999),
+                          // A capsule radius (999) looks broken once the
+                          // title wraps to a second line (longer Tamil
+                          // text) — a softer rounded-rect radius reads
+                          // fine for both 1 and 2 lines.
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(color: Colors.white, width: 2),
                           boxShadow: [
                             BoxShadow(
@@ -429,6 +433,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             const Text('🤗',
                                 style: TextStyle(fontSize: 15)),
@@ -439,12 +444,14 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
                                         ta: 'என் உணர்வுகள்',
                                         en: 'My Feelings')
                                     .current,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                                overflow: TextOverflow.visible,
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w900,
                                   fontSize: 16,
+                                  height: 1.15,
                                 ),
                               ),
                             ),

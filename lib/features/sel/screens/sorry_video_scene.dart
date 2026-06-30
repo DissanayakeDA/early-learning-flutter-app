@@ -20,10 +20,10 @@ class SorryVideoScene extends StatefulWidget {
 }
 
 class _SorryVideoSceneState extends State<SorryVideoScene>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   bool get _isTamil => AppLanguageScope.code == 'ta';
   bool get _isEnglish => AppLanguageScope.code == 'en';
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
@@ -34,35 +34,57 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   bool _isReplaying = false;
   bool _quizSpeaking = false;
 
+  static const _landscape = [
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ];
+
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
+    WidgetsBinding.instance.addObserver(this);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
-    final videoPath = _isEnglish
-        ? 'assets/images/math-func/videos/englsih/sorry.mp4'
-        : _isTamil
-            ? 'assets/images/math-func/videos/tamil/sorry.mp4'
-            : 'assets/images/math-func/videos/sorry.mp4';
-    _controller = VideoPlayerController.asset(videoPath)
-      ..initialize().then((_) {
+    // Await the orientation change before initializing the video — on real
+    // devices the physical rotation is slower than on an emulator, so
+    // starting playback immediately can leave the first frames rendering
+    // while the device is still in portrait.
+    SystemChrome.setPreferredOrientations(_landscape).then((_) {
+      if (!mounted) return;
+      final videoPath = _isEnglish
+          ? 'assets/images/math-func/videos/englsih/sorry.mp4'
+          : _isTamil
+              ? 'assets/images/math-func/videos/tamil/sorry.mp4'
+              : 'assets/images/math-func/videos/sorry.mp4';
+      final controller = VideoPlayerController.asset(videoPath);
+      controller.addListener(_videoListener);
+      controller.initialize().then((_) {
+        if (!mounted) return;
         setState(() {});
-        _controller.play();
+        controller.play();
       });
-    _controller.addListener(_videoListener);
+      setState(() => _controller = controller);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      SystemChrome.setPreferredOrientations(_landscape);
+    }
   }
 
   void _videoListener() {
-    final position = _controller.value.position;
-    final duration = _controller.value.duration;
+    final controller = _controller;
+    if (controller == null) return;
+    final position = controller.value.position;
+    final duration = controller.value.duration;
     if (duration <= Duration.zero) return;
     if (position >= duration) {
       if (!_isVideoCompleted) {
-        _controller.pause();
+        controller.pause();
         setState(() => _isVideoCompleted = true);
         if (!_isReplaying) _playQuizThenAns();
         _isReplaying = false;
@@ -130,23 +152,26 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   }
 
   void _togglePause() {
-    if (_controller.value.isPlaying) {
-      _controller.pause();
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.isPlaying) {
+      controller.pause();
     } else {
-      _controller.play();
+      controller.play();
     }
     setState(() {});
   }
 
   @override
   void dispose() {
-    _controller.removeListener(_videoListener);
-    _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _controller?.removeListener(_videoListener);
+    _controller?.dispose();
     _sparkleCtrl.dispose();
     SelDub.stopAll();
     SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     super.dispose();
   }
@@ -185,8 +210,10 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   }
 
   Future<void> _replay() async {
+    final controller = _controller;
+    if (controller == null) return;
     SelDub.ansLoopStop();
-    _controller.removeListener(_videoListener);
+    controller.removeListener(_videoListener);
     _isReplaying = true;
     setState(() {
       _isVideoCompleted = false;
@@ -198,9 +225,9 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: 'If you make a mistake, what would you do?').current;
       _sparkleCtrl.reset();
     });
-    await _controller.seekTo(Duration.zero);
-    _controller.addListener(_videoListener);
-    await _controller.play();
+    await controller.seekTo(Duration.zero);
+    controller.addListener(_videoListener);
+    await controller.play();
   }
 
   final DateTime _startedAt = DateTime.now();
@@ -211,12 +238,13 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          if (_controller.value.isInitialized)
-            Positioned.fill(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: _controller.value.size.width, height: _controller.value.size.height, child: VideoPlayer(_controller))))
+          if (controller != null && controller.value.isInitialized)
+            Positioned.fill(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: controller.value.size.width, height: controller.value.size.height, child: VideoPlayer(controller))))
           else
             const Positioned.fill(child: Center(child: CircularProgressIndicator(color: Colors.white))),
           Positioned(top: 16, left: 16, child: SafeArea(child: GestureDetector(onTap: () => backToFeelingsHome(context), child: Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), shape: BoxShape.circle), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 28))))),
@@ -238,22 +266,29 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                         ]),
                         const SizedBox(height: 16),
                         Expanded(
-                          child: Center(
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-                              Flexible(child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
-                                _buildAnswerCard(key: 'sorry', imageAsset: 'assets/images/math-func/block-sorry.png', label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current, isCorrect: true),
-                                _buildAnswerCard(key: 'laugh', imageAsset: 'assets/images/math-func/block-laugh.png', label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current, isCorrect: false),
-                              ])),
-                              if (!_isTamil) ...[
-                                const SizedBox(width: 12),
-                                GestureDetector(
-                                  onTap: () async { if (_isEnglish) { await _voiceAnswersEnglish(); } else { await _voiceAnswersSinhala(); } },
-                                  child: Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple)),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Center(
+                                child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
+                                  _buildAnswerCard(key: 'sorry', imageAsset: 'assets/images/math-func/block-sorry.png', label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current, isCorrect: true),
+                                  _buildAnswerCard(key: 'laugh', imageAsset: 'assets/images/math-func/block-laugh.png', label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current, isCorrect: false),
+                                ]),
+                              ),
+                              if (!_isTamil)
+                                Positioned(
+                                  right: 0,
+                                  child: GestureDetector(
+                                    onTap: () async { if (_isEnglish) { await _voiceAnswersEnglish(); } else { await _voiceAnswersSinhala(); } },
+                                    child: Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple)),
+                                  ),
                                 ),
-                              ],
-                            ]),
+                            ],
                           ),
                         ),
+                        // Reserve space so the centered answers never sit
+                        // under the bottom-right play/replay/next controls.
+                        const SizedBox(height: 84),
                       ],
                     ),
                   ),
@@ -263,8 +298,8 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
           Positioned(
             bottom: 8, right: 40,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (!_isVideoCompleted) ...[
-                GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(_controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),
+              if (!_isVideoCompleted && controller != null) ...[
+                GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),
                 const SizedBox(width: 12),
               ],
               GestureDetector(onTap: _replay, child: Container(width: 68, height: 68, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.replay_rounded, color: Colors.orange, size: 34))),

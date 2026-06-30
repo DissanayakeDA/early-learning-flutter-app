@@ -111,8 +111,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Re-assert portrait when the app comes back to the foreground.
-    if (state == AppLifecycleState.resumed) _setPortrait();
+    // Re-assert portrait when the app comes back to the foreground — but
+    // only if this screen is still the visible route. HomeScreen stays
+    // mounted under everything pushed on top of it, so without this guard
+    // a resume event fired while a landscape-locked video/activity screen
+    // is on top (video_player can trigger inactive/resumed transitions on
+    // its own) would yank the orientation back to portrait mid-playback.
+    if (state == AppLifecycleState.resumed &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      _setPortrait();
+    }
   }
 
   void _setPortrait() {

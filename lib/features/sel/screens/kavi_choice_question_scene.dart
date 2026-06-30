@@ -117,6 +117,10 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   void dispose() {
     SelDub.stopAll();
     _sparkleCtrl.dispose();
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     super.dispose();
   }
 

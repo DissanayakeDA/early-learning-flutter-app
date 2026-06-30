@@ -67,7 +67,11 @@ class MathHeaderBar extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
                   decoration: BoxDecoration(
                     color: accentColor,
-                    borderRadius: BorderRadius.circular(999),
+                    // A capsule radius (999) looks broken once the title
+                    // wraps to a second line (e.g. longer Tamil text) — a
+                    // softer rounded-rect radius reads fine for both 1 and
+                    // 2 lines.
+                    borderRadius: BorderRadius.circular(24),
                     border: Border.all(color: Colors.white, width: 2),
                     boxShadow: [
                       BoxShadow(
@@ -79,6 +83,7 @@ class MathHeaderBar extends StatelessWidget {
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
                       const Text('🍃', style: TextStyle(fontSize: 15)),
                       const SizedBox(width: 6),
@@ -86,10 +91,13 @@ class MathHeaderBar extends StatelessWidget {
                         child: Text(
                           title,
                           textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.visible,
                           style: const TextStyle(
                             color: Colors.white,
                             fontWeight: FontWeight.w900,
                             fontSize: 16,
+                            height: 1.15,
                           ),
                         ),
                       ),

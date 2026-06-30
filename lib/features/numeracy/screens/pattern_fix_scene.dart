@@ -192,12 +192,12 @@ class _PatternFixSceneState extends State<PatternFixScene>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          _buildPatternItem(_circlePath),
-                          _buildPatternItem(_squarePath),
-                          _buildPatternItem(_circlePath),
-                          _buildDropTarget(),
-                          _buildPatternItem(_circlePath),
-                          _buildPatternItem(_squarePath),
+                          Flexible(child: _buildPatternItem(_circlePath)),
+                          Flexible(child: _buildPatternItem(_squarePath)),
+                          Flexible(child: _buildPatternItem(_circlePath)),
+                          Flexible(child: _buildDropTarget()),
+                          Flexible(child: _buildPatternItem(_circlePath)),
+                          Flexible(child: _buildPatternItem(_squarePath)),
                         ],
                       ),
                     ),
@@ -214,13 +214,14 @@ class _PatternFixSceneState extends State<PatternFixScene>
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 12),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _buildDraggableOption(_squarePath, key: _correctOptionKey),
-                            const SizedBox(width: 20),
-                            _buildDraggableOption(_trianglePath),
-                            const SizedBox(width: 20),
-                            _buildDraggableOption(_circlePath),
+                            Flexible(
+                              child: _buildDraggableOption(_squarePath,
+                                  key: _correctOptionKey),
+                            ),
+                            Flexible(child: _buildDraggableOption(_trianglePath)),
+                            Flexible(child: _buildDraggableOption(_circlePath)),
                           ],
                         ),
                       ),
@@ -244,11 +245,14 @@ class _PatternFixSceneState extends State<PatternFixScene>
   }
 
   Widget _buildPatternItem(String assetPath) {
-    return Image.asset(
-      assetPath,
-      width: 50,
-      height: 50,
-      fit: BoxFit.contain,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Image.asset(
+        assetPath,
+        width: 50,
+        height: 50,
+        fit: BoxFit.contain,
+      ),
     );
   }
 
@@ -257,7 +261,9 @@ class _PatternFixSceneState extends State<PatternFixScene>
       key: _dropTargetKey,
       builder: (context, candidateData, rejectedData) {
         final bool isHovering = candidateData.isNotEmpty;
-        return Container(
+        return FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Container(
           width: 54,
           height: 54,
           decoration: BoxDecoration(
@@ -297,6 +303,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
                 ),
             ],
           ),
+          ),
         );
       },
       onWillAcceptWithDetails: (details) => true,
@@ -322,7 +329,10 @@ class _PatternFixSceneState extends State<PatternFixScene>
       data: assetPath,
       feedback: DragLiftFeedback(scale: 1.2, child: card),
       childWhenDragging: Opacity(opacity: 0.3, child: card),
-      child: HoverFloat(amplitude: 3, child: card),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: HoverFloat(amplitude: 3, child: card),
+      ),
     );
   }
 }

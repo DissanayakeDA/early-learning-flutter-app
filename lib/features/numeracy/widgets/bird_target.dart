@@ -92,11 +92,14 @@ class _BirdTargetState extends State<BirdTarget>
                     delay: Duration(milliseconds: widget.birdIndex * 200),
                     duration: const Duration(milliseconds: 1200),
                     amplitude: widget.isFed ? 0 : 8,
-                    child: Image.asset(
-                      'assets/images/math-func/bird.jpg',
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.contain,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Image.asset(
+                        'assets/images/math-func/bird.jpg',
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ),

@@ -45,7 +45,9 @@ class _AnswerButtonState extends State<AnswerButton> {
           amplitude: 3,
           duration: const Duration(milliseconds: 2000),
           delay: Duration(milliseconds: number * 150),
-          child: Container(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
             width: 84,
             height: 84,
             decoration: BoxDecoration(
@@ -74,6 +76,7 @@ class _AnswerButtonState extends State<AnswerButton> {
                   color: color,
                 ),
               ),
+            ),
             ),
           ),
         ),

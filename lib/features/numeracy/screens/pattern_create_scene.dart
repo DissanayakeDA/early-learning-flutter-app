@@ -244,7 +244,11 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: List.generate(
-                            4, (index) => _buildDropSlot(index, key: index == 0 ? _firstSlotKey : null)),
+                            4,
+                            (index) => Flexible(
+                                  child: _buildDropSlot(index,
+                                      key: index == 0 ? _firstSlotKey : null),
+                                )),
                       ),
                     ),
                   ),
@@ -260,11 +264,13 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 12),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _buildDraggableSource(_mangoPath, key: _firstSourceKey),
-                            const SizedBox(width: 40),
-                            _buildDraggableSource(_bananaPath),
+                            Flexible(
+                              child: _buildDraggableSource(_mangoPath,
+                                  key: _firstSourceKey),
+                            ),
+                            Flexible(child: _buildDraggableSource(_bananaPath)),
                           ],
                         ),
                       ),
@@ -297,7 +303,9 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
         return GestureDetector(
           onTap: () =>
               _removeSlot(index), // Tap to remove if they made a mistake
-          child: Container(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
             width: 70,
             height: 70,
             decoration: BoxDecoration(
@@ -338,6 +346,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                   ),
               ],
             ),
+            ),
           ),
         );
       },
@@ -364,7 +373,10 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
       data: assetPath,
       feedback: DragLiftFeedback(scale: 1.2, child: card),
       childWhenDragging: Opacity(opacity: 0.5, child: card),
-      child: HoverFloat(amplitude: 3, child: card),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: HoverFloat(amplitude: 3, child: card),
+      ),
     );
   }
 }

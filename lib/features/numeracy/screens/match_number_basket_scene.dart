@@ -14,6 +14,14 @@ import '../widgets/math_theme.dart';
 
 const Color _kThemeColor = Color(0xFFE8A735);
 
+/// Distinct background tint per basket row so each of the 3 answer zones
+/// reads as a separate option even without the divider lines.
+const List<Color> _kZoneColors = [
+  Color(0xFFFFE8C2),
+  Color(0xFFD9F0E3),
+  Color(0xFFE3E0FF),
+];
+
 const _kIntroSubtitle = LocalizedText(
   'අංක 5 ගැලපෙන කූඩයට දාමු.',
   ta: 'எண் 5 பொருந்தும் கூடையில் வையுங்கள்.',
@@ -205,9 +213,21 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: _basketCounts.map((count) {
-                            return _buildBananaBasket(count);
-                          }).toList(),
+                          children: [
+                            for (var i = 0; i < _basketCounts.length; i++) ...[
+                              if (i > 0)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 4, horizontal: 12),
+                                  child: Divider(
+                                    color: _kThemeColor.withOpacity(0.35),
+                                    thickness: 2,
+                                    height: 2,
+                                  ),
+                                ),
+                              _buildBananaBasket(_basketCounts[i], i),
+                            ],
+                          ],
                         ),
                       ),
                     ),
@@ -263,7 +283,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
     );
   }
 
-  Widget _buildBananaBasket(int bananaCount) {
+  Widget _buildBananaBasket(int bananaCount, int index) {
     return DragTarget<int>(
       key: bananaCount == _targetNumber ? _correctBasketKey : null,
       onWillAcceptWithDetails: (details) => details.data == _targetNumber,
@@ -278,6 +298,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
           bananaCount: bananaCount,
           isHovering: isHovering,
           isMatched: isMatched,
+          zoneColor: _kZoneColors[index % _kZoneColors.length],
         );
       },
     );
@@ -288,11 +309,13 @@ class _AnimatedBasket extends StatefulWidget {
   final int bananaCount;
   final bool isHovering;
   final bool isMatched;
+  final Color zoneColor;
 
   const _AnimatedBasket({
     required this.bananaCount,
     required this.isHovering,
     required this.isMatched,
+    required this.zoneColor,
   });
 
   @override
@@ -346,12 +369,18 @@ class _AnimatedBasketState extends State<_AnimatedBasket>
         );
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: widget.isHovering
-              ? Colors.yellow.withOpacity(0.3)
-              : Colors.transparent,
+              ? Colors.yellow.withOpacity(0.4)
+              : widget.zoneColor.withOpacity(0.55),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: widget.isHovering
+                ? Colors.amber
+                : widget.zoneColor.withOpacity(0.9),
+            width: widget.isHovering ? 2.5 : 1.5,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
