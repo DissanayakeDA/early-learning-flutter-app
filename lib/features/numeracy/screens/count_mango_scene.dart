@@ -75,7 +75,9 @@ class _CountMangoSceneState extends State<CountMangoScene>
       duration: const Duration(milliseconds: 1000),
     );
 
-    MathDub.countMangoQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.countMangoQuiz();
+    });
   }
 
   @override
@@ -99,6 +101,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       ).current;
     });
     MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     _attempt.recordTap();
     Future.delayed(const Duration(milliseconds: 950), () {
       if (mounted) setState(() => _countBubble[index] = null);
@@ -127,6 +130,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       GameSounds.wrong();
       setState(() {
         _subtitle = _kRetrySubtitle.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.countMangoWrong();
     }
@@ -359,11 +363,29 @@ class _InteractiveMangoState extends State<_InteractiveMango>
             HoverFloat(
               delay: widget.hoverDelay,
               amplitude: widget.isTapped ? 0 : 4,
-              child: Image.asset(
-                'assets/images/math-func/mango.png',
-                width: 80,
-                height: 80,
-                fit: BoxFit.contain,
+              child: Stack(
+                children: [
+                  Image.asset(
+                    'assets/images/math-func/mango.png',
+                    width: 80,
+                    height: 80,
+                    fit: BoxFit.contain,
+                  ),
+                  if (widget.isTapped)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(Icons.check, color: Colors.white, size: 20),
+                      ),
+                    ),
+                ],
               ),
             ),
             if (widget.bubbleCount != null)

@@ -99,6 +99,7 @@ flutter:
     - assets/title-audio/sinhala/
     - assets/title-audio/tamil/
     - assets/images/math-func/
+    - assets/images/math-func/basic/
     - assets/images/math-func/animals/
     - assets/images/math-func/videos/
     - assets/images/math-func/videos/tamil/

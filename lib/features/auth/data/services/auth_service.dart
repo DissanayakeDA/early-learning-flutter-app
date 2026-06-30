@@ -511,7 +511,9 @@ class AuthService {
       throw const AuthException(
         'සේවාදායකය ප්‍රතිචාර නොදැක්වීය. (Server timed out — is it running?)',
       );
-    } catch (_) {
+    } catch (e) {
+      // ignore: avoid_print
+      print('AUTH_DEBUG: _post error for $path: $e');
       throw const AuthException(
         'සම්බන්ධ විය නොහැක. ඔබගේ අන්තර්ජාල සම්බන්ධතාවය පරීක්ෂා කරන්න.\n'
         '(Could not reach the server.)',

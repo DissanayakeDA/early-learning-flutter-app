@@ -89,8 +89,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.birdFeedQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.birdFeedQuiz();
     });
   }
@@ -168,6 +167,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       _onNextPressed();
     } else {
       MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     }
   }
 
@@ -178,7 +178,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     MathDub.tryAgain();
     setState(() {
       _subtitle = _kWrongDropText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override
@@ -211,15 +212,6 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
                 ],
               ),
             ),
-            if (_attempt.correctDrops == 0 && !_completed)
-              Positioned(
-                bottom: 110,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
-                ),
-              ),
             if (_celebrating) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
@@ -261,10 +253,18 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
             if (_seedPlaced[i]) {
               return const SizedBox(width: 72, height: 72);
             }
-            return DraggableSeed(
-              key: ValueKey('seed_$i'),
-              seedIndex: i,
-              onDragFailed: _onSeedDropFailed,
+            return Stack(
+              alignment: Alignment.center,
+              clipBehavior: Clip.none,
+              children: [
+                DraggableSeed(
+                  key: ValueKey('seed_$i'),
+                  seedIndex: i,
+                  onDragFailed: _onSeedDropFailed,
+                ),
+                if (i == 0 && _attempt.correctDrops == 0)
+                  DragHintArrow(visible: _attempt.correctDrops == 0),
+              ],
             );
           }),
         ),

@@ -122,7 +122,9 @@ class _SortByColorSceneState extends State<SortByColorScene>
       if (mounted) _entranceCtrl.forward();
     });
 
-    MathDub.sortByColorQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.sortByColorQuiz();
+    });
   }
 
   @override
@@ -138,6 +140,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
     _attempt.recordDrop(true);
     GameSounds.correct();
     MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
 
     if (item.category == SortCategory.colorRed) {
       _redBasket.add(item);
@@ -220,7 +223,8 @@ class _SortByColorSceneState extends State<SortByColorScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kRetrySubtitle.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
     MathDub.sortByColorWrong();
   }
 

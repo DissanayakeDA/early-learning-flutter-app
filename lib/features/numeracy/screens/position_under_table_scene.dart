@@ -80,7 +80,9 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
 
-    MathDub.positionUnderQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.positionUnderQuiz();
+    });
   }
 
   @override
@@ -151,7 +153,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kWrongText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
     MathDub.positionUnderWrong();
   }
 

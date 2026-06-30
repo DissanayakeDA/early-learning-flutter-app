@@ -125,8 +125,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.bigSmallQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.bigSmallQuiz();
     });
   }
@@ -195,6 +194,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
       MathDub.bigSmallEnd();
     } else {
       MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     }
     if (item.category == SizeCategory.big) {
       _bigBasket.add(item);
@@ -231,7 +231,8 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     MathDub.wrongBigSmall();
     setState(() {
       _subtitle = _kTryAgainText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override

@@ -75,7 +75,9 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
     _bounceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
 
-    MathDub.patternContinueQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.patternContinueQuiz();
+    });
   }
 
   @override
@@ -109,6 +111,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       GameSounds.wrong();
       setState(() {
         _subtitle = _kWrongText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.patternContinueWrong();
     }

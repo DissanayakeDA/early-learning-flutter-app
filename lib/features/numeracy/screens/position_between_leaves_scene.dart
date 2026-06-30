@@ -80,7 +80,9 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
 
-    MathDub.positionBetweenQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.positionBetweenQuiz();
+    });
   }
 
   @override
@@ -151,7 +153,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kWrongText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override

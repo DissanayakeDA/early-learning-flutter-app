@@ -74,7 +74,9 @@ class _PatternFixSceneState extends State<PatternFixScene>
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
 
-    MathDub.patternFixQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.patternFixQuiz();
+    });
   }
 
   @override
@@ -98,6 +100,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
       _sparkleCtrl.forward(from: 0);
       _successCtrl.forward(from: 0);
       MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
       MathDub.patternFixEnd();
 
       Future.delayed(const Duration(milliseconds: 700), () {
@@ -112,6 +115,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
       GameSounds.wrong();
       setState(() {
         _subtitle = _kWrongText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.patternFixWrong();
     }

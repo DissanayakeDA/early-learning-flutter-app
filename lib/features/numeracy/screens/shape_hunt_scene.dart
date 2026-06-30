@@ -11,6 +11,7 @@ import 'shape_house_level_list_screen.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFEF7B45);
 
@@ -124,6 +125,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
       GameSounds.wrong();
       setState(() {
         _subtitle = _kWrongText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
     }
   }
@@ -209,18 +211,34 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                                 final double w = sceneConstraints.maxWidth;
                                 final double h = sceneConstraints.maxHeight;
                                 return Stack(
-                                  children: _objects.map((obj) {
-                                    return Positioned(
-                                      top: h * obj.top,
-                                      left: w * obj.left,
-                                      child: TappableShapeObject(
+                                  children: [
+                                    ..._objects.map((obj) {
+                                      final child = TappableShapeObject(
                                         emoji: obj.emoji,
                                         isCircle: obj.isCircle,
                                         isSelected: _selected.contains(obj.id),
                                         onTap: () => _onObjectTapped(obj),
-                                      ),
-                                    );
-                                  }).toList(),
+                                      );
+                                      return Positioned(
+                                        top: h * obj.top,
+                                        left: w * obj.left,
+                                        child: obj.id == 'ball'
+                                            ? Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  child,
+                                                  Positioned(
+                                                    top: -58,
+                                                    child: BlackTapHintArrow(
+                                                        visible:
+                                                            _selected.isEmpty),
+                                                  ),
+                                                ],
+                                              )
+                                            : child,
+                                      );
+                                    }),
+                                  ],
                                 );
                               },
                             ),

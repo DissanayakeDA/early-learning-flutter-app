@@ -66,7 +66,9 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
       duration: const Duration(milliseconds: 1000),
     );
 
-    MathDub.matchNumberQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.matchNumberQuiz();
+    });
   }
 
   @override
@@ -106,6 +108,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
           ta: 'மீண்டும் எண்ணுவோம். $_targetNumber வாழைப்பழங்கள் உள்ள கூடையைத் தேர்ந்தெடுங்கள்.',
           en: "Let's count again. Choose the basket with $_targetNumber.",
         ).current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.matchNumberWrong();
     }
@@ -203,9 +206,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
 
                   const SizedBox(height: 40),
                   // Baskets area
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
@@ -220,7 +222,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                         ),
                       ),
                     ),
-                  ),
+                  const Spacer(),
                   const SizedBox(height: 24),
                 ],
               ),
@@ -337,7 +339,7 @@ class _AnimatedBasketState extends State<_AnimatedBasket>
   @override
   Widget build(BuildContext context) {
     const double basketW = 90.0;
-    const double bananaSz = 32.0;
+    final double bananaSz = widget.bananaCount > 5 ? 40.0 : 48.0;
 
     return AnimatedBuilder(
       animation: _bounceAnim,

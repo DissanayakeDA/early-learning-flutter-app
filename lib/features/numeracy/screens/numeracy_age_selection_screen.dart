@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:lottie/lottie.dart';
 
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
@@ -12,6 +13,7 @@ import '../widgets/math_bg_music.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/math_dub.dart';
 import '../../../core/utils/title_audio.dart';
 
 const _kHeaderTitle = LocalizedText('මට්ටම තෝරන්න', ta: 'நிலையைத் தேர்ந்தெடுங்கள்', en: 'Choose Your Level');
@@ -62,9 +64,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   Future<void> _playSelectAgeVoice() async {
     try {
-      await _voicePlayer.play(
-        AssetSource('images/math-func/audio/welcome_maths.wav'),
-      );
+      await MathDub.welcomeMaths();
     } catch (_) {}
   }
 
@@ -89,18 +89,21 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     _entranceCtrl.dispose();
     _floatCtrl.dispose();
     _voicePlayer.dispose();
+    MathDub.stop();
     MathBgMusic.stop();
     super.dispose();
   }
 
   void _navigateToLevel1() {
-    TitleAudio.play('level1-title.mp3');
+    MathDub.stop();
+    TitleAudio.play('level1-title.mp3', enText: 'Level 1');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const NumeracyLevelListScreen())),
     ).then((_) => _checkLevel1Completion());
   }
 
   void _navigateToLevel2() {
+    MathDub.stop();
     if (!_level2Unlocked) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -112,7 +115,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       );
       return;
     }
-    TitleAudio.play('level2-title.mp3');
+    TitleAudio.play('level2-title.mp3', enText: 'Level 2');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const Age45ZoneListScreen())),
     );
@@ -172,19 +175,25 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         const SizedBox(height: 18),
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
+            padding: const EdgeInsets.symmetric(horizontal: 48),
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: true)),
+                AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: true)),
                 const SizedBox(height: 18),
-                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: false)),
+                AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: false)),
+                const SizedBox(height: 8),
+                SizedBox(
+                  height: 150,
+                  child: Lottie.asset(
+                    'assets/images/math-func/basic/plane.json',
+                    fit: BoxFit.contain,
+                  ),
+                ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 8),
-        _buildMascotWelcome(),
         const SizedBox(height: 16),
       ],
     );
@@ -202,8 +211,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
           )
         : _buildLevelCard(
             title: _kLevel2Title.current,
-            primary: const Color(0xFF7C6FE8),
-            accent: const Color(0xFF67B0EC),
+            primary: const Color(0xFFD0C682),
+            accent: const Color(0xFFD0C682),
             imageAsset: 'assets/images/icons/age_selection/Level2.png',
             onTap: _navigateToLevel2,
             locked: !_level2Unlocked,
