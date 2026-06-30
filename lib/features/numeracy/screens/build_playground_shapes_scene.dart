@@ -68,6 +68,8 @@ class BuildPlaygroundShapesScene extends StatefulWidget {
 class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     with TickerProviderStateMixin {
   final Set<ShapeType> _placed = {};
+  final GlobalKey _firstPieceKey = GlobalKey();
+  final GlobalKey _firstOutlineKey = GlobalKey();
   late final BuildPlaygroundShapesAttempt _attempt;
 
   late final AnimationController _successCtrl;
@@ -228,11 +230,14 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                               alignment: WrapAlignment.center,
                               spacing: 18,
                               runSpacing: 18,
-                              children: _kOutlineOrder.map((type) {
+                              children: _kOutlineOrder.asMap().entries.map((entry) {
+                                final i = entry.key;
+                                final type = entry.value;
                                 return Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     ShapeDropOutline(
+                                      key: i == 0 ? _firstOutlineKey : null,
                                       shapeType: type,
                                       isMatched: _placed.contains(type),
                                       size: outlineSize,
@@ -261,46 +266,41 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                       ),
                       const SizedBox(height: 8),
                       if (!_completed)
-                        Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            SizedBox(
-                              height: piecesH,
-                              child: ClipRect(
-                                child: SlideTransition(
-                                  position: _entranceSlide,
-                                  child: FadeTransition(
-                                    opacity: _entranceFade,
-                                    child: Container(
-                                      margin: const EdgeInsets.symmetric(
-                                          horizontal: 16),
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 12, vertical: 8),
-                                      decoration: mathCardDecoration(radius: 24),
-                                      child: Wrap(
-                                        alignment: WrapAlignment.center,
-                                        spacing: 16,
-                                        runSpacing: 8,
-                                        children: ShapeType.values.map((t) {
-                                          return DraggableShapePiece(
-                                            key: ValueKey(t),
-                                            type: t,
-                                            isPlaced: _placed.contains(t),
-                                            onDragCanceled: _onDragCanceled,
-                                          );
-                                        }).toList(),
-                                      ),
-                                    ),
+                        SizedBox(
+                          height: piecesH,
+                          child: ClipRect(
+                            child: SlideTransition(
+                              position: _entranceSlide,
+                              child: FadeTransition(
+                                opacity: _entranceFade,
+                                child: Container(
+                                  margin: const EdgeInsets.symmetric(
+                                      horizontal: 16),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 8),
+                                  decoration: mathCardDecoration(radius: 24),
+                                  child: Wrap(
+                                    alignment: WrapAlignment.center,
+                                    spacing: 16,
+                                    runSpacing: 8,
+                                    children: ShapeType.values
+                                        .asMap()
+                                        .entries
+                                        .map((entry) {
+                                      final i = entry.key;
+                                      final t = entry.value;
+                                      return DraggableShapePiece(
+                                        key: i == 0 ? _firstPieceKey : ValueKey(t),
+                                        type: t,
+                                        isPlaced: _placed.contains(t),
+                                        onDragCanceled: _onDragCanceled,
+                                      );
+                                    }).toList(),
                                   ),
                                 ),
                               ),
                             ),
-                            if (_placed.isEmpty)
-                              Positioned(
-                                top: -8,
-                                child: DragHintArrow(visible: _placed.isEmpty),
-                              ),
-                          ],
+                          ),
                         ),
                       const SizedBox(height: 10),
                     ],
@@ -309,6 +309,12 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstPieceKey,
+                toKey: _firstOutlineKey,
+                visible: _placed.isEmpty,
+              ),
           ],
         ),
       ),

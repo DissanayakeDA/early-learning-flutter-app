@@ -398,7 +398,7 @@ class _InteractiveMangoState extends State<_InteractiveMango>
               ),
             if (widget.showHint)
               Positioned(
-                top: -58,
+                top: -36,
                 child: BlackTapHintArrow(visible: widget.showHint),
               ),
           ],

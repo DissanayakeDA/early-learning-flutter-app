@@ -61,6 +61,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
+  final GlobalKey _catKey = GlobalKey();
+  final GlobalKey _dropTargetKey = GlobalKey();
 
   final String _catPath =
       'assets/images/math-func/cat.jpg'; // Or bunny if missing
@@ -210,6 +212,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                                     ),
                                     // Drop Target (directly under the table)
                                     DragTarget<String>(
+                                      key: _dropTargetKey,
                                       builder: (context, candidateData,
                                           rejectedData) {
                                         final bool isHovering =
@@ -289,21 +292,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                               Expanded(
                                 flex: 2,
                                 child: Center(
-                                  child: Stack(
-                                    clipBehavior: Clip.none,
-                                    alignment: Alignment.topCenter,
-                                    children: [
-                                      _buildDraggableCat(),
-                                      if (!_hasInteracted)
-                                        Positioned(
-                                          bottom: -58,
-                                          child: DragHintArrow(
-                                            visible: !_hasInteracted,
-                                            pointDown: true,
-                                          ),
-                                        ),
-                                    ],
-                                  ),
+                                  child: _buildDraggableCat(),
                                 ),
                               ),
                             const SizedBox(width: 12),
@@ -316,6 +305,12 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _catKey,
+                toKey: _dropTargetKey,
+                visible: !_hasInteracted,
+              ),
           ],
         ),
       ),
@@ -350,6 +345,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     );
 
     return Draggable<String>(
+      key: _catKey,
       data: 'cat',
       feedback: DragLiftFeedback(scale: 1.2, child: card),
       childWhenDragging: Opacity(opacity: 0.3, child: card),

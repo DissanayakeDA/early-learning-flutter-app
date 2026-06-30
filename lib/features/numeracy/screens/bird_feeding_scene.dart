@@ -55,6 +55,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
 
   final List<bool> _birdFed = List.filled(_count, false);
   final List<bool> _seedPlaced = List.filled(_count, false);
+  final GlobalKey _firstSeedKey = GlobalKey();
+  final GlobalKey _firstBirdKey = GlobalKey();
 
   late final BirdFeedingAttempt _attempt;
   late final AnimationController _successCtrl;
@@ -214,6 +216,12 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
             ),
             if (_celebrating) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstSeedKey,
+                toKey: _firstBirdKey,
+                visible: _attempt.correctDrops == 0,
+              ),
           ],
         ),
       ),
@@ -232,6 +240,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
           children: List.generate(
               _count,
               (i) => BirdTarget(
+                    key: i == 0 ? _firstBirdKey : null,
                     birdIndex: i,
                     isFed: _birdFed[i],
                     onFed: _onBirdFed,
@@ -253,18 +262,10 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
             if (_seedPlaced[i]) {
               return const SizedBox(width: 72, height: 72);
             }
-            return Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                DraggableSeed(
-                  key: ValueKey('seed_$i'),
-                  seedIndex: i,
-                  onDragFailed: _onSeedDropFailed,
-                ),
-                if (i == 0 && _attempt.correctDrops == 0)
-                  DragHintArrow(visible: _attempt.correctDrops == 0),
-              ],
+            return DraggableSeed(
+              key: i == 0 ? _firstSeedKey : ValueKey('seed_$i'),
+              seedIndex: i,
+              onDragFailed: _onSeedDropFailed,
             );
           }),
         ),

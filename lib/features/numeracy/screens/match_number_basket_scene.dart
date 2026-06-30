@@ -46,6 +46,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   late final MatchNumberAttempt _attempt;
 
   late final AnimationController _successCtrl;
+  final GlobalKey _numberCardKey = GlobalKey();
+  final GlobalKey _correctBasketKey = GlobalKey();
 
   @override
   void initState() {
@@ -173,30 +175,17 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                     SizedBox(
                       height: 140,
                       child: Center(
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.topCenter,
-                          children: [
-                            Draggable<int>(
-                              data: _targetNumber,
-                              feedback: DragLiftFeedback(
-                                  child: _buildNumberCard(isDragging: true)),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: _buildNumberCard(),
-                              ),
-                              child: HoverFloat(
-                                  amplitude: 4, child: _buildNumberCard()),
-                            ),
-                            if (!_hasInteracted)
-                              Positioned(
-                                top: -58,
-                                child: DragHintArrow(
-                                  visible: !_hasInteracted,
-                                  pointDown: true,
-                                ),
-                              ),
-                          ],
+                        child: Draggable<int>(
+                          key: _numberCardKey,
+                          data: _targetNumber,
+                          feedback: DragLiftFeedback(
+                              child: _buildNumberCard(isDragging: true)),
+                          childWhenDragging: Opacity(
+                            opacity: 0.3,
+                            child: _buildNumberCard(),
+                          ),
+                          child: HoverFloat(
+                              amplitude: 4, child: _buildNumberCard()),
                         ),
                       ),
                     ),
@@ -228,6 +217,12 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _numberCardKey,
+                toKey: _correctBasketKey,
+                visible: !_hasInteracted,
+              ),
           ],
         ),
       ),
@@ -270,6 +265,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
 
   Widget _buildBananaBasket(int bananaCount) {
     return DragTarget<int>(
+      key: bananaCount == _targetNumber ? _correctBasketKey : null,
       onWillAcceptWithDetails: (details) => details.data == _targetNumber,
       onAcceptWithDetails: (details) {
         _onBasketAccept(bananaCount);

@@ -60,6 +60,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
+  final GlobalKey _flowerKey = GlobalKey();
+  final GlobalKey _dropTargetKey = GlobalKey();
 
   final String _flowerPath =
       'assets/images/math-func/flower-awake.jpg'; // or .png
@@ -185,22 +187,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             // Draggable Flower above the leaves
-                            if (!_completed)
-                              Stack(
-                                clipBehavior: Clip.none,
-                                alignment: Alignment.topCenter,
-                                children: [
-                                  _buildDraggableFlower(),
-                                  if (!_hasInteracted)
-                                    Positioned(
-                                      bottom: -58,
-                                      child: DragHintArrow(
-                                        visible: !_hasInteracted,
-                                        pointDown: true,
-                                      ),
-                                    ),
-                                ],
-                              ),
+                            if (!_completed) _buildDraggableFlower(),
                             if (!_completed) const SizedBox(height: 16),
 
                             // Leaves with the drop target between them
@@ -226,6 +213,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
 
                                 // Drop Target (Between the leaves)
                                 DragTarget<String>(
+                                  key: _dropTargetKey,
                                   builder:
                                       (context, candidateData, rejectedData) {
                                     final bool isHovering =
@@ -323,6 +311,12 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _flowerKey,
+                toKey: _dropTargetKey,
+                visible: !_hasInteracted,
+              ),
           ],
         ),
       ),
@@ -363,6 +357,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     );
 
     return Draggable<String>(
+      key: _flowerKey,
       data: 'flower',
       feedback: DragLiftFeedback(scale: 1.2, child: card),
       childWhenDragging: Opacity(opacity: 0.3, child: card),

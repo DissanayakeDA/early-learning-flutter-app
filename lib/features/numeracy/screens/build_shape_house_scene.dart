@@ -101,6 +101,8 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   final Set<ShapeType> _placed = {};
   ShapeType? _hoveringZone; // which zone is the drag currently over
   late final ShapeAttempt _attempt;
+  final GlobalKey _firstPieceKey = GlobalKey();
+  final GlobalKey _firstTargetKey = GlobalKey();
 
   late final AnimationController _successCtrl;
   late final AnimationController _entranceCtrl;
@@ -216,6 +218,11 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
             ),
             if (_celebrating) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            DragPathHint(
+              fromKey: _firstPieceKey,
+              toKey: _firstTargetKey,
+              visible: _placed.isEmpty,
+            ),
           ],
         ),
       ),
@@ -266,18 +273,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
             const SizedBox(height: gap),
             SizedBox(
               height: shapesH,
-              child: Stack(
-                clipBehavior: Clip.none,
-                alignment: Alignment.topCenter,
-                children: [
-                  _buildPiecesRow(horizontal: true),
-                  if (_placed.isEmpty)
-                    Positioned(
-                      top: -8,
-                      child: DragHintArrow(visible: _placed.isEmpty),
-                    ),
-                ],
-              ),
+              child: _buildPiecesRow(horizontal: true),
             ),
             const SizedBox(height: vPad),
           ],
@@ -290,13 +286,15 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
     final double H = W; // square canvas
 
     Widget buildTarget(
-        ShapeType type, double left, double top, double width, double height) {
+        ShapeType type, double left, double top, double width, double height,
+        {Key? key}) {
       return Positioned(
         left: left,
         top: top,
         width: width,
         height: height,
         child: DragTarget<ShapeType>(
+          key: key,
           onWillAcceptWithDetails: (details) {
             if (details.data == type) {
               setState(() => _hoveringZone = type);
@@ -412,7 +410,8 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
                 H * (_kEarTopY - _kHitPad),
                 W * (_kEarW * 2 + (_kEarRightX - _kEarLeftX - _kEarW)) +
                     W * _kHitPad * 2,
-                H * (_kEarH + _kHitPad)),
+                H * (_kEarH + _kHitPad),
+                key: _firstTargetKey),
 
           if (!_placed.contains(ShapeType.square))
             buildTarget(
@@ -464,7 +463,9 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
   // ── Draggable pieces row ───────────────────────────────────────────────────
 
   Widget _buildPiecesRow({required bool horizontal}) {
-    final pieces = ShapeType.values.map((t) {
+    final values = ShapeType.values;
+    final pieces = List<Widget>.generate(values.length, (i) {
+      final t = values[i];
       return Padding(
         padding: EdgeInsets.symmetric(
           horizontal: horizontal ? 8 : 4,
@@ -476,7 +477,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
             child: FadeTransition(
               opacity: _entranceFade,
               child: DraggableShapePiece(
-                key: ValueKey(t),
+                key: i == 0 ? _firstPieceKey : ValueKey(t),
                 type: t,
                 isPlaced: _placed.contains(t),
                 onDragCanceled: _onDragCanceled,
@@ -485,7 +486,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           ),
         ),
       );
-    }).toList();
+    });
 
     return horizontal
         ? Row(

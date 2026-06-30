@@ -52,6 +52,8 @@ class ShapePuzzleScene extends StatefulWidget {
 class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     with TickerProviderStateMixin {
   final Set<ShapeType> _matched = {};
+  final GlobalKey _firstPieceKey = GlobalKey();
+  final GlobalKey _firstOutlineKey = GlobalKey();
 
   late final ShapeAttempt _attempt;
   late final AnimationController _successCtrl;
@@ -176,6 +178,11 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
             ),
             if (_completed) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            DragPathHint(
+              fromKey: _firstPieceKey,
+              toKey: _firstOutlineKey,
+              visible: _matched.isEmpty,
+            ),
           ],
         ),
       ),
@@ -228,17 +235,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
               child: mathGlassCard(
                 borderColor: _kThemeColor,
                 padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    SizedBox(height: piecesH, child: _buildPiecesRow()),
-                    if (_matched.isEmpty)
-                      Positioned(
-                        top: -8,
-                        child: DragHintArrow(visible: _matched.isEmpty),
-                      ),
-                  ],
-                ),
+                child: SizedBox(height: piecesH, child: _buildPiecesRow()),
               ),
             ),
             const SizedBox(height: vPad),
@@ -257,6 +254,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           mainAxisSize: MainAxisSize.min,
           children: [
             ShapeDropOutline(
+              key: _firstOutlineKey,
               shapeType: types[0],
               isMatched: _matched.contains(types[0]),
               onAccept: () => _onShapeMatched(types[0]),
@@ -295,7 +293,9 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   }
 
   Widget _buildPiecesRow({bool wrap = false}) {
-    final pieces = ShapeType.values.map((t) {
+    final values = ShapeType.values;
+    final pieces = List<Widget>.generate(values.length, (i) {
+      final t = values[i];
       return ClipRect(
         child: SlideTransition(
           position: _entranceSlide,
@@ -304,7 +304,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: DraggableShapePiece(
-                key: ValueKey(t),
+                key: i == 0 ? _firstPieceKey : ValueKey(t),
                 type: t,
                 isPlaced: _matched.contains(t),
                 onDragCanceled: _onWrongDrop,
@@ -313,7 +313,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           ),
         ),
       );
-    }).toList();
+    });
 
     if (wrap) {
       return Wrap(

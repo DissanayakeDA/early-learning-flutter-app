@@ -285,7 +285,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
             ),
             if (showHint)
               Positioned(
-                top: -58,
+                top: -36,
                 child: BlackTapHintArrow(visible: showHint),
               ),
           ],
