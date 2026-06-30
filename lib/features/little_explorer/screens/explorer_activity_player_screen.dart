@@ -750,18 +750,21 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                       Expanded(
                         flex: 5,
                         child: Center(
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.end,
-                            children: answerCards
-                                .expand(
-                                  (card) => [
-                                    const SizedBox(width: 10),
-                                    SizedBox(width: 170, child: card),
-                                    const SizedBox(width: 10),
-                                  ],
-                                )
-                                .toList(),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: answerCards
+                                  .expand(
+                                    (card) => [
+                                      const SizedBox(width: 6),
+                                      Expanded(child: card),
+                                      const SizedBox(width: 6),
+                                    ],
+                                  )
+                                  .toList(),
+                            ),
                           ),
                         ),
                       ),
@@ -1292,13 +1295,13 @@ class _ExplorerMascotBarState extends State<_ExplorerMascotBar>
                     ),
                     child: Text(
                       widget.text,
-                      maxLines: 3,
+                      maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
                         color: Color(0xFF33433C),
-                        height: 1.35,
+                        height: 1.4,
                       ),
                     ),
                   ),
@@ -2389,7 +2392,7 @@ class _CommunityMatchState extends State<_CommunityMatch> {
           Expanded(
             child: Center(
               child: _ObjectCard(
-                item: {'emoji': pair['emoji'], 'name': pair['helper']},
+                item: {'emoji': pair['emoji'], 'imageAsset': pair['imageAsset'], 'name': pair['helper']},
                 color: widget.color,
                 onReplay: () => _playHelperAudio(_index),
               ),
@@ -2400,11 +2403,14 @@ class _CommunityMatchState extends State<_CommunityMatch> {
             runSpacing: 12,
             alignment: WrapAlignment.center,
             children: pairs.map((candidate) {
+              final hasImage = candidate['placeImageAsset'] != null;
               return SizedBox(
-                width: 170,
+                width: 160,
+                height: hasImage ? 120 : null,
                 child: _PillChoice(
                   label: candidate['place'],
                   emoji: candidate['placeEmoji'],
+                  imageAsset: candidate['placeImageAsset'] as String?,
                   selected: _selected == candidate['place'],
                   color: widget.color,
                   onTap: () {
@@ -2439,9 +2445,6 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                   });
                 }
               } else {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(_Ui.tryAgain.of(context))),
-                );
                 await _ExplorerAudio.playWrongBeep();
               }
             },
@@ -2486,8 +2489,6 @@ class _SteamChallengeState extends State<_SteamChallenge> {
       title: _Ui.materialsTitle,
       icon: '🧰',
       items: materials,
-      siAudioPath: widget.data['instructionSiAudio'] as String?,
-      taAudioPath: widget.data['instructionTaAudio'] as String?,
     ));
     final steps = List<Map<String, dynamic>>.from(widget.data['steps']);
     for (var i = 0; i < steps.length; i++) {
@@ -2509,6 +2510,7 @@ class _SteamChallengeState extends State<_SteamChallenge> {
               ? (share['text'] is String ? share['text'] : (share['text'] as dynamic).current)
               : share)
           as String,
+      imageAsset: share is Map ? share['imageAsset'] as String? : null,
       siAudioPath: share is Map ? share['siAudioPath'] as String? : null,
       taAudioPath: share is Map ? share['taAudioPath'] as String? : null,
     ));
@@ -2528,12 +2530,19 @@ class _SteamChallengeState extends State<_SteamChallenge> {
   Future<void> _playMaterialsSequence(_SteamPage page) async {
     final lang = AppLanguageScope.code;
     final audioKey = lang == 'ta' ? 'taAudioPath' : 'siAudioPath';
-    final paths = <String>[
-      if (lang == 'si')
-        'assets/audio/little_explorer/sinhala/ui_strings/materials.mp3',
-    ];
-    if (page.siAudioPath != null && lang == 'si') paths.add(page.siAudioPath!);
-    if (page.taAudioPath != null && lang == 'ta') paths.add(page.taAudioPath!);
+    final paths = <String>[];
+    if (lang == 'si') {
+      final title = widget.data['titleSiAudio'] as String?;
+      final prompt = widget.data['promptSiAudio'] as String?;
+      if (title != null) paths.add(title);
+      if (prompt != null) paths.add(prompt);
+      paths.add('assets/audio/little_explorer/sinhala/ui_strings/materials.mp3');
+    } else if (lang == 'ta') {
+      final title = widget.data['titleTaAudio'] as String?;
+      final prompt = widget.data['promptTaAudio'] as String?;
+      if (title != null) paths.add(title);
+      if (prompt != null) paths.add(prompt);
+    }
     for (final item in page.items ?? <Map<String, dynamic>>[]) {
       final p = item[audioKey] as String?;
       if (p != null) paths.add(p);
@@ -2854,7 +2863,20 @@ class _SteamChallengeState extends State<_SteamChallenge> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text('🎤', style: TextStyle(fontSize: 52)),
+            if (page.imageAsset != null)
+              Flexible(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(
+                    page.imageAsset!,
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              )
+            else
+              const Text('🎤', style: TextStyle(fontSize: 52)),
             const SizedBox(height: 18),
             Text(
               page.text!,
@@ -2915,6 +2937,7 @@ class _EcoMission extends StatefulWidget {
 
 class _EcoMissionState extends State<_EcoMission> {
   final Set<String> _selectedUnsafe = {};
+  bool _showPromise = false;
 
   @override
   void initState() {
@@ -2934,8 +2957,25 @@ class _EcoMissionState extends State<_EcoMission> {
     }
   }
 
+  void _goToPromise() {
+    setState(() => _showPromise = true);
+    final lang = AppLanguageScope.code;
+    final siAudio = widget.data['promiseSiAudio'] as String?;
+    final taAudio = widget.data['promiseTaAudio'] as String?;
+    if (lang == 'si' && siAudio != null) {
+      _ExplorerAudio.playItemAudio(siAudio);
+    } else if (lang == 'ta' && taAudio != null) {
+      _ExplorerAudio.playItemAudio(null, taAudioPath: taAudio);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (_showPromise) return _buildPromiseScreen(context);
+    return _buildMissionScreen(context);
+  }
+
+  Widget _buildMissionScreen(BuildContext context) {
     final choices = List<Map<String, dynamic>>.from(widget.data['choices']);
     final unsafeLabels = choices
         .where((choice) => choice['safe'] == false)
@@ -2965,9 +3005,15 @@ class _EcoMissionState extends State<_EcoMission> {
                 return _PillChoice(
                   label: choice['label'],
                   emoji: choice['emoji'],
+                  imageAsset: choice['imageAsset'] as String?,
                   selected: selected,
                   color: widget.color,
                   onTap: () {
+                    final isSafe = choice['safe'] == true;
+                    if (isSafe) {
+                      _ExplorerAudio.playWrongSound();
+                      return;
+                    }
                     _ExplorerAudio.playItemAudio(
                         choice['siAudioPath'] as String?,
                         taAudioPath:
@@ -2984,16 +3030,100 @@ class _EcoMissionState extends State<_EcoMission> {
               }).toList(),
             ),
           ),
-          Text(
-            '${_Ui.promisePrefix.of(context)} ${widget.data['promise']}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-          ),
           const SizedBox(height: 12),
           _PrimaryButton(
             color: widget.color,
+            label: _Ui.next.of(context),
+            enabled: _selectedUnsafe.isNotEmpty,
+            onTap: () async {
+              final isCorrect =
+                  _selectedUnsafe.containsAll(unsafeLabels) &&
+                      _selectedUnsafe.length == unsafeLabels.length;
+              if (isCorrect) {
+                await _ExplorerAudio.playCorrectBeep();
+                if (mounted) _goToPromise();
+              } else {
+                await _ExplorerAudio.playWrongBeep();
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPromiseScreen(BuildContext context) {
+    final promiseImageAsset = widget.data['promiseImageAsset'] as String?;
+
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          const Spacer(flex: 2),
+          if (promiseImageAsset != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                promiseImageAsset,
+                width: 200,
+                height: 200,
+                fit: BoxFit.contain,
+              ),
+            ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.white,
+                  widget.color.withValues(alpha: 0.08),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: widget.color.withValues(alpha: 0.25),
+                width: 2.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: widget.color.withValues(alpha: 0.12),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Text(
+                  _Ui.promisePrefix.of(context),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: widget.color,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.data['promise'],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Spacer(flex: 3),
+          _PrimaryButton(
+            color: widget.color,
             label: _Ui.saveEcoMission.of(context),
-            enabled: _selectedUnsafe.containsAll(unsafeLabels),
+            enabled: true,
             onTap: () async {
               await _ExplorerAudio.playTaskDone();
               if (mounted) widget.onCompleted();
@@ -3607,8 +3737,6 @@ class _Ui {
       ta: 'அவதானிப்பை சேமி', en: 'Save observation');
   static const save = LocalizedText('සුරකින්න', ta: 'சேமி', en: 'Save');
   static const next = LocalizedText('ඊළඟ', ta: 'அடுத்தது', en: 'Next');
-  static const tryAgain = LocalizedText('නැවත උත්සාහ කරමු.',
-      ta: 'மீண்டும் முயற்சிப்போம்.', en: 'Let\'s try again.');
   static const challengeDone = LocalizedText('අභියෝගය සම්පූර්ණයි',
       ta: 'சவால் முடிந்தது', en: 'Challenge complete');
   static const saveEcoMission = LocalizedText('පරිසර මෙහෙයුම සුරකින්න',
@@ -3710,6 +3838,10 @@ class _ExplorerAudio {
     } else {
       await _play('audio/wrong.mp3', waitForComplete: true);
     }
+  }
+
+  static Future<void> playWrongSound() async {
+    await _play('audio/wrong.mp3', waitForComplete: true);
   }
 
   static Future<void> playTaskDone() async {
