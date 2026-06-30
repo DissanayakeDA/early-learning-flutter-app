@@ -129,23 +129,47 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
       if (controller != null && controller.value.isInitialized) Positioned.fill(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: controller.value.size.width, height: controller.value.size.height, child: VideoPlayer(controller))))
       else const Positioned.fill(child: Center(child: CircularProgressIndicator(color: Colors.white))),
       Positioned(top: 16, left: 16, child: SafeArea(child: GestureDetector(onTap: () => backToFeelingsHome(context), child: Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), shape: BoxShape.circle), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 28))))),
-      if (_isVideoCompleted) Positioned.fill(child: Container(color: Colors.black.withValues(alpha: 0.85), child: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        const SizedBox(height: 16),
-        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 68, height: 68, child: _quizSpeaking ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
-          MascotGuide(text: _guideText, imageAsset: null), const SizedBox(width: 16),
-        ]),
-        const SizedBox(height: 16),
-        Expanded(child: Center(child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
-            _buildAnswerCard('happy', 'assets/images/math-func/happy.jpg', const LocalizedText('සතුටුයි', ta: 'மகிழ்ச்சி', en: 'Happy').current, true),
-            _buildAnswerCard('sad', 'assets/images/math-func/sad.jpg', const LocalizedText('දුකයි', ta: 'வருத்தம்', en: 'Sad').current, false),
-            _buildAnswerCard('angry', 'assets/images/math-func/angry.jpg', const LocalizedText('තරහයි', ta: 'கோபம்', en: 'Angry').current, false),
-            _buildAnswerCard('scared', 'assets/images/math-func/scared.jpg', const LocalizedText('බයයි', ta: 'பயம்', en: 'Scared').current, false),
-          ]))),
-        // Reserve space so the centered answers never sit under the
-        // bottom-right play/replay/next controls.
-        const SizedBox(height: 84),
-      ])))),
+      if (_isVideoCompleted) ...[
+        // Backdrop + answer cards centered against the FULL screen — not
+        // inside a Column squeezed by the header row above and an
+        // estimated bottom-control reservation below, which previously
+        // made the visual center drift depending on each device's
+        // SafeArea insets and header height.
+        Positioned.fill(child: Container(color: Colors.black.withValues(alpha: 0.85))),
+        Positioned.fill(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.only(right: 72),
+              child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
+                _buildAnswerCard('happy', 'assets/images/math-func/happy.jpg', const LocalizedText('සතුටුයි', ta: 'மகிழ்ச்சி', en: 'Happy').current, true),
+                _buildAnswerCard('sad', 'assets/images/math-func/sad.jpg', const LocalizedText('දුකයි', ta: 'வருத்தம்', en: 'Sad').current, false),
+                _buildAnswerCard('angry', 'assets/images/math-func/angry.jpg', const LocalizedText('තරහයි', ta: 'கோபம்', en: 'Angry').current, false),
+                _buildAnswerCard('scared', 'assets/images/math-func/scared.jpg', const LocalizedText('බයයි', ta: 'பயம்', en: 'Scared').current, false),
+              ]),
+            ),
+          ),
+        ),
+        // Quiz speaker (replays the question) — right edge, vertically
+        // centered next to the answer cards (this scene has no separate
+        // answer speaker, so it sits alone in that column).
+        Positioned(
+          right: 16,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+          ),
+        ),
+        SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: MascotGuide(text: _guideText, imageAsset: null),
+            ),
+          ),
+        ),
+      ],
       Positioned(bottom: 8, right: 40, child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (!_isVideoCompleted && controller != null) ...[
           GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),

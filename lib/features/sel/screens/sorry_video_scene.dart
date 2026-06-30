@@ -248,53 +248,62 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
           else
             const Positioned.fill(child: Center(child: CircularProgressIndicator(color: Colors.white))),
           Positioned(top: 16, left: 16, child: SafeArea(child: GestureDetector(onTap: () => backToFeelingsHome(context), child: Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), shape: BoxShape.circle), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 28))))),
-          if (_isVideoCompleted)
+          if (_isVideoCompleted) ...[
+            // Backdrop + answer cards centered against the FULL screen —
+            // not inside a Column squeezed by the header row above and an
+            // estimated bottom-control reservation below, which previously
+            // made the visual center drift depending on each device's
+            // SafeArea insets and header height.
             Positioned.fill(
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  child: SafeArea(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 16),
-                        Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-                          GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 68, height: 68, child: _quizSpeaking ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
-                          MascotGuide(text: _guideText, imageAsset: null),
-                          const SizedBox(width: 16),
-                        ]),
-                        const SizedBox(height: 16),
-                        Expanded(
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Center(
-                                child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
-                                  _buildAnswerCard(key: 'sorry', imageAsset: 'assets/images/math-func/block-sorry.png', label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current, isCorrect: true),
-                                  _buildAnswerCard(key: 'laugh', imageAsset: 'assets/images/math-func/block-laugh.png', label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current, isCorrect: false),
-                                ]),
-                              ),
-                              if (!_isTamil)
-                                Positioned(
-                                  right: 0,
-                                  child: GestureDetector(
-                                    onTap: () async { if (_isEnglish) { await _voiceAnswersEnglish(); } else { await _voiceAnswersSinhala(); } },
-                                    child: Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple)),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        ),
-                        // Reserve space so the centered answers never sit
-                        // under the bottom-right play/replay/next controls.
-                        const SizedBox(height: 84),
-                      ],
-                    ),
-                  ),
+                child: Container(color: Colors.black.withValues(alpha: 0.4)),
+              ),
+            ),
+            Positioned.fill(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.only(right: _isTamil ? 0 : 72),
+                  child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
+                    _buildAnswerCard(key: 'sorry', imageAsset: 'assets/images/math-func/block-sorry.png', label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current, isCorrect: true),
+                    _buildAnswerCard(key: 'laugh', imageAsset: 'assets/images/math-func/block-laugh.png', label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current, isCorrect: false),
+                  ]),
                 ),
               ),
             ),
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: MascotGuide(text: _guideText, imageAsset: null),
+                ),
+              ),
+            ),
+            // Quiz speaker and answer speaker stacked on the same right
+            // edge, vertically centered as a pair next to the answer
+            // cards — quiz speaker on top, answer speaker below it.
+            Positioned(
+              right: 16,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+                    if (!_isTamil) ...[
+                      const SizedBox(height: 16),
+                      GestureDetector(
+                        onTap: () async { if (_isEnglish) { await _voiceAnswersEnglish(); } else { await _voiceAnswersSinhala(); } },
+                        child: Container(width: 56, height: 56, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple)),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
           Positioned(
             bottom: 8, right: 40,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
