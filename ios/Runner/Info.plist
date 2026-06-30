@@ -79,5 +79,7 @@
 		</dict>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>This app requires access to your photo library to let you pick images and videos to send in chats.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app uses the microphone to let your child record and listen back to themselves saying words.</string>
 </dict>
 </plist>

@@ -93,7 +93,7 @@ class _VocabularyScreenState extends State<VocabularyScreen> {
             child: Column(
               children: [
                 const KidsHeader(
-                  title: 'නව වචන',
+                  title: 'වචන සෙල්ලම',
                   trailing: ProgressBadge(
                     label: '12',
                     icon: Icons.star_rounded,
