@@ -63,11 +63,13 @@ class StoryVocabWord {
 class StoryPictureQuestion {
   const StoryPictureQuestion({
     required this.question,
+    this.answer,
     this.imagePath,
     this.audioPath,
   });
 
   final LocalizedText question;
+  final LocalizedText? answer;
   final String? imagePath;
   final LocalizedText? audioPath;
 }
