@@ -16,10 +16,10 @@ class ShareToyVideoScene extends StatefulWidget {
   State<ShareToyVideoScene> createState() => _ShareToyVideoSceneState();
 }
 
-class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProviderStateMixin {
+class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProviderStateMixin, WidgetsBindingObserver {
   bool get _isTamil => AppLanguageScope.code == 'ta';
   bool get _isEnglish => AppLanguageScope.code == 'en';
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
@@ -30,16 +30,37 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   bool _isReplaying = false;
   bool _quizSpeaking = false;
 
+  static const _landscape = [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight];
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
-    _controller = VideoPlayerController.asset('assets/images/math-func/feelings.mp4')..initialize().then((_) { setState(() {}); _controller.play(); });
-    _controller.addListener(_videoListener);
+    // Await the orientation change before initializing the video — on real
+    // devices the physical rotation is slower than on an emulator, so
+    // starting playback immediately can leave the first frames rendering
+    // while the device is still in portrait.
+    SystemChrome.setPreferredOrientations(_landscape).then((_) {
+      if (!mounted) return;
+      final controller = VideoPlayerController.asset('assets/images/math-func/feelings.mp4');
+      controller.addListener(_videoListener);
+      controller.initialize().then((_) { if (!mounted) return; setState(() {}); controller.play(); });
+      setState(() => _controller = controller);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      SystemChrome.setPreferredOrientations(_landscape);
+    }
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration && _controller.value.duration > Duration.zero) {
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.position == controller.value.duration && controller.value.duration > Duration.zero) {
       if (!_isVideoCompleted) {
         setState(() => _isVideoCompleted = true);
         if (!_isReplaying) _playQuizThenAns();
@@ -60,10 +81,10 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
     if (mounted) setState(() => _quizSpeaking = false);
   }
 
-  void _togglePause() { if (_controller.value.isPlaying) { _controller.pause(); } else { _controller.play(); } setState(() {}); }
+  void _togglePause() { final controller = _controller; if (controller == null) return; if (controller.value.isPlaying) { controller.pause(); } else { controller.play(); } setState(() {}); }
 
   @override
-  void dispose() { _controller.removeListener(_videoListener); _controller.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(const [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight]); super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]); super.dispose(); }
 
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
@@ -87,13 +108,15 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   Future<void> _replayQuizVoice() async { setState(() => _quizSpeaking = true); if (_isEnglish) { await SelDub.englishSpeakAndWait('Which is the happy face? Choose.'); } else if (_isTamil) { await SelDub.playTamilFeelingAndWait('select happy face.mp3'); } else { await SelDub.playFileAndWait('happy-face.wav'); } if (mounted) setState(() => _quizSpeaking = false); }
 
   Future<void> _replay() async {
+    final controller = _controller;
+    if (controller == null) return;
     SelDub.ansLoopStop();
-    _controller.removeListener(_videoListener);
+    controller.removeListener(_videoListener);
     _isReplaying = true;
     setState(() { _isVideoCompleted = false; _selectedAnswer = null; _isCorrect = false; _wrongFlash = false; _voicedAnswer = null; _quizSpeaking = false; _guideText = const LocalizedText('සතුටු මුහුණ කොයිකද? තෝරන්න.', ta: 'மகிழ்ச்சியான முகம் எது? தேர்ந்தெடுங்கள்.', en: 'Which is the happy face? Choose.').current; _sparkleCtrl.reset(); });
-    await _controller.seekTo(Duration.zero);
-    _controller.addListener(_videoListener);
-    await _controller.play();
+    await controller.seekTo(Duration.zero);
+    controller.addListener(_videoListener);
+    await controller.play();
   }
 
   final DateTime _startedAt = DateTime.now();
@@ -101,8 +124,9 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return Scaffold(backgroundColor: Colors.black, body: Stack(children: [
-      if (_controller.value.isInitialized) Positioned.fill(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: _controller.value.size.width, height: _controller.value.size.height, child: VideoPlayer(_controller))))
+      if (controller != null && controller.value.isInitialized) Positioned.fill(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: controller.value.size.width, height: controller.value.size.height, child: VideoPlayer(controller))))
       else const Positioned.fill(child: Center(child: CircularProgressIndicator(color: Colors.white))),
       Positioned(top: 16, left: 16, child: SafeArea(child: GestureDetector(onTap: () => backToFeelingsHome(context), child: Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), shape: BoxShape.circle), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 28))))),
       if (_isVideoCompleted) Positioned.fill(child: Container(color: Colors.black.withValues(alpha: 0.85), child: SafeArea(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -118,10 +142,13 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
             _buildAnswerCard('angry', 'assets/images/math-func/angry.jpg', const LocalizedText('තරහයි', ta: 'கோபம்', en: 'Angry').current, false),
             _buildAnswerCard('scared', 'assets/images/math-func/scared.jpg', const LocalizedText('බයයි', ta: 'பயம்', en: 'Scared').current, false),
           ]))),
+        // Reserve space so the centered answers never sit under the
+        // bottom-right play/replay/next controls.
+        const SizedBox(height: 84),
       ])))),
       Positioned(bottom: 8, right: 40, child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (!_isVideoCompleted) ...[
-          GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(_controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),
+        if (!_isVideoCompleted && controller != null) ...[
+          GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),
           const SizedBox(width: 12),
         ],
         GestureDetector(onTap: _replay, child: Container(width: 68, height: 68, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.replay_rounded, color: Colors.orange, size: 34))),

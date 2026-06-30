@@ -174,24 +174,40 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         ),
         const SizedBox(height: 18),
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 48),
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-                AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: true)),
-                const SizedBox(height: 18),
-                AspectRatio(aspectRatio: 1.15, child: _animatedCard(first: false)),
-                const SizedBox(height: 8),
-                SizedBox(
-                  height: 150,
-                  child: Lottie.asset(
-                    'assets/images/math-func/basic/plane.json',
-                    fit: BoxFit.contain,
-                  ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Budget the available height across both cards and the plane
+              // animation so everything fits without scrolling on short
+              // phone screens, instead of using fixed aspect ratios/heights
+              // that can add up to more than the viewport.
+              const cardGap = 18.0;
+              const planeGap = 8.0;
+              final availableHeight = constraints.maxHeight;
+              final planeHeight = (availableHeight * 0.16).clamp(70.0, 150.0);
+              final remainingForCards =
+                  availableHeight - cardGap - planeGap - planeHeight;
+              final cardHeight = (remainingForCards / 2).clamp(110.0, 260.0);
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 48),
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    SizedBox(height: cardHeight, child: _animatedCard(first: true)),
+                    const SizedBox(height: cardGap),
+                    SizedBox(height: cardHeight, child: _animatedCard(first: false)),
+                    const SizedBox(height: planeGap),
+                    SizedBox(
+                      height: planeHeight,
+                      child: Lottie.asset(
+                        'assets/images/math-func/basic/plane.json',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
         ),
         const SizedBox(height: 16),

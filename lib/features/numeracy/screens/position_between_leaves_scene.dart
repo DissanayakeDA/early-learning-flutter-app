@@ -196,7 +196,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 // Left Leaf
-                                AnimatedContainer(
+                                Flexible(
+                                  child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 500),
                                   decoration: BoxDecoration(
                                     boxShadow: _completed
@@ -209,16 +210,20 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                     borderRadius: BorderRadius.circular(50),
                                   ),
                                   child: _buildLeafImage(),
+                                  ),
                                 ),
 
                                 // Drop Target (Between the leaves)
-                                DragTarget<String>(
+                                Flexible(
+                                  child: DragTarget<String>(
                                   key: _dropTargetKey,
                                   builder:
                                       (context, candidateData, rejectedData) {
                                     final bool isHovering =
                                         candidateData.isNotEmpty;
-                                    return Container(
+                                    return FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Container(
                                       width: 120,
                                       height: 120,
                                       margin: const EdgeInsets.symmetric(
@@ -274,16 +279,19 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                             ),
                                         ],
                                       ),
+                                      ),
                                     );
                                   },
                                   onWillAcceptWithDetails: (details) =>
                                       !_completed,
                                   onAcceptWithDetails: (details) =>
                                       _onAccept(details.data),
+                                  ),
                                 ),
 
                                 // Right Leaf
-                                AnimatedContainer(
+                                Flexible(
+                                  child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 500),
                                   decoration: BoxDecoration(
                                     boxShadow: _completed
@@ -298,6 +306,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                   child: Transform.scale(
                                     scaleX: -1, // flip horizontally
                                     child: _buildLeafImage(),
+                                  ),
                                   ),
                                 ),
                               ],
@@ -324,14 +333,17 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   }
 
   Widget _buildLeafImage() {
-    return Image.asset(
-      _leafPath,
-      width: 100,
-      height: 100,
-      fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        return const Icon(Icons.eco, size: 90, color: Colors.green);
-      },
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Image.asset(
+        _leafPath,
+        width: 100,
+        height: 100,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          return const Icon(Icons.eco, size: 90, color: Colors.green);
+        },
+      ),
     );
   }
 

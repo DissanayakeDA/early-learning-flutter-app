@@ -239,11 +239,13 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(
               _count,
-              (i) => BirdTarget(
-                    key: i == 0 ? _firstBirdKey : null,
-                    birdIndex: i,
-                    isFed: _birdFed[i],
-                    onFed: _onBirdFed,
+              (i) => Flexible(
+                    child: BirdTarget(
+                      key: i == 0 ? _firstBirdKey : null,
+                      birdIndex: i,
+                      isFed: _birdFed[i],
+                      onFed: _onBirdFed,
+                    ),
                   )),
         ),
       ),
@@ -260,12 +262,14 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(_count, (i) {
             if (_seedPlaced[i]) {
-              return const SizedBox(width: 72, height: 72);
+              return const Flexible(child: SizedBox(width: 72, height: 72));
             }
-            return DraggableSeed(
-              key: i == 0 ? _firstSeedKey : ValueKey('seed_$i'),
-              seedIndex: i,
-              onDragFailed: _onSeedDropFailed,
+            return Flexible(
+              child: DraggableSeed(
+                key: i == 0 ? _firstSeedKey : ValueKey('seed_$i'),
+                seedIndex: i,
+                onDragFailed: _onSeedDropFailed,
+              ),
             );
           }),
         ),

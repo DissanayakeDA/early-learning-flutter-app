@@ -71,10 +71,10 @@ class VideoQuestionScene extends StatefulWidget {
 }
 
 class _VideoQuestionSceneState extends State<VideoQuestionScene>
-    with TickerProviderStateMixin {
+    with TickerProviderStateMixin, WidgetsBindingObserver {
   bool get _isTamil => AppLanguageScope.code == 'ta';
   bool get _isEnglish => AppLanguageScope.code == 'en';
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
@@ -85,34 +85,56 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   bool _isReplaying = false;
   bool _quizSpeaking = false;
 
+  static const _landscape = [
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ];
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _guideText = widget.questionText;
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
-    final resolvedVideo = _isEnglish
-        ? widget.videoAsset.replaceFirst('videos/', 'videos/englsih/')
-        : _isTamil
-            ? widget.videoAsset.replaceFirst('videos/', 'videos/tamil/')
-            : widget.videoAsset;
-    _controller = VideoPlayerController.asset(resolvedVideo)
-      ..initialize().then((_) {
+    // Await the orientation change before initializing the video — on real
+    // devices the physical rotation is slower than on an emulator, so
+    // starting playback immediately can leave the first frames rendering
+    // while the device is still in portrait.
+    SystemChrome.setPreferredOrientations(_landscape).then((_) {
+      if (!mounted) return;
+      final resolvedVideo = _isEnglish
+          ? widget.videoAsset.replaceFirst('videos/', 'videos/englsih/')
+          : _isTamil
+              ? widget.videoAsset.replaceFirst('videos/', 'videos/tamil/')
+              : widget.videoAsset;
+      final controller = VideoPlayerController.asset(resolvedVideo);
+      controller.addListener(_videoListener);
+      controller.initialize().then((_) {
+        if (!mounted) return;
         setState(() {});
-        _controller.play();
+        controller.play();
       });
-    _controller.addListener(_videoListener);
+      setState(() => _controller = controller);
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      SystemChrome.setPreferredOrientations(_landscape);
+    }
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration &&
-        _controller.value.duration > Duration.zero) {
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.position == controller.value.duration &&
+        controller.value.duration > Duration.zero) {
       if (!_isVideoCompleted) {
-        _controller.pause();
+        controller.pause();
         setState(() => _isVideoCompleted = true);
         if (!_isReplaying) {
           _playQuizThenAns();
@@ -229,8 +251,9 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
 
   @override
   void dispose() {
-    _controller.removeListener(_videoListener);
-    _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _controller?.removeListener(_videoListener);
+    _controller?.dispose();
     _sparkleCtrl.dispose();
     SelDub.stopAll();
     SystemChrome.setPreferredOrientations(const [
@@ -283,8 +306,10 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   }
 
   Future<void> _replay() async {
+    final controller = _controller;
+    if (controller == null) return;
     SelDub.ansLoopStop();
-    _controller.removeListener(_videoListener);
+    controller.removeListener(_videoListener);
     _isReplaying = true;
     setState(() {
       _isVideoCompleted = false;
@@ -296,16 +321,18 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
       _guideText = widget.questionText;
       _sparkleCtrl.reset();
     });
-    await _controller.seekTo(Duration.zero);
-    _controller.addListener(_videoListener);
-    await _controller.play();
+    await controller.seekTo(Duration.zero);
+    controller.addListener(_videoListener);
+    await controller.play();
   }
 
   void _togglePause() {
-    if (_controller.value.isPlaying) {
-      _controller.pause();
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.isPlaying) {
+      controller.pause();
     } else {
-      _controller.play();
+      controller.play();
     }
     setState(() {});
   }
@@ -331,19 +358,20 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
 
   @override
   Widget build(BuildContext context) {
-    final isPlaying = _controller.value.isPlaying;
+    final controller = _controller;
+    final isPlaying = controller?.value.isPlaying ?? false;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
-          if (_controller.value.isInitialized)
+          if (controller != null && controller.value.isInitialized)
             Positioned.fill(
               child: FittedBox(
                 fit: BoxFit.cover,
                 child: SizedBox(
-                  width: _controller.value.size.width,
-                  height: _controller.value.size.height,
-                  child: VideoPlayer(_controller),
+                  width: controller.value.size.width,
+                  height: controller.value.size.height,
+                  child: VideoPlayer(controller),
                 ),
               ),
             )
@@ -405,35 +433,32 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
                         ),
                         const SizedBox(height: 16),
                         Expanded(
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.only(bottom: 84),
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Flexible(
-                                    child: Wrap(
-                                      alignment: WrapAlignment.center,
-                                      spacing: 24,
-                                      runSpacing: 24,
-                                      children: [
-                                        for (int i = 0; i < widget.answers.length; i++)
-                                          if (!(_isTamil && widget.tamilHideLastAnswer && i == widget.answers.length - 1))
-                                            _buildAnswerCard(widget.answers[i]),
-                                      ],
-                                    ),
-                                  ),
-                                  if (!_isTamil) ...[
-                                    const SizedBox(width: 12),
-                                    _buildAnswerSpeakerButton(),
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              Center(
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 24,
+                                  runSpacing: 24,
+                                  children: [
+                                    for (int i = 0; i < widget.answers.length; i++)
+                                      if (!(_isTamil && widget.tamilHideLastAnswer && i == widget.answers.length - 1))
+                                        _buildAnswerCard(widget.answers[i]),
                                   ],
-                                ],
+                                ),
                               ),
-                            ),
+                              if (!_isTamil)
+                                Positioned(
+                                  right: 0,
+                                  child: _buildAnswerSpeakerButton(),
+                                ),
+                            ],
                           ),
                         ),
+                        // Reserve space so the centered answers never sit
+                        // under the bottom-right play/replay/next controls.
+                        const SizedBox(height: 84),
                       ],
                     ),
                   ),
