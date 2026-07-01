@@ -399,72 +399,78 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
             ),
           ),
 
-          if (_isVideoCompleted)
+          if (_isVideoCompleted) ...[
+            // Backdrop + answer cards centered against the FULL screen —
+            // not inside a Column squeezed by the header row above and an
+            // estimated bottom-control reservation below, which previously
+            // made the visual center drift depending on each device's
+            // SafeArea insets and header height.
             Positioned.fill(
               child: BackdropFilter(
                 filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  child: SafeArea(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            GestureDetector(
-                              onTap: _replayQuizVoice,
-                              child: SizedBox(
-                                width: 68,
-                                height: 68,
-                                child: _quizSpeaking
-                                    ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain)
-                                    : Container(
-                                        margin: const EdgeInsets.all(4),
-                                        decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
-                                        child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 28),
-                                      ),
-                              ),
-                            ),
-                            MascotGuide(text: _guideText, imageAsset: null),
-                            const SizedBox(width: 16),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Expanded(
-                          child: Stack(
-                            alignment: Alignment.center,
-                            children: [
-                              Center(
-                                child: Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: 24,
-                                  runSpacing: 24,
-                                  children: [
-                                    for (int i = 0; i < widget.answers.length; i++)
-                                      if (!(_isTamil && widget.tamilHideLastAnswer && i == widget.answers.length - 1))
-                                        _buildAnswerCard(widget.answers[i]),
-                                  ],
-                                ),
-                              ),
-                              if (!_isTamil)
-                                Positioned(
-                                  right: 0,
-                                  child: _buildAnswerSpeakerButton(),
-                                ),
-                            ],
-                          ),
-                        ),
-                        // Reserve space so the centered answers never sit
-                        // under the bottom-right play/replay/next controls.
-                        const SizedBox(height: 84),
-                      ],
-                    ),
+                child: Container(color: Colors.black.withValues(alpha: 0.4)),
+              ),
+            ),
+            Positioned.fill(
+              child: Center(
+                child: Padding(
+                  padding: EdgeInsets.only(right: _isTamil ? 0 : 72),
+                  child: Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: 24,
+                    runSpacing: 24,
+                    children: [
+                      for (int i = 0; i < widget.answers.length; i++)
+                        if (!(_isTamil && widget.tamilHideLastAnswer && i == widget.answers.length - 1))
+                          _buildAnswerCard(widget.answers[i]),
+                    ],
                   ),
                 ),
               ),
             ),
+            SafeArea(
+              child: Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: MascotGuide(text: _guideText, imageAsset: null),
+                ),
+              ),
+            ),
+            // Quiz speaker and answer speaker stacked on the same right
+            // edge, vertically centered as a pair next to the answer
+            // cards — quiz speaker on top, answer speaker below it.
+            Positioned(
+              right: 16,
+              top: 0,
+              bottom: 0,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    GestureDetector(
+                      onTap: _replayQuizVoice,
+                      child: SizedBox(
+                        width: 56,
+                        height: 56,
+                        child: _quizSpeaking
+                            ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain)
+                            : Container(
+                                margin: const EdgeInsets.all(4),
+                                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
+                                child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 28),
+                              ),
+                      ),
+                    ),
+                    if (!_isTamil) ...[
+                      const SizedBox(height: 16),
+                      _buildAnswerSpeakerButton(),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
 
           Positioned(
             bottom: 8,
@@ -531,8 +537,8 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         }
       },
       child: Container(
-        width: 44,
-        height: 44,
+        width: 56,
+        height: 56,
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.85),
           shape: BoxShape.circle,

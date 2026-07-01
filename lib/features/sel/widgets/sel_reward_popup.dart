@@ -37,8 +37,11 @@ class SelRewardPopup extends StatefulWidget {
   State<SelRewardPopup> createState() => _SelRewardPopupState();
 }
 
-class _SelRewardPopupState extends State<SelRewardPopup> {
+class _SelRewardPopupState extends State<SelRewardPopup>
+    with SingleTickerProviderStateMixin {
   late bool _showPoints = widget.showPoints;
+  late final AnimationController _pulseCtrl;
+  late final Animation<double> _scaleAnim;
 
   @override
   void initState() {
@@ -48,6 +51,19 @@ class _SelRewardPopupState extends State<SelRewardPopup> {
         setState(() => _showPoints = resolved);
       }
     });
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 750),
+    )..repeat(reverse: true);
+    _scaleAnim = Tween<double>(begin: 1.0, end: 1.08).animate(
+      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    super.dispose();
   }
 
   @override
@@ -88,17 +104,26 @@ class _SelRewardPopupState extends State<SelRewardPopup> {
             const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: kMathGreenBottom,
-                  foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                  textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              child: AnimatedBuilder(
+                animation: _scaleAnim,
+                builder: (context, child) => Transform.scale(
+                  scale: _scaleAnim.value,
+                  child: child,
                 ),
-                onPressed: widget.onBackToHome,
-                icon: const Icon(Icons.arrow_back_rounded),
-                label: Text(const LocalizedText('මගේ හිත වෙත', ta: 'என் உணர்வுகள்', en: 'My Feelings').current),
+                child: ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: kMathGreenBottom,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    elevation: 6,
+                    shadowColor: kMathGreenBottom.withValues(alpha: 0.5),
+                  ),
+                  onPressed: widget.onBackToHome,
+                  icon: const Icon(Icons.arrow_back_rounded),
+                  label: Text(const LocalizedText('මගේ හිත වෙත', ta: 'என் உணர்வுகள்', en: 'My Feelings').current),
+                ),
               ),
             ),
           ],

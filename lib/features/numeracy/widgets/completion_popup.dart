@@ -8,7 +8,7 @@ import 'math_theme.dart';
 /// Small completion popup shown when a numeracy activity is finished.
 /// Offers "replay" (restart the same activity) and "next" (go back to the
 /// level list / continue) actions.
-class CompletionPopup extends StatelessWidget {
+class CompletionPopup extends StatefulWidget {
   const CompletionPopup({
     required this.onReplay,
     required this.onNext,
@@ -43,10 +43,37 @@ class CompletionPopup extends StatelessWidget {
   }
 
   @override
+  State<CompletionPopup> createState() => _CompletionPopupState();
+}
+
+class _CompletionPopupState extends State<CompletionPopup>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _pulseCtrl;
+  late final Animation<double> _scaleAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 750),
+    )..repeat(reverse: true);
+    _scaleAnim = Tween<double>(begin: 1.0, end: 1.08).animate(
+      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _pulseCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final resolvedTitle = title ??
+    final resolvedTitle = widget.title ??
         LocalizedText('හරිම හොඳයි! 🎉', ta: 'மிகவும் நன்று! 🎉', en: 'Very good! 🎉').current;
-    final resolvedSubtitle = subtitle ??
+    final resolvedSubtitle = widget.subtitle ??
         LocalizedText('ක්‍රියාකාරකම සම්පූර්ණයි!', ta: 'செயல்பாடு முடிந்தது!', en: 'Activity complete!').current;
 
     return Dialog(
@@ -72,26 +99,35 @@ class CompletionPopup extends StatelessWidget {
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18)),
                     ),
-                    onPressed: onReplay,
+                    onPressed: widget.onReplay,
                     icon: const Icon(Icons.replay_rounded),
                     label: Text(LocalizedText('ආයෙත්', ta: 'மீண்டும்', en: 'Again').current),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
-                  child: ElevatedButton.icon(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: kMathGreenBottom,
-                      foregroundColor: Colors.white,
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18)),
-                      textStyle: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.bold),
+                  child: AnimatedBuilder(
+                    animation: _scaleAnim,
+                    builder: (context, child) => Transform.scale(
+                      scale: _scaleAnim.value,
+                      child: child,
                     ),
-                    onPressed: onNext,
-                    icon: const Icon(Icons.arrow_forward_rounded),
-                    label: Text(LocalizedText('ඊළඟට', ta: 'அடுத்து', en: 'Next').current),
+                    child: ElevatedButton.icon(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: kMathGreenBottom,
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(18)),
+                        textStyle: const TextStyle(
+                            fontSize: 15, fontWeight: FontWeight.bold),
+                        elevation: 6,
+                        shadowColor: kMathGreenBottom.withValues(alpha: 0.5),
+                      ),
+                      onPressed: widget.onNext,
+                      icon: const Icon(Icons.arrow_forward_rounded),
+                      label: Text(LocalizedText('ඊළඟට', ta: 'அடுத்து', en: 'Next').current),
+                    ),
                   ),
                 ),
               ],
