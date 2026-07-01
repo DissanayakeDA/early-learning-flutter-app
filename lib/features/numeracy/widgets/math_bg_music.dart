@@ -1,11 +1,11 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'math_dub.dart';
 
-/// Singleton background music player for the math activity environment.
-/// Plays `bg-song.mpeg` on loop at low volume so it sits behind voice-overs
-/// and game sound effects. Persists across all math screens until explicitly
-/// stopped (when the child exits the math section). It automatically lowers
-/// its volume when a voice-over is playing.
+/// Singleton background music player, started once at app launch (see
+/// `main.dart`) so it plays behind every screen in the app, not just the
+/// numeracy section it originated from. Plays `bg-song.mpeg` on loop at low
+/// volume so it sits behind voice-overs and game sound effects, and it
+/// automatically ducks its volume while a numeracy voice-over is speaking.
 class MathBgMusic {
   MathBgMusic._();
 

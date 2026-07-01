@@ -18,11 +18,11 @@ const story01 = StoryModel(
   scriptPages: [
     StoryScriptPage(
       text: LocalizedText(
-        'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා.'
+        'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා. '
         'ඊට පස්සේ බිනුට බඩගිනි වුණා.',
-        ta: 'பினு காலையில் பொம்மைகளுடன் விளையாடினான்.'
+        ta: 'பினு காலையில் பொம்மைகளுடன் விளையாடினான். '
             'அதன் பிறகு பினுவுக்கு பசி எடுத்தது.',
-        en: 'Binu played with his toys in the morning.'
+        en: 'Binu played with his toys in the morning. '
             'After that, Binu felt hungry.',
       ),
       imagePath: 'assets/images/story_01/page_01.jpg',
@@ -34,19 +34,19 @@ const story01 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n'
-        'අම්මා ආදරෙන් හිනාවුණා.'
+        'අම්මා ආදරෙන් හිනාවුණා. '
         '"හරි මගේ පැටියෝ. ඒත් කෑමට කලින් අපි මොනවා කරන්න ඕනේද?"\n'
-        'බිනු ටිකක් හිතුවා.'
+        'බිනු ටිකක් හිතුවා. '
         '"අත් සෝදන්න ඕනේද අම්මා?"',
         ta: '"அம்மா… எனக்கு சாப்பாடு வேண்டும்," பினு சொன்னான்.\n'
-            'அம்மா அன்புடன் சிரித்தாள்.'
+            'அம்மா அன்புடன் சிரித்தாள். '
             '"சரி என் குட்டியே. ஆனால் சாப்பிடும் முன் நாம் என்ன செய்ய வேண்டும்?"\n'
-            'பினு கொஞ்சம் யோசித்தான்.'
+            'பினு கொஞ்சம் யோசித்தான். '
             '"கைகளைக் கழுவ வேண்டுமா அம்மா?"',
         en: '"Mum… I want food," said Binu.\n'
-            'Mum smiled lovingly.'
+            'Mum smiled lovingly. '
             '"Okay my dear. But what should we do before eating?"\n'
-            'Binu thought for a moment.'
+            'Binu thought for a moment. '
             '"Should we wash our hands, Mum?"',
       ),
       imagePath: 'assets/images/story_01/page_02.jpg',
@@ -57,10 +57,10 @@ const story01 = StoryModel(
     ),
     StoryScriptPage(
       text: LocalizedText(
-        '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්,'
+        '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්, '
         'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n'
         'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.',
-        ta: '"ஆமாம் பினு. நாம் விளையாடிய பிறகு கைகளில் அழுக்கும்,'
+        ta: '"ஆமாம் பினு. நாம் விளையாடிய பிறகு கைகளில் அழுக்கும், '
             'சிறிய கிருமிகளும் இருக்கலாம்."\n'
             'பினு அம்மாவுடன் சிங்க் அருகில் சென்றான்.',
         en: '"Yes, Binu. After we play, our hands can have dirt '
@@ -76,13 +76,13 @@ const story01 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n'
-        'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා.'
+        'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා. '
         '"කෑමට කලින් හැමදාම අත් සෝදන්න ඕනේ!"',
         ta: '"இப்போது என் கைகள் சுத்தமாக இருக்கிறது!" பினு மகிழ்ச்சியுடன் சொன்னான்.\n'
-            'பினு சுத்தமான கைகளால் சுவையான உணவைச் சாப்பிட்டான்.'
+            'பினு சுத்தமான கைகளால் சுவையான உணவைச் சாப்பிட்டான். '
             '"சாப்பிடும் முன் தினமும் கைகளைக் கழுவ வேண்டும்!"',
         en: '"Now my hands are clean!" said Binu happily.\n'
-            'Binu ate delicious food with clean hands.'
+            'Binu ate delicious food with clean hands. '
             '"We must always wash our hands before eating!"',
       ),
       imagePath: 'assets/images/story_01/page_04.jpg',
@@ -288,13 +288,13 @@ const story02 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         '"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
-        'අම්මා සිනාසී කිව්වා,'
+        'අම්මා සිනාසී කිව්වා, '
         '"ඔව් නෙතු. අපි පලතුරු කූඩයට දාමු."',
         ta: '"அம்மா, இந்தப் பழங்கள் அழகாக இருக்கின்றன," நெது சொன்னாள்.\n'
-            'அம்மா சிரித்துக்கொண்டே சொன்னாள்,'
+            'அம்மா சிரித்துக்கொண்டே சொன்னாள், '
             '"ஆமாம் நெது. நாம் பழங்களை கூடையில் போடுவோம்."',
         en: '"Mum, these fruits are beautiful," said Nethu.\n'
-            'Mum smiled and said,'
+            'Mum smiled and said, '
             '"Yes Nethu. Let\'s put the fruits in the basket."',
       ),
       imagePath: 'assets/images/story_02/page_05.jpg',
@@ -306,19 +306,19 @@ const story02 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         'නෙතු අඹ තුනක් අරගෙන කූඩයට දැම්මා.\n'
-        'වෙළෙන්දා සිනාසී කිව්වා,'
+        'වෙළෙන්දා සිනාසී කිව්වා, '
         '"ස්තුතියි පුංචි දුව."\n'
-        'නෙතුත් සිනාසී කිව්වා,'
+        'නෙතුත් සිනාසී කිව්වා, '
         '"ස්තුතියි."',
         ta: 'நெது மூன்று மாம்பழங்களை எடுத்து கூடையில் போட்டாள்.\n'
-            'கடைக்காரர் சிரித்துக்கொண்டே சொன்னார்,'
+            'கடைக்காரர் சிரித்துக்கொண்டே சொன்னார், '
             '"நன்றி குட்டிப் பெண்ணே."\n'
-            'நெதுவும் சிரித்துக்கொண்டே சொன்னாள்,'
+            'நெதுவும் சிரித்துக்கொண்டே சொன்னாள், '
             '"நன்றி."',
         en: 'Nethu took three mangoes and put them in the basket.\n'
-            'The vendor smiled and said,'
+            'The vendor smiled and said, '
             '"Thank you, little one."\n'
-            'Nethu also smiled and said,'
+            'Nethu also smiled and said, '
             '"Thank you."',
       ),
       imagePath: 'assets/images/story_02/page_06.jpg',
@@ -331,15 +331,15 @@ const story02 = StoryModel(
       text: LocalizedText(
         'අම්මා කිව්වා,\n'
         '"හොඳයි නෙතු. ඔයා හොඳට පලතුරු හඳුනාගත්තා."\n'
-        'නෙතු සතුටින් කූඩය අරගෙන'
+        'නෙතු සතුටින් කූඩය අරගෙන '
         'අම්මා එක්ක ගෙදර ගියා.',
         ta: 'அம்மா சொன்னாள்,\n'
             '"நல்லது நெது. நீ பழங்களை நன்றாக அடையாளம் கண்டுகொண்டாய்."\n'
-            'நெது மகிழ்ச்சியுடன் கூடையை எடுத்துக்கொண்டு'
+            'நெது மகிழ்ச்சியுடன் கூடையை எடுத்துக்கொண்டு '
             'அம்மாவுடன் வீட்டிற்குச் சென்றாள்.',
         en: 'Mum said,\n'
             '"Well done, Nethu. You recognised the fruits well."\n'
-            'Nethu happily took the basket'
+            'Nethu happily took the basket '
             'and went home with Mum.',
       ),
       imagePath: 'assets/images/story_02/page_07.jpg',
@@ -521,13 +521,13 @@ const story03 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         'සීයා කිව්වා,\n'
-        '"බිනු, විදුලි පේනු අල්ලන්න එපා.'
+        '"බිනු, විදුලි පේනු අල්ලන්න එපා. '
         'ඒක අනතුරුදායකයි."',
         ta: 'தாத்தா சொன்னார்,\n'
-            '"பினு, மின் சாக்கெட்டைத் தொடாதே.'
+            '"பினு, மின் சாக்கெட்டைத் தொடாதே. '
             'அது ஆபத்தானது."',
         en: 'Grandpa said,\n'
-            '"Binu, don\'t touch the power socket.'
+            '"Binu, don\'t touch the power socket. '
             'It\'s dangerous."',
       ),
       imagePath: 'assets/images/story_03/page_04.jpg',
@@ -539,13 +539,13 @@ const story03 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         'බිනු පසුපසට ගියා.\n'
-        'ඔහු කිව්වා,'
+        'ඔහු කිව්වා, '
         '"මම වැඩිහිටියෙකුට කියනවා."',
         ta: 'பினு பின்னால் சென்றான்.\n'
-            'அவன் சொன்னான்,'
+            'அவன் சொன்னான், '
             '"நான் பெரியவரிடம் சொல்கிறேன்."',
         en: 'Binu stepped back.\n'
-            'He said,'
+            'He said, '
             '"I will tell a grown-up."',
       ),
       imagePath: 'assets/images/story_03/page_05.jpg',
