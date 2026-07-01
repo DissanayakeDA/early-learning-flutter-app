@@ -22,28 +22,29 @@ class AgeLevelScreen extends StatelessWidget {
             child: Column(
               children: [
                 const _TopButtons(),
+
                 const SizedBox(height: 12),
+
                 Image.asset(
                   Assets.panda,
                   height: 112,
                 ),
-                const SizedBox(height: 10),
-                const SizedBox(height: 28),
+
+                const SizedBox(height: 34),
+
                 Expanded(
                   child: ListView(
                     children: const [
                       _AgeCard(
                         ageBand: AgeBand.nursery,
                         color: AppColors.mintDeep,
-                        mainIcon: Icons.toys_rounded,
-                        numberIcon: Icons.looks_one_rounded,
+                        levelNumber: '1',
                       ),
-                      SizedBox(height: 18),
+                      SizedBox(height: 20),
                       _AgeCard(
                         ageBand: AgeBand.schoolReadiness,
                         color: AppColors.grape,
-                        mainIcon: Icons.school_rounded,
-                        numberIcon: Icons.looks_two_rounded,
+                        levelNumber: '2',
                       ),
                     ],
                   ),
@@ -65,22 +66,34 @@ class _TopButtons extends StatelessWidget {
     return Row(
       children: [
         _CircleButton(
-          icon: Icons.arrow_back_rounded,
+          icon: Icons.translate_rounded,
           color: AppColors.berry,
-          onTap: () {
-            Navigator.of(context).pop();
+          onTap: () async {
+            await ProgressRepository.instance.clearLanguageAndAge();
+
+            if (context.mounted && Navigator.of(context).canPop()) {
+              Navigator.of(context).popUntil((route) => route.isFirst);
+            }
           },
         ),
+
         const Spacer(),
+
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
-            borderRadius: BorderRadius.circular(20),
+            color: Colors.white.withOpacity(0.94),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
           child: Text(
-            ProgressRepository.instance.selectedLanguage?.displayNameNative ??
-                '',
+            ProgressRepository.instance.selectedLanguage?.displayNameNative ?? '',
             style: const TextStyle(
               color: AppColors.ink,
               fontSize: 16,
@@ -97,93 +110,126 @@ class _AgeCard extends StatelessWidget {
   const _AgeCard({
     required this.ageBand,
     required this.color,
-    required this.mainIcon,
-    required this.numberIcon,
+    required this.levelNumber,
   });
 
   final AgeBand ageBand;
   final Color color;
-  final IconData mainIcon;
-  final IconData numberIcon;
+  final String levelNumber;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(30),
-      elevation: 7,
-      shadowColor: Colors.black26,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(30),
-        onTap: () async {
-          await ProgressRepository.instance.setAgeBand(ageBand);
-
-          if (!context.mounted) return;
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (_) => const HomeMeadowScreen(),
-            ),
-          );
-        },
-        child: Container(
-          height: 126,
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(
-              color: color,
-              width: 4,
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(34),
+        boxShadow: [
+          BoxShadow(
+            color: color.withOpacity(0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 8),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 82,
-                height: 82,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
-                child: Stack(
-                  alignment: Alignment.center,
+          BoxShadow(
+            color: Colors.black.withOpacity(0.07),
+            blurRadius: 12,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(34),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(34),
+          onTap: () async {
+            await ProgressRepository.instance.setAgeBand(ageBand);
+
+            if (context.mounted && Navigator.of(context).canPop()) {
+              Navigator.of(context).pop();
+            }
+          },
+          child: Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(34),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  color,
+                  color.withOpacity(0.55),
+                  color,
+                ],
+              ),
+            ),
+            child: Container(
+              height: 122,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(31),
+                color: Colors.white.withOpacity(0.97),
+              ),
+              child: Center(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      mainIcon,
-                      color: Colors.white,
-                      size: 46,
-                    ),
-                    Positioned(
-                      right: 10,
-                      bottom: 8,
-                      child: Container(
-                        width: 28,
-                        height: 28,
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
+                    Container(
+                      width: 76,
+                      height: 76,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: color.withOpacity(0.10),
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                          color: color.withOpacity(0.22),
+                          width: 2,
                         ),
-                        child: Icon(
-                          numberIcon,
+                      ),
+                      child: Text(
+                        levelNumber,
+                        style: const TextStyle(
                           color: AppColors.ink,
-                          size: 22,
+                          fontSize: 46,
+                          height: 1,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                    ),
+
+                    const SizedBox(width: 22),
+
+                    Container(
+                      width: 78,
+                      height: 78,
+                      decoration: BoxDecoration(
+                        color: color,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: color.withOpacity(0.45),
+                            blurRadius: 16,
+                            offset: const Offset(0, 7),
+                          ),
+                        ],
+                      ),
+                      child: Center(
+                        child: Container(
+                          width: 56,
+                          height: 56,
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.18),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 48,
+                          ),
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 18),
-              Expanded(
-                child: Text(
-                  AppLocalizer.ageLevelShort(ageBand),
-                  style: const TextStyle(
-                    color: AppColors.ink,
-                    fontSize: 28,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -207,7 +253,8 @@ class _CircleButton extends StatelessWidget {
     return Material(
       color: color,
       shape: const CircleBorder(),
-      elevation: 4,
+      elevation: 5,
+      shadowColor: color.withOpacity(0.35),
       child: InkWell(
         customBorder: const CircleBorder(),
         onTap: onTap,
