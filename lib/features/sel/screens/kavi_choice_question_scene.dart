@@ -9,7 +9,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_dub.dart';
-import 'share_toy_happy_ending_scene.dart';
+import 'share_toy_video_scene.dart';
 
 class KaviChoiceQuestionScene extends StatefulWidget {
   const KaviChoiceQuestionScene({super.key, required this.attempt});
@@ -117,10 +117,6 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   void dispose() {
     SelDub.stopAll();
     _sparkleCtrl.dispose();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
     super.dispose();
   }
 
@@ -176,8 +172,9 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   }
 
   void _goToNext() {
+    // Go directly to the video — skip the peaceful photo happy ending scene.
     Navigator.of(context).pushReplacement(
-      MaterialPageRoute(builder: (_) => ShareToyHappyEndingScene(attempt: widget.attempt)),
+      MaterialPageRoute(builder: (_) => const ShareToyVideoScene()),
     );
   }
 

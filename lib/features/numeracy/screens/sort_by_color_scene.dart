@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/localized_text.dart';
@@ -163,6 +164,12 @@ class _SortByColorSceneState extends State<SortByColorScene>
         _removingIds.remove(item.id);
         _sortedIds.add(item.id);
       });
+      // Play half-way encouragement sound at exactly 3 correct sorts.
+      if (_sortedIds.length == 3) {
+        AudioPlayer()
+          ..play(AssetSource('images/math-func/audio/play-half.wav'))
+          ..onPlayerComplete.first.then((_) => null);
+      }
       if (_sortedIds.length == _allItems.length) {
         setState(() {
           _completed = true;
