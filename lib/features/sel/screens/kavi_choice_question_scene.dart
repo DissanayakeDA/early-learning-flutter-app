@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
@@ -8,6 +7,7 @@ import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_dub.dart';
 import 'share_toy_happy_ending_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class KaviChoiceQuestionScene extends StatefulWidget {
   const KaviChoiceQuestionScene({super.key, required this.attempt});
@@ -138,7 +138,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
                   child: child,
                 );
               },
-              child: SvgPicture.asset(
+              child: AppAssets.svg(
                 'assets/images/math-func/scene2.svg',
                 fit: BoxFit.cover,
               ),
@@ -204,7 +204,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene>
                             borderRadius: BorderRadius.circular(24),
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: SvgPicture.asset(
+                          child: AppAssets.svg(
                             'assets/images/math-func/question2.svg',
                             fit: BoxFit.cover,
                           ),

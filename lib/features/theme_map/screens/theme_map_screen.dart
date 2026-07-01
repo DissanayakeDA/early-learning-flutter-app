@@ -10,6 +10,7 @@ import '../widgets/map_node_widget.dart';
 import '../../../core/models/theme_model.dart';
 import 'theme_intro_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../core/assets/app_assets.dart';
 
 
 final themeListProvider = Provider<List<ThemeModel>>((ref) {
@@ -55,8 +56,8 @@ class _ThemeMapScreenState extends ConsumerState<ThemeMapScreen> {
         children: [
           // 1. Static background layer
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/adventure_map_bg.png',
+            child: Image(image: AppAssets.image(
+              'assets/images/adventure_map_bg.png'),
               fit: BoxFit.cover,
             ),
           ),

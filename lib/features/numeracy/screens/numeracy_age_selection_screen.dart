@@ -13,6 +13,7 @@ import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
 import '../../../core/utils/title_audio.dart';
+import '../../../core/assets/app_assets.dart';
 
 const _kHeaderTitle = LocalizedText('මට්ටම තෝරන්න', ta: 'நிலையைத் தேர்ந்தெடுங்கள்', en: 'Choose Your Level');
 const _kLevel1Title = LocalizedText('පළමු වටය', ta: 'நிலை 1', en: 'Level 1');
@@ -63,7 +64,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   Future<void> _playSelectAgeVoice() async {
     try {
       await _voicePlayer.play(
-        AssetSource('images/math-func/audio/welcome_maths.wav'),
+        AppAssets.audioSource('images/math-func/audio/welcome_maths.wav'),
       );
     } catch (_) {}
   }
@@ -125,8 +126,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/icons/home_page/background.jpeg',
+          Image(image: AppAssets.image(
+            'assets/images/icons/home_page/background.jpeg'),
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
@@ -275,14 +276,14 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
                           child: Center(
                             child: Padding(
                               padding: const EdgeInsets.all(28.0),
-                              child: Image.asset(
-                                'assets/images/icons/activity/lock.png',
+                              child: Image(image: AppAssets.image(
+                                'assets/images/icons/activity/lock.png'),
                                 fit: BoxFit.contain,
                               ),
                             ),
                           ),
                         )
-                      : Image.asset(imageAsset,
+                      : Image(image: AppAssets.image(imageAsset),
                           fit: BoxFit.cover,
                           width: double.infinity,
                           height: double.infinity),
@@ -325,8 +326,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
             child: SizedBox(
               width: 88,
               height: 96,
-              child: Image.asset(
-                'assets/images/math-func/bunny-smile.png',
+              child: Image(image: AppAssets.image(
+                'assets/images/math-func/bunny-smile.png'),
                 fit: BoxFit.contain,
                 errorBuilder: (_, __, ___) => const Center(
                     child: Text('🧸', style: TextStyle(fontSize: 56))),

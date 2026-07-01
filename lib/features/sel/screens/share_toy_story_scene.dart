@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
@@ -9,6 +8,7 @@ import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_dub.dart';
 import 'kavi_choice_question_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ShareToyStoryScene extends StatefulWidget {
   const ShareToyStoryScene({super.key});
@@ -145,7 +145,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
                   child: child,
                 );
               },
-              child: SvgPicture.asset(
+              child: AppAssets.svg(
                 'assets/images/math-func/scene1.svg',
                 fit: BoxFit.cover,
               ),
@@ -212,7 +212,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene>
                             borderRadius: BorderRadius.circular(24),
                           ),
                           clipBehavior: Clip.antiAlias,
-                          child: SvgPicture.asset(
+                          child: AppAssets.svg(
                             'assets/images/math-func/question1.svg',
                             fit: BoxFit.cover,
                           ),

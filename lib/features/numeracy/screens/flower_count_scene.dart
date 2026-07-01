@@ -15,6 +15,7 @@ import '../widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/next_arrow_button.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// This activity's theme color — drives the header pill, content card
 /// border and background tint so each activity reads as a distinct color.
@@ -300,10 +301,10 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                         amplitude: _isAwake[i] ? 0 : 8,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 200),
-                          child: Image.asset(
+                          child: Image(image: AppAssets.image(
                             _isAwake[i]
                                 ? 'assets/images/math-func/flower-awake.jpg'
-                                : 'assets/images/math-func/flower-sleep.png',
+                                : 'assets/images/math-func/flower-sleep.png'),
                             key: ValueKey(_isAwake[i]),
                             width: 84,
                             height: 84,

@@ -54,6 +54,29 @@ class AppLocalizationsTa extends AppLocalizations {
   String get confirmLogout => 'ஆம், வெளியேறு';
 
   @override
+  String get deleteAccount => 'கணக்கை நீக்கு';
+
+  @override
+  String get deleteAccountConfirmTitle => 'கணக்கை நீக்கவா?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'இது உங்கள் கணக்கையும் உங்கள் குழந்தைகளின் அனைத்து சுயவிவரங்களையும் முன்னேற்றத்தையும் நிரந்தரமாக நீக்கிவிடும். இதை மீட்டெடுக்க முடியாது. உறுதிப்படுத்த உங்கள் கடவுச்சொல்லை உள்ளிடவும்.';
+
+  @override
+  String get deleteAccountPasswordHint => 'உங்கள் கடவுச்சொல்';
+
+  @override
+  String get deleteAccountPasswordRequired =>
+      'தயவுசெய்து உங்கள் கடவுச்சொல்லை உள்ளிடவும்.';
+
+  @override
+  String get confirmDeleteAccount => 'நிரந்தரமாக நீக்கு';
+
+  @override
+  String get deleteAccountSuccess => 'உங்கள் கணக்கு நீக்கப்பட்டது.';
+
+  @override
   String get goodHabitsTitle => 'நல்ல பழக்கங்கள்';
 
   @override

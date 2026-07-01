@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'game_motion.dart';
 import 'math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ZoneCard extends StatelessWidget {
   const ZoneCard({
@@ -39,7 +40,7 @@ class ZoneCard extends StatelessWidget {
                 child: HoverFloat(
                   amplitude: 3,
                   duration: const Duration(milliseconds: 2200),
-                  child: Image.asset(iconAsset, fit: BoxFit.contain),
+                  child: Image(image: AppAssets.image(iconAsset), fit: BoxFit.contain),
                 ),
               ),
             ),

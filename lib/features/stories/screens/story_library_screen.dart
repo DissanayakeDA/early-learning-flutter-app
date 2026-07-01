@@ -5,6 +5,7 @@ import '../../good_habits/screens/good_habits_library_screen.dart';
 import '../data/stories_data.dart';
 import '../models/story_model.dart';
 import 'story_book_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 class StoryLibraryScreen extends StatelessWidget {
   const StoryLibraryScreen({super.key});
@@ -238,8 +239,8 @@ class _StoryCoverCard extends StatelessWidget {
 
   Widget _coverImage() {
     if (story.coverImagePath == null) return _placeholder();
-    return Image.asset(
-      story.coverImagePath!,
+    return Image(image: AppAssets.image(
+      story.coverImagePath!),
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => _placeholder(),
     );

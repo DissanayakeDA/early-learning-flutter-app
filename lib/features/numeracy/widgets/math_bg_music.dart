@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Singleton background music player for the math activity environment.
 /// Plays `nature_bg.mp3` on loop at low volume so it sits behind voice-overs
@@ -17,7 +18,7 @@ class MathBgMusic {
     if (_playing) return;
     try {
       await _player.setVolume(0.15);
-      await _player.play(AssetSource('images/math-func/audio/nature_bg.mp3'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/nature_bg.mp3'));
       _playing = true;
     } catch (_) {}
   }

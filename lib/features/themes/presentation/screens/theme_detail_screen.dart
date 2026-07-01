@@ -9,6 +9,7 @@ import 'theme_game_screen.dart';
 import 'games/avurudu_game_resolver.dart';
 import 'fairy_guide.dart';
 import '../widgets/theme_header_bar.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class ThemeDetailScreen extends ConsumerStatefulWidget {
   final ThemeModule module;
@@ -112,8 +113,8 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         children: [
           // Background image
           Positioned.fill(
-            child: Image.asset(
-              widget.module.background ?? 'assets/images/avurudu_map_bg.jpg',
+            child: Image(image: AppAssets.image(
+              widget.module.background ?? 'assets/images/avurudu_map_bg.jpg'),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(color: colors.scaffoldBg);
@@ -207,9 +208,9 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                           ),
                                           Positioned.fill(
                                             child: _getImagePathForActivity(activity.id).isNotEmpty
-                                                ? Image.asset(
+                                                ? Image(image: AppAssets.image(
                                                     _getImagePathForActivity(
-                                                        activity.id),
+                                                        activity.id)),
                                                         fit: BoxFit.cover,
                                                         width: 140,
                                                         height: 140,

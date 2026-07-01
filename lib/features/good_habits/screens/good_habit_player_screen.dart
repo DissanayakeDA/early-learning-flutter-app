@@ -7,6 +7,7 @@ import '../../../core/localization/localized_text.dart';
 import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
 import '../models/good_habit_model.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Which BrightSteps global domain each good habit rolls up into — hygiene/
 /// safety habits to Health & Safety, the rest to PSED (values). Mirrors the
@@ -60,7 +61,7 @@ class _GoodHabitPlayerScreenState extends State<GoodHabitPlayerScreen> {
 
   void _loadVideo() {
     _controller?.dispose();
-    final controller = VideoPlayerController.asset(_habit.videoPath.current);
+    final controller = AppAssets.videoController(_habit.videoPath.current);
     _controller = controller;
     controller
       ..initialize().then((_) {

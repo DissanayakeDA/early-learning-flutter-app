@@ -10,6 +10,7 @@ import 'package:early_learning_flutter_app/features/pre_reading/data/repositorie
 import 'package:early_learning_flutter_app/features/pre_reading/core/recording/voice_record_service.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/activity_video_popup.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 mixin ActivityEvidenceMixin<T extends StatefulWidget> on State<T> {
   Future<void> saveEvidence({
@@ -453,7 +454,7 @@ class _RhythmActivityPageState extends State<RhythmActivityPage> with ActivityEv
         FrostedCard(
           padding: const EdgeInsets.all(14),
           child: Row(children: [
-            Image.asset(ImgAssets.animalsPanda, height: 86, fit: BoxFit.contain),
+            Image(image: AppAssets.image(ImgAssets.animalsPanda), height: 86, fit: BoxFit.contain),
             const SizedBox(width: 12),
             Expanded(child: Text(_rhythmPrompt, textAlign: TextAlign.center, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: AppColors.ink))),
           ]),
@@ -654,9 +655,9 @@ class _SoundPairMemoryCard extends StatelessWidget {
     return FrostedCard(
       padding: const EdgeInsets.all(12),
       child: Row(children: [
-        Expanded(child: Image.asset(first.imageAsset, height: 92, fit: BoxFit.contain)),
+        Expanded(child: Image(image: AppAssets.image(first.imageAsset), height: 92, fit: BoxFit.contain)),
         const Icon(Icons.add_rounded, color: AppColors.ink),
-        Expanded(child: Image.asset(second.imageAsset, height: 92, fit: BoxFit.contain)),
+        Expanded(child: Image(image: AppAssets.image(second.imageAsset), height: 92, fit: BoxFit.contain)),
         const SizedBox(width: 8),
         CircleIconButton(icon: Icons.volume_up_rounded, color: color, onTap: onPlay, size: 48),
         const SizedBox(width: 8),
@@ -678,7 +679,7 @@ class _SoundPairCard extends StatelessWidget {
     return FrostedCard(
       padding: const EdgeInsets.all(10),
       child: Column(children: [
-        SizedBox(height: 130, child: Image.asset(item.imageAsset, fit: BoxFit.contain)),
+        SizedBox(height: 130, child: Image(image: AppAssets.image(item.imageAsset), fit: BoxFit.contain)),
         const SizedBox(height: 8),
         CircleIconButton(icon: Icons.volume_up_rounded, color: color, onTap: onPlay),
       ]),
@@ -857,7 +858,7 @@ class _StoryBuilderActivityPageState extends State<StoryBuilderActivityPage> wit
                   child: Column(children: [
                     CircleAvatar(radius: 24, backgroundColor: widget.module.color, child: Text('${index + 1}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w900))),
                     const SizedBox(height: 8),
-                    Expanded(child: Image.asset(card.imageAsset, width: double.infinity, fit: BoxFit.contain)),
+                    Expanded(child: Image(image: AppAssets.image(card.imageAsset), width: double.infinity, fit: BoxFit.contain)),
                     const SizedBox(height: 4),
                     const Icon(Icons.drag_indicator_rounded, size: 30, color: AppColors.ink),
                   ]),
@@ -1088,7 +1089,7 @@ class _BookExploreActivityPageState extends State<BookExploreActivityPage> with 
         const SizedBox(height: 12),
         FrostedCard(
           child: Stack(children: [
-            Image.asset(pages[1], height: 430, width: double.infinity, fit: BoxFit.contain),
+            Image(image: AppAssets.image(pages[1]), height: 430, width: double.infinity, fit: BoxFit.contain),
             Positioned(left: 16, top: 20, child: _TapZone(label: L.v('පින්තූරය'), color: Colors.green, onTap: () => _findBookPart('picture'))),
             Positioned(right: 16, bottom: 28, child: _TapZone(label: L.v('වචන'), color: Colors.deepPurple, onTap: () => _findBookPart('words'))),
             Positioned(left: 16, bottom: 28, child: _TapZone(label: L.v('පිටු අංකය'), color: Colors.orange, onTap: () => _findBookPart('page_number'))),
@@ -1427,10 +1428,10 @@ class _LetterSearchActivityPageState extends State<LetterSearchActivityPage> wit
             height: 88,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: widget.module.color.withOpacity(.20), borderRadius: BorderRadius.circular(24)),
-            child: Image.asset(target.imageAsset, fit: BoxFit.contain),
+            child: Image(image: AppAssets.image(target.imageAsset), fit: BoxFit.contain),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Image.asset(target.pictureAsset, height: 100, fit: BoxFit.contain)),
+          Expanded(child: Image(image: AppAssets.image(target.pictureAsset), height: 100, fit: BoxFit.contain)),
         ]),
       );
 
@@ -1556,7 +1557,7 @@ class _LetterSearchActivityPageState extends State<LetterSearchActivityPage> wit
               child: Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(color: Colors.white.withOpacity(.94), borderRadius: BorderRadius.circular(24), border: Border.all(color: matchedLetters.contains(letter.letter) ? widget.module.color : Colors.white, width: 4)),
-                child: visible ? Image.asset(letter.imageAsset, fit: BoxFit.contain) : Image.asset(ImgAssets.animalsPanda, fit: BoxFit.contain),
+                child: visible ? Image(image: AppAssets.image(letter.imageAsset), fit: BoxFit.contain) : Image(image: AppAssets.image(ImgAssets.animalsPanda), fit: BoxFit.contain),
               ),
             );
           }),
@@ -1579,7 +1580,7 @@ class _LetterSearchActivityPageState extends State<LetterSearchActivityPage> wit
             padding: const EdgeInsets.all(14),
             color: candidates.isNotEmpty ? widget.module.color.withOpacity(.20) : null,
             child: Column(children: [
-              Image.asset(target.pictureAsset, height: 170, fit: BoxFit.contain),
+              Image(image: AppAssets.image(target.pictureAsset), height: 170, fit: BoxFit.contain),
               const SizedBox(height: 8),
               Text(L.v(target.pictureWordSi), style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.ink)),
             ]),
@@ -1595,7 +1596,7 @@ class _LetterSearchActivityPageState extends State<LetterSearchActivityPage> wit
           mainAxisSpacing: 10,
           children: choices.map((letter) => Draggable<LetterItem>(
             data: letter,
-            feedback: Material(color: Colors.transparent, child: SizedBox(width: 110, height: 110, child: Image.asset(letter.imageAsset, fit: BoxFit.contain))),
+            feedback: Material(color: Colors.transparent, child: SizedBox(width: 110, height: 110, child: Image(image: AppAssets.image(letter.imageAsset), fit: BoxFit.contain))),
             childWhenDragging: Opacity(opacity: .35, child: _SmallLetterCard(letter: letter, color: widget.module.color)),
             child: _SmallLetterCard(letter: letter, color: widget.module.color, onTap: () => _choose(letter)),
           )).toList(),
@@ -1618,7 +1619,7 @@ class _LetterSearchActivityPageState extends State<LetterSearchActivityPage> wit
             child: Container(
               decoration: BoxDecoration(color: Colors.white.withOpacity(.94), borderRadius: BorderRadius.circular(28), border: Border.all(color: widget.module.color.withOpacity(.6), width: 3), boxShadow: [BoxShadow(color: Colors.black.withOpacity(.08), blurRadius: 12, offset: const Offset(0, 6))]),
               child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Expanded(child: Image.asset(letter.imageAsset, fit: BoxFit.contain)),
+                Expanded(child: Image(image: AppAssets.image(letter.imageAsset), fit: BoxFit.contain)),
                 const SizedBox(height: 4),
                 Text(letter.letter, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 30, color: widget.module.color)),
               ]),
@@ -1643,7 +1644,7 @@ class _SmallLetterCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(color: Colors.white.withOpacity(.94), borderRadius: BorderRadius.circular(24), border: Border.all(color: color.withOpacity(.55), width: 3)),
-        child: Image.asset(letter.imageAsset, fit: BoxFit.contain),
+        child: Image(image: AppAssets.image(letter.imageAsset), fit: BoxFit.contain),
       ),
     );
   }
@@ -1695,7 +1696,7 @@ class _MyNameActivityPageState extends State<MyNameActivityPage> with ActivityEv
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(color: Colors.white.withOpacity(.93), borderRadius: BorderRadius.circular(34), border: Border.all(color: widget.module.color, width: 4)),
           child: Column(children: [
-            Image.asset(ImgAssets.screensMyName, height: 120, fit: BoxFit.contain),
+            Image(image: AppAssets.image(ImgAssets.screensMyName), height: 120, fit: BoxFit.contain),
             Text(childName, textAlign: TextAlign.center, style: Theme.of(context).textTheme.displaySmall?.copyWith(fontWeight: FontWeight.w900, color: widget.module.color)),
             const SizedBox(height: 8),
             Text(List.generate(stickerCount, (_) => '⭐').join(' '), style: const TextStyle(fontSize: 28)),

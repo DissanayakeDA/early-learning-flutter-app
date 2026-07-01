@@ -139,7 +139,14 @@ class AuthService {
       return result;
     }
     final body = {'email': email.trim(), 'password': password};
-    final json = await _post('/auth/login', body);
+    final Map<String, dynamic> json;
+    try {
+      json = await _post('/auth/login', body);
+    } on EmailNotConfirmedException catch (e) {
+      // _post can't see the submitted email; attach it so the UI can route to
+      // the confirm-code screen and prefill / resend.
+      throw EmailNotConfirmedException(email.trim(), e.message);
+    }
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
     await _cacheAccountEmail(result.user.email);
@@ -163,8 +170,10 @@ class AuthService {
 
   /// POST /auth/register-parent
   ///
-  /// Creates the parent account together with their first child profile, which
-  /// the backend does atomically.
+  /// Creates the parent account (in Cognito) together with their first child
+  /// profile and signs straight in — the account is created already verified, so
+  /// there is no email-confirmation step. Persists the returned session like
+  /// [login].
   Future<AuthResult> registerParent({
     required String parentName,
     required String email,
@@ -204,6 +213,46 @@ class AuthService {
     return result;
   }
 
+  /// POST /auth/confirm — verify the emailed code and sign in. Returns the live
+  /// session (token persisted) just like [login].
+  Future<AuthResult> confirmRegistration({
+    required String email,
+    required String code,
+  }) async {
+    final json = await _post(
+      '/auth/confirm',
+      {'email': email.trim(), 'code': code.trim()},
+    );
+    final result = AuthResult.fromJson(json);
+    await _saveToken(result.accessToken);
+    await _cacheAccountEmail(result.user.email);
+    await _seedActiveChild(result.user);
+    return result;
+  }
+
+  /// POST /auth/resend-code — re-send the sign-up verification code.
+  Future<void> resendCode(String email) async {
+    await _post('/auth/resend-code', {'email': email.trim()});
+  }
+
+  /// POST /auth/forgot-password — ask Cognito to email a reset code.
+  Future<void> forgotPassword(String email) async {
+    await _post('/auth/forgot-password', {'email': email.trim()});
+  }
+
+  /// POST /auth/reset-password — complete the reset with the emailed code.
+  Future<void> resetPassword({
+    required String email,
+    required String code,
+    required String newPassword,
+  }) async {
+    await _post('/auth/reset-password', {
+      'email': email.trim(),
+      'code': code.trim(),
+      'newPassword': newPassword,
+    });
+  }
+
   /// Verifies the account login [password] against the server **without**
   /// touching the saved session token. Used by the screen-time lock's
   /// "forgot PIN" recovery so confirming identity does not disrupt the current
@@ -219,6 +268,20 @@ class AuthService {
     } on AuthException {
       return false;
     }
+  }
+
+  /// DELETE /auth/me — permanently delete the signed-in account. Requires the
+  /// account [password] for re-confirmation; on success the local session is
+  /// cleared since the account (and its token) no longer exists.
+  Future<void> deleteAccount(String password) async {
+    final token = await readToken();
+    // The demo session has no server-side account — just drop it locally.
+    if (token == _demoToken) {
+      await logout();
+      return;
+    }
+    await _send('DELETE', '/auth/me', body: {'password': password});
+    await logout();
   }
 
   /// GET /auth/me — used to validate a stored token on app start.
@@ -526,7 +589,18 @@ class AuthService {
       return decoded;
     }
 
-    throw AuthException(_extractMessage(decoded, response.statusCode));
+    throw _errorFor(decoded, response.statusCode);
+  }
+
+  /// Builds the right exception from an error body, special-casing the
+  /// `EMAIL_NOT_CONFIRMED` code the login endpoint returns so callers can route
+  /// to the confirm-code screen. (Email is filled in by [login].)
+  AuthException _errorFor(Map<String, dynamic> json, int status) {
+    final message = _extractMessage(json, status);
+    if (json['code'] == 'EMAIL_NOT_CONFIRMED') {
+      return EmailNotConfirmedException('', message);
+    }
+    return AuthException(message);
   }
 
   /// NestJS errors come back as `{ message: string | string[] }`.

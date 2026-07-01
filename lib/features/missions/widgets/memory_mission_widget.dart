@@ -7,6 +7,7 @@ import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
 import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 class _CardPair {
   final String emoji;
@@ -51,7 +52,7 @@ class _MemoryMissionWidgetState extends ConsumerState<MemoryMissionWidget>
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) _sfxPlayer.play(AssetSource(_audioPromptPath));
+      if (mounted) _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath));
     });
   }
 
@@ -171,7 +172,7 @@ class _MemoryMissionWidgetState extends ConsumerState<MemoryMissionWidget>
     setState(() {
       _isFlipped[index] = true;
     });
-    _sfxPlayer.play(AssetSource('audio/pop.mp3'));
+    _sfxPlayer.play(AppAssets.audioSource('audio/pop.mp3'));
 
     if (_firstFlippedIndex == null) {
       _firstFlippedIndex = index;
@@ -191,7 +192,7 @@ class _MemoryMissionWidgetState extends ConsumerState<MemoryMissionWidget>
             _isMatched[second] = true;
             _matchedCount++;
           });
-          _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+          _sfxPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
           final progress = _matchedCount / (_pairs.length / 2);
           widget.onProgress(progress);
 
@@ -230,7 +231,7 @@ class _MemoryMissionWidgetState extends ConsumerState<MemoryMissionWidget>
               _firstFlippedIndex = null;
               _secondFlippedIndex = null;
             });
-            _sfxPlayer.play(AssetSource('audio/wrong.mp3'));
+            _sfxPlayer.play(AppAssets.audioSource('audio/wrong.mp3'));
             widget.onError?.call();
           }
         });
@@ -290,7 +291,7 @@ class _MemoryMissionWidgetState extends ConsumerState<MemoryMissionWidget>
           MissionInstructionCard(
             themeId: widget.mission.themeId,
             text: _instructionText,
-            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            onPlayAudio: () => _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath)),
           ),
 
           // Progress indicator

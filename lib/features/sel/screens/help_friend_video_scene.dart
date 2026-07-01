@@ -10,6 +10,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class HelpFriendVideoScene extends StatefulWidget {
   const HelpFriendVideoScene({super.key});
@@ -43,7 +44,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
         : AppLanguageScope.code == 'ta'
             ? 'assets/images/math-func/videos/tamil/help.mp4'
             : 'assets/images/math-func/videos/help.mp4';
-    _controller = VideoPlayerController.asset(videoPath)
+    _controller = AppAssets.videoController(videoPath)
           ..initialize().then((_) {
             // Ensure the first frame is shown after the video is initialized
             setState(() {});

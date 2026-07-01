@@ -10,6 +10,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class SorryVideoScene extends StatefulWidget {
   const SorryVideoScene({super.key});
@@ -43,7 +44,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
         : AppLanguageScope.code == 'ta'
             ? 'assets/images/math-func/videos/tamil/sorry.mp4'
             : 'assets/images/math-func/videos/sorry.mp4';
-    _controller = VideoPlayerController.asset(videoPath)
+    _controller = AppAssets.videoController(videoPath)
           ..initialize().then((_) {
             // Ensure the first frame is shown after the video is initialized
             setState(() {});

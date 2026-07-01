@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/localization/language_controller.dart';
 import '../theme_map/screens/theme_map_screen.dart';
 import '../themes/presentation/screens/theme_list_screen.dart';
+import '../../core/assets/app_assets.dart';
 
 class AdventureMenuScreen extends ConsumerWidget {
   const AdventureMenuScreen({super.key});
@@ -109,8 +110,8 @@ class AdventureMenuScreen extends ConsumerWidget {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/background/main_bg.jpg',
+            child: Image(image: AppAssets.image(
+              'assets/images/background/main_bg.jpg'),
               fit: BoxFit.cover,
             ),
           ),
@@ -198,8 +199,8 @@ class _MenuCard extends StatelessWidget {
               bottom: -30,
               child: Opacity(
                 opacity: 0.15,
-                child: Image.asset(
-                  imagePath,
+                child: Image(image: AppAssets.image(
+                  imagePath),
                   width: 250,
                   height: 250,
                   fit: BoxFit.contain,
@@ -274,8 +275,8 @@ class _MenuCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: Image.asset(
-                      imagePath,
+                    child: Image(image: AppAssets.image(
+                      imagePath),
                       fit: BoxFit.contain,
                     ),
                   ),

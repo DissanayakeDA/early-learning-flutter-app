@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../auth/presentation/widgets/kid_button.dart';
 import '../../core/localization/tr.dart';
+import '../../core/assets/app_assets.dart';
 
 /// First-run intro for BrightSteps. Three playful, Sinhala-first pages, each a
 /// framed hero illustration on a soft gradient backdrop with the Sinhala copy
@@ -257,8 +257,8 @@ class _Hero extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(page.artPadding),
         child: page.isSvg
-            ? SvgPicture.asset(page.asset, fit: page.fit)
-            : Image.asset(page.asset, fit: page.fit),
+            ? AppAssets.svg(page.asset, fit: page.fit)
+            : Image(image: AppAssets.image(page.asset), fit: page.fit),
       ),
     );
   }

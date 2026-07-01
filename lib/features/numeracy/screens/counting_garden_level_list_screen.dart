@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/game_background.dart';
 
 import 'count_mango_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class CountingGardenLevelListScreen extends StatefulWidget {
   const CountingGardenLevelListScreen({super.key});
@@ -266,9 +267,9 @@ class _GiftBox extends StatelessWidget {
     return Container(
       width: 120,
       height: 120,
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         image: DecorationImage(
-          image: AssetImage('assets/images/math-func/gift.png'),
+          image: AppAssets.image('assets/images/math-func/gift.png'),
         ),
       ),
     );

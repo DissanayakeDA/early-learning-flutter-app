@@ -7,6 +7,7 @@ import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class EidIftarGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -438,8 +439,8 @@ class _EidIftarGameState extends State<EidIftarGame>
                       ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
                     }
                   },
-                  child: Image.asset(
-                    'assets/images/items_and_objects/fairy_guide.png',
+                  child: Image(image: AppAssets.image(
+                    'assets/images/items_and_objects/fairy_guide.png'),
                     height: 58,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) =>

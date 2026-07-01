@@ -6,6 +6,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class VesakSizeGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -161,7 +162,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
                     children: [
                       GestureDetector(
                         onTap: () => ThemeSounds.play('audio/themes/vesak_size_prompt.mp3'),
-                        child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                             height: 65,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Text('🧚',

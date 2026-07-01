@@ -7,6 +7,7 @@ import '../../core/localization/app_localizer.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_video_popup.dart';
+import '../../../../core/assets/app_assets.dart';
 
 /// Shared frame for every activity, styled like the supplied reference mockups
 /// (Sinhala title banner + panda at top, playful body, flower borders feel).
@@ -64,8 +65,8 @@ class _ActivityScaffoldState extends State<ActivityScaffold> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              Assets.uiBackground,
+            child: Image(image: AppAssets.image(
+              Assets.uiBackground),
               fit: BoxFit.cover,
             ),
           ),

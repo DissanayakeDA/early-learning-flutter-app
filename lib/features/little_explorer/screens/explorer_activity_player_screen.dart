@@ -13,6 +13,7 @@ import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'animal_exploration_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
 
@@ -327,7 +328,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset(widget.videoPath);
+    _controller = AppAssets.videoController(widget.videoPath);
     _initFuture = _controller.initialize().then((_) {
       _controller.addListener(_onUpdate);
       if (AppLanguageScope.code != 'si') {
@@ -356,7 +357,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
       ));
       final relativePath =
           path.startsWith('assets/') ? path.replaceFirst('assets/', '') : path;
-      await _voiceOverPlayer!.play(AssetSource(relativePath));
+      await _voiceOverPlayer!.play(AppAssets.audioSource(relativePath));
     } catch (_) {}
   }
 
@@ -689,7 +690,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
 
             final questionImage = q['questionImageAsset'] as String?;
             final questionImageWidget = questionImage != null
-                ? Image.asset(questionImage, width: 140, height: 140, fit: BoxFit.contain)
+                ? Image(image: AppAssets.image(questionImage), width: 140, height: 140, fit: BoxFit.contain)
                 : null;
 
             final quizContent = compact
@@ -856,7 +857,7 @@ class _QuizAnswerCard extends StatelessWidget {
                   ),
                 ),
               imageAsset != null
-                  ? Image.asset(imageAsset!, width: 110, height: 110, fit: BoxFit.contain)
+                  ? Image(image: AppAssets.image(imageAsset!), width: 110, height: 110, fit: BoxFit.contain)
                   : Text(emoji, style: const TextStyle(fontSize: 56)),
               const SizedBox(height: 6),
               Text(
@@ -923,7 +924,7 @@ class _QuizCompactAnswerButton extends StatelessWidget {
       child: Row(
         children: [
           if (imageAsset != null)
-            Image.asset(imageAsset!, width: 56, height: 56, fit: BoxFit.contain)
+            Image(image: AppAssets.image(imageAsset!), width: 56, height: 56, fit: BoxFit.contain)
           else
             Text(emoji, style: const TextStyle(fontSize: 40)),
           const SizedBox(width: 10),
@@ -1232,8 +1233,8 @@ class _ExplorerMascotBarState extends State<_ExplorerMascotBar>
                 ],
               ),
               child: ClipOval(
-                child: Image.asset(
-                  'assets/images/math-func/bunny-smile.png',
+                child: Image(image: AppAssets.image(
+                  'assets/images/math-func/bunny-smile.png'),
                   width: 52,
                   height: 52,
                   fit: BoxFit.contain,
@@ -1387,7 +1388,7 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 240),
                           child: object['imageAsset'] != null
-                              ? Image.asset(object['imageAsset'], key: ValueKey(object['name']), width: 60, height: 60, fit: BoxFit.contain)
+                              ? Image(image: AppAssets.image(object['imageAsset']), key: ValueKey(object['name']), width: 60, height: 60, fit: BoxFit.contain)
                               : Text(
                                   object['emoji'] ?? '',
                                   key: ValueKey(object['name']),
@@ -1434,7 +1435,7 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   object['imageAsset'] != null
-                      ? Image.asset(object['imageAsset'], width: 90, height: 90, fit: BoxFit.contain)
+                      ? Image(image: AppAssets.image(object['imageAsset']), width: 90, height: 90, fit: BoxFit.contain)
                       : Text(object['emoji'] ?? '', style: const TextStyle(fontSize: 78)),
                   const SizedBox(height: 10),
                   Text(
@@ -1699,7 +1700,7 @@ class _SortingActivityState extends State<_SortingActivity> {
                 children: [
                   Flexible(
                     child: category['iconAsset'] != null
-                        ? Image.asset(category['iconAsset'], fit: BoxFit.contain)
+                        ? Image(image: AppAssets.image(category['iconAsset']), fit: BoxFit.contain)
                         : Text(category['icon'] ?? '', style: const TextStyle(fontSize: 50)),
                   ),
                   Padding(
@@ -2438,7 +2439,7 @@ class _ObjectCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           item['imageAsset'] != null
-              ? Image.asset(item['imageAsset'], width: 140, height: 140, fit: BoxFit.contain)
+              ? Image(image: AppAssets.image(item['imageAsset']), width: 140, height: 140, fit: BoxFit.contain)
               : Text(item['emoji'] ?? '', style: const TextStyle(fontSize: 80)),
           const SizedBox(height: 4),
           Padding(
@@ -2723,8 +2724,8 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
                         style: TextStyle(fontSize: 42),
                       ),
                       const SizedBox(height: 8),
-                      Image.asset(
-                        'assets/images/baby_proud.png',
+                      Image(image: AppAssets.image(
+                        'assets/images/baby_proud.png'),
                         width: 100,
                         height: 100,
                         fit: BoxFit.contain,
@@ -2938,7 +2939,7 @@ class _ExplorerAudio {
     if (rel == null) return;
     try {
       await _itemPlayer.stop();
-      await _itemPlayer.play(AssetSource(rel));
+      await _itemPlayer.play(AppAssets.audioSource(rel));
       if (waitForComplete) {
         await _itemPlayer.onPlayerComplete.first;
       }
@@ -3001,10 +3002,10 @@ class _ExplorerAudio {
           ? assetPath.replaceFirst('assets/', '')
           : assetPath;
       if (waitForComplete) {
-        await _player.play(AssetSource(relativePath));
+        await _player.play(AppAssets.audioSource(relativePath));
         await _player.onPlayerComplete.first;
       } else {
-        await _player.play(AssetSource(relativePath));
+        await _player.play(AppAssets.audioSource(relativePath));
       }
     } catch (_) {}
   }

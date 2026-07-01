@@ -13,6 +13,7 @@ import '../widgets/next_arrow_button.dart';
 import 'match_number_basket_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFFEF7B45);
 
@@ -359,8 +360,8 @@ class _InteractiveMangoState extends State<_InteractiveMango>
             HoverFloat(
               delay: widget.hoverDelay,
               amplitude: widget.isTapped ? 0 : 4,
-              child: Image.asset(
-                'assets/images/math-func/mango.png',
+              child: Image(image: AppAssets.image(
+                'assets/images/math-func/mango.png'),
                 width: 80,
                 height: 80,
                 fit: BoxFit.contain,

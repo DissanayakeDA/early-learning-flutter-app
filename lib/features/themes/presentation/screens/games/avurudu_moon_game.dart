@@ -9,6 +9,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class AvuruduMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -36,7 +37,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
       final actualPath = resolvedPath == 'audio/themes/avurudu_moon_wrong.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
-      await _audioPlayer.play(AssetSource(actualPath));
+      await _audioPlayer.play(AppAssets.audioSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -692,8 +693,8 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                           children: [
                             // Brain mascot
                             // Brain mascot
-                            Image.asset(
-                              'assets/images/items_and_objects/fairy_guide.png',
+                            Image(image: AppAssets.image(
+                              'assets/images/items_and_objects/fairy_guide.png'),
                               height: 72,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => const Text('🧚',

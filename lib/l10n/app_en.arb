@@ -16,6 +16,13 @@
   "logoutConfirmBody": "You'll need to sign in again.",
   "cancel": "No",
   "confirmLogout": "Yes, log out",
+  "deleteAccount": "Delete account",
+  "deleteAccountConfirmTitle": "Delete account?",
+  "deleteAccountConfirmBody": "This permanently deletes your account along with all of your children's profiles and progress. This cannot be undone. Enter your password to confirm.",
+  "deleteAccountPasswordHint": "Your password",
+  "deleteAccountPasswordRequired": "Please enter your password.",
+  "confirmDeleteAccount": "Delete forever",
+  "deleteAccountSuccess": "Your account has been deleted.",
 
   "goodHabitsTitle": "Good Habits",
   "lessonsCount": "{count} lessons",

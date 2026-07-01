@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../../core/localization/localized_text.dart';
 import 'math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const _kLoadingMessage = LocalizedText(
   'සූදානම් වෙමින්... 🎈',
@@ -83,11 +83,11 @@ class _MathLoadingScreenState extends State<MathLoadingScreen>
                 child: SizedBox(
                   width: 160,
                   height: 160,
-                  child: Lottie.asset(
+                  child: AppAssets.lottie(
                     'assets/lottie/bunny_eating.json',
                     fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Image.asset(
-                      'assets/images/math-func/bunny-smile.png',
+                    errorBuilder: (_, __, ___) => Image(image: AppAssets.image(
+                      'assets/images/math-func/bunny-smile.png'),
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => const Text(
                         '🧸',

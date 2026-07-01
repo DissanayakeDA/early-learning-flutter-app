@@ -16,6 +16,13 @@
   "logoutConfirmBody": "ඔබට නැවත පිවිසීමට අවශ්‍ය වනු ඇත.",
   "cancel": "නැහැ",
   "confirmLogout": "ඔව්, ඉවත් වෙන්න",
+  "deleteAccount": "ගිණුම මකන්න",
+  "deleteAccountConfirmTitle": "ගිණුම මකන්නද?",
+  "deleteAccountConfirmBody": "මෙය ඔබගේ ගිණුම සහ ඔබගේ දරුවන්ගේ සියලුම පැතිකඩ හා ප්‍රගතිය ස්ථිරවම මකා දමයි. මෙය නැවත ලබා ගත නොහැක. තහවුරු කිරීමට ඔබගේ මුරපදය ඇතුළත් කරන්න.",
+  "deleteAccountPasswordHint": "ඔබගේ මුරපදය",
+  "deleteAccountPasswordRequired": "කරුණාකර ඔබගේ මුරපදය ඇතුළත් කරන්න.",
+  "confirmDeleteAccount": "ස්ථිරවම මකන්න",
+  "deleteAccountSuccess": "ඔබගේ ගිණුම මකා දමා ඇත.",
 
   "goodHabitsTitle": "හොඳ පුරුදු",
   "lessonsCount": "පාඩම් {count}",

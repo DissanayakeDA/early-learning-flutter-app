@@ -8,6 +8,7 @@ import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
 import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 class HiddenItem {
   final String id;
@@ -57,7 +58,7 @@ class _FindingMissionWidgetState extends ConsumerState<FindingMissionWidget> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 400), () {
-      if (mounted) _sfxPlayer.play(AssetSource(_audioPromptPath));
+      if (mounted) _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath));
     });
   }
 
@@ -136,7 +137,7 @@ class _FindingMissionWidgetState extends ConsumerState<FindingMissionWidget> {
   void _handleTap(int index) {
     if (_items[index].isFound) return;
 
-    _sfxPlayer.play(AssetSource('audio/pop.mp3'));
+    _sfxPlayer.play(AppAssets.audioSource('audio/pop.mp3'));
     setState(() {
       _items[index].isFound = true;
     });
@@ -156,7 +157,7 @@ class _FindingMissionWidgetState extends ConsumerState<FindingMissionWidget> {
       if (isHome) {
         widget.playFairyAudio?.call('audio/fairy_find_home_end.mp3');
       } else {
-        _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+        _sfxPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
       }
 
       Future.delayed(Duration(milliseconds: isHome ? 3000 : 1000), () {
@@ -277,7 +278,7 @@ class _FindingMissionWidgetState extends ConsumerState<FindingMissionWidget> {
             child: MissionInstructionCard(
               themeId: widget.mission.themeId,
               text: _instructionText,
-              onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+              onPlayAudio: () => _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath)),
             ),
           ),
 

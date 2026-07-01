@@ -8,6 +8,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ShareToyVideoScene extends StatefulWidget {
   const ShareToyVideoScene({super.key});
@@ -33,7 +34,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene>
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 800));
     _controller =
-        VideoPlayerController.asset('assets/images/math-func/feelings.mp4')
+        AppAssets.videoController('assets/images/math-func/feelings.mp4')
           ..initialize().then((_) {
             // Ensure the first frame is shown after the video is initialized
             setState(() {});

@@ -7,6 +7,7 @@ import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../widgets/app_background.dart';
 import 'home_meadow_screen.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class AgeLevelScreen extends StatelessWidget {
   const AgeLevelScreen({super.key});
@@ -23,8 +24,8 @@ class AgeLevelScreen extends StatelessWidget {
               children: [
                 const _TopButtons(),
                 const SizedBox(height: 12),
-                Image.asset(
-                  Assets.panda,
+                Image(image: AppAssets.image(
+                  Assets.panda),
                   height: 112,
                 ),
                 const SizedBox(height: 10),

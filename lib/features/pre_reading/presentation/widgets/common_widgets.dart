@@ -1,6 +1,7 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class AppColors {
   static const sky = Color(0xFF6EC6FF);
@@ -45,8 +46,8 @@ class GradientScaffold extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            ImgAssets.backgroundAppBackground,
+          Image(image: AppAssets.image(
+            ImgAssets.backgroundAppBackground),
             fit: BoxFit.cover,
             alignment: Alignment.center,
           ),
@@ -195,7 +196,7 @@ class MascotHeader extends StatelessWidget {
       padding: const EdgeInsets.all(14),
       child: Row(
         children: [
-          Hero(tag: 'mascot', child: Image.asset(asset, width: 78, height: 78, fit: BoxFit.contain)),
+          Hero(tag: 'mascot', child: Image(image: AppAssets.image(asset), width: 78, height: 78, fit: BoxFit.contain)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -271,7 +272,7 @@ class ImageCard extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Expanded(child: Image.asset(asset, fit: BoxFit.contain, errorBuilder: (_, __, ___) => Icon(Icons.image_rounded, size: 62, color: accent))),
+            Expanded(child: Image(image: AppAssets.image(asset), fit: BoxFit.contain, errorBuilder: (_, __, ___) => Icon(Icons.image_rounded, size: 62, color: accent))),
             if (showLabel) ...[
               const SizedBox(height: 6),
               Text(label, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: AppColors.ink)),

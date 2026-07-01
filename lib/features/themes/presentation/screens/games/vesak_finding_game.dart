@@ -8,6 +8,7 @@ import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'dart:math';
+import '../../../../../core/assets/app_assets.dart';
 
 class HiddenItem {
   final String emoji;
@@ -44,7 +45,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await _audioPlayer.play(AssetSource(path));
+      await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -164,7 +165,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
                     children: [
                       GestureDetector(
                         onTap: () => _playAudio('audio/themes/vesak_finding_prompt.mp3'),
-                        child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                             height: 65,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Text('🧚',

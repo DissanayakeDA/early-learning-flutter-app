@@ -11,6 +11,7 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFFE8A735);
 
@@ -363,8 +364,8 @@ class _AnimatedBasketState extends State<_AnimatedBasket>
               clipBehavior: Clip.none,
               alignment: Alignment.center,
               children: [
-                Image.asset(
-                  'assets/images/math-func/basket.png',
+                Image(image: AppAssets.image(
+                  'assets/images/math-func/basket.png'),
                   width: basketW,
                   height: basketW * 0.7,
                   fit: BoxFit.contain,
@@ -396,8 +397,8 @@ class _AnimatedBasketState extends State<_AnimatedBasket>
                 spacing: -bananaSz * 0.25,
                 runSpacing: -bananaSz * 0.1,
                 children: List.generate(widget.bananaCount, (index) {
-                  return Image.asset(
-                    'assets/images/math-func/banana.png',
+                  return Image(image: AppAssets.image(
+                    'assets/images/math-func/banana.png'),
                     width: bananaSz,
                     height: bananaSz,
                     errorBuilder: (_, __, ___) =>

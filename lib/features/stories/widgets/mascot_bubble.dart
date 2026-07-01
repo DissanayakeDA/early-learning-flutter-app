@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// A cute panda mascot face paired with a speech-bubble message —
 /// used to give children friendly hints and encouragement.
@@ -82,8 +83,8 @@ class _MascotFace extends StatelessWidget {
       ),
       child: ClipOval(
         child: imagePath != null
-            ? Image.asset(
-                imagePath!,
+            ? Image(image: AppAssets.image(
+                imagePath!),
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => _PandaFallback(size: size),
               )

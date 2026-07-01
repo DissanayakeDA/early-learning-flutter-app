@@ -10,6 +10,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class VideoQuestionAnswer {
   const VideoQuestionAnswer({
@@ -98,7 +99,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         : _isTamil
             ? widget.videoAsset.replaceFirst('videos/', 'videos/tamil/')
             : widget.videoAsset;
-    _controller = VideoPlayerController.asset(resolvedVideo)
+    _controller = AppAssets.videoController(resolvedVideo)
       ..initialize().then((_) {
         // Ensure the first frame is shown after the video is initialized
         setState(() {});

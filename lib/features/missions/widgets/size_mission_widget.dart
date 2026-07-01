@@ -7,6 +7,7 @@ import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
 import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 class _SizeItem {
   final String emoji;
@@ -64,7 +65,7 @@ class _SizeMissionWidgetState extends ConsumerState<SizeMissionWidget>
     _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
     Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) _sfxPlayer.play(AssetSource(_audioPromptPath));
+      if (mounted) _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath));
     });
   }
 
@@ -126,14 +127,14 @@ class _SizeMissionWidgetState extends ConsumerState<SizeMissionWidget>
         _dropZones[dropZone] = sizeLabel;
         _remainingDraggables.remove(sizeLabel);
       });
-      _sfxPlayer.play(AssetSource('audio/pop.mp3'));
+      _sfxPlayer.play(AppAssets.audioSource('audio/pop.mp3'));
 
       final placedCount = _dropZones.values.where((v) => v != null).length;
       widget.onProgress(placedCount / 3);
 
       if (placedCount == 3) {
         _successCtrl.forward();
-        _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+        _sfxPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
         Future.delayed(const Duration(milliseconds: 1500), () {
           if (!mounted) return;
           showDialog(
@@ -156,7 +157,7 @@ class _SizeMissionWidgetState extends ConsumerState<SizeMissionWidget>
         });
       }
     } else {
-      _sfxPlayer.play(AssetSource('audio/wrong.mp3'));
+      _sfxPlayer.play(AppAssets.audioSource('audio/wrong.mp3'));
       widget.onError?.call();
     }
   }
@@ -219,7 +220,7 @@ class _SizeMissionWidgetState extends ConsumerState<SizeMissionWidget>
           MissionInstructionCard(
             themeId: widget.mission.themeId,
             text: _instructionText,
-            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            onPlayAudio: () => _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath)),
           ),
 
           if (isCompleted)
@@ -364,7 +365,7 @@ class _SizeMissionWidgetState extends ConsumerState<SizeMissionWidget>
                       return Draggable<String>(
                         data: sizeKey,
                         onDraggableCanceled: (_, __) =>
-                            _sfxPlayer.play(AssetSource('audio/wrong.mp3')),
+                            _sfxPlayer.play(AppAssets.audioSource('audio/wrong.mp3')),
                         feedback: Material(
                           color: Colors.transparent,
                           child: Text(item.emoji, style: TextStyle(fontSize: item.fontSize + 20)),

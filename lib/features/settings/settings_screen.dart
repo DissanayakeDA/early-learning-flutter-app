@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/localization/language_controller.dart';
 import '../../l10n/app_localizations.dart';
+import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/kid_button.dart';
@@ -23,6 +24,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   late final AuthService _authService = widget.authService ?? AuthService();
 
   bool _loggingOut = false;
+  bool _deletingAccount = false;
 
   Future<void> _confirmLogout() async {
     final l10n = AppLocalizations.of(context)!;
@@ -78,6 +80,42 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     // Drop the whole navigation stack and hand back to the gate, which re-checks
     // the (now-cleared) session and lands on the login screen.
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const AuthGate()),
+      (route) => false,
+    );
+  }
+
+  /// Collect the account password, then permanently delete the account. The
+  /// dialog gates intent for this irreversible action; the server re-verifies
+  /// the password and cascades the deletion to the children's data.
+  Future<void> _confirmDeleteAccount() async {
+    final password = await showDialog<String>(
+      context: context,
+      builder: (_) => const _DeleteAccountDialog(),
+    );
+
+    if (password == null || !mounted) return;
+
+    setState(() => _deletingAccount = true);
+    try {
+      await _authService.deleteAccount(password);
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() => _deletingAccount = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(e.message)),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+    final l10n = AppLocalizations.of(context)!;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(l10n.deleteAccountSuccess)),
+    );
+    // The account (and its token) is gone — hand back to the gate, which lands
+    // on the login screen.
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const AuthGate()),
       (route) => false,
@@ -189,9 +227,147 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               colors: const [Color(0xFFFF6B6B), Color(0xFFD9480F)],
               onPressed: _loggingOut ? null : _confirmLogout,
             ),
+            const SizedBox(height: 16),
+            // Deliberately de-emphasised relative to log out: a rare,
+            // irreversible action that shouldn't compete for the eye.
+            Center(
+              child: TextButton.icon(
+                onPressed: (_deletingAccount || _loggingOut)
+                    ? null
+                    : _confirmDeleteAccount,
+                icon: _deletingAccount
+                    ? const SizedBox(
+                        width: 18,
+                        height: 18,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Color(0xFFD9480F),
+                        ),
+                      )
+                    : const Icon(Icons.delete_forever_rounded,
+                        color: Color(0xFFD9480F)),
+                label: Text(
+                  l10n.deleteAccount,
+                  style: const TextStyle(
+                    color: Color(0xFFD9480F),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ),
           ],
         ),
       ),
+    );
+  }
+}
+
+// ─── Delete-account confirmation dialog ─────────────────────────────────────
+
+/// Confirms the irreversible account deletion and collects the account
+/// password. Pops with the entered password when confirmed, or null on cancel.
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  final _passwordController = TextEditingController();
+  bool _obscure = true;
+  String? _error;
+
+  @override
+  void dispose() {
+    _passwordController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    final l10n = AppLocalizations.of(context)!;
+    final password = _passwordController.text;
+    if (password.isEmpty) {
+      setState(() => _error = l10n.deleteAccountPasswordRequired);
+      return;
+    }
+    Navigator.of(context).pop(password);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return AlertDialog(
+      backgroundColor: const Color(0xFFFFF8E8),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      title: Text(
+        l10n.deleteAccountConfirmTitle,
+        style: const TextStyle(
+          color: Color(0xFFD9480F),
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.deleteAccountConfirmBody,
+            style: const TextStyle(
+              color: Color(0xFF1A6B57),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _passwordController,
+            obscureText: _obscure,
+            autofocus: true,
+            onSubmitted: (_) => _submit(),
+            decoration: InputDecoration(
+              hintText: l10n.deleteAccountPasswordHint,
+              errorText: _error,
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: BorderSide.none,
+              ),
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscure
+                      ? Icons.visibility_rounded
+                      : Icons.visibility_off_rounded,
+                  color: const Color(0xFF1A6B57),
+                ),
+                onPressed: () => setState(() => _obscure = !_obscure),
+              ),
+            ),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(
+            l10n.cancel,
+            style: const TextStyle(
+              color: Color(0xFF0D5C49),
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+        TextButton(
+          onPressed: _submit,
+          child: Text(
+            l10n.confirmDeleteAccount,
+            style: const TextStyle(
+              color: Color(0xFFD9480F),
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:early_learning_flutter_app/features/pre_reading/core/audio/audio
 import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/activity_launcher.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class ModuleScreen extends StatelessWidget {
   const ModuleScreen({super.key, required this.module, required this.level});
@@ -122,7 +123,7 @@ class _ActivityCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            Expanded(child: Container(width: double.infinity, color: accent.withOpacity(.16), child: Padding(padding: const EdgeInsets.all(10), child: Image.asset(mascot, fit: BoxFit.contain)))),
+            Expanded(child: Container(width: double.infinity, color: accent.withOpacity(.16), child: Padding(padding: const EdgeInsets.all(10), child: Image(image: AppAssets.image(mascot), fit: BoxFit.contain)))),
             Container(
               width: double.infinity,
               color: accent,

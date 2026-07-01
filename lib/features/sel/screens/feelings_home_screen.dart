@@ -13,6 +13,7 @@ import 'kind_words_home_scene.dart';
 import 'share_toy_story_scene.dart';
 import 'sorry_video_scene.dart';
 import 'video_question_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class FeelingsHomeScreen extends StatefulWidget {
   const FeelingsHomeScreen({super.key});
@@ -356,8 +357,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/icons/home_page/background.jpeg',
+          Image(image: AppAssets.image(
+            'assets/images/icons/home_page/background.jpeg'),
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
@@ -622,8 +623,8 @@ class _FeelingsCardState extends State<_FeelingsCard>
                       child: d.imageAsset != null
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(18),
-                              child: Image.asset(
-                                d.imageAsset!,
+                              child: Image(image: AppAssets.image(
+                                d.imageAsset!),
                                 fit: BoxFit.cover,
                                 width: double.infinity,
                                 height: double.infinity,

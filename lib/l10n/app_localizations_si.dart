@@ -54,6 +54,29 @@ class AppLocalizationsSi extends AppLocalizations {
   String get confirmLogout => 'ඔව්, ඉවත් වෙන්න';
 
   @override
+  String get deleteAccount => 'ගිණුම මකන්න';
+
+  @override
+  String get deleteAccountConfirmTitle => 'ගිණුම මකන්නද?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'මෙය ඔබගේ ගිණුම සහ ඔබගේ දරුවන්ගේ සියලුම පැතිකඩ හා ප්‍රගතිය ස්ථිරවම මකා දමයි. මෙය නැවත ලබා ගත නොහැක. තහවුරු කිරීමට ඔබගේ මුරපදය ඇතුළත් කරන්න.';
+
+  @override
+  String get deleteAccountPasswordHint => 'ඔබගේ මුරපදය';
+
+  @override
+  String get deleteAccountPasswordRequired =>
+      'කරුණාකර ඔබගේ මුරපදය ඇතුළත් කරන්න.';
+
+  @override
+  String get confirmDeleteAccount => 'ස්ථිරවම මකන්න';
+
+  @override
+  String get deleteAccountSuccess => 'ඔබගේ ගිණුම මකා දමා ඇත.';
+
+  @override
   String get goodHabitsTitle => 'හොඳ පුරුදු';
 
   @override

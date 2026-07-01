@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 class MascotGuide extends StatefulWidget {
   const MascotGuide({
@@ -68,8 +69,8 @@ class _MascotGuideState extends State<MascotGuide>
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.imageAsset != null) ...[
-                  Image.asset(
-                    widget.imageAsset!,
+                  Image(image: AppAssets.image(
+                    widget.imageAsset!),
                     width: 132,
                     height: 132,
                     fit: BoxFit.contain,

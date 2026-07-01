@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'game_background.dart';
 import 'math_header_bar.dart';
 import 'math_loading_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// One node on a [BrightStepsLevelMap] road.
 class BrightStepsNodeData {
@@ -166,8 +167,8 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
   }
 
   Widget _buildBackground() => Positioned.fill(
-        child: Image.asset(
-          'assets/images/icons/home_page/background.jpeg',
+        child: Image(image: AppAssets.image(
+          'assets/images/icons/home_page/background.jpeg'),
           fit: BoxFit.cover,
           width: double.infinity,
           height: double.infinity,
@@ -513,8 +514,8 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
     if (locked) {
       return Padding(
         padding: const EdgeInsets.all(14.0),
-        child: Image.asset(
-          'assets/images/icons/activity/lock.png',
+        child: Image(image: AppAssets.image(
+          'assets/images/icons/activity/lock.png'),
           fit: BoxFit.contain,
         ),
       );
@@ -523,7 +524,7 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
     final Widget icon = lv.imageAsset != null
         ? Padding(
             padding: const EdgeInsets.all(10.0),
-            child: Image.asset(lv.imageAsset!, fit: BoxFit.contain),
+            child: Image(image: AppAssets.image(lv.imageAsset!), fit: BoxFit.contain),
           )
         : Text(lv.emoji, style: const TextStyle(fontSize: 30));
 

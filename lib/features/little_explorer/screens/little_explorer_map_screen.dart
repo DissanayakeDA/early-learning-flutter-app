@@ -10,6 +10,7 @@ import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'explorer_zone_detail_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 class LittleExplorerMapScreen extends StatefulWidget {
   const LittleExplorerMapScreen({super.key});
@@ -303,8 +304,8 @@ class _ZoneTileState extends State<_ZoneTile> with TickerProviderStateMixin {
                           ClipRRect(
                             borderRadius: BorderRadius.circular(18),
                             child: widget.zone.imageAsset != null
-                                ? Image.asset(
-                                    widget.zone.imageAsset!,
+                                ? Image(image: AppAssets.image(
+                                    widget.zone.imageAsset!),
                                     fit: BoxFit.cover,
                                     width: double.infinity,
                                     height: double.infinity,

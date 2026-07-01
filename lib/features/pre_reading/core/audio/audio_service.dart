@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class AudioService {
   AudioService._();
@@ -12,7 +13,7 @@ class AudioService {
     try {
       await _player.stop();
       final sourcePath = assetPath.replaceFirst('assets/', '');
-      await _player.play(AssetSource(sourcePath));
+      await _player.play(AppAssets.audioSource(sourcePath));
     } catch (error) {
       debugPrint('Audio fallback: $error');
       await SystemSound.play(SystemSoundType.click);

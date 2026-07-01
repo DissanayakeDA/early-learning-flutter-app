@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../widgets/big_action_button.dart';
 import '../widgets/kids_gradient_background.dart';
 import '../widgets/rounded_learning_card.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Celebration screen shown after the child finishes all the story
 /// activities — a happy panda mascot, stars, a short summary of what
@@ -230,8 +231,8 @@ class _CelebrationMascot extends StatelessWidget {
               ],
             ),
             child: ClipOval(
-              child: Image.asset(
-                'assets/images/animals_and_behaviors/bunny_happy_face.png',
+              child: Image(image: AppAssets.image(
+                'assets/images/animals_and_behaviors/bunny_happy_face.png'),
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Center(
                   child: Text('🐼', style: TextStyle(fontSize: size * 0.55)),

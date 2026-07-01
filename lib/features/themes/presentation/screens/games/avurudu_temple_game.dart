@@ -9,6 +9,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 // 🛕 Temple Game (පන්සල් යමු) — Refactored to Flower Tray & Lamp Lighting
 class AvuruduTempleGame extends StatefulWidget {
@@ -41,7 +42,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       final actualPath = resolvedPath == 'audio/themes/avurudu_temple_wrong.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
-      await _audioPlayer.play(AssetSource(actualPath));
+      await _audioPlayer.play(AppAssets.audioSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -413,7 +414,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                           child: Row(
                             children: [
                               // Brain mascot
-                              Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                              Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                                   height: 60,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',

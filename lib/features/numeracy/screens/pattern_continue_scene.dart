@@ -11,6 +11,7 @@ import '../widgets/tap_hint_arrow.dart';
 import 'pattern_fix_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFFF5A623);
 
@@ -238,8 +239,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   }
 
   Widget _buildPatternItem(String assetPath) {
-    return Image.asset(
-      assetPath,
+    return Image(image: AppAssets.image(
+      assetPath),
       width: 60,
       height: 60,
       fit: BoxFit.contain,
@@ -276,8 +277,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
           clipBehavior: Clip.none,
           alignment: Alignment.topCenter,
           children: [
-            Image.asset(
-              assetPath,
+            Image(image: AppAssets.image(
+              assetPath),
               fit: BoxFit.contain,
             ),
             if (showHint)

@@ -186,6 +186,23 @@ class AuthResult {
   }
 }
 
+/// Returned by `register-parent`: the account was created in Cognito and a
+/// verification code was emailed, but there is no session yet. The client
+/// collects the code and calls `confirm` to finish signing in.
+class PendingConfirmation {
+  const PendingConfirmation({required this.email, required this.message});
+
+  final String email;
+  final String message;
+
+  factory PendingConfirmation.fromJson(Map<String, dynamic> json) {
+    return PendingConfirmation(
+      email: json['email'] as String? ?? '',
+      message: json['message'] as String? ?? 'Verification code sent',
+    );
+  }
+}
+
 /// Thrown when the API responds with an error. [message] is already
 /// human-friendly and safe to surface to the user.
 class AuthException implements Exception {
@@ -194,4 +211,14 @@ class AuthException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// Thrown by [login] when the credentials are valid but the email has not been
+/// verified. The UI should route the user to the confirm-code screen. Carries
+/// the [email] so that screen can prefill it and resend the code.
+class EmailNotConfirmedException extends AuthException {
+  const EmailNotConfirmedException(this.email, [String? message])
+      : super(message ?? 'Email address has not been verified');
+
+  final String email;
 }

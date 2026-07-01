@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../../core/utils/english_tts.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Plays voice-over clips ("dubs") for the feelings (SEL) activities.
 ///
@@ -25,14 +26,14 @@ class SelDub {
   static Future<void> _play(String fileName) async {
     try {
       await _player.stop();
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
     } catch (_) {}
   }
 
   static Future<void> _playTamil(String fileName) async {
     try {
       await _player.stop();
-      await _player.play(AssetSource('images/math-func/audio-tamil/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio-tamil/$fileName'));
     } catch (_) {}
   }
 
@@ -40,7 +41,7 @@ class SelDub {
     try {
       await _player.stop();
       final done = _player.onPlayerComplete.first;
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
       await done;
     } catch (_) {}
   }
@@ -49,7 +50,7 @@ class SelDub {
     try {
       await _player.stop();
       final done = _player.onPlayerComplete.first;
-      await _player.play(AssetSource('images/math-func/audio-tamil/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio-tamil/$fileName'));
       await done;
     } catch (_) {}
   }
@@ -57,7 +58,7 @@ class SelDub {
   static Future<void> _playLoop(String fileName) async {
     try {
       await _loopPlayer.stop();
-      await _loopPlayer.play(AssetSource('images/math-func/audio/$fileName'));
+      await _loopPlayer.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
     } catch (_) {}
   }
 

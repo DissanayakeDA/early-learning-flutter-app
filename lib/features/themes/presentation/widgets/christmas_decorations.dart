@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../../core/assets/app_assets.dart';
 
 // ═══════════════════════════════════════════════════════════
 //  SNOWFLAKE CLASS
@@ -396,8 +397,8 @@ class _ChristmasInstructionCardState extends State<ChristmasInstructionCard>
                     border: Border.all(color: const Color(0xFFE63946), width: 1.5),
                   ),
                   clipBehavior: Clip.hardEdge,
-                  child: Image.asset(
-                    'assets/images/items_and_objects/fairy_guide.png',
+                  child: Image(image: AppAssets.image(
+                    'assets/images/items_and_objects/fairy_guide.png'),
                     height: 55,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Center(

@@ -13,6 +13,7 @@ import '../widgets/tap_hint_arrow.dart';
 import 'sort_by_shape_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFF7B68AE);
 
@@ -464,8 +465,8 @@ class _ColorSortingBasketState extends State<_ColorSortingBasket>
                     spacing: 8,
                     runSpacing: 8,
                     children: widget.droppedItems.map((item) {
-                      return Image.asset(
-                        item.imagePath,
+                      return Image(image: AppAssets.image(
+                        item.imagePath),
                         width: 48,
                         height: 48,
                         errorBuilder: (_, __, ___) =>
