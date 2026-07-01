@@ -9,7 +9,6 @@ import 'age_45_zone_list_screen.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
-import '../widgets/math_bg_music.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
@@ -49,7 +48,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   @override
   void initState() {
     super.initState();
-    MathBgMusic.start();
     _playSelectAgeVoice();
     _entranceCtrl = AnimationController(
       vsync: this,
@@ -90,7 +88,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     _floatCtrl.dispose();
     _voicePlayer.dispose();
     MathDub.stop();
-    MathBgMusic.stop();
     super.dispose();
   }
 
