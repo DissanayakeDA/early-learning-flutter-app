@@ -82,6 +82,9 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
           quizAudio: 'asking-quiz.wav',
           ansLoopAudio: 'asking-answers.wav',
           endAudio: 'asking-end.wav',
+          tamilQuizAudio: 'asking.mp3',
+          tamilAnsDelayMs: 5000,
+          answerZoomMs: 2000,
         ),
       ),
     );
@@ -135,6 +138,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
           ansLoopAudio: 'thanks-ans.wav',
           endAudio: 'thanks-end.wav',
           tamilQuizAudio: 'thanks.mp3',
+          tamilAnsDelayMs: 7000,
         ),
       ),
     );
@@ -227,7 +231,11 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                             horizontal: 18, vertical: 9),
                         decoration: BoxDecoration(
                           color: const Color(0xFFE8A735),
-                          borderRadius: BorderRadius.circular(999),
+                          // A capsule radius (999) looks broken once the
+                          // title wraps to a second line (longer Tamil
+                          // text) — a softer rounded-rect radius reads
+                          // fine for both 1 and 2 lines.
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(color: Colors.white, width: 2),
                           boxShadow: [
                             BoxShadow(
@@ -240,6 +248,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
+                          crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
                             const Text('💛',
                                 style: TextStyle(fontSize: 15)),
@@ -250,12 +259,14 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                                         ta: 'அன்பான வார்த்தைகள்',
                                         en: 'Kind Words')
                                     .current,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
+                                maxLines: 2,
+                                overflow: TextOverflow.visible,
+                                textAlign: TextAlign.center,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.w900,
                                   fontSize: 16,
+                                  height: 1.15,
                                 ),
                               ),
                             ),

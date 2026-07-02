@@ -2,6 +2,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import '../localization/localized_text.dart';
 import '../assets/app_assets.dart';
+import 'english_tts.dart';
 
 class TitleAudio {
   TitleAudio._();
@@ -9,9 +10,15 @@ class TitleAudio {
   static final AudioPlayer _player = AudioPlayer()
     ..setReleaseMode(ReleaseMode.stop);
 
-  static Future<void> play(String filename) async {
+  static Future<void> play(String filename, {String? enText}) async {
     try {
       await _player.stop();
+      if (AppLanguageScope.code == 'en') {
+        if (enText != null) {
+          await EnglishTts.speak(enText);
+        }
+        return;
+      }
       final lang = AppLanguageScope.code == 'ta' ? 'tamil' : 'sinhala';
       await _player.play(AppAssets.audioSource('title-audio/$lang/$filename'));
     } catch (e) {

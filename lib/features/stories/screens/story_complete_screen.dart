@@ -85,7 +85,7 @@ class StoryCompleteScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           BigActionButton(
-            label: 'ගෙදර කාර්යය',
+            label: 'ගෙදර වැඩ',
             icon: Icons.home_rounded,
             color: const Color(0xFFFF7043),
             onTap: () => Navigator.of(context).maybePop(),
@@ -146,7 +146,7 @@ class StoryCompleteScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: BigActionButton(
-                        label: 'ගෙදර කාර්යය',
+                        label: 'ගෙදර වැඩ',
                         icon: Icons.home_rounded,
                         color: const Color(0xFFFF7043),
                         onTap: () => Navigator.of(context).maybePop(),

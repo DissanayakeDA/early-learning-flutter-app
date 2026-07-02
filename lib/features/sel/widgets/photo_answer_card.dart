@@ -12,6 +12,7 @@ class PhotoAnswerCard extends StatefulWidget {
     this.width = 130,
     this.height = 160,
     this.showLabel = true,
+    this.borderColor,
   });
 
   final String? imageAsset;
@@ -21,6 +22,7 @@ class PhotoAnswerCard extends StatefulWidget {
   final bool isSelected;
   final double width;
   final double height;
+  final Color? borderColor;
 
   /// When false, the image fills the whole card and the label strip is
   /// hidden — used for "guess the picture" style answers where the caption
@@ -80,16 +82,16 @@ class _PhotoAnswerCardState extends State<PhotoAnswerCard>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: widget.isSelected ? Colors.orange.shade50 : Colors.white,
+            color: widget.isSelected ? (widget.borderColor ?? Colors.orange).withValues(alpha: 0.08) : Colors.white,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
-              color: widget.isSelected ? Colors.orange : Colors.white,
+              color: widget.isSelected ? (widget.borderColor ?? Colors.orange) : Colors.white,
               width: 5,
             ),
             boxShadow: [
               BoxShadow(
                 color: widget.isSelected
-                    ? Colors.orange.withValues(alpha: 0.4)
+                    ? (widget.borderColor ?? Colors.orange).withValues(alpha: 0.4)
                     : Colors.black.withValues(alpha: 0.15),
                 blurRadius: widget.isSelected ? 16 : 12,
                 offset: const Offset(0, 6),
@@ -129,7 +131,7 @@ class _PhotoAnswerCardState extends State<PhotoAnswerCard>
                         padding: const EdgeInsets.symmetric(horizontal: 8),
                         decoration: BoxDecoration(
                           color: widget.isSelected
-                              ? Colors.orange
+                              ? (widget.borderColor ?? Colors.orange)
                               : const Color(0xFFFFF3E0),
                           borderRadius: const BorderRadius.vertical(
                               bottom: Radius.circular(19)),

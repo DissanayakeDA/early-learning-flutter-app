@@ -78,9 +78,11 @@ class _BiscuitPlateState extends State<BiscuitPlate>
           scale: _bounceAnim.value,
           child: child,
         ),
-        child: HoverFloat(
-          amplitude: 4,
-          child: PulseGlow(
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: HoverFloat(
+            amplitude: 4,
+            child: PulseGlow(
             active: widget.isCorrect,
             color: const Color(0xFF66BB6A),
             borderRadius: 70,
@@ -149,6 +151,7 @@ class _BiscuitPlateState extends State<BiscuitPlate>
                   ),
               ],
             ),
+          ),
           ),
         ),
       ),

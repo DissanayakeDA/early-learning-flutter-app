@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'game_background.dart';
 import 'math_header_bar.dart';
 import 'math_loading_screen.dart';
@@ -83,7 +84,13 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
     });
   }
 
-  double _canvasHeight() => widget.levels.length * _levelHeight + 300.0;
+  int get _firstRowNodes => widget.levels.length % 2 == 1 ? 1 : 2;
+
+  double _canvasHeight() {
+    final remaining = math.max(0, widget.levels.length - _firstRowNodes);
+    final rows = widget.levels.isEmpty ? 0 : 1 + (remaining + 1) ~/ 2;
+    return rows * _levelHeight + 300.0;
+  }
 
   Offset _pos(int i, double width, double height) {
     final n = widget.levels.length;
@@ -92,13 +99,28 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
     final leftX = width * 0.24;
     final rightX = width * 0.76;
 
-    // Group nodes in pairs on the same side, then cross over.
-    // Pattern: right, right, left, left, right, right, ...
-    final group = i ~/ 2;
-    final isRight = group.isEven;
-    final dx = isRight ? rightX : leftX;
+    final row = (i < _firstRowNodes) ? 0 : 1 + (i - _firstRowNodes) ~/ 2;
+    final isRowLeftToRight = (row % 2 == 0);
+    final nodesInRow = (row == 0) ? _firstRowNodes : 2;
+    final indexInRow = (row == 0) ? i : (i - _firstRowNodes) % 2;
 
-    final dy = height - 160 - (i * _levelHeight);
+    bool isLeft;
+    if (isRowLeftToRight) {
+      if (nodesInRow == 1) {
+        isLeft = false;
+      } else {
+        isLeft = (indexInRow == 0);
+      }
+    } else {
+      if (nodesInRow == 1) {
+        isLeft = true;
+      } else {
+        isLeft = (indexInRow == 1);
+      }
+    }
+
+    final dx = isLeft ? leftX : rightX;
+    final dy = height - 160 - (row * _levelHeight);
     return Offset(dx, dy);
   }
 
@@ -227,14 +249,37 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
   List<Widget> _buildNodes(List<Offset> positions) {
     return List.generate(widget.levels.length, (i) {
       final p = positions[i];
+      final isLast = i == widget.levels.length - 1;
+
+      Widget nodeWidget = _LevelNodeWidget(
+        level: widget.levels[i],
+        radius: _nodeR,
+        onTap: () => _handleTap(i),
+      );
+
+      if (isLast) {
+        nodeWidget = Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            nodeWidget,
+            Positioned(
+              top: -65,
+              right: -35,
+              child: AppAssets.lottie(
+                'assets/images/math-func/basic/Flag Floating in Sky.json',
+                width: 100,
+                height: 100,
+              ),
+            ),
+          ],
+        );
+      }
+
       return Positioned(
         left: p.dx - _nodeR,
         top: p.dy - _nodeR,
-        child: _LevelNodeWidget(
-          level: widget.levels[i],
-          radius: _nodeR,
-          onTap: () => _handleTap(i),
-        ),
+        child: nodeWidget,
       );
     });
   }

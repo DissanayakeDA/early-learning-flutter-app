@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter/services.dart' show AssetManifest, rootBundle;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:http/http.dart' as http;
@@ -20,12 +20,37 @@ import '../config/asset_config.dart';
 class AppAssets {
   const AppAssets._();
 
+  /// Asset paths that ship inside the app bundle (from AssetManifest).
+  ///
+  /// Assets migrated to S3 were removed from the bundle, so they are not in
+  /// this set and load from CloudFront. Assets added (or updated) locally
+  /// after the migration ARE in the bundle and load from it directly — they
+  /// don't exist on S3 yet. Once such an asset is uploaded to S3 and deleted
+  /// from `assets/`, it automatically switches to remote loading.
+  static Set<String> _bundled = const {};
+
+  /// Loads the bundle's asset manifest. Call once in `main()` before `runApp`.
+  /// If never called, every asset resolves remotely (pre-fallback behaviour).
+  static Future<void> init() async {
+    try {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      _bundled = manifest.listAssets().toSet();
+    } catch (_) {
+      _bundled = const {};
+    }
+  }
+
+  /// True when the asset should be fetched from CloudFront: remote loading is
+  /// enabled and no local copy ships in the app bundle.
+  static bool _remote(String assetPath) =>
+      AssetConfig.useRemote && !_bundled.contains(_withAssetsPrefix(assetPath));
+
   /// Image provider for use with `Image(image: AppAssets.image(path))`,
   /// `DecorationImage(image: ...)`, etc.
   ///
   /// Remote images are cached on disk via `cached_network_image`.
   static ImageProvider image(String assetPath) {
-    if (AssetConfig.useRemote) {
+    if (_remote(assetPath)) {
       return CachedNetworkImageProvider(AssetConfig.url(assetPath));
     }
     return AssetImage(assetPath);
@@ -36,16 +61,16 @@ class AppAssets {
   /// audioplayers' [AssetSource] expects a path relative to `assets/` (no
   /// leading `assets/`), so we normalise before building the remote URL.
   static Source audioSource(String assetPath) {
-    if (AssetConfig.useRemote) {
+    if (_remote(assetPath)) {
       return UrlSource(AssetConfig.url(_withAssetsPrefix(assetPath)));
     }
-    return AssetSource(assetPath);
+    return AssetSource(_withoutAssetsPrefix(assetPath));
   }
 
   /// A [VideoPlayerController] backed by either the remote URL or the bundled
   /// asset. Use exactly like `VideoPlayerController.asset(path)`.
   static VideoPlayerController videoController(String assetPath) {
-    if (AssetConfig.useRemote) {
+    if (_remote(assetPath)) {
       return VideoPlayerController.networkUrl(
         Uri.parse(AssetConfig.url(assetPath)),
       );
@@ -68,7 +93,7 @@ class AppAssets {
     String? semanticsLabel,
     WidgetBuilder? placeholderBuilder,
   }) {
-    if (AssetConfig.useRemote) {
+    if (_remote(assetPath)) {
       return SvgPicture.network(
         AssetConfig.url(assetPath),
         key: key,
@@ -109,7 +134,7 @@ class AppAssets {
     bool? animate,
     ImageErrorWidgetBuilder? errorBuilder,
   }) {
-    if (AssetConfig.useRemote) {
+    if (_remote(assetPath)) {
       return Lottie.network(
         AssetConfig.url(assetPath),
         key: key,
@@ -143,7 +168,7 @@ class AppAssets {
   /// to latin-1 and corrupt Sinhala/Tamil text. When local, reads the bundled
   /// copy via [rootBundle].
   static Future<String> loadString(String assetPath) async {
-    if (AssetConfig.useRemote) {
+    if (_remote(assetPath)) {
       final response = await http.get(Uri.parse(AssetConfig.url(assetPath)));
       if (response.statusCode != 200) {
         throw Exception(
@@ -158,4 +183,9 @@ class AppAssets {
 
   static String _withAssetsPrefix(String path) =>
       path.startsWith('assets/') ? path : 'assets/$path';
+
+  /// audioplayers' [AssetSource] resolves relative to `assets/`, so strip the
+  /// prefix when a caller passes a full asset path.
+  static String _withoutAssetsPrefix(String path) =>
+      path.startsWith('assets/') ? path.substring('assets/'.length) : path;
 }

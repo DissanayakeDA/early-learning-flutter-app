@@ -27,6 +27,9 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
   @override
   void initState() {
     super.initState();
+    loadExplorerProgress().then((_) {
+      if (mounted) setState(() {});
+    });
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,

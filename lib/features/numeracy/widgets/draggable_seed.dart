@@ -27,10 +27,13 @@ class DraggableSeed extends StatelessWidget {
       onDraggableCanceled: (_, __) => onDragFailed(),
       feedback: DragLiftFeedback(child: seedImage),
       childWhenDragging: Opacity(opacity: 0.28, child: seedImage),
-      child: HoverFloat(
-          amplitude: 6,
-          duration: const Duration(milliseconds: 1300),
-          child: seedImage),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: HoverFloat(
+            amplitude: 6,
+            duration: const Duration(milliseconds: 1300),
+            child: seedImage),
+      ),
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
+import '../../../core/utils/english_tts.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../models/explorer_zone.dart';
@@ -59,6 +60,13 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
       final paths = widget.zone.taIntroAudioPaths;
       if (paths.isEmpty) return;
       await _playAudioSequence(paths);
+      return;
+    }
+    if (lang == 'en') {
+      final text = widget.zone.title.en;
+      if (text == null || text.isEmpty) return;
+      if (!mounted) return;
+      await EnglishTts.speak(text);
       return;
     }
     if (lang != 'si') return;

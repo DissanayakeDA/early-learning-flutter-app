@@ -55,6 +55,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
 
   final List<bool> _birdFed = List.filled(_count, false);
   final List<bool> _seedPlaced = List.filled(_count, false);
+  final GlobalKey _firstSeedKey = GlobalKey();
+  final GlobalKey _firstBirdKey = GlobalKey();
 
   late final BirdFeedingAttempt _attempt;
   late final AnimationController _successCtrl;
@@ -89,8 +91,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.birdFeedQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.birdFeedQuiz();
     });
   }
@@ -168,6 +169,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       _onNextPressed();
     } else {
       MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     }
   }
 
@@ -178,7 +180,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
     MathDub.tryAgain();
     setState(() {
       _subtitle = _kWrongDropText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override
@@ -211,17 +214,14 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
                 ],
               ),
             ),
-            if (_attempt.correctDrops == 0 && !_completed)
-              Positioned(
-                bottom: 110,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
-                ),
-              ),
             if (_celebrating) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstSeedKey,
+                toKey: _firstBirdKey,
+                visible: _attempt.correctDrops == 0,
+              ),
           ],
         ),
       ),
@@ -239,10 +239,13 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(
               _count,
-              (i) => BirdTarget(
-                    birdIndex: i,
-                    isFed: _birdFed[i],
-                    onFed: _onBirdFed,
+              (i) => Flexible(
+                    child: BirdTarget(
+                      key: i == 0 ? _firstBirdKey : null,
+                      birdIndex: i,
+                      isFed: _birdFed[i],
+                      onFed: _onBirdFed,
+                    ),
                   )),
         ),
       ),
@@ -259,12 +262,14 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(_count, (i) {
             if (_seedPlaced[i]) {
-              return const SizedBox(width: 72, height: 72);
+              return const Flexible(child: SizedBox(width: 72, height: 72));
             }
-            return DraggableSeed(
-              key: ValueKey('seed_$i'),
-              seedIndex: i,
-              onDragFailed: _onSeedDropFailed,
+            return Flexible(
+              child: DraggableSeed(
+                key: i == 0 ? _firstSeedKey : ValueKey('seed_$i'),
+                seedIndex: i,
+                onDragFailed: _onSeedDropFailed,
+              ),
             );
           }),
         ),

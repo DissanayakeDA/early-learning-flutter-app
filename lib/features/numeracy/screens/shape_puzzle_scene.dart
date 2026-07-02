@@ -12,6 +12,7 @@ import '../widgets/shape_drop_outline.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFF5A623);
 
@@ -51,6 +52,8 @@ class ShapePuzzleScene extends StatefulWidget {
 class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     with TickerProviderStateMixin {
   final Set<ShapeType> _matched = {};
+  final GlobalKey _firstPieceKey = GlobalKey();
+  final GlobalKey _firstOutlineKey = GlobalKey();
 
   late final ShapeAttempt _attempt;
   late final AnimationController _successCtrl;
@@ -157,7 +160,8 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kWrongText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override
@@ -174,6 +178,11 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
             ),
             if (_completed) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            DragPathHint(
+              fromKey: _firstPieceKey,
+              toKey: _firstOutlineKey,
+              visible: _matched.isEmpty,
+            ),
           ],
         ),
       ),
@@ -245,6 +254,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           mainAxisSize: MainAxisSize.min,
           children: [
             ShapeDropOutline(
+              key: _firstOutlineKey,
               shapeType: types[0],
               isMatched: _matched.contains(types[0]),
               onAccept: () => _onShapeMatched(types[0]),
@@ -283,7 +293,9 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   }
 
   Widget _buildPiecesRow({bool wrap = false}) {
-    final pieces = ShapeType.values.map((t) {
+    final values = ShapeType.values;
+    final pieces = List<Widget>.generate(values.length, (i) {
+      final t = values[i];
       return ClipRect(
         child: SlideTransition(
           position: _entranceSlide,
@@ -292,7 +304,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: DraggableShapePiece(
-                key: ValueKey(t),
+                key: i == 0 ? _firstPieceKey : ValueKey(t),
                 type: t,
                 isPlaced: _matched.contains(t),
                 onDragCanceled: _onWrongDrop,
@@ -301,7 +313,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           ),
         ),
       );
-    }).toList();
+    });
 
     if (wrap) {
       return Wrap(

@@ -13,6 +13,7 @@ import 'shape_hunt_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFF7E57C2);
 
@@ -67,6 +68,8 @@ class BuildPlaygroundShapesScene extends StatefulWidget {
 class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     with TickerProviderStateMixin {
   final Set<ShapeType> _placed = {};
+  final GlobalKey _firstPieceKey = GlobalKey();
+  final GlobalKey _firstOutlineKey = GlobalKey();
   late final BuildPlaygroundShapesAttempt _attempt;
 
   late final AnimationController _successCtrl;
@@ -172,7 +175,8 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kWrongText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   void _goToNextSubLevel() {
@@ -226,11 +230,14 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                               alignment: WrapAlignment.center,
                               spacing: 18,
                               runSpacing: 18,
-                              children: _kOutlineOrder.map((type) {
+                              children: _kOutlineOrder.asMap().entries.map((entry) {
+                                final i = entry.key;
+                                final type = entry.value;
                                 return Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     ShapeDropOutline(
+                                      key: i == 0 ? _firstOutlineKey : null,
                                       shapeType: type,
                                       isMatched: _placed.contains(type),
                                       size: outlineSize,
@@ -276,9 +283,14 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                                     alignment: WrapAlignment.center,
                                     spacing: 16,
                                     runSpacing: 8,
-                                    children: ShapeType.values.map((t) {
+                                    children: ShapeType.values
+                                        .asMap()
+                                        .entries
+                                        .map((entry) {
+                                      final i = entry.key;
+                                      final t = entry.value;
                                       return DraggableShapePiece(
-                                        key: ValueKey(t),
+                                        key: i == 0 ? _firstPieceKey : ValueKey(t),
                                         type: t,
                                         isPlaced: _placed.contains(t),
                                         onDragCanceled: _onDragCanceled,
@@ -297,6 +309,12 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstPieceKey,
+                toKey: _firstOutlineKey,
+                visible: _placed.isEmpty,
+              ),
           ],
         ),
       ),

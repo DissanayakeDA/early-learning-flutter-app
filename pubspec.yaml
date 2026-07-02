@@ -69,21 +69,42 @@ flutter:
   generate: true
   uses-material-design: true
   assets:
-    # NOTE: images/, audio/, videos/ and title-audio/ were migrated to
-    # CloudFront and are loaded at runtime via AppAssets. Those directories no
-    # longer exist in the repo, so only assets that still ship in the app
-    # bundle are declared here. Re-listing the migrated dirs causes
-    # "unable to find directory entry in pubspec.yaml" build errors.
+    # NOTE: most of images/, audio/, videos/ and title-audio/ were migrated to
+    # CloudFront and are loaded at runtime via AppAssets — those directories
+    # are not listed here (re-listing missing dirs causes "unable to find
+    # directory entry in pubspec.yaml" build errors). Only directories that
+    # still contain files on disk are declared: icons/fonts/etc that always
+    # shipped in the bundle, plus assets added or updated after the migration,
+    # which AppAssets serves from the bundle until they are uploaded to S3 and
+    # deleted from assets/.
+    - assets/
+    - assets/audio/little_explorer/sinhala/
+    - assets/data/
+    - assets/fonts/
     - assets/icons/
     - assets/icons/healthy_me/
     - assets/icons/theme/Avurudu/
+    - assets/icons/theme/Christmas/
     - assets/icons/theme/Eid/
     - assets/icons/theme/Vesak/
-    - assets/icons/theme/Christmas/
-    - assets/lottie/
-    - assets/fonts/
-    - assets/placeholders/
-    - assets/data/
+    - assets/images/little_explorer/climate/rainy_day_effects/
+    - assets/images/little_explorer/climate/weather_watcher/
+    - assets/images/little_explorer/community_helpers/
+    - assets/images/little_explorer/eco_hero/clean_habits/
+    - assets/images/little_explorer/eco_hero/mosquito/
+    - assets/images/little_explorer/floating_sinking/
+    - assets/images/little_explorer/light_shadow/day_night/
+    - assets/images/little_explorer/light_shadow/shadow_puppet/
+    - assets/images/little_explorer/man_made/
+    - assets/images/little_explorer/nature_detective/plant_needs/
+    - assets/images/little_explorer/nature_detective/wild_or_domestic/
+    - assets/images/little_explorer/plant/plant_lab/
+    - assets/images/little_explorer/steam/
+    - assets/images/math-func/
+    - assets/images/math-func/audio/
+    - assets/images/math-func/audio-tamil/feelings/
+    - assets/images/math-func/basic/
     - assets/letters/
-    - assets/letters/sinhala_letters.json
-    - assets/asset_manifest_generated.json
+    - assets/lottie/
+    - assets/placeholders/
+    - assets/videos/stories/

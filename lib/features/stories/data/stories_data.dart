@@ -18,11 +18,11 @@ const story01 = StoryModel(
   scriptPages: [
     StoryScriptPage(
       text: LocalizedText(
-        'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා.'
+        'බිනු උදේ සෙල්ලම් බඩුත් එක්ක සෙල්ලම් කළා. '
         'ඊට පස්සේ බිනුට බඩගිනි වුණා.',
-        ta: 'பினு காலையில் பொம்மைகளுடன் விளையாடினான்.'
+        ta: 'பினு காலையில் பொம்மைகளுடன் விளையாடினான். '
             'அதன் பிறகு பினுவுக்கு பசி எடுத்தது.',
-        en: 'Binu played with his toys in the morning.'
+        en: 'Binu played with his toys in the morning. '
             'After that, Binu felt hungry.',
       ),
       imagePath: 'assets/images/story_01/page_01.jpg',
@@ -34,19 +34,19 @@ const story01 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         '"අම්මා… මට කෑම ඕනේ," බිනු කිව්වා.\n'
-        'අම්මා ආදරෙන් හිනාවුණා.'
+        'අම්මා ආදරෙන් හිනාවුණා. '
         '"හරි මගේ පැටියෝ. ඒත් කෑමට කලින් අපි මොනවා කරන්න ඕනේද?"\n'
-        'බිනු ටිකක් හිතුවා.'
+        'බිනු ටිකක් හිතුවා. '
         '"අත් සෝදන්න ඕනේද අම්මා?"',
         ta: '"அம்மா… எனக்கு சாப்பாடு வேண்டும்," பினு சொன்னான்.\n'
-            'அம்மா அன்புடன் சிரித்தாள்.'
+            'அம்மா அன்புடன் சிரித்தாள். '
             '"சரி என் குட்டியே. ஆனால் சாப்பிடும் முன் நாம் என்ன செய்ய வேண்டும்?"\n'
-            'பினு கொஞ்சம் யோசித்தான்.'
+            'பினு கொஞ்சம் யோசித்தான். '
             '"கைகளைக் கழுவ வேண்டுமா அம்மா?"',
         en: '"Mum… I want food," said Binu.\n'
-            'Mum smiled lovingly.'
+            'Mum smiled lovingly. '
             '"Okay my dear. But what should we do before eating?"\n'
-            'Binu thought for a moment.'
+            'Binu thought for a moment. '
             '"Should we wash our hands, Mum?"',
       ),
       imagePath: 'assets/images/story_01/page_02.jpg',
@@ -57,10 +57,10 @@ const story01 = StoryModel(
     ),
     StoryScriptPage(
       text: LocalizedText(
-        '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්,'
+        '"ඔව් බිනු. අපි සෙල්ලම් කළාම අත්වල කුණුත්, '
         'පුංචි ජීවාණුත් තියෙන්න පුළුවන්."\n'
         'බිනු අම්මා එක්ක සින්ක් එක ළඟට ගියා.',
-        ta: '"ஆமாம் பினு. நாம் விளையாடிய பிறகு கைகளில் அழுக்கும்,'
+        ta: '"ஆமாம் பினு. நாம் விளையாடிய பிறகு கைகளில் அழுக்கும், '
             'சிறிய கிருமிகளும் இருக்கலாம்."\n'
             'பினு அம்மாவுடன் சிங்க் அருகில் சென்றான்.',
         en: '"Yes, Binu. After we play, our hands can have dirt '
@@ -76,13 +76,13 @@ const story01 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         '"දැන් මගේ අත් පිරිසිදුයි!" බිනු සතුටින් කිව්වා.\n'
-        'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා.'
+        'බිනු පිරිසිදු අත්වලින් රසවත් කෑම කෑවා. '
         '"කෑමට කලින් හැමදාම අත් සෝදන්න ඕනේ!"',
         ta: '"இப்போது என் கைகள் சுத்தமாக இருக்கிறது!" பினு மகிழ்ச்சியுடன் சொன்னான்.\n'
-            'பினு சுத்தமான கைகளால் சுவையான உணவைச் சாப்பிட்டான்.'
+            'பினு சுத்தமான கைகளால் சுவையான உணவைச் சாப்பிட்டான். '
             '"சாப்பிடும் முன் தினமும் கைகளைக் கழுவ வேண்டும்!"',
         en: '"Now my hands are clean!" said Binu happily.\n'
-            'Binu ate delicious food with clean hands.'
+            'Binu ate delicious food with clean hands. '
             '"We must always wash our hands before eating!"',
       ),
       imagePath: 'assets/images/story_01/page_04.jpg',
@@ -112,9 +112,14 @@ const story01 = StoryModel(
   questions: [
     StoryPictureQuestion(
       question: LocalizedText(
-        'මේ පින්තූරයේ බිනු මොනවා කරමින් ඉන්නවාද?',
+        'මේ පින්තූරේ බිනු මොනවද කරන්නේ?',
         ta: 'இந்தப் படத்தில் பினு என்ன செய்து கொண்டிருக்கிறான்?',
         en: 'What is Binu doing in this picture?',
+      ),
+      answer: LocalizedText(
+        'බිනු සෙල්ලම් බඩු සමඟ සෙල්ලම් කරනවා.',
+        ta: 'பினு பொம்மைகளுடன் விளையாடுகிறான்.',
+        en: 'Binu is playing with his toys.',
       ),
       imagePath: 'assets/images/story_01/page_01.jpg',
       audioPath: LocalizedText(
@@ -124,9 +129,14 @@ const story01 = StoryModel(
     ),
     StoryPictureQuestion(
       question: LocalizedText(
-        'බිනු කෑමට කලින් කොහෙට ගියාද?',
+        'බිනු කන්න කලින් කොහෙටද ගියේ?',
         ta: 'பினு சாப்பிடும் முன் எங்கு சென்றான்?',
         en: 'Where did Binu go before eating?',
+      ),
+      answer: LocalizedText(
+        'බිනු සින්ක් එක ළඟට ගියා — අත් සෝදන්න.',
+        ta: 'பினு சிங்க் அருகில் சென்றான் — கைகளைக் கழுவ.',
+        en: 'Binu went to the sink to wash his hands.',
       ),
       imagePath: 'assets/images/story_01/page_03.jpg',
       audioPath: LocalizedText(
@@ -140,6 +150,11 @@ const story01 = StoryModel(
         ta: 'பினு கைகளைக் கழுவுவது ஏன்?',
         en: 'Why does Binu wash his hands?',
       ),
+      answer: LocalizedText(
+        'අතේ කුණු සහ ජීවාණු ඇතිවෙන නිසා.',
+        ta: 'கைகளில் அழுக்கும் கிருமிகளும் இருக்கலாம்.',
+        en: 'Because his hands can have dirt and germs.',
+      ),
       imagePath: 'assets/images/story_01/page_02.jpg',
       audioPath: LocalizedText(
         'assets/audio/story_01/sinhala/q_03.mp3',
@@ -148,9 +163,14 @@ const story01 = StoryModel(
     ),
     StoryPictureQuestion(
       question: LocalizedText(
-        'පිරිසිදු අත්වලින් බිනු මොනවා කළාද?',
+        'අත් පිරිසිදු කරගෙන බිනු මොනවද කළේ?',
         ta: 'சுத்தமான கைகளால் பினு என்ன செய்தான்?',
         en: 'What did Binu do with clean hands?',
+      ),
+      answer: LocalizedText(
+        'බිනු රසවත් කෑම කෑවා.',
+        ta: 'பினு சுவையான உணவைச் சாப்பிட்டான்.',
+        en: 'Binu ate delicious food.',
       ),
       imagePath: 'assets/images/story_01/page_04.jpg',
       audioPath: LocalizedText(
@@ -268,13 +288,13 @@ const story02 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         '"අම්මා, මේ පලතුරු ලස්සනයි," නෙතු කිව්වා.\n'
-        'අම්මා සිනාසී කිව්වා,'
+        'අම්මා සිනාසී කිව්වා, '
         '"ඔව් නෙතු. අපි පලතුරු කූඩයට දාමු."',
         ta: '"அம்மா, இந்தப் பழங்கள் அழகாக இருக்கின்றன," நெது சொன்னாள்.\n'
-            'அம்மா சிரித்துக்கொண்டே சொன்னாள்,'
+            'அம்மா சிரித்துக்கொண்டே சொன்னாள், '
             '"ஆமாம் நெது. நாம் பழங்களை கூடையில் போடுவோம்."',
         en: '"Mum, these fruits are beautiful," said Nethu.\n'
-            'Mum smiled and said,'
+            'Mum smiled and said, '
             '"Yes Nethu. Let\'s put the fruits in the basket."',
       ),
       imagePath: 'assets/images/story_02/page_05.jpg',
@@ -286,19 +306,19 @@ const story02 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         'නෙතු අඹ තුනක් අරගෙන කූඩයට දැම්මා.\n'
-        'වෙළෙන්දා සිනාසී කිව්වා,'
+        'වෙළෙන්දා සිනාසී කිව්වා, '
         '"ස්තුතියි පුංචි දුව."\n'
-        'නෙතුත් සිනාසී කිව්වා,'
+        'නෙතුත් සිනාසී කිව්වා, '
         '"ස්තුතියි."',
         ta: 'நெது மூன்று மாம்பழங்களை எடுத்து கூடையில் போட்டாள்.\n'
-            'கடைக்காரர் சிரித்துக்கொண்டே சொன்னார்,'
+            'கடைக்காரர் சிரித்துக்கொண்டே சொன்னார், '
             '"நன்றி குட்டிப் பெண்ணே."\n'
-            'நெதுவும் சிரித்துக்கொண்டே சொன்னாள்,'
+            'நெதுவும் சிரித்துக்கொண்டே சொன்னாள், '
             '"நன்றி."',
         en: 'Nethu took three mangoes and put them in the basket.\n'
-            'The vendor smiled and said,'
+            'The vendor smiled and said, '
             '"Thank you, little one."\n'
-            'Nethu also smiled and said,'
+            'Nethu also smiled and said, '
             '"Thank you."',
       ),
       imagePath: 'assets/images/story_02/page_06.jpg',
@@ -311,15 +331,15 @@ const story02 = StoryModel(
       text: LocalizedText(
         'අම්මා කිව්වා,\n'
         '"හොඳයි නෙතු. ඔයා හොඳට පලතුරු හඳුනාගත්තා."\n'
-        'නෙතු සතුටින් කූඩය අරගෙන'
+        'නෙතු සතුටින් කූඩය අරගෙන '
         'අම්මා එක්ක ගෙදර ගියා.',
         ta: 'அம்மா சொன்னாள்,\n'
             '"நல்லது நெது. நீ பழங்களை நன்றாக அடையாளம் கண்டுகொண்டாய்."\n'
-            'நெது மகிழ்ச்சியுடன் கூடையை எடுத்துக்கொண்டு'
+            'நெது மகிழ்ச்சியுடன் கூடையை எடுத்துக்கொண்டு '
             'அம்மாவுடன் வீட்டிற்குச் சென்றாள்.',
         en: 'Mum said,\n'
             '"Well done, Nethu. You recognised the fruits well."\n'
-            'Nethu happily took the basket'
+            'Nethu happily took the basket '
             'and went home with Mum.',
       ),
       imagePath: 'assets/images/story_02/page_07.jpg',
@@ -354,9 +374,14 @@ const story02 = StoryModel(
   questions: [
     StoryPictureQuestion(
       question: LocalizedText(
-        'නෙතු අද කොහෙට ගියාද?',
+        'නෙතු අද කොහෙටද ගියේ?',
         ta: 'நெது இன்று எங்கு சென்றாள்?',
         en: 'Where did Nethu go today?',
+      ),
+      answer: LocalizedText(
+        'නෙතු අම්මා සමඟ පොළට ගියා.',
+        ta: 'நெது அம்மாவுடன் கடைக்குச் சென்றாள்.',
+        en: 'Nethu went to the market with Mum.',
       ),
       imagePath: 'assets/images/story_02/page_01.jpg',
       audioPath: LocalizedText(
@@ -370,6 +395,11 @@ const story02 = StoryModel(
         ta: 'நெது கடையில் என்ன நிற மாம்பழத்தைப் பார்த்தாள்?',
         en: 'What colour mangoes did Nethu see at the market?',
       ),
+      answer: LocalizedText(
+        'ලස්සන කහ පාට අඹ.',
+        ta: 'அழகான மஞ்சள் நிற மாம்பழங்கள்.',
+        en: 'Beautiful yellow mangoes.',
+      ),
       imagePath: 'assets/images/story_02/page_04.jpg',
       audioPath: LocalizedText(
         'assets/audio/story_02/sinhala/q_02_sin.mp3',
@@ -381,6 +411,11 @@ const story02 = StoryModel(
         'නෙතු කූඩයට දැම්මේ මොනවාද?',
         ta: 'நெது கூடையில் என்ன போட்டாள்?',
         en: 'What did Nethu put in the basket?',
+      ),
+      answer: LocalizedText(
+        'නෙතු අඹ තුනක් කූඩයට දැම්මා.',
+        ta: 'நெது மூன்று மாம்பழங்களை கூடையில் போட்டாள்.',
+        en: 'Nethu put three mangoes in the basket.',
       ),
       imagePath: 'assets/images/story_02/page_06.jpg',
       audioPath: LocalizedText(
@@ -486,13 +521,13 @@ const story03 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         'සීයා කිව්වා,\n'
-        '"බිනු, විදුලි පේනු අල්ලන්න එපා.'
+        '"බිනු, විදුලි පේනු අල්ලන්න එපා. '
         'ඒක අනතුරුදායකයි."',
         ta: 'தாத்தா சொன்னார்,\n'
-            '"பினு, மின் சாக்கெட்டைத் தொடாதே.'
+            '"பினு, மின் சாக்கெட்டைத் தொடாதே. '
             'அது ஆபத்தானது."',
         en: 'Grandpa said,\n'
-            '"Binu, don\'t touch the power socket.'
+            '"Binu, don\'t touch the power socket. '
             'It\'s dangerous."',
       ),
       imagePath: 'assets/images/story_03/page_04.jpg',
@@ -504,13 +539,13 @@ const story03 = StoryModel(
     StoryScriptPage(
       text: LocalizedText(
         'බිනු පසුපසට ගියා.\n'
-        'ඔහු කිව්වා,'
+        'ඔහු කිව්වා, '
         '"මම වැඩිහිටියෙකුට කියනවා."',
         ta: 'பினு பின்னால் சென்றான்.\n'
-            'அவன் சொன்னான்,'
+            'அவன் சொன்னான், '
             '"நான் பெரியவரிடம் சொல்கிறேன்."',
         en: 'Binu stepped back.\n'
-            'He said,'
+            'He said, '
             '"I will tell a grown-up."',
       ),
       imagePath: 'assets/images/story_03/page_05.jpg',
@@ -556,6 +591,11 @@ const story03 = StoryModel(
         ta: 'பினு தொட போனது என்ன?',
         en: 'What did Binu try to touch?',
       ),
+      answer: LocalizedText(
+        'බිනු විදුලි පේනුව අල්ලන්න ගියා.',
+        ta: 'பினு மின் சாக்கெட்டைத் தொட போனான்.',
+        en: 'Binu tried to touch the power socket.',
+      ),
       imagePath: 'assets/images/story_03/page_01.jpg',
       audioPath: LocalizedText(
         'assets/audio/story_03/sinhala/q_01_sin.mp3',
@@ -564,9 +604,14 @@ const story03 = StoryModel(
     ),
     StoryPictureQuestion(
       question: LocalizedText(
-        'සීයා බිනුට කිව්වේ මොනවාද?',
+        'සීයා බිනුට මොනවද කිව්වේ?',
         ta: 'தாத்தா பினுவிடம் என்ன சொன்னார்?',
         en: 'What did Grandpa tell Binu?',
+      ),
+      answer: LocalizedText(
+        '"විදුලි පේනු අල්ලන්න එපා — ඒක අනතුරුදායකයි."',
+        ta: '"மின் சாக்கெட்டைத் தொடாதே — அது ஆபத்தானது."',
+        en: '"Don\'t touch the power socket — it is dangerous."',
       ),
       imagePath: 'assets/images/story_03/page_02.jpg',
       audioPath: LocalizedText(
@@ -576,9 +621,14 @@ const story03 = StoryModel(
     ),
     StoryPictureQuestion(
       question: LocalizedText(
-        'බිනු අනතුරක් දැක්කාම කළේ කුමක්ද?',
+        'අනතුරක් දැක්කම බිනු මොකද කළේ?',
         ta: 'பினு ஆபத்தைப் பார்த்தபோது என்ன செய்தான்?',
         en: 'What did Binu do when he saw danger?',
+      ),
+      answer: LocalizedText(
+        'බිනු පසුපසට ගොස් වැඩිහිටියෙකුට කිව්වා.',
+        ta: 'பினு பின்னால் சென்று பெரியவரிடம் சொன்னான்.',
+        en: 'Binu stepped back and told a grown-up.',
       ),
       imagePath: 'assets/images/story_03/page_03.jpg',
       audioPath: LocalizedText(
@@ -737,21 +787,30 @@ const story04 = StoryModel(
     StoryPictureQuestion(
       question: LocalizedText('රවි දුකින් හිටියේ ඇයි?',
           ta: 'ரவி ஏன் வருத்தமாக இருந்தான்?', en: 'Why was Ravi sad?'),
+      answer: LocalizedText('රවිගේ සෙල්ලම් බෝලය නැතිවූ නිසා.',
+          ta: 'ரவியின் விளையாட்டு பந்து தொலைந்ததால்.',
+          en: 'Because his play ball was lost.'),
       imagePath: 'assets/images/story_04/page_01.jpg',
       audioPath: LocalizedText('assets/audio/story_04/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_04/tamil/v__s4 q1.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('කවි රවිට උදව් කළේ කෙසේද?',
+      question: LocalizedText('කවි රවිට උදව් කළේ කොහොමද?',
           ta: 'கவி ரவிக்கு எப்படி உதவினான்?', en: 'How did Kavi help Ravi?'),
+      answer: LocalizedText('කවි රවි සමඟ එකට බෝලය සොයාගත්තා.',
+          ta: 'கவி ரவியுடன் சேர்ந்து பந்தைத் தேடினான்.',
+          en: 'Kavi searched for the ball together with Ravi.'),
       imagePath: 'assets/images/story_04/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_04/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_04/tamil/v__s4 q2.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('දවස අවසානයේ රවි කෙසේ සිටියාද?',
+      question: LocalizedText('දවස අන්තිමට රවි කොහොමද හිටියේ?',
           ta: 'நாள் முடிவில் ரவி எப்படி இருந்தான்?',
           en: 'How was Ravi at the end of the day?'),
+      answer: LocalizedText('රවි සතුටු වුණා.',
+          ta: 'ரவி மகிழ்ச்சியடைந்தான்.',
+          en: 'Ravi was happy.'),
       imagePath: 'assets/images/story_04/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_04/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_04/tamil/v__s4 q3.wav'),
@@ -885,9 +944,12 @@ const story05 = StoryModel(
   ],
   questions: [
     StoryPictureQuestion(
-      question: LocalizedText('වැස්සට අපි මොකක් ගන්නවාද?',
+      question: LocalizedText('වැස්ස වෙලාවට අපි මොකක්ද ගන්නේ?',
           ta: 'மழைக்கு நாம் என்ன எடுப்போம்?',
           en: 'What do we take for the rain?'),
+      answer: LocalizedText('කුඩයක් ගන්නවා.',
+          ta: 'குடை எடுப்போம்.',
+          en: 'We take an umbrella.'),
       imagePath: 'assets/images/story_05/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_05/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_05/tamil/v__s5 q1.wav'),
@@ -896,6 +958,9 @@ const story05 = StoryModel(
       question: LocalizedText('නෙතු ජනේලයෙන් දැක්කේ මොකක්ද?',
           ta: 'நெது ஜன்னலிலிருந்து என்ன பார்த்தாள்?',
           en: 'What did Nethu see from the window?'),
+      answer: LocalizedText('නෙතු ජනේලයෙන් වැස්ස දැක්කා.',
+          ta: 'நெது ஜன்னலிலிருந்து மழையைப் பார்த்தாள்.',
+          en: 'Nethu saw the rain from the window.'),
       imagePath: 'assets/images/story_05/page_02.jpg',
       audioPath: LocalizedText('assets/audio/story_05/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_05/tamil/v__s5 q2.wav'),
@@ -903,6 +968,9 @@ const story05 = StoryModel(
     StoryPictureQuestion(
       question: LocalizedText('නෙතු සතුටු වුණේ ඇයි?',
           ta: 'நெது ஏன் மகிழ்ச்சியடைந்தாள்?', en: 'Why was Nethu happy?'),
+      answer: LocalizedText('නෙතු වැස්ස හඬ අහලා සතුටු වුණා.',
+          ta: 'நெது மழை சத்தத்தைக் கேட்டு மகிழ்ச்சியடைந்தாள்.',
+          en: 'Nethu was happy hearing the sound of the rain.'),
       imagePath: 'assets/images/story_05/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_05/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_05/tamil/v__s5 q3.wav'),
@@ -1024,22 +1092,31 @@ const story06 = StoryModel(
       question: LocalizedText('සනුට ආයුබෝවන් කිව්වේ කවුද?',
           ta: 'சனுவுக்கு வணக்கம் சொன்னது யார்?',
           en: 'Who said welcome to Sanu?'),
+      answer: LocalizedText('ගුරුවරිය සනුට ආයුබෝවන් කිව්වා.',
+          ta: 'ஆசிரியை சனுவுக்கு வணக்கம் சொன்னாள்.',
+          en: 'The teacher said welcome to Sanu.'),
       imagePath: 'assets/images/story_06/page_02.jpg',
       audioPath: LocalizedText('assets/audio/story_06/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_06/tamil/v__s6 q1.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('සනු පාසලේ දී කළේ කුමක්ද?',
+      question: LocalizedText('සනු පාසලේදී මොකද කළේ?',
           ta: 'சனு பள்ளியில் என்ன செய்தான்?',
           en: 'What did Sanu do at school?'),
+      answer: LocalizedText('සනු ගීයට අත් තට්ටු කළා.',
+          ta: 'சனு பாடலுக்கு கைதட்டினான்.',
+          en: 'Sanu clapped to the song.'),
       imagePath: 'assets/images/story_06/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_06/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_06/tamil/v__s6 q2.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('දවස අවසානයේ සනු කිව්වේ කුමක්ද?',
+      question: LocalizedText('දවස අන්තිමට සනු මොකක්ද කිව්වේ?',
           ta: 'நாள் முடிவில் சனு என்ன சொன்னான்?',
           en: 'What did Sanu say at the end of the day?'),
+      answer: LocalizedText('"මට පාසලට එන්න කැමතියි" කිව්වා.',
+          ta: '"எனக்கு பள்ளிக்கு வர பிடிக்கும்" என்று சொன்னான்.',
+          en: 'He said "I like coming to school."'),
       imagePath: 'assets/images/story_06/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_06/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_06/tamil/v__s6 q3.wav'),
@@ -1171,21 +1248,30 @@ const story07 = StoryModel(
     StoryPictureQuestion(
       question: LocalizedText('කුරුල්ලාට හමුවුණේ කවුද?',
           ta: 'குருவிக்கு யார் சந்தித்தது?', en: 'Who did the bird meet?'),
+      answer: LocalizedText('කුරුල්ලාට හාවා හමු වුණා.',
+          ta: 'குருவிக்கு முயல் சந்தித்தது.',
+          en: 'The bird met the rabbit.'),
       imagePath: 'assets/images/story_07/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_07/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_07/tamil/v__s7 q1.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('කුරුල්ලා මොකක් කළාද?',
+      question: LocalizedText('කුරුල්ලා මොකක්ද කළේ?',
           ta: 'குருவி என்ன செய்தது?', en: 'What did the bird do?'),
+      answer: LocalizedText('කුරුල්ලා ගීයක් ගැයුවා.',
+          ta: 'குருவி பாடல் பாடியது.',
+          en: 'The bird sang a song.'),
       imagePath: 'assets/images/story_07/page_05.jpg',
       audioPath: LocalizedText('assets/audio/story_07/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_07/tamil/v__s7 q2.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('හාවා සතුටින් මොකක් කළාද?',
+      question: LocalizedText('හාවා සතුටින් කළේ මොකක්ද?',
           ta: 'முயல் மகிழ்ச்சியுடன் என்ன செய்தது?',
           en: 'What did the rabbit do happily?'),
+      answer: LocalizedText('හාවා සතුටින් නැටුවා.',
+          ta: 'முயல் மகிழ்ச்சியுடன் நடனமாடியது.',
+          en: 'The rabbit danced happily.'),
       imagePath: 'assets/images/story_07/page_06.jpg',
       audioPath: LocalizedText('assets/audio/story_07/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_07/tamil/v__s7 q3.wav'),
@@ -1306,6 +1392,9 @@ const story08 = StoryModel(
       question: LocalizedText('බිනු කොළ දැම්මේ කොහෙටද?',
           ta: 'பினு இலைகளை எங்கே போட்டான்?',
           en: 'Where did Binu put the leaves?'),
+      answer: LocalizedText('බිනු කොළ කූඩයට දැම්මා.',
+          ta: 'பினு இலைகளை கூடையில் போட்டான்.',
+          en: 'Binu put the leaves in the basket.'),
       imagePath: 'assets/images/story_08/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_08/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_08/tamil/v__s8 q1.wav'),
@@ -1313,6 +1402,9 @@ const story08 = StoryModel(
     StoryPictureQuestion(
       question: LocalizedText('අම්මා මොකටද වතුර දැම්මේ?',
           ta: 'அம்மா எதற்கு தண்ணீர் ஊற்றினாள்?', en: 'What did Mum water?'),
+      answer: LocalizedText('අම්මා මල් පැළයට වතුර දැම්මා.',
+          ta: 'அம்மா பூச்செடிக்கு தண்ணீர் ஊற்றினாள்.',
+          en: 'Mum watered the flower plant.'),
       imagePath: 'assets/images/story_08/page_05.jpg',
       audioPath: LocalizedText('assets/audio/story_08/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_08/tamil/v__s8 q2.wav'),
@@ -1321,6 +1413,9 @@ const story08 = StoryModel(
       question: LocalizedText('වත්ත අන්තිමේ කොහොමද වුණේ?',
           ta: 'தோட்டம் இறுதியில் எப்படி ஆனது?',
           en: 'How did the garden end up?'),
+      answer: LocalizedText('වත්ත ලස්සන (පිරිසිදු) වුණා.',
+          ta: 'தோட்டம் அழகாக (சுத்தமாக) மாறியது.',
+          en: 'The garden became beautiful and clean.'),
       imagePath: 'assets/images/story_08/page_06.jpg',
       audioPath: LocalizedText('assets/audio/story_08/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_08/tamil/v__s8 q3.wav'),
@@ -1429,21 +1524,30 @@ const story09 = StoryModel(
       question: LocalizedText('නෙතුට මුලින් තිබුණේ මොනවාද?',
           ta: 'நெதுவிடம் முதலில் என்ன இருந்தது?',
           en: 'What did Nethu have at first?'),
+      answer: LocalizedText('නෙතුට අඹ දෙකක් තිබුණා.',
+          ta: 'நெதுவிடம் இரண்டு மாம்பழங்கள் இருந்தன.',
+          en: 'Nethu had two mangoes.'),
       imagePath: 'assets/images/story_09/page_01.jpg',
       audioPath: LocalizedText('assets/audio/story_09/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_09/tamil/v__s9 q1.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('නෙතු රවිට මොකක් දුන්නාද?',
+      question: LocalizedText('නෙතු රවිට මොකක්ද දුන්නේ?',
           ta: 'நெது ரவிக்கு என்ன கொடுத்தாள்?', en: 'What did Nethu give Ravi?'),
+      answer: LocalizedText('නෙතු රවිට අඹ එකක් දුන්නා.',
+          ta: 'நெது ரவிக்கு ஒரு மாம்பழம் கொடுத்தாள்.',
+          en: 'Nethu gave Ravi one mango.'),
       imagePath: 'assets/images/story_09/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_09/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_09/tamil/v__s9 q2.wav'),
     ),
     StoryPictureQuestion(
-      question: LocalizedText('දෙන්නා අන්තිමේ මොකද කළේ?',
+      question: LocalizedText('අන්තිමට දෙන්නා මොකද කළේ?',
           ta: 'இருவரும் இறுதியில் என்ன செய்தார்கள்?',
           en: 'What did they do at the end?'),
+      answer: LocalizedText('දෙන්නා එකට අඹ කෑවා.',
+          ta: 'இருவரும் சேர்ந்து மாம்பழம் சாப்பிட்டார்கள்.',
+          en: 'They ate mangoes together.'),
       imagePath: 'assets/images/story_09/page_05.jpg',
       audioPath: LocalizedText('assets/audio/story_09/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_09/tamil/v__s9 q3.wav'),

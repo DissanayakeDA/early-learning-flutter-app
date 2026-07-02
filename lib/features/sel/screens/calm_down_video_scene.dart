@@ -14,37 +14,62 @@ class CalmDownVideoScene extends StatefulWidget {
   State<CalmDownVideoScene> createState() => _CalmDownVideoSceneState();
 }
 
-class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
-  late VideoPlayerController _controller;
+class _CalmDownVideoSceneState extends State<CalmDownVideoScene>
+    with WidgetsBindingObserver {
+  VideoPlayerController? _controller;
   bool _isVideoCompleted = false;
+
+  static const _landscape = [
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
+  ];
 
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
-    final videoPath = AppLanguageScope.code == 'en'
-        ? 'assets/images/math-func/videos/englsih/breathing.mp4'
-        : AppLanguageScope.code == 'ta'
-            ? 'assets/images/math-func/videos/tamil/breathing.mp4'
-            : 'assets/images/math-func/videos/breathing.mp4';
-    _controller = AppAssets.videoController(videoPath)
-      ..initialize().then((_) {
-        // Ensure the first frame is shown after the video is initialized
+    WidgetsBinding.instance.addObserver(this);
+    // Await the orientation change before initializing the video — on real
+    // devices the physical rotation is slower than on an emulator, so
+    // starting playback immediately can leave the first frames rendering
+    // while the device is still in portrait.
+    SystemChrome.setPreferredOrientations(_landscape).then((_) {
+      if (!mounted) return;
+      final videoPath = AppLanguageScope.code == 'en'
+          ? 'assets/images/math-func/videos/englsih/breathing.mp4'
+          : AppLanguageScope.code == 'ta'
+              ? 'assets/images/math-func/videos/tamil/breathing.mp4'
+              : 'assets/images/math-func/videos/breathing.mp4';
+      final controller = AppAssets.videoController(videoPath);
+      controller.addListener(_videoListener);
+      controller.initialize().then((_) {
+        if (!mounted) return;
         setState(() {});
-        _controller.play();
+        controller.play();
       });
+      setState(() => _controller = controller);
+    });
+  }
 
-    _controller.addListener(_videoListener);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Some Android devices fire inactive/resumed transitions during video
+    // playback (audio focus, surface changes). Re-assert landscape so a
+    // stray resume event from elsewhere in the app can't flip us back to
+    // portrait while this screen is still the one on screen.
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      SystemChrome.setPreferredOrientations(_landscape);
+    }
   }
 
   void _videoListener() {
-    if (_controller.value.position == _controller.value.duration &&
-        _controller.value.duration > Duration.zero) {
+    final controller = _controller;
+    if (controller == null) return;
+    if (controller.value.position == controller.value.duration &&
+        controller.value.duration > Duration.zero) {
       if (!_isVideoCompleted) {
-        _controller.pause();
+        controller.pause();
         setState(() {
           _isVideoCompleted = true;
         });
@@ -54,21 +79,26 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
 
   @override
   void dispose() {
-    _controller.removeListener(_videoListener);
-    _controller.dispose();
+    WidgetsBinding.instance.removeObserver(this);
+    _controller?.removeListener(_videoListener);
+    _controller?.dispose();
     SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     super.dispose();
   }
 
   Future<void> _replay() async {
+    final controller = _controller;
+    if (controller == null) return;
+    controller.removeListener(_videoListener);
     setState(() {
       _isVideoCompleted = false;
     });
-    await _controller.seekTo(Duration.zero);
-    await _controller.play();
+    await controller.seekTo(Duration.zero);
+    controller.addListener(_videoListener);
+    await controller.play();
   }
 
   /// When the child opened this scene — reported as time spent to the parent
@@ -86,19 +116,20 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
     return Scaffold(
       backgroundColor: Colors.black,
       body: Stack(
         children: [
           // Full Screen Video Player
-          if (_controller.value.isInitialized)
+          if (controller != null && controller.value.isInitialized)
             Positioned.fill(
               child: FittedBox(
                 fit: BoxFit.cover,
                 child: SizedBox(
-                  width: _controller.value.size.width,
-                  height: _controller.value.size.height,
-                  child: VideoPlayer(_controller),
+                  width: controller.value.size.width,
+                  height: controller.value.size.height,
+                  child: VideoPlayer(controller),
                 ),
               ),
             )
@@ -130,13 +161,38 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene> {
             ),
           ),
 
-          // Replay & Next Buttons
           Positioned(
             bottom: 8,
             right: 40,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                if (!_isVideoCompleted && controller != null) ...[
+                  GestureDetector(
+                    onTap: () {
+                      if (controller.value.isPlaying) {
+                        controller.pause();
+                      } else {
+                        controller.play();
+                      }
+                      setState(() {});
+                    },
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        color: Colors.deepPurple,
+                        size: 34,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                ],
                 GestureDetector(
                   onTap: _replay,
                   child: Container(

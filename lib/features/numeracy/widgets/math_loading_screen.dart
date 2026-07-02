@@ -1,9 +1,7 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/localized_text.dart';
-import 'math_theme.dart';
 import '../../../core/assets/app_assets.dart';
 
 const _kLoadingMessage = LocalizedText(
@@ -52,94 +50,11 @@ class _MathLoadingScreenState extends State<MathLoadingScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF5BA3D9),
-      body: DecoratedBox(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF5BA3D9),
-              Color(0xFFA8D8EA),
-              Color(0xFFD4EDDA),
-              Color(0xFF7CB342),
-            ],
-            stops: [0.0, 0.32, 0.58, 1.0],
-          ),
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              AnimatedBuilder(
-                animation: _floatCtrl,
-                builder: (context, child) {
-                  final offset = math.sin(_floatCtrl.value * math.pi) * -14;
-                  return Transform.translate(
-                    offset: Offset(0, offset),
-                    child: child,
-                  );
-                },
-                child: SizedBox(
-                  width: 160,
-                  height: 160,
-                  child: AppAssets.lottie(
-                    'assets/lottie/bunny_eating.json',
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) => Image(image: AppAssets.image(
-                      'assets/images/math-func/bunny-smile.png'),
-                      fit: BoxFit.contain,
-                      errorBuilder: (_, __, ___) => const Text(
-                        '🧸',
-                        style: TextStyle(fontSize: 96),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 18),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                decoration: mathPillDecoration(),
-                child: Text(
-                  widget.message,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w800,
-                    color: kMathBrownText,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              AnimatedBuilder(
-                animation: _dotsCtrl,
-                builder: (context, _) {
-                  return Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: List.generate(3, (i) {
-                      final t = (_dotsCtrl.value - i * 0.2) % 1.0;
-                      final scale = 0.6 + 0.4 * math.sin(t * math.pi).abs();
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 5),
-                        child: Transform.scale(
-                          scale: scale,
-                          child: Container(
-                            width: 14,
-                            height: 14,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Colors.white,
-                            ),
-                          ),
-                        ),
-                      );
-                    }),
-                  );
-                },
-              ),
-            ],
-          ),
+      backgroundColor: Colors.white,
+      body: Center(
+        child: AppAssets.lottie(
+          'assets/images/math-func/basic/loading.json',
+          height: 120,
         ),
       ),
     );

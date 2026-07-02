@@ -14,7 +14,9 @@ import 'features/screen_time/presentation/screen_time_gate.dart';
 import 'features/theme_map/screens/theme_map_screen.dart';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'core/assets/app_assets.dart';
 import 'core/utils/tts_helper.dart';
+import 'features/numeracy/widgets/math_bg_music.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService();
@@ -48,6 +50,17 @@ void main() async {
   final storage = StorageService();
   await storage.init();
   await TtsHelper.init();
+
+  // Load the bundle's asset manifest so AppAssets can serve bundled assets
+  // (ones added/updated locally after the S3 migration) from the app bundle
+  // and everything else from CloudFront. Must run before any AppAssets call
+  // (e.g. the background music below).
+  await AppAssets.init();
+
+  // App-wide background music — the same low-volume looping track used in
+  // the numeracy section, now started once here so it plays behind every
+  // screen instead of only the math activities.
+  unawaited(MathBgMusic.start());
 
   // Load the saved UI language before the first frame so the app starts in the
   // user's chosen language (Sinhala by default) instead of flashing Sinhala

@@ -76,7 +76,9 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
     _bounceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 600));
 
-    MathDub.patternContinueQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.patternContinueQuiz();
+    });
   }
 
   @override
@@ -110,6 +112,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       GameSounds.wrong();
       setState(() {
         _subtitle = _kWrongText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.patternContinueWrong();
     }
@@ -182,23 +185,24 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          _buildPatternItem(_leafPath),
-                          _buildPatternItem(_flowerPath),
-                          _buildPatternItem(_leafPath),
-                          _buildPatternItem(_flowerPath),
-                          if (_completed)
-                            AnimatedBuilder(
-                              animation: _bounceCtrl,
-                              builder: (context, child) {
-                                return Transform.translate(
-                                  offset:
-                                      Offset(0, -20 * (1 - _bounceCtrl.value)),
-                                  child: _buildPatternItem(_leafPath),
-                                );
-                              },
-                            )
-                          else
-                            _buildEmptySlot(),
+                          Flexible(child: _buildPatternItem(_leafPath)),
+                          Flexible(child: _buildPatternItem(_flowerPath)),
+                          Flexible(child: _buildPatternItem(_leafPath)),
+                          Flexible(child: _buildPatternItem(_flowerPath)),
+                          Flexible(
+                            child: _completed
+                                ? AnimatedBuilder(
+                                    animation: _bounceCtrl,
+                                    builder: (context, child) {
+                                      return Transform.translate(
+                                        offset: Offset(
+                                            0, -20 * (1 - _bounceCtrl.value)),
+                                        child: _buildPatternItem(_leafPath),
+                                      );
+                                    },
+                                  )
+                                : _buildEmptySlot(),
+                          ),
                         ],
                       ),
                     ),
@@ -215,13 +219,14 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 12),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _buildOption(_leafPath, showHint: !_hasInteracted),
-                            const SizedBox(width: 24),
-                            _buildOption(_flowerPath),
-                            const SizedBox(width: 24),
-                            _buildOption(_starPath),
+                            Flexible(
+                              child: _buildOption(_leafPath,
+                                  showHint: !_hasInteracted),
+                            ),
+                            Flexible(child: _buildOption(_flowerPath)),
+                            Flexible(child: _buildOption(_starPath)),
                           ],
                         ),
                       ),
@@ -239,30 +244,36 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   }
 
   Widget _buildPatternItem(String assetPath) {
-    return Image(image: AppAssets.image(
-      assetPath),
-      width: 60,
-      height: 60,
-      fit: BoxFit.contain,
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Image(
+        image: AppAssets.image(assetPath),
+        width: 60,
+        height: 60,
+        fit: BoxFit.contain,
+      ),
     );
   }
 
   Widget _buildEmptySlot() {
-    return Container(
-      width: 60,
-      height: 60,
-      decoration: BoxDecoration(
-        color: Colors.grey[300],
-        shape: BoxShape.circle,
-        border:
-            Border.all(color: Colors.grey, width: 2, style: BorderStyle.solid),
-      ),
-      child: const Center(
-        child: Text('?',
-            style: TextStyle(
-                fontSize: 32,
-                fontWeight: FontWeight.bold,
-                color: Colors.black54)),
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Container(
+        width: 60,
+        height: 60,
+        decoration: BoxDecoration(
+          color: Colors.grey[300],
+          shape: BoxShape.circle,
+          border: Border.all(
+              color: Colors.grey, width: 2, style: BorderStyle.solid),
+        ),
+        child: const Center(
+          child: Text('?',
+              style: TextStyle(
+                  fontSize: 32,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black54)),
+        ),
       ),
     );
   }
@@ -270,23 +281,26 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   Widget _buildOption(String assetPath, {bool showHint = false}) {
     return GestureDetector(
       onTap: () => _onOptionSelected(assetPath),
-      child: SizedBox(
-        width: 90,
-        height: 90,
-        child: Stack(
-          clipBehavior: Clip.none,
-          alignment: Alignment.topCenter,
-          children: [
-            Image(image: AppAssets.image(
-              assetPath),
-              fit: BoxFit.contain,
-            ),
-            if (showHint)
-              Positioned(
-                top: -58,
-                child: BlackTapHintArrow(visible: showHint),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: 90,
+          height: 90,
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              Image(
+                image: AppAssets.image(assetPath),
+                fit: BoxFit.contain,
               ),
-          ],
+              if (showHint)
+                Positioned(
+                  top: -36,
+                  child: BlackTapHintArrow(visible: showHint),
+                ),
+            ],
+          ),
         ),
       ),
     );

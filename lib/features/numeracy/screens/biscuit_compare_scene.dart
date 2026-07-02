@@ -11,6 +11,7 @@ import '../widgets/math_theme.dart';
 import '../widgets/next_arrow_button.dart';
 import '../widgets/math_header_bar.dart';
 
+
 const Color _kThemeColor = Color(0xFF7B68AE);
 
 // ── Localized strings ─────────────────────────────────────────────────────
@@ -66,8 +67,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   }
 
   void _playIntroThenQuiz() {
-    MathDub.biscuitQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.biscuitQuiz();
     });
   }
@@ -101,6 +101,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
       MathDub.wrongBiscuit();
       setState(() {
         _subtitle = _kTryAgainText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
     }
   }
@@ -165,15 +166,19 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
-                          BiscuitPlate(
-                            biscuitCount: 2,
-                            onTap: () => _onPlateTap(2),
-                            isCorrect: _answered && _correct && _choice == 2,
+                          Flexible(
+                            child: BiscuitPlate(
+                              biscuitCount: 2,
+                              onTap: () => _onPlateTap(2),
+                              isCorrect: _answered && _correct && _choice == 2,
+                            ),
                           ),
-                          BiscuitPlate(
-                            biscuitCount: 4,
-                            onTap: () => _onPlateTap(4),
-                            isCorrect: _answered && _correct && _choice == 4,
+                          Flexible(
+                            child: BiscuitPlate(
+                              biscuitCount: 4,
+                              onTap: () => _onPlateTap(4),
+                              isCorrect: _answered && _correct && _choice == 4,
+                            ),
                           ),
                         ],
                       ),

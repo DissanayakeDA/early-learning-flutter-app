@@ -15,6 +15,14 @@ import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFFE8A735);
 
+/// Distinct background tint per basket row so each of the 3 answer zones
+/// reads as a separate option even without the divider lines.
+const List<Color> _kZoneColors = [
+  Color(0xFFFFE8C2),
+  Color(0xFFD9F0E3),
+  Color(0xFFE3E0FF),
+];
+
 const _kIntroSubtitle = LocalizedText(
   'අංක 5 ගැලපෙන කූඩයට දාමු.',
   ta: 'எண் 5 பொருந்தும் கூடையில் வையுங்கள்.',
@@ -47,6 +55,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   late final MatchNumberAttempt _attempt;
 
   late final AnimationController _successCtrl;
+  final GlobalKey _numberCardKey = GlobalKey();
+  final GlobalKey _correctBasketKey = GlobalKey();
 
   @override
   void initState() {
@@ -67,7 +77,9 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
       duration: const Duration(milliseconds: 1000),
     );
 
-    MathDub.matchNumberQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.matchNumberQuiz();
+    });
   }
 
   @override
@@ -107,6 +119,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
           ta: 'மீண்டும் எண்ணுவோம். $_targetNumber வாழைப்பழங்கள் உள்ள கூடையைத் தேர்ந்தெடுங்கள்.',
           en: "Let's count again. Choose the basket with $_targetNumber.",
         ).current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.matchNumberWrong();
     }
@@ -171,30 +184,17 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                     SizedBox(
                       height: 140,
                       child: Center(
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.topCenter,
-                          children: [
-                            Draggable<int>(
-                              data: _targetNumber,
-                              feedback: DragLiftFeedback(
-                                  child: _buildNumberCard(isDragging: true)),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: _buildNumberCard(),
-                              ),
-                              child: HoverFloat(
-                                  amplitude: 4, child: _buildNumberCard()),
-                            ),
-                            if (!_hasInteracted)
-                              Positioned(
-                                top: -58,
-                                child: DragHintArrow(
-                                  visible: !_hasInteracted,
-                                  pointDown: true,
-                                ),
-                              ),
-                          ],
+                        child: Draggable<int>(
+                          key: _numberCardKey,
+                          data: _targetNumber,
+                          feedback: DragLiftFeedback(
+                              child: _buildNumberCard(isDragging: true)),
+                          childWhenDragging: Opacity(
+                            opacity: 0.3,
+                            child: _buildNumberCard(),
+                          ),
+                          child: HoverFloat(
+                              amplitude: 4, child: _buildNumberCard()),
                         ),
                       ),
                     ),
@@ -204,9 +204,8 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
 
                   const SizedBox(height: 40),
                   // Baskets area
-                  Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
@@ -215,18 +214,36 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: _basketCounts.map((count) {
-                            return _buildBananaBasket(count);
-                          }).toList(),
+                          children: [
+                            for (var i = 0; i < _basketCounts.length; i++) ...[
+                              if (i > 0)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                      vertical: 4, horizontal: 12),
+                                  child: Divider(
+                                    color: _kThemeColor.withOpacity(0.35),
+                                    thickness: 2,
+                                    height: 2,
+                                  ),
+                                ),
+                              _buildBananaBasket(_basketCounts[i], i),
+                            ],
+                          ],
                         ),
                       ),
                     ),
-                  ),
+                  const Spacer(),
                   const SizedBox(height: 24),
                 ],
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _numberCardKey,
+                toKey: _correctBasketKey,
+                visible: !_hasInteracted,
+              ),
           ],
         ),
       ),
@@ -267,8 +284,9 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
     );
   }
 
-  Widget _buildBananaBasket(int bananaCount) {
+  Widget _buildBananaBasket(int bananaCount, int index) {
     return DragTarget<int>(
+      key: bananaCount == _targetNumber ? _correctBasketKey : null,
       onWillAcceptWithDetails: (details) => details.data == _targetNumber,
       onAcceptWithDetails: (details) {
         _onBasketAccept(bananaCount);
@@ -281,6 +299,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
           bananaCount: bananaCount,
           isHovering: isHovering,
           isMatched: isMatched,
+          zoneColor: _kZoneColors[index % _kZoneColors.length],
         );
       },
     );
@@ -291,11 +310,13 @@ class _AnimatedBasket extends StatefulWidget {
   final int bananaCount;
   final bool isHovering;
   final bool isMatched;
+  final Color zoneColor;
 
   const _AnimatedBasket({
     required this.bananaCount,
     required this.isHovering,
     required this.isMatched,
+    required this.zoneColor,
   });
 
   @override
@@ -338,7 +359,7 @@ class _AnimatedBasketState extends State<_AnimatedBasket>
   @override
   Widget build(BuildContext context) {
     const double basketW = 90.0;
-    const double bananaSz = 32.0;
+    final double bananaSz = widget.bananaCount > 5 ? 40.0 : 48.0;
 
     return AnimatedBuilder(
       animation: _bounceAnim,
@@ -349,12 +370,18 @@ class _AnimatedBasketState extends State<_AnimatedBasket>
         );
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         decoration: BoxDecoration(
           color: widget.isHovering
-              ? Colors.yellow.withOpacity(0.3)
-              : Colors.transparent,
+              ? Colors.yellow.withOpacity(0.4)
+              : widget.zoneColor.withOpacity(0.55),
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: widget.isHovering
+                ? Colors.amber
+                : widget.zoneColor.withOpacity(0.9),
+            width: widget.isHovering ? 2.5 : 1.5,
+          ),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

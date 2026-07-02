@@ -14,317 +14,236 @@ import '../../../core/assets/app_assets.dart';
 
 class HelpFriendVideoScene extends StatefulWidget {
   const HelpFriendVideoScene({super.key});
-
   @override
   State<HelpFriendVideoScene> createState() => _HelpFriendVideoSceneState();
 }
 
-class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene>
-    with TickerProviderStateMixin {
+class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with TickerProviderStateMixin, WidgetsBindingObserver {
   bool get _isTamil => AppLanguageScope.code == 'ta';
   bool get _isEnglish => AppLanguageScope.code == 'en';
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isVideoCompleted = false;
   String? _selectedAnswer;
   bool _isCorrect = false;
+  bool _wrongFlash = false;
   String _guideText = const LocalizedText('යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?', ta: 'நண்பன் விழுந்தால் நீ என்ன செய்வாய்?', en: 'If your friend falls, what would you do?').current;
   late final AnimationController _sparkleCtrl;
+  String? _voicedAnswer;
+  bool _isReplaying = false;
+  bool _quizSpeaking = false;
+
+  static const _landscape = [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight];
 
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
-    _sparkleCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 800));
-    final videoPath = AppLanguageScope.code == 'en'
-        ? 'assets/images/math-func/videos/englsih/help.mp4'
-        : AppLanguageScope.code == 'ta'
-            ? 'assets/images/math-func/videos/tamil/help.mp4'
-            : 'assets/images/math-func/videos/help.mp4';
-    _controller = AppAssets.videoController(videoPath)
-          ..initialize().then((_) {
-            // Ensure the first frame is shown after the video is initialized
-            setState(() {});
-            _controller.play();
-          });
+    WidgetsBinding.instance.addObserver(this);
+    _sparkleCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 800));
+    // Await the orientation change before initializing the video — on real
+    // devices the physical rotation is slower than on an emulator, so
+    // starting playback immediately can leave the first frames rendering
+    // while the device is still in portrait.
+    SystemChrome.setPreferredOrientations(_landscape).then((_) {
+      if (!mounted) return;
+      final videoPath = _isEnglish ? 'assets/images/math-func/videos/englsih/help.mp4' : _isTamil ? 'assets/images/math-func/videos/tamil/help.mp4' : 'assets/images/math-func/videos/help.mp4';
+      final controller = AppAssets.videoController(videoPath);
+      controller.addListener(_videoListener);
+      controller.initialize().then((_) { if (!mounted) return; setState(() {}); controller.play(); });
+      setState(() => _controller = controller);
+    });
+  }
 
-    _controller.addListener(_videoListener);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted && (ModalRoute.of(context)?.isCurrent ?? false)) {
+      SystemChrome.setPreferredOrientations(_landscape);
+    }
   }
 
   void _videoListener() {
-    final position = _controller.value.position;
-    final duration = _controller.value.duration;
-    if (duration <= Duration.zero) return;
-
-    if (position >= duration) {
-      if (!_isVideoCompleted) {
-        _controller.pause();
-        setState(() {
-          _isVideoCompleted = true;
-        });
-        _playQuizThenAnsLoop();
-      }
-    } else if (_isVideoCompleted) {
-      // The video has restarted (e.g. after replay) — hide the overlay.
-      setState(() {
-        _isVideoCompleted = false;
-      });
-    }
+    final controller = _controller;
+    if (controller == null) return;
+    final pos = controller.value.position; final dur = controller.value.duration;
+    if (dur <= Duration.zero) return;
+    if (pos >= dur) { if (!_isVideoCompleted) { controller.pause(); setState(() => _isVideoCompleted = true); if (!_isReplaying) _playQuizThenAns(); _isReplaying = false; } }
+    else if (_isVideoCompleted) { setState(() => _isVideoCompleted = false); }
   }
 
-  void _playQuizThenAnsLoop() {
+  Future<void> _playQuizThenAns() async {
+    setState(() => _quizSpeaking = true);
     if (_isTamil) {
       SelDub.playTamilFeeling('help-friend-fell.mp3');
-    } else if (_isEnglish) {
-      SelDub.englishSpeak('If your friend falls, what would you do?');
-    } else {
-      SelDub.quizThenAnsLoop(
-        quizFile: 'help-quiz.wav',
-        ansLoopFile: 'help-ans.wav',
-        isCorrect: () => _isCorrect,
-      );
+      await Future.delayed(const Duration(milliseconds: 6000));
+      if (mounted) setState(() => _quizSpeaking = false);
+      if (!mounted || _isCorrect) return;
+      const keys = ['help', 'run'];
+      for (final key in keys) {
+        if (!mounted || _isCorrect) break;
+        setState(() => _voicedAnswer = key);
+        await Future.delayed(const Duration(milliseconds: 2200));
+        if (mounted) setState(() => _voicedAnswer = null);
+        await Future.delayed(const Duration(milliseconds: 200));
+      }
+      return;
+    }
+    if (_isEnglish) {
+      await SelDub.englishSpeakAndWait('If your friend falls, what would you do?');
+      if (mounted) setState(() => _quizSpeaking = false);
+      if (!mounted || _isCorrect) return;
+      await _voiceAnswersEnglish();
+      return;
+    }
+    await SelDub.playFileAndWait('help-quiz.wav');
+    if (mounted) setState(() => _quizSpeaking = false);
+    await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted || _isCorrect) return;
+    await _voiceAnswersSinhala();
+  }
+
+  Future<void> _voiceAnswersEnglish() async {
+    final answers = [('help', "I'll help"), ('run', "I'll run away"), ('laugh', "I'll laugh")];
+    for (final pair in answers) {
+      if (!mounted || _isCorrect) break;
+      setState(() => _voicedAnswer = pair.$1);
+      await SelDub.englishSpeakAndWait(pair.$2);
+      await Future.delayed(const Duration(milliseconds: 300));
+      if (mounted) setState(() => _voicedAnswer = null);
     }
   }
 
-  @override
-  void dispose() {
-    _controller.removeListener(_videoListener);
-    _controller.dispose();
-    _sparkleCtrl.dispose();
-    SelDub.ansLoopStop();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
-    ]);
-    super.dispose();
+  Future<void> _voiceAnswersSinhala() async {
+    SelDub.playFile('help-ans.wav');
+    const keys = ['help', 'run', 'laugh'];
+    for (final key in keys) {
+      if (!mounted || _isCorrect) break;
+      setState(() => _voicedAnswer = key);
+      await Future.delayed(const Duration(milliseconds: 2200));
+      if (mounted) setState(() => _voicedAnswer = null);
+      await Future.delayed(const Duration(milliseconds: 200));
+    }
   }
+
+  void _togglePause() { final controller = _controller; if (controller == null) return; if (controller.value.isPlaying) { controller.pause(); } else { controller.play(); } setState(() {}); }
+
+  @override
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]); super.dispose(); }
 
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
-
     SelDub.ansLoopStop();
     setState(() {
-      _selectedAnswer = answer;
+      _selectedAnswer = answer; _voicedAnswer = null;
       if (answer == 'help') {
-        _isCorrect = true;
+        _isCorrect = true; _wrongFlash = false;
         _guideText = const LocalizedText('හරිම හොඳයි! යාළුවාට උදව් කරන එක නියමයි.', ta: 'மிகவும் நன்று! நண்பனுக்கு உதவுவது அருமை.', en: 'Very good! Helping your friend is great.').current;
         _sparkleCtrl.forward(from: 0);
-        if (_isTamil) {
-          SelDub.tamilVeryGood();
-        } else if (_isEnglish) {
-          SelDub.englishSpeak('Very good!');
-        } else {
-          SelDub.playFile('help-end.wav');
-        }
+        if (_isTamil) { SelDub.tamilVeryGood(); } else if (_isEnglish) { SelDub.englishSpeak('Very good!'); } else { SelDub.playFile('help-end.wav'); }
       } else {
+        _wrongFlash = true;
         _guideText = const LocalizedText('තව වරක් බලමු. යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?', ta: 'மீண்டும் பாருங்கள். நண்பன் விழுந்தால் நீ என்ன செய்வாய்?', en: "Let's look again. If your friend falls, what would you do?").current;
         SelDub.oneMoreTime();
-        Future.delayed(const Duration(milliseconds: 2500), () {
-          if (mounted && !_isCorrect && !_isTamil && !_isEnglish) SelDub.playLoopFile('help-ans.wav');
-        });
+        Future.delayed(const Duration(milliseconds: 1200), () { if (mounted && !_isCorrect) setState(() { _selectedAnswer = null; _wrongFlash = false; }); });
       }
     });
   }
 
+  Future<void> _replayQuizVoice() async { await _playQuizThenAns(); }
+
   Future<void> _replay() async {
+    final controller = _controller;
+    if (controller == null) return;
     SelDub.ansLoopStop();
-    setState(() {
-      _isVideoCompleted = false;
-      _selectedAnswer = null;
-      _isCorrect = false;
-      _guideText = const LocalizedText('යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?', ta: 'நண்பன் விழுந்தால் நீ என்ன செய்வாய்?', en: 'If your friend falls, what would you do?').current;
-      _sparkleCtrl.reset();
-    });
-    await _controller.seekTo(Duration.zero);
-    await _controller.play();
+    controller.removeListener(_videoListener);
+    _isReplaying = true;
+    setState(() { _isVideoCompleted = false; _selectedAnswer = null; _isCorrect = false; _wrongFlash = false; _voicedAnswer = null; _quizSpeaking = false; _guideText = const LocalizedText('යාළුවා වැටුණා නම් ඔයා මොකද කරන්නේ?', ta: 'நண்பன் விழுந்தால் நீ என்ன செய்வாய்?', en: 'If your friend falls, what would you do?').current; _sparkleCtrl.reset(); });
+    await controller.seekTo(Duration.zero);
+    controller.addListener(_videoListener);
+    await controller.play();
   }
 
-  /// When the child opened this scene — reported as time spent to the parent
-  /// progress dashboard on completion.
   final DateTime _startedAt = DateTime.now();
-
-  void _finish() {
-    awardSelHeartPoints(
-      context,
-      activityId: 'help-friend',
-      onBackToHome: () => backToFeelingsHome(context),
-      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
-    );
-  }
+  void _finish() { awardSelHeartPoints(context, activityId: 'help-friend', onBackToHome: () => backToFeelingsHome(context), durationSeconds: DateTime.now().difference(_startedAt).inSeconds); }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          // Full Screen Video Player
-          if (_controller.value.isInitialized)
-            Positioned.fill(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _controller.value.size.width,
-                  height: _controller.value.size.height,
-                  child: VideoPlayer(_controller),
-                ),
-              ),
-            )
-          else
-            const Positioned.fill(
-              child: Center(
-                child: CircularProgressIndicator(color: Colors.white),
-              ),
-            ),
-
-          // Back button
-          Positioned(
-            top: 16,
-            left: 16,
-            child: SafeArea(
-              child: GestureDetector(
-                onTap: () => backToFeelingsHome(context),
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.4),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.arrow_back_rounded,
-                      color: Colors.white, size: 28),
-                ),
-              ),
+    final controller = _controller;
+    return Scaffold(backgroundColor: Colors.black, body: Stack(children: [
+      if (controller != null && controller.value.isInitialized) Positioned.fill(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: controller.value.size.width, height: controller.value.size.height, child: VideoPlayer(controller))))
+      else const Positioned.fill(child: Center(child: CircularProgressIndicator(color: Colors.white))),
+      Positioned(top: 16, left: 16, child: SafeArea(child: GestureDetector(onTap: () => backToFeelingsHome(context), child: Container(width: 48, height: 48, decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.4), shape: BoxShape.circle), child: const Icon(Icons.arrow_back_rounded, color: Colors.white, size: 28))))),
+      if (_isVideoCompleted) ...[
+        // Backdrop + answer cards centered against the FULL screen — not
+        // inside a Column squeezed by the header row above and an
+        // estimated bottom-control reservation below, which previously
+        // made the visual center drift depending on each device's
+        // SafeArea insets and header height.
+        Positioned.fill(child: BackdropFilter(filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12), child: Container(color: Colors.black.withValues(alpha: 0.4)))),
+        Positioned.fill(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.only(right: _isTamil ? 0 : 72),
+              child: Wrap(alignment: WrapAlignment.center, spacing: 24, runSpacing: 24, children: [
+                _buildAnswerCard(key: 'help', imageAsset: 'assets/images/math-func/fell-help.png', label: const LocalizedText('උදව් කරනවා', ta: 'உதவுவேன்', en: "I'll help").current, isCorrect: true),
+                _buildAnswerCard(key: 'run', imageAsset: 'assets/images/math-func/fell-run.png', label: const LocalizedText('උදව් නොකර දුවනවා', ta: 'உதவாமல் ஓடுவேன்', en: "I'll run away without helping").current, isCorrect: false),
+                if (!_isTamil) _buildAnswerCard(key: 'laugh', imageAsset: 'assets/images/math-func/fell-laugh.png', label: const LocalizedText('සිනාසෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current, isCorrect: false),
+              ]),
             ),
           ),
-
-          // Question overlay after video ends
-          if (_isVideoCompleted)
-            Positioned.fill(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-                child: Container(
-                  color: Colors.black.withValues(alpha: 0.4),
-                  child: SafeArea(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.end,
-                          children: [
-                            MascotGuide(
-                              text: _guideText,
-                              imageAsset: null,
-                            ),
-                            const SizedBox(width: 16),
-                          ],
-                        ),
-                        const SizedBox(height: 16),
-                        Expanded(
-                          child: Center(
-                            child: Wrap(
-                              alignment: WrapAlignment.center,
-                              spacing: 24,
-                              runSpacing: 24,
-                              children: [
-                                Stack(
-                                  alignment: Alignment.center,
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    PhotoAnswerCard(
-                                      imageAsset:
-                                          'assets/images/math-func/fell-help.png',
-                                      label: const LocalizedText('උදව් කරනවා', ta: 'உதவுவேன்', en: "I'll help").current,
-                                      isSelected: _selectedAnswer == 'help',
-                                      onTap: () => _onAnswerSelected('help'),
-                                      width: 180,
-                                      height: 220,
-                                    ),
-                                    if (_isCorrect)
-                                      AnimatedBuilder(
-                                        animation: _sparkleCtrl,
-                                        builder: (context, child) {
-                                          return Positioned(
-                                            top: -40 * (1 - _sparkleCtrl.value),
-                                            child: Opacity(
-                                              opacity: 1 - _sparkleCtrl.value,
-                                              child: const Icon(
-                                                  Icons.star_rounded,
-                                                  color: Colors.amber,
-                                                  size: 80),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                  ],
-                                ),
-                                PhotoAnswerCard(
-                                  imageAsset:
-                                      'assets/images/math-func/fell-run.png',
-                                  label: const LocalizedText('උදව් නොකර දුවනවා', ta: 'உதவாமல் ஓடுவேன்', en: "I'll run away without helping").current,
-                                  isSelected: _selectedAnswer == 'run',
-                                  onTap: () => _onAnswerSelected('run'),
-                                  width: 180,
-                                  height: 220,
-                                ),
-                                PhotoAnswerCard(
-                                  imageAsset:
-                                      'assets/images/math-func/fell-laugh.png',
-                                  label: const LocalizedText('සිනාසෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current,
-                                  isSelected: _selectedAnswer == 'laugh',
-                                  onTap: () => _onAnswerSelected('laugh'),
-                                  width: 180,
-                                  height: 220,
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
+        ),
+        SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: MascotGuide(text: _guideText, imageAsset: null),
             ),
-
-          // Replay & Next Buttons
-          Positioned(
-            bottom: 8,
-            right: 40,
-            child: Row(
+          ),
+        ),
+        // Quiz speaker and answer speaker stacked on the same right edge,
+        // vertically centered as a pair next to the answer cards — quiz
+        // speaker on top, answer speaker below it.
+        Positioned(
+          right: 16,
+          top: 0,
+          bottom: 0,
+          child: Center(
+            child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GestureDetector(
-                  onTap: _replay,
-                  child: Container(
-                    width: 68,
-                    height: 68,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.replay_rounded,
-                      color: Colors.orange,
-                      size: 34,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 16),
-                if (_isVideoCompleted && _isCorrect)
-                  SharedNextButton(
-                    size: 68,
-                    onPressed: _finish,
-                  ),
+                GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+                if (!_isTamil) ...[
+                  const SizedBox(height: 16),
+                  GestureDetector(onTap: () async { if (_isEnglish) { await _voiceAnswersEnglish(); } else { await _voiceAnswersSinhala(); } }, child: Container(width: 56, height: 56, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple))),
+                ],
               ],
             ),
           ),
+        ),
+      ],
+      Positioned(bottom: 8, right: 40, child: Row(mainAxisSize: MainAxisSize.min, children: [
+        if (!_isVideoCompleted && controller != null) ...[
+          GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),
+          const SizedBox(width: 12),
         ],
-      ),
+        GestureDetector(onTap: _replay, child: Container(width: 68, height: 68, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.replay_rounded, color: Colors.orange, size: 34))),
+        const SizedBox(width: 16),
+        if (_isVideoCompleted && _isCorrect) SharedNextButton(size: 68, onPressed: _finish),
+      ])),
+    ]));
+  }
+
+  Widget _buildAnswerCard({required String key, required String imageAsset, required String label, required bool isCorrect}) {
+    final isVoiced = _voicedAnswer == key;
+    final isSelected = _selectedAnswer == key;
+    final isCorrectSelected = _isCorrect && isSelected && isCorrect;
+    final isWrongSelected = _wrongFlash && isSelected;
+    final Color glowColor = isCorrectSelected ? Colors.green : isWrongSelected ? Colors.red : Colors.amber;
+    return AnimatedScale(scale: isVoiced ? 1.08 : 1.0, duration: const Duration(milliseconds: 250), curve: Curves.easeOut,
+      child: Stack(alignment: Alignment.center, clipBehavior: Clip.none, children: [
+        if (isVoiced || isSelected) Positioned.fill(child: AnimatedContainer(duration: const Duration(milliseconds: 200), decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), boxShadow: [BoxShadow(color: glowColor.withValues(alpha: 0.7), blurRadius: 24, spreadRadius: 6)]))),
+        PhotoAnswerCard(imageAsset: imageAsset, label: label, isSelected: isSelected || isVoiced, onTap: () => _onAnswerSelected(key), width: 180, height: 220, borderColor: isCorrectSelected ? Colors.green : isWrongSelected ? Colors.red : null),
+        if (isCorrectSelected) AnimatedBuilder(animation: _sparkleCtrl, builder: (context, child) => Positioned(top: -40 * (1 - _sparkleCtrl.value), child: Opacity(opacity: 1 - _sparkleCtrl.value, child: const Icon(Icons.star_rounded, color: Colors.amber, size: 80)))),
+      ]),
     );
   }
 }

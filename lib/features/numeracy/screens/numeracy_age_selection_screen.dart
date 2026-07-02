@@ -1,17 +1,16 @@
 import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/math_service.dart';
-import '../widgets/math_bg_music.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_loading_transition.dart';
 import '../widgets/math_theme.dart';
+import '../widgets/math_dub.dart';
 import '../../../core/utils/title_audio.dart';
 import '../../../core/assets/app_assets.dart';
 
@@ -48,7 +47,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
   @override
   void initState() {
     super.initState();
-    MathBgMusic.start();
     _playSelectAgeVoice();
     _entranceCtrl = AnimationController(
       vsync: this,
@@ -63,9 +61,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
 
   Future<void> _playSelectAgeVoice() async {
     try {
-      await _voicePlayer.play(
-        AppAssets.audioSource('images/math-func/audio/welcome_maths.wav'),
-      );
+      await MathDub.welcomeMaths();
     } catch (_) {}
   }
 
@@ -90,18 +86,20 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     _entranceCtrl.dispose();
     _floatCtrl.dispose();
     _voicePlayer.dispose();
-    MathBgMusic.stop();
+    MathDub.stop();
     super.dispose();
   }
 
   void _navigateToLevel1() {
-    TitleAudio.play('level1-title.mp3');
+    MathDub.stop();
+    TitleAudio.play('level1-title.mp3', enText: 'Level 1');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const NumeracyLevelListScreen())),
     ).then((_) => _checkLevel1Completion());
   }
 
   void _navigateToLevel2() {
+    MathDub.stop();
     if (!_level2Unlocked) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -113,7 +111,7 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       );
       return;
     }
-    TitleAudio.play('level2-title.mp3');
+    TitleAudio.play('level2-title.mp3', enText: 'Level 2');
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const Age45ZoneListScreen())),
     );
@@ -172,20 +170,42 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
         ),
         const SizedBox(height: 18),
         Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              children: [
-                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: true)),
-                const SizedBox(height: 18),
-                AspectRatio(aspectRatio: 1.0, child: _animatedCard(first: false)),
-              ],
-            ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Budget the available height across both cards and the plane
+              // animation so everything fits without scrolling on short
+              // phone screens, instead of using fixed aspect ratios/heights
+              // that can add up to more than the viewport.
+              const cardGap = 18.0;
+              const planeGap = 8.0;
+              final availableHeight = constraints.maxHeight;
+              final planeHeight = (availableHeight * 0.16).clamp(70.0, 150.0);
+              final remainingForCards =
+                  availableHeight - cardGap - planeGap - planeHeight;
+              final cardHeight = (remainingForCards / 2).clamp(110.0, 260.0);
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 48),
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    SizedBox(height: cardHeight, child: _animatedCard(first: true)),
+                    const SizedBox(height: cardGap),
+                    SizedBox(height: cardHeight, child: _animatedCard(first: false)),
+                    const SizedBox(height: planeGap),
+                    SizedBox(
+                      height: planeHeight,
+                      child: AppAssets.lottie(
+                        'assets/images/math-func/basic/plane.json',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
-        const SizedBox(height: 8),
-        _buildMascotWelcome(),
         const SizedBox(height: 16),
       ],
     );
@@ -203,8 +223,8 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
           )
         : _buildLevelCard(
             title: _kLevel2Title.current,
-            primary: const Color(0xFF7C6FE8),
-            accent: const Color(0xFF67B0EC),
+            primary: const Color(0xFFD0C682),
+            accent: const Color(0xFFD0C682),
             imageAsset: 'assets/images/icons/age_selection/Level2.png',
             onTap: _navigateToLevel2,
             locked: !_level2Unlocked,
