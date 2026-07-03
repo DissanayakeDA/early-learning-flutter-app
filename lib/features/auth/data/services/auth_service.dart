@@ -454,6 +454,14 @@ class AuthService {
         .toList();
   }
 
+  Future<AuthUser> updateProfileImage(String profileImageUrl) async {
+    final json = await _send('POST', '/chat/profile-image', body: {'profileImageUrl': profileImageUrl});
+    final updated = AuthUser.fromJson(json as Map<String, dynamic>);
+    _cachedUser = updated;
+    _cacheTime = DateTime.now();
+    return updated;
+  }
+
   // ── Internals ────────────────────────────────────────────────────────────
 
   /// Authenticated request helper for the children endpoints. Mirrors [_post]'s

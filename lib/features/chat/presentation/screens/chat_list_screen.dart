@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:ui';
 
 import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 
@@ -11,6 +12,8 @@ import '../../models/chat_room.dart';
 import 'chat_room_screen.dart';
 import 'create_group_screen.dart';
 import 'select_contact_screen.dart';
+import '../../data/services/quiet_hours_service.dart';
+import '../../data/services/translation_service.dart';
 
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key, required this.currentUser});
@@ -34,6 +37,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
   Map<String, DateTime> _roomLastReadTimes = {};
 
   bool get _isAdmin => widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN';
+
+  // Cache of userId -> isInQuietHours for DM teacher rooms
+  final _quietHoursService = QuietHoursService();
+  final Map<String, bool> _quietHoursCache = {};
 
 
   @override
@@ -74,6 +81,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
               isPrivateNote: _rooms[i].isPrivateNote,
               requiresReply: _rooms[i].requiresReply,
               seenAt: _rooms[i].seenAt,
+              unreadCount: message.senderId != widget.currentUser.id ? _rooms[i].unreadCount + 1 : _rooms[i].unreadCount,
               createdAt: _rooms[i].createdAt,
               updatedAt: message.createdAt,
               members: _rooms[i].members,
@@ -112,8 +120,35 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final prefs = await SharedPreferences.getInstance();
     final now = DateTime.now();
     await prefs.setInt('room_last_read_$roomId', now.millisecondsSinceEpoch);
+    
+    try {
+      await _chatService.markRoomAsSeen(roomId);
+    } catch (e) {
+      debugPrint('Failed to mark room as seen on backend: $e');
+    }
+
     setState(() {
       _roomLastReadTimes[roomId] = now;
+      for (int i = 0; i < _rooms.length; i++) {
+        if (_rooms[i].id == roomId) {
+          _rooms[i] = ChatRoom(
+            id: _rooms[i].id,
+            name: _rooms[i].name,
+            description: _rooms[i].description,
+            profileImageUrl: _rooms[i].profileImageUrl,
+            isGroup: _rooms[i].isGroup,
+            isPrivateNote: _rooms[i].isPrivateNote,
+            requiresReply: _rooms[i].requiresReply,
+            seenAt: _rooms[i].seenAt,
+            unreadCount: 0,
+            createdAt: _rooms[i].createdAt,
+            updatedAt: _rooms[i].updatedAt,
+            members: _rooms[i].members,
+            messages: _rooms[i].messages,
+          );
+          break;
+        }
+      }
     });
   }
 
@@ -144,6 +179,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
           _rooms = rooms;
           _loading = false;
         });
+        // Load quiet hours badges for parent users looking at DM rooms
+        if (widget.currentUser.role == 'PARENT') {
+          _loadQuietHoursStatuses(rooms);
+        }
       }
     } catch (e) {
       if (mounted) {
@@ -151,6 +190,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error loading chats: $e')),
         );
+      }
+    }
+  }
+
+  Future<void> _loadQuietHoursStatuses(List<ChatRoom> rooms) async {
+    for (final room in rooms) {
+      if (!room.isGroup && !room.isPrivateNote) {
+        final otherMember = room.members.where((m) => m.userId != widget.currentUser.id).firstOrNull;
+        if (otherMember != null && otherMember.user?.role == 'TEACHER') {
+          final isInQH = await _quietHoursService.isTeacherInQuietHours(otherMember.userId);
+          if (mounted) {
+            setState(() => _quietHoursCache[otherMember.userId] = isInQH);
+          }
+        }
       }
     }
   }
@@ -187,11 +240,18 @@ class _ChatListScreenState extends State<ChatListScreen> {
           msgContent = '🎥 Video';
         } else if (latestMessage.messageType == 'DOCUMENT') {
           msgContent = '📄 Document';
+        } else if (latestMessage.messageType == 'VOICE') {
+          msgContent = AppLocalizations.of(context)!.chatVoiceMessage;
         } else {
           msgContent = latestMessage.content ?? '';
         }
         
-        return '$senderName: $msgContent';
+        final prefix = latestMessage.isAutoReply
+            ? '🤖 ${AppLocalizations.of(context)!.chatAutoReply} | '
+            : latestMessage.isPrivateTargeted
+                ? '🔒 ${AppLocalizations.of(context)!.chatPrivateMessage} | '
+                : '';
+        return '$prefix$senderName: $msgContent';
       }
       return room.description ?? 'No messages yet';
     }
@@ -204,6 +264,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   Widget getRoomAvatar(ChatRoom room) {
     if (room.isGroup) {
+      if (room.profileImageUrl != null && room.profileImageUrl!.isNotEmpty) {
+        return CircleAvatar(
+          backgroundImage: NetworkImage(room.profileImageUrl!),
+        );
+      }
       return const CircleAvatar(
         backgroundColor: Color(0xFFE8F5E9),
         child: Icon(Icons.group, color: Color(0xFF0D8B6F)),
@@ -212,11 +277,17 @@ class _ChatListScreenState extends State<ChatListScreen> {
     final isParticipant = room.members.any((m) => m.userId == widget.currentUser.id);
     if (isParticipant) {
       final otherMembers = room.members.where((m) => m.userId != widget.currentUser.id).toList();
-      final name = otherMembers.isEmpty ? 'Me' : (otherMembers.first.user?.name ?? '?');
+      final otherUser = otherMembers.isEmpty ? null : otherMembers.first.user;
+      final name = otherUser?.chatNickname ?? otherUser?.name ?? 'Me';
+      if (otherUser != null && otherUser.profileImageUrl != null && otherUser.profileImageUrl!.isNotEmpty) {
+        return CircleAvatar(
+          backgroundImage: NetworkImage(otherUser.profileImageUrl!),
+        );
+      }
       return CircleAvatar(
         backgroundColor: const Color(0xFFE0F2FE),
         child: Text(
-          name[0].toUpperCase(),
+          name.isEmpty ? '?' : name[0].toUpperCase(),
           style: const TextStyle(color: Colors.blue, fontWeight: FontWeight.bold),
         ),
       );
@@ -236,19 +307,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   /// Check if a room is unread based on per-room last-read timestamp
   bool _isRoomUnread(ChatRoom room) {
-    if (room.messages.isEmpty) return false;
-    final latestMessage = room.messages.first;
-    // Own messages don't count as unread
-    if (latestMessage.senderId == widget.currentUser.id) return false;
-
-    // Check per-room last-read timestamp
-    final lastRead = _roomLastReadTimes[room.id];
-    if (lastRead == null) {
-      // Never read this room - it's unread if there's a message from someone else
-      return true;
-    }
-    // If the latest message was created after we last read, it's unread
-    return latestMessage.createdAt.millisecondsSinceEpoch > lastRead.millisecondsSinceEpoch;
+    return _getUnreadMessageCount(room) > 0;
   }
 
   void _showNewChatMenu() {
@@ -257,60 +316,170 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black.withOpacity(0.2),
+      isScrollControlled: true,
       builder: (context) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Text(
-                  'Start Chat',
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
+        Widget buildCard({
+          required IconData icon,
+          required String title,
+          required String subtitle,
+          required VoidCallback onTap,
+        }) {
+          return Container(
+            margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+              border: Border.all(
+                color: const Color(0xFF0D8B6F).withOpacity(0.1),
+                width: 1.2,
+              ),
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(16),
+                onTap: onTap,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0D8B6F).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Icon(icon, color: const Color(0xFF0D8B6F), size: 24),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              title,
+                              style: const TextStyle(
+                                color: Color(0xFF18302A),
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              subtitle,
+                              style: const TextStyle(
+                                color: Color(0xFF5A6F6A),
+                                fontSize: 12,
+                                height: 1.2,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded, color: Color(0xFF5A6F6A), size: 24),
+                    ],
+                  ),
                 ),
               ),
-              ListTile(
-                leading: const Icon(Icons.message, color: Color(0xFF0D8B6F)),
-                title: const Text('New Message (Inbox)'),
-                subtitle: const Text('Start a direct message with a contact'),
-                onTap: () async {
-                  Navigator.pop(context);
-                  final selected = await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => SelectContactScreen(currentUser: widget.currentUser),
-                    ),
-                  );
-                  if (selected == true) {
-                    _fetchRooms();
-                  }
-                },
+            ),
+          );
+        }
+
+        return Container(
+          decoration: BoxDecoration(
+            color: const Color(0xFFF3F6F5),
+            borderRadius: const BorderRadius.only(
+              topLeft: Radius.circular(28),
+              topRight: Radius.circular(28),
+            ),
+            border: Border(
+              top: BorderSide(
+                color: const Color(0xFF0D8B6F).withOpacity(0.15),
+                width: 1.5,
               ),
-              if (isStaff) ...[
-                const Divider(),
-                ListTile(
-                  leading: const Icon(Icons.group_add, color: Color(0xFF0D8B6F)),
-                  title: const Text('New Group Chat'),
-                  subtitle: const Text('Create a group chat room'),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.08),
+                blurRadius: 20,
+                offset: const Offset(0, -5),
+              ),
+            ],
+          ),
+          child: SafeArea(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Center(
+                  child: Container(
+                    margin: const EdgeInsets.only(top: 12, bottom: 8),
+                    width: 44,
+                    height: 5,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0D8B6F).withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(2.5),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Text(
+                    AppLocalizations.of(context)!.chatStartChat,
+                    style: const TextStyle(
+                      color: Color(0xFF18302A),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                    ),
+                  ),
+                ),
+                buildCard(
+                  icon: Icons.message,
+                  title: AppLocalizations.of(context)!.chatNewMessageInbox,
+                  subtitle: AppLocalizations.of(context)!.chatStartDirectMessageDesc,
                   onTap: () async {
                     Navigator.pop(context);
-                    final created = await Navigator.push(
+                    final selected = await Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => CreateGroupScreen(currentUser: widget.currentUser),
+                        builder: (_) => SelectContactScreen(currentUser: widget.currentUser),
                       ),
                     );
-                    if (created == true) {
+                    if (selected == true) {
                       _fetchRooms();
                     }
                   },
                 ),
+                if (isStaff)
+                  buildCard(
+                    icon: Icons.group_add,
+                    title: AppLocalizations.of(context)!.chatNewGroupChat,
+                    subtitle: AppLocalizations.of(context)!.chatCreateGroupChatDesc,
+                    onTap: () async {
+                      Navigator.pop(context);
+                      final created = await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => CreateGroupScreen(currentUser: widget.currentUser),
+                        ),
+                      );
+                      if (created == true) {
+                        _fetchRooms();
+                      }
+                    },
+                  ),
+                const SizedBox(height: 24),
               ],
-              const SizedBox(height: 12),
-            ],
+            ),
           ),
         );
       },
@@ -461,18 +630,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
     );
   }
 
-  int _getUnreadMessageCount(ChatRoom room) {
-    if (room.messages.isEmpty) return 0;
-    if (room.isPrivateNote) return 0;
 
-    final lastRead = _roomLastReadTimes[room.id];
-    if (lastRead == null) {
-      return room.messages.where((m) => m.senderId != widget.currentUser.id).length;
-    }
+  int _getUnreadMessageCount(ChatRoom room) {
+    if (room.isPrivateNote) return 0;
     
-    return room.messages
-        .where((m) => m.senderId != widget.currentUser.id && m.createdAt.isAfter(lastRead))
-        .length;
+    // We can rely on the backend provided unreadCount.
+    // If there are real-time messages added to the list that are newer than 
+    // the last read time (if any) or just in general, we could calculate it,
+    // but the simplest is just using the backend value which we'll update in real-time.
+    return room.unreadCount;
   }
 
   Widget _buildGlassmorphicUnreadCount(int count) {
@@ -514,13 +680,95 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
   Widget _buildChatList(List<ChatRoom> rooms) {
     if (rooms.isEmpty) {
-      return const Center(
+      return Center(
         child: Padding(
-          padding: EdgeInsets.all(24.0),
-          child: Text(
-            'No chats available.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.grey, fontSize: 16),
+          padding: const EdgeInsets.symmetric(horizontal: 40.0, vertical: 24.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Stack(
+                alignment: Alignment.center,
+                children: [
+                  Container(
+                    width: 150,
+                    height: 150,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0D8B6F).withOpacity(0.04),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  Container(
+                    width: 110,
+                    height: 110,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0D8B6F).withOpacity(0.08),
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  Container(
+                    width: 76,
+                    height: 76,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0D8B6F).withOpacity(0.12),
+                          blurRadius: 10,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const Center(
+                      child: Icon(
+                        Icons.forum_rounded,
+                        size: 32,
+                        color: Color(0xFF0D8B6F),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: 18,
+                    right: 18,
+                    child: Icon(
+                      Icons.star_rounded, 
+                      color: const Color(0xFFFF8F00).withOpacity(0.8), 
+                      size: 20,
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 22,
+                    left: 20,
+                    child: Icon(
+                      Icons.star_rounded, 
+                      color: const Color(0xFF0D8B6F).withOpacity(0.5), 
+                      size: 14,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+              Text(
+                AppLocalizations.of(context)!.chatNoChatsYet,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF1E293B),
+                  fontSize: 18,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                AppLocalizations.of(context)!.chatStartConversationDesc,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  color: Color(0xFF64748B),
+                  fontSize: 13,
+                  height: 1.4,
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -542,12 +790,19 @@ class _ChatListScreenState extends State<ChatListScreen> {
           final int priority = _getRoomPriority(room);
           final bool isPinned = priority > 0;
 
-          return Container(
+          final latestMsg = room.messages.isNotEmpty ? room.messages.first : null;
+          final isTargetedPrivate = latestMsg != null &&
+              latestMsg.isPrivateTargeted &&
+              latestMsg.senderId != widget.currentUser.id;
+
+          final roomWidget = Container(
             margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
             decoration: BoxDecoration(
-              color: isPrivateNote 
-                  ? const Color(0xFFF0F9FF) 
-                  : (isUnread ? const Color(0xFFF0FDF4) : Colors.white),
+              color: isPrivateNote
+                  ? const Color(0xFFF0F9FF)
+                  : isTargetedPrivate
+                      ? const Color(0xFFFAF5FF) // Light elegant lavender for targeted private
+                      : (isUnread ? const Color(0xFFF0FDF4) : Colors.white),
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
@@ -563,9 +818,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
               ],
               border: isPrivateNote
                   ? Border.all(color: const Color(0xFF0284C7).withValues(alpha: 0.08), width: 1.0)
-                  : isUnread
-                      ? Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.08), width: 1.0)
-                      : Border.all(color: Colors.transparent, width: 1.0),
+                  : isTargetedPrivate
+                      ? Border.all(color: const Color(0xFFA855F7).withValues(alpha: 0.2), width: 1.5)
+                      : isUnread
+                          ? Border.all(color: const Color(0xFF22C55E).withValues(alpha: 0.08), width: 1.0)
+                          : Border.all(color: Colors.transparent, width: 1.0),
             ),
             child: Material(
               color: Colors.transparent,
@@ -637,6 +894,52 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 child: const Icon(Icons.push_pin_rounded, color: Colors.white, size: 12),
                               ),
                             ),
+                          if (isTargetedPrivate)
+                            Positioned(
+                              bottom: -2,
+                              right: -2,
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFFA855F7),
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black26,
+                                      blurRadius: 4,
+                                      offset: Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(Icons.lock, color: Colors.white, size: 10),
+                              ),
+                            ),
+                          // 🌙 Quiet Hours badge for teachers in DM rooms (visible to parents)
+                          if (!room.isGroup && !room.isPrivateNote) ...[(() {
+                            final otherMember = room.members.where((m) => m.userId != widget.currentUser.id).firstOrNull;
+                            final isInQH = otherMember != null && (_quietHoursCache[otherMember.userId] ?? false);
+                            if (!isInQH) return const SizedBox.shrink();
+                            return Positioned(
+                              top: -4,
+                              left: -4,
+                              child: Container(
+                                padding: const EdgeInsets.all(3),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF1E1B4B),
+                                  shape: BoxShape.circle,
+                                  border: Border.all(color: Colors.white, width: 1.5),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: const Color(0xFF818CF8).withValues(alpha: 0.6),
+                                      blurRadius: 6,
+                                      offset: const Offset(0, 2),
+                                    ),
+                                  ],
+                                ),
+                                child: const Text('🌙', style: TextStyle(fontSize: 10)),
+                              ),
+                            );
+                          })()],
                         ],
                       ),
                       const SizedBox(width: 16),
@@ -740,6 +1043,62 @@ class _ChatListScreenState extends State<ChatListScreen> {
               ),
             ),
           );
+
+          if (room.isGroup) {
+            return roomWidget;
+          }
+
+          return Dismissible(
+            key: Key(room.id),
+            direction: DismissDirection.endToStart,
+            background: Container(
+              alignment: Alignment.centerRight,
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
+              decoration: BoxDecoration(
+                color: Colors.redAccent,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(Icons.delete_forever_rounded, color: Colors.white),
+            ),
+            confirmDismiss: (direction) async {
+              return await showDialog<bool>(
+                context: context,
+                builder: (context) => AlertDialog(
+                  title: Text(AppLocalizations.of(context)!.chatConfirmDeleteTitle),
+                  content: Text(AppLocalizations.of(context)!.chatConfirmDeleteDesc),
+                  actions: [
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, false),
+                      child: Text(AppLocalizations.of(context)!.chatNo),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      child: Text(AppLocalizations.of(context)!.chatYes, style: const TextStyle(color: Colors.redAccent)),
+                    ),
+                  ],
+                ),
+              );
+            },
+            onDismissed: (direction) async {
+              try {
+                await _chatService.deleteRoom(room.id);
+                setState(() {
+                  _rooms.removeWhere((r) => r.id == room.id);
+                });
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('චැට් එක මැකීම අසාර්ථක විය: $e'),
+                      backgroundColor: Colors.redAccent,
+                    ),
+                  );
+                }
+              }
+            },
+            child: roomWidget,
+          );
         },
       ),
     );
@@ -759,6 +1118,795 @@ class _ChatListScreenState extends State<ChatListScreen> {
     if (_isRoomUnread(room)) return 1;
 
     return 0; // Normal or resolved
+  }
+
+  void _showTranslationSettingsSheet() async {
+    final prefs = await SharedPreferences.getInstance();
+    String currentLang = prefs.getString('chat_preferred_language') ?? 'en';
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3F6F5),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+              ),
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade400,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0D8B6F).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.translate_rounded, color: Color(0xFF0D8B6F), size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.chatSettingsTranslation,
+                            style: const TextStyle(
+                              color: Color(0xFF18302A),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            AppLocalizations.of(context)!.chatSelectLanguage,
+                            style: const TextStyle(color: Colors.grey, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  ...TranslationService.supportedLanguages.entries.map((entry) {
+                    final isSelected = currentLang == entry.key;
+                    String flag = '🌐';
+                    if (entry.key == 'en') flag = '🇺🇸';
+                    if (entry.key == 'si' || entry.key == 'ta') flag = '🇱🇰';
+
+                    return Card(
+                      elevation: 0,
+                      color: isSelected ? Colors.white : Colors.transparent,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                        side: BorderSide(
+                          color: isSelected ? const Color(0xFF0D8B6F) : Colors.transparent,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: isSelected
+                              ? const Color(0xFF0D8B6F).withValues(alpha: 0.1)
+                              : Colors.grey.shade200,
+                          child: Text(flag, style: const TextStyle(fontSize: 18)),
+                        ),
+                        title: Text(
+                          entry.value,
+                          style: TextStyle(
+                            color: const Color(0xFF18302A),
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                          ),
+                        ),
+                        trailing: isSelected
+                            ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0D8B6F))
+                            : null,
+                        onTap: () async {
+                          await prefs.setString('chat_preferred_language', entry.key);
+                          setSheetState(() {
+                            currentLang = entry.key;
+                          });
+                          if (mounted) {
+                            setState(() {}); // refresh chat list screen to apply new pref
+                          }
+                          Future.delayed(const Duration(milliseconds: 250), () {
+                            if (Navigator.canPop(context)) Navigator.pop(context);
+                          });
+                        },
+                      ),
+                    );
+                  }),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  void _showQuietHoursSettingsSheet() async {
+    setState(() => _loading = true);
+    QuietHoursConfig? qh;
+    try {
+      qh = await _quietHoursService.getMyQuietHours();
+    } catch (e) {
+      debugPrint('Failed to load quiet hours: $e');
+    }
+    setState(() => _loading = false);
+
+    if (qh == null) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('නිවාඩු කාලය පැටවීම අසාර්ථක විය (Failed to load quiet hours)')),
+        );
+      }
+      return;
+    }
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            Future<void> saveSettings() async {
+              try {
+                final saved = await _quietHoursService.setMyQuietHours(qh!);
+                setSheetState(() {
+                  qh = saved;
+                });
+                if (mounted) {
+                  Navigator.pop(context);
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('සුරැකීම අසාර්ථක විය: $e'),
+                      backgroundColor: Colors.redAccent,
+                    ),
+                  );
+                }
+              }
+            }
+
+            Future<void> pickTime(bool isStart) async {
+              final initial = TimeOfDay(
+                hour: isStart ? qh!.startHour : qh!.endHour,
+                minute: isStart ? qh!.startMinute : qh!.endMinute,
+              );
+              final picked = await showTimePicker(
+                context: context,
+                initialTime: initial,
+              );
+              if (picked != null) {
+                setSheetState(() {
+                  qh = QuietHoursConfig(
+                    isEnabled: qh!.isEnabled,
+                    startHour: isStart ? picked.hour : qh!.startHour,
+                    startMinute: isStart ? picked.minute : qh!.startMinute,
+                    endHour: isStart ? qh!.endHour : picked.hour,
+                    endMinute: isStart ? qh!.endMinute : picked.minute,
+                    autoReplyMsg: qh!.autoReplyMsg,
+                  );
+                });
+              }
+            }
+
+            return Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3F6F5),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+              ),
+              padding: EdgeInsets.fromLTRB(20, 20, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade400,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0D8B6F).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.bedtime_rounded, color: Color(0xFF0D8B6F), size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.chatQuietHoursTitle,
+                            style: const TextStyle(
+                              color: Color(0xFF18302A),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            AppLocalizations.of(context)!.chatQuietHoursSubtitle,
+                            style: const TextStyle(color: Colors.grey, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Card(
+                    elevation: 0,
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                    child: SwitchListTile(
+                      title: Text(
+                        AppLocalizations.of(context)!.chatQuietHoursEnable,
+                        style: const TextStyle(color: Color(0xFF18302A), fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        AppLocalizations.of(context)!.chatQuietHoursEnableDesc,
+                        style: const TextStyle(color: Colors.grey, fontSize: 11),
+                      ),
+                      value: qh!.isEnabled,
+                      activeColor: const Color(0xFF0D8B6F),
+                      onChanged: (val) {
+                        setSheetState(() {
+                          qh = QuietHoursConfig(
+                            isEnabled: val,
+                            startHour: qh!.startHour,
+                            startMinute: qh!.startMinute,
+                            endHour: qh!.endHour,
+                            endMinute: qh!.endMinute,
+                            autoReplyMsg: qh!.autoReplyMsg,
+                          );
+                        });
+                      },
+                    ),
+                  ),
+                  if (qh!.isEnabled) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => pickTime(true),
+                            child: Card(
+                              elevation: 0,
+                              color: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                child: Column(
+                                  children: [
+                                    Text(AppLocalizations.of(context)!.chatQuietHoursStart, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      QuietHoursConfig.formatTime(qh!.startHour, qh!.startMinute),
+                                      style: const TextStyle(
+                                        color: Color(0xFF18302A),
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.arrow_forward_rounded, color: Colors.grey),
+                        Expanded(
+                          child: InkWell(
+                            onTap: () => pickTime(false),
+                            child: Card(
+                              elevation: 0,
+                              color: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                                child: Column(
+                                  children: [
+                                    Text(AppLocalizations.of(context)!.chatQuietHoursEnd, style: const TextStyle(color: Colors.grey, fontSize: 12)),
+                                    const SizedBox(height: 4),
+                                    Text(
+                                      QuietHoursConfig.formatTime(qh!.endHour, qh!.endMinute),
+                                      style: const TextStyle(
+                                        color: Color(0xFF18302A),
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 50,
+                    child: ElevatedButton(
+                      onPressed: saveSettings,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF0D8B6F),
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(25)),
+                        elevation: 0,
+                      ),
+                      child: Text(AppLocalizations.of(context)!.chatSaveChanges, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _markAllRoomsAsRead() async {
+    setState(() => _loading = true);
+    for (final room in _rooms) {
+      if (_isRoomUnread(room)) {
+        await _markRoomAsRead(room.id);
+      }
+    }
+    setState(() => _loading = false);
+  }
+
+  void _clearChatCache() {
+    final transService = TranslationService();
+    transService.clearCache();
+  }
+
+  void _deleteAllInboxRoomsConfirm() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(AppLocalizations.of(context)!.chatConfirmDeleteAllTitle),
+        content: Text(AppLocalizations.of(context)!.chatConfirmDeleteAllDesc),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(AppLocalizations.of(context)!.chatNo),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(AppLocalizations.of(context)!.chatYesDeleteAll, style: const TextStyle(color: Colors.redAccent)),
+          ),
+        ],
+      ),
+    );
+
+    if (confirm == true) {
+      setState(() => _loading = true);
+      try {
+        await _chatService.deleteAllInboxRooms();
+        setState(() {
+          _rooms.removeWhere((r) => !r.isGroup);
+        });
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('මකා දැමීම අසාර්ථක විය: $e'),
+              backgroundColor: Colors.redAccent,
+            ),
+          );
+        }
+      } finally {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  void _showNotificationSettingsSheet() async {
+    final prefs = await SharedPreferences.getInstance();
+    bool soundEnabled = prefs.getBool('chat_sound_notifications') ?? true;
+    bool vibeEnabled = prefs.getBool('chat_vibe_notifications') ?? true;
+
+    if (!mounted) return;
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setSheetState) {
+            return Container(
+              decoration: const BoxDecoration(
+                color: Color(0xFFF3F6F5),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(24),
+                  topRight: Radius.circular(24),
+                ),
+              ),
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 40,
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: Colors.grey.shade400,
+                        borderRadius: BorderRadius.circular(2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF0D8B6F).withValues(alpha: 0.1),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(Icons.notifications_active_rounded, color: Color(0xFF0D8B6F), size: 20),
+                      ),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            AppLocalizations.of(context)!.chatSettingsNotifications,
+                            style: const TextStyle(
+                              color: Color(0xFF18302A),
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                          Text(
+                            AppLocalizations.of(context)!.chatNotificationDesc,
+                            style: const TextStyle(color: Colors.grey, fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 20),
+                  Card(
+                    elevation: 0,
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    child: SwitchListTile(
+                      title: Text(AppLocalizations.of(context)!.chatNotificationSound, style: const TextStyle(color: Color(0xFF18302A))),
+                      value: soundEnabled,
+                      activeColor: const Color(0xFF0D8B6F),
+                      onChanged: (val) async {
+                        await prefs.setBool('chat_sound_notifications', val);
+                        setSheetState(() => soundEnabled = val);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Card(
+                    elevation: 0,
+                    color: Colors.white,
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    child: SwitchListTile(
+                      title: Text(AppLocalizations.of(context)!.chatNotificationVibe, style: const TextStyle(color: Color(0xFF18302A))),
+                      value: vibeEnabled,
+                      activeColor: const Color(0xFF0D8B6F),
+                      onChanged: (val) async {
+                        await prefs.setBool('chat_vibe_notifications', val);
+                        setSheetState(() => vibeEnabled = val);
+                      },
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildAmbientBackground({required Widget child}) {
+    return Stack(
+      children: [
+        // Base colorful gradient
+        Positioned.fill(
+          child: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xFFF0F7F4), // Soft mint green
+                  Color(0xFFFEFDF7), // Soft warm cream
+                  Color(0xFFF4F7FA), // Soft lavender/blue
+                ],
+              ),
+            ),
+          ),
+        ),
+        // Ambient green glow at top left
+        Positioned(
+          top: -60,
+          left: -60,
+          child: Container(
+            width: 240,
+            height: 240,
+            decoration: BoxDecoration(
+              color: const Color(0xFF0D8B6F).withOpacity(0.08),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        // Ambient orange glow at bottom right
+        Positioned(
+          bottom: -40,
+          right: -40,
+          child: Container(
+            width: 220,
+            height: 220,
+            decoration: BoxDecoration(
+              color: const Color(0xFFFF8F00).withOpacity(0.07),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        // Ambient blue glow at mid-left
+        Positioned(
+          top: 250,
+          left: -70,
+          child: Container(
+            width: 180,
+            height: 180,
+            decoration: BoxDecoration(
+              color: Colors.blue.withOpacity(0.06),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        // Ambient pink/purple glow at mid-right
+        Positioned(
+          top: 150,
+          right: -60,
+          child: Container(
+            width: 160,
+            height: 160,
+            decoration: BoxDecoration(
+              color: Colors.purple.withOpacity(0.04),
+              shape: BoxShape.circle,
+            ),
+          ),
+        ),
+        child,
+      ],
+    );
+  }
+
+  Widget _buildPopupMenuItem({
+    required IconData icon,
+    required String label,
+    bool isDestructive = false,
+  }) {
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(10),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            width: 240,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            decoration: BoxDecoration(
+              color: isDestructive
+                  ? const Color(0xFFFFF1F1).withOpacity(0.9)
+                  : const Color(0xFFE8F3EF).withOpacity(0.95),
+              borderRadius: BorderRadius.circular(10),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.08),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+              border: Border.all(
+                color: isDestructive
+                    ? Colors.red.withOpacity(0.25)
+                    : const Color(0xFF0D8B6F).withOpacity(0.2),
+                width: 1.2,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: isDestructive
+                        ? Colors.red.withOpacity(0.12)
+                        : const Color(0xFF0D8B6F).withOpacity(0.12),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Icon(
+                    icon,
+                    color: isDestructive ? Colors.redAccent : const Color(0xFF0D8B6F),
+                    size: 16,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    label,
+                    style: TextStyle(
+                      color: isDestructive ? Colors.redAccent : const Color(0xFF1E293B),
+                      fontWeight: FontWeight.bold,
+                      fontSize: 12.5,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showSettingsMenu(BuildContext context, RenderBox button) {
+    final RenderBox overlay = Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
+    final RelativeRect position = RelativeRect.fromRect(
+      Rect.fromPoints(
+        button.localToGlobal(Offset.zero, ancestor: overlay),
+        button.localToGlobal(button.size.bottomRight(Offset.zero), ancestor: overlay),
+      ),
+      Offset.zero & overlay.size,
+    );
+
+    showMenu<String>(
+      context: context,
+      position: position.shift(const Offset(-190, 52)),
+      color: Colors.transparent,
+      elevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      items: [
+        PopupMenuItem<String>(
+          value: 'translation',
+          padding: EdgeInsets.zero,
+          height: 44,
+          child: CascadingMenuItem(
+            index: 0,
+            child: _buildPopupMenuItem(
+              icon: Icons.translate_rounded,
+              label: AppLocalizations.of(context)!.chatSettingsTranslation,
+            ),
+          ),
+        ),
+        if (_isAdmin)
+          PopupMenuItem<String>(
+            value: 'quiet_hours',
+            padding: EdgeInsets.zero,
+            height: 44,
+            child: CascadingMenuItem(
+              index: 1,
+              child: _buildPopupMenuItem(
+                icon: Icons.bedtime_rounded,
+                label: AppLocalizations.of(context)!.chatSettingsQuietHours,
+              ),
+            ),
+          ),
+        PopupMenuItem<String>(
+          value: 'mark_all_read',
+          padding: EdgeInsets.zero,
+          height: 44,
+          child: CascadingMenuItem(
+            index: _isAdmin ? 2 : 1,
+            child: _buildPopupMenuItem(
+              icon: Icons.done_all_rounded,
+              label: AppLocalizations.of(context)!.chatSettingsMarkAllRead,
+            ),
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'clear_cache',
+          padding: EdgeInsets.zero,
+          height: 44,
+          child: CascadingMenuItem(
+            index: _isAdmin ? 3 : 2,
+            child: _buildPopupMenuItem(
+              icon: Icons.cleaning_services_rounded,
+              label: AppLocalizations.of(context)!.chatSettingsClearCache,
+            ),
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'notifications',
+          padding: EdgeInsets.zero,
+          height: 44,
+          child: CascadingMenuItem(
+            index: _isAdmin ? 4 : 3,
+            child: _buildPopupMenuItem(
+              icon: Icons.notifications_active_rounded,
+              label: AppLocalizations.of(context)!.chatSettingsNotifications,
+            ),
+          ),
+        ),
+        PopupMenuItem<String>(
+          value: 'delete_all_inbox',
+          padding: EdgeInsets.zero,
+          height: 44,
+          child: CascadingMenuItem(
+            index: _isAdmin ? 5 : 4,
+            child: _buildPopupMenuItem(
+              icon: Icons.delete_sweep_rounded,
+              label: AppLocalizations.of(context)!.chatSettingsDeleteAllInbox,
+              isDestructive: true,
+            ),
+          ),
+        ),
+      ],
+    ).then((value) {
+      if (value == null) return;
+      if (value == 'translation') {
+        _showTranslationSettingsSheet();
+      } else if (value == 'quiet_hours') {
+        _showQuietHoursSettingsSheet();
+      } else if (value == 'mark_all_read') {
+        _markAllRoomsAsRead();
+      } else if (value == 'clear_cache') {
+        _clearChatCache();
+      } else if (value == 'notifications') {
+        _showNotificationSettingsSheet();
+      } else if (value == 'delete_all_inbox') {
+        _deleteAllInboxRoomsConfirm();
+      }
+    });
   }
 
   @override
@@ -791,57 +1939,60 @@ class _ChatListScreenState extends State<ChatListScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF8FAFC),
+        backgroundColor: const Color(0xFFF3F6F5),
         appBar: AppBar(
           elevation: 0,
-          toolbarHeight: 70,
-          backgroundColor: const Color(0xFFF8FAFC),
-          foregroundColor: const Color(0xFF0F172A),
+          toolbarHeight: 72,
+          backgroundColor: const Color(0xFF0D8B6F),
+          foregroundColor: Colors.white,
           title: Text(
             AppLocalizations.of(context)!.chatChatsTab,
             style: const TextStyle(
               fontWeight: FontWeight.w800,
-              fontSize: 28,
+              fontSize: 26,
               letterSpacing: -0.5,
+              color: Colors.white,
             ),
           ),
+          actions: [
+            Builder(
+              builder: (buttonContext) {
+                return AnimatedSettingsButton(
+                  onTap: () {
+                    final RenderBox renderBox = buttonContext.findRenderObject() as RenderBox;
+                    _showSettingsMenu(context, renderBox);
+                  },
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+          ],
           bottom: PreferredSize(
-            preferredSize: const Size.fromHeight(60),
+            preferredSize: const Size.fromHeight(68),
             child: Container(
-              margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
               padding: const EdgeInsets.all(4),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: Colors.white.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(30),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.02),
-                    blurRadius: 4,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
+                border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
               ),
               child: TabBar(
                 dividerColor: Colors.transparent,
                 indicatorSize: TabBarIndicatorSize.tab,
                 indicator: BoxDecoration(
                   borderRadius: BorderRadius.circular(25),
-                  color: const Color(0xFF0D8B6F),
+                  color: Colors.white,
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF0D8B6F).withValues(alpha: 0.3),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
+                      color: Colors.black.withValues(alpha: 0.1),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
                     ),
                   ],
                 ),
-                labelColor: Colors.white,
-                unselectedLabelColor: const Color(0xFF64748B),
+                labelColor: const Color(0xFF0D8B6F),
+                unselectedLabelColor: Colors.white.withValues(alpha: 0.8),
                 labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
                 unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
                 tabs: [
@@ -896,33 +2047,191 @@ class _ChatListScreenState extends State<ChatListScreen> {
         ),
         body: _loading
             ? const Center(child: CircularProgressIndicator(color: Color(0xFF0D8B6F)))
-            : TabBarView(
-                children: [
-                  _isAdmin ? _buildAdminInbox(inboxRooms) : _buildChatList(inboxRooms),
-                  _buildChatList(groupRooms),
-                ],
+            : _buildAmbientBackground(
+                child: TabBarView(
+                  children: [
+                    _isAdmin ? _buildAdminInbox(inboxRooms) : _buildChatList(inboxRooms),
+                    _buildChatList(groupRooms),
+                  ],
+                ),
               ),
         floatingActionButton: widget.currentUser.role == 'PARENT'
             ? null
-            : Container(
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFFFF8F00).withValues(alpha: 0.4),
-                      blurRadius: 15,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: FloatingActionButton(
-                  backgroundColor: const Color(0xFFFF8F00),
-                  elevation: 0,
-                  child: const Icon(Icons.add, color: Colors.white, size: 28),
-                  onPressed: _showNewChatMenu,
+            : GestureDetector(
+                onTap: _showNewChatMenu,
+                child: SizedBox(
+                  width: 56,
+                  height: 60,
+                  child: Stack(
+                    children: [
+                      // 3D Depth Layer (translucent darker orange base)
+                      Positioned(
+                        bottom: 0,
+                        left: 0,
+                        right: 0,
+                        child: Container(
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFC76D00).withOpacity(0.85),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                        ),
+                      ),
+                      // 3D Face Layer (Glassmorphism + Gradient, No drop shadows)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                            child: Container(
+                              height: 52,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    const Color(0xFFFFB74D).withOpacity(0.85), // Soft bright orange highlight
+                                    const Color(0xFFFF8F00).withOpacity(0.6),  // Translucent body orange
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(0.55), // Bright glass-refraction border
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: const Center(
+                                child: Icon(Icons.add, color: Colors.white, size: 28),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
       ),
     );
   }
 }
+
+class AnimatedSettingsButton extends StatefulWidget {
+  final VoidCallback onTap;
+  const AnimatedSettingsButton({super.key, required this.onTap});
+
+  @override
+  State<AnimatedSettingsButton> createState() => _AnimatedSettingsButtonState();
+}
+
+class _AnimatedSettingsButtonState extends State<AnimatedSettingsButton> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _handleTap() {
+    _controller.forward(from: 0.0);
+    widget.onTap();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RotationTransition(
+      turns: Tween<double>(begin: 0.0, end: 0.25).animate(
+        CurvedAnimation(parent: _controller, curve: Curves.easeOutBack),
+      ),
+      child: IconButton(
+        icon: const Icon(Icons.settings_rounded, color: Colors.white, size: 26),
+        onPressed: _handleTap,
+      ),
+    );
+  }
+}
+
+class CascadingMenuItem extends StatefulWidget {
+  final int index;
+  final Widget child;
+
+  const CascadingMenuItem({
+    super.key,
+    required this.index,
+    required this.child,
+  });
+
+  @override
+  State<CascadingMenuItem> createState() => _CascadingMenuItemState();
+}
+
+class _CascadingMenuItemState extends State<CascadingMenuItem> with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _slideAnimation;
+  late Animation<double> _opacityAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 250),
+    );
+
+    _slideAnimation = Tween<double>(begin: -16.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOutBack,
+      ),
+    );
+
+    _opacityAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeOut,
+      ),
+    );
+
+    Future.delayed(Duration(milliseconds: widget.index * 40), () {
+      if (mounted) {
+        _controller.forward();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Transform.translate(
+          offset: Offset(0, _slideAnimation.value),
+          child: Opacity(
+            opacity: _opacityAnimation.value,
+            child: widget.child,
+          ),
+        );
+      },
+    );
+  }
+}
+

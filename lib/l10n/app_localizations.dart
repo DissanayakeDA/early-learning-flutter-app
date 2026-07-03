@@ -713,6 +713,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'New Private Note'**
   String get chatNewPrivateNote;
+
+  /// No description provided for @chatPrivateMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Private Message'**
+  String get chatPrivateMessage;
+
+  /// No description provided for @chatPrivateTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Private to: '**
+  String get chatPrivateTo;
+
+  /// No description provided for @chatSelectPrivateRecipients.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Private Recipients'**
+  String get chatSelectPrivateRecipients;
+
+  /// No description provided for @chatPrivateRecipientsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The message will ONLY be visible to selected members and yourself inside the group chat.'**
+  String get chatPrivateRecipientsHint;
+
+  /// No description provided for @chatSendToEveryone.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to Everyone'**
+  String get chatSendToEveryone;
+
+  /// No description provided for @chatSetPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Private ({count})'**
+  String chatSetPrivate(int count);
+
+  /// No description provided for @chatVisibleTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Visible to: '**
+  String get chatVisibleTo;
+
+  /// No description provided for @chatPinnedMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned Message'**
+  String get chatPinnedMessage;
+
+  /// No description provided for @chatQuietHoursTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet Hours'**
+  String get chatQuietHoursTitle;
+
+  /// No description provided for @chatQuietHoursSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Silence parent notifications at night'**
+  String get chatQuietHoursSubtitle;
+
+  /// No description provided for @chatQuietHoursEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable Quiet Hours'**
+  String get chatQuietHoursEnable;
+
+  /// No description provided for @chatQuietHoursEnableDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-reply to parents & silence alerts'**
+  String get chatQuietHoursEnableDesc;
+
+  /// No description provided for @chatQuietHoursStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get chatQuietHoursStart;
+
+  /// No description provided for @chatQuietHoursEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get chatQuietHoursEnd;
+
+  /// No description provided for @chatQuietHoursSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Quiet Hours'**
+  String get chatQuietHoursSave;
+
+  /// No description provided for @chatQuietHoursSaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get chatQuietHoursSaving;
+
+  /// No description provided for @chatQuietHoursSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet Hours saved!'**
+  String get chatQuietHoursSaved;
+
+  /// No description provided for @chatQuietHoursFailedSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save: {error}'**
+  String chatQuietHoursFailedSave(String error);
+
+  /// No description provided for @chatQuietHoursCustomAutoReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom Auto-Reply Message'**
+  String get chatQuietHoursCustomAutoReply;
+
+  /// No description provided for @chatQuietHoursCustomAutoReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. I am currently offline. I will reply to you tomorrow morning.'**
+  String get chatQuietHoursCustomAutoReplyHint;
+
+  /// No description provided for @chatQuietHoursTeacherInQh.
+  ///
+  /// In en, this message translates to:
+  /// **'{teacherName} is in Quiet Hours'**
+  String chatQuietHoursTeacherInQh(String teacherName);
+
+  /// No description provided for @chatQuietHoursTeacherInQhDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your message will be received. An auto-reply will be sent.'**
+  String get chatQuietHoursTeacherInQhDesc;
+
+  /// No description provided for @chatAutoReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto Reply'**
+  String get chatAutoReply;
+
+  /// No description provided for @chatVoiceMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'🎤 Voice Message'**
+  String get chatVoiceMessage;
+
+  /// No description provided for @chatVoiceTranscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Transcription'**
+  String get chatVoiceTranscription;
+
+  /// No description provided for @chatVoiceRecording.
+  ///
+  /// In en, this message translates to:
+  /// **'Recording...'**
+  String get chatVoiceRecording;
+
+  /// No description provided for @chatVoiceSlideToCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Slide to cancel'**
+  String get chatVoiceSlideToCancel;
+
+  /// No description provided for @chatSettingsTranslation.
+  ///
+  /// In en, this message translates to:
+  /// **'Translation Settings'**
+  String get chatSettingsTranslation;
+
+  /// No description provided for @chatSettingsQuietHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Quiet Hours'**
+  String get chatSettingsQuietHours;
+
+  /// No description provided for @chatSettingsMarkAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark All as Read'**
+  String get chatSettingsMarkAllRead;
+
+  /// No description provided for @chatSettingsClearCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear Chat Cache'**
+  String get chatSettingsClearCache;
+
+  /// No description provided for @chatSettingsNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Settings'**
+  String get chatSettingsNotifications;
+
+  /// No description provided for @chatSettingsDeleteAllInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete All Inbox Chats'**
+  String get chatSettingsDeleteAllInbox;
+
+  /// No description provided for @chatConfirmDeleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Delete'**
+  String get chatConfirmDeleteTitle;
+
+  /// No description provided for @chatConfirmDeleteDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this chat?'**
+  String get chatConfirmDeleteDesc;
+
+  /// No description provided for @chatConfirmDeleteAllTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Delete All'**
+  String get chatConfirmDeleteAllTitle;
+
+  /// No description provided for @chatConfirmDeleteAllDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete all your inbox chats? Group chats will not be deleted.'**
+  String get chatConfirmDeleteAllDesc;
+
+  /// No description provided for @chatYes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get chatYes;
+
+  /// No description provided for @chatNo.
+  ///
+  /// In en, this message translates to:
+  /// **'No'**
+  String get chatNo;
+
+  /// No description provided for @chatYesDeleteAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, Delete All'**
+  String get chatYesDeleteAll;
+
+  /// No description provided for @chatSelectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Language'**
+  String get chatSelectLanguage;
+
+  /// No description provided for @chatNotificationSound.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Sound'**
+  String get chatNotificationSound;
+
+  /// No description provided for @chatNotificationVibe.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification Vibration'**
+  String get chatNotificationVibe;
+
+  /// No description provided for @chatSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Changes'**
+  String get chatSaveChanges;
+
+  /// No description provided for @chatNotificationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Control sound and vibration settings'**
+  String get chatNotificationDesc;
+
+  /// No description provided for @chatStartChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Chat'**
+  String get chatStartChat;
+
+  /// No description provided for @chatNewMessageInbox.
+  ///
+  /// In en, this message translates to:
+  /// **'New Message (Inbox)'**
+  String get chatNewMessageInbox;
+
+  /// No description provided for @chatStartDirectMessageDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Start a direct message with a contact'**
+  String get chatStartDirectMessageDesc;
+
+  /// No description provided for @chatNewGroupChat.
+  ///
+  /// In en, this message translates to:
+  /// **'New Group Chat'**
+  String get chatNewGroupChat;
+
+  /// No description provided for @chatCreateGroupChatDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a group chat room'**
+  String get chatCreateGroupChatDesc;
+
+  /// No description provided for @chatNoChatsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get chatNoChatsYet;
+
+  /// No description provided for @chatStartConversationDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the orange + button below to start a new conversation.'**
+  String get chatStartConversationDesc;
 }
 
 class _AppLocalizationsDelegate

@@ -565,7 +565,7 @@ class _SideNav extends StatelessWidget {
           ),
           _NavItem(
             icon: Icons.chat_bubble_rounded,
-            label: 'Chat / කතාබස්',
+            label: 'Chat / පණිවිඩ',
             onTap: onChat,
           ),
           const Spacer(),

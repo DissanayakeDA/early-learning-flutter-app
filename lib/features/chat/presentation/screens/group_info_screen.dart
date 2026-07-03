@@ -6,16 +6,19 @@ import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/chat_room.dart';
 import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
-
+import 'dart:ui';
+import '../widgets/chat_themes.dart';
 class GroupInfoScreen extends StatefulWidget {
   const GroupInfoScreen({
     super.key,
     required this.chatRoomId,
     required this.currentUser,
+    required this.chatTheme,
   });
 
   final String chatRoomId;
   final AuthUser currentUser;
+  final ChatTheme chatTheme;
 
   @override
   State<GroupInfoScreen> createState() => _GroupInfoScreenState();
@@ -442,12 +445,25 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.chatGroupInfo),
-        backgroundColor: const Color(0xFF0D8B6F),
-        foregroundColor: Colors.white,
+        title: Text(AppLocalizations.of(context)!.chatGroupInfo, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+        iconTheme: const IconThemeData(color: Colors.white),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        flexibleSpace: ClipRect(
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+            child: Container(
+              color: widget.chatTheme.appBarColor.withValues(alpha: 0.85),
+            ),
+          ),
+        ),
       ),
-      body: _loading
+      body: DoodleBackground(
+        themeId: widget.chatTheme.id,
+        child: SafeArea(
+          child: _loading
           ? const Center(child: CircularProgressIndicator())
           : _chatRoom == null
               ? const Center(child: Text('Group not found'))
@@ -489,11 +505,11 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                         Text(
                           _chatRoom!.name,
                           style: const TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.bold),
+                              fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                         if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
                           IconButton(
-                            icon: const Icon(Icons.edit, size: 18, color: Color(0xFF0D8B6F)),
+                            icon: const Icon(Icons.edit, size: 18, color: Colors.white70),
                             onPressed: _editGroupDetails,
                           ),
                       ],
@@ -504,11 +520,11 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                         child: Text(
                           _chatRoom!.description!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.grey),
+                          style: const TextStyle(color: Colors.white70),
                         ),
                       ),
                     const SizedBox(height: 24),
-                    const Divider(),
+                    const Divider(color: Colors.white24),
                     if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -523,8 +539,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                     icon: const Icon(Icons.add, size: 16),
                                     label: const Text('Add Teacher', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: const Color(0xFF0D8B6F),
-                                      side: const BorderSide(color: Color(0xFF0D8B6F)),
+                                      foregroundColor: Colors.white,
+                                      side: const BorderSide(color: Colors.white),
                                       padding: const EdgeInsets.symmetric(vertical: 12),
                                     ),
                                     onPressed: () => _showAddMembersSheet(addingTeachers: true),
@@ -538,8 +554,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                   icon: const Icon(Icons.add, size: 16),
                                   label: const Text('Add Member', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: const Color(0xFF0D8B6F),
-                                    side: const BorderSide(color: Color(0xFF0D8B6F)),
+                                    foregroundColor: Colors.white,
+                                    side: const BorderSide(color: Colors.white),
                                     padding: const EdgeInsets.symmetric(vertical: 12),
                                   ),
                                   onPressed: () => _showAddMembersSheet(addingTeachers: false),
@@ -556,7 +572,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                         child: Text(
                           '${_chatRoom!.members.length} ${AppLocalizations.of(context)!.chatMembers}',
                           style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold),
+                              fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
                         ),
                       ),
                     ),
@@ -578,10 +594,16 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                           );
                           return ListTile(
                             leading: CircleAvatar(
-                              child: Text(displayName[0].toUpperCase()),
+                              backgroundColor: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.5),
+                              backgroundImage: user.profileImageUrl != null && user.profileImageUrl!.isNotEmpty
+                                  ? NetworkImage(user.profileImageUrl!)
+                                  : null,
+                              child: user.profileImageUrl == null || user.profileImageUrl!.isEmpty
+                                  ? Text(displayName.isEmpty ? '?' : displayName[0].toUpperCase(), style: const TextStyle(color: Colors.white))
+                                  : null,
                             ),
-                            title: Text(isMe ? 'You' : displayName),
-                            subtitle: Text(user.role),
+                            title: Text(isMe ? 'You' : displayName, style: const TextStyle(color: Colors.white)),
+                            subtitle: Text(user.role, style: const TextStyle(color: Colors.white70)),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
@@ -657,6 +679,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                   ],
                 );
               })(),
+        ),
+      ),
     );
   }
 }

@@ -225,7 +225,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get chatInbox => 'ඉන්බොක්ස්';
 
   @override
-  String get chatChatsTab => 'කතාබස්';
+  String get chatChatsTab => 'පණිවිඩ';
 
   @override
   String get chatGroupsTab => 'කණ්ඩායම්';
@@ -328,4 +328,175 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String get chatNewPrivateNote => 'නව පුද්ගලික සටහනක්';
+
+  @override
+  String get chatPrivateMessage => 'පුද්ගලික පණිවිඩය';
+
+  @override
+  String get chatPrivateTo => 'පුද්ගලිකව: ';
+
+  @override
+  String get chatSelectPrivateRecipients => 'පුද්ගලික ලබන්නන් තෝරන්න';
+
+  @override
+  String get chatPrivateRecipientsHint =>
+      'මෙම පණිවිඩය කණ්ඩායම තුළ ඔබට සහ තෝරාගත් සාමාජිකයින්ට පමණක් පෙනෙනු ඇත.';
+
+  @override
+  String get chatSendToEveryone => 'සැමට යවන්න';
+
+  @override
+  String chatSetPrivate(int count) {
+    return 'පුද්ගලිකව සකසන්න ($count)';
+  }
+
+  @override
+  String get chatVisibleTo => 'පෙනෙන්නේ: ';
+
+  @override
+  String get chatPinnedMessage => 'පින් කළ පණිවිඩය';
+
+  @override
+  String get chatQuietHoursTitle => 'නිවාඩු කාලය (Quiet Hours)';
+
+  @override
+  String get chatQuietHoursSubtitle =>
+      'රාත්‍රී කාලයේදී මාපිය දැනුම්දීම් නිහඬ කරන්න';
+
+  @override
+  String get chatQuietHoursEnable => 'නිවාඩු කාලය සක්‍රීය කරන්න';
+
+  @override
+  String get chatQuietHoursEnableDesc =>
+      'මාපියන්ට ස්වයංක්‍රීය පිළිතුරු යවා ඇඟවීම් නිහඬ කරන්න';
+
+  @override
+  String get chatQuietHoursStart => 'ආරම්භය';
+
+  @override
+  String get chatQuietHoursEnd => 'අවසානය';
+
+  @override
+  String get chatQuietHoursSave => 'සුරකින්න';
+
+  @override
+  String get chatQuietHoursSaving => 'සුරකිමින්...';
+
+  @override
+  String get chatQuietHoursSaved => 'නිවාඩු කාලය සුරකින ලදී!';
+
+  @override
+  String chatQuietHoursFailedSave(String error) {
+    return 'සුරැකීම අසාර්ථකයි: $error';
+  }
+
+  @override
+  String get chatQuietHoursCustomAutoReply => 'ස්වයංක්‍රීය පිළිතුරු පණිවිඩය';
+
+  @override
+  String get chatQuietHoursCustomAutoReplyHint =>
+      'උදා: මම දැනට නොබැඳිව සිටිමි. හෙට උදෑසන ඔබට පිළිතුරු දෙන්නෙමි.';
+
+  @override
+  String chatQuietHoursTeacherInQh(String teacherName) {
+    return '$teacherName නිවාඩු කාලයක පසුවේ';
+  }
+
+  @override
+  String get chatQuietHoursTeacherInQhDesc =>
+      'ඔබගේ පණිවිඩය ලැබෙනු ඇත. ස්වයංක්‍රීය පිළිතුරක් යවනු ලැබේ.';
+
+  @override
+  String get chatAutoReply => 'ස්වයංක්‍රීය පණිවිඩය';
+
+  @override
+  String get chatVoiceMessage => '🎤 හඬ පණිවිඩය';
+
+  @override
+  String get chatVoiceTranscription => 'පෙළ';
+
+  @override
+  String get chatVoiceRecording => 'පටිගත කිරීම...';
+
+  @override
+  String get chatVoiceSlideToCancel => 'අවලංගු කිරීමට ඇදගෙන යන්න';
+
+  @override
+  String get chatSettingsTranslation => 'පරිවර්තන සැකසුම්';
+
+  @override
+  String get chatSettingsQuietHours => 'නිවාඩු කාලය';
+
+  @override
+  String get chatSettingsMarkAllRead => 'සියල්ල කියවූ ලෙස සලකුණු කරන්න';
+
+  @override
+  String get chatSettingsClearCache => 'චැට් දත්ත පිරිසිදු කරන්න';
+
+  @override
+  String get chatSettingsNotifications => 'දැනුම්දීම් සැකසුම්';
+
+  @override
+  String get chatSettingsDeleteAllInbox => 'ඉන්බොක්ස් චැට් සියල්ල මකන්න';
+
+  @override
+  String get chatConfirmDeleteTitle => 'මකා දැමීම තහවුරු කරන්න';
+
+  @override
+  String get chatConfirmDeleteDesc =>
+      'මෙම චැට් එක සම්පූර්ණයෙන්ම මකා දැමීමට ඔබට විශ්වාසද?';
+
+  @override
+  String get chatConfirmDeleteAllTitle => 'සියල්ල මකා දැමීම තහවුරු කරන්න';
+
+  @override
+  String get chatConfirmDeleteAllDesc =>
+      'ඔබගේ සියලුම ඉන්බොක්ස් චැට් (Direct Messages / Private Notes) සම්පූර්ණයෙන්ම මකා දැමීමට ඔබට විශ්වාසද? කණ්ඩායම් චැට් (Group Chats) මකා නොදමනු ඇත.';
+
+  @override
+  String get chatYes => 'ඔව්';
+
+  @override
+  String get chatNo => 'නැත';
+
+  @override
+  String get chatYesDeleteAll => 'ඔව්, සියල්ල මකන්න';
+
+  @override
+  String get chatSelectLanguage => 'භාෂාව තෝරන්න';
+
+  @override
+  String get chatNotificationSound => 'දැනුම්දීම් වල ශබ්දය';
+
+  @override
+  String get chatNotificationVibe => 'දැනුම්දීම් වල කම්පනය';
+
+  @override
+  String get chatSaveChanges => 'සුරකින්න';
+
+  @override
+  String get chatNotificationDesc => 'ශබ්ද සහ කම්පන සැකසුම් පාලනය කරන්න';
+
+  @override
+  String get chatStartChat => 'සංවාදයක් අරඹන්න';
+
+  @override
+  String get chatNewMessageInbox => 'නව පණිවිඩය (ඉන්බොක්ස්)';
+
+  @override
+  String get chatStartDirectMessageDesc =>
+      'සම්බන්ධතාවක් සමඟ සෘජු පණිවිඩයක් ආරම්භ කරන්න';
+
+  @override
+  String get chatNewGroupChat => 'නව කණ්ඩායම් චැට් එකක්';
+
+  @override
+  String get chatCreateGroupChatDesc => 'නව කණ්ඩායම් සංවාද කාමරයක් සාදන්න';
+
+  @override
+  String get chatNoChatsYet => 'තවමත් පණිවිඩ කිසිවක් නැත';
+
+  @override
+  String get chatStartConversationDesc =>
+      'නව සංවාදයක් ආරම්භ කිරීමට පහළ ඇති තැඹිලි පාට + බොත්තම ඔබන්න.';
 }

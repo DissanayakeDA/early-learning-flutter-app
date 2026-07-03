@@ -11,9 +11,9 @@ import '../../domain/entities/models.dart';
 import 'activity_launcher.dart';
 import 'age_level_screen.dart';
 import 'module_menu_screen.dart';
-import 'parent_home_screen.dart';
+import '../../../home/home_screen.dart';
+import '../../../teacher/teacher_dashboard_screen.dart';
 import 'portfolio_screen.dart';
-import 'teacher_dashboard_screen.dart';
 import '../widgets/app_background.dart';
 
 /// Main dashboard after language + age level selection.
@@ -187,7 +187,7 @@ class _TopBar extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const ParentHomeScreen(),
+                builder: (_) => const HomeScreen(),
               ),
             ),
           ),

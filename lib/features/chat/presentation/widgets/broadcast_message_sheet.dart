@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'dart:ui';
 import '../../../auth/data/models/auth_models.dart';
 import '../../data/services/chat_service.dart';
 import '../../models/chat_room.dart';
 import '../../models/chat_member.dart';
+import 'chat_themes.dart';
 
 class BroadcastMessageSheet extends StatefulWidget {
   const BroadcastMessageSheet({
@@ -10,32 +12,35 @@ class BroadcastMessageSheet extends StatefulWidget {
     required this.chatService,
     required this.chatRoom,
     required this.currentUser,
+    required this.chatTheme,
   });
 
   final ChatService chatService;
   final ChatRoom chatRoom;
   final AuthUser currentUser;
+  final ChatTheme chatTheme;
 
   @override
   State<BroadcastMessageSheet> createState() => _BroadcastMessageSheetState();
 }
 
-class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
+class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
+    with TickerProviderStateMixin {
   final _messageController = TextEditingController();
-  final Set<String> _selectedUserIds = {};
-  
-  int _currentStep = 0; // 0: Compose, 1: Select Contacts, 2: Sending/Success
+
+  // Per-member reply setting: true = reply required, false = read only
+  // If userId is NOT in this map, member is not selected
+  final Map<String, bool> _memberReplySettings = {};
+
+  int _currentStep = 0; // 0: Compose, 1: Select & Configure, 2: Sending
   bool _isSending = false;
   int _sentCount = 0;
-  bool _success = false;
-  bool _replyRequired = false;
 
   late List<ChatMember> _eligibleMembers;
 
   @override
   void initState() {
     super.initState();
-    // Exclude current user from the list
     _eligibleMembers = widget.chatRoom.members
         .where((m) => m.userId != widget.currentUser.id && m.user != null)
         .toList();
@@ -47,69 +52,76 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
     super.dispose();
   }
 
-  Future<void> _sendPrivateNote() async {
-    if (_selectedUserIds.isEmpty) return;
-    
+  int get _selectedCount => _memberReplySettings.length;
+
+  Future<void> _sendPrivateNotes() async {
+    if (_memberReplySettings.isEmpty) return;
+
     setState(() {
       _currentStep = 2;
       _isSending = true;
       _sentCount = 0;
     });
 
-    final messageContent = "🔒 Private Note from ${widget.chatRoom.name}:\n\n${_messageController.text.trim()}";
+    final messageContent =
+        "🔒 Private Note from ${widget.chatRoom.name}:\n\n${_messageController.text.trim()}";
 
     try {
-      for (final userId in _selectedUserIds) {
-        // Create new private note chat room
-        final privateRoom = await widget.chatService.createPrivateNoteChat(userId, _replyRequired);
-        
-        // Send message
+      for (final entry in _memberReplySettings.entries) {
+        final userId = entry.key;
+        final replyRequired = entry.value;
+
+        final privateRoom =
+            await widget.chatService.createPrivateNoteChat(userId, replyRequired);
+
         widget.chatService.sendMessage(
           roomId: privateRoom.id,
           content: messageContent,
           messageType: 'TEXT',
         );
 
-        if (mounted) {
-          setState(() {
-            _sentCount++;
-          });
-        }
-        
-        // Small delay to prevent socket flooding
+        if (mounted) setState(() => _sentCount++);
         await Future.delayed(const Duration(milliseconds: 100));
       }
 
       if (mounted) {
-        if (Navigator.canPop(context)) {
-          Navigator.pop(context);
-        }
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Sent Successfully!'),
-            backgroundColor: Color(0xFF0D8B6F),
-            behavior: SnackBarBehavior.floating,
-          ),
-        );
+        if (Navigator.canPop(context)) Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        setState(() {
-          _isSending = false;
-        });
+        setState(() => _isSending = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error sending private note: $e')),
+          SnackBar(content: Text('Error: $e')),
         );
       }
     }
   }
 
+  void _toggleMember(String userId) {
+    setState(() {
+      if (_memberReplySettings.containsKey(userId)) {
+        _memberReplySettings.remove(userId);
+      } else {
+        _memberReplySettings[userId] = false; // Default: Read Only
+      }
+    });
+  }
+
+  void _toggleReplyRequired(String userId) {
+    if (!_memberReplySettings.containsKey(userId)) return;
+    setState(() {
+      _memberReplySettings[userId] = !_memberReplySettings[userId]!;
+    });
+  }
+
   void _toggleSelectAll() {
     setState(() {
-      if (_selectedUserIds.length == _eligibleMembers.length) {
-        _selectedUserIds.clear();
+      if (_memberReplySettings.length == _eligibleMembers.length) {
+        _memberReplySettings.clear();
       } else {
-        _selectedUserIds.addAll(_eligibleMembers.map((m) => m.userId));
+        for (final m in _eligibleMembers) {
+          _memberReplySettings.putIfAbsent(m.userId, () => false);
+        }
       }
     });
   }
@@ -124,103 +136,95 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
         child: TweenAnimationBuilder<double>(
           duration: const Duration(milliseconds: 400),
           tween: Tween(begin: 0.0, end: 1.0),
-          builder: (context, value, child) {
-            return Transform.scale(
-              scale: Curves.easeOutBack.transform(value),
-              child: Opacity(
-                opacity: value.clamp(0.0, 1.0),
-                child: child,
-              ),
-            );
-          },
+          builder: (context, value, child) => Transform.scale(
+            scale: Curves.easeOutBack.transform(value),
+            child: Opacity(opacity: value.clamp(0.0, 1.0), child: child),
+          ),
           child: _buildSendingStep(),
         ),
       );
     }
 
-    // Bottom sheet max height
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1E293B), // Dark blue-gray background
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      padding: EdgeInsets.only(
-        bottom: bottomInset > 0 ? bottomInset + 16 : 24,
-        top: 8,
-        left: 20,
-        right: 20,
-      ),
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.8,
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          // Drag handle
-          Container(
-            width: 40,
-            height: 4,
-            margin: const EdgeInsets.only(bottom: 20),
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(2),
+
+    return ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+        child: Container(
+          decoration: BoxDecoration(
+            color: widget.chatTheme.backgroundColor.withValues(alpha: 0.75),
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.15),
+              width: 1.0,
             ),
           ),
-          
-          Flexible(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              transitionBuilder: (child, animation) {
-                final offsetAnimation = Tween<Offset>(
-                  begin: const Offset(1.0, 0.0),
-                  end: Offset.zero,
-                ).animate(animation);
-                return SlideTransition(
-                  position: offsetAnimation,
-                  child: FadeTransition(
-                    opacity: animation,
-                    child: child,
-                  ),
-                );
-              },
-              child: _buildCurrentStep(),
-            ),
+          padding: EdgeInsets.only(
+            bottom: bottomInset > 0 ? bottomInset + 16 : 24,
+            top: 8,
+            left: 20,
+            right: 20,
           ),
-        ],
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.88,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag handle
+              Container(
+                width: 40,
+                height: 4,
+                margin: const EdgeInsets.only(bottom: 20),
+                decoration: BoxDecoration(
+                  color: Colors.white24,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              Flexible(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 300),
+                  transitionBuilder: (child, animation) {
+                    final dir = _currentStep == 1 ? 1.0 : -1.0;
+                    final offsetAnim = Tween<Offset>(
+                      begin: Offset(dir, 0.0),
+                      end: Offset.zero,
+                    ).animate(CurvedAnimation(
+                        parent: animation, curve: Curves.easeOutCubic));
+                    return SlideTransition(
+                      position: offsetAnim,
+                      child: FadeTransition(opacity: animation, child: child),
+                    );
+                  },
+                  child: _currentStep == 0 ? _buildComposeStep() : _buildSelectStep(),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _buildCurrentStep() {
-    switch (_currentStep) {
-      case 0:
-        return _buildComposeStep();
-      case 1:
-        return _buildSelectContactsStep();
-      case 2:
-        return _buildSendingStep();
-      default:
-        return const SizedBox.shrink();
-    }
-  }
-
+  // ─── Step 0: Compose ──────────────────────────────────────────────────────
   Widget _buildComposeStep() {
     return Column(
       key: const ValueKey(0),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Header
         Row(
           children: [
             Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: const Color(0xFF38BDF8).withValues(alpha: 0.15),
+                color: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
-              child: const Icon(Icons.lock_person_rounded, color: Color(0xFF38BDF8), size: 28),
+              child: Icon(Icons.lock_person_rounded,
+                  color: widget.chatTheme.quoteAccentColor, size: 28),
             ),
             const SizedBox(width: 16),
             const Expanded(
@@ -230,27 +234,24 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
                   Text(
                     'Private Note',
                     style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontWeight: FontWeight.bold,
-                    ),
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold),
                   ),
                   Text(
-                    'Send a private note to multiple members',
-                    style: TextStyle(
-                      color: Colors.white60,
-                      fontSize: 13,
-                    ),
+                    'Send a private note to selected members',
+                    style: TextStyle(color: Colors.white60, fontSize: 13),
                   ),
                 ],
               ),
             ),
           ],
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
+        // Message field
         Container(
           decoration: BoxDecoration(
-            color: Colors.black12,
+            color: Colors.black.withValues(alpha: 0.25),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(color: Colors.white12),
           ),
@@ -267,115 +268,48 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 24),
-        
-        // 3D Toggle for Reply Required / Read Only
+        const SizedBox(height: 14),
+        // Info chip
         Container(
-          height: 60,
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           decoration: BoxDecoration(
-            color: Colors.black12,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: Colors.white12),
+            color: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.1),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+                color: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.25)),
           ),
           child: Row(
             children: [
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => setState(() => _replyRequired = false),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: !_replyRequired ? const Color(0xFF1E293B) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: !_replyRequired
-                          ? [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.3),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
-                              ),
-                              BoxShadow(
-                                color: Colors.white.withValues(alpha: 0.1),
-                                blurRadius: 1,
-                                offset: const Offset(0, -1),
-                              ),
-                            ]
-                          : [],
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Read Only',
-                        style: TextStyle(
-                          color: !_replyRequired ? Colors.white : Colors.white54,
-                          fontWeight: !_replyRequired ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: GestureDetector(
-                  onTap: () => setState(() => _replyRequired = true),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    margin: const EdgeInsets.all(4),
-                    decoration: BoxDecoration(
-                      color: _replyRequired ? const Color(0xFF38BDF8) : Colors.transparent,
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: _replyRequired
-                          ? [
-                              BoxShadow(
-                                color: const Color(0xFF38BDF8).withValues(alpha: 0.3),
-                                blurRadius: 12,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : [],
-                    ),
-                    child: Center(
-                      child: Text(
-                        'Reply Required',
-                        style: TextStyle(
-                          color: _replyRequired ? Colors.black87 : Colors.white54,
-                          fontWeight: _replyRequired ? FontWeight.bold : FontWeight.normal,
-                          fontSize: 15,
-                        ),
-                      ),
-                    ),
-                  ),
+              Icon(Icons.tune_rounded, color: widget.chatTheme.quoteAccentColor, size: 18),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Next, choose each member and set per-person whether they need to reply or just read.',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
               ),
             ],
           ),
         ),
-        
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
         ElevatedButton(
           onPressed: () {
             if (_messageController.text.trim().isEmpty) return;
-            setState(() {
-              _currentStep = 1;
-            });
+            setState(() => _currentStep = 1);
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF38BDF8),
+            backgroundColor: widget.chatTheme.quoteAccentColor,
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+                borderRadius: BorderRadius.circular(16)),
             elevation: 0,
           ),
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'Next: Select Members',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-              ),
+              Text('Next: Select Members',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               SizedBox(width: 8),
               Icon(Icons.arrow_forward_rounded, size: 20),
             ],
@@ -385,133 +319,227 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
     );
   }
 
-  Widget _buildSelectContactsStep() {
-    final allSelected = _selectedUserIds.length == _eligibleMembers.length && _eligibleMembers.isNotEmpty;
+  // ─── Step 1: Select & Configure ───────────────────────────────────────────
+  Widget _buildSelectStep() {
+    final allSelected = _memberReplySettings.length == _eligibleMembers.length &&
+        _eligibleMembers.isNotEmpty;
+    final replyCount = _memberReplySettings.values.where((v) => v).length;
+    final readCount = _memberReplySettings.values.where((v) => !v).length;
 
     return Column(
       key: const ValueKey(1),
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        // Header row
         Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70, size: 20),
+              icon: const Icon(Icons.arrow_back_ios_new_rounded,
+                  color: Colors.white70, size: 20),
               onPressed: () => setState(() => _currentStep = 0),
             ),
             const Expanded(
               child: Text(
                 'Select Recipients',
                 style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold),
               ),
             ),
             TextButton.icon(
               onPressed: _toggleSelectAll,
               icon: Icon(
-                allSelected ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-                color: const Color(0xFF38BDF8),
+                allSelected
+                    ? Icons.check_circle_rounded
+                    : Icons.radio_button_unchecked,
+                color: widget.chatTheme.quoteAccentColor,
                 size: 20,
               ),
               label: Text(
                 allSelected ? 'Deselect All' : 'Select All',
-                style: const TextStyle(color: Color(0xFF38BDF8)),
+                style: TextStyle(color: widget.chatTheme.quoteAccentColor),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 12),
+        // Legend
+        Padding(
+          padding: const EdgeInsets.only(left: 14, bottom: 10),
+          child: Row(
+            children: [
+              const Icon(Icons.touch_app_rounded, size: 13, color: Colors.white38),
+              const SizedBox(width: 4),
+              const Text('Tap to select  •  ',
+                  style: TextStyle(color: Colors.white38, fontSize: 11)),
+              _buildLegendDot(Colors.blueGrey, 'Read'),
+              const SizedBox(width: 10),
+              _buildLegendDot(widget.chatTheme.quoteAccentColor, 'Reply'),
+              const Text('  = tap badge to toggle',
+                  style: TextStyle(color: Colors.white38, fontSize: 11)),
+            ],
+          ),
+        ),
+        // Member list
         Flexible(
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.black12,
+              color: Colors.black.withValues(alpha: 0.25),
               borderRadius: BorderRadius.circular(16),
               border: Border.all(color: Colors.white12),
             ),
-            child: ListView.builder(
+            child: ListView.separated(
               shrinkWrap: true,
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: _eligibleMembers.length,
+              separatorBuilder: (_, __) => const Divider(
+                  height: 1, color: Colors.white10, indent: 16, endIndent: 16),
               itemBuilder: (context, index) {
                 final member = _eligibleMembers[index];
                 final user = member.user!;
-                final isSelected = _selectedUserIds.contains(member.userId);
+                final isSelected = _memberReplySettings.containsKey(member.userId);
+                final replyRequired = _memberReplySettings[member.userId] ?? false;
                 final displayName = user.chatNickname ?? user.name;
-                final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
+                final initial =
+                    displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
+                final isParent = user.role == 'PARENT';
 
-                return InkWell(
-                  onTap: () {
-                    setState(() {
-                      if (isSelected) {
-                        _selectedUserIds.remove(member.userId);
-                      } else {
-                        _selectedUserIds.add(member.userId);
-                      }
-                    });
-                  },
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    child: Row(
-                      children: [
-                        // Avatar
-                        CircleAvatar(
-                          radius: 20,
-                          backgroundColor: user.role == 'PARENT' 
-                              ? Colors.blue.withValues(alpha: 0.2) 
-                              : Colors.orange.withValues(alpha: 0.2),
-                          child: Text(
-                            initial,
-                            style: TextStyle(
-                              color: user.role == 'PARENT' ? Colors.blue : Colors.orange,
-                              fontWeight: FontWeight.bold,
+                return AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  color: isSelected
+                      ? (replyRequired
+                          ? widget.chatTheme.quoteAccentColor.withValues(alpha: 0.07)
+                          : Colors.blueGrey.withValues(alpha: 0.07))
+                      : Colors.transparent,
+                  child: InkWell(
+                    onTap: () => _toggleMember(member.userId),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 10),
+                      child: Row(
+                        children: [
+                          // Circle checkbox
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: 26,
+                            height: 26,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: isSelected
+                                  ? (replyRequired
+                                      ? widget.chatTheme.quoteAccentColor
+                                      : Colors.blueGrey)
+                                  : Colors.transparent,
+                              border: Border.all(
+                                color: isSelected
+                                    ? (replyRequired
+                                        ? widget.chatTheme.quoteAccentColor
+                                        : Colors.blueGrey)
+                                    : Colors.white38,
+                                width: 2,
+                              ),
+                            ),
+                            child: isSelected
+                                ? const Icon(Icons.check,
+                                    size: 16, color: Colors.white)
+                                : null,
+                          ),
+                          const SizedBox(width: 12),
+                          // Avatar
+                          CircleAvatar(
+                            radius: 20,
+                            backgroundColor: isParent
+                                ? Colors.blue.withValues(alpha: 0.2)
+                                : Colors.orange.withValues(alpha: 0.2),
+                            child: Text(
+                              initial,
+                              style: TextStyle(
+                                color: isParent ? Colors.blue : Colors.orange,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 16),
-                        // Name & Role
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                displayName,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 15,
+                          const SizedBox(width: 12),
+                          // Name & role
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  displayName,
+                                  style: TextStyle(
+                                    color: isSelected
+                                        ? Colors.white
+                                        : Colors.white60,
+                                    fontWeight: FontWeight.w600,
+                                    fontSize: 15,
+                                  ),
                                 ),
-                              ),
-                              Text(
-                                user.role == 'PARENT' ? 'Parent / Member' : 'Admin / Teacher',
-                                style: const TextStyle(
-                                  color: Colors.white54,
-                                  fontSize: 12,
+                                Text(
+                                  isParent
+                                      ? 'Parent / Member'
+                                      : 'Admin / Teacher',
+                                  style: const TextStyle(
+                                      color: Colors.white38, fontSize: 12),
                                 ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        // Custom animated checkbox
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: 24,
-                          height: 24,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: isSelected ? const Color(0xFF38BDF8) : Colors.transparent,
-                            border: Border.all(
-                              color: isSelected ? const Color(0xFF38BDF8) : Colors.white38,
-                              width: 2,
+                              ],
                             ),
                           ),
-                          child: isSelected
-                              ? const Icon(Icons.check, size: 16, color: Colors.white)
-                              : null,
-                        ),
-                      ],
+                          // Per-member toggle badge (only when selected)
+                          if (isSelected) ...[
+                            const SizedBox(width: 8),
+                            GestureDetector(
+                              onTap: () => _toggleReplyRequired(member.userId),
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 220),
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 10, vertical: 5),
+                                decoration: BoxDecoration(
+                                  gradient: replyRequired
+                                      ? LinearGradient(
+                                          colors: widget.chatTheme.senderBubbleGradient,
+                                          begin: Alignment.topLeft,
+                                          end: Alignment.bottomRight,
+                                        )
+                                      : null,
+                                  color: replyRequired
+                                      ? null
+                                      : Colors.blueGrey.withValues(alpha: 0.35),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: replyRequired
+                                        ? widget.chatTheme.quoteAccentColor
+                                        : Colors.blueGrey,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      replyRequired
+                                          ? Icons.reply_rounded
+                                          : Icons.visibility_rounded,
+                                      size: 13,
+                                      color: Colors.white,
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      replyRequired ? 'Reply' : 'Read',
+                                      style: const TextStyle(
+                                          color: Colors.white,
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.bold),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
                     ),
                   ),
                 );
@@ -519,17 +547,36 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
             ),
           ),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 12),
+        // Summary chips
+        if (_selectedCount > 0) ...[
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              if (readCount > 0)
+                _buildSummaryChip(Icons.visibility_rounded, '$readCount Read Only',
+                    Colors.blueGrey.shade300,
+                    Colors.blueGrey.withValues(alpha: 0.15)),
+              if (replyCount > 0)
+                _buildSummaryChip(Icons.reply_rounded, '$replyCount Reply Required',
+                    widget.chatTheme.quoteAccentColor,
+                    widget.chatTheme.quoteAccentColor.withValues(alpha: 0.12)),
+            ],
+          ),
+          const SizedBox(height: 10),
+        ],
+        // Send button
         ElevatedButton(
-          onPressed: _selectedUserIds.isEmpty ? null : _sendPrivateNote,
+          onPressed: _selectedCount == 0 ? null : _sendPrivateNotes,
           style: ElevatedButton.styleFrom(
-            backgroundColor: const Color(0xFF0D8B6F), // Premium Green
-            disabledBackgroundColor: Colors.grey.withValues(alpha: 0.2),
+            backgroundColor: const Color(0xFF0D8B6F),
+            disabledBackgroundColor: Colors.white.withValues(alpha: 0.12),
+            disabledForegroundColor: Colors.white.withValues(alpha: 0.35),
             foregroundColor: Colors.white,
             padding: const EdgeInsets.symmetric(vertical: 16),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16),
-            ),
+                borderRadius: BorderRadius.circular(16)),
             elevation: 0,
           ),
           child: Row(
@@ -538,8 +585,11 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
               const Icon(Icons.send_rounded, size: 20),
               const SizedBox(width: 8),
               Text(
-                'Send to ${_selectedUserIds.length} members',
-                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                _selectedCount == 0
+                    ? 'Select members first'
+                    : 'Send to $_selectedCount member${_selectedCount > 1 ? 's' : ''}',
+                style: const TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ],
           ),
@@ -548,85 +598,94 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet> {
     );
   }
 
+  // ─── Step 2: Sending ──────────────────────────────────────────────────────
   Widget _buildSendingStep() {
     return Container(
       key: const ValueKey(2),
       width: 260,
       padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 24),
       decoration: BoxDecoration(
-        color: const Color(0xFF1E293B),
+        color: widget.chatTheme.backgroundColor,
         borderRadius: BorderRadius.circular(32),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.4),
-            blurRadius: 30,
-            offset: const Offset(0, 15),
-          ),
+              color: Colors.black.withValues(alpha: 0.4),
+              blurRadius: 30,
+              offset: const Offset(0, 15)),
           BoxShadow(
-            color: Colors.white.withValues(alpha: 0.1),
-            blurRadius: 2,
-            offset: const Offset(0, -1),
-          ),
+              color: Colors.white.withValues(alpha: 0.1),
+              blurRadius: 2,
+              offset: const Offset(0, -1)),
         ],
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_success) ...[
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF0D8B6F), Color(0xFF059669)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF0D8B6F).withValues(alpha: 0.4),
-                    blurRadius: 15,
-                    offset: const Offset(0, 8),
-                  ),
-                ],
-              ),
-              child: const Icon(Icons.check_rounded, color: Colors.white, size: 48),
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              color: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.1),
+              shape: BoxShape.circle,
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Sent Successfully!',
-              textAlign: TextAlign.center,
-              style: TextStyle(
+            child: CircularProgressIndicator(
+              color: widget.chatTheme.quoteAccentColor,
+              strokeWidth: 4,
+            ),
+          ),
+          const SizedBox(height: 24),
+          Text(
+            'Sending $_sentCount / ${_memberReplySettings.length}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
                 color: Colors.white,
                 fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ] else ...[
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                color: const Color(0xFF38BDF8).withValues(alpha: 0.1),
-                shape: BoxShape.circle,
-              ),
-              child: const CircularProgressIndicator(
-                color: Color(0xFF38BDF8),
-                strokeWidth: 4,
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Sending...',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 20,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          ],
+                fontWeight: FontWeight.bold),
+          ),
+          const SizedBox(height: 8),
+          const Text('Please wait...',
+              style: TextStyle(color: Colors.white54, fontSize: 14)),
         ],
       ),
+    );
+  }
+
+  // ─── Helpers ──────────────────────────────────────────────────────────────
+  Widget _buildSummaryChip(
+      IconData icon, String label, Color color, Color bg) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 6),
+          Text(label,
+              style: TextStyle(
+                  color: color, fontSize: 12, fontWeight: FontWeight.bold)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildLegendDot(Color color, String label) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: color),
+        ),
+        const SizedBox(width: 3),
+        Text(label,
+            style: TextStyle(
+                color: color, fontSize: 11, fontWeight: FontWeight.w600)),
+      ],
     );
   }
 }

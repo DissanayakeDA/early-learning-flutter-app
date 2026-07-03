@@ -327,4 +327,174 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chatNewPrivateNote => 'New Private Note';
+
+  @override
+  String get chatPrivateMessage => 'Private Message';
+
+  @override
+  String get chatPrivateTo => 'Private to: ';
+
+  @override
+  String get chatSelectPrivateRecipients => 'Select Private Recipients';
+
+  @override
+  String get chatPrivateRecipientsHint =>
+      'The message will ONLY be visible to selected members and yourself inside the group chat.';
+
+  @override
+  String get chatSendToEveryone => 'Send to Everyone';
+
+  @override
+  String chatSetPrivate(int count) {
+    return 'Set Private ($count)';
+  }
+
+  @override
+  String get chatVisibleTo => 'Visible to: ';
+
+  @override
+  String get chatPinnedMessage => 'Pinned Message';
+
+  @override
+  String get chatQuietHoursTitle => 'Quiet Hours';
+
+  @override
+  String get chatQuietHoursSubtitle => 'Silence parent notifications at night';
+
+  @override
+  String get chatQuietHoursEnable => 'Enable Quiet Hours';
+
+  @override
+  String get chatQuietHoursEnableDesc =>
+      'Auto-reply to parents & silence alerts';
+
+  @override
+  String get chatQuietHoursStart => 'Start';
+
+  @override
+  String get chatQuietHoursEnd => 'End';
+
+  @override
+  String get chatQuietHoursSave => 'Save Quiet Hours';
+
+  @override
+  String get chatQuietHoursSaving => 'Saving...';
+
+  @override
+  String get chatQuietHoursSaved => 'Quiet Hours saved!';
+
+  @override
+  String chatQuietHoursFailedSave(String error) {
+    return 'Failed to save: $error';
+  }
+
+  @override
+  String get chatQuietHoursCustomAutoReply => 'Custom Auto-Reply Message';
+
+  @override
+  String get chatQuietHoursCustomAutoReplyHint =>
+      'e.g. I am currently offline. I will reply to you tomorrow morning.';
+
+  @override
+  String chatQuietHoursTeacherInQh(String teacherName) {
+    return '$teacherName is in Quiet Hours';
+  }
+
+  @override
+  String get chatQuietHoursTeacherInQhDesc =>
+      'Your message will be received. An auto-reply will be sent.';
+
+  @override
+  String get chatAutoReply => 'Auto Reply';
+
+  @override
+  String get chatVoiceMessage => '🎤 Voice Message';
+
+  @override
+  String get chatVoiceTranscription => 'Transcription';
+
+  @override
+  String get chatVoiceRecording => 'Recording...';
+
+  @override
+  String get chatVoiceSlideToCancel => 'Slide to cancel';
+
+  @override
+  String get chatSettingsTranslation => 'Translation Settings';
+
+  @override
+  String get chatSettingsQuietHours => 'Quiet Hours';
+
+  @override
+  String get chatSettingsMarkAllRead => 'Mark All as Read';
+
+  @override
+  String get chatSettingsClearCache => 'Clear Chat Cache';
+
+  @override
+  String get chatSettingsNotifications => 'Notification Settings';
+
+  @override
+  String get chatSettingsDeleteAllInbox => 'Delete All Inbox Chats';
+
+  @override
+  String get chatConfirmDeleteTitle => 'Confirm Delete';
+
+  @override
+  String get chatConfirmDeleteDesc =>
+      'Are you sure you want to delete this chat?';
+
+  @override
+  String get chatConfirmDeleteAllTitle => 'Confirm Delete All';
+
+  @override
+  String get chatConfirmDeleteAllDesc =>
+      'Are you sure you want to delete all your inbox chats? Group chats will not be deleted.';
+
+  @override
+  String get chatYes => 'Yes';
+
+  @override
+  String get chatNo => 'No';
+
+  @override
+  String get chatYesDeleteAll => 'Yes, Delete All';
+
+  @override
+  String get chatSelectLanguage => 'Select Language';
+
+  @override
+  String get chatNotificationSound => 'Notification Sound';
+
+  @override
+  String get chatNotificationVibe => 'Notification Vibration';
+
+  @override
+  String get chatSaveChanges => 'Save Changes';
+
+  @override
+  String get chatNotificationDesc => 'Control sound and vibration settings';
+
+  @override
+  String get chatStartChat => 'Start Chat';
+
+  @override
+  String get chatNewMessageInbox => 'New Message (Inbox)';
+
+  @override
+  String get chatStartDirectMessageDesc =>
+      'Start a direct message with a contact';
+
+  @override
+  String get chatNewGroupChat => 'New Group Chat';
+
+  @override
+  String get chatCreateGroupChatDesc => 'Create a group chat room';
+
+  @override
+  String get chatNoChatsYet => 'No chats yet';
+
+  @override
+  String get chatStartConversationDesc =>
+      'Tap the orange + button below to start a new conversation.';
 }
