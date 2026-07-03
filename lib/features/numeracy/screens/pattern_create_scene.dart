@@ -59,6 +59,8 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
   int _mistakes = 0;
+  final GlobalKey _firstSourceKey = GlobalKey();
+  final GlobalKey _firstSlotKey = GlobalKey();
 
   final String _mangoPath = 'assets/images/math-func/mango.png';
   final String _bananaPath = 'assets/images/math-func/banana.png';
@@ -79,7 +81,9 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
 
-    MathDub.patternCreateQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.patternCreateQuiz();
+    });
   }
 
   @override
@@ -92,9 +96,25 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
   void _onAccept(int index, String data) {
     if (_completed) return;
 
+    bool isWrong = false;
+    if (index > 0 && _slots[index - 1] == data) isWrong = true;
+    if (index < 3 && _slots[index + 1] == data) isWrong = true;
+
+    if (isWrong) {
+      _mistakes++;
+      GameSounds.wrong();
+      setState(() {
+        _subtitle = _kWrongPatternText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
+      MathDub.patternCreateWrong();
+      return;
+    }
+
     GameSounds.tap();
     setState(() {
       _slots[index] = data;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
     });
 
     _checkPattern();
@@ -104,6 +124,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     if (_completed) return;
     setState(() {
       _slots[index] = null;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
     });
   }
 
@@ -145,12 +166,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
         GameSounds.wrong();
         setState(() {
           _subtitle = _kWrongPatternText.current;
+          _mascotAsset = 'assets/images/math-func/bunny-sad.png';
         });
         MathDub.patternCreateWrong();
       }
     } else {
       // Not full yet — each slot fill is a correct step
       MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
       setState(() {
         _subtitle = _kPartialText.current;
       });
@@ -220,8 +243,12 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                       onReplayVoice: () => MathDub.patternCreateQuiz(),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children:
-                            List.generate(4, (index) => _buildDropSlot(index)),
+                        children: List.generate(
+                            4,
+                            (index) => Flexible(
+                                  child: _buildDropSlot(index,
+                                      key: index == 0 ? _firstSlotKey : null),
+                                )),
                       ),
                     ),
                   ),
@@ -236,25 +263,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
                             vertical: 16, horizontal: 12),
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          alignment: Alignment.topCenter,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                _buildDraggableSource(_mangoPath),
-                                const SizedBox(width: 40),
-                                _buildDraggableSource(_bananaPath),
-                              ],
+                            Flexible(
+                              child: _buildDraggableSource(_mangoPath,
+                                  key: _firstSourceKey),
                             ),
-                            if (_slots.every((slot) => slot == null))
-                              Positioned(
-                                top: -8,
-                                child: DragHintArrow(
-                                  visible: _slots.every((slot) => slot == null),
-                                ),
-                              ),
+                            Flexible(child: _buildDraggableSource(_bananaPath)),
                           ],
                         ),
                       ),
@@ -265,22 +281,31 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstSourceKey,
+                toKey: _firstSlotKey,
+                visible: _slots.every((slot) => slot == null),
+              ),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildDropSlot(int index) {
+  Widget _buildDropSlot(int index, {Key? key}) {
     final slotContent = _slots[index];
 
     return DragTarget<String>(
+      key: key,
       builder: (context, candidateData, rejectedData) {
         final bool isHovering = candidateData.isNotEmpty;
         return GestureDetector(
           onTap: () =>
               _removeSlot(index), // Tap to remove if they made a mistake
-          child: Container(
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
             width: 70,
             height: 70,
             decoration: BoxDecoration(
@@ -321,6 +346,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                   ),
               ],
             ),
+            ),
           ),
         );
       },
@@ -329,7 +355,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     );
   }
 
-  Widget _buildDraggableSource(String assetPath) {
+  Widget _buildDraggableSource(String assetPath, {Key? key}) {
     final image = Image.asset(
       assetPath,
       width: 70,
@@ -343,10 +369,14 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     );
 
     return Draggable<String>(
+      key: key,
       data: assetPath,
       feedback: DragLiftFeedback(scale: 1.2, child: card),
       childWhenDragging: Opacity(opacity: 0.5, child: card),
-      child: HoverFloat(amplitude: 3, child: card),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: HoverFloat(amplitude: 3, child: card),
+      ),
     );
   }
 }

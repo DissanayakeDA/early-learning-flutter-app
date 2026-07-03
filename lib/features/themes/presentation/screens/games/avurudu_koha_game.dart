@@ -36,7 +36,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -157,42 +157,58 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       });
       widget.activity.isCompleted = true;
       _successCtrl.forward();
-      _playAudio('audio/themes/avurudu_koha_completed.mp3');
-
-      Future.delayed(const Duration(milliseconds: 1000)).then((_) {
-        if (mounted) {
-          _audioPlayer.stop();
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AvuruduCompletionScreen(
-                completedActivity: widget.activity,
-                module: widget.module,
-              ),
-            ),
-          );
-        }
-      });
+      _completeAndNavigate();
     }
+  }
+
+  Future<void> _completeAndNavigate() async {
+    const path = 'audio/themes/avurudu_koha_completed.mp3';
+    // English uses TTS — wait for the spoken line to finish (capped) so it
+    // isn't cut off by navigation. Other languages keep the short delay tuned
+    // for the recorded clip.
+    if (ThemeSounds.isEnglish) {
+      await _playAudio(path)
+          .timeout(const Duration(seconds: 12), onTimeout: () {});
+    } else {
+      _playAudio(path);
+      await Future.delayed(const Duration(milliseconds: 1000));
+    }
+    if (!mounted) return;
+    _audioPlayer.stop();
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AvuruduCompletionScreen(
+          completedActivity: widget.activity,
+          module: widget.module,
+        ),
+      ),
+    );
   }
 
   String get _speechText {
     if (_foundKoha && _foundFlowers.length == 2) {
-      return '🎉 විශිෂ්ටයි! ඔයා සැඟවුණු කොහා කුරුල්ලාවයි, ලස්සන එරබදු මල් 2මයි හොයාගත්තා! දැන් ඊළඟ චාරිත්‍රයට යමු!';
+      return ThemeLocalizer.translate('koha_speech_all_done',
+          '🎉 විශිෂ්ටයි! ඔයා සැඟවුණු කොහා කුරුල්ලාවයි, ලස්සන එරබදු මල් 2මයි හොයාගත්තා! දැන් ඊළඟ චාරිත්‍රයට යමු!');
     }
     if (_foundKoha && _foundFlowers.isNotEmpty) {
-      return '🌸 හරි ෂෝක් බබෝ.. තව එක මලයි!';
+      return ThemeLocalizer.translate(
+          'koha_speech_koha_one_flower', '🌸 හරි ෂෝක් බබෝ.. තව එක මලයි!');
     }
     if (_foundKoha) {
-      return '🎶 "කෝ...හූ...!" 🐦 කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් එරබදු මල් 2ත් හොයන්නකෝ!';
+      return ThemeLocalizer.translate('koha_speech_koha_found',
+          '🎶 "කෝ...හූ...!" 🐦 කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් එරබදු මල් 2ත් හොයන්නකෝ!');
     }
     if (_foundFlowers.length == 2) {
-      return '🌺 නියමයි! මල් 2ම හම්බුණා! දැන් ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවත් හොයමු!';
+      return ThemeLocalizer.translate('koha_speech_flowers_done',
+          '🌺 නියමයි! මල් 2ම හම්බුණා! දැන් ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවත් හොයමු!');
     }
     if (_foundFlowers.isNotEmpty) {
-      return '✨ හරි ෂෝක් බබෝ.. තව එක මලයි! කොහා කුරුල්ලාවත් හොයන්නකෝ!';
+      return ThemeLocalizer.translate('koha_speech_one_flower',
+          '✨ හරි ෂෝක් බබෝ.. තව එක මලයි! කොහා කුරුල්ලාවත් හොයන්නකෝ!');
     }
-    return '🌿 පරිසරය පුරාම එරබදු මල් පිපිලා! ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවයි, පිපුණු එරබදු මල් 2යි හොයාගමු!';
+    return ThemeLocalizer.translate('koha_speech_intro',
+        '🌿 පරිසරය පුරාම එරබදු මල් පිපිලා! ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවයි, පිපුණු එරබදු මල් 2යි හොයාගමු!');
   }
 
   @override
@@ -212,7 +228,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -619,9 +635,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                                         blurRadius: 2)
                                                   ],
                                                 ),
-                                                child: const Text(
-                                                  'කෝ...හූ...!',
-                                                  style: TextStyle(
+                                                child: Text(
+                                                  ThemeLocalizer.translate(
+                                                      'koha_call', 'කෝ...හූ...!'),
+                                                  style: const TextStyle(
                                                     fontSize: 9,
                                                     fontWeight: FontWeight.w900,
                                                     color: Color(0xFF1B5E20),
@@ -713,7 +730,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                               _playAudio('audio/themes/avurudu_koha_prompt.mp3');
                             }
                           },
-                          child: Image.asset('assets/images/fairy_guide.png',
+                          child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                               height: 65,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => const Text('🧚',
@@ -792,8 +809,10 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                 );
                               },
                               icon: const Icon(Icons.star_rounded, size: 24),
-                              label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                                  style: TextStyle(
+                              label: Text(
+                                  ThemeLocalizer.translate(
+                                      'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                  style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold)),
                               style: ElevatedButton.styleFrom(
@@ -811,9 +830,14 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            _buildProgressCard('කොහා කුරුල්ලා 🐦', _foundKoha),
                             _buildProgressCard(
-                                'එරබදු මල් 🌺', _foundFlowers.length == 2,
+                                ThemeLocalizer.translate(
+                                    'koha_item_koha', 'කොහා කුරුල්ලා 🐦'),
+                                _foundKoha),
+                            _buildProgressCard(
+                                ThemeLocalizer.translate(
+                                    'koha_item_flower', 'එරබදු මල් 🌺'),
+                                _foundFlowers.length == 2,
                                 countText: '${_foundFlowers.length}/2'),
                           ],
                         ),

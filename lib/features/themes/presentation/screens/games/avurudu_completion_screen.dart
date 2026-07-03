@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:early_learning_flutter_app/core/localization/language_controller.dart';
+import 'package:early_learning_flutter_app/core/localization/tr.dart';
 import 'package:flutter/services.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -86,8 +87,10 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
         (a) => a.id == widget.completedActivity.id);
     final hasNext = currentIndex != -1 &&
         currentIndex < activities.length - 1;
-    final nextActivity =
-        hasNext ? activities[currentIndex + 1] : null;
+    final nextActivity = hasNext
+        ? activities[currentIndex + 1].copyWithLocalizedStrings(
+            AppLanguage.fromCode(Localizations.localeOf(context).languageCode))
+        : null;
 
     if (hasNext && nextActivity != null) {
       Navigator.pushReplacement(
@@ -160,9 +163,9 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                   : widget.module.id == 'vesak'
                       ? 'assets/images/background/vesak_background.png'
                       : widget.module.id == 'christmas'
-                          ? 'assets/images/christmas_map_bg.png'
+                          ? 'assets/images/covers_and_bgs/christmas_map_bg.png'
                           : widget.module.id == 'deepawali'
-                              ? 'assets/images/deepawali_map_bg.png'
+                              ? 'assets/images/covers_and_bgs/deepawali_map_bg.png'
                               : 'assets/images/avurudu_map_bg.jpg',
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
@@ -264,11 +267,11 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                 // Success Text
                 FadeTransition(
                   opacity: _textEntry,
-                  child: const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 24),
                     child: Text(
-                      'ඔයා හරිම දක්ෂයි! 🌟',
-                      style: TextStyle(
+                      tr(context, 'ඔයා හරිම දක්ෂයි! 🌟', ta: 'நீங்கள் மிகவும் சமத்து! 🌟', en: 'You are very smart! 🌟'),
+                      style: const TextStyle(
                         fontSize: 28,
                         fontWeight: FontWeight.w900,
                         color: Color(0xFF5D4037), // Cute deep brown
@@ -299,8 +302,6 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                             (a) => a.id == widget.completedActivity.id);
                         final hasNext = currentIndex != -1 &&
                             currentIndex < activities.length - 1;
-                        final nextActivity =
-                            hasNext ? activities[currentIndex + 1] : null;
 
                         if (!hasNext) {
                           final allDone = widget.module.activities
@@ -314,14 +315,14 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                     style: TextStyle(fontSize: 24)),
                                 label: Text(
                                   widget.module.id == 'eid'
-                                      ? 'ජය! 7ම ඉවරයි! 🏆'
+                                      ? tr(context, 'ජය! 7ම ඉවරයි! 🏆', ta: 'வெற்றி! 7 முடிந்தது! 🏆', en: 'Victory! 7 Completed! 🏆')
                                       : widget.module.id == 'vesak'
-                                          ? 'ජය! 10ම ඉවරයි! 🏆'
+                                          ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
                                           : widget.module.id == 'christmas'
-                                              ? 'ජය! 10ම ඉවරයි! 🏆'
+                                              ? tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆')
                                               : widget.module.id == 'deepawali'
-                                                  ? 'ජය! 15ම ඉවරයි! 🏆'
-                                                  : 'ජය! 10ම ඉවරයි! 🏆',
+                                                  ? tr(context, 'ජය! 15ම ඉවරයි! 🏆', ta: 'வெற்றி! 15 முடிந்தது! 🏆', en: 'Victory! 15 Completed! 🏆')
+                                                  : tr(context, 'ජය! 10ම ඉවරයි! 🏆', ta: 'வெற்றி! 10 முடிந்தது! 🏆', en: 'Victory! 10 Completed! 🏆'),
                                   style: const TextStyle(
                                       fontSize: 20,
                                       fontWeight: FontWeight.w900),
@@ -357,8 +358,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                 ),
                                 label: Text(
                                   hasNext
-                                      ? 'ඊළඟ ක්‍රියාකාරකමට යමු! 🚀'
-                                      : 'වෙනත් තේමාවන් බලන්න! 🎆',
+                                      ? tr(context, 'ඊළඟ ක්‍රියාකාරකමට යමු! 🚀', ta: 'அடுத்த செயல்பாட்டிற்குச் செல்வோம்! 🚀', en: 'Let\'s go to next activity! 🚀')
+                                      : tr(context, 'වෙනත් තේමාවන් බලන්න! 🎆', ta: 'பிற தீம்களைப் பாருங்கள்! 🎆', en: 'See other themes! 🎆'),
                                   style: const TextStyle(
                                       fontSize: 18,
                                       fontWeight: FontWeight.bold),
@@ -384,9 +385,9 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                                 Navigator.of(context).popUntil(
                                     (route) => route.settings.name == '/map');
                               },
-                              child: const Text(
-                                'ආපසු සිතියමට (Map)',
-                                style: TextStyle(
+                              child: Text(
+                                tr(context, 'ආපසු සිතියමට (Map)', ta: 'வரைபடத்திற்குத் திரும்பு', en: 'Back to Map'),
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.bold,
                                   color: Color(0xFF5D4037),
@@ -449,7 +450,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                   // Shared Success Illustration (Cute Happy Panda)
                   Positioned.fill(
                     child: Image.asset(
-                      'assets/images/happy_cartoon_success.png',
+                      'assets/images/onboarding_and_general/happy_cartoon_success.png',
                       fit: BoxFit.cover,
                     ),
                   ),

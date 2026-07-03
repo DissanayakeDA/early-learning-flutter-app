@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/localization/localized_text.dart';
@@ -80,6 +81,8 @@ class _SortByColorSceneState extends State<SortByColorScene>
     with TickerProviderStateMixin {
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
+  final GlobalKey _firstItemKey = GlobalKey();
+  final GlobalKey _redBasketKey = GlobalKey();
 
   final List<SortItem> _redBasket = [];
   final List<SortItem> _yellowBasket = [];
@@ -122,7 +125,9 @@ class _SortByColorSceneState extends State<SortByColorScene>
       if (mounted) _entranceCtrl.forward();
     });
 
-    MathDub.sortByColorQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.sortByColorQuiz();
+    });
   }
 
   @override
@@ -138,6 +143,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
     _attempt.recordDrop(true);
     GameSounds.correct();
     MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
 
     if (item.category == SortCategory.colorRed) {
       _redBasket.add(item);
@@ -158,6 +164,12 @@ class _SortByColorSceneState extends State<SortByColorScene>
         _removingIds.remove(item.id);
         _sortedIds.add(item.id);
       });
+      // Play half-way encouragement sound at exactly 3 correct sorts.
+      if (_sortedIds.length == 3) {
+        AudioPlayer()
+          ..play(AssetSource('images/math-func/audio/play-half.wav'))
+          ..onPlayerComplete.first.then((_) => null);
+      }
       if (_sortedIds.length == _allItems.length) {
         setState(() {
           _completed = true;
@@ -220,7 +232,8 @@ class _SortByColorSceneState extends State<SortByColorScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kRetrySubtitle.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
     MathDub.sortByColorWrong();
   }
 
@@ -272,6 +285,12 @@ class _SortByColorSceneState extends State<SortByColorScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstItemKey,
+                toKey: _redBasketKey,
+                visible: _sortedIds.isEmpty,
+              ),
           ],
         ),
       ),
@@ -290,6 +309,7 @@ class _SortByColorSceneState extends State<SortByColorScene>
           children: [
             Expanded(
               child: _ColorSortingBasket(
+                key: _redBasketKey,
                 category: SortCategory.colorRed,
                 color: Colors.red,
                 droppedItems: _redBasket,
@@ -332,34 +352,22 @@ class _SortByColorSceneState extends State<SortByColorScene>
             margin: const EdgeInsets.symmetric(horizontal: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: mathCardDecoration(radius: 24),
-            child: Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Wrap(
-                  alignment: WrapAlignment.center,
-                  spacing: 12,
-                  runSpacing: 12,
-                  children: availableItems.map((item) {
-                    return AnimatedOpacity(
-                      duration: const Duration(milliseconds: 300),
-                      opacity: _removingIds.contains(item.id) ? 0.0 : 1.0,
-                      child: DraggableSortItem(
-                        item: item,
-                        onDragCanceled: _onDragCanceled,
-                      ),
-                    );
-                  }).toList(),
-                ),
-                if (_sortedIds.isEmpty)
-                  Positioned(
-                    top: -54,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: DragHintArrow(visible: _sortedIds.isEmpty),
-                    ),
+            child: Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 12,
+              runSpacing: 12,
+              children: availableItems.map((item) {
+                final isFirst = item.id == _allItems.first.id;
+                return AnimatedOpacity(
+                  duration: const Duration(milliseconds: 300),
+                  opacity: _removingIds.contains(item.id) ? 0.0 : 1.0,
+                  child: DraggableSortItem(
+                    key: isFirst ? _firstItemKey : null,
+                    item: item,
+                    onDragCanceled: _onDragCanceled,
                   ),
-              ],
+                );
+              }).toList(),
             ),
           ),
         ),
@@ -375,6 +383,7 @@ class _ColorSortingBasket extends StatefulWidget {
   final void Function(SortItem item) onCorrectDrop;
 
   const _ColorSortingBasket({
+    super.key,
     required this.category,
     required this.color,
     required this.droppedItems,

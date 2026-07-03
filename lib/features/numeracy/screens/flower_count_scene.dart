@@ -120,8 +120,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.flowerQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.flowerQuiz();
     });
   }
@@ -192,6 +191,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     _tapCount++;
     GameSounds.tap();
     MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     setState(() {
       _isAwake[index] = true;
       _showSparkle[index] = true;
@@ -227,6 +227,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       MathDub.tryAgain();
       setState(() {
         _subtitle = _kTryAgainText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
     }
   }
@@ -280,52 +281,72 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: List.generate(_flowerCount, (i) {
-            return Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: GestureDetector(
-                onTap: () => _tapFlower(i),
-                child: AnimatedBuilder(
-                  animation: _bounceAnims[i],
-                  builder: (context, child) => Transform.scale(
-                    scale: _bounceAnims[i].value,
-                    child: child,
-                  ),
-                  child: Stack(
-                    alignment: Alignment.topCenter,
-                    clipBehavior: Clip.none,
-                    children: [
-                      HoverFloat(
-                        delay: Duration(milliseconds: i * 220),
-                        duration: const Duration(milliseconds: 1200),
-                        amplitude: _isAwake[i] ? 0 : 8,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 200),
-                          child: Image.asset(
-                            _isAwake[i]
-                                ? 'assets/images/math-func/flower-awake.jpg'
-                                : 'assets/images/math-func/flower-sleep.png',
-                            key: ValueKey(_isAwake[i]),
-                            width: 84,
-                            height: 84,
-                            fit: BoxFit.contain,
+            return Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: GestureDetector(
+                  onTap: () => _tapFlower(i),
+                  child: AnimatedBuilder(
+                    animation: _bounceAnims[i],
+                    builder: (context, child) => Transform.scale(
+                      scale: _bounceAnims[i].value,
+                      child: child,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      clipBehavior: Clip.none,
+                      children: [
+                        HoverFloat(
+                          delay: Duration(milliseconds: i * 220),
+                          duration: const Duration(milliseconds: 1200),
+                          amplitude: _isAwake[i] ? 0 : 8,
+                          child: Stack(
+                            children: [
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                child: Image.asset(
+                                  _isAwake[i]
+                                      ? 'assets/images/math-func/flower-awake.jpg'
+                                      : 'assets/images/math-func/flower-sleep.png',
+                                  key: ValueKey(_isAwake[i]),
+                                  width: 84,
+                                  height: 84,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              if (_isAwake[i])
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.white, width: 2),
+                                    ),
+                                    child: const Icon(Icons.check, color: Colors.white, size: 20),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
-                      ),
-                      if (i == 0 && _tapCount == 0)
-                        Positioned(
-                          top: -58,
-                          child: BlackTapHintArrow(visible: _tapCount == 0),
-                        ),
-                      if (_showSparkle[i])
-                        Positioned(top: 0, right: 6, child: _SparkleOverlay()),
-                      if (_countBubble[i] != null)
-                        Positioned(
-                          top: -34,
-                          child: TapCountBubble(
-                              key: ValueKey('bubble-$i-${_countBubble[i]}'),
-                              count: _countBubble[i]!),
-                        ),
-                    ],
+                        if (_showSparkle[i])
+                          Positioned(top: 0, right: 6, child: _SparkleOverlay()),
+                        if (_countBubble[i] != null)
+                          Positioned(
+                            top: -34,
+                            child: TapCountBubble(
+                                key: ValueKey('bubble-$i-${_countBubble[i]}'),
+                                count: _countBubble[i]!),
+                          ),
+                        if (i == 0)
+                          Positioned(
+                            top: -36,
+                            child: BlackTapHintArrow(visible: _tapCount == 0),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -344,13 +365,15 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
         alignment: Alignment.center,
         children: [
           Container(
-            height: 84,
+            height: 110,
             decoration: mathCardDecoration(borderColor: _kThemeColor),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [1, 2, 3]
-                .map((n) => AnswerButton(number: n, onTap: () => _onAnswer(n)))
+                .map((n) => Flexible(
+                      child: AnswerButton(number: n, onTap: () => _onAnswer(n)),
+                    ))
                 .toList(),
           ),
         ],

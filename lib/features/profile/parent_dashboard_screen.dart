@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../l10n/app_localizations.dart';
+import '../../core/localization/tr.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
@@ -404,16 +405,16 @@ class _ParentDashboardScreenState extends State<ParentDashboardScreen> {
         _ActionTile(
           icon: Icons.insights_rounded,
           color: _T.primary,
-          title: 'ප්‍රගතිය',
-          subtitle: 'සෙල්ලම් කළ වාර ගණන සහ කාලය බලන්න (Progress)',
+          title: tr(context, 'ප්‍රගතිය', ta: 'முன்னேற்றம்', en: 'Progress'),
+          subtitle: tr(context, 'සෙල්ලම් කළ වාර ගණන සහ කාලය බලන්න', ta: 'விளையாடிய எண்ணிக்கையையும் நேரத்தையும் பாருங்கள்', en: 'View play counts and duration'),
           onTap: _openProgress,
         ),
         const SizedBox(height: 12),
         _ActionTile(
           icon: Icons.timelapse_rounded,
           color: _T.accent,
-          title: 'තිර කාලය',
-          subtitle: 'දිනකට සෙල්ලම් කාලය සීමා කරන්න (Screen time)',
+          title: tr(context, 'තිර කාලය', ta: 'திரை நேரம்', en: 'Screen Time'),
+          subtitle: tr(context, 'දිනකට සෙල්ලම් කාලය සීමා කරන්න', ta: 'தினசரி விளையாட்டு நேரத்தை வரம்பிடவும்', en: 'Limit daily screen time'),
           onTap: _openScreenTime,
         ),
         const SizedBox(height: 22),
@@ -555,17 +556,17 @@ class _SideNav extends StatelessWidget {
           ),
           _NavItem(
             icon: Icons.insights_rounded,
-            label: 'ප්‍රගතිය',
+            label: tr(context, 'ප්‍රගතිය', ta: 'முன்னேற்றம்', en: 'Progress'),
             onTap: onProgress,
           ),
           _NavItem(
             icon: Icons.timelapse_rounded,
-            label: 'තිර කාලය',
+            label: tr(context, 'තිර කාලය', ta: 'திரை நேரம்', en: 'Screen Time'),
             onTap: onScreenTime,
           ),
           _NavItem(
             icon: Icons.chat_bubble_rounded,
-            label: 'Chat / පණිවිඩ',
+            label: tr(context, 'කතාබස්', ta: 'அரட்டை', en: 'Chat'),
             onTap: onChat,
           ),
           const Spacer(),

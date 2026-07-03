@@ -1,4 +1,8 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/core/services/learning_progress_service.dart';
+
 import '../../core/audio/audio_service.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/models.dart';
@@ -42,7 +46,8 @@ Widget buildActivityScreen(Activity activity, {Activity? next}) {
 
 void openActivity(BuildContext context, Activity activity, {Activity? next}) {
   Navigator.of(context).push(
-    MaterialPageRoute(builder: (_) => buildActivityScreen(activity, next: next)),
+    MaterialPageRoute(
+        builder: (_) => buildActivityScreen(activity, next: next)),
   );
 }
 
@@ -59,6 +64,15 @@ mixin ActivityCompletion<T extends StatefulWidget> on State<T> {
       skill: activity.primarySkill,
       stars: stars,
       accuracy: accuracy,
+    );
+    unawaited(
+      recordLearningCompletion(
+        source: 'fine_motor',
+        gameActivityId: activity.id,
+        domainId: LearningDomains.physicalFineMotor,
+        title: activity.titleSi,
+        score: stars,
+      ),
     );
     if (!mounted) return;
 

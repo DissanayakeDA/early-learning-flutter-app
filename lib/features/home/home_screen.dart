@@ -13,7 +13,7 @@ import '../admin/content_admin_screen.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/widgets/bouncing_mascot.dart';
 import '../chat/presentation/screens/chat_list_screen.dart';
-import '../letter_practice/presentation/screens/letter_practice_screen.dart';
+import '../fine_motor/presentation/screens/letter_practice_entry_screen.dart';
 import '../little_explorer/screens/little_explorer_map_screen.dart';
 import '../pre_reading/presentation/screens/pre_reading_entry_screen.dart';
 import '../fine_motor/presentation/screens/fine_motor_entry_screen.dart';
@@ -111,8 +111,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    // Re-assert portrait when the app comes back to the foreground.
-    if (state == AppLifecycleState.resumed) _setPortrait();
+    // Re-assert portrait when the app comes back to the foreground — but
+    // only if this screen is still the visible route. HomeScreen stays
+    // mounted under everything pushed on top of it, so without this guard
+    // a resume event fired while a landscape-locked video/activity screen
+    // is on top (video_player can trigger inactive/resumed transitions on
+    // its own) would yank the orientation back to portrait mid-playback.
+    if (state == AppLifecycleState.resumed &&
+        (ModalRoute.of(context)?.isCurrent ?? false)) {
+      _setPortrait();
+    }
   }
 
   void _setPortrait() {
@@ -182,12 +190,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [
           // ── Illustrated background ──────────────────────────────────────
-          Image.asset(
-            'assets/images/icons/home_page/background.jpeg',
-            fit: BoxFit.cover,
-            width: double.infinity,
-            height: double.infinity,
-          ),
+       Image.asset(
+  'assets/images/background/main_bg.jpg',
+  fit: BoxFit.cover,
+  alignment: Alignment.topCenter,
+),
+
 
           // Soft scrim so the tiles and text stay readable over the artwork.
           DecoratedBox(
@@ -221,8 +229,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                         onStories: () =>
                             _open(const StoryLibraryScreen(), landscape: true),
                         onLetters: () => _open(
-                          const LetterPracticeScreen(
-                              initialLetterId: 'a_ayanna'),
+                          LetterPracticeEntryScreen(
+                            languageCode:
+                                Localizations.localeOf(context).languageCode,
+                          ),
                           landscape: false,
                         ),
                         onMaths: () => _open(
@@ -680,8 +690,8 @@ class _ActivityGrid extends StatelessWidget {
       // ── Merged BrightSteps modules ──────────────────────────────────────
       _ActivityTile(
         emoji: '📚',
-        title: 'පෙර කියවීම',
-        subtitle: 'හඬ • රූප • කතාව',
+        title: l.tilePreReadingTitle,
+        subtitle: l.tilePreReadingSubtitle,
         colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
         phase: 4.0,
         delayMs: 960,
@@ -690,8 +700,8 @@ class _ActivityGrid extends StatelessWidget {
       ),
       _ActivityTile(
         emoji: '✋',
-        title: 'අත හුරු කරමු',
-        subtitle: 'ඇඟිලි • රේඛා • රටා',
+        title: l.tileFineMotorTitle,
+        subtitle: l.tileFineMotorSubtitle,
         colors: const [Color(0xFFB197FC), Color(0xFF6A1B9A)],
         phase: 4.5,
         delayMs: 1080,
@@ -862,42 +872,23 @@ class _ActivityTileState extends State<_ActivityTile>
                         ),
                 ),
               ),
+              // Title text below the image area.
               Padding(
                 padding:
-                    const EdgeInsets.only(left: 10, right: 10, bottom: 10),
-                child: Column(
-                  children: [
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        widget.title,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          height: 1.1,
-                        ),
-                      ),
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    widget.title,
+                    maxLines: 1,
+                    softWrap: false,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      height: 1.1,
                     ),
-                    if (widget.subtitle.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          widget.subtitle,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.75),
-                            fontSize: 11,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
+                  ),
                 ),
               ),
             ],

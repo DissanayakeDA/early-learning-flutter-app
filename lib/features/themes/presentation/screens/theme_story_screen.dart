@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/theme_activity.dart';
 import '../widgets/theme_header_bar.dart';
+import '../../../../core/localization/tr.dart';
 
 class ThemeStoryScreen extends StatefulWidget {
   final ThemeActivity activity;
@@ -124,7 +125,7 @@ class _ThemeStoryScreenState extends State<ThemeStoryScreen> {
         backgroundColor: Colors.orange,
         foregroundColor: Colors.white,
         label: Text(
-          _currentPage == pages.length - 1 ? 'ඉවරයි (Done)' : 'ඊළඟ (Next)',
+          _currentPage == pages.length - 1 ? tr(context, 'ඉවරයි', ta: 'முடிந்தது', en: 'Done') : tr(context, 'ඊළඟ', ta: 'அடுத்தது', en: 'Next'),
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
         ),
         icon: Icon(_currentPage == pages.length - 1

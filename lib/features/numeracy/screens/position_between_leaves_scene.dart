@@ -60,6 +60,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
+  final GlobalKey _flowerKey = GlobalKey();
+  final GlobalKey _dropTargetKey = GlobalKey();
 
   final String _flowerPath =
       'assets/images/math-func/flower-awake.jpg'; // or .png
@@ -80,7 +82,9 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     _sparkleCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 650));
 
-    MathDub.positionBetweenQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.positionBetweenQuiz();
+    });
   }
 
   @override
@@ -151,7 +155,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     GameSounds.wrong();
     setState(() {
       _subtitle = _kWrongText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override
@@ -182,22 +187,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             // Draggable Flower above the leaves
-                            if (!_completed)
-                              Stack(
-                                clipBehavior: Clip.none,
-                                alignment: Alignment.topCenter,
-                                children: [
-                                  _buildDraggableFlower(),
-                                  if (!_hasInteracted)
-                                    Positioned(
-                                      bottom: -58,
-                                      child: DragHintArrow(
-                                        visible: !_hasInteracted,
-                                        pointDown: true,
-                                      ),
-                                    ),
-                                ],
-                              ),
+                            if (!_completed) _buildDraggableFlower(),
                             if (!_completed) const SizedBox(height: 16),
 
                             // Leaves with the drop target between them
@@ -206,7 +196,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 // Left Leaf
-                                AnimatedContainer(
+                                Flexible(
+                                  child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 500),
                                   decoration: BoxDecoration(
                                     boxShadow: _completed
@@ -219,15 +210,20 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                     borderRadius: BorderRadius.circular(50),
                                   ),
                                   child: _buildLeafImage(),
+                                  ),
                                 ),
 
                                 // Drop Target (Between the leaves)
-                                DragTarget<String>(
+                                Flexible(
+                                  child: DragTarget<String>(
+                                  key: _dropTargetKey,
                                   builder:
                                       (context, candidateData, rejectedData) {
                                     final bool isHovering =
                                         candidateData.isNotEmpty;
-                                    return Container(
+                                    return FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Container(
                                       width: 120,
                                       height: 120,
                                       margin: const EdgeInsets.symmetric(
@@ -283,16 +279,19 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                             ),
                                         ],
                                       ),
+                                      ),
                                     );
                                   },
                                   onWillAcceptWithDetails: (details) =>
                                       !_completed,
                                   onAcceptWithDetails: (details) =>
                                       _onAccept(details.data),
+                                  ),
                                 ),
 
                                 // Right Leaf
-                                AnimatedContainer(
+                                Flexible(
+                                  child: AnimatedContainer(
                                   duration: const Duration(milliseconds: 500),
                                   decoration: BoxDecoration(
                                     boxShadow: _completed
@@ -308,6 +307,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                                     scaleX: -1, // flip horizontally
                                     child: _buildLeafImage(),
                                   ),
+                                  ),
                                 ),
                               ],
                             ),
@@ -320,6 +320,12 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
               ),
             ),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _flowerKey,
+                toKey: _dropTargetKey,
+                visible: !_hasInteracted,
+              ),
           ],
         ),
       ),
@@ -327,14 +333,17 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   }
 
   Widget _buildLeafImage() {
-    return Image.asset(
-      _leafPath,
-      width: 100,
-      height: 100,
-      fit: BoxFit.contain,
-      errorBuilder: (context, error, stackTrace) {
-        return const Icon(Icons.eco, size: 90, color: Colors.green);
-      },
+    return FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Image.asset(
+        _leafPath,
+        width: 100,
+        height: 100,
+        fit: BoxFit.contain,
+        errorBuilder: (context, error, stackTrace) {
+          return const Icon(Icons.eco, size: 90, color: Colors.green);
+        },
+      ),
     );
   }
 
@@ -360,6 +369,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     );
 
     return Draggable<String>(
+      key: _flowerKey,
       data: 'flower',
       feedback: DragLiftFeedback(scale: 1.2, child: card),
       childWhenDragging: Opacity(opacity: 0.3, child: card),

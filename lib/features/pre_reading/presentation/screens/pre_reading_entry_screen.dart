@@ -26,8 +26,11 @@ class _PreReadingEntryScreenState extends State<PreReadingEntryScreen> {
 
   Future<void> _bootstrap() async {
     await EvidenceService.instance.load();
-    final language =
-        widget.languageCode == 'ta' ? AppLanguage.tamil : AppLanguage.sinhala;
+    final language = switch (widget.languageCode) {
+      'ta' => AppLanguage.tamil,
+      'en' => AppLanguage.english,
+      _ => AppLanguage.sinhala,
+    };
     if (EvidenceService.instance.selectedLanguage != language) {
       await EvidenceService.instance.setLanguage(language);
     }

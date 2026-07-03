@@ -15,6 +15,7 @@ import 'features/theme_map/screens/theme_map_screen.dart';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'core/utils/tts_helper.dart';
+import 'features/numeracy/widgets/math_bg_music.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService();
@@ -43,11 +44,16 @@ void main() async {
   // alias `10.0.2.2` — it must reach this PC by its LAN IP. Update this if your
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
-  // ApiConfig.overrideBaseUrl = 'http://10.194.146.164:3000/api';
+  ApiConfig.overrideBaseUrl = 'https://brightsteps.duckdns.org/api';
 
   final storage = StorageService();
   await storage.init();
   await TtsHelper.init();
+
+  // App-wide background music — the same low-volume looping track used in
+  // the numeracy section, now started once here so it plays behind every
+  // screen instead of only the math activities.
+  unawaited(MathBgMusic.start());
 
   // Load the saved UI language before the first frame so the app starts in the
   // user's chosen language (Sinhala by default) instead of flashing Sinhala

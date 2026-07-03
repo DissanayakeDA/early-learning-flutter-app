@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../core/services/progress_service.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
+import '../../core/localization/tr.dart';
 
 /// Parent-facing progress report for a child: how many times each activity was
 /// played and how much time was spent on it. Reached from the parent dashboard
@@ -138,13 +139,13 @@ class _ChildProgressScreenState extends State<ChildProgressScreen> {
         elevation: 0,
         scrolledUnderElevation: 1,
         surfaceTintColor: _T.surface,
-        title: const Text(
-          'ප්‍රගතිය', // "Progress"
-          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        title: Text(
+          tr(context, 'ප්‍රගතිය', ta: 'முன்னேற்றம்', en: 'Progress'),
+          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
         ),
         actions: [
           IconButton(
-            tooltip: 'නැවුම් කරන්න', // "Refresh"
+            tooltip: tr(context, 'නැවුම් කරන්න', ta: 'புதுப்பி', en: 'Refresh'),
             onPressed: _loadingUser || _loadingSummary ? null : _loadSummary,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -155,11 +156,11 @@ class _ChildProgressScreenState extends State<ChildProgressScreen> {
           ? const _Spinner()
           : _userFailed
               ? _ErrorView(
-                  message: 'ප්‍රගතිය පූරණය කළ නොහැක.', onRetry: _loadUser)
+                  message: tr(context, 'ප්‍රගතිය පූරණය කළ නොහැක.', ta: 'முன்னேற்றத்தை ஏற்ற முடியவில்லை.', en: 'Could not load progress.'), onRetry: _loadUser)
               : _children.isEmpty
-                  ? const _EmptyCard(
+                  ? _EmptyCard(
                       icon: Icons.child_care_rounded,
-                      text: 'තවම දරුවෙක් එක් කර නැත.',
+                      text: tr(context, 'තවම දරුවෙක් එක් කර නැත.', ta: 'இன்னும் குழந்தை சேர்க்கப்படவில்லை.', en: 'No child added yet.'),
                     )
                   : RefreshIndicator(
                       color: _T.primary,
@@ -196,14 +197,13 @@ class _ChildProgressScreenState extends State<ChildProgressScreen> {
           )
         else if (_summaryFailed)
           _ErrorView(
-            message: 'ප්‍රගතිය පූරණය කළ නොහැක.',
+            message: tr(context, 'ප්‍රගතිය පූරණය කළ නොහැක.', ta: 'முன்னேற்றத்தை ஏற்ற முடியவில்லை.', en: 'Could not load progress.'),
             onRetry: _loadSummary,
           )
         else if (_summary.isEmpty)
-          const _EmptyCard(
+          _EmptyCard(
             icon: Icons.insights_rounded,
-            text:
-                'තවම ක්‍රියාකාරකම් කර නැත.\nදරුවා සෙල්ලම් කිරීමට පටන් ගත් විට ප්‍රගතිය මෙහි පෙන්වයි.',
+            text: tr(context, 'තවම ක්‍රියාකාරකම් කර නැත.\nදරුවා සෙල්ලම් කිරීමට පටන් ගත් විට ප්‍රගතිය මෙහි පෙන්වයි.', ta: 'இன்னும் செயல்பாடுகள் எதுவும் செய்யப்படவில்லை.\nகுழந்தை விளையாடத் தொடங்கும்போது முன்னேற்றம் இங்கே காட்டப்படும்.', en: 'No activities played yet.\nProgress will show here once the child starts playing.'),
           )
         else
           ..._buildSummary(),
@@ -214,7 +214,7 @@ class _ChildProgressScreenState extends State<ChildProgressScreen> {
   List<Widget> _buildSummary() {
     final s = _summary;
     return [
-      const _SectionLabel(label: 'සාරාංශය'), // "Overview"
+      _SectionLabel(label: tr(context, 'සාරාංශය', ta: 'கண்ணோட்டம்', en: 'Overview')),
       const SizedBox(height: 10),
       Row(
         children: [
@@ -224,7 +224,7 @@ class _ChildProgressScreenState extends State<ChildProgressScreen> {
               iconColor: _T.accent,
               iconBg: _T.accentSoft,
               value: '${s.totalPlays}',
-              label: 'වාර ගණන', // "Total plays"
+              label: tr(context, 'වාර ගණන', ta: 'மொத்த விளையாட்டுகள்', en: 'Total Plays'),
             ),
           ),
           const SizedBox(width: 12),
@@ -233,37 +233,37 @@ class _ChildProgressScreenState extends State<ChildProgressScreen> {
               icon: Icons.schedule_rounded,
               iconColor: _T.primary,
               iconBg: const Color(0xFFDDF3EC),
-              value: _formatDuration(s.totalTimeSeconds),
-              label: 'මුළු කාලය', // "Total time"
+              value: _formatDuration(context, s.totalTimeSeconds),
+              label: tr(context, 'මුළු කාලය', ta: 'மொத்த நேரம்', en: 'Total Time'),
             ),
           ),
         ],
       ),
       if (s.bySource.length > 1) ...[
         const SizedBox(height: 22),
-        const _SectionLabel(label: 'කාණ්ඩ අනුව'), // "By category"
+        _SectionLabel(label: tr(context, 'කාණ්ඩ අනුව', ta: 'வகை வாரியாக', en: 'By Category')),
         const SizedBox(height: 10),
         for (final src in s.bySource) ...[
           _SourceRow(
-            label: _sourceLabel(src.source),
+            label: _sourceLabel(context, src.source),
             icon: _sourceIcon(src.source),
             playCount: src.playCount,
-            durationLabel: _formatDuration(src.totalTimeSeconds),
+            durationLabel: _formatDuration(context, src.totalTimeSeconds),
           ),
           const SizedBox(height: 10),
         ],
       ],
       const SizedBox(height: 22),
-      const _SectionLabel(label: 'ක්‍රියාකාරකම්'), // "Activities"
+      _SectionLabel(label: tr(context, 'ක්‍රියාකාරකම්', ta: 'செயல்பாடுகள்', en: 'Activities')),
       const SizedBox(height: 10),
       for (final a in s.activities) ...[
         _ActivityCard(
           title: a.title,
-          sourceLabel: _sourceLabel(a.source),
+          sourceLabel: _sourceLabel(context, a.source),
           icon: _sourceIcon(a.source),
           playCount: a.playCount,
-          durationLabel: _formatDuration(a.totalTimeSeconds),
-          lastPlayedLabel: _lastPlayedLabel(a.lastPlayedAt),
+          durationLabel: _formatDuration(context, a.totalTimeSeconds),
+          lastPlayedLabel: _lastPlayedLabel(context, a.lastPlayedAt),
         ),
         const SizedBox(height: 12),
       ],
@@ -274,32 +274,34 @@ class _ChildProgressScreenState extends State<ChildProgressScreen> {
 // ── Sinhala formatting helpers ───────────────────────────────────────────────
 
 /// Friendly Sinhala duration: "මිනිත්තුවකට අඩු", "12 මිනිත්තු", "1 පැය 5 මිනි.".
-String _formatDuration(int totalSeconds) {
-  if (totalSeconds <= 0) return '0 මිනිත්තු';
-  if (totalSeconds < 60) return 'මිනිත්තුවකට අඩු'; // less than a minute
+String _formatDuration(BuildContext context, int totalSeconds) {
+  if (totalSeconds <= 0) return tr(context, '0 මිනිත්තු', ta: '0 நிமிடங்கள்', en: '0 minutes');
+  if (totalSeconds < 60) return tr(context, 'මිනිත්තුවකට අඩු', ta: 'ஒரு நிமிடத்திற்கும் குறைவு', en: 'Less than a minute');
   final totalMinutes = totalSeconds ~/ 60;
   final hours = totalMinutes ~/ 60;
   final minutes = totalMinutes % 60;
   if (hours > 0) {
-    return minutes > 0 ? '$hours පැය $minutes මිනි.' : '$hours පැය';
+    return minutes > 0
+        ? tr(context, '$hours පැය $minutes මිනි.', ta: '$hours மணி $minutes நிமி.', en: '$hours hr $minutes min')
+        : tr(context, '$hours පැය', ta: '$hours மணி', en: '$hours hr');
   }
-  return '$minutes මිනිත්තු';
+  return tr(context, '$minutes මිනිත්තු', ta: '$minutes நிமிடங்கள்', en: '$minutes minutes');
 }
 
-/// Feature-group ids (the `source` field) → Sinhala labels.
-const Map<String, String> _sourceLabels = {
-  'math': 'ගණිතය',
-  'sel': 'හැඟීම් අධ්‍යාපනය',
-  'healthy_me': 'සෞඛ්‍ය',
-  'little_explorer': 'ගවේෂණ',
-  'stories': 'කතන්දර',
-  'good_habits': 'හොඳ පුරුදු',
-  'letter_practice': 'අකුරු',
-  'literacy': 'සාක්ෂරතාව',
-  'themes': 'නිර්මාණ',
-};
-
-String _sourceLabel(String source) => _sourceLabels[source] ?? source;
+String _sourceLabel(BuildContext context, String source) {
+  return switch (source) {
+    'math' => tr(context, 'ගණිතය', ta: 'கணிதம்', en: 'Math'),
+    'sel' => tr(context, 'හැඟීම් අධ්‍යාපනය', ta: 'சமூக உணர்ச்சி கற்றல்', en: 'Social Emotional'),
+    'healthy_me' => tr(context, 'සෞඛ්‍ය', ta: 'சுகாதாரம்', en: 'Healthy Me'),
+    'little_explorer' => tr(context, 'ගවේෂණ', ta: 'ஆராய்ச்சி', en: 'Little Explorer'),
+    'stories' => tr(context, 'කතන්දර', ta: 'கதைகள்', en: 'Stories'),
+    'good_habits' => tr(context, 'හොඳ පුරුදු', ta: 'நல்ல பழக்கங்கள்', en: 'Good Habits'),
+    'letter_practice' => tr(context, 'අකුරු', ta: 'எழுத்து பயிற்சி', en: 'Letter Writing'),
+    'literacy' => tr(context, 'සාක්ෂරතාව', ta: 'வாசிப்பு திறன்', en: 'Literacy'),
+    'themes' => tr(context, 'නිර්මාණ', ta: 'தீம்கள்', en: 'Themes'),
+    final other => other,
+  };
+}
 
 IconData _sourceIcon(String source) {
   switch (source) {
@@ -322,16 +324,16 @@ IconData _sourceIcon(String source) {
   }
 }
 
-String _lastPlayedLabel(DateTime? dt) {
+String _lastPlayedLabel(BuildContext context, DateTime? dt) {
   if (dt == null) return '';
   final local = dt.toLocal();
   final now = DateTime.now();
   final d0 = DateTime(now.year, now.month, now.day);
   final d1 = DateTime(local.year, local.month, local.day);
   final diff = d0.difference(d1).inDays;
-  if (diff <= 0) return 'අද'; // today
-  if (diff == 1) return 'ඊයේ'; // yesterday
-  if (diff < 7) return 'දින $diff කට පෙර'; // N days ago
+  if (diff <= 0) return tr(context, 'අද', ta: 'இன்று', en: 'Today');
+  if (diff == 1) return tr(context, 'ඊයේ', ta: 'நேற்று', en: 'Yesterday');
+  if (diff < 7) return tr(context, 'දින $diff කට පෙර', ta: '$diff நாட்களுக்கு முன்பு', en: '$diff days ago');
   final m = local.month.toString().padLeft(2, '0');
   final d = local.day.toString().padLeft(2, '0');
   return '${local.year}-$m-$d';
@@ -376,7 +378,7 @@ class _Header extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'ප්‍රගති වාර්තාව', // "Progress report"
+                  tr(context, 'ප්‍රගති වාර්තාව', ta: 'முன்னேற்ற அறிக்கை', en: 'Progress Report'),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.85),
                     fontSize: 13,
@@ -576,7 +578,7 @@ class _SourceRow extends StatelessWidget {
             ),
           ),
           Text(
-            '$playCount වාර', // "N plays"
+            tr(context, '$playCount වාර', ta: '$playCount முறை', en: '$playCount plays'),
             style: const TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
@@ -721,9 +723,9 @@ class _PlayBadge extends StatelessWidget {
               color: Color(0xFFB35A00),
             ),
           ),
-          const Text(
-            'වාර', // "plays"
-            style: TextStyle(
+          Text(
+            tr(context, 'වාර', ta: 'முறை', en: 'plays'),
+            style: const TextStyle(
               fontSize: 10.5,
               fontWeight: FontWeight.w700,
               color: Color(0xFFB35A00),
@@ -801,7 +803,7 @@ class _ErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('නැවත උත්සාහ කරන්න'), // "Retry"
+              label: Text(tr(context, 'නැවත උත්සාහ කරන්න', ta: 'மீண்டும் முயற்சி செய்', en: 'Retry')),
               style: FilledButton.styleFrom(
                 backgroundColor: _T.primary,
                 minimumSize: const Size(160, 48),

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/localization/tr.dart';
+
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
@@ -100,7 +102,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       final result = await _authService.updateTeacherChildren(updated);
       if (!mounted) return;
       setState(() => _teacher = result);
-      _snack('Updated • දරුවන් ගණන යාවත්කාලීන විය');
+      _snack(tr(context, 'දරුවන් ගණන යාවත්කාලීන විය', ta: 'குழந்தைகளின் எண்ணிக்கை புதுப்பிக்கப்பட்டது', en: 'Capacity updated'));
     } on AuthException catch (e) {
       _snack(e.message, error: true);
     }
@@ -203,7 +205,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
           Stack(
             children: [
               IconButton(
-                tooltip: 'Notifications',
+                tooltip: tr(context, 'දැනුම්දීම්', ta: 'அறிவிப்புகள்', en: 'Notifications'),
                 icon: const Icon(Icons.notifications_rounded),
                 onPressed: _loading || _teacher == null
                     ? null
@@ -253,7 +255,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
             ],
           ),
           IconButton(
-            tooltip: 'Refresh',
+            tooltip: tr(context, 'නැවුම් කරන්න', ta: 'புதுப்பி', en: 'Refresh'),
             onPressed: _loading ? null : _load,
             icon: const Icon(Icons.refresh_rounded),
           ),
@@ -286,7 +288,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
           onProfilePicTap: _changeProfilePicture,
         ),
         const SizedBox(height: 18),
-        const _SectionLabel(label: 'Overview', sinhala: 'සාරාංශය'),
+        _SectionLabel(label: 'Overview', sinhala: 'සාරාංශය', tamil: 'கண்ணோட்டம்'),
         const SizedBox(height: 10),
         Row(
           children: [
@@ -296,7 +298,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                 iconColor: _T.accent,
                 iconBg: _T.accentSoft,
                 value: '${teacher.maxChildren}',
-                label: 'Children managed',
+                label: tr(context, 'දරුවන් ගණන', ta: 'குழந்தைகள்', en: 'Children managed'),
                 onTap: _editChildren,
               ),
             ),
@@ -307,40 +309,40 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                 iconColor: _T.primary,
                 iconBg: const Color(0xFFDDF3EC),
                 value: teacher.instituteName ?? '—',
-                label: 'Institute',
+                label: tr(context, 'ආයතනය', ta: 'நிறுவனம்', en: 'Institute'),
               ),
             ),
           ],
         ),
         const SizedBox(height: 22),
-        const _SectionLabel(label: 'Quick actions', sinhala: 'ක්‍රියා'),
+        _SectionLabel(label: 'Quick actions', sinhala: 'ක්‍රියා', tamil: 'விரைவுச் செயல்கள்'),
         const SizedBox(height: 10),
         _ActionTile(
           icon: Icons.insights_rounded,
           color: _T.primary,
-          title: 'Student analysis',
-          subtitle: 'සිසු විශ්ලේෂණය — progress by framework',
+          title: tr(context, 'සිසු විශ්ලේෂණය', ta: 'மாணவர் பகுப்பாய்வு', en: 'Student analysis'),
+          subtitle: tr(context, 'රාමුව අනුව ප්‍රගතිය', ta: 'கட்டமைப்பு வாரியாக முன்னேற்றம்', en: 'Progress by framework'),
           onTap: _openAnalysis,
         ),
         const SizedBox(height: 12),
         _ActionTile(
           icon: Icons.groups_2_rounded,
           color: _T.primary,
-          title: 'Student roster',
-          subtitle: 'සිසු ලැයිස්තුව — view your class list',
+          title: tr(context, 'සිසු ලැයිස්තුව', ta: 'மாணவர் பட்டியல்', en: 'Student roster'),
+          subtitle: tr(context, 'ඔබේ පන්ති ලැයිස්තුව බලන්න', ta: 'உங்கள் வகுப்புப் பட்டியலைப் பார்க்கவும்', en: 'View your class list'),
           onTap: _openRoster,
         ),
         const SizedBox(height: 12),
         _ActionTile(
           icon: Icons.edit_rounded,
           color: _T.accent,
-          title: 'Edit capacity',
-          subtitle: 'දරුවන් ගණන — set children you manage',
+          title: tr(context, 'දරුවන් ගණන වෙනස් කරන්න', ta: 'அளவை மாற்றியமைக்கவும்', en: 'Edit capacity'),
+          subtitle: tr(context, 'ඔබ කළමනාකරණය කරන දරුවන් ගණන සකසන්න', ta: 'நீங்கள் நிர்வகிக்கும் குழந்தைகளின் எண்ணிக்கையை அமைக்கவும்', en: 'Set children you manage'),
           onTap: _editChildren,
         ),
         const SizedBox(height: 16),
         KidButton(
-          label: 'Group Chat  •  පණිවිඩ',
+          label: tr(context, 'කතාබස්', ta: 'குழு அரட்டை', en: 'Group Chat'),
           icon: Icons.chat_bubble_rounded,
           onPressed: () {
             Navigator.of(context).push(
@@ -359,20 +361,20 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
           },
         ),
         const SizedBox(height: 22),
-        const _SectionLabel(label: 'Contact details', sinhala: 'විස්තර'),
+        _SectionLabel(label: 'Contact details', sinhala: 'විස්තර', tamil: 'தொடர்பு விவரங்கள்'),
         const SizedBox(height: 10),
         _InfoCard(
           children: [
             _InfoRow(
               icon: Icons.email_rounded,
-              label: 'Email',
+              label: tr(context, 'ඊමේල්', ta: 'மின்னஞ்சல்', en: 'Email'),
               value: teacher.email,
             ),
             if (teacher.phone != null) ...[
               const _Divider(),
               _InfoRow(
                 icon: Icons.phone_rounded,
-                label: 'Phone',
+                label: tr(context, 'දුරකථනය', ta: 'தொலைபேசி', en: 'Phone'),
                 value: teacher.phone!,
               ),
             ],
@@ -444,7 +446,7 @@ class _SideNav extends StatelessWidget {
                 ),
                 const SizedBox(height: 14),
                 Text(
-                  teacher?.name ?? 'Teacher',
+                  teacher?.name ?? tr(context, 'ගුරුවරයා', ta: 'ஆசிரியர்', en: 'Teacher'),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
@@ -668,35 +670,23 @@ class _ProfileHeader extends StatelessWidget {
 
 // ── Reusable building blocks ────────────────────────────────────────────────
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.label, required this.sinhala});
+  const _SectionLabel({required this.label, required this.sinhala, required this.tamil});
 
   final String label;
   final String sinhala;
+  final String tamil;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(left: 4),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: const TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w800,
-              color: _T.ink,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Text(
-            sinhala,
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: _T.inkSoft,
-            ),
-          ),
-        ],
+      child: Text(
+        tr(context, sinhala, ta: tamil, en: label),
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w800,
+          color: _T.ink,
+        ),
       ),
     );
   }
@@ -1010,7 +1000,7 @@ class _EditChildrenSheetState extends State<_EditChildrenSheet> {
             child: FilledButton.icon(
               onPressed: () => Navigator.of(context).pop(_value),
               icon: const Icon(Icons.check_rounded),
-              label: const Text('Save  •  සුරකින්න'),
+              label: Text(tr(context, 'සුරකින්න', ta: 'சேமி', en: 'Save')),
               style: FilledButton.styleFrom(
                 backgroundColor: _T.primary,
                 minimumSize: const Size.fromHeight(52),
@@ -1076,7 +1066,7 @@ class _ErrorView extends StatelessWidget {
             FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry  •  නැවත'),
+              label: Text(tr(context, 'නැවත උත්සාහ කරන්න', ta: 'மீண்டும் முயற்சி செய்', en: 'Retry')),
               style: FilledButton.styleFrom(
                 backgroundColor: _T.primary,
                 minimumSize: const Size(160, 48),

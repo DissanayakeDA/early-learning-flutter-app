@@ -33,7 +33,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -234,7 +234,9 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     setState(() {
       _shakeTriggerIndex = basketIndex;
       _showError = true;
-      _errorText = '❌ "$itemLabel" ඒ කූඩයට ගැලපෙන්නේ නැහැ!';
+      _errorText = ThemeLocalizer.translate(
+              'hearth_err_not_fit', '❌ "{item}" ඒ කූඩයට ගැලපෙන්නේ නැහැ!')
+          .replaceFirst('{item}', _localizedLabel(itemLabel));
     });
     _playAudio('audio/themes/avurudu_sort_wrong.mp3');
 
@@ -251,7 +253,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     if (_isCompleted || _selectedItemId == null) {
       setState(() {
         _showError = true;
-        _errorText = '☝️ මුලින්ම මැදින් බඩුවක් තෝරන්න!';
+        _errorText = ThemeLocalizer.translate(
+            'hearth_err_select_first', '☝️ මුලින්ම මැදින් බඩුවක් තෝරන්න!');
       });
       // Removed TTS speak to avoid robotic voice
       Future.delayed(const Duration(seconds: 2), () {
@@ -272,13 +275,17 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     if (selectedType != activeType) {
       String wrongMsg = '';
       if (activeType == 'firewood') {
-        wrongMsg = '❌ මුලින්ම දර ලී ටික වර්ග කරමු!';
+        wrongMsg = ThemeLocalizer.translate(
+            'hearth_sort_firewood_first', '❌ මුලින්ම දර ලී ටික වර්ග කරමු!');
       } else if (activeType == 'brick') {
-        wrongMsg = '🧱 දැන් ගඩොල් ටික වර්ග කරමු!';
+        wrongMsg = ThemeLocalizer.translate(
+            'hearth_sort_brick_now', '🧱 දැන් ගඩොල් ටික වර්ග කරමු!');
       } else if (activeType == 'milk') {
-        wrongMsg = '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!';
+        wrongMsg = ThemeLocalizer.translate(
+            'hearth_sort_milk_now', '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!');
       } else {
-        wrongMsg = '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!';
+        wrongMsg = ThemeLocalizer.translate(
+            'hearth_sort_match_last', '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!');
       }
       setState(() {
         _showError = true;
@@ -303,9 +310,29 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     }
   }
 
+  String _localizedLabel(String label) {
+    switch (label) {
+      case 'ගඩොල්':
+        return ThemeLocalizer.translate('hearth_label_brick', label);
+      case 'කිරි':
+        return ThemeLocalizer.translate('hearth_label_milk', label);
+      case 'ගිනි පෙට්ටිය':
+        return ThemeLocalizer.translate('hearth_label_matchbox', label);
+      case 'දර':
+        return ThemeLocalizer.translate('hearth_label_firewood', label);
+    }
+    return label;
+  }
+
+  String _pickBasketText(String key, String fallback, String itemLabel) {
+    return ThemeLocalizer.translate(key, fallback)
+        .replaceFirst('{item}', _localizedLabel(itemLabel));
+  }
+
   String get _speechText {
     if (_isCompleted) {
-      return '🎉 නියමයි! අවුරුදු උදාවට අවශ්‍ය බඩු ටික ඔක්කොම ලස්සනට ලෑස්ති කරගත්තා! ඊළඟට යමු!';
+      return ThemeLocalizer.translate('hearth_done',
+          '🎉 නියමයි! අවුරුදු උදාවට අවශ්‍ය බඩු ටික ඔක්කොම ලස්සනට ලෑස්ති කරගත්තා! ඊළඟට යමු!');
     }
     if (_showError) {
       return _errorText;
@@ -317,45 +344,58 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         final item =
             _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
         if (item['type'] == 'firewood') {
-          return '👉 දැන් "${item['label']}" දාන්න දර කූඩය තෝරන්නකෝ!';
+          return _pickBasketText('hearth_pick_firewood_basket',
+              '👉 දැන් "{item}" දාන්න දර කූඩය තෝරන්නකෝ!', item['label'] as String);
         } else {
-          return '❌ මුලින්ම දර ලී ටික වර්ග කරමු! දර ලීයක් තෝරන්න.';
+          return ThemeLocalizer.translate('hearth_firewood_first_pick',
+              '❌ මුලින්ම දර ලී ටික වර්ග කරමු! දර ලීයක් තෝරන්න.');
         }
       }
-      return '🧺 අලුත් අවුරුදු උදාවේදී කිරි උතුරවන්න අවශ්‍ය දේවල් වර්ග කරමු! මුලින්ම දර කූඩයට දර ලී ටික වර්ග කරමු!';
+      return ThemeLocalizer.translate('hearth_firewood_prompt',
+          '🧺 අලුත් අවුරුදු උදාවේදී කිරි උතුරවන්න අවශ්‍ය දේවල් වර්ග කරමු! මුලින්ම දර කූඩයට දර ලී ටික වර්ග කරමු!');
     } else if (activeType == 'brick') {
       if (_selectedItemId != null) {
         final item =
             _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
         if (item['type'] == 'brick') {
-          return '👉 දැන් "${item['label']}" දාන්න ගඩොල් කූඩය තෝරන්නකෝ!';
+          return _pickBasketText('hearth_pick_brick_basket',
+              '👉 දැන් "{item}" දාන්න ගඩොල් කූඩය තෝරන්නකෝ!', item['label'] as String);
         } else {
-          return '❌ දැන් ගඩොල් ටික වර්ග කරමු! ගඩොල් කැටයක් තෝරන්න.';
+          return ThemeLocalizer.translate('hearth_brick_now_pick',
+              '❌ දැන් ගඩොල් ටික වර්ග කරමු! ගඩොල් කැටයක් තෝරන්න.');
         }
       }
-      return '🧱 දැන් ගඩොල් කූඩයට ගඩොල් ටික වර්ග කරමු!';
+      return ThemeLocalizer.translate(
+          'hearth_brick_prompt', '🧱 දැන් ගඩොල් කූඩයට ගඩොල් ටික වර්ග කරමු!');
     } else if (activeType == 'milk') {
       if (_selectedItemId != null) {
         final item =
             _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
         if (item['type'] == 'milk') {
-          return '👉 දැන් "${item['label']}" දාන්න කිරි කූඩය තෝරන්නකෝ!';
+          return _pickBasketText('hearth_pick_milk_basket',
+              '👉 දැන් "{item}" දාන්න කිරි කූඩය තෝරන්නකෝ!', item['label'] as String);
         } else {
-          return '❌ දැන් කිරි වීදුරු ටික වර්ග කරමු! නැවුම් කිරි වීදුරුවක් තෝරන්න.';
+          return ThemeLocalizer.translate('hearth_milk_now_pick',
+              '❌ දැන් කිරි වීදුරු ටික වර්ග කරමු! නැවුම් කිරි වීදුරුවක් තෝරන්න.');
         }
       }
-      return '🥛 දැන් කිරි කූඩයට නැවුම් කිරි වීදුරු ටික වර්ග කරමු!';
+      return ThemeLocalizer.translate('hearth_milk_prompt',
+          '🥛 දැන් කිරි කූඩයට නැවුම් කිරි වීදුරු ටික වර්ග කරමු!');
     } else {
       if (_selectedItemId != null) {
         final item =
             _unsortedItems.firstWhere((i) => i['id'] == _selectedItemId);
         if (item['type'] == 'matchbox') {
-          return '👉 දැන් "${item['label']}" දාන්න ගිනිපෙට්ටි කූඩය තෝරන්නකෝ!';
+          return _pickBasketText('hearth_pick_match_basket',
+              '👉 දැන් "{item}" දාන්න ගිනිපෙට්ටි කූඩය තෝරන්නකෝ!',
+              item['label'] as String);
         } else {
-          return '❌ අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු! ගිනිපෙට්ටිය තෝරන්න.';
+          return ThemeLocalizer.translate('hearth_match_last_pick',
+              '❌ අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු! ගිනිපෙට්ටිය තෝරන්න.');
         }
       }
-      return '📦 අන්තිමට ගිනිපෙට්ටිය කූඩයට වර්ග කරමු!';
+      return ThemeLocalizer.translate(
+          'hearth_match_prompt', '📦 අන්තිමට ගිනිපෙට්ටිය කූඩයට වර්ග කරමු!');
     }
   }
 
@@ -373,7 +413,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -436,7 +476,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                 }
                               },
                               child: Image.asset(
-                                  'assets/images/fairy_guide.png',
+                                  'assets/images/items_and_objects/fairy_guide.png',
                                   height: 58,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',
@@ -498,10 +538,20 @@ _speechText,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            _buildBasketWrapper(0, 'brick',
-                                'ගඩොල් කූඩය (Bricks)', '🧱', 'brick'),
-                            _buildBasketWrapper(1, 'firewood',
-                                'දර කූඩය (Firewood)', '🪵', 'firewood'),
+                            _buildBasketWrapper(
+                                0,
+                                'brick',
+                                ThemeLocalizer.translate(
+                                    'hearth_basket_brick', 'ගඩොල් කූඩය (Bricks)'),
+                                '🧱',
+                                'brick'),
+                            _buildBasketWrapper(
+                                1,
+                                'firewood',
+                                ThemeLocalizer.translate('hearth_basket_firewood',
+                                    'දර කූඩය (Firewood)'),
+                                '🪵',
+                                'firewood'),
                           ],
                         ),
 
@@ -544,9 +594,11 @@ _speechText,
                                       color: Colors.black26,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
-                                    child: const Text(
-                                      '📦 වර්ග කිරීමට ඇති දෑ',
-                                      style: TextStyle(
+                                    child: Text(
+                                      ThemeLocalizer.translate(
+                                          'hearth_items_to_sort',
+                                          '📦 වර්ග කිරීමට ඇති දෑ'),
+                                      style: const TextStyle(
                                         color: Colors.white70,
                                         fontSize: 10,
                                         fontWeight: FontWeight.bold,
@@ -558,10 +610,12 @@ _speechText,
                                   padding:
                                       const EdgeInsets.fromLTRB(10, 32, 10, 10),
                                   child: _unsortedItems.isEmpty
-                                      ? const Center(
+                                      ? Center(
                                           child: Text(
-                                            '🎉 ඔක්කොම වර්ග කර අවසන්!',
-                                            style: TextStyle(
+                                            ThemeLocalizer.translate(
+                                                'hearth_all_sorted',
+                                                '🎉 ඔක්කොම වර්ග කර අවසන්!'),
+                                            style: const TextStyle(
                                               color: Colors.white,
                                               fontSize: 16,
                                               fontWeight: FontWeight.bold,
@@ -596,9 +650,19 @@ _speechText,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
                             _buildBasketWrapper(
-                                2, 'milk', 'කිරි කූඩය (Milk)', '🥛', 'milk'),
-                            _buildBasketWrapper(3, 'matchbox',
-                                'ගිනිපෙට්ටි කූඩය (Match)', '📦', 'matchbox'),
+                                2,
+                                'milk',
+                                ThemeLocalizer.translate(
+                                    'hearth_basket_milk', 'කිරි කූඩය (Milk)'),
+                                '🥛',
+                                'milk'),
+                            _buildBasketWrapper(
+                                3,
+                                'matchbox',
+                                ThemeLocalizer.translate('hearth_basket_match',
+                                    'ගිනිපෙට්ටි කූඩය (Match)'),
+                                '📦',
+                                'matchbox'),
                           ],
                         ),
                       ],
@@ -625,9 +689,10 @@ _speechText,
                                 ),
                               ),
                               icon: const Icon(Icons.star_rounded, size: 24),
-                              label: const Text(
-                                'නියමයි! ඊළඟට යමු 🎉',
-                                style: TextStyle(
+                              label: Text(
+                                ThemeLocalizer.translate(
+                                    'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),
@@ -674,13 +739,17 @@ _speechText,
         if (selectedType != activeType) {
           String wrongMsg = '';
           if (activeType == 'firewood') {
-            wrongMsg = '❌ මුලින්ම දර ලී ටික වර්ග කරමු!';
+            wrongMsg = ThemeLocalizer.translate(
+                'hearth_sort_firewood_first', '❌ මුලින්ම දර ලී ටික වර්ග කරමු!');
           } else if (activeType == 'brick') {
-            wrongMsg = '🧱 දැන් ගඩොල් ටික වර්ග කරමු!';
+            wrongMsg = ThemeLocalizer.translate(
+                'hearth_sort_brick_now', '🧱 දැන් ගඩොල් ටික වර්ග කරමු!');
           } else if (activeType == 'milk') {
-            wrongMsg = '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!';
+            wrongMsg = ThemeLocalizer.translate(
+                'hearth_sort_milk_now', '🥛 දැන් කිරි වීදුරු ටික වර්ග කරමු!');
           } else {
-            wrongMsg = '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!';
+            wrongMsg = ThemeLocalizer.translate(
+                'hearth_sort_match_last', '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!');
           }
           setState(() {
             _showError = true;
@@ -778,7 +847,7 @@ _speechText,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 4.0),
                   child: Text(
-                    item['label'] as String,
+                    _localizedLabel(item['label'] as String),
                     style: const TextStyle(
                       fontSize: 10,
                       fontWeight: FontWeight.w900,

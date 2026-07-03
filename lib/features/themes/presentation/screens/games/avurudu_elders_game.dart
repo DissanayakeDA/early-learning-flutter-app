@@ -29,7 +29,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -165,15 +165,19 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
   String get _speechText {
     if (_isCompleted) {
-      return '✨ සුබ අලුත් අවුරුද්දක් වේවා! බුදු සරණයි! 🙏';
+      return ThemeLocalizer.translate(
+          'elders_done', '✨ සුබ අලුත් අවුරුද්දක් වේවා! බුදු සරණයි! 🙏');
     }
     if (_currentStep == 1) {
-      return '🎨 වැඩිහිටියන්ට දෙන්න බුලත් අත ලස්සනට පාට කරමු!';
+      return ThemeLocalizer.translate(
+          'elders_paint', '🎨 වැඩිහිටියන්ට දෙන්න බුලත් අත ලස්සනට පාට කරමු!');
     } else {
       if (!_offeredToAchchi) {
-        return '🙏 දැන් පාට කළ බුලත් අත මුලින්ම ආච්චිට දීලා වඳින්න!';
+        return ThemeLocalizer.translate('elders_offer_achchi',
+            '🙏 දැන් පාට කළ බුලත් අත මුලින්ම ආච්චිට දීලා වඳින්න!');
       } else {
-        return '🙏 හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!';
+        return ThemeLocalizer.translate('elders_offer_siya',
+            '🙏 හරිම ලස්සනයි! දැන් බුලත් අත සීයාට දීලා වඳින්න!');
       }
     }
   }
@@ -194,7 +198,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -285,7 +289,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                                 }
                               }
                             },
-                            child: Image.asset('assets/images/fairy_guide.png',
+                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',
@@ -389,14 +393,14 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
             _buildGrandparentTarget(
               id: 'achchi',
               asset: 'mother.png',
-              label: 'ආච්චි',
+              label: ThemeLocalizer.translate('elders_label_achchi', 'ආච්චි'),
               isOffered: _offeredToAchchi,
               isActive: !_offeredToAchchi,
             ),
             _buildGrandparentTarget(
               id: 'siya',
               asset: 'grandfather.png',
-              label: 'සීයා',
+              label: ThemeLocalizer.translate('elders_label_siya', 'සීයා'),
               isOffered: _offeredToSiya,
               isActive: _offeredToAchchi && !_offeredToSiya,
             ),
@@ -417,8 +421,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
             ),
             child: Text(
               !_offeredToAchchi
-                  ? '👈 බුලත් අත ආච්චි වෙතට අදින්න'
-                  : '👉 බුලත් අත සීයා වෙතට අදින්න',
+                  ? ThemeLocalizer.translate(
+                      'elders_drag_achchi', '👈 බුලත් අත ආච්චි වෙතට අදින්න')
+                  : ThemeLocalizer.translate(
+                      'elders_drag_siya', '👉 බුලත් අත සීයා වෙතට අදින්න'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -532,9 +538,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                                 offset: Offset(0, 1)),
                           ],
                         ),
-                        child: const Text(
-                          'දෙන්න 👆',
-                          style: TextStyle(
+                        child: Text(
+                          ThemeLocalizer.translate('elders_give', 'දෙන්න 👆'),
+                          style: const TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.bold,
                             color: Colors.white,
@@ -601,9 +607,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          'ඔබන්න (Tap to Color)',
-          style: TextStyle(
+        Text(
+          ThemeLocalizer.translate('elders_tap_color', 'ඔබන්න (Tap to Color)'),
+          style: const TextStyle(
               fontSize: 16, fontWeight: FontWeight.bold, color: Colors.brown),
         ),
         const SizedBox(height: 15),
@@ -642,8 +648,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                         module: widget.module)));
           },
           icon: const Icon(Icons.star_rounded, size: 22),
-          label: const Text('නියමයි! ඊළඟට යමු 🎉',
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          label: Text(
+              ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.amber[500],
             foregroundColor: const Color(0xFF4A148C),

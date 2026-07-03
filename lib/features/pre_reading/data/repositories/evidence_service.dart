@@ -28,8 +28,12 @@ class EvidenceService extends ChangeNotifier {
     if (language != null) {
       selectedLanguage = AppLanguage.values.firstWhere((e) => e.name == language, orElse: () => AppLanguage.sinhala);
     }
-    if (prefs.getString(_nameKey) == null && selectedLanguage == AppLanguage.tamil) {
-      childName = 'என் பெயர்';
+    if (prefs.getString(_nameKey) == null) {
+      if (selectedLanguage == AppLanguage.tamil) {
+        childName = 'என் பெயர்';
+      } else if (selectedLanguage == AppLanguage.english) {
+        childName = 'My Name';
+      }
     }
     final level = prefs.getString(_levelKey);
     if (level != null) {
@@ -60,7 +64,13 @@ class EvidenceService extends ChangeNotifier {
   }
 
   Future<void> setChild(String name, AgeLevel level) async {
-    childName = name.trim().isEmpty ? (selectedLanguage == AppLanguage.tamil ? 'என் பெயர்' : 'මගේ නම') : name.trim();
+    childName = name.trim().isEmpty
+        ? (selectedLanguage == AppLanguage.tamil
+            ? 'என் பெயர்'
+            : selectedLanguage == AppLanguage.english
+                ? 'My Name'
+                : 'මගේ නම')
+        : name.trim();
     selectedLevel = level;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(_nameKey, childName);

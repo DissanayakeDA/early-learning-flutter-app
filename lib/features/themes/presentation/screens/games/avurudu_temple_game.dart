@@ -34,7 +34,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -228,7 +228,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -413,7 +413,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                           child: Row(
                             children: [
                               // Brain mascot
-                              Image.asset('assets/images/fairy_guide.png',
+                              Image.asset('assets/images/items_and_objects/fairy_guide.png',
                                   height: 60,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',
@@ -499,8 +499,10 @@ _speechText,
                                   ),
                                   icon:
                                       const Icon(Icons.star_rounded, size: 22),
-                                  label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                                      style: TextStyle(
+                                  label: Text(
+                                      ThemeLocalizer.translate(
+                                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                      style: const TextStyle(
                                           fontSize: 15,
                                           fontWeight: FontWeight.bold)),
                                   style: ElevatedButton.styleFrom(

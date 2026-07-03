@@ -77,6 +77,8 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     with TickerProviderStateMixin {
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
+  final GlobalKey _firstItemKey = GlobalKey();
+  final GlobalKey _bigBasketKey = GlobalKey();
   final List<SizeItem> _bigBasket = [];
   final List<SizeItem> _smallBasket = [];
 
@@ -125,8 +127,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   }
 
   void _playIntroThenQuiz() {
-    MathDub.bigSmallQuiz();
-    Future.delayed(const Duration(milliseconds: 3500), () {
+    Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.bigSmallQuiz();
     });
   }
@@ -195,6 +196,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
       MathDub.bigSmallEnd();
     } else {
       MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     }
     if (item.category == SizeCategory.big) {
       _bigBasket.add(item);
@@ -231,7 +233,8 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     MathDub.wrongBigSmall();
     setState(() {
       _subtitle = _kTryAgainText.current;
-    });
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override
@@ -278,14 +281,11 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
                 },
               ),
             ),
-            if (_attempt.correctDrops == 0 && !_completed)
-              Positioned(
-                bottom: 110,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: DragHintArrow(visible: _attempt.correctDrops == 0),
-                ),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstItemKey,
+                toKey: _bigBasketKey,
+                visible: _attempt.correctDrops == 0,
               ),
             if (_celebrating) _buildSuccessOverlay(),
             if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
@@ -308,6 +308,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
           children: [
             Expanded(
               child: SizeSortingBasket(
+                key: _bigBasketKey,
                 category: SizeCategory.big,
                 droppedItems: _bigBasket,
                 onCorrectDrop: _onCorrectDrop,
@@ -362,6 +363,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
               children: items.map((item) {
                 final isSorted = _sortedIds.contains(item.id);
                 final isRemoving = _removingIds.contains(item.id);
+                final isFirst = item.id == _allItems.first.id;
                 return SizedBox(
                   width: sz + 8,
                   height: rowHeight,
@@ -376,7 +378,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
                         child: isSorted
                             ? const SizedBox.shrink()
                             : DraggableSizeItem(
-                                key: ValueKey(item.id),
+                                key: isFirst ? _firstItemKey : ValueKey(item.id),
                                 item: item,
                                 size: sz,
                                 onDragCanceled: _onDragCanceled,

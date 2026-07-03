@@ -75,7 +75,9 @@ class _CountMangoSceneState extends State<CountMangoScene>
       duration: const Duration(milliseconds: 1000),
     );
 
-    MathDub.countMangoQuiz();
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.countMangoQuiz();
+    });
   }
 
   @override
@@ -99,6 +101,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       ).current;
     });
     MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     _attempt.recordTap();
     Future.delayed(const Duration(milliseconds: 950), () {
       if (mounted) setState(() => _countBubble[index] = null);
@@ -127,6 +130,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       GameSounds.wrong();
       setState(() {
         _subtitle = _kRetrySubtitle.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
       MathDub.countMangoWrong();
     }
@@ -213,28 +217,47 @@ class _CountMangoSceneState extends State<CountMangoScene>
   }
 
   Widget _buildMangoTreeArea() {
-    // We position 7 mangoes semi-randomly but bounded
-    // A simple grid or Wrap can also work. Wrap looks organic enough if styled well.
+    // 7 mangoes laid out in a Wrap inside a card that clips overflow
+    // (mathGlassCard uses ClipRRect) — on shorter/narrower real phone
+    // screens the Wrap's natural size (80px mangoes + spacing) can exceed
+    // the available height, silently clipping the last mango. Size the
+    // mango image from the actual available space via LayoutBuilder so
+    // all 7 always fit and stay visible.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: mathGlassCard(
         borderColor: _kThemeColor,
         radius: 32,
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
         onReplayVoice: () => MathDub.countMangoQuiz(),
-        child: Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 16,
-          runSpacing: 24,
-          children: List.generate(_correctCount, (index) {
-            return _InteractiveMango(
-              isTapped: _tappedMangoes[index],
-              bubbleCount: _countBubble[index],
-              hoverDelay: Duration(milliseconds: index * 180),
-              onTap: () => _onMangoTapped(index),
-              showHint: index == 0 && _tapCount == 0,
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // 4 mangoes per row at minimum (so 7 wrap into 2 rows of 4+3),
+            // sized to fit the narrower of width/height budgets.
+            const perRow = 4;
+            const spacing = 12.0;
+            final widthBudget =
+                (constraints.maxWidth - spacing * (perRow - 1)) / perRow;
+            final heightBudget = (constraints.maxHeight - spacing) / 2;
+            final mangoSize =
+                widthBudget.clamp(40.0, heightBudget.clamp(40.0, 80.0));
+
+            return Wrap(
+              alignment: WrapAlignment.center,
+              spacing: spacing,
+              runSpacing: spacing,
+              children: List.generate(_correctCount, (index) {
+                return _InteractiveMango(
+                  size: mangoSize,
+                  isTapped: _tappedMangoes[index],
+                  bubbleCount: _countBubble[index],
+                  hoverDelay: Duration(milliseconds: index * 180),
+                  onTap: () => _onMangoTapped(index),
+                  showHint: index == 0 && _tapCount == 0,
+                );
+              }),
             );
-          }),
+          },
         ),
       ),
     );
@@ -289,6 +312,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
 }
 
 class _InteractiveMango extends StatefulWidget {
+  final double size;
   final bool isTapped;
   final int? bubbleCount;
   final Duration hoverDelay;
@@ -296,6 +320,7 @@ class _InteractiveMango extends StatefulWidget {
   final bool showHint;
 
   const _InteractiveMango({
+    required this.size,
     required this.isTapped,
     required this.onTap,
     this.bubbleCount,
@@ -359,11 +384,29 @@ class _InteractiveMangoState extends State<_InteractiveMango>
             HoverFloat(
               delay: widget.hoverDelay,
               amplitude: widget.isTapped ? 0 : 4,
-              child: Image.asset(
-                'assets/images/math-func/mango.png',
-                width: 80,
-                height: 80,
-                fit: BoxFit.contain,
+              child: Stack(
+                children: [
+                  Image.asset(
+                    'assets/images/math-func/mango.png',
+                    width: widget.size,
+                    height: widget.size,
+                    fit: BoxFit.contain,
+                  ),
+                  if (widget.isTapped)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(Icons.check, color: Colors.white, size: 20),
+                      ),
+                    ),
+                ],
               ),
             ),
             if (widget.bubbleCount != null)
@@ -376,7 +419,7 @@ class _InteractiveMangoState extends State<_InteractiveMango>
               ),
             if (widget.showHint)
               Positioned(
-                top: -58,
+                top: -36,
                 child: BlackTapHintArrow(visible: widget.showHint),
               ),
           ],

@@ -397,7 +397,7 @@ class _ChristmasInstructionCardState extends State<ChristmasInstructionCard>
                   ),
                   clipBehavior: Clip.hardEdge,
                   child: Image.asset(
-                    'assets/images/fairy_guide.png',
+                    'assets/images/items_and_objects/fairy_guide.png',
                     height: 55,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Center(

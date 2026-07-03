@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:early_learning_flutter_app/features/profile/parent_dashboard_screen.dart';
+import 'package:early_learning_flutter_app/features/teacher/teacher_dashboard_screen.dart';
 
 import '../../core/audio/audio_service.dart';
 import '../../core/constants/asset_paths.dart';
@@ -14,6 +16,7 @@ import 'module_menu_screen.dart';
 import '../../../home/home_screen.dart';
 import '../../../teacher/teacher_dashboard_screen.dart';
 import 'portfolio_screen.dart';
+import 'fine_motor_progress_screen.dart';
 import '../widgets/app_background.dart';
 
 /// Main dashboard after language + age level selection.
@@ -52,7 +55,8 @@ class HomeMeadowScreen extends StatelessWidget {
                                 child: Text(AppLocalizer.noActivitiesForLevel),
                               )
                             : GridView.builder(
-                                padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                                padding:
+                                    const EdgeInsets.fromLTRB(14, 6, 14, 20),
                                 gridDelegate:
                                     const SliverGridDelegateWithMaxCrossAxisExtent(
                                   maxCrossAxisExtent: 230,
@@ -92,13 +96,17 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
       child: Row(
         children: [
+          _RoleButton(
+            icon: Icons.arrow_back_rounded,
+            color: AppColors.berry,
+            onTap: () => Navigator.of(context).pop(),
+          ),
+          const SizedBox(width: 8),
           Image.asset(
             Assets.pandaWave,
             height: 56,
           ),
-
           const SizedBox(width: 8),
-
           Expanded(
             child: Text(
               'අත හුරු කරමු'.l10n,
@@ -111,7 +119,6 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
-
           AnimatedBuilder(
             animation: repo,
             builder: (_, __) => Container(
@@ -239,9 +246,7 @@ class _LevelPill extends StatelessWidget {
             color: AppColors.sunDeep,
             size: 22,
           ),
-
           const SizedBox(width: 8),
-
           Flexible(
             child: Text(
               AppLocalizer.ageLevelTitle(ageBand),
@@ -358,7 +363,6 @@ class _ModuleCard extends StatelessWidget {
                 ),
               ),
             ),
-
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(
@@ -384,6 +388,3 @@ class _ModuleCard extends StatelessWidget {
     );
   }
 }
-
-
-

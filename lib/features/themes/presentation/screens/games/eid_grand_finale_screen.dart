@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:early_learning_flutter_app/core/localization/tr.dart';
 
 class EidGrandFinaleScreen extends StatefulWidget {
   const EidGrandFinaleScreen({super.key});
@@ -191,9 +192,9 @@ class _EidGrandFinaleScreenState extends State<EidGrandFinaleScreen>
                         padding: const EdgeInsets.all(16),
                         child: Column(
                           children: [
-                            const Text(
-                              '🎊 සුබ රාමසාන් මුබාරක්! 🎊',
-                              style: TextStyle(
+                            Text(
+                              tr(context, '🎊 සුබ රාමසාන් මුබාරක්! 🎊', ta: '🎊 இனிய ரமலான் முபாரக்! 🎊', en: '🎊 Happy Ramadan Mubarak! 🎊'),
+                              style: const TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF1E3C72),
@@ -216,9 +217,9 @@ class _EidGrandFinaleScreenState extends State<EidGrandFinaleScreen>
                                 border: Border.all(
                                     color: Colors.amber.shade100, width: 1),
                               ),
-                              child: const Text(
-                                'රාමසාන් චාරිත්‍ර 7ම\nසාර්ථකව අවසන් කළා! 🏆',
-                                style: TextStyle(
+                              child: Text(
+                                tr(context, 'රාමසාන් චාරිත්‍ර 7ම\nසාර්ථකව අවසන් කළා! 🏆', ta: '7 ரமலான் சடங்குகளையும்\nவெற்றிகரமாக முடித்துவிட்டீர்கள்! 🏆', en: 'Successfully completed all 7\nRamadan rituals! 🏆'),
+                                style: const TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w900,
                                   color: Color(0xFF1E3C72),
@@ -261,27 +262,28 @@ class _EidGrandFinaleScreenState extends State<EidGrandFinaleScreen>
                                 offset: Offset(0, 3)),
                           ],
                         ),
-                        child: const Column(
+                        child: Column(
                           children: [
                             Text(
-                              '🌟 ඔයා හරිම දක්ෂයි! 🌟',
-                              style: TextStyle(
+                              tr(context, '🌟 ඔයා හරිම දක්ෂයි! 🌟', ta: '🌟 நீங்கள் மிகவும் சமத்து! 🌟', en: '🌟 You are very smart! 🌟'),
+                              style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF1E3C72),
                               ),
                               textAlign: TextAlign.center,
                             ),
-                            SizedBox(height: 6),
+                            const SizedBox(height: 6),
                             Text(
-                              'රාමසාන් සිරිත් විරිත් ඉගෙන ගත්\nපුංචි ශූරයා ඔයායි! 🏆',
-                              style: TextStyle(
+                              tr(context, 'රාමසාන් සිරිත් විරිත් ඉගෙන ගත්\nපුංචි ශූරයා ඔයායි! 🏆', ta: 'ரமலான் சடங்குகளைக் கற்றுக் கொண்ட\nசிறிய வெற்றியாளர் நீங்கள்தான்! 🏆', en: 'You are the little champion who learned\nthe Ramadan customs! 🏆'),
+                              style: const TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w900,
                                 color: Color(0xFF1E3C72),
                                 height: 1.4,
                               ),
                               textAlign: TextAlign.center,
+                              overflow: TextOverflow.visible,
                             ),
                           ],
                         ),
@@ -300,9 +302,9 @@ class _EidGrandFinaleScreenState extends State<EidGrandFinaleScreen>
                           onPressed: () => Navigator.of(context)
                               .popUntil((route) => route.isFirst),
                           icon: const Icon(Icons.home_rounded, size: 28),
-                          label: const Text(
-                            'ප්‍රධාන සිතියමට (Home) 🏠',
-                            style: TextStyle(
+                          label: Text(
+                            tr(context, 'ප්‍රධාන සිතියමට (Home) 🏠', ta: 'முதன்மை வரைபடத்திற்கு 🏠', en: 'To Main Map 🏠'),
+                            style: const TextStyle(
                                 fontSize: 18, fontWeight: FontWeight.bold),
                           ),
                           style: ElevatedButton.styleFrom(
@@ -420,7 +422,16 @@ class _EidGrandFinaleScreenState extends State<EidGrandFinaleScreen>
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  label,
+                  switch (label) {
+                    'පිළිගැනීම' => tr(context, 'පිළිගැනීම', ta: 'வரவேற்பு', en: 'Welcome'),
+                    'සඳ බැලීම' => tr(context, 'සඳ බැලීම', ta: 'பிறை பார்த்தல்', en: 'Moon Sight'),
+                    'සරසමු' => tr(context, 'සරසමු', ta: 'அலங்கரிப்போம்', en: 'Decorating'),
+                    'සුහූර්' => tr(context, 'සුහූර්', ta: 'சஹர்', en: 'Suhoor'),
+                    'හොඳ ක්‍රියා' => tr(context, 'හොඳ ක්‍රියා', ta: 'நற்செயல்கள்', en: 'Good Deeds'),
+                    'ඉෆ්තාර්' => tr(context, 'ඉෆ්තාර්', ta: 'இஃப்தார்', en: 'Iftar'),
+                    'රාත්‍රී අහස' => tr(context, 'රාත්‍රී අහස', ta: 'இரவு வானம்', en: 'Night Sky'),
+                    final other => other,
+                  },
                   style: const TextStyle(
                       fontSize: 9,
                       fontWeight: FontWeight.w900,

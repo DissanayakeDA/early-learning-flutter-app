@@ -38,7 +38,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     try {
       await _audioPlayer.stop();
     if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path);
+      await ThemeSounds.play(path, text: _speechText);
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
@@ -178,8 +178,9 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     if (id == 'broom' || id == 'plate') {
       setState(() {
         _showError = true;
-        _errorMsg =
-            'අනේ! "${item['label']}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! ❌';
+        _errorMsg = ThemeLocalizer.translate('dawn_err_not_needed',
+                'අනේ! "{item}" කිරි උතුරවන්න ලිප ළඟට ගන්න අවශ්‍ය නැහැ! ❌')
+            .replaceFirst('{item}', _localizedLabel(item['label'] as String));
       });
       _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
@@ -190,7 +191,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     }
 
     if (step == 1 && id != 'pot') {
-      const msg = 'මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!';
+      final msg = ThemeLocalizer.translate(
+          'dawn_err_step1', 'මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!');
       setState(() {
         _showError = true;
         _errorMsg = '❌ $msg';
@@ -204,7 +206,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     }
 
     if (step == 2 && id != 'wood') {
-      const msg = 'දැන් ලිපට දර ටික දාමු!';
+      final msg =
+          ThemeLocalizer.translate('dawn_err_step2', 'දැන් ලිපට දර ටික දාමු!');
       setState(() {
         _showError = true;
         _errorMsg = '❌ $msg';
@@ -218,7 +221,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     }
 
     if (step == 3 && id != 'milk') {
-      const msg = 'දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!';
+      final msg = ThemeLocalizer.translate(
+          'dawn_err_step3', 'දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!');
       setState(() {
         _showError = true;
         _errorMsg = '❌ $msg';
@@ -289,19 +293,39 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     }
   }
 
+  String _localizedLabel(String label) {
+    switch (label) {
+      case 'මැටි මුට්ටිය':
+        return ThemeLocalizer.translate('dawn_label_pot', label);
+      case 'නැවුම් කිරි':
+        return ThemeLocalizer.translate('dawn_label_milk', label);
+      case 'දර ලී':
+        return ThemeLocalizer.translate('dawn_label_wood', label);
+      case 'කොස්ස':
+        return ThemeLocalizer.translate('dawn_label_broom', label);
+      case 'පිඟාන':
+        return ThemeLocalizer.translate('dawn_label_plate', label);
+    }
+    return label;
+  }
+
   String get _speechText {
     if (_isCompleted || _droppedItems.length == 3) {
-      return '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛';
+      return ThemeLocalizer.translate('dawn_speech_done',
+          '🎉 වාව්! නියමයි! නැකත් වෙලාවට ලිප පත්තු කරලා කිරි උතුරවා ගත්තා! සුභ අලුත් අවුරුද්දක් වේවා! 🏡✨🥛');
     }
     if (_showError) return _errorMsg;
 
     final step = _currentStep;
     if (step == 1) {
-      return '🔥 නැකත් වෙලාවට අපි ලිප ගිනි මෙලවලා කිරි උතුරවනවා. මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!';
+      return ThemeLocalizer.translate('dawn_speech_step1',
+          '🔥 නැකත් වෙලාවට අපි ලිප ගිනි මෙලවලා කිරි උතුරවනවා. මුලින්ම මැටි මුට්ටිය ලිප උඩින් තියමු!');
     } else if (step == 2) {
-      return '🪵 දැන් ලිපට දර ටික දාමු!';
+      return ThemeLocalizer.translate(
+          'dawn_speech_step2', '🪵 දැන් ලිපට දර ටික දාමු!');
     } else {
-      return '🥛 දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!';
+      return ThemeLocalizer.translate('dawn_speech_step3',
+          '🥛 දැන් මැටි මුට්ටියට නැවුම් කිරි ටික වත් කරමු!');
     }
   }
 
@@ -326,7 +350,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
             duration: const Duration(milliseconds: 300),
             child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
           ),
-          tooltip: 'නැවත අහන්න',
+          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
           style: IconButton.styleFrom(
             backgroundColor: Colors.white.withValues(alpha: 0.2),
             shape: const CircleBorder(),
@@ -446,7 +470,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                 }
                               },
                               child: Image.asset(
-                                  'assets/images/fairy_guide.png',
+                                  'assets/images/items_and_objects/fairy_guide.png',
                                   height: 65,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',
@@ -531,8 +555,10 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                   ),
                                 ),
                                 icon: const Icon(Icons.star_rounded, size: 24),
-                                label: const Text('නියමයි! ඊළඟට යමු 🎉',
-                                    style: TextStyle(
+                                label: Text(
+                                    ThemeLocalizer.translate(
+                                        'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                    style: const TextStyle(
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold)),
                                 style: ElevatedButton.styleFrom(
@@ -625,7 +651,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
           ),
           const SizedBox(height: 8),
           Text(
-            item['label'] as String,
+            _localizedLabel(item['label'] as String),
             style: const TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w900,
@@ -687,7 +713,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                         size: 36, color: Colors.orange.shade400),
                     const SizedBox(height: 4),
                     Text(
-                      'ලිප ළඟට ඇදලා දාන්න',
+                      ThemeLocalizer.translate(
+                          'dawn_drag_here', 'ලිප ළඟට ඇදලා දාන්න'),
                       style: TextStyle(
                           fontSize: 10,
                           color: Colors.orange.shade600,

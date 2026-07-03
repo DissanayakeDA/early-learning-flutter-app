@@ -39,5 +39,9 @@
   "chatReceived": "Diterima",
   "chatSent": "Terkirim",
   "chatSeen": "Dilihat",
-  "chatNewPrivateNote": "Catatan Pribadi Baru"
+  "chatNewPrivateNote": "Catatan Pribadi Baru",
+  "tilePreReadingTitle": "Pre-Reading",
+  "tilePreReadingSubtitle": "Sounds • Pictures • Stories",
+  "tileFineMotorTitle": "Fine Motor",
+  "tileFineMotorSubtitle": "Fingers • Lines • Patterns"
 }

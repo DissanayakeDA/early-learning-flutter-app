@@ -1,10 +1,13 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/services/learning_progress_service.dart';
+import '../../../core/utils/english_tts.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../widgets/explorer_background.dart';
@@ -36,7 +39,6 @@ class ExplorerActivityPlayerScreen extends StatefulWidget {
 class _ExplorerActivityPlayerScreenState
     extends State<ExplorerActivityPlayerScreen> {
   bool _completed = false;
-  bool _speaking = false;
   int _videoIndex = 0;
   bool _introAudioPlayed = false;
 
@@ -44,7 +46,6 @@ class _ExplorerActivityPlayerScreenState
   /// parent progress dashboard on completion.
   final DateTime _startedAt = DateTime.now();
   late _ActivityPhase _phase;
-  late final FlutterTts _tts;
   final _animalKey = GlobalKey<AnimalExplorationActivityState>();
 
   void _setLandscape() {
@@ -73,60 +74,39 @@ class _ExplorerActivityPlayerScreenState
       _setPortrait();
       _scheduleIntroAudio();
     }
-    _tts = FlutterTts();
-    _initTts();
   }
 
   void _scheduleIntroAudio() {
     if (_introAudioPlayed) return;
     _introAudioPlayed = true;
-    if (AppLanguageScope.code != 'si') return;
-    final paths = widget.activity.siIntroAudio;
+    final lang = AppLanguageScope.code;
+    if (lang == 'en') {
+      final sentences = [widget.activity.title.en, widget.activity.prompt.en]
+          .whereType<String>()
+          .where((s) => s.isNotEmpty)
+          .toList();
+      if (sentences.isEmpty) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _ExplorerAudio.speakEnglishSequence(sentences);
+      });
+      return;
+    }
+    List<String> paths;
+    if (lang == 'ta') {
+      paths = widget.activity.taIntroAudio;
+    } else if (lang == 'si') {
+      paths = widget.activity.siIntroAudio;
+    } else {
+      return;
+    }
     if (paths.isEmpty) return;
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _ExplorerAudio.playSequence(paths);
     });
   }
 
-  Future<void> _initTts() async {
-    final lang = AppLanguageScope.code;
-    final ttsLang = switch (lang) {
-      'ta' => 'ta-IN',
-      'en' => 'en-US',
-      _ => 'si-LK',
-    };
-    try {
-      final available = await _tts.isLanguageAvailable(ttsLang);
-      await _tts.setLanguage(available ? ttsLang : lang);
-    } catch (_) {}
-    await _tts.setSpeechRate(lang == 'si' ? 0.42 : 0.35);
-    await _tts.setPitch(1.0);
-    _tts.setCompletionHandler(() {
-      if (mounted) setState(() => _speaking = false);
-    });
-  }
-
-  Future<void> _toggleSpeak() async {
-    if (_speaking) {
-      await _tts.stop();
-      if (mounted) setState(() => _speaking = false);
-      return;
-    }
-
-    if (widget.activity.type == ExplorerActivityType.animalExploration) {
-      setState(() => _speaking = true);
-      await _animalKey.currentState?.replayIntroAudio();
-      if (mounted) setState(() => _speaking = false);
-      return;
-    }
-
-    setState(() => _speaking = true);
-    await _tts.speak(widget.activity.prompt.current);
-  }
-
   @override
   void dispose() {
-    _tts.stop();
     // Restore portrait when returning to the zone list screen.
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -152,7 +132,6 @@ class _ExplorerActivityPlayerScreenState
 
   void _onQuizDone() {
     setState(() => _phase = _ActivityPhase.mainActivity);
-    _scheduleIntroAudio();
   }
 
   @override
@@ -206,12 +185,12 @@ class _ExplorerActivityPlayerScreenState
                     activityIndex: widget.activityIndex,
                     totalActivities: widget.totalActivities,
                     stars: totalExplorerStars,
-                    speaking: _speaking,
                     onBack: () => Navigator.of(context).pop(),
-                    onSpeak: _toggleSpeak,
                   ),
                   Expanded(child: _activityBody(resolved)),
-                  if (!isLandscape)
+                  if (!isLandscape &&
+                      widget.activity.type !=
+                          ExplorerActivityType.observationJournal)
                     _ExplorerMascotBar(
                       text: widget.activity.prompt.of(context),
                       color: widget.color,
@@ -239,6 +218,8 @@ class _ExplorerActivityPlayerScreenState
           data: data,
           color: widget.color,
           onCompleted: _showCompleted,
+          titleEnglish: widget.activity.title.en,
+          promptEnglish: widget.activity.prompt.en,
         );
       case ExplorerActivityType.observationJournal:
         return _ObservationJournal(
@@ -276,8 +257,18 @@ class _ExplorerActivityPlayerScreenState
   }
 
   void _showCompleted() {
-    _ExplorerAudio.playActivityDone();
     setState(() => _completed = true);
+    final lang = AppLanguageScope.code;
+    if (lang == 'si') {
+      _ExplorerAudio.playItemAudio(
+        'assets/audio/little_explorer/sinhala/ui_strings/well_done.mp3',
+      );
+    } else if (lang == 'ta') {
+      _ExplorerAudio.playItemAudio(null,
+          taAudioPath: 'assets/audio/little_explorer/tamil/08.wav');
+    } else if (lang == 'en') {
+      _ExplorerAudio.speakEnglish(_Ui.evidenceBody.en);
+    }
   }
 
   List<List<String>> _videoQuestionAudioPaths(ExplorerActivity activity) {
@@ -298,6 +289,7 @@ class _ExplorerActivityPlayerScreenState
 
   void _finish() {
     widget.activity.isCompleted = true;
+    saveExplorerProgress();
     // Sub-area "Inquiring Mind" rolls up to Inquiry; everything else to
     // Understanding the World (matches the backend tracked-activity catalog).
     final domainId = widget.activity.subArea == 'Inquiring Mind'
@@ -375,9 +367,9 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
     try {
       await _voiceOverPlayer!.setAudioContext(AudioContext(
         iOS: AudioContextIOS(
-          options: {AVAudioSessionOptions.mixWithOthers},
+          options: const {AVAudioSessionOptions.mixWithOthers},
         ),
-        android: AudioContextAndroid(
+        android: const AudioContextAndroid(
           audioFocus: AndroidAudioFocus.none,
         ),
       ));
@@ -627,35 +619,39 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   }
 
   Future<void> _playQuestionAudio() async {
+    if (AppLanguageScope.code == 'en') {
+      final q = widget.questions[_index];
+      final question = q['question'] as String?;
+      if (question != null && question.isNotEmpty) {
+        await EnglishTts.speak(question);
+      }
+      return;
+    }
     if (_index >= widget.audioPaths.length) return;
     await _ExplorerAudio.playSequence(widget.audioPaths[_index]);
   }
 
-  void _onChoice(bool correct) {
+  void _onChoice(bool correct) async {
     if (_advancing) return;
     setState(() => _correct = correct);
     if (correct) {
-      _ExplorerAudio.playCorrectBeep();
       _advancing = true;
-      Future.delayed(const Duration(milliseconds: 900), () {
-        if (!mounted) return;
-        if (_index < widget.questions.length - 1) {
-          setState(() {
-            _index++;
-            _correct = null;
-            _advancing = false;
-          });
-          _playQuestionAudio();
-        } else {
-          _ExplorerAudio.playTaskDone();
-          widget.onDone();
-        }
-      });
+      await _ExplorerAudio.playCorrectBeep();
+      if (!mounted) return;
+      if (_index < widget.questions.length - 1) {
+        setState(() {
+          _index++;
+          _correct = null;
+          _advancing = false;
+        });
+        _playQuestionAudio();
+      } else {
+        await _ExplorerAudio.playTaskDone();
+        if (mounted) widget.onDone();
+      }
     } else {
-      _ExplorerAudio.playWrongBeep();
-      Future.delayed(const Duration(milliseconds: 1200), () {
-        if (mounted) setState(() => _correct = null);
-      });
+      await _ExplorerAudio.playWrongBeep();
+      if (mounted) setState(() => _correct = null);
     }
   }
 
@@ -674,6 +670,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
         centerTitle: true,
         automaticallyImplyLeading: false,
         toolbarHeight: isLandscape ? 48 : kToolbarHeight,
+        leading: ExplorerBackButton(color: widget.color),
         title: ExplorerTitlePill(
           text: _Ui.videoQuestion(_index, widget.questions.length, context),
           color: widget.color,
@@ -694,65 +691,62 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
             final answerCards = options.map((opt) {
               final isCorrect = opt['correct'] as bool;
               return _QuizAnswerCard(
-                emoji: opt['emoji'] as String,
+                emoji: (opt['emoji'] ?? '') as String,
+                imageAsset: opt['imageAsset'] as String?,
                 label: opt['label'] as String,
                 color: widget.color,
                 isCorrectAnswer: isCorrect,
                 answeredCorrectly: _correct,
-                onTap: wasAnswered
-                    ? null
-                    : () {
-                        _ExplorerAudio.playItemAudio(
-                            opt['siAudioPath'] as String?);
-                        _onChoice(isCorrect);
-                      },
+                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
               );
             }).toList();
 
             final compactAnswerButtons = options.map((opt) {
               final isCorrect = opt['correct'] as bool;
               return _QuizCompactAnswerButton(
-                emoji: opt['emoji'] as String,
+                emoji: (opt['emoji'] ?? '') as String,
+                imageAsset: opt['imageAsset'] as String?,
                 label: opt['label'] as String,
                 color: widget.color,
                 isCorrectAnswer: isCorrect,
                 answeredCorrectly: _correct,
-                onTap: wasAnswered
-                    ? null
-                    : () {
-                        _ExplorerAudio.playItemAudio(
-                            opt['siAudioPath'] as String?);
-                        _onChoice(isCorrect);
-                      },
+                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
               );
             }).toList();
 
+            final questionImage = q['questionImageAsset'] as String?;
+            final questionImageWidget = questionImage != null
+                ? Image.asset(questionImage, width: 180, height: 180, fit: BoxFit.contain)
+                : null;
+            final replayBtn = _AudioReplayButton(
+              color: widget.color,
+              onTap: () => _playQuestionAudio(),
+            );
+
             final quizContent = compact
                 ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Expanded(
-                        flex: 6,
-                        child: _QuizQuestionGarden(
-                          question: q['question'] as String,
-                          color: widget.color,
-                          index: _index,
-                          total: widget.questions.length,
-                          compact: true,
+                      if (questionImageWidget != null)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              questionImageWidget,
+                              const SizedBox(height: 6),
+                              replayBtn,
+                            ],
+                          ),
                         ),
-                      ),
-                      const SizedBox(width: 12),
                       Expanded(
-                        flex: 4,
                         child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: compactAnswerButtons
                               .map(
-                                (card) => Expanded(
-                                  child: Padding(
-                                    padding:
-                                        const EdgeInsets.symmetric(vertical: 5),
-                                    child: card,
-                                  ),
+                                (card) => Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(vertical: 8),
+                                  child: card,
                                 ),
                               )
                               .toList(),
@@ -761,28 +755,41 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                     ],
                   )
                 : Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      _QuizQuestionGarden(
-                        question: q['question'] as String,
-                        color: widget.color,
-                        index: _index,
-                        total: widget.questions.length,
-                      ),
-                      const SizedBox(height: 16),
+                      if (questionImageWidget != null)
+                        Expanded(
+                          flex: 4,
+                          child: Align(
+                            alignment: const Alignment(0, 0.3),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                questionImageWidget,
+                                const SizedBox(height: 8),
+                                replayBtn,
+                              ],
+                            ),
+                          ),
+                        ),
                       Expanded(
-                        child: Row(
-                          children: answerCards
-                              .map(
-                                (card) => Expanded(
-                                  child: Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 7),
-                                    child: card,
-                                  ),
-                                ),
-                              )
-                              .toList(),
+                        flex: 5,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              crossAxisAlignment: CrossAxisAlignment.end,
+                              children: answerCards
+                                  .expand(
+                                    (card) => [
+                                      const SizedBox(width: 6),
+                                      Expanded(child: card),
+                                      const SizedBox(width: 6),
+                                    ],
+                                  )
+                                  .toList(),
+                            ),
+                          ),
                         ),
                       ),
                     ],
@@ -824,117 +831,6 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   }
 }
 
-class _QuizQuestionGarden extends StatelessWidget {
-  const _QuizQuestionGarden({
-    required this.question,
-    required this.color,
-    required this.index,
-    required this.total,
-    this.compact = false,
-  });
-
-  final String question;
-  final Color color;
-  final int index;
-  final int total;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      constraints: BoxConstraints(minHeight: compact ? 0 : 170),
-      padding: EdgeInsets.all(compact ? 14 : 18),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.white,
-            color.withValues(alpha: 0.08),
-            const Color(0xFFFFF7EA),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: color.withValues(alpha: 0.24), width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.13),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            right: compact ? -4 : 2,
-            top: compact ? -8 : -10,
-            child: Text('🦋', style: TextStyle(fontSize: compact ? 24 : 30)),
-          ),
-          Positioned(
-            left: compact ? -2 : 4,
-            bottom: compact ? -5 : -2,
-            child: Text('🌸', style: TextStyle(fontSize: compact ? 20 : 26)),
-          ),
-          Row(
-            children: [
-              Image.asset(
-                'assets/images/bunny_happy_face.png',
-                width: compact ? 60 : 72,
-                height: compact ? 60 : 72,
-                fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) =>
-                    Text('🐰', style: TextStyle(fontSize: compact ? 46 : 56)),
-              ),
-              SizedBox(width: compact ? 12 : 14),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: color.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          _Ui.questionBadge(index, total, context),
-                          style: TextStyle(
-                            color: color,
-                            fontSize: compact ? 11 : 12,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: compact ? 8 : 12),
-                    Text(
-                      question,
-                      textAlign: TextAlign.center,
-                      maxLines: compact ? 3 : 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: _darken(color, 0.18),
-                        fontSize: compact ? 17 : 22,
-                        height: compact ? 1.15 : 1.22,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _QuizAnswerCard extends StatelessWidget {
   const _QuizAnswerCard({
@@ -944,9 +840,11 @@ class _QuizAnswerCard extends StatelessWidget {
     required this.isCorrectAnswer,
     required this.answeredCorrectly,
     required this.onTap,
+    this.imageAsset,
   });
 
   final String emoji;
+  final String? imageAsset;
   final String label;
   final Color color;
   final bool isCorrectAnswer;
@@ -960,80 +858,84 @@ class _QuizAnswerCard extends StatelessWidget {
     final showWrong =
         answered && !isCorrectAnswer && answeredCorrectly == false;
     final borderColor = showCorrect
-        ? Colors.green.shade500
+        ? Colors.green.shade400
         : showWrong
             ? Colors.orange.shade400
-            : color.withValues(alpha: 0.26);
-    final cardTint = showCorrect
-        ? Colors.green.shade50
-        : showWrong
-            ? Colors.orange.shade50
-            : Colors.white;
+            : color.withValues(alpha: 0.18);
 
     return GestureDetector(
       onTap: onTap,
       child: AnimatedScale(
         duration: const Duration(milliseconds: 180),
-        scale: showCorrect ? 1.04 : 1.0,
+        scale: showCorrect ? 1.05 : 1.0,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
+          padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               colors: [
-                cardTint,
-                color.withValues(alpha: showCorrect ? 0.14 : 0.05),
+                showCorrect
+                    ? Colors.green.shade50
+                    : showWrong
+                        ? Colors.orange.shade50
+                        : Colors.white.withValues(alpha: 0.7),
+                showCorrect
+                    ? Colors.green.shade50.withValues(alpha: 0.4)
+                    : showWrong
+                        ? Colors.orange.shade50.withValues(alpha: 0.4)
+                        : color.withValues(alpha: 0.06),
               ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
             ),
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: borderColor, width: showCorrect ? 4 : 3),
-            boxShadow: [
-              BoxShadow(
-                color: borderColor.withValues(alpha: 0.20),
-                blurRadius: showCorrect ? 18 : 12,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: borderColor, width: 2),
           ),
-          child: Stack(
+          clipBehavior: Clip.hardEdge,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              Positioned(
-                right: 4,
-                top: 2,
-                child: Text(
-                  showCorrect
-                      ? '🌟'
+              if (!answered)
+                Align(
+                  alignment: Alignment.topRight,
+                  child: Icon(
+                    Icons.touch_app_rounded,
+                    color: color.withValues(alpha: 0.22),
+                    size: 18,
+                  ),
+                ),
+              imageAsset != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: Image.asset(imageAsset!, width: 120, height: 120, fit: BoxFit.cover),
+                    )
+                  : Text(emoji, style: const TextStyle(fontSize: 56)),
+              const SizedBox(height: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: showCorrect
+                      ? Colors.green.shade700
                       : showWrong
-                          ? '💭'
-                          : '🍃',
-                  style: const TextStyle(fontSize: 22),
+                          ? Colors.orange.shade700
+                          : _darken(color, 0.22),
+                  fontSize: 15,
+                  height: 1.18,
+                  fontWeight: FontWeight.w900,
                 ),
               ),
-              Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(emoji, style: const TextStyle(fontSize: 54)),
-                    const SizedBox(height: 10),
-                    Text(
-                      label,
-                      textAlign: TextAlign.center,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: showCorrect
-                            ? Colors.green.shade700
-                            : _darken(color, 0.22),
-                        fontSize: 17,
-                        height: 1.18,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                  ],
+              if (answered)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Icon(
+                    showCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                    color: showCorrect ? Colors.green.shade500 : Colors.orange.shade400,
+                    size: 24,
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -1050,9 +952,11 @@ class _QuizCompactAnswerButton extends StatelessWidget {
     required this.isCorrectAnswer,
     required this.answeredCorrectly,
     required this.onTap,
+    this.imageAsset,
   });
 
   final String emoji;
+  final String? imageAsset;
   final String label;
   final Color color;
   final bool isCorrectAnswer;
@@ -1065,72 +969,47 @@ class _QuizCompactAnswerButton extends StatelessWidget {
     final showCorrect = answered && isCorrectAnswer;
     final showWrong =
         answered && !isCorrectAnswer && answeredCorrectly == false;
-    final borderColor = showCorrect
-        ? Colors.green.shade500
-        : showWrong
-            ? Colors.orange.shade400
-            : color.withValues(alpha: 0.34);
 
     return GestureDetector(
       onTap: onTap,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: showCorrect
-              ? Colors.green.shade50
-              : showWrong
-                  ? Colors.orange.shade50
-                  : Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: borderColor, width: showCorrect ? 3 : 2),
-          boxShadow: [
-            BoxShadow(
-              color: borderColor.withValues(alpha: 0.16),
-              blurRadius: 8,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            Positioned(
-              right: 0,
-              top: -2,
-              child: Text(
-                showCorrect
-                    ? '🌟'
+      child: Row(
+        children: [
+          if (imageAsset != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: Image.asset(imageAsset!, width: 72, height: 72, fit: BoxFit.cover),
+            )
+          else
+            Text(emoji, style: const TextStyle(fontSize: 40)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              label,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: showCorrect
+                    ? Colors.green.shade700
                     : showWrong
-                        ? '💭'
-                        : '🍃',
-                style: const TextStyle(fontSize: 16),
+                        ? Colors.orange.shade700
+                        : _darken(color, 0.2),
+                fontSize: 16,
+                height: 1.15,
+                fontWeight: FontWeight.w900,
               ),
             ),
-            Row(
-              children: [
-                Text(emoji, style: const TextStyle(fontSize: 36)),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Text(
-                    label,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: showCorrect
-                          ? Colors.green.shade700
-                          : _darken(color, 0.2),
-                      fontSize: 16,
-                      height: 1.15,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                ),
-              ],
+          ),
+          if (answered)
+            Padding(
+              padding: const EdgeInsets.only(left: 6),
+              child: Icon(
+                showCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                color: showCorrect ? Colors.green.shade500 : Colors.orange.shade400,
+                size: 22,
+              ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
@@ -1209,8 +1088,6 @@ class _QuizProgressTrail extends StatelessWidget {
 
 // Activity widgets
 
-/// Header card: back button, activity title, stars badge, progress pill
-/// and an audio button that reads the activity prompt aloud.
 class _ExplorerTopBar extends StatelessWidget {
   const _ExplorerTopBar({
     required this.activity,
@@ -1218,9 +1095,7 @@ class _ExplorerTopBar extends StatelessWidget {
     required this.activityIndex,
     required this.totalActivities,
     required this.stars,
-    required this.speaking,
     required this.onBack,
-    required this.onSpeak,
   });
 
   final ExplorerActivity activity;
@@ -1228,9 +1103,7 @@ class _ExplorerTopBar extends StatelessWidget {
   final int activityIndex;
   final int totalActivities;
   final int stars;
-  final bool speaking;
   final VoidCallback onBack;
-  final VoidCallback onSpeak;
 
   @override
   Widget build(BuildContext context) {
@@ -1238,13 +1111,20 @@ class _ExplorerTopBar extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(14, 14, 14, 0),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: color.withValues(alpha: 0.12), width: 2),
+        gradient: LinearGradient(
+          colors: [
+            Colors.white,
+            color.withValues(alpha: 0.04),
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: color.withValues(alpha: 0.16), width: 2.5),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.06),
-            blurRadius: 14,
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 16,
             offset: const Offset(0, 6),
           ),
         ],
@@ -1254,9 +1134,27 @@ class _ExplorerTopBar extends StatelessWidget {
           GestureDetector(
             onTap: onBack,
             child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [_lighten(color, 0.1), color],
+                ),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.35),
+                    blurRadius: 8,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
               child: const Icon(Icons.arrow_back_rounded,
                   color: Colors.white, size: 20),
             ),
@@ -1278,8 +1176,9 @@ class _ExplorerTopBar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
-              color: color.withValues(alpha: 0.10),
+              color: color.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: color.withValues(alpha: 0.2)),
             ),
             child: Text(
               '${activityIndex + 1}/$totalActivities',
@@ -1291,23 +1190,6 @@ class _ExplorerTopBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
-            onTap: onSpeak,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: speaking ? const Color(0xFFFF8F00) : color,
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                speaking ? Icons.pause_rounded : Icons.volume_up_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-            ),
-          ),
-          const SizedBox(width: 8),
           ExplorerStarsBadge(stars: stars),
         ],
       ),
@@ -1315,63 +1197,151 @@ class _ExplorerTopBar extends StatelessWidget {
   }
 }
 
-/// Bottom bar: bunny mascot with a speech bubble showing the activity prompt.
-class _ExplorerMascotBar extends StatelessWidget {
+Color _lighten(Color color, [double amount = 0.1]) {
+  final hsv = HSVColor.fromColor(color);
+  return hsv
+      .withValue((hsv.value + amount).clamp(0.0, 1.0))
+      .withSaturation((hsv.saturation - amount * 0.3).clamp(0.0, 1.0))
+      .toColor();
+}
+
+class _ExplorerMascotBar extends StatefulWidget {
   const _ExplorerMascotBar({required this.text, required this.color});
 
   final String text;
   final Color color;
 
   @override
+  State<_ExplorerMascotBar> createState() => _ExplorerMascotBarState();
+}
+
+class _ExplorerMascotBarState extends State<_ExplorerMascotBar>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _float;
+
+  @override
+  void initState() {
+    super.initState();
+    _float = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _float.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(14, 8, 14, 14),
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.white,
-            color.withValues(alpha: 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: color.withValues(alpha: 0.18), width: 2),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          Image.asset(
-            'assets/images/math-func/bunny-smile.png',
-            width: 50,
-            height: 50,
-            fit: BoxFit.contain,
-            errorBuilder: (_, __, ___) =>
-                const Text('🐰', style: TextStyle(fontSize: 40)),
+    return AnimatedBuilder(
+      animation: _float,
+      builder: (context, child) {
+        final t = Curves.easeInOut.transform(_float.value);
+        return Transform.translate(
+          offset: Offset(0, -2 * t),
+          child: child,
+        );
+      },
+      child: Container(
+        margin: const EdgeInsets.fromLTRB(14, 8, 14, 14),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Colors.white,
+              widget.color.withValues(alpha: 0.06),
+              const Color(0xFFFFFBF2),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          borderRadius: BorderRadius.circular(24),
+          border:
+              Border.all(color: widget.color.withValues(alpha: 0.22), width: 2.5),
+          boxShadow: [
+            BoxShadow(
+              color: widget.color.withValues(alpha: 0.1),
+              blurRadius: 12,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Container(
               decoration: BoxDecoration(
-                color: color.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(16),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: widget.color.withValues(alpha: 0.2),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.color.withValues(alpha: 0.12),
+                    blurRadius: 8,
+                  ),
+                ],
               ),
-              child: Text(
-                text,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF33433C),
-                  height: 1.3,
+              child: ClipOval(
+                child: Image.asset(
+                  'assets/images/math-func/bunny-smile.png',
+                  width: 52,
+                  height: 52,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) =>
+                      const Text('🐰', style: TextStyle(fontSize: 40)),
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 14, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: widget.color.withValues(alpha: 0.08),
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(4),
+                        topRight: Radius.circular(18),
+                        bottomRight: Radius.circular(18),
+                        bottomLeft: Radius.circular(18),
+                      ),
+                      border: Border.all(
+                        color: widget.color.withValues(alpha: 0.12),
+                      ),
+                    ),
+                    child: Text(
+                      widget.text,
+                      maxLines: 4,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF33433C),
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 4,
+                    top: -6,
+                    child: Text('💬',
+                        style: TextStyle(
+                            fontSize: 14,
+                            color: widget.color.withValues(alpha: 0.5))),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -1398,23 +1368,75 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
   String? _observed;
   final List<String> _evidence = [];
   int _lastPlayedIndex = -1;
+  bool _validating = false;
 
   @override
   void initState() {
     super.initState();
-    final audioPath = widget.data['predictionQuestionSiAudio'] as String?;
-    if (audioPath != null && AppLanguageScope.code == 'si') {
+    final lang = AppLanguageScope.code;
+    if (lang == 'en') {
+      final question = widget.data['predictionQuestion'] as String?;
+      if (question != null && question.isNotEmpty) {
+        Future.delayed(const Duration(milliseconds: 3500), () {
+          if (mounted) _ExplorerAudio.speakEnglish(question);
+        });
+      }
+      return;
+    }
+    final audioPath = lang == 'ta'
+        ? widget.data['predictionQuestionTaAudio'] as String?
+        : widget.data['predictionQuestionSiAudio'] as String?;
+    if (audioPath != null && (lang == 'si' || lang == 'ta')) {
       Future.delayed(const Duration(milliseconds: 3500), () {
-        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
+        if (mounted) {
+          _ExplorerAudio.playItemAudio(
+              lang == 'si' ? audioPath : null,
+              taAudioPath: lang == 'ta' ? audioPath : null);
+        }
       });
     }
   }
 
   void _playObjectAudio(int index) {
     final objects = List<Map<String, dynamic>>.from(widget.data['objects']);
-    if (index < 0 || index >= objects.length || index == _lastPlayedIndex) return;
+    if (index < 0 || index >= objects.length || index == _lastPlayedIndex) {
+      return;
+    }
     _lastPlayedIndex = index;
-    _ExplorerAudio.playItemAudio(objects[index]['siAudioPath'] as String?);
+    if (AppLanguageScope.code == 'en') {
+      _ExplorerAudio.speakEnglish(objects[index]['name'] as String?);
+      return;
+    }
+    _ExplorerAudio.playItemAudio(objects[index]['siAudioPath'] as String?,
+        taAudioPath: objects[index]['taAudioPath'] as String?);
+  }
+
+  Future<void> _onPredictionSelected(String value) async {
+    if (_validating || _prediction != null) return;
+    _validating = true;
+    final objects = List<Map<String, dynamic>>.from(widget.data['objects']);
+    final expected = objects[_index]['result'] as String;
+    if (value == expected) {
+      await _ExplorerAudio.playCorrectBeep();
+      if (mounted) setState(() => _prediction = value);
+    } else {
+      await _ExplorerAudio.playWrongBeep();
+    }
+    _validating = false;
+  }
+
+  Future<void> _onObservedSelected(String value) async {
+    if (_validating || _observed != null) return;
+    _validating = true;
+    final objects = List<Map<String, dynamic>>.from(widget.data['objects']);
+    final expected = objects[_index]['result'] as String;
+    if (value == expected) {
+      await _ExplorerAudio.playCorrectBeep();
+      if (mounted) setState(() => _observed = value);
+    } else {
+      await _ExplorerAudio.playWrongBeep();
+    }
+    _validating = false;
   }
 
   @override
@@ -1461,17 +1483,36 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                       children: [
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 240),
-                          child: Text(
-                            object['emoji'],
-                            key: ValueKey(object['name']),
-                            style: const TextStyle(fontSize: 52),
-                          ),
+                          child: object['imageAsset'] != null
+                              ? Image.asset(object['imageAsset'], key: ValueKey(object['name']), width: 60, height: 60, fit: BoxFit.contain)
+                              : Text(
+                                  object['emoji'] ?? '',
+                                  key: ValueKey(object['name']),
+                                  style: const TextStyle(fontSize: 52),
+                                ),
                         ),
                         const SizedBox(height: 6),
-                        Text(
-                          object['name'],
-                          style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.w900),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                object['name'],
+                                style: const TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.w900),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            _AudioReplayButton(
+                              color: widget.color,
+                              size: 28,
+                              onTap: () {
+                                _lastPlayedIndex = -1;
+                                _playObjectAudio(_index);
+                              },
+                            ),
+                          ],
                         ),
                       ],
                     ),
@@ -1486,16 +1527,24 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                           title: widget.data['predictionQuestion'],
                           selected: _prediction,
                           color: widget.color,
-                          onSelected: (v) => setState(() => _prediction = v),
+                          floatImageAsset:
+                              widget.data['floatImageAsset'] as String?,
+                          sinkImageAsset:
+                              widget.data['sinkImageAsset'] as String?,
+                          onSelected: _onPredictionSelected,
                         ),
                         const SizedBox(height: 10),
                         _ChoiceRow(
                           title: widget.data['resultQuestion'],
                           selected: _observed,
                           color: widget.color,
+                          floatImageAsset:
+                              widget.data['floatImageAsset'] as String?,
+                          sinkImageAsset:
+                              widget.data['sinkImageAsset'] as String?,
                           onSelected: _prediction == null
                               ? null
-                              : (v) => setState(() => _observed = v),
+                              : _onObservedSelected,
                         ),
                       ],
                     ),
@@ -1506,28 +1555,54 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
             : Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(object['emoji'], style: const TextStyle(fontSize: 78)),
+                  object['imageAsset'] != null
+                      ? Image.asset(object['imageAsset'], width: 90, height: 90, fit: BoxFit.contain)
+                      : Text(object['emoji'] ?? '', style: const TextStyle(fontSize: 78)),
                   const SizedBox(height: 10),
-                  Text(
-                    object['name'],
-                    style: const TextStyle(
-                        fontSize: 25, fontWeight: FontWeight.w900),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          object['name'],
+                          style: const TextStyle(
+                              fontSize: 25, fontWeight: FontWeight.w900),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      _AudioReplayButton(
+                        color: widget.color,
+                        onTap: () {
+                          _lastPlayedIndex = -1;
+                          _playObjectAudio(_index);
+                        },
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 20),
                   _ChoiceRow(
                     title: widget.data['predictionQuestion'],
                     selected: _prediction,
                     color: widget.color,
-                    onSelected: (v) => setState(() => _prediction = v),
+                    floatImageAsset:
+                        widget.data['floatImageAsset'] as String?,
+                    sinkImageAsset:
+                        widget.data['sinkImageAsset'] as String?,
+                    onSelected: _onPredictionSelected,
                   ),
                   const SizedBox(height: 14),
                   _ChoiceRow(
                     title: widget.data['resultQuestion'],
                     selected: _observed,
                     color: widget.color,
+                    floatImageAsset:
+                        widget.data['floatImageAsset'] as String?,
+                    sinkImageAsset:
+                        widget.data['sinkImageAsset'] as String?,
                     onSelected: _prediction == null
                         ? null
-                        : (v) => setState(() => _observed = v),
+                        : _onObservedSelected,
                   ),
                 ],
               );
@@ -1553,12 +1628,11 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                     ? _Ui.saveEvidence.of(context)
                     : _Ui.nextExperiment.of(context),
                 enabled: _prediction != null && _observed != null,
-                onTap: () {
+                onTap: () async {
                   _evidence.add('${object['name']}: $_prediction → $_observed');
                   if (_index == objects.length - 1) {
-                    _ExplorerAudio.playTaskDone();
-                    Future.delayed(
-                        const Duration(milliseconds: 1300), widget.onCompleted);
+                    await _ExplorerAudio.playTaskDone();
+                    if (mounted) widget.onCompleted();
                   } else {
                     setState(() {
                       _index++;
@@ -1582,15 +1656,40 @@ class _ChoiceRow extends StatelessWidget {
     required this.selected,
     required this.color,
     required this.onSelected,
+    this.floatImageAsset,
+    this.sinkImageAsset,
   });
 
   final String title;
   final String? selected;
   final Color color;
   final ValueChanged<String>? onSelected;
+  final String? floatImageAsset;
+  final String? sinkImageAsset;
 
   @override
   Widget build(BuildContext context) {
+    final hasImages = floatImageAsset != null || sinkImageAsset != null;
+    Widget floatPill = _PillChoice(
+      label: _Ui.floatLabel.of(context),
+      emoji: floatImageAsset == null ? '🛟' : null,
+      imageAsset: floatImageAsset,
+      selected: selected == 'float',
+      color: color,
+      onTap: onSelected == null ? null : () => onSelected!('float'),
+    );
+    Widget sinkPill = _PillChoice(
+      label: _Ui.sinkLabel.of(context),
+      emoji: sinkImageAsset == null ? '⬇️' : null,
+      imageAsset: sinkImageAsset,
+      selected: selected == 'sink',
+      color: color,
+      onTap: onSelected == null ? null : () => onSelected!('sink'),
+    );
+    if (hasImages) {
+      floatPill = SizedBox(height: 80, child: floatPill);
+      sinkPill = SizedBox(height: 80, child: sinkPill);
+    }
     return Column(
       children: [
         Text(
@@ -1601,25 +1700,9 @@ class _ChoiceRow extends StatelessWidget {
         const SizedBox(height: 10),
         Row(
           children: [
-            Expanded(
-              child: _PillChoice(
-                label: _Ui.floatLabel.of(context),
-                emoji: '🛟',
-                selected: selected == 'float',
-                color: color,
-                onTap: onSelected == null ? null : () => onSelected!('float'),
-              ),
-            ),
+            Expanded(child: floatPill),
             const SizedBox(width: 10),
-            Expanded(
-              child: _PillChoice(
-                label: _Ui.sinkLabel.of(context),
-                emoji: '⬇️',
-                selected: selected == 'sink',
-                color: color,
-                onTap: onSelected == null ? null : () => onSelected!('sink'),
-              ),
-            ),
+            Expanded(child: sinkPill),
           ],
         ),
       ],
@@ -1632,11 +1715,19 @@ class _SortingActivity extends StatefulWidget {
     required this.data,
     required this.color,
     required this.onCompleted,
+    this.titleEnglish,
+    this.promptEnglish,
   });
 
   final Map<String, dynamic> data;
   final Color color;
   final VoidCallback onCompleted;
+
+  /// English narration equivalent of the si/ta title+category intro audio
+  /// (`titleSiAudio`/`categorySiAudio`), sourced from the activity's own
+  /// [LocalizedText] title/prompt.
+  final String? titleEnglish;
+  final String? promptEnglish;
 
   @override
   State<_SortingActivity> createState() => _SortingActivityState();
@@ -1648,24 +1739,88 @@ class _SortingActivityState extends State<_SortingActivity> {
   late final List<Map<String, dynamic>> _categories =
       List<Map<String, dynamic>>.from(widget.data['categories']);
   final Set<int> _sorted = {};
-  String? _feedback;
   int _lastPlayedIndex = -1;
+  bool _playingFeedback = false;
+  bool _startupDone = false;
 
   @override
   void initState() {
     super.initState();
-    final audioPath = widget.data['instructionSiAudio'] as String?;
-    if (audioPath != null && AppLanguageScope.code == 'si') {
-      Future.delayed(const Duration(milliseconds: 3500), () {
-        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
-      });
+    _playStartupAudio();
+  }
+
+  Future<void> _playStartupAudio() async {
+    await _ExplorerAudio.awaitSequenceComplete();
+    if (!mounted) return;
+
+    final lang = AppLanguageScope.code;
+
+    if (lang == 'en') {
+      final sentences = [widget.titleEnglish, widget.promptEnglish]
+          .whereType<String>()
+          .where((s) => s.isNotEmpty)
+          .toList();
+      if (sentences.isNotEmpty) {
+        await _ExplorerAudio.speakEnglishSequence(sentences);
+        if (!mounted) return;
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (!mounted) return;
+      }
+    } else {
+      final titlePath = lang == 'ta'
+          ? widget.data['titleTaAudio'] as String?
+          : widget.data['titleSiAudio'] as String?;
+      if (titlePath != null && (lang == 'si' || lang == 'ta')) {
+        await _ExplorerAudio.playItemAudio(
+            lang == 'si' ? titlePath : null,
+            taAudioPath: lang == 'ta' ? titlePath : null,
+            waitForComplete: true);
+        if (!mounted) return;
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (!mounted) return;
+      }
+
+      final categoryPath = lang == 'ta'
+          ? widget.data['categoryTaAudio'] as String?
+          : widget.data['categorySiAudio'] as String?;
+      if (categoryPath != null && (lang == 'si' || lang == 'ta')) {
+        await _ExplorerAudio.playItemAudio(
+            lang == 'si' ? categoryPath : null,
+            taAudioPath: lang == 'ta' ? categoryPath : null,
+            waitForComplete: true);
+        if (!mounted) return;
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (!mounted) return;
+      }
+    }
+
+    _lastPlayedIndex = -1;
+    _startupDone = true;
+    final firstIndex = List<int>.generate(_items.length, (i) => i)
+        .firstWhere((i) => !_sorted.contains(i), orElse: () => -1);
+    if (firstIndex >= 0) {
+      _lastPlayedIndex = firstIndex;
+      if (lang == 'en') {
+        _ExplorerAudio.speakEnglish(_items[firstIndex]['name'] as String?);
+      } else {
+        _ExplorerAudio.playItemAudio(
+            _items[firstIndex]['siAudioPath'] as String?,
+            taAudioPath: _items[firstIndex]['taAudioPath'] as String?);
+      }
     }
   }
 
   void _playCurrentItemAudio(int index) {
-    if (index < 0 || index >= _items.length || index == _lastPlayedIndex) return;
+    if (index < 0 || index >= _items.length || index == _lastPlayedIndex) {
+      return;
+    }
     _lastPlayedIndex = index;
-    _ExplorerAudio.playItemAudio(_items[index]['siAudioPath'] as String?);
+    if (AppLanguageScope.code == 'en') {
+      _ExplorerAudio.speakEnglish(_items[index]['name'] as String?);
+      return;
+    }
+    _ExplorerAudio.playItemAudio(_items[index]['siAudioPath'] as String?,
+        taAudioPath: _items[index]['taAudioPath'] as String?);
   }
 
   @override
@@ -1678,7 +1833,7 @@ class _SortingActivityState extends State<_SortingActivity> {
     final current = currentIndex == -1 ? null : _items[currentIndex];
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      _playCurrentItemAudio(currentIndex);
+      if (_startupDone && !_playingFeedback) _playCurrentItemAudio(currentIndex);
     });
 
     // Builds a single DragTarget zone card (used in both layouts)
@@ -1693,26 +1848,29 @@ class _SortingActivityState extends State<_SortingActivity> {
       return Expanded(
         child: DragTarget<Map<String, dynamic>>(
           onWillAcceptWithDetails: (_) => true,
-          onAcceptWithDetails: (details) {
+          onAcceptWithDetails: (details) async {
             final item = details.data;
             if (item['category'] == category['id']) {
-              _ExplorerAudio.playCorrectBeep();
+              _playingFeedback = true;
               setState(() {
                 _sorted.add(item['_index'] as int);
-                _feedback = _Ui.sortCorrect(item['name'], context);
               });
+              await _ExplorerAudio.playCorrectBeep();
+              if (!mounted) return;
               if (_sorted.length == _items.length) {
-                Future.delayed(const Duration(milliseconds: 500), () {
-                  _ExplorerAudio.playTaskDone();
-                });
-                Future.delayed(
-                    const Duration(milliseconds: 1800), widget.onCompleted);
+                await _ExplorerAudio.playTaskDone();
+                if (mounted) widget.onCompleted();
+              } else {
+                _playingFeedback = false;
+                _lastPlayedIndex = -1;
+                final nextIndex = List<int>.generate(_items.length, (i) => i)
+                    .firstWhere((i) => !_sorted.contains(i), orElse: () => -1);
+                _playCurrentItemAudio(nextIndex);
               }
             } else {
-              _ExplorerAudio.playWrongBeep();
-              setState(() {
-                _feedback = _Ui.sortWrong(item['name'], context);
-              });
+              _playingFeedback = true;
+              await _ExplorerAudio.playWrongBeep();
+              if (mounted) _playingFeedback = false;
             }
           },
           builder: (context, candidate, rejected) {
@@ -1722,58 +1880,47 @@ class _SortingActivityState extends State<_SortingActivity> {
               margin: const EdgeInsets.all(8),
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: active
-                      ? [
-                          widget.color.withValues(alpha: 0.22),
-                          Colors.white,
-                        ]
-                      : [
-                          Colors.white,
-                          widget.color.withValues(alpha: 0.06),
-                        ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: active
+                    ? widget.color.withValues(alpha: 0.10)
+                    : Colors.transparent,
                 borderRadius: BorderRadius.circular(26),
                 border: Border.all(
                   color: active
-                      ? widget.color
-                      : widget.color.withValues(alpha: 0.26),
-                  width: 3,
+                      ? widget.color.withValues(alpha: 0.40)
+                      : Colors.transparent,
+                  width: 2,
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: widget.color.withValues(alpha: active ? 0.22 : 0.08),
-                    blurRadius: active ? 16 : 8,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(category['icon'], style: const TextStyle(fontSize: 36)),
-                  const SizedBox(height: 6),
-                  Text(
-                    category['name'],
-                    textAlign: TextAlign.center,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: widget.color,
-                      fontSize: 13,
-                      height: 1.15,
-                      fontWeight: FontWeight.w900,
+                  Flexible(
+                    child: category['iconAsset'] != null
+                        ? Image.asset(category['iconAsset'], fit: BoxFit.contain)
+                        : Text(category['icon'] ?? '', style: const TextStyle(fontSize: 50)),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(
+                      category['name'],
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: widget.color,
+                        fontSize: 13,
+                        height: 1.15,
+                        fontWeight: FontWeight.w900,
+                      ),
                     ),
                   ),
-                  if (placed > 0) ...[
-                    const SizedBox(height: 8),
+                  if (placed > 0)
                     Container(
+                      margin: const EdgeInsets.only(top: 2),
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 4),
+                          horizontal: 9, vertical: 3),
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.82),
+                        color: widget.color.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
@@ -1785,13 +1932,23 @@ class _SortingActivityState extends State<_SortingActivity> {
                         ),
                       ),
                     ),
-                  ],
                 ],
               ),
             );
           },
         ),
       );
+    }
+
+    void replayCurrent() {
+      if (current != null) {
+        if (AppLanguageScope.code == 'en') {
+          _ExplorerAudio.speakEnglish(current['name'] as String?);
+          return;
+        }
+        _ExplorerAudio.playItemAudio(current['siAudioPath'] as String?,
+            taAudioPath: current['taAudioPath'] as String?);
+      }
     }
 
     final draggableChild = current == null
@@ -1807,93 +1964,45 @@ class _SortingActivityState extends State<_SortingActivity> {
               opacity: 0.3,
               child: _ObjectCard(item: current, color: widget.color),
             ),
-            child: _ObjectCard(item: current, color: widget.color),
-          );
-
-    final instructionBar = Container(
-      width: double.infinity,
-      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.94),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: widget.color.withValues(alpha: 0.16)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(
-            _feedback == null ? '👀' : '✨',
-            style: const TextStyle(fontSize: 19),
-          ),
-          const SizedBox(width: 8),
-          Flexible(
-            child: Text(
-              _feedback ?? widget.data['instruction'],
-              textAlign: TextAlign.center,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w900),
+            child: _ObjectCard(
+              item: current,
+              color: widget.color,
+              onReplay: replayCurrent,
             ),
-          ),
-        ],
-      ),
-    );
+          );
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final compact = constraints.maxHeight < 320;
 
         if (compact) {
-          // Landscape: draggable left, drop zones right
-          return Column(
+          return Row(
             children: [
-              instructionBar,
               Expanded(
-                child: Row(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          _DragPracticeHint(
-                            color: widget.color,
-                            compact: true,
-                            label: _Ui.dragDrop.of(context),
-                          ),
-                          const SizedBox(height: 8),
-                          Flexible(child: Center(child: draggableChild)),
-                        ],
-                      ),
-                    ),
-                    Expanded(
-                      child: Column(
-                        children: _categories.map(buildZone).toList(),
-                      ),
-                    ),
+                    _DragPracticeHint(color: widget.color, compact: true),
+                    const SizedBox(height: 8),
+                    Flexible(child: Center(child: draggableChild)),
                   ],
+                ),
+              ),
+              Expanded(
+                child: Column(
+                  children: _categories.map(buildZone).toList(),
                 ),
               ),
             ],
           );
         }
 
-        // Portrait: original vertical layout
-        final dropH = (constraints.maxHeight * 0.44).clamp(130.0, 215.0);
+        final dropH = (constraints.maxHeight * 0.36).clamp(140.0, 190.0);
         return Column(
           children: [
-            instructionBar,
             _DragPracticeHint(
               color: widget.color,
               compact: constraints.maxHeight < 520,
-              label: _Ui.dragHint.of(context),
             ),
             Expanded(child: Center(child: draggableChild)),
             SizedBox(
@@ -1912,12 +2021,10 @@ class _SortingActivityState extends State<_SortingActivity> {
 class _DragPracticeHint extends StatefulWidget {
   const _DragPracticeHint({
     required this.color,
-    required this.label,
     this.compact = false,
   });
 
   final Color color;
-  final String label;
   final bool compact;
 
   @override
@@ -1966,6 +2073,7 @@ class _DragPracticeHintState extends State<_DragPracticeHint>
         builder: (context, _) {
           final t = Curves.easeInOut.transform(_controller.value);
           return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               _MiniItem(color: widget.color),
               Expanded(
@@ -1995,21 +2103,6 @@ class _DragPracticeHintState extends State<_DragPracticeHint>
                 ),
               ),
               _MiniBasket(color: widget.color),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(
-                  widget.label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _darken(widget.color, 0.16),
-                    fontSize: widget.compact ? 11 : 12,
-                    height: 1.1,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
             ],
           );
         },
@@ -2104,73 +2197,217 @@ class _ObservationJournalState extends State<_ObservationJournal> {
   @override
   void initState() {
     super.initState();
-    final audioPath = widget.data['questionSiAudio'] as String?;
-    if (audioPath != null && AppLanguageScope.code == 'si') {
-      Future.delayed(const Duration(milliseconds: 3500), () {
-        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
-      });
+    _playQuestionAudioAfterIntro();
+  }
+
+  Future<void> _playQuestionAudioAfterIntro() async {
+    await _ExplorerAudio.awaitSequenceComplete();
+    if (!mounted) return;
+    await Future.delayed(const Duration(milliseconds: 600));
+    if (!mounted) return;
+    final lang = AppLanguageScope.code;
+    if (lang == 'en') {
+      _ExplorerAudio.speakEnglish(widget.data['question'] as String?);
+      return;
     }
+    final audioPath = lang == 'ta'
+        ? widget.data['questionTaAudio'] as String?
+        : widget.data['questionSiAudio'] as String?;
+    if (audioPath != null && (lang == 'si' || lang == 'ta')) {
+      _ExplorerAudio.playItemAudio(lang == 'si' ? audioPath : null,
+          taAudioPath: lang == 'ta' ? audioPath : null);
+    }
+  }
+
+  Future<void> _onSaveTapped() async {
+    final reflection = widget.data['reflection'] as String;
+    final reflectionImage = widget.data['reflectionImageAsset'] as String?;
+    final nav = Navigator.of(context);
+
+    showGeneralDialog(
+      context: context,
+      barrierDismissible: false,
+      barrierColor: Colors.black.withValues(alpha: 0.45),
+      transitionDuration: const Duration(milliseconds: 400),
+      transitionBuilder: (_, anim, __, child) => ScaleTransition(
+        scale: CurvedAnimation(parent: anim, curve: Curves.elasticOut),
+        child: child,
+      ),
+      pageBuilder: (dialogCtx, _, __) => Center(
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            width: 300,
+            padding: const EdgeInsets.all(28),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(32),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.18),
+                  blurRadius: 28,
+                  offset: const Offset(0, 10),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (reflectionImage != null) ...[
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: Image.asset(
+                      reflectionImage,
+                      width: 140,
+                      height: 140,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(height: 18),
+                ],
+                Text(
+                  '${_Ui.diaryPrefix.of(dialogCtx)} $reflection',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                    height: 1.45,
+                    color: Colors.grey.shade800,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await Future.delayed(const Duration(milliseconds: 500));
+    if (!mounted) return;
+
+    final lang = AppLanguageScope.code;
+    final refSi = widget.data['reflectionSiAudio'] as String?;
+    final refTa = widget.data['reflectionTaAudio'] as String?;
+    if (lang == 'si' && refSi != null) {
+      await _ExplorerAudio.playItemAudio(refSi, waitForComplete: true);
+    } else if (lang == 'ta' && refTa != null) {
+      await _ExplorerAudio.playItemAudio(null,
+          taAudioPath: refTa, waitForComplete: true);
+    } else if (lang == 'en' && reflection.isNotEmpty) {
+      await EnglishTts.speakAndWait(reflection);
+    } else {
+      await Future.delayed(const Duration(seconds: 2));
+    }
+    if (!mounted) return;
+
+    nav.pop();
+    await Future.delayed(const Duration(milliseconds: 300));
+    if (!mounted) return;
+
+    widget.onCompleted();
   }
 
   @override
   Widget build(BuildContext context) {
     final options = List<Map<String, dynamic>>.from(widget.data['options']);
+    final questionImage = widget.data['questionImageAsset'] as String?;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final crossCount = isLandscape ? options.length : 2;
+
+    void playQuestion() {
+      final lang = AppLanguageScope.code;
+      if (lang == 'en') {
+        _ExplorerAudio.speakEnglish(widget.data['question'] as String?);
+        return;
+      }
+      _ExplorerAudio.playItemAudio(
+        lang == 'si' ? widget.data['questionSiAudio'] as String? : null,
+        taAudioPath:
+            lang == 'ta' ? widget.data['questionTaAudio'] as String? : null,
+      );
+    }
+
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            widget.data['question'],
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
+          if (questionImage != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                questionImage,
+                height: isLandscape ? 100 : 150,
+                width: double.infinity,
+                fit: BoxFit.cover,
+              ),
+            ),
+          if (questionImage != null) const SizedBox(height: 10),
+          GestureDetector(
+            onTap: playQuestion,
+            child: Container(
+              width: double.infinity,
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              decoration: BoxDecoration(
+                color: widget.color.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(16),
+                border:
+                    Border.all(color: widget.color.withValues(alpha: 0.15)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.data['question'],
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                        color: _darken(widget.color, 0.2),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  _AudioReplayButton(
+                    color: widget.color,
+                    size: 32,
+                    onTap: playQuestion,
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 18),
+          const SizedBox(height: 14),
           Expanded(
             child: GridView.count(
-              crossAxisCount:
-                  MediaQuery.of(context).orientation == Orientation.landscape
-                      ? 4
-                      : 2,
-              crossAxisSpacing: 14,
-              mainAxisSpacing: 14,
+              crossAxisCount: crossCount,
+              crossAxisSpacing: 10,
+              mainAxisSpacing: 10,
+              childAspectRatio: crossCount >= 3 ? 0.72 : 0.85,
               children: options.map((option) {
                 final selected = _selected == option['label'];
                 return _PillChoice(
                   label: option['label'],
-                  emoji: option['emoji'],
+                  imageAsset: option['imageAsset'] as String?,
+                  emoji: option['emoji'] as String?,
                   selected: selected,
                   color: widget.color,
                   onTap: () {
-                    _ExplorerAudio.playItemAudio(option['siAudioPath'] as String?);
+                    _ExplorerAudio.playItemAudio(
+                        'assets/audio/little_explorer/sinhala/ui_strings/ok.mp3');
                     setState(() => _selected = option['label']);
                   },
                 );
               }).toList(),
             ),
           ),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(18),
-            ),
-            child: Text(
-              '${_Ui.diaryPrefix.of(context)} ${widget.data['reflection']}',
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
-            ),
-          ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           _PrimaryButton(
             color: widget.color,
             label: _Ui.saveObservation.of(context),
             enabled: _selected != null,
-            onTap: () {
-              _ExplorerAudio.playTaskDone();
-              Future.delayed(
-                  const Duration(milliseconds: 1300), widget.onCompleted);
-            },
+            onTap: _onSaveTapped,
           ),
         ],
       ),
@@ -2200,9 +2437,16 @@ class _CommunityMatchState extends State<_CommunityMatch> {
 
   void _playHelperAudio(int index) {
     final pairs = List<Map<String, dynamic>>.from(widget.data['pairs']);
-    if (index < 0 || index >= pairs.length || index == _lastPlayedHelper) return;
+    if (index < 0 || index >= pairs.length || index == _lastPlayedHelper) {
+      return;
+    }
     _lastPlayedHelper = index;
-    _ExplorerAudio.playItemAudio(pairs[index]['helperSiAudio'] as String?);
+    if (AppLanguageScope.code == 'en') {
+      _ExplorerAudio.speakEnglish(pairs[index]['helper'] as String?);
+      return;
+    }
+    _ExplorerAudio.playItemAudio(pairs[index]['helperSiAudio'] as String?,
+        taAudioPath: pairs[index]['helperTaAudio'] as String?);
   }
 
   @override
@@ -2221,8 +2465,9 @@ class _CommunityMatchState extends State<_CommunityMatch> {
           Expanded(
             child: Center(
               child: _ObjectCard(
-                item: {'emoji': pair['emoji'], 'name': pair['helper']},
+                item: {'emoji': pair['emoji'], 'imageAsset': pair['imageAsset'], 'name': pair['helper']},
                 color: widget.color,
+                onReplay: () => _playHelperAudio(_index),
               ),
             ),
           ),
@@ -2231,15 +2476,25 @@ class _CommunityMatchState extends State<_CommunityMatch> {
             runSpacing: 12,
             alignment: WrapAlignment.center,
             children: pairs.map((candidate) {
+              final hasImage = candidate['placeImageAsset'] != null;
               return SizedBox(
-                width: 170,
+                width: 160,
+                height: hasImage ? 120 : null,
                 child: _PillChoice(
                   label: candidate['place'],
                   emoji: candidate['placeEmoji'],
+                  imageAsset: candidate['placeImageAsset'] as String?,
                   selected: _selected == candidate['place'],
                   color: widget.color,
                   onTap: () {
-                    _ExplorerAudio.playItemAudio(candidate['placeSiAudio'] as String?);
+                    if (AppLanguageScope.code == 'en') {
+                      _ExplorerAudio.speakEnglish(candidate['place'] as String?);
+                    } else {
+                      _ExplorerAudio.playItemAudio(
+                          candidate['placeSiAudio'] as String?,
+                          taAudioPath:
+                              candidate['placeTaAudio'] as String?);
+                    }
                     setState(() => _selected = candidate['place']);
                   },
                 ),
@@ -2253,15 +2508,13 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                 ? _Ui.save.of(context)
                 : _Ui.next.of(context),
             enabled: _selected != null,
-            onTap: () {
+            onTap: () async {
               if (_selected == pair['place']) {
-                _ExplorerAudio.playCorrectBeep();
+                await _ExplorerAudio.playCorrectBeep();
+                if (!mounted) return;
                 if (_index == pairs.length - 1) {
-                  Future.delayed(const Duration(milliseconds: 500), () {
-                    _ExplorerAudio.playTaskDone();
-                  });
-                  Future.delayed(
-                      const Duration(milliseconds: 1800), widget.onCompleted);
+                  await _ExplorerAudio.playTaskDone();
+                  if (mounted) widget.onCompleted();
                 } else {
                   setState(() {
                     _index++;
@@ -2269,10 +2522,7 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                   });
                 }
               } else {
-                _ExplorerAudio.playWrongBeep();
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(_Ui.tryAgain.of(context))),
-                );
+                await _ExplorerAudio.playWrongBeep();
               }
             },
           ),
@@ -2298,66 +2548,472 @@ class _SteamChallenge extends StatefulWidget {
 }
 
 class _SteamChallengeState extends State<_SteamChallenge> {
+  int _pageIndex = 0;
+  late final List<_SteamPage> _pages;
+
   @override
   void initState() {
     super.initState();
-    if (AppLanguageScope.code == 'si') {
-      final allPaths = <String>[];
-      for (final m in List.from(widget.data['materials'])) {
-        final p = (m is Map ? m['siAudioPath'] : null) as String?;
-        if (p != null) allPaths.add(p);
+    _pages = _buildPages();
+    _playCurrentPageAudio();
+  }
+
+  List<_SteamPage> _buildPages() {
+    final pages = <_SteamPage>[];
+    final materials = List<Map<String, dynamic>>.from(widget.data['materials']);
+    pages.add(_SteamPage(
+      type: 'materials',
+      title: _Ui.materialsTitle,
+      icon: '🧰',
+      items: materials,
+    ));
+    final steps = List<Map<String, dynamic>>.from(widget.data['steps']);
+    for (var i = 0; i < steps.length; i++) {
+      final step = steps[i];
+      pages.add(_SteamPage(
+        type: 'step',
+        stepNumber: i + 1,
+        totalSteps: steps.length,
+        text: (step['text'] is String ? step['text'] : (step['text'] as dynamic).current) as String,
+        imageAsset: step['imageAsset'] as String?,
+        siAudioPath: step['siAudioPath'] as String?,
+        taAudioPath: step['taAudioPath'] as String?,
+      ));
+    }
+    final share = widget.data['share'];
+    pages.add(_SteamPage(
+      type: 'share',
+      text: (share is Map
+              ? (share['text'] is String ? share['text'] : (share['text'] as dynamic).current)
+              : share)
+          as String,
+      imageAsset: share is Map ? share['imageAsset'] as String? : null,
+      siAudioPath: share is Map ? share['siAudioPath'] as String? : null,
+      taAudioPath: share is Map ? share['taAudioPath'] as String? : null,
+    ));
+    return pages;
+  }
+
+  void _playCurrentPageAudio() {
+    final page = _pages[_pageIndex];
+    if (page.type == 'materials') {
+      _playMaterialsSequence(page);
+      return;
+    }
+    if (AppLanguageScope.code == 'en') {
+      _ExplorerAudio.speakEnglish(page.text);
+      return;
+    }
+    _ExplorerAudio.playItemAudio(page.siAudioPath,
+        taAudioPath: page.taAudioPath);
+  }
+
+  Future<void> _playMaterialsSequence(_SteamPage page) async {
+    final lang = AppLanguageScope.code;
+    if (lang == 'en') {
+      final sentences = <String>[_Ui.materialsTitle.en ?? 'Materials needed'];
+      for (final item in page.items ?? <Map<String, dynamic>>[]) {
+        final text = item['text'];
+        if (text is String && text.isNotEmpty) sentences.add(text);
       }
-      if (allPaths.isNotEmpty) {
-        Future.delayed(const Duration(milliseconds: 3500), () {
-          if (mounted) _ExplorerAudio.playSequence(allPaths);
-        });
-      }
+      await _ExplorerAudio.speakEnglishSequence(sentences);
+      return;
+    }
+    final audioKey = lang == 'ta' ? 'taAudioPath' : 'siAudioPath';
+    final paths = <String>[];
+    if (lang == 'si') {
+      final title = widget.data['titleSiAudio'] as String?;
+      final prompt = widget.data['promptSiAudio'] as String?;
+      if (title != null) paths.add(title);
+      if (prompt != null) paths.add(prompt);
+      paths.add('assets/audio/little_explorer/sinhala/ui_strings/materials.mp3');
+    } else if (lang == 'ta') {
+      final title = widget.data['titleTaAudio'] as String?;
+      final prompt = widget.data['promptTaAudio'] as String?;
+      if (title != null) paths.add(title);
+      if (prompt != null) paths.add(prompt);
+    }
+    for (final item in page.items ?? <Map<String, dynamic>>[]) {
+      final p = item[audioKey] as String?;
+      if (p != null) paths.add(p);
+    }
+    if (paths.isNotEmpty) _ExplorerAudio.playSequence(paths);
+  }
+
+  void _next() {
+    if (_pageIndex < _pages.length - 1) {
+      setState(() => _pageIndex++);
+      _playCurrentPageAudio();
     }
   }
 
-  List<String> _extractTexts(List<dynamic> items) =>
-      items.map((e) => (e is Map ? e['text'] : e).toString()).toList();
+  void _prev() {
+    if (_pageIndex > 0) {
+      setState(() => _pageIndex--);
+      _playCurrentPageAudio();
+    }
+  }
+
+  Future<void> _complete() async {
+    final lang = AppLanguageScope.code;
+    final siCompletion = widget.data['completionSiAudio'] as String?;
+    final taCompletion = widget.data['completionTaAudio'] as String?;
+    if (lang == 'si' && siCompletion != null) {
+      await _ExplorerAudio.playItemAudio(siCompletion,
+          waitForComplete: true);
+    } else if (lang == 'ta' && taCompletion != null) {
+      await _ExplorerAudio.playItemAudio(null,
+          taAudioPath: taCompletion, waitForComplete: true);
+    } else if (lang == 'en') {
+      await EnglishTts.speakAndWait(_Ui.challengeDone.en ?? 'Challenge complete');
+    } else {
+      await _ExplorerAudio.playTaskDone();
+    }
+    if (mounted) widget.onCompleted();
+  }
 
   @override
   Widget build(BuildContext context) {
-    final materials = _extractTexts(List.from(widget.data['materials']));
-    final steps = _extractTexts(List.from(widget.data['steps']));
-    final share = widget.data['share'];
-    final shareText = (share is Map ? share['text'] : share).toString();
-    return ListView(
+    final page = _pages[_pageIndex];
+    final isLast = _pageIndex == _pages.length - 1;
+    final isFirst = _pageIndex == 0;
+
+    return Padding(
       padding: const EdgeInsets.all(16),
+      child: Column(
+        children: [
+          // Progress dots
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(_pages.length, (i) {
+              final active = i == _pageIndex;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                margin: const EdgeInsets.symmetric(horizontal: 4),
+                width: active ? 24 : 10,
+                height: 10,
+                decoration: BoxDecoration(
+                  color: active
+                      ? widget.color
+                      : widget.color.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              );
+            }),
+          ),
+          const SizedBox(height: 14),
+          // Page content
+          Expanded(child: _buildPageContent(page)),
+          const SizedBox(height: 14),
+          // Navigation buttons
+          Row(
+            children: [
+              if (!isFirst)
+                Expanded(
+                  child: GestureDetector(
+                    onTap: _prev,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      decoration: BoxDecoration(
+                        color: widget.color.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: widget.color.withValues(alpha: 0.3),
+                          width: 2,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.arrow_back_rounded,
+                              color: widget.color, size: 20),
+                          const SizedBox(width: 6),
+                          Text(
+                            _Ui.prev.of(context),
+                            style: TextStyle(
+                              color: widget.color,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              if (!isFirst) const SizedBox(width: 12),
+              Expanded(
+                child: _PrimaryButton(
+                  color: widget.color,
+                  label: isLast
+                      ? _Ui.challengeDone.of(context)
+                      : _Ui.next.of(context),
+                  enabled: true,
+                  onTap: isLast ? _complete : _next,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPageContent(_SteamPage page) {
+    switch (page.type) {
+      case 'materials':
+        return _buildMaterialsPage(page);
+      case 'step':
+        return _buildStepPage(page);
+      case 'share':
+        return _buildSharePage(page);
+      default:
+        return const SizedBox.shrink();
+    }
+  }
+
+  Widget _buildMaterialsPage(_SteamPage page) {
+    final items = page.items!;
+    final lang = AppLanguageScope.code;
+    return ListView(
       children: [
-        _SectionCard(
-          title: _Ui.materialsTitle.of(context),
-          icon: '🧰',
-          children: materials.map((item) => '• $item').toList(),
-        ),
-        const SizedBox(height: 14),
-        _SectionCard(
-          title: 'Ask - Imagine - Make - Observe - Improve',
-          icon: '🧪',
-          children: steps,
-        ),
-        const SizedBox(height: 14),
-        _SectionCard(
-          title: 'Share',
-          icon: '🎤',
-          children: [shareText],
-        ),
-        const SizedBox(height: 18),
-        _PrimaryButton(
-          color: widget.color,
-          label: _Ui.challengeDone.of(context),
-          enabled: true,
-          onTap: () {
-            _ExplorerAudio.playTaskDone();
-            Future.delayed(
-                const Duration(milliseconds: 1300), widget.onCompleted);
-          },
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Colors.white, widget.color.withValues(alpha: 0.06)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border:
+                Border.all(color: widget.color.withValues(alpha: 0.15)),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 12,
+                offset: const Offset(0, 6),
+              ),
+            ],
+          ),
+          child: Column(
+            children: [
+              Text(
+                '${page.icon ?? '🧰'} ${_Ui.materialsTitle.of(context)}',
+                style: const TextStyle(
+                    fontSize: 20, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 16),
+              ...items.map((item) {
+                final text =
+                    (item['text'] is String ? item['text'] : (item['text'] as dynamic).current)
+                        as String;
+                final image = item['imageAsset'] as String?;
+                return GestureDetector(
+                  onTap: () {
+                    if (lang == 'en') {
+                      _ExplorerAudio.speakEnglish(text);
+                      return;
+                    }
+                    _ExplorerAudio.playItemAudio(
+                      lang == 'si'
+                          ? item['siAudioPath'] as String?
+                          : null,
+                      taAudioPath: lang == 'ta'
+                          ? item['taAudioPath'] as String?
+                          : null,
+                    );
+                  },
+                  child: Container(
+                    margin: const EdgeInsets.only(bottom: 12),
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(18),
+                      border: Border.all(
+                          color: widget.color.withValues(alpha: 0.12)),
+                    ),
+                    child: Row(
+                      children: [
+                        if (image != null)
+                          ClipRRect(
+                            borderRadius: BorderRadius.circular(14),
+                            child: Image.asset(image,
+                                width: 64, height: 64, fit: BoxFit.cover),
+                          ),
+                        if (image != null) const SizedBox(width: 14),
+                        Expanded(
+                          child: Text(
+                            text,
+                            style: const TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w800,
+                              height: 1.3,
+                            ),
+                          ),
+                        ),
+                        Icon(Icons.volume_up_rounded,
+                            color: widget.color.withValues(alpha: 0.4),
+                            size: 22),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ],
+          ),
         ),
       ],
     );
   }
+
+  Widget _buildStepPage(_SteamPage page) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 500),
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.white, widget.color.withValues(alpha: 0.06)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: widget.color.withValues(alpha: 0.15)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: BoxDecoration(
+                color: widget.color.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Text(
+                _Ui.stepLabel(page.stepNumber!, page.totalSteps!, context),
+                style: TextStyle(
+                  color: widget.color,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            if (page.imageAsset != null)
+              Flexible(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(
+                    page.imageAsset!,
+                    width: double.infinity,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            if (page.imageAsset != null) const SizedBox(height: 16),
+            Text(
+              page.text!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w900,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSharePage(_SteamPage page) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 500),
+        padding: const EdgeInsets.all(28),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Colors.white, widget.color.withValues(alpha: 0.06)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: widget.color.withValues(alpha: 0.15)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.07),
+              blurRadius: 14,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (page.imageAsset != null)
+              Flexible(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(20),
+                  child: Image.asset(
+                    page.imageAsset!,
+                    width: 200,
+                    height: 200,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              )
+            else
+              const Text('🎤', style: TextStyle(fontSize: 52)),
+            const SizedBox(height: 18),
+            Text(
+              page.text!,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w900,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SteamPage {
+  const _SteamPage({
+    required this.type,
+    this.title,
+    this.icon,
+    this.items,
+    this.stepNumber,
+    this.totalSteps,
+    this.text,
+    this.imageAsset,
+    this.siAudioPath,
+    this.taAudioPath,
+  });
+
+  final String type;
+  final LocalizedText? title;
+  final String? icon;
+  final List<Map<String, dynamic>>? items;
+  final int? stepNumber;
+  final int? totalSteps;
+  final String? text;
+  final String? imageAsset;
+  final String? siAudioPath;
+  final String? taAudioPath;
 }
 
 class _EcoMission extends StatefulWidget {
@@ -2377,20 +3033,58 @@ class _EcoMission extends StatefulWidget {
 
 class _EcoMissionState extends State<_EcoMission> {
   final Set<String> _selectedUnsafe = {};
+  bool _showPromise = false;
 
   @override
   void initState() {
     super.initState();
-    final audioPath = widget.data['missionSiAudio'] as String?;
-    if (audioPath != null && AppLanguageScope.code == 'si') {
+    final lang = AppLanguageScope.code;
+    if (lang == 'en') {
+      final mission = widget.data['mission'] as String?;
+      if (mission != null && mission.isNotEmpty) {
+        Future.delayed(const Duration(milliseconds: 3500), () {
+          if (mounted) _ExplorerAudio.speakEnglish(mission);
+        });
+      }
+      return;
+    }
+    final audioPath = lang == 'ta'
+        ? widget.data['missionTaAudio'] as String?
+        : widget.data['missionSiAudio'] as String?;
+    if (audioPath != null && (lang == 'si' || lang == 'ta')) {
       Future.delayed(const Duration(milliseconds: 3500), () {
-        if (mounted) _ExplorerAudio.playItemAudio(audioPath);
+        if (mounted) {
+          _ExplorerAudio.playItemAudio(
+              lang == 'si' ? audioPath : null,
+              taAudioPath: lang == 'ta' ? audioPath : null);
+        }
       });
+    }
+  }
+
+  void _goToPromise() {
+    setState(() => _showPromise = true);
+    final lang = AppLanguageScope.code;
+    if (lang == 'en') {
+      _ExplorerAudio.speakEnglish(widget.data['promise'] as String?);
+      return;
+    }
+    final siAudio = widget.data['promiseSiAudio'] as String?;
+    final taAudio = widget.data['promiseTaAudio'] as String?;
+    if (lang == 'si' && siAudio != null) {
+      _ExplorerAudio.playItemAudio(siAudio);
+    } else if (lang == 'ta' && taAudio != null) {
+      _ExplorerAudio.playItemAudio(null, taAudioPath: taAudio);
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_showPromise) return _buildPromiseScreen(context);
+    return _buildMissionScreen(context);
+  }
+
+  Widget _buildMissionScreen(BuildContext context) {
     final choices = List<Map<String, dynamic>>.from(widget.data['choices']);
     final unsafeLabels = choices
         .where((choice) => choice['safe'] == false)
@@ -2420,10 +3114,23 @@ class _EcoMissionState extends State<_EcoMission> {
                 return _PillChoice(
                   label: choice['label'],
                   emoji: choice['emoji'],
+                  imageAsset: choice['imageAsset'] as String?,
                   selected: selected,
                   color: widget.color,
                   onTap: () {
-                    _ExplorerAudio.playItemAudio(choice['siAudioPath'] as String?);
+                    final isSafe = choice['safe'] == true;
+                    if (isSafe) {
+                      _ExplorerAudio.playWrongSound();
+                      return;
+                    }
+                    if (AppLanguageScope.code == 'en') {
+                      _ExplorerAudio.speakEnglish(choice['label'] as String?);
+                    } else {
+                      _ExplorerAudio.playItemAudio(
+                          choice['siAudioPath'] as String?,
+                          taAudioPath:
+                              choice['taAudioPath'] as String?);
+                    }
                     setState(() {
                       if (selected) {
                         _selectedUnsafe.remove(choice['label']);
@@ -2436,20 +3143,103 @@ class _EcoMissionState extends State<_EcoMission> {
               }).toList(),
             ),
           ),
-          Text(
-            '${_Ui.promisePrefix.of(context)} ${widget.data['promise']}',
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900),
-          ),
           const SizedBox(height: 12),
           _PrimaryButton(
             color: widget.color,
+            label: _Ui.next.of(context),
+            enabled: _selectedUnsafe.isNotEmpty,
+            onTap: () async {
+              final isCorrect =
+                  _selectedUnsafe.containsAll(unsafeLabels) &&
+                      _selectedUnsafe.length == unsafeLabels.length;
+              if (isCorrect) {
+                await _ExplorerAudio.playCorrectBeep();
+                if (mounted) _goToPromise();
+              } else {
+                await _ExplorerAudio.playWrongBeep();
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPromiseScreen(BuildContext context) {
+    final promiseImageAsset = widget.data['promiseImageAsset'] as String?;
+
+    return Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          const Spacer(flex: 2),
+          if (promiseImageAsset != null)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: Image.asset(
+                promiseImageAsset,
+                width: 200,
+                height: 200,
+                fit: BoxFit.contain,
+              ),
+            ),
+          const SizedBox(height: 20),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.white,
+                  widget.color.withValues(alpha: 0.08),
+                ],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+              borderRadius: BorderRadius.circular(22),
+              border: Border.all(
+                color: widget.color.withValues(alpha: 0.25),
+                width: 2.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: widget.color.withValues(alpha: 0.12),
+                  blurRadius: 12,
+                  offset: const Offset(0, 5),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                Text(
+                  _Ui.promisePrefix.of(context),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: widget.color,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  widget.data['promise'],
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const Spacer(flex: 3),
+          _PrimaryButton(
+            color: widget.color,
             label: _Ui.saveEcoMission.of(context),
-            enabled: _selectedUnsafe.containsAll(unsafeLabels),
-            onTap: () {
-              _ExplorerAudio.playTaskDone();
-              Future.delayed(
-                  const Duration(milliseconds: 1300), widget.onCompleted);
+            enabled: true,
+            onTap: () async {
+              await _ExplorerAudio.playTaskDone();
+              if (mounted) widget.onCompleted();
             },
           ),
         ],
@@ -2458,115 +3248,86 @@ class _EcoMissionState extends State<_EcoMission> {
   }
 }
 
-class _SectionCard extends StatelessWidget {
-  const _SectionCard({
-    required this.title,
-    required this.icon,
-    required this.children,
+class _AudioReplayButton extends StatelessWidget {
+  const _AudioReplayButton({
+    required this.color,
+    required this.onTap,
+    this.size = 36,
   });
 
-  final String title;
-  final String icon;
-  final List<String> children;
+  final Color color;
+  final VoidCallback onTap;
+  final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [
-            Colors.white,
-            Color(0xFFFFFBF2),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          shape: BoxShape.circle,
+          border: Border.all(color: color.withValues(alpha: 0.25), width: 1.5),
         ),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFFFECB3), width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            '$icon $title',
-            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 12),
-          ...children.map(
-            (child) => Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                child,
-                style: const TextStyle(
-                  fontSize: 15,
-                  height: 1.35,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ),
-        ],
+        child: Icon(Icons.volume_up_rounded, color: color, size: size * 0.55),
       ),
     );
   }
 }
 
 class _ObjectCard extends StatelessWidget {
-  const _ObjectCard({required this.item, required this.color});
+  const _ObjectCard({
+    required this.item,
+    required this.color,
+    this.onReplay,
+  });
 
   final Map<String, dynamic> item;
   final Color color;
+  final VoidCallback? onReplay;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 150,
-      height: 150,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [
-            Colors.white,
-            color.withValues(alpha: 0.06),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: color.withValues(alpha: 0.22), width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: 10,
-            offset: const Offset(0, 6),
-          ),
-        ],
-      ),
+    return SizedBox(
+      width: 220,
+      height: 220,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(item['emoji'], style: const TextStyle(fontSize: 50)),
-          const SizedBox(height: 8),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              item['name'],
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w900,
-                decoration: TextDecoration.none,
-                color: Colors.black87,
+          item['imageAsset'] != null
+              ? Image.asset(item['imageAsset'], width: 170, height: 170, fit: BoxFit.contain)
+              : Text(item['emoji'] ?? '', style: const TextStyle(fontSize: 80)),
+          const SizedBox(height: 4),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    item['name'],
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w900,
+                      decoration: TextDecoration.none,
+                      color: Colors.black87,
+                    ),
+                  ),
+                ),
               ),
-            ),
+              if (onReplay != null) ...[
+                const SizedBox(width: 4),
+                _AudioReplayButton(
+                  color: color,
+                  onTap: onReplay!,
+                  size: 28,
+                ),
+              ],
+            ],
           ),
         ],
       ),
@@ -2577,20 +3338,116 @@ class _ObjectCard extends StatelessWidget {
 class _PillChoice extends StatelessWidget {
   const _PillChoice({
     required this.label,
-    required this.emoji,
+    this.emoji,
+    this.imageAsset,
     required this.selected,
     required this.color,
     required this.onTap,
   });
 
   final String label;
-  final String emoji;
+  final String? emoji;
+  final String? imageAsset;
   final bool selected;
   final Color color;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
+    if (imageAsset != null) return _buildImageCard();
+    return _buildEmojiCard();
+  }
+
+  Widget _buildImageCard() {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: selected ? color : Colors.white.withValues(alpha: 0.6),
+            width: selected ? 3.5 : 2,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: selected
+                  ? color.withValues(alpha: 0.3)
+                  : Colors.black.withValues(alpha: 0.1),
+              blurRadius: selected ? 16 : 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(17),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Image.asset(imageAsset!, fit: BoxFit.cover),
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                child: Container(
+                  padding: const EdgeInsets.fromLTRB(8, 24, 8, 10),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withValues(alpha: 0.6),
+                      ],
+                    ),
+                  ),
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w900,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withValues(alpha: 0.5),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              if (selected)
+                Positioned(
+                  top: 6,
+                  right: 6,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: color,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(Icons.check_rounded,
+                        color: Colors.white, size: 16),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmojiCard() {
     return InkWell(
       borderRadius: BorderRadius.circular(22),
       onTap: onTap,
@@ -2617,7 +3474,8 @@ class _PillChoice extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Text(emoji, style: const TextStyle(fontSize: 38)),
+            if (emoji != null)
+              Text(emoji!, style: const TextStyle(fontSize: 38)),
             const SizedBox(height: 8),
             Text(
               label,
@@ -2635,7 +3493,7 @@ class _PillChoice extends StatelessWidget {
   }
 }
 
-class _PrimaryButton extends StatelessWidget {
+class _PrimaryButton extends StatefulWidget {
   const _PrimaryButton({
     required this.color,
     required this.label,
@@ -2649,88 +3507,323 @@ class _PrimaryButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
+  State<_PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<_PrimaryButton> {
+  bool _pressed = false;
+
+  @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      child: ElevatedButton(
-        onPressed: enabled ? onTap : null,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          foregroundColor: Colors.white,
-          disabledBackgroundColor: Colors.grey.shade300,
-          padding: const EdgeInsets.symmetric(vertical: 15),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
+    final effectiveColor =
+        widget.enabled ? widget.color : Colors.grey.shade400;
+    return GestureDetector(
+      onTapDown: widget.enabled ? (_) => setState(() => _pressed = true) : null,
+      onTapUp: widget.enabled ? (_) => setState(() => _pressed = false) : null,
+      onTapCancel:
+          widget.enabled ? () => setState(() => _pressed = false) : null,
+      onTap: widget.enabled ? widget.onTap : null,
+      child: AnimatedScale(
+        scale: _pressed ? 0.96 : 1.0,
+        duration: const Duration(milliseconds: 100),
+        curve: Curves.easeOut,
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                _lighten(effectiveColor, 0.08),
+                effectiveColor,
+              ],
+            ),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.4),
+              width: 2,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: effectiveColor.withValues(alpha: 0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
           ),
-          textStyle: const TextStyle(fontSize: 17, fontWeight: FontWeight.w900),
+          child: Text(
+            widget.label,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+              decoration: TextDecoration.none,
+            ),
+          ),
         ),
-        child: Text(label),
       ),
     );
   }
 }
 
-class _CompletionOverlay extends StatelessWidget {
+class _CompletionOverlay extends StatefulWidget {
   const _CompletionOverlay({required this.onClose});
 
   final VoidCallback onClose;
 
   @override
+  State<_CompletionOverlay> createState() => _CompletionOverlayState();
+}
+
+class _CompletionOverlayState extends State<_CompletionOverlay>
+    with TickerProviderStateMixin {
+  late final AnimationController _scale;
+  late final AnimationController _particles;
+  late final AnimationController _starBounce;
+  late final Animation<double> _scaleAnim;
+  late final List<_CelebrationParticle> _celebrationParticles;
+
+  @override
+  void initState() {
+    super.initState();
+    _scale = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _scaleAnim = CurvedAnimation(parent: _scale, curve: Curves.elasticOut);
+
+    _particles = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    );
+
+    _starBounce = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+
+    final rng = math.Random();
+    _celebrationParticles = List.generate(
+      35,
+      (i) => _CelebrationParticle(
+        angle: rng.nextDouble() * 2 * math.pi,
+        speed: rng.nextDouble() * 160 + 60,
+        radius: rng.nextDouble() * 7 + 3,
+        color: _celebrationColors[i % _celebrationColors.length],
+      ),
+    );
+
+    _scale.forward();
+    _particles.forward();
+  }
+
+  static const _celebrationColors = [
+    Color(0xFFFF6B6B),
+    Color(0xFFFFD93D),
+    Color(0xFF6BCB77),
+    Color(0xFF4D96FF),
+    Color(0xFFFF6B9D),
+    Color(0xFFC084FC),
+    Color(0xFFFFA94D),
+    Color(0xFF38D9A9),
+  ];
+
+  @override
+  void dispose() {
+    _scale.dispose();
+    _particles.dispose();
+    _starBounce.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Positioned.fill(
       child: Container(
-        color: Colors.black.withValues(alpha: 0.28),
-        child: Center(
-          child: Container(
-            width: 310,
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              borderRadius: BorderRadius.circular(28),
+        color: Colors.black.withValues(alpha: 0.5),
+        child: Stack(
+          children: [
+            AnimatedBuilder(
+              animation: _particles,
+              builder: (context, _) {
+                return CustomPaint(
+                  size: Size.infinite,
+                  painter: _CelebrationPainter(
+                    _celebrationParticles,
+                    _particles.value,
+                  ),
+                );
+              },
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Image.asset(
-                  'assets/images/baby_proud.png',
-                  width: 110,
-                  height: 110,
-                  fit: BoxFit.contain,
-                  errorBuilder: (_, __, ___) =>
-                      const Text('🌟', style: TextStyle(fontSize: 70)),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  _Ui.evidenceSaved.of(context),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 22, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _Ui.evidenceBody.of(context),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: Color(0xFF5D6F68),
-                    fontSize: 14,
-                    height: 1.35,
-                    fontWeight: FontWeight.w700,
+            Center(
+              child: ScaleTransition(
+                scale: _scaleAnim,
+                child: Container(
+                  width: 300,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 28, vertical: 32),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(36),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.18),
+                        blurRadius: 32,
+                        offset: const Offset(0, 12),
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      AnimatedBuilder(
+                        animation: _starBounce,
+                        builder: (context, child) {
+                          final t =
+                              Curves.easeInOut.transform(_starBounce.value);
+                          return Transform.scale(
+                            scale: 1.0 + 0.04 * t,
+                            child: child,
+                          );
+                        },
+                        child: Image.asset(
+                          'assets/images/baby_proud.png',
+                          width: 130,
+                          height: 130,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => const Icon(
+                            Icons.stars_rounded,
+                            size: 80,
+                            color: Color(0xFFFFD700),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      Text(
+                        _Ui.evidenceSaved.of(context),
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 26,
+                          fontWeight: FontWeight.w900,
+                          color: Color(0xFF1B7F5A),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        _Ui.evidenceBody.of(context),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: Colors.grey.shade600,
+                          fontSize: 14,
+                          height: 1.4,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      const SizedBox(height: 24),
+                      SizedBox(
+                        width: double.infinity,
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [
+                                Color(0xFF1B9E6B),
+                                Color(0xFF14805A),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(18),
+                            boxShadow: [
+                              BoxShadow(
+                                color:
+                                    const Color(0xFF1B7F5A).withValues(alpha: 0.35),
+                                blurRadius: 12,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: ElevatedButton(
+                            onPressed: widget.onClose,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              foregroundColor: Colors.white,
+                              padding:
+                                  const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(18),
+                              ),
+                              textStyle: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(_Ui.ok.of(context)),
+                                const SizedBox(width: 8),
+                                const Icon(Icons.arrow_forward_rounded,
+                                    size: 20),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 18),
-                _PrimaryButton(
-                  color: const Color(0xFF1B7F5A),
-                  label: _Ui.ok.of(context),
-                  enabled: true,
-                  onTap: onClose,
-                ),
-              ],
+              ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
+}
+
+class _CelebrationParticle {
+  const _CelebrationParticle({
+    required this.angle,
+    required this.speed,
+    required this.radius,
+    required this.color,
+  });
+
+  final double angle;
+  final double speed;
+  final double radius;
+  final Color color;
+}
+
+class _CelebrationPainter extends CustomPainter {
+  const _CelebrationPainter(this.particles, this.progress);
+
+  final List<_CelebrationParticle> particles;
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width / 2, size.height / 2);
+    final paint = Paint()..style = PaintingStyle.fill;
+
+    for (final p in particles) {
+      final distance = p.speed * progress;
+      final x = center.dx + math.cos(p.angle) * distance;
+      final y = center.dy + math.sin(p.angle) * distance;
+      final alpha = (1.0 - progress).clamp(0.0, 1.0);
+
+      paint.color = p.color.withValues(alpha: alpha);
+      canvas.drawCircle(Offset(x, y), p.radius, paint);
+
+      paint.color = p.color.withValues(alpha: alpha * 0.3);
+      canvas.drawCircle(Offset(x, y), p.radius * 2, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CelebrationPainter old) => true;
 }
 
 // ── Translated UI strings ─────────────────────────────────────────────────────
@@ -2753,17 +3846,10 @@ class _Ui {
       ta: 'அடுத்த பரிசோதனை', en: 'Next experiment');
   static const allSorted = LocalizedText('සියල්ල වර්ග කර අවසන්! 🌟',
       ta: 'எல்லாம் வகைப்படுத்தப்பட்டது! 🌟', en: 'All sorted! 🌟');
-  static const dragDrop =
-      LocalizedText('ඇදලා දමමු', ta: 'இழுத்து போடு', en: 'Drag & drop');
-  static const dragHint = LocalizedText('කාඩ් එක අල්ලා කූඩයට ඇදන්න',
-      ta: 'கார்டைப் பிடித்து கூடையில் இழுங்கள்',
-      en: 'Hold the card and drag to the basket');
   static const saveObservation = LocalizedText('නිරීක්ෂණය සුරකින්න',
       ta: 'அவதானிப்பை சேமி', en: 'Save observation');
   static const save = LocalizedText('සුරකින්න', ta: 'சேமி', en: 'Save');
   static const next = LocalizedText('ඊළඟ', ta: 'அடுத்தது', en: 'Next');
-  static const tryAgain = LocalizedText('නැවත උත්සාහ කරමු.',
-      ta: 'மீண்டும் முயற்சிப்போம்.', en: 'Let\'s try again.');
   static const challengeDone = LocalizedText('අභියෝගය සම්පූර්ණයි',
       ta: 'சவால் முடிந்தது', en: 'Challenge complete');
   static const saveEcoMission = LocalizedText('පරිසර මෙහෙයුම සුරකින්න',
@@ -2787,6 +3873,17 @@ class _Ui {
   static const floatLabel =
       LocalizedText('පාවෙයි', ta: 'மிதக்கும்', en: 'Floats');
   static const sinkLabel = LocalizedText('ගිලෙයි', ta: 'மூழ்கும்', en: 'Sinks');
+  static const prev =
+      LocalizedText('ආපසු', ta: 'பின்', en: 'Back');
+
+  static String stepLabel(int step, int total, BuildContext ctx) {
+    final lang = Localizations.localeOf(ctx).languageCode;
+    return switch (lang) {
+      'ta' => 'படி $step/$total',
+      'en' => 'Step $step/$total',
+      _ => 'පියවර $step/$total',
+    };
+  }
 
   static String videoQuestion(int index, int total, BuildContext ctx) {
     final lang = Localizations.localeOf(ctx).languageCode;
@@ -2797,96 +3894,121 @@ class _Ui {
     };
   }
 
-  static String questionBadge(int index, int total, BuildContext ctx) {
-    final lang = Localizations.localeOf(ctx).languageCode;
-    return switch (lang) {
-      'ta' => 'கேள்வி ${index + 1}/$total',
-      'en' => 'Question ${index + 1}/$total',
-      _ => 'ප්‍රශ්නය ${index + 1}/$total',
-    };
-  }
-
-  static String sortCorrect(String name, BuildContext ctx) {
-    final lang = Localizations.localeOf(ctx).languageCode;
-    return switch (lang) {
-      'ta' => 'அருமை! $name சரியான இடத்திற்கு சென்றது.',
-      'en' => 'Great! $name went to the right place.',
-      _ => 'නියමයි! $name හරි තැනට ගියා.',
-    };
-  }
-
-  static String sortWrong(String name, BuildContext ctx) {
-    final lang = Localizations.localeOf(ctx).languageCode;
-    return switch (lang) {
-      'ta' => 'இன்னும் யோசிப்போம். $name வேறு இடத்திற்கு செல்லும்.',
-      'en' => 'Let\'s think more. $name goes somewhere else.',
-      _ => 'තව ටිකක් හිතමු. $name වෙන තැනකට යයි.',
-    };
-  }
 }
 
 // ── Explorer Audio Helper ─────────────────────────────────────────────────────
 
 class _ExplorerAudio {
   static final _player = AudioPlayer();
-  static final _itemPlayer = AudioPlayer();
 
-  static Future<void> playItemAudio(String? siAudioPath) async {
-    if (siAudioPath == null || AppLanguageScope.code != 'si') return;
-    try {
-      await _itemPlayer.stop();
-      final rel = siAudioPath.startsWith('assets/')
+  static const _taBase = 'assets/audio/little_explorer/tamil';
+
+  /// Speak [text] via on-device English TTS. Fire and forget — mirrors the
+  /// "start playing, don't block the UI" behaviour of the si/ta audio calls.
+  static void speakEnglish(String? text) {
+    if (text == null || text.isEmpty) return;
+    EnglishTts.speak(text);
+  }
+
+  /// Speak a sequence of English sentences one after another, awaiting each
+  /// one so they don't overlap — mirrors [playSequence] for si/ta.
+  static Future<void> speakEnglishSequence(List<String> texts) async {
+    for (final text in texts) {
+      if (text.isEmpty) continue;
+      await EnglishTts.speakAndWait(text);
+    }
+  }
+
+  static Completer<void>? _sequenceCompleter;
+  static bool _sequenceCancelled = false;
+
+  static Future<void> awaitSequenceComplete() async {
+    final c = _sequenceCompleter;
+    if (c != null && !c.isCompleted) await c.future;
+  }
+
+  static Future<void> playItemAudio(String? siAudioPath,
+      {String? taAudioPath, bool waitForComplete = false}) async {
+    _sequenceCancelled = true;
+    final lang = AppLanguageScope.code;
+    String? rel;
+    if (lang == 'ta' && taAudioPath != null) {
+      rel = taAudioPath.startsWith('assets/')
+          ? taAudioPath.replaceFirst('assets/', '')
+          : taAudioPath;
+    } else if (siAudioPath != null && lang == 'si') {
+      rel = siAudioPath.startsWith('assets/')
           ? siAudioPath.replaceFirst('assets/', '')
           : siAudioPath;
-      await _itemPlayer.play(AssetSource(rel));
+    }
+    if (rel == null) return;
+    try {
+      await _player.stop();
+      await _player.play(AssetSource(rel));
+      if (waitForComplete) {
+        await _awaitPlayback();
+      }
     } catch (_) {}
   }
 
-
-
-  // Tier 1 — quick beep for individual question right/wrong
-  static void playCorrectBeep() {
-    if (AppLanguageScope.code == 'si') {
-      _play(
-        'assets/audio/little_explorer/sinhala/ui_strings/great_you_got_it_right.mp3',
-      );
-      return;
-    }
-    _play('audio/correct.mp3');
+  static Future<void> playCorrectBeep() async {
+    await _play('audio/correct.mp3', waitForComplete: true);
   }
 
-  static void playWrongBeep() {
-    if (AppLanguageScope.code == 'si') {
-      _play(
+  static Future<void> playWrongBeep() async {
+    final lang = AppLanguageScope.code;
+    if (lang == 'si') {
+      await _play(
         'assets/audio/little_explorer/sinhala/ui_strings/think_more_try_again.mp3',
+        waitForComplete: true,
       );
-      return;
-    }
-    _play('audio/wrong.mp3');
-  }
-
-  // Tier 2 — celebratory voice when a full task is completed
-  static void playTaskDone() {
-    if (AppLanguageScope.code == 'si') {
-      _play('assets/audio/little_explorer/sinhala/ui_strings/well_done.mp3');
+    } else if (lang == 'ta') {
+      await _play('$_taBase/02.wav', waitForComplete: true);
     } else {
-      _play('audio/correct.mp3');
+      await _play('audio/wrong.mp3', waitForComplete: true);
     }
   }
 
-  // Tier 3 — big celebration when the whole activity is finished
-  static void playActivityDone() {
-    if (AppLanguageScope.code == 'si') {
-      _play('assets/audio/little_explorer/sinhala/ui_strings/great_job.mp3');
+  static Future<void> playWrongSound() async {
+    await _play('audio/wrong.mp3', waitForComplete: true);
+  }
+
+  static Future<void> playTaskDone() async {
+    final lang = AppLanguageScope.code;
+    if (lang == 'si') {
+      await _play(
+        'assets/audio/little_explorer/sinhala/ui_strings/great_you_got_it_right.mp3',
+        waitForComplete: true,
+      );
+    } else if (lang == 'ta') {
+      await _play('$_taBase/01.wav', waitForComplete: true);
     } else {
-      _play('audio/explorer_happy_feed.mp3');
+      await _play('audio/correct.mp3', waitForComplete: true);
     }
   }
 
   static Future<void> playSequence(List<String> assetPaths) async {
-    for (final assetPath in assetPaths) {
-      await _play(assetPath, waitForComplete: true);
+    _sequenceCancelled = false;
+    _sequenceCompleter = Completer<void>();
+    try {
+      for (final assetPath in assetPaths) {
+        if (_sequenceCancelled) break;
+        await _play(assetPath, waitForComplete: true);
+      }
+    } finally {
+      if (_sequenceCompleter != null && !_sequenceCompleter!.isCompleted) {
+        _sequenceCompleter!.complete();
+      }
+      _sequenceCompleter = null;
     }
+  }
+
+  static Future<void> _awaitPlayback() async {
+    await Future.any([
+      _player.onPlayerComplete.first,
+      _player.onPlayerStateChanged
+          .firstWhere((s) => s == PlayerState.stopped),
+    ]);
   }
 
   static Future<void> _play(
@@ -2898,11 +4020,9 @@ class _ExplorerAudio {
       final relativePath = assetPath.startsWith('assets/')
           ? assetPath.replaceFirst('assets/', '')
           : assetPath;
+      await _player.play(AssetSource(relativePath));
       if (waitForComplete) {
-        await _player.play(AssetSource(relativePath));
-        await _player.onPlayerComplete.first;
-      } else {
-        await _player.play(AssetSource(relativePath));
+        await _awaitPlayback();
       }
     } catch (_) {}
   }

@@ -1,4 +1,4 @@
-enum AppLanguage { sinhala, tamil }
+enum AppLanguage { sinhala, english, tamil }
 
 enum AgeLevel { nursery, schoolReadiness }
 
@@ -16,23 +16,41 @@ enum ActivityKind {
 }
 
 extension AgeLevelText on AgeLevel {
-  String title(AppLanguage language) => language == AppLanguage.tamil ? titleTa : titleSi;
+  String title(AppLanguage language) => switch (language) {
+        AppLanguage.sinhala => titleSi,
+        AppLanguage.english => titleEn,
+        AppLanguage.tamil => titleTa,
+      };
 
-  String subtitle(AppLanguage language) => language == AppLanguage.tamil ? subtitleTa : subtitleSi;
+  String subtitle(AppLanguage language) => switch (language) {
+        AppLanguage.sinhala => subtitleSi,
+        AppLanguage.english => subtitleEn,
+        AppLanguage.tamil => subtitleTa,
+      };
 
   String get titleSi => switch (this) {
-        AgeLevel.nursery => 'මට්ටම 01 - Nursery',
-        AgeLevel.schoolReadiness => 'මට්ටම 02 - School Readiness',
+        AgeLevel.nursery => 'මට්ටම 01 — වයස 3 සිට 4',
+        AgeLevel.schoolReadiness => 'මට්ටම 02 — වයස 4 සිට 5',
+      };
+
+  String get titleEn => switch (this) {
+        AgeLevel.nursery => 'Level 01 — Age 3 to 4',
+        AgeLevel.schoolReadiness => 'Level 02 — Age 4 to 5',
       };
 
   String get titleTa => switch (this) {
-        AgeLevel.nursery => 'நிலை 01 - Nursery',
-        AgeLevel.schoolReadiness => 'நிலை 02 - School Readiness',
+        AgeLevel.nursery => 'நிலை 01 — வயது 3 முதல் 4',
+        AgeLevel.schoolReadiness => 'நிலை 02 — வயது 4 முதல் 5',
       };
 
   String get subtitleSi => switch (this) {
         AgeLevel.nursery => 'වයස 3 - 4: සරල තේරීම්, විශාල රූප, කෙටි ක්‍රීඩා',
         AgeLevel.schoolReadiness => 'වයස 4 - 5: පිළිවෙල, අකුරු, සරල වචන, ස්වාධීන උත්සාහ',
+      };
+
+  String get subtitleEn => switch (this) {
+        AgeLevel.nursery => 'Age 3 - 4: simple choices, big pictures, short play activities',
+        AgeLevel.schoolReadiness => 'Age 4 - 5: sequence, letters, simple words, independent practice',
       };
 
   String get subtitleTa => switch (this) {
@@ -46,11 +64,13 @@ extension AgeLevelText on AgeLevel {
 extension AppLanguageText on AppLanguage {
   String get title => switch (this) {
         AppLanguage.sinhala => 'සිංහල',
+        AppLanguage.english => 'English',
         AppLanguage.tamil => 'தமிழ்',
       };
 
   String get childTitle => switch (this) {
         AppLanguage.sinhala => 'සිංහලෙන් ඉගෙන ගමු',
+        AppLanguage.english => "Let\'s learn in English",
         AppLanguage.tamil => 'தமிழில் கற்போம்',
       };
 }

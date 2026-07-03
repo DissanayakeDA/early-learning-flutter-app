@@ -84,7 +84,7 @@ class StoryCompleteScreen extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           BigActionButton(
-            label: 'ගෙදර කාර්යය',
+            label: 'ගෙදර වැඩ',
             icon: Icons.home_rounded,
             color: const Color(0xFFFF7043),
             onTap: () => Navigator.of(context).maybePop(),
@@ -145,7 +145,7 @@ class StoryCompleteScreen extends StatelessWidget {
                     const SizedBox(width: 12),
                     Expanded(
                       child: BigActionButton(
-                        label: 'ගෙදර කාර්යය',
+                        label: 'ගෙදර වැඩ',
                         icon: Icons.home_rounded,
                         color: const Color(0xFFFF7043),
                         onTap: () => Navigator.of(context).maybePop(),
@@ -231,7 +231,7 @@ class _CelebrationMascot extends StatelessWidget {
             ),
             child: ClipOval(
               child: Image.asset(
-                'assets/images/bunny_happy_face.png',
+                'assets/images/animals_and_behaviors/bunny_happy_face.png',
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Center(
                   child: Text('🐼', style: TextStyle(fontSize: size * 0.55)),
