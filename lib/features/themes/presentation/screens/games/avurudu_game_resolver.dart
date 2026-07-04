@@ -174,6 +174,8 @@ Widget getGameScreen(ThemeActivity activity, ThemeModule module) {
     case 'deepawali_sharing':
       return DeepawaliGreetingCardGame(activity: activity, module: module);
     default:
+      debugPrint(
+          'getGameScreen: no game mapped for activity id "${activity.id}", falling back to AvuruduKohaGame');
       return AvuruduKohaGame(activity: activity, module: module);
   }
 }

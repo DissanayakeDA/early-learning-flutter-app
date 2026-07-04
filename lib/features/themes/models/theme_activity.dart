@@ -53,4 +53,9 @@ class ThemeActivity {
     }
     return this;
   }
+
+  /// Which pre-game demo choreography to auto-play before this activity
+  /// becomes interactive, e.g. 'dragToTarget'. Null means no demo is shown
+  /// and the activity behaves exactly as before.
+  String? get demoArchetype => gameData['demoArchetype'] as String?;
 }

@@ -31,6 +31,7 @@ final List<ThemeModule> themesData = [
             'description': 'தோட்டத்தில் குயில் மற்றும் எரபது பூக்களைத் தேடுதல்',
             'voicePrompt': 'மரக்கிளைகளில் மறைந்திருக்கும் குயிலையும் 2 எரபது பூக்களையும் கண்டுபிடிப்போம்!',
           },
+          'demoArchetype': 'tapFind',
         },
       ),
       ThemeActivity(
@@ -71,6 +72,7 @@ final List<ThemeModule> themesData = [
             'description': 'வானத்தில் புதிய நிலவைக் கண்டுபிடித்தல்',
             'voicePrompt': 'வானத்தில் புதிய நிலவு, நட்சத்திரங்கள் மற்றும் மேகங்களைக் கண்டுபிடியுங்கள்!',
           },
+          'demoArchetype': 'tapFind',
         },
       ),
       ThemeActivity(
@@ -91,6 +93,7 @@ final List<ThemeModule> themesData = [
             'description': 'புத்தாண்டு அதிகாலையில் பால் காய்ச்சுதல்',
             'voicePrompt': 'புத்தாண்டு அதிகாலையில் பால் காய்ச்சுவதற்குத் தேவையான பொருட்களை வகைப்படுத்தி சேகரிப்போம்!',
           },
+          'demoArchetype': 'tapFind',
         },
       ),
       ThemeActivity(
@@ -111,6 +114,7 @@ final List<ThemeModule> themesData = [
             'description': 'பூத்தட்டைத் தயாரித்து மண் விளக்குகளை ஏற்றுதல்',
             'voicePrompt': 'கோவிலுக்குச் செல்ல அழகான பூத்தட்டைத் தயாரித்து மண் விளக்குகளை ஏற்றுவோம்!',
           },
+          'demoArchetype': 'tapFind',
         },
       ),
       ThemeActivity(
@@ -131,6 +135,7 @@ final List<ThemeModule> themesData = [
             'description': 'அடுப்பை மூட்டிப் பால் காய்ச்சுதல்',
             'voicePrompt': 'சுப நேரத்தில் அடுப்பை மூட்டிப் பாலைப் பொங்க வைப்போம்!',
           },
+          'demoArchetype': 'tapFind',
         },
       ),
       ThemeActivity(
@@ -151,6 +156,7 @@ final List<ThemeModule> themesData = [
             'description': 'புத்தாண்டு வேலைகளைத் தொடங்குதல் மற்றும் ஒன்றாக உணவு உண்ணுதல்',
             'voicePrompt': 'நமது புத்தாண்டு வேலைகளைத் தொடங்கி ஒன்றாக உணவு உண்போம்!',
           },
+          'demoArchetype': 'tapFind',
         },
       ),
       ThemeActivity(
@@ -170,6 +176,7 @@ final List<ThemeModule> themesData = [
             'description': 'மேசையிலிருந்து பலகாரங்களைத் தேர்ந்தெடுங்கள்',
             'voicePrompt': 'புத்தாண்டு உணவு மேசையிலுள்ள பலகாரங்களைத் தேர்ந்தெடுப்போம்!',
           },
+          'demoArchetype': 'tapFind',
         },
       ),
       ThemeActivity(
@@ -210,6 +217,7 @@ final List<ThemeModule> themesData = [
             'description': 'தோட்டத்தில் ஒரு புதிய மரக்கன்றை நடுதல்',
             'voicePrompt': 'நமது தோட்டத்தை அழகாக்க ஒரு புதிய மரக்கன்றை நடுவோம்!',
           },
+          'demoArchetype': 'dragToTarget',
           'explanation':
               'පැළයක් සිටුවීම – පරිසරය ලස්සන කිරීමට හා රැක ගැනීමට.',
           'target': {'name': 'පෝච්චිය 🪴'},

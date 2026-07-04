@@ -9,6 +9,7 @@ import 'theme_game_screen.dart';
 import 'games/avurudu_game_resolver.dart';
 import 'fairy_guide.dart';
 import '../widgets/theme_header_bar.dart';
+import '../widgets/teaching_demo/teaching_demo_gate.dart';
 
 class ThemeDetailScreen extends ConsumerStatefulWidget {
   final ThemeModule module;
@@ -170,7 +171,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                             colors.progressCardBg.withOpacity(0.90),
                                           ],
                                         ),
-                                        shape: BoxShape.circle,
+                                        borderRadius: BorderRadius.circular(24),
                                         border: Border.all(
                                           color: colors.progressCardBorder,
                                           width: 3.5,
@@ -195,7 +196,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                           Positioned.fill(
                                             child: Container(
                                               decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
+                                                borderRadius: BorderRadius.circular(24),
                                                 gradient: RadialGradient(
                                                   colors: [
                                                     colors.progressCardBorder.withOpacity(0.15),
@@ -283,35 +284,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                             ),
                                         ],
                                       ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: colors.progressCardBg.withOpacity(0.95),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: colors.progressCardBorder.withOpacity(0.5),
-                                        width: 1.5,
-                                      ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Colors.black12,
-                                          blurRadius: 4,
-                                          offset: Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Text(
-                                      activity.title,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: colors.progressText,
-                                      ),
-                                      textAlign: TextAlign.center,
                                     ),
                                   ),
                                 ],
@@ -526,14 +498,24 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                   builder: (_) => ThemeStoryScreen(activity: activity)))
           .then((_) => setState(() {}));
     } else if (activity.gameType == ThemeGameType.custom) {
-      Widget customGame = getGameScreen(activity, widget.module);
-      Navigator.push(context, PageCurlRoute(builder: (_) => customGame))
+      Navigator.push(
+              context,
+              PageCurlRoute(
+                  builder: (_) => TeachingDemoGate(
+                        activity: activity,
+                        module: widget.module,
+                        gameBuilder: () => getGameScreen(activity, widget.module),
+                      )))
           .then((_) => setState(() {}));
     } else {
       Navigator.push(
               context,
               PageCurlRoute(
-                  builder: (_) => ThemeGameScreen(activity: activity)))
+                  builder: (_) => TeachingDemoGate(
+                        activity: activity,
+                        module: widget.module,
+                        gameBuilder: () => ThemeGameScreen(activity: activity),
+                      )))
           .then((_) => setState(() {}));
     }
   }
