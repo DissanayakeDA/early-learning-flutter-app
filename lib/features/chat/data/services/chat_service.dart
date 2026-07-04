@@ -469,6 +469,36 @@ class ChatService {
     throw Exception('Failed to create direct chat');
   }
 
+  Future<ChatRoom> createPrivateNoteChat(String targetUserId, bool requiresReply) async {
+    final headers = await _authHeaders();
+    final body = {
+      'targetUserId': targetUserId,
+      'requiresReply': requiresReply,
+    };
+    final response = await _client.post(
+      Uri.parse('${ApiConfig.baseUrl}/chat/private-note'),
+      headers: headers,
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return ChatRoom.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to create private note chat');
+  }
+
+  Future<void> markRoomAsSeen(String roomId) async {
+    final headers = await _authHeaders();
+    final response = await _client.post(
+      Uri.parse('${ApiConfig.baseUrl}/chat/rooms/$roomId/seen'),
+      headers: headers,
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to mark room as seen');
+    }
+  }
+
   Future<List<AppNotification>> getNotifications() async {
     final headers = await _authHeaders();
     final response = await _client.get(
