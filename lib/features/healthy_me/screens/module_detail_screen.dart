@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/health_module.dart';
@@ -21,6 +23,25 @@ class ModuleDetailScreen extends StatefulWidget {
 }
 
 class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    // Force landscape and block auto-rotate for this screen
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  @override
+  void dispose() {
+    // Reset to portrait only, blocking auto-rotate globally
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+    ]);
+    super.dispose();
+  }
+
   Color get _themeColor {
     final Map<String, Color> moduleColors = {
       'handwashing_hero': const Color(0xFF1E88E5),
@@ -79,26 +100,11 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
     return Scaffold(
       body: Stack(
         children: [
-          // Dynamic Gradient background matching module theme
+          // Shared app background
           Positioned.fill(
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [
-                    themeColor.withValues(alpha: 0.08),
-                    const Color(0xFFFDFBF7),
-                    const Color(0xFFF5EFE0),
-                  ],
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                ),
-              ),
-            ),
-          ),
-          // Custom Bubble background overlay
-          Positioned.fill(
-            child: CustomPaint(
-              painter: BubblePainter(color: themeColor),
+            child: Image(
+              image: AppAssets.image('assets/images/background/main_bg.jpg'),
+              fit: BoxFit.cover,
             ),
           ),
           SafeArea(
@@ -121,11 +127,45 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     MediaQuery.of(context).orientation == Orientation.landscape;
 
                 // Activities list
-                Widget buildActivitiesList(EdgeInsets padding) {
-                  // Only show storybooks (removes the 3rd game activity from all modules)
+                Widget buildActivitiesList(EdgeInsets padding, {bool grid = false}) {
+                  // Only show storybooks (sequence/sorting/scenario activities are hidden)
                   final filteredActivities = widget.module.activities
                       .where((a) => a.gameType == HealthGameType.storybook)
                       .toList();
+
+                  Widget buildCard(int index) {
+                    final activity = filteredActivities[index];
+                    final card = _ActivityCard(
+                      key: Key('activity_card_${activity.id}'),
+                      activity: activity,
+                      themeColor: themeColor,
+                      onTap: () {
+                        final langCode = Localizations.localeOf(context).languageCode;
+                        _navigateToActivity(context, activity, langCode);
+                      },
+                    );
+                    if (grid) return card;
+                    return SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.25,
+                      child: card,
+                    );
+                  }
+
+                  if (grid) {
+                    return GridView.builder(
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      padding: padding,
+                      itemCount: filteredActivities.length,
+                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                        crossAxisCount: 2,
+                        crossAxisSpacing: 20,
+                        mainAxisSpacing: 20,
+                        childAspectRatio: 1.5,
+                      ),
+                      itemBuilder: (context, index) => buildCard(index),
+                    );
+                  }
 
                   return ListView.separated(
                     shrinkWrap: true,
@@ -133,19 +173,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     padding: padding,
                     itemCount: filteredActivities.length,
                     separatorBuilder: (context, index) => const SizedBox(height: 40),
-                    itemBuilder: (context, index) {
-                      final activity = filteredActivities[index];
-
-                      return _ActivityCard(
-                        key: Key('activity_card_${activity.id}'),
-                        activity: activity,
-                        themeColor: themeColor,
-                        onTap: () {
-                          final langCode = Localizations.localeOf(context).languageCode;
-                          _navigateToActivity(context, activity, langCode);
-                        },
-                      );
-                    },
+                    itemBuilder: (context, index) => buildCard(index),
                   );
                 }
 
@@ -169,7 +197,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                           ),
                         ),
                         buildActivitiesList(
-                            const EdgeInsets.symmetric(horizontal: 16)),
+                            const EdgeInsets.symmetric(horizontal: 16),
+                            grid: true),
                       ],
                     ),
                   );
@@ -191,7 +220,8 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                           ),
                         ),
                         buildActivitiesList(
-                            const EdgeInsets.symmetric(horizontal: 16)),
+                            const EdgeInsets.symmetric(horizontal: 16),
+                            grid: true),
                       ],
                     ),
                   );
@@ -256,25 +286,6 @@ class _ActivityCardState extends State<_ActivityCard>
   void dispose() {
     _anim.dispose();
     super.dispose();
-  }
-
-  String _getActivityTitle(BuildContext context, HealthActivity activity) {
-    final langCode = Localizations.localeOf(context).languageCode;
-    String title = activity.title;
-    if (langCode == 'en') {
-      if (activity.gameData.containsKey('english') &&
-          activity.gameData['english'] is Map &&
-          activity.gameData['english'].containsKey('title')) {
-        title = activity.gameData['english']['title'] as String;
-      }
-    } else if (langCode == 'ta') {
-      if (activity.gameData.containsKey('tamil') &&
-          activity.gameData['tamil'] is Map &&
-          activity.gameData['tamil'].containsKey('title')) {
-        title = activity.gameData['tamil']['title'] as String;
-      }
-    }
-    return title;
   }
 
   String? _getActivityCoverImage(HealthActivity activity) {
@@ -357,14 +368,13 @@ class _ActivityCardState extends State<_ActivityCard>
             ),
           ),
           child: Container(
-            height: MediaQuery.of(context).size.height * 0.25, // Each card takes 25% of screen height
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(24),
             ),
             child: Stack(
               fit: StackFit.expand,
               children: [
-                // Background Image or Default Icon
+                // Cover Image or Default Icon
                 Builder(
                   builder: (context) {
                     final coverImage = _getActivityCoverImage(widget.activity);
@@ -391,87 +401,54 @@ class _ActivityCardState extends State<_ActivityCard>
                   },
                 ),
 
-                // Text Overlay at the bottom
+                // 3D glass play badge
                 Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: Container(
+                  bottom: 14,
+                  right: 14,
+                  child: DecoratedBox(
                     decoration: BoxDecoration(
-                      borderRadius: const BorderRadius.only(
-                        bottomLeft: Radius.circular(24),
-                        bottomRight: Radius.circular(24),
-                      ),
-                      gradient: LinearGradient(
-                        begin: Alignment.bottomCenter,
-                        end: Alignment.topCenter,
-                        colors: [
-                          Colors.black.withValues(alpha: 0.8),
-                          Colors.transparent,
-                        ],
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16.0),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            _getActivityTitle(context, widget.activity)
-                                .replaceAll('කතන්දරය: ', '')
-                                .replaceAll('ක්‍රියාකාරකම: ', '')
-                                .replaceAll('Story: ', '')
-                                .replaceAll('Activity: ', '')
-                                .replaceAll('கதை: ', '')
-                                .replaceAll('செயல்பாடு: ', '')
-                                .replaceAll('🐰', '')
-                                .replaceAll('🤢', '')
-                                .replaceAll('🧼', '')
-                                .replaceAll('🦁', '')
-                                .replaceAll('🥕', '')
-                                .replaceAll('🐭', '')
-                                .replaceAll('🍌', '')
-                                .replaceAll('🐒', '')
-                                .replaceAll('🐿️', '')
-                                .replaceAll('🐱', '')
-                                .replaceAll('💊', '')
-                                .replaceAll('🦌', '')
-                                .replaceAll('⚡', '')
-                                .replaceAll('🦅', '')
-                                .replaceAll('🐥', '')
-                                .replaceAll('🍬', '')
-                                .replaceAll('🛡️', '')
-                                .replaceAll('👩', '')
-                                .replaceAll('🐦', '')
-                                .replaceAll('🐜', '')
-                                .replaceAll('🐼', '')
-                                .replaceAll('🦉', '')
-                                .replaceAll('🐪', '')
-                                .replaceAll('🐻', '')
-                                .replaceAll('🦠', '')
-                                .trim(),
-                            style: const TextStyle(
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              height: 1.3,
-                            ),
-                          ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.35),
+                          blurRadius: 14,
+                          offset: const Offset(0, 6),
                         ),
-                        const SizedBox(width: 12),
-                        Container(
-                          padding: const EdgeInsets.all(8),
+                      ],
+                    ),
+                    child: ClipOval(
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                        child: Container(
+                          padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.2),
                             shape: BoxShape.circle,
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [
+                                Colors.white.withValues(alpha: 0.55),
+                                Colors.white.withValues(alpha: 0.18),
+                              ],
+                            ),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.7),
+                              width: 1.5,
+                            ),
                           ),
                           child: const Icon(
                             Icons.play_arrow_rounded,
                             color: Colors.white,
                             size: 28,
+                            shadows: [
+                              Shadow(
+                                color: Color(0x66000000),
+                                blurRadius: 4,
+                              ),
+                            ],
                           ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -493,25 +470,3 @@ extension _ColorDarken on Color {
   }
 }
 
-// ── BubblePainter ───────────────────────────────────────────────────────────
-class BubblePainter extends CustomPainter {
-  final Color color;
-  BubblePainter({required this.color});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color.withValues(alpha: 0.08)
-      ..style = PaintingStyle.fill;
-
-    canvas.drawCircle(Offset(size.width * 0.1, size.height * 0.2), 40, paint);
-    canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.15), 65, paint);
-    canvas.drawCircle(Offset(size.width * 0.85, size.height * 0.7), 35, paint);
-    canvas.drawCircle(Offset(size.width * 0.2, size.height * 0.85), 55, paint);
-    canvas.drawCircle(Offset(size.width * 0.05, size.height * 0.6), 25, paint);
-    canvas.drawCircle(Offset(size.width * 0.7, size.height * 0.4), 20, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
