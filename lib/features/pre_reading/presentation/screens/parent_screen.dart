@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/data/datasources/app_content.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class ParentScreen extends StatelessWidget {
   const ParentScreen({super.key});
@@ -17,7 +18,7 @@ class ParentScreen extends StatelessWidget {
           ...AppContent.modules.map((module) => Card(
                 child: ListTile(
                   contentPadding: const EdgeInsets.all(16),
-                  leading: Image.asset(module.heroAsset, width: 70, height: 70, fit: BoxFit.contain),
+                  leading: Image(image: AppAssets.image(module.heroAsset), width: 70, height: 70, fit: BoxFit.contain),
                   title: Text(L.v(module.titleSi), style: TextStyle(fontWeight: FontWeight.w900, color: module.color, fontSize: 20)),
                   subtitle: Text(L.v(module.parentHomeTaskSi), style: const TextStyle(fontWeight: FontWeight.w700)),
                 ),

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
 import '../../../core/utils/tts_helper.dart';
+import '../../../core/assets/app_assets.dart';
 
 class StorybookGameWidget extends StatefulWidget {
   final String activityId;
@@ -34,11 +35,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
-  bool _pageVideoExists = false;
-  bool _pageAudioExists = false;
 
   bool get _isCurrentlyPlayingVideo =>
-      _showingChoiceVideo || (_pageVideoExists && _selectedChoiceIndex == null);
+      _videoController != null && _isVideoInitialized;
 
   int _currentPageIndex = 0;
   bool _isPlayingAudio = false;
@@ -66,8 +65,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     super.initState();
     _initAnimations();
 
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      await _updateMediaExistence(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
       _playPageAudio(0);
     });
 
@@ -95,48 +93,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
         _handleVideoCompleted();
       }
     });
-  }
-
-  Future<void> _updateMediaExistence(int pageIndex) async {
-    final bundle = DefaultAssetBundle.of(context);
-    final videoPath = _getVideoAssetPath(pageIndex);
-    bool videoExists = false;
-    try {
-      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
-      videoExists = manifest.listAssets().contains(videoPath);
-    } catch (e) {
-      debugPrint("Error checking video asset: $e");
-    }
-
-    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
-    final audioPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
-    bool audioExists = false;
-    try {
-      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
-      audioExists = manifest.listAssets().contains('assets/$audioPath');
-    } catch (e) {
-      debugPrint("Error checking audio asset: $e");
-    }
-
-    if (mounted) {
-      setState(() {
-        _pageVideoExists = videoExists;
-        _pageAudioExists = audioExists;
-      });
-    }
-  }
-
-  Future<bool> _checkChoiceVideoExists(int choiceIndex) async {
-    final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
-    bool exists = false;
-    final bundle = DefaultAssetBundle.of(context);
-    try {
-      final manifest = await AssetManifest.loadFromAssetBundle(bundle);
-      exists = manifest.listAssets().contains(videoPath);
-    } catch (e) {
-      debugPrint("Error checking choice video: $e");
-    }
-    return exists;
   }
 
   void _initAnimations() {
@@ -197,8 +153,13 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     return '$baseDir/page_$pageIndex.mp4';
   }
 
-  Future<void> _initVideo(String assetPath, {String? audioPath, String? ttsText}) async {
-    final bundle = DefaultAssetBundle.of(context);
+  /// Loads and plays the video at [assetPath]. Returns `true` if the video
+  /// initialised and started, `false` if there is no such video (or it failed
+  /// to load) so the caller can fall back to plain audio / TTS.
+  ///
+  /// Media now lives on S3, so we can't consult the local asset manifest to
+  /// know what exists — we just try and fall back on failure.
+  Future<bool> _initVideo(String assetPath, {String? audioPath, String? ttsText}) async {
     // Release other audio locks/focus
     await _audioPlayer.stop();
     await TtsHelper.stop();
@@ -212,41 +173,72 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       await _videoController!.dispose();
       _videoController = null;
     }
-    bool useAudio = false;
-    if (audioPath != null) {
-      try {
-        final manifest = await AssetManifest.loadFromAssetBundle(bundle);
-        useAudio = manifest.listAssets().contains('assets/$audioPath');
-      } catch (e) {
-        debugPrint("Error checking Tamil audio existence: $e");
-      }
-    }
 
-    _videoController = VideoPlayerController.asset(assetPath);
+    // When a dub track is provided (e.g. Tamil) we mute the video and play that
+    // track over it.
+    final bool useAudio = audioPath != null;
+
+    final controller = AppAssets.videoController(assetPath);
+    _videoController = controller;
     try {
-      await _videoController!.initialize();
-      if (useAudio || ttsText != null) {
-        await _videoController!.setVolume(0.0);
-      } else {
-        await _videoController!.setVolume(1.0);
-      }
-      _videoController!.addListener(_videoListener);
-      setState(() {
-        _isVideoInitialized = true;
-        _isPlayingAudio = true;
-        _audioProgress = 0.0;
-        _audioDuration = null;
-        _isUsingAudioPlayer = useAudio;
-      });
-      await _videoController!.play();
-      if (useAudio) {
-        await _audioPlayer.play(AssetSource(audioPath!));
-      } else if (ttsText != null) {
-        await _playTts(ttsText);
+      await controller.initialize();
+      // A missing remote file can resolve without throwing but flag an error.
+      if (controller.value.hasError) {
+        throw Exception(controller.value.errorDescription ?? 'video error');
       }
     } catch (e) {
-      debugPrint("Error initializing video: $e");
+      debugPrint("Video unavailable, falling back: $e");
+      if (identical(_videoController, controller)) {
+        _videoController = null;
+      }
+      await controller.dispose();
+      if (mounted) {
+        setState(() {
+          _isVideoInitialized = false;
+        });
+      }
+      return false;
     }
+
+    if (!mounted) {
+      if (identical(_videoController, controller)) {
+        _videoController = null;
+      }
+      await controller.dispose();
+      return false;
+    }
+
+    if (useAudio || ttsText != null) {
+      await controller.setVolume(0.0);
+    } else {
+      await controller.setVolume(1.0);
+    }
+    controller.addListener(_videoListener);
+    setState(() {
+      _isVideoInitialized = true;
+      _isPlayingAudio = true;
+      _audioProgress = 0.0;
+      _audioDuration = null;
+      _isUsingAudioPlayer = useAudio;
+    });
+    await controller.play();
+    if (useAudio) {
+      try {
+        await _audioPlayer.play(AppAssets.audioSource(audioPath));
+      } catch (e) {
+        // Dub track missing — unmute the video so there's still narration.
+        debugPrint("Dub audio unavailable, using video audio: $e");
+        await controller.setVolume(1.0);
+        if (mounted) {
+          setState(() {
+            _isUsingAudioPlayer = false;
+          });
+        }
+      }
+    } else if (ttsText != null) {
+      await _playTts(ttsText);
+    }
+    return true;
   }
 
   void _videoListener() {
@@ -407,52 +399,59 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   Future<void> _playPageAudio(int pageIndex) async {
-    await _updateMediaExistence(pageIndex);
+    final videoPath = _getVideoAssetPath(pageIndex);
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final String audioPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
+
     if (widget.languageCode == 'en') {
       final String text = _getCurrentPageText();
-      if (_pageVideoExists) {
-        final videoPath = _getVideoAssetPath(pageIndex);
-        await _initVideo(videoPath, ttsText: text);
-      } else {
+      // Try the page video (narrated by TTS); fall back to TTS only.
+      final playedVideo = await _initVideo(videoPath, ttsText: text);
+      if (!playedVideo) {
         await _playTts(text);
       }
       return;
     }
-    if (_pageVideoExists) {
-      final videoPath = _getVideoAssetPath(pageIndex);
-      final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
-      final String audioPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
-      await _initVideo(videoPath, audioPath: widget.languageCode == 'ta' ? audioPath : null);
-      return;
-    }
 
-    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
-    final String assetPath = '$audioPrefix${widget.activityId}_page_$pageIndex.mp3';
-    await _playFile(assetPath);
+    // Tamil / Sinhala: try the page video (Tamil gets a dubbed audio track);
+    // fall back to the plain audio file.
+    final playedVideo = await _initVideo(
+      videoPath,
+      audioPath: widget.languageCode == 'ta' ? audioPath : null,
+    );
+    if (!playedVideo) {
+      await _playFile(audioPath);
+    }
   }
 
-  Future<void> _playChoiceAudio(int choiceIndex, String feedbackText) async {
-    final hasChoiceVideo = await _checkChoiceVideoExists(choiceIndex);
+  /// Plays the feedback for a selected choice. Returns `true` if a choice video
+  /// is now playing (so completion is handled by [_handleVideoCompleted]), or
+  /// `false` if it fell back to audio / TTS.
+  Future<bool> _playChoiceAudio(int choiceIndex, String feedbackText) async {
+    final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
+
     if (widget.languageCode == 'en') {
-      if (hasChoiceVideo) {
-        final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
-        await _initVideo(videoPath, ttsText: feedbackText);
-      } else {
-        await _playTts(feedbackText);
+      final playedVideo = await _initVideo(videoPath, ttsText: feedbackText);
+      if (playedVideo) {
+        if (mounted) setState(() => _showingChoiceVideo = true);
+        return true;
       }
-      return;
-    }
-    if (hasChoiceVideo) {
-      final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
-      final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
-      final String audioPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
-      await _initVideo(videoPath, audioPath: widget.languageCode == 'ta' ? audioPath : null);
-      return;
+      await _playTts(feedbackText);
+      return false;
     }
 
     final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
-    final String assetPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
-    await _playFile(assetPath);
+    final String audioPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
+    final playedVideo = await _initVideo(
+      videoPath,
+      audioPath: widget.languageCode == 'ta' ? audioPath : null,
+    );
+    if (playedVideo) {
+      if (mounted) setState(() => _showingChoiceVideo = true);
+      return true;
+    }
+    await _playFile(audioPath);
+    return false;
   }
 
   void _replayCurrentAudio() {
@@ -477,30 +476,19 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     if (!mounted) return;
 
-    bool assetExists = false;
+    // Media is remote on S3, so we can't consult the local asset manifest.
+    // Optimistically play; if the file isn't there the player throws and we
+    // stop showing playback.
+    setState(() {
+      _isUsingAudioPlayer = true;
+      _isPlayingAudio = true;
+      _audioDuration = null;
+      _audioProgress = 0.0;
+    });
     try {
-      final manifest = await AssetManifest.loadFromAssetBundle(DefaultAssetBundle.of(context));
-      assetExists = manifest.listAssets().contains('assets/$assetPath');
+      await _audioPlayer.play(AppAssets.audioSource(assetPath));
     } catch (e) {
-      debugPrint("Error checking asset manifest: $e");
-    }
-
-    if (assetExists) {
-      setState(() {
-        _isUsingAudioPlayer = true;
-        _isPlayingAudio = true;
-        _audioDuration = null;
-        _audioProgress = 0.0;
-      });
-      try {
-        await _audioPlayer.play(AssetSource(assetPath));
-      } catch (e) {
-        debugPrint("Error playing audio: $e");
-        setState(() {
-          _isPlayingAudio = false;
-        });
-      }
-    } else {
+      debugPrint("Error playing audio: $e");
       setState(() {
         _isUsingAudioPlayer = false;
         _isPlayingAudio = false;
@@ -714,8 +702,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                             children: [
                               SizedBox(
                                 height: 90,
-                                child: Image.asset(
-                                  'assets/images/baby_scratching_head.png',
+                                child: Image(image: AppAssets.image(
+                                  'assets/images/baby_scratching_head.png'),
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -768,8 +756,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                             children: [
                               SizedBox(
                                 height: 90,
-                                child: Image.asset(
-                                  'assets/images/baby_proud.png',
+                                child: Image(image: AppAssets.image(
+                                  'assets/images/baby_proud.png'),
                                   fit: BoxFit.contain,
                                 ),
                               ),
@@ -829,7 +817,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     }
     _cancelIdleTimer();
     final isCorrect = choice['isCorrect'] as bool? ?? false;
-    final choiceVideoExists = await _checkChoiceVideoExists(index);
     setState(() {
       _selectedChoiceIndex = index;
       _isCorrectChoice = isCorrect;
@@ -862,21 +849,18 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
       return;
     }
 
-    if (choiceVideoExists) {
-      setState(() {
-        _showingChoiceVideo = true;
-      });
-    }
-
-    await _playChoiceAudio(index, _feedbackText);
+    // We no longer know up front whether a choice video exists (media is remote
+    // on S3). _playChoiceAudio tries the video and reports whether it's playing;
+    // it sets _showingChoiceVideo itself on success.
+    final playingChoiceVideo = await _playChoiceAudio(index, _feedbackText);
 
     if (_isCorrectChoice == false) {
       _startIdleTimer();
     }
-    
-    // If no choice video is played, reset processing flag immediately.
-    // Otherwise, _handleVideoCompleted will handle it.
-    if (!choiceVideoExists || !mounted) {
+
+    // If no choice video is playing, reset the processing flag immediately.
+    // Otherwise, _handleVideoCompleted will handle it when the video ends.
+    if (!playingChoiceVideo || !mounted) {
       setState(() { _isProcessingChoice = false; });
     }
   }
@@ -952,7 +936,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
 
     // Image content
     Widget imageWidget = imagePath != null
-        ? Image.asset(imagePath, fit: BoxFit.contain)
+        ? Image(image: AppAssets.image(imagePath), fit: BoxFit.contain)
         : Text(label,
             style: const TextStyle(fontSize: 52), textAlign: TextAlign.center);
 
@@ -1091,11 +1075,15 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    final showAudioController = widget.languageCode == 'en' || _pageVideoExists || _pageAudioExists;
+    // Every storybook page is narrated (video, audio, or TTS), so the
+    // play/scrub control is always available.
+    const showAudioController = true;
 
 
-    // Animated Illustration
-    final showVideo = _pageVideoExists || _showingChoiceVideo;
+    // Animated Illustration — show the video region only when a controller is
+    // actually live (or we're loading a chosen-answer video).
+    final showVideo =
+        (_videoController != null && _isVideoInitialized) || _showingChoiceVideo;
     final illustrationContainer = Container(
       width: double.infinity,
       height: double.infinity,

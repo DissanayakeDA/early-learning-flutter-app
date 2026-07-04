@@ -4,6 +4,7 @@ import '../models/health_module.dart';
 import '../models/health_activity.dart';
 import 'activity_player_screen.dart';
 import '../../../core/localization/tr.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ModuleDetailScreen extends StatefulWidget {
   final HealthModule module;
@@ -370,8 +371,8 @@ class _ActivityCardState extends State<_ActivityCard>
                     if (coverImage != null) {
                       return ClipRRect(
                         borderRadius: BorderRadius.circular(24),
-                        child: Image.asset(
-                          coverImage,
+                        child: Image(image: AppAssets.image(
+                          coverImage),
                           fit: BoxFit.cover,
                         ),
                       );

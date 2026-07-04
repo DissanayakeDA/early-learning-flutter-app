@@ -6,6 +6,7 @@ import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/module_menu_screen.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/level_select_screen.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key, required this.level});
@@ -84,8 +85,8 @@ class _TopBar extends StatelessWidget {
 
           Hero(
             tag: 'mascot',
-            child: Image.asset(
-              ImgAssets.uiPandaWave,
+            child: Image(image: AppAssets.image(
+              ImgAssets.uiPandaWave),
               height: 58,
               fit: BoxFit.contain,
             ),
@@ -201,8 +202,8 @@ class _ModuleCard extends StatelessWidget {
                       padding: const EdgeInsets.all(8),
                       child: Hero(
                         tag: module.id,
-                        child: Image.asset(
-                          module.heroAsset,
+                        child: Image(image: AppAssets.image(
+                          module.heroAsset),
                           fit: BoxFit.contain,
                         ),
                       ),

@@ -13,6 +13,7 @@ import '../widgets/next_arrow_button.dart';
 import 'match_number_basket_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFFEF7B45);
 
@@ -386,8 +387,8 @@ class _InteractiveMangoState extends State<_InteractiveMango>
               amplitude: widget.isTapped ? 0 : 4,
               child: Stack(
                 children: [
-                  Image.asset(
-                    'assets/images/math-func/mango.png',
+                  Image(
+                    image: AppAssets.image('assets/images/math-func/mango.png'),
                     width: widget.size,
                     height: widget.size,
                     fit: BoxFit.contain,

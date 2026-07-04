@@ -713,17 +713,35 @@ class _VisualInsightsState extends State<_VisualInsights> {
             onChanged: (m) => setState(() => _mode = m),
           ),
           const SizedBox(height: 6),
-          Text(
-            switch (_mode) {
-              _ChartMode.bars => 'Completion by learning domain',
-              _ChartMode.donut => 'Overall activity outcomes',
-              _ChartMode.pie => 'Domains by progress level',
-            },
-            style: const TextStyle(
-              fontSize: 12.5,
-              fontWeight: FontWeight.w600,
-              color: _T.inkSoft,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  switch (_mode) {
+                    _ChartMode.bars => 'Completion by learning domain',
+                    _ChartMode.donut => 'Overall activity outcomes',
+                    _ChartMode.pie => 'Domains by progress level',
+                  },
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w600,
+                    color: _T.inkSoft,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Icon(Icons.touch_app_rounded,
+                  size: 13, color: _T.muted.withValues(alpha: 0.9)),
+              const SizedBox(width: 4),
+              Text(
+                'Tap to explore',
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: _T.muted.withValues(alpha: 0.9),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 14),
           AnimatedSwitcher(

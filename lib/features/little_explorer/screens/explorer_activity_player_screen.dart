@@ -14,6 +14,7 @@ import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'animal_exploration_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
 
@@ -346,7 +347,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset(widget.videoPath);
+    _controller = AppAssets.videoController(widget.videoPath);
     _initFuture = _controller.initialize().then((_) {
       _controller.addListener(_onUpdate);
       if (AppLanguageScope.code != 'si') {
@@ -375,7 +376,7 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
       ));
       final relativePath =
           path.startsWith('assets/') ? path.replaceFirst('assets/', '') : path;
-      await _voiceOverPlayer!.play(AssetSource(relativePath));
+      await _voiceOverPlayer!.play(AppAssets.audioSource(relativePath));
     } catch (_) {}
   }
 
@@ -716,7 +717,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
 
             final questionImage = q['questionImageAsset'] as String?;
             final questionImageWidget = questionImage != null
-                ? Image.asset(questionImage, width: 180, height: 180, fit: BoxFit.contain)
+                ? Image(image: AppAssets.image(questionImage), width: 180, height: 180, fit: BoxFit.contain)
                 : null;
             final replayBtn = _AudioReplayButton(
               color: widget.color,
@@ -907,7 +908,7 @@ class _QuizAnswerCard extends StatelessWidget {
               imageAsset != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(imageAsset!, width: 120, height: 120, fit: BoxFit.cover),
+                      child: Image(image: AppAssets.image(imageAsset!), width: 120, height: 120, fit: BoxFit.cover),
                     )
                   : Text(emoji, style: const TextStyle(fontSize: 56)),
               const SizedBox(height: 6),
@@ -977,7 +978,7 @@ class _QuizCompactAnswerButton extends StatelessWidget {
           if (imageAsset != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.asset(imageAsset!, width: 72, height: 72, fit: BoxFit.cover),
+              child: Image(image: AppAssets.image(imageAsset!), width: 72, height: 72, fit: BoxFit.cover),
             )
           else
             Text(emoji, style: const TextStyle(fontSize: 40)),
@@ -1287,8 +1288,8 @@ class _ExplorerMascotBarState extends State<_ExplorerMascotBar>
                 ],
               ),
               child: ClipOval(
-                child: Image.asset(
-                  'assets/images/math-func/bunny-smile.png',
+                child: Image(image: AppAssets.image(
+                  'assets/images/math-func/bunny-smile.png'),
                   width: 52,
                   height: 52,
                   fit: BoxFit.contain,
@@ -1484,7 +1485,7 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 240),
                           child: object['imageAsset'] != null
-                              ? Image.asset(object['imageAsset'], key: ValueKey(object['name']), width: 60, height: 60, fit: BoxFit.contain)
+                              ? Image(image: AppAssets.image(object['imageAsset']), key: ValueKey(object['name']), width: 60, height: 60, fit: BoxFit.contain)
                               : Text(
                                   object['emoji'] ?? '',
                                   key: ValueKey(object['name']),
@@ -1556,7 +1557,7 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   object['imageAsset'] != null
-                      ? Image.asset(object['imageAsset'], width: 90, height: 90, fit: BoxFit.contain)
+                      ? Image(image: AppAssets.image(object['imageAsset']), width: 90, height: 90, fit: BoxFit.contain)
                       : Text(object['emoji'] ?? '', style: const TextStyle(fontSize: 78)),
                   const SizedBox(height: 10),
                   Row(
@@ -1896,7 +1897,7 @@ class _SortingActivityState extends State<_SortingActivity> {
                 children: [
                   Flexible(
                     child: category['iconAsset'] != null
-                        ? Image.asset(category['iconAsset'], fit: BoxFit.contain)
+                        ? Image(image: AppAssets.image(category['iconAsset']), fit: BoxFit.contain)
                         : Text(category['icon'] ?? '', style: const TextStyle(fontSize: 50)),
                   ),
                   Padding(
@@ -2256,8 +2257,8 @@ class _ObservationJournalState extends State<_ObservationJournal> {
                 if (reflectionImage != null) ...[
                   ClipRRect(
                     borderRadius: BorderRadius.circular(20),
-                    child: Image.asset(
-                      reflectionImage,
+                    child: Image(
+                      image: AppAssets.image(reflectionImage),
                       width: 140,
                       height: 140,
                       fit: BoxFit.cover,
@@ -2335,8 +2336,8 @@ class _ObservationJournalState extends State<_ObservationJournal> {
           if (questionImage != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
-              child: Image.asset(
-                questionImage,
+              child: Image(
+                image: AppAssets.image(questionImage),
                 height: isLandscape ? 100 : 150,
                 width: double.infinity,
                 fit: BoxFit.cover,
@@ -2838,7 +2839,7 @@ class _SteamChallengeState extends State<_SteamChallenge> {
                         if (image != null)
                           ClipRRect(
                             borderRadius: BorderRadius.circular(14),
-                            child: Image.asset(image,
+                            child: Image(image: AppAssets.image(image),
                                 width: 64, height: 64, fit: BoxFit.cover),
                           ),
                         if (image != null) const SizedBox(width: 14),
@@ -2912,8 +2913,8 @@ class _SteamChallengeState extends State<_SteamChallenge> {
               Flexible(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: Image.asset(
-                    page.imageAsset!,
+                  child: Image(
+                    image: AppAssets.image(page.imageAsset!),
                     width: double.infinity,
                     fit: BoxFit.contain,
                   ),
@@ -2963,8 +2964,8 @@ class _SteamChallengeState extends State<_SteamChallenge> {
               Flexible(
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: Image.asset(
-                    page.imageAsset!,
+                  child: Image(
+                    image: AppAssets.image(page.imageAsset!),
                     width: 200,
                     height: 200,
                     fit: BoxFit.contain,
@@ -3176,8 +3177,8 @@ class _EcoMissionState extends State<_EcoMission> {
           if (promiseImageAsset != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
-              child: Image.asset(
-                promiseImageAsset,
+              child: Image(
+                image: AppAssets.image(promiseImageAsset),
                 width: 200,
                 height: 200,
                 fit: BoxFit.contain,
@@ -3297,7 +3298,7 @@ class _ObjectCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           item['imageAsset'] != null
-              ? Image.asset(item['imageAsset'], width: 170, height: 170, fit: BoxFit.contain)
+              ? Image(image: AppAssets.image(item['imageAsset']), width: 170, height: 170, fit: BoxFit.contain)
               : Text(item['emoji'] ?? '', style: const TextStyle(fontSize: 80)),
           const SizedBox(height: 4),
           Row(
@@ -3384,7 +3385,7 @@ class _PillChoice extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              Image.asset(imageAsset!, fit: BoxFit.cover),
+              Image(image: AppAssets.image(imageAsset!), fit: BoxFit.cover),
               Positioned(
                 left: 0,
                 right: 0,
@@ -3688,8 +3689,8 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
                             child: child,
                           );
                         },
-                        child: Image.asset(
-                          'assets/images/baby_proud.png',
+                        child: Image(
+                          image: AppAssets.image('assets/images/baby_proud.png'),
                           width: 130,
                           height: 130,
                           fit: BoxFit.contain,
@@ -3944,7 +3945,7 @@ class _ExplorerAudio {
     if (rel == null) return;
     try {
       await _player.stop();
-      await _player.play(AssetSource(rel));
+      await _player.play(AppAssets.audioSource(rel));
       if (waitForComplete) {
         await _awaitPlayback();
       }
@@ -4020,7 +4021,7 @@ class _ExplorerAudio {
       final relativePath = assetPath.startsWith('assets/')
           ? assetPath.replaceFirst('assets/', '')
           : assetPath;
-      await _player.play(AssetSource(relativePath));
+      await _player.play(AppAssets.audioSource(relativePath));
       if (waitForComplete) {
         await _awaitPlayback();
       }

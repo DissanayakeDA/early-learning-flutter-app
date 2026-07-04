@@ -7,6 +7,7 @@ import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../../widgets/auto_navigate_overlay.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class MemoryCard {
   final String emoji;
@@ -174,7 +175,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                     children: [
                       GestureDetector(
                         onTap: () => ThemeSounds.play('audio/themes/vesak_memory_prompt.mp3'),
-                        child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                             height: 65,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Text('🧚',

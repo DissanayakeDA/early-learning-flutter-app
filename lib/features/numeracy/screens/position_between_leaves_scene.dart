@@ -11,6 +11,7 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFFAB7EC6);
 
@@ -335,8 +336,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   Widget _buildLeafImage() {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Image.asset(
-        _leafPath,
+      child: Image(
+        image: AppAssets.image(_leafPath),
         width: 100,
         height: 100,
         fit: BoxFit.contain,
@@ -348,8 +349,8 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   }
 
   Widget _buildFlowerImage() {
-    return Image.asset(
-      _flowerPath,
+    return Image(image: AppAssets.image(
+      _flowerPath),
       width: 100,
       height: 100,
       fit: BoxFit.contain,

@@ -8,6 +8,7 @@ import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'dart:math';
+import '../../../../../core/assets/app_assets.dart';
 
 class VesakCountingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -34,7 +35,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
       await ThemeSounds.play(path);
       return;
     }
-      await _audioPlayer.play(AssetSource(path));
+      await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -139,9 +140,9 @@ class _VesakCountingGameState extends State<VesakCountingGame>
         themeColor: const Color(0xFFE85D04),
       ),
       body: Container(
-        decoration: const BoxDecoration(
+        decoration: BoxDecoration(
           image: DecorationImage(
-            image: AssetImage('assets/images/home_games/living_room_bg_new.png'),
+            image: AppAssets.image('assets/images/home_games/living_room_bg_new.png'),
             fit: BoxFit.cover,
           ),
         ),
@@ -211,7 +212,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                       children: [
                         GestureDetector(
                           onTap: () => _playAudio('audio/themes/vesak_counting_prompt.mp3'),
-                          child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                          child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                               height: 65,
                               fit: BoxFit.contain,
                               errorBuilder: (_, __, ___) => const Text('🧚',

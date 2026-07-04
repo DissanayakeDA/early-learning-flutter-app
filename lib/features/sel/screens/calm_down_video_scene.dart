@@ -5,6 +5,7 @@ import 'package:video_player/video_player.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/sel_completion.dart';
+import '../../../core/assets/app_assets.dart';
 
 class CalmDownVideoScene extends StatefulWidget {
   const CalmDownVideoScene({super.key});
@@ -38,7 +39,7 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene>
           : AppLanguageScope.code == 'ta'
               ? 'assets/images/math-func/videos/tamil/breathing.mp4'
               : 'assets/images/math-func/videos/breathing.mp4';
-      final controller = VideoPlayerController.asset(videoPath);
+      final controller = AppAssets.videoController(videoPath);
       controller.addListener(_videoListener);
       controller.initialize().then((_) {
         if (!mounted) return;

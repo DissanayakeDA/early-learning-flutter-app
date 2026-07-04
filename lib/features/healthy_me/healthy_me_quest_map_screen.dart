@@ -6,6 +6,7 @@ import 'models/health_module.dart';
 import 'screens/module_detail_screen.dart';
 import '../../core/localization/tr.dart';
 import '../good_habits/screens/good_habits_library_screen.dart';
+import '../../core/assets/app_assets.dart';
 class HealthyMeQuestMapScreen extends StatefulWidget {
   const HealthyMeQuestMapScreen({super.key});
 
@@ -417,8 +418,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
         children: [
           // Background Gradient
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/background/main_bg.jpg',
+            child: Image(image: AppAssets.image(
+              'assets/images/background/main_bg.jpg'),
               fit: BoxFit.cover,
             ),
           ),
@@ -494,8 +495,8 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                                 onTap: () => _onModuleTap(module),
                                 borderRadius: BorderRadius.circular(24),
                                 child: SizedBox.expand(
-                                  child: Image.asset(
-                                    'assets/icons/healthy_me/${module.id}.png',
+                                  child: Image(image: AppAssets.image(
+                                    'assets/icons/healthy_me/${module.id}.png'),
                                     fit: BoxFit.cover,
                                     // Make it slightly transparent if locked
                                     color: module.isLocked ? Colors.white.withValues(alpha: 0.3) : null,
@@ -781,8 +782,8 @@ class _HealthyBunnyBanner extends StatelessWidget {
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        Image.asset(
-                          'assets/images/animals_and_behaviors/bunny_happy_face.png',
+                        Image(image: AppAssets.image(
+                          'assets/images/animals_and_behaviors/bunny_happy_face.png'),
                           width: 68,
                           height: 68,
                           fit: BoxFit.contain,

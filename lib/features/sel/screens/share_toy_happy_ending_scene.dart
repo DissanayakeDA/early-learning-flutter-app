@@ -5,6 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import 'share_toy_video_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ShareToyHappyEndingScene extends StatefulWidget {
   const ShareToyHappyEndingScene({super.key, required this.attempt});
@@ -88,7 +89,7 @@ class _ShareToyHappyEndingSceneState extends State<ShareToyHappyEndingScene>
                   child: child,
                 );
               },
-              child: SvgPicture.asset(
+              child: AppAssets.svg(
                 'assets/images/math-func/scene3.svg',
                 fit: BoxFit.cover,
               ),

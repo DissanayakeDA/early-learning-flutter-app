@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../localization/localized_text.dart';
 import '../localization/theme_localizer.dart';
 import 'tts_helper.dart';
+import '../assets/app_assets.dart';
 
 class ThemeSounds {
   ThemeSounds._();
@@ -244,7 +245,7 @@ class ThemeSounds {
       }
 
       final resolvedPath = getLocalizedPath(path);
-      await _player.play(AssetSource(resolvedPath));
+      await _player.play(AppAssets.audioSource(resolvedPath));
     } catch (e) {
       debugPrint("ThemeSounds Error playing audio $path: $e");
     }

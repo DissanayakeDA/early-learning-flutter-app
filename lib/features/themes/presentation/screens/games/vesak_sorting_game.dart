@@ -7,6 +7,7 @@ import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class VesakSortingGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -29,7 +30,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await _audioPlayer.play(AssetSource(path));
+      await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -158,7 +159,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
                     children: [
                       GestureDetector(
                         onTap: () => _playAudio('audio/themes/vesak_sorting_prompt.mp3'),
-                        child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                             height: 65,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Text('🧚',

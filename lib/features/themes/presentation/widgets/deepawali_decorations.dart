@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import '../../../../core/assets/app_assets.dart';
 
 // ═══════════════════════════════════════════════════════════
 //  DIWALI SPARKLE (LIGHT PARTICLE) CLASS
@@ -413,8 +414,8 @@ class _DeepawaliInstructionCardState extends State<DeepawaliInstructionCard>
                     border: Border.all(color: const Color(0xFFFB5607), width: 1.5),
                   ),
                   clipBehavior: Clip.hardEdge,
-                  child: Image.asset(
-                    'assets/images/items_and_objects/fairy_guide.png',
+                  child: Image(image: AppAssets.image(
+                    'assets/images/items_and_objects/fairy_guide.png'),
                     height: 55,
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => const Center(

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import '../../../core/assets/app_assets.dart';
 
 class PhotoAnswerCard extends StatefulWidget {
   const PhotoAnswerCard({
@@ -109,9 +109,9 @@ class _PhotoAnswerCardState extends State<PhotoAnswerCard>
                             top: Radius.circular(19)),
                         child: hasImage
                             ? (widget.imageAsset!.endsWith('.svg')
-                                ? SvgPicture.asset(widget.imageAsset!,
+                                ? AppAssets.svg(widget.imageAsset!,
                                     fit: BoxFit.cover)
-                                : Image.asset(widget.imageAsset!,
+                                : Image(image: AppAssets.image(widget.imageAsset!),
                                     fit: BoxFit.cover,
                                     errorBuilder: (_, __, ___) =>
                                         const Icon(Icons.image, size: 60)))
@@ -160,9 +160,9 @@ class _PhotoAnswerCardState extends State<PhotoAnswerCard>
                   borderRadius: BorderRadius.circular(19),
                   child: hasImage
                       ? (widget.imageAsset!.endsWith('.svg')
-                          ? SvgPicture.asset(widget.imageAsset!,
+                          ? AppAssets.svg(widget.imageAsset!,
                               fit: BoxFit.cover)
-                          : Image.asset(widget.imageAsset!,
+                          : Image(image: AppAssets.image(widget.imageAsset!),
                               fit: BoxFit.cover,
                               errorBuilder: (_, __, ___) =>
                                   const Icon(Icons.image, size: 60)))

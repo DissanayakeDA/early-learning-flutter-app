@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import '../../../../core/assets/app_assets.dart';
 
 /// Full-screen decorative background used across the auth screens.
 ///
@@ -20,7 +20,7 @@ class AuthBackground extends StatelessWidget {
       children: [
         // Fallback colour shows instantly while the (large) SVG decodes.
         const ColoredBox(color: Color(0xFFFFF3D6)),
-        SvgPicture.asset(
+        AppAssets.svg(
           _asset,
           fit: BoxFit.cover,
           alignment: Alignment.center,

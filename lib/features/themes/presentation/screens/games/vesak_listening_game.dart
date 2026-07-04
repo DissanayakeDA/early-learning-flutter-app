@@ -6,6 +6,7 @@ import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class SoundQuestion {
   final String textToSpeak;
@@ -40,7 +41,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
-      await _audioPlayer.play(AssetSource(path));
+      await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -207,7 +208,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
                     children: [
                       GestureDetector(
                         onTap: () => _playAudio('audio/themes/vesak_listening_prompt.mp3'),
-                        child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                             height: 65,
                             fit: BoxFit.contain,
                             errorBuilder: (_, __, ___) => const Text('🧚',

@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../../core/utils/english_tts.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Plays voice-over clips ("dubs") for the numeracy activities.
 ///
@@ -79,7 +80,7 @@ class MathDub {
     try {
       await _player.stop();
       try { await EnglishTts.stop(); } catch (_) {}
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
     } catch (_) {}
   }
 
@@ -87,7 +88,7 @@ class MathDub {
   static Future<void> _playSkip(String fileName, {int ms = 500}) async {
     try {
       await _player.stop();
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
       await _player.seek(Duration(milliseconds: ms));
     } catch (_) {}
   }
@@ -95,7 +96,7 @@ class MathDub {
   static Future<void> _playTamil(String fileName) async {
     try {
       await _player.stop();
-      await _player.play(AssetSource('images/math-func/audio-tamil/activities/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio-tamil/activities/$fileName'));
     } catch (e) {
       debugPrint('MathDub: Tamil audio failed for $fileName: $e');
     }
@@ -105,7 +106,7 @@ class MathDub {
     try {
       await _player.stop();
       final done = _player.onPlayerComplete.first;
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
       await done;
     } catch (_) {}
   }
@@ -114,7 +115,7 @@ class MathDub {
     try {
       await _player.stop();
       final done = _player.onPlayerComplete.first;
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
       await _player.seek(Duration(milliseconds: ms));
       await done;
     } catch (_) {}

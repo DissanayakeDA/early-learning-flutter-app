@@ -10,6 +10,7 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFF4DB6AC);
 
@@ -361,7 +362,7 @@ class _SceneObjectTile extends StatelessWidget {
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
             children: [
-              Image.asset(asset,
+              Image(image: AppAssets.image(asset),
                   width: size, height: size, fit: BoxFit.contain),
               if (showHint)
                 Positioned(

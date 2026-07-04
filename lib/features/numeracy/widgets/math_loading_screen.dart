@@ -1,10 +1,8 @@
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../../core/localization/localized_text.dart';
-import 'math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const _kLoadingMessage = LocalizedText(
   'සූදානම් වෙමින්... 🎈',
@@ -54,7 +52,7 @@ class _MathLoadingScreenState extends State<MathLoadingScreen>
     return Scaffold(
       backgroundColor: Colors.white,
       body: Center(
-        child: Lottie.asset(
+        child: AppAssets.lottie(
           'assets/images/math-func/basic/loading.json',
           height: 120,
         ),

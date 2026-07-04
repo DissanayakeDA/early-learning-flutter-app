@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'game_motion.dart';
+import '../../../core/assets/app_assets.dart';
 
 class BiscuitPlate extends StatefulWidget {
   final int biscuitCount;
@@ -117,8 +118,8 @@ class _BiscuitPlateState extends State<BiscuitPlate>
                       ],
                     ),
                     child: Center(
-                      child: Image.asset(
-                        'assets/images/math-func/${widget.biscuitCount}biscuits.jpg',
+                      child: Image(image: AppAssets.image(
+                        'assets/images/math-func/${widget.biscuitCount}biscuits.jpg'),
                         width: 120,
                         height: 120,
                         fit: BoxFit.contain,

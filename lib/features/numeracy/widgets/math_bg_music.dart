@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'math_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Singleton background music player, started once at app launch (see
 /// `main.dart`) so it plays behind every screen in the app, not just the
@@ -19,7 +20,7 @@ class MathBgMusic {
     if (_playing) return;
     try {
       await _player.setVolume(0.15);
-      await _player.play(AssetSource('images/math-func/audio/bg-song.mpeg'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/bg-song.mpeg'));
       _playing = true;
       MathDub.isSpeaking.addListener(_onSpeakChanged);
     } catch (_) {}

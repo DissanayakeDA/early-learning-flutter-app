@@ -7,6 +7,7 @@ import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
 import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 class _ShadowItem {
   final String emoji;
@@ -54,7 +55,7 @@ class _ShadowMissionWidgetState extends ConsumerState<ShadowMissionWidget>
     _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
     Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) _sfxPlayer.play(AssetSource(_audioPromptPath));
+      if (mounted) _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath));
     });
   }
 
@@ -125,14 +126,14 @@ class _ShadowMissionWidgetState extends ConsumerState<ShadowMissionWidget>
     setState(() {
       _matched[emoji] = true;
     });
-    _sfxPlayer.play(AssetSource('audio/pop.mp3'));
+    _sfxPlayer.play(AppAssets.audioSource('audio/pop.mp3'));
 
     final matchedCount = _matched.values.where((v) => v).length;
     widget.onProgress(matchedCount / _items.length);
 
     if (_matched.values.every((v) => v)) {
       _successCtrl.forward();
-      _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+      _sfxPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (!mounted) return;
         showDialog(
@@ -214,7 +215,7 @@ class _ShadowMissionWidgetState extends ConsumerState<ShadowMissionWidget>
           MissionInstructionCard(
             themeId: widget.mission.themeId,
             text: _instructionText,
-            onPlayAudio: () => _sfxPlayer.play(AssetSource(_audioPromptPath)),
+            onPlayAudio: () => _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath)),
           ),
 
           if (isCompleted)
@@ -264,7 +265,7 @@ class _ShadowMissionWidgetState extends ConsumerState<ShadowMissionWidget>
                             return Draggable<String>(
                               data: item.emoji,
                               onDraggableCanceled: (_, __) =>
-                                  _sfxPlayer.play(AssetSource('audio/wrong.mp3')),
+                                  _sfxPlayer.play(AppAssets.audioSource('audio/wrong.mp3')),
                               feedback: Material(
                                 color: Colors.transparent,
                                 child: Text(item.emoji, style: const TextStyle(fontSize: 80)),

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lottie/lottie.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
@@ -9,6 +8,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ShareToyVideoScene extends StatefulWidget {
   const ShareToyVideoScene({super.key});
@@ -43,7 +43,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
     // while the device is still in portrait.
     SystemChrome.setPreferredOrientations(_landscape).then((_) {
       if (!mounted) return;
-      final controller = VideoPlayerController.asset('assets/images/math-func/feelings.mp4');
+      final controller = AppAssets.videoController('assets/images/math-func/feelings.mp4');
       controller.addListener(_videoListener);
       controller.initialize().then((_) { if (!mounted) return; setState(() {}); controller.play(); });
       setState(() => _controller = controller);
@@ -157,7 +157,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
           top: 0,
           bottom: 0,
           child: Center(
-            child: GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+            child: GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
           ),
         ),
         SafeArea(

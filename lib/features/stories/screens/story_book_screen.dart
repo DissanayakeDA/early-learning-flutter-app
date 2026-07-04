@@ -15,6 +15,7 @@ import '../../../core/utils/english_tts.dart';
 import '../../../core/utils/tamil_tts.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../models/story_model.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Languages with translated record-instructions / question-intro / vocab
 /// videos available under assets/videos/stories/.
@@ -459,8 +460,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         fit: StackFit.expand,
         children: [
           // ── Cute illustrated background ─────────────────────────
-          Image.asset(
-            'assets/images/background/bg_01.jpg',
+          Image(image: AppAssets.image(
+            'assets/images/background/bg_01.jpg'),
             fit: BoxFit.cover,
           ),
           Padding(
@@ -949,8 +950,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         children: [
           // ── Full-screen cover illustration ─────────────────────
           story.coverImagePath != null
-              ? Image.asset(
-                  story.coverImagePath!,
+              ? Image(
+                  image: AppAssets.image(story.coverImagePath!),
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => _storyPlaceholder(),
                 )
@@ -1058,8 +1059,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         children: [
           // ── Full-width story illustration ──────────────────────
           sp.imagePath != null
-              ? Image.asset(
-                  sp.imagePath!,
+              ? Image(image: AppAssets.image(
+                  sp.imagePath!),
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) => _storyPlaceholder(),
                 )
@@ -1432,8 +1433,8 @@ class _ImagePage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (imagePath != null)
-            Image.asset(
-              imagePath!,
+            Image(image: AppAssets.image(
+              imagePath!),
               fit: BoxFit.cover,
               errorBuilder: (_, __, ___) => _placeholder(),
             )
@@ -1739,8 +1740,8 @@ class _VocabWordSpread extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/images/background/bg_01.jpg',
+        Image(image: AppAssets.image(
+          'assets/images/background/bg_01.jpg'),
           fit: BoxFit.cover,
         ),
         Container(color: Colors.white.withValues(alpha: 0.55)),
@@ -1818,8 +1819,8 @@ class _VocabImageCard extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(20, 30, 20, 20),
           child: Center(
             child: word.imagePath != null
-                ? Image.asset(
-                    word.imagePath!,
+                ? Image(image: AppAssets.image(
+                    word.imagePath!),
                     fit: BoxFit.contain,
                     errorBuilder: (_, __, ___) => _placeholder(),
                   )
@@ -1837,8 +1838,8 @@ class _VocabImageCard extends StatelessWidget {
         Positioned(
           top: -16,
           left: -8,
-          child: Image.asset(
-            'assets/images/animals_and_behaviors/bunny_happy_face.png',
+          child: Image(image: AppAssets.image(
+            'assets/images/animals_and_behaviors/bunny_happy_face.png'),
             width: 52,
             height: 52,
             errorBuilder: (_, __, ___) => const SizedBox.shrink(),
@@ -2411,7 +2412,7 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset('assets/images/background/bg_01.jpg', fit: BoxFit.cover),
+        Image(image: AppAssets.image('assets/images/background/bg_01.jpg'), fit: BoxFit.cover),
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -2448,8 +2449,8 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
                     child: child,
                   );
                 },
-                child: Image.asset(
-                  'assets/images/animals_and_behaviors/bunny_happy_face.png',
+                child: Image(image: AppAssets.image(
+                  'assets/images/animals_and_behaviors/bunny_happy_face.png'),
                   width: 110,
                   height: 110,
                   errorBuilder: (_, __, ___) => const Text('🐰',
@@ -2584,7 +2585,7 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset(widget.videoPath)
+    _controller = AppAssets.videoController(widget.videoPath)
       ..initialize().then((_) {
         if (!mounted) return;
         setState(() {});
@@ -2618,7 +2619,7 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset('assets/images/background/bg_01.jpg', fit: BoxFit.cover),
+        Image(image: AppAssets.image('assets/images/background/bg_01.jpg'), fit: BoxFit.cover),
         Container(
           decoration: BoxDecoration(
             gradient: LinearGradient(
@@ -2829,8 +2830,8 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
         Positioned(
           top: -20,
           right: 8,
-          child: Image.asset(
-            'assets/images/animals_and_behaviors/bunny_happy_face.png',
+          child: Image(image: AppAssets.image(
+            'assets/images/animals_and_behaviors/bunny_happy_face.png'),
             width: 48,
             height: 48,
             errorBuilder: (_, __, ___) => const Text('🐰',
@@ -2863,7 +2864,7 @@ class _ParentActivitySpread extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset('assets/images/background/bg_01.jpg', fit: BoxFit.cover),
+        Image(image: AppAssets.image('assets/images/background/bg_01.jpg'), fit: BoxFit.cover),
         Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
@@ -3043,7 +3044,7 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset(widget.videoPath)
+    _controller = AppAssets.videoController(widget.videoPath)
       ..initialize().then((_) {
         if (!mounted) return;
         setState(() {});
@@ -3192,7 +3193,7 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.asset(widget.videoPath)
+    _controller = AppAssets.videoController(widget.videoPath)
       ..initialize().then((_) {
         if (!mounted) return;
         setState(() {});

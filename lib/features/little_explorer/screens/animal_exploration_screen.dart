@@ -5,6 +5,7 @@ import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
+import '../../../core/assets/app_assets.dart';
 
 String _toAssetSource(String path) {
   if (path.startsWith('assets/')) return path.substring(7);
@@ -100,7 +101,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     final videoPath = widget.data['videoPath'] as String?;
     if (videoPath == null) return;
 
-    _videoController = VideoPlayerController.asset(videoPath);
+    _videoController = AppAssets.videoController(videoPath);
     await _videoController!.initialize();
     await _videoController!.setLooping(true);
     await _videoController!.setVolume(0.15);
@@ -185,7 +186,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
       });
 
       await _audioPlayer.setVolume(1.0);
-      await _audioPlayer.play(AssetSource(_toAssetSource(path)));
+      await _audioPlayer.play(AppAssets.audioSource(_toAssetSource(path)));
 
       posSub = _audioPlayer.onPositionChanged.listen((pos) {
         if (totalDuration != null) {
@@ -205,7 +206,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
         if (!completer.isCompleted) completer.complete();
       });
       await _audioPlayer.setVolume(1.0);
-      await _audioPlayer.play(AssetSource(_toAssetSource(path)));
+      await _audioPlayer.play(AppAssets.audioSource(_toAssetSource(path)));
       await completer.future;
     }
 
@@ -216,7 +217,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
   void _playSfx(String assetPath) {
     try {
       _sfxPlayer.stop();
-      _sfxPlayer.play(AssetSource(assetPath));
+      _sfxPlayer.play(AppAssets.audioSource(assetPath));
     } catch (_) {}
   }
 

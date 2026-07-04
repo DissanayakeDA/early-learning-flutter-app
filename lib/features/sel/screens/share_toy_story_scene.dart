@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
@@ -10,6 +8,7 @@ import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_dub.dart';
 import 'kavi_choice_question_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ShareToyStoryScene extends StatefulWidget {
   const ShareToyStoryScene({super.key});
@@ -187,7 +186,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
             duration: const Duration(milliseconds: 2500),
             curve: Curves.easeInOut,
             builder: (context, scale, child) => Transform.scale(scale: scale, alignment: const Alignment(0.6, 0.0), child: child),
-            child: SvgPicture.asset('assets/images/math-func/scene1.svg', fit: BoxFit.cover),
+            child: AppAssets.svg('assets/images/math-func/scene1.svg', fit: BoxFit.cover),
           ),
         ),
         AnimatedOpacity(
@@ -205,7 +204,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
               if (_phase == 3) GestureDetector(
                 onTap: _replayQuizVoice,
                 child: SizedBox(width: 68, height: 68, child: _quizSpeaking
-                    ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain)
+                    ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain)
                     : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22))),
               ),
               AnimatedOpacity(
@@ -221,7 +220,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
               child: AnimatedOpacity(
                 opacity: _phase >= 2 ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 500),
-                child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)), clipBehavior: Clip.antiAlias, child: SvgPicture.asset('assets/images/math-func/question1.svg', fit: BoxFit.cover)))),
+                child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)), clipBehavior: Clip.antiAlias, child: AppAssets.svg('assets/images/math-func/question1.svg', fit: BoxFit.cover)))),
               ),
             ),
             const SizedBox(height: 16),

@@ -8,6 +8,7 @@ import 'package:early_learning_flutter_app/features/pre_reading/presentation/wid
 import 'package:early_learning_flutter_app/features/fine_motor/data/repositories/progress_repository.dart' as fine_repo;
 import 'package:early_learning_flutter_app/features/fine_motor/domain/entities/enums.dart' as fine_enums;
 import 'package:early_learning_flutter_app/features/fine_motor/presentation/screens/age_level_screen.dart' as fine_age;
+import '../../../../core/assets/app_assets.dart';
 
 class PartSelectionScreen extends StatelessWidget {
   const PartSelectionScreen({super.key});
@@ -110,7 +111,7 @@ class _PartCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Image.asset(image, width: 96, height: 96, fit: BoxFit.contain),
+            Image(image: AppAssets.image(image), width: 96, height: 96, fit: BoxFit.contain),
             const SizedBox(width: 16),
             Expanded(
               child: Column(

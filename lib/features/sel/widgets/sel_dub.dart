@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../../core/utils/english_tts.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Plays voice-over clips ("dubs") for the feelings (SEL) activities.
 ///
@@ -31,7 +32,7 @@ class SelDub {
       await _player.stop();
       try { await EnglishTts.stop(); } catch (_) {}
       isSpeaking.value = true;
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
       _player.onPlayerComplete.first.then((_) => isSpeaking.value = false);
     } catch (_) {}
   }
@@ -40,7 +41,7 @@ class SelDub {
     try {
       await _player.stop();
       isSpeaking.value = true;
-      await _player.play(AssetSource('images/math-func/audio-tamil/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio-tamil/$fileName'));
       _player.onPlayerComplete.first.then((_) => isSpeaking.value = false);
     } catch (_) {}
   }
@@ -50,7 +51,7 @@ class SelDub {
       await _player.stop();
       isSpeaking.value = true;
       final done = _player.onPlayerComplete.first;
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
       await done;
       isSpeaking.value = false;
     } catch (_) {}
@@ -61,7 +62,7 @@ class SelDub {
       await _player.stop();
       isSpeaking.value = true;
       final done = _player.onPlayerComplete.first;
-      await _player.play(AssetSource('images/math-func/audio-tamil/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio-tamil/$fileName'));
       await done;
       isSpeaking.value = false;
     } catch (_) {}
@@ -95,7 +96,7 @@ class SelDub {
     try {
       await _player.stop();
       isSpeaking.value = true;
-      await _player.play(AssetSource('images/math-func/audio/$fileName'));
+      await _player.play(AppAssets.audioSource('images/math-func/audio/$fileName'));
       await _player.seek(from);
       _player.onPlayerComplete.first.then((_) => isSpeaking.value = false);
     } catch (_) {}

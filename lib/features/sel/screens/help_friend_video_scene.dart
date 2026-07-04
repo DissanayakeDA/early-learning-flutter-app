@@ -2,7 +2,6 @@ import 'dart:ui';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:lottie/lottie.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
@@ -11,6 +10,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class HelpFriendVideoScene extends StatefulWidget {
   const HelpFriendVideoScene({super.key});
@@ -46,7 +46,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
     SystemChrome.setPreferredOrientations(_landscape).then((_) {
       if (!mounted) return;
       final videoPath = _isEnglish ? 'assets/images/math-func/videos/englsih/help.mp4' : _isTamil ? 'assets/images/math-func/videos/tamil/help.mp4' : 'assets/images/math-func/videos/help.mp4';
-      final controller = VideoPlayerController.asset(videoPath);
+      final controller = AppAssets.videoController(videoPath);
       controller.addListener(_videoListener);
       controller.initialize().then((_) { if (!mounted) return; setState(() {}); controller.play(); });
       setState(() => _controller = controller);
@@ -210,7 +210,7 @@ class _HelpFriendVideoSceneState extends State<HelpFriendVideoScene> with Ticker
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+                GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
                 if (!_isTamil) ...[
                   const SizedBox(height: 16),
                   GestureDetector(onTap: () async { if (_isEnglish) { await _voiceAnswersEnglish(); } else { await _voiceAnswersSinhala(); } }, child: Container(width: 56, height: 56, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple))),

@@ -18,6 +18,7 @@ import '../../../teacher/teacher_dashboard_screen.dart';
 import 'portfolio_screen.dart';
 import 'fine_motor_progress_screen.dart';
 import '../widgets/app_background.dart';
+import '../../../../core/assets/app_assets.dart';
 
 /// Main dashboard after language + age level selection.
 /// Only the activities that match the selected age level are shown.
@@ -102,8 +103,8 @@ class _TopBar extends StatelessWidget {
             onTap: () => Navigator.of(context).pop(),
           ),
           const SizedBox(width: 8),
-          Image.asset(
-            Assets.pandaWave,
+          Image(image: AppAssets.image(
+            Assets.pandaWave),
             height: 56,
           ),
           const SizedBox(width: 8),
@@ -356,8 +357,8 @@ class _ModuleCard extends StatelessWidget {
                 color: color.withOpacity(0.16),
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: Image.asset(
-                    module.heroAsset,
+                  child: Image(image: AppAssets.image(
+                    module.heroAsset),
                     fit: BoxFit.contain,
                   ),
                 ),

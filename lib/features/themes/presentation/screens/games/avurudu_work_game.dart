@@ -8,6 +8,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_completion_screen.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 // 🔗 Matching Game (යා කරන්න) — Match Left New Year Items to Right Destinations
 class AvuruduWorkGame extends StatefulWidget {
@@ -37,7 +38,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       final actualPath = resolvedPath == 'audio/themes/avurudu_work_wrong.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
-      await _audioPlayer.play(AssetSource(actualPath));
+      await _audioPlayer.play(AppAssets.audioSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -574,7 +575,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                               }
                             },
 
-                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',

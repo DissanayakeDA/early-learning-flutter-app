@@ -9,6 +9,7 @@ import '../../../../core/models/mission_model.dart';
 import '../../../missions/screens/mission_screen.dart';
 import '../widgets/theme_header_bar.dart';
 import '../../../../core/localization/tr.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class ThemeListScreen extends StatelessWidget {
   const ThemeListScreen({super.key});
@@ -20,8 +21,8 @@ class ThemeListScreen extends StatelessWidget {
         children: [
           // Elegant gradient background
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/background/main_bg.jpg',
+            child: Image(image: AppAssets.image(
+              'assets/images/background/main_bg.jpg'),
               fit: BoxFit.cover,
             ),
           ),
@@ -211,8 +212,8 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image.asset(
-                        widget.module.icon,
+                      Image(image: AppAssets.image(
+                        widget.module.icon),
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return Container(

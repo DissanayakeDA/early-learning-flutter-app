@@ -9,6 +9,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class AvuruduDawnGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -42,7 +43,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
       return;
     }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
-      await _audioPlayer.play(AssetSource(resolvedPath));
+      await _audioPlayer.play(AppAssets.audioSource(resolvedPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -469,8 +470,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                   _playAudio('audio/themes/avurudu_dawn_wood_placed.mp3');
                                 }
                               },
-                              child: Image.asset(
-                                  'assets/images/items_and_objects/fairy_guide.png',
+                              child: Image(image: AppAssets.image(
+                                  'assets/images/items_and_objects/fairy_guide.png'),
                                   height: 65,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',

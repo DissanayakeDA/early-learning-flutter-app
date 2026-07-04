@@ -26,6 +26,7 @@ import 'adventure_menu_screen.dart';
 import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 import '../../core/utils/title_audio.dart';
+import '../../core/assets/app_assets.dart';
 
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
@@ -190,8 +191,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
         fit: StackFit.expand,
         children: [
           // ── Illustrated background ──────────────────────────────────────
-       Image.asset(
-  'assets/images/background/main_bg.jpg',
+       Image(image: AppAssets.image(
+  'assets/images/background/main_bg.jpg'),
   fit: BoxFit.cover,
   alignment: Alignment.topCenter,
 ),
@@ -859,8 +860,8 @@ class _ActivityTileState extends State<_ActivityTile>
                   child: widget.imageAsset != null
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(18),
-                          child: Image.asset(
-                            widget.imageAsset!,
+                          child: Image(image: AppAssets.image(
+                            widget.imageAsset!),
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: double.infinity,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/sort_item.dart';
 import 'game_motion.dart';
+import '../../../core/assets/app_assets.dart';
 
 class SortingBasket extends StatefulWidget {
   const SortingBasket({
@@ -86,8 +87,8 @@ class _SortingBasketState extends State<SortingBasket>
                       clipBehavior: Clip.none,
                       children: [
                         // The basket image
-                        Image.asset(
-                          widget.imageAsset,
+                        Image(image: AppAssets.image(
+                          widget.imageAsset),
                           width: 130,
                           height: 110,
                           fit: BoxFit.contain,
@@ -119,8 +120,8 @@ class _SortingBasketState extends State<SortingBasket>
                                   angle: (i % 2 == 0)
                                       ? -0.15
                                       : 0.2, // slight rotation
-                                  child: Image.asset(
-                                    item.imagePath,
+                                  child: Image(image: AppAssets.image(
+                                    item.imagePath),
                                     width: 40,
                                     height: 40,
                                     fit: BoxFit.contain,

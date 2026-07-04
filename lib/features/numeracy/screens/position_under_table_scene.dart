@@ -12,6 +12,7 @@ import '../widgets/tap_hint_arrow.dart';
 import 'position_between_leaves_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFFAB7EC6);
 
@@ -204,8 +205,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
                                     // The Table
-                                    Image.asset(
-                                      'assets/images/math-func/table.jpg',
+                                    Image(image: AppAssets.image(
+                                      'assets/images/math-func/table.jpg'),
                                       width: 220,
                                       height: 110,
                                       fit: BoxFit.contain,
@@ -318,8 +319,8 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
   }
 
   Widget _buildCatImage() {
-    return Image.asset(
-      _catPath,
+    return Image(image: AppAssets.image(
+      _catPath),
       width: 100,
       height: 100,
       fit: BoxFit.contain,

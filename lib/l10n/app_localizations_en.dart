@@ -54,6 +54,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get confirmLogout => 'Yes, log out';
 
   @override
+  String get deleteAccount => 'Delete account';
+
+  @override
+  String get deleteAccountConfirmTitle => 'Delete account?';
+
+  @override
+  String get deleteAccountConfirmBody =>
+      'This permanently deletes your account along with all of your children\'s profiles and progress. This cannot be undone. Enter your password to confirm.';
+
+  @override
+  String get deleteAccountPasswordHint => 'Your password';
+
+  @override
+  String get deleteAccountPasswordRequired => 'Please enter your password.';
+
+  @override
+  String get confirmDeleteAccount => 'Delete forever';
+
+  @override
+  String get deleteAccountSuccess => 'Your account has been deleted.';
+
+  @override
   String get goodHabitsTitle => 'Good Habits';
 
   @override

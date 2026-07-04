@@ -7,6 +7,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 // 🌱 Plant Game (පැල සිටුවීම) — Redesigned 4-stage game
 class AvuruduPlantGame extends StatefulWidget {
@@ -40,7 +41,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
         await ThemeSounds.play(path, text: _speechText);
         return;
       }
-      await _audioPlayer.play(AssetSource(path));
+      await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -410,7 +411,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                                 _playAudio('audio/themes/avurudu_plant_choose_tool.mp3');
                               }
                             },
-                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',
@@ -752,7 +753,7 @@ _speechText,
         ),
         alignment: Alignment.center,
         child: item.containsKey('image')
-            ? Image.asset(item['image'] as String,
+            ? Image(image: AppAssets.image(item['image'] as String),
                 width: size.width * 0.14, fit: BoxFit.contain)
             : Text(
                 item['emoji'] as String,

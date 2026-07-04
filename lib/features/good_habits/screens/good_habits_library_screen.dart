@@ -6,6 +6,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
 import '../models/good_habit_model.dart';
 import 'good_habit_player_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Cute, colorful grid of short "good habit" video lessons for ages 2-5.
 class GoodHabitsLibraryScreen extends StatelessWidget {
@@ -18,8 +19,8 @@ class GoodHabitsLibraryScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/background/bg_01.jpg',
+          Image(image: AppAssets.image(
+            'assets/images/background/bg_01.jpg'),
             fit: BoxFit.cover,
           ),
           Container(color: Colors.white.withValues(alpha: 0.45)),
@@ -161,7 +162,7 @@ class _HabitCardState extends State<_HabitCard> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_controller == null) {
-      _controller = VideoPlayerController.asset(widget.habit.videoPath.of(context))
+      _controller = AppAssets.videoController(widget.habit.videoPath.of(context))
         ..initialize().then((_) {
           if (mounted) {
             setState(() {

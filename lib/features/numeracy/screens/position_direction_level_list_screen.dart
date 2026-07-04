@@ -4,6 +4,7 @@ import '../widgets/game_background.dart';
 
 import '../widgets/level_card.dart';
 import 'position_under_table_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class PositionDirectionLevelListScreen extends StatelessWidget {
   const PositionDirectionLevelListScreen({super.key});
@@ -35,8 +36,8 @@ class PositionDirectionLevelListScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // Background Image
-          Image.asset(
-            'assets/images/math-func/picnic-background.svg', // Or .jpg
+          Image(image: AppAssets.image(
+            'assets/images/math-func/picnic-background.svg'), // Or .jpg
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
               'assets/images/math-func/list-background.svg',

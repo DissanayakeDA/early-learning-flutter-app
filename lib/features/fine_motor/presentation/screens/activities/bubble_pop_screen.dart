@@ -9,6 +9,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../activity_launcher.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 /// Finger Gym — "Pop the bubbles / feed the fish / pick the seeds".
 /// Tap accuracy & finger isolation. No timer, no failure: the child pops
@@ -109,7 +110,7 @@ class _BubblePopScreenState extends State<BubblePopScreen>
   try {
     await _popSoundPlayer.stop();
     await _popSoundPlayer.play(
-      AssetSource('audio/pop.wav'),
+      AppAssets.audioSource('audio/pop.wav'),
       volume: 1.0,
     );
   } catch (e) {
@@ -187,7 +188,7 @@ class _BubblePopScreenState extends State<BubblePopScreen>
                                 ),
                               ),
                               padding: const EdgeInsets.all(8),
-                              child: Image.asset(b.sprite),
+                              child: Image(image: AppAssets.image(b.sprite)),
                             ),
                           ),
                         ),

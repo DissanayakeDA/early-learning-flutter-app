@@ -12,6 +12,7 @@ import '../widgets/tap_hint_arrow.dart';
 import 'pattern_create_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFF7B68AE);
 
@@ -247,8 +248,8 @@ class _PatternFixSceneState extends State<PatternFixScene>
   Widget _buildPatternItem(String assetPath) {
     return FittedBox(
       fit: BoxFit.scaleDown,
-      child: Image.asset(
-        assetPath,
+      child: Image(
+        image: AppAssets.image(assetPath),
         width: 50,
         height: 50,
         fit: BoxFit.contain,
@@ -312,8 +313,8 @@ class _PatternFixSceneState extends State<PatternFixScene>
   }
 
   Widget _buildDraggableOption(String assetPath, {Key? key}) {
-    final image = Image.asset(
-      assetPath,
+    final image = Image(
+      image: AppAssets.image(assetPath),
       width: 70,
       height: 70,
       fit: BoxFit.contain,

@@ -219,6 +219,7 @@ import 'package:early_learning_flutter_app/features/pre_reading/data/repositorie
 import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/home_meadow_screen.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -395,8 +396,8 @@ class _LevelCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Image.asset(
-              image,
+            Image(
+              image: AppAssets.image(image),
               width: 92,
               height: 92,
               fit: BoxFit.contain,

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
@@ -7,6 +6,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import 'kavi_choice_question_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class AmaliFeelingQuestionScene extends StatefulWidget {
   const AmaliFeelingQuestionScene({super.key, required this.attempt});
@@ -106,7 +106,7 @@ class _AmaliFeelingQuestionSceneState extends State<AmaliFeelingQuestionScene>
                           // No border, no background shadow needed as requested
                         ),
                         clipBehavior: Clip.antiAlias,
-                        child: SvgPicture.asset(
+                        child: AppAssets.svg(
                           'assets/images/math-func/question1.svg',
                           fit: BoxFit.cover,
                         ),
