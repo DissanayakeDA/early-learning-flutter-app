@@ -7,7 +7,6 @@ class HealthModule {
   final String icon; // Emoji character or asset icon path
   final String description;
   final List<HealthActivity> activities;
-  final bool isLocked;
 
   HealthModule({
     required this.id,
@@ -16,7 +15,6 @@ class HealthModule {
     required this.icon,
     required this.description,
     required this.activities,
-    this.isLocked = false,
   });
 
   double get progress {

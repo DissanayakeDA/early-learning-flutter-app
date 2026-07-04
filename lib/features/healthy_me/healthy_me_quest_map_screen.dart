@@ -1,6 +1,6 @@
-import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'data/healthy_me_data.dart';
 import 'models/health_module.dart';
 import 'screens/module_detail_screen.dart';
@@ -15,36 +15,56 @@ class HealthyMeQuestMapScreen extends StatefulWidget {
       _HealthyMeQuestMapScreenState();
 }
 
-class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with SingleTickerProviderStateMixin {
+class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
   late List<HealthModule> _modules;
-  late AnimationController _floatController;
 
   @override
   void initState() {
     super.initState();
     _modules = healthyMeModules;
-    _floatController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1500),
-    )..repeat(reverse: true);
   }
 
-  @override
-  void dispose() {
-    _floatController.dispose();
-    super.dispose();
+  bool _isModuleLocked(int index) {
+    if (index == 0) return false;
+    final previous = _modules[index - 1];
+    if (previous.activities.isEmpty) return false;
+    return previous.activities.any((a) => !a.isCompleted);
   }
 
-  void _onModuleTap(HealthModule module) {
-    if (module.isLocked) {
-      _showParentGate(module);
-    } else {
-      _navigateToModule(module);
+  bool _isActiveModule(int index) {
+    final module = _modules[index];
+    if (_isModuleLocked(index)) return false;
+    if (module.activities.isEmpty) return false;
+    return module.activities.any((a) => !a.isCompleted);
+  }
+
+  void _onModuleTap(int index) {
+    final module = _modules[index];
+    if (_isModuleLocked(index)) {
+      final msg = tr(
+        context,
+        'මෙය විවෘත කිරීමට කලින් කොටස සම්පූර්ණ කරන්න!',
+        ta: 'இதைத் திறக்க முந்தைய பகுதியை முடிக்கவும்!',
+        en: 'Finish the previous section first!',
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg)),
+      );
+      return;
     }
+    _navigateToModule(module);
   }
 
-  void _navigateToModule(HealthModule module) {
-    Navigator.of(context).push(
+  void _navigateToModule(HealthModule module) async {
+    // Force landscape before showing the screen
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
+    if (!mounted) return;
+
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => ModuleDetailScreen(
           module: module,
@@ -54,6 +74,12 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
         ),
       ),
     );
+
+    // Restore portrait for this menu screen
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
   }
 
   String _getModuleTitle(BuildContext context, HealthModule module) {
@@ -190,154 +216,9 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
     return module.sinhalaTitle.isNotEmpty ? module.sinhalaTitle : module.title;
   }
 
-  void _showParentGate(HealthModule module) {
-    const num1 = 12;
-    const num2 = 8;
-    const correctAnswer = num1 + num2;
-    final textController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          backgroundColor: Colors.white,
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-          title: Row(
-            children: [
-              const Text('🔒', style: TextStyle(fontSize: 24)),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Text(
-                  tr(context, 'මව්පියන් සඳහා පමණයි', ta: 'பெற்றோருக்கு மட்டும்', en: 'For Parents Only'),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF5D4037)),
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text(
-                tr(context, 'මෙම කොටස විවෘත කිරීමට පහත ගණිත ගැටලුව විසඳන්න:', ta: 'இந்தப் பகுதியைத் திறக்க கீழே உள்ள கணிதப் புதிரைத் தீர்க்கவும்:', en: 'Solve the math problem below to unlock this section:'),
-                style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.black54),
-              ),
-              const SizedBox(height: 16),
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFC8E6C9), width: 2),
-                ),
-                child: const Text(
-                  '$num1 + $num2 = ?',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF2E7D32)),
-                ),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: textController,
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  hintText: tr(context, 'පිළිතුර මෙතන ලියන්න', ta: 'பதிலை இங்கே எழுதவும்', en: 'Write the answer here'),
-                  hintStyle: const TextStyle(fontSize: 14),
-                  fillColor: const Color(0xFFF5F5F5),
-                  filled: true,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: Text(
-                tr(context, 'අවලංගု කරන්න', ta: 'ரத்துசெய்', en: 'Cancel'),
-                style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
-              ),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                final ans = int.tryParse(textController.text);
-                if (ans == correctAnswer) {
-                  Navigator.of(context).pop();
-                  setState(() {
-                    final index = _modules.indexWhere((m) => m.id == module.id);
-                    if (index != -1) {
-                      _modules[index] = HealthModule(
-                        id: module.id,
-                        title: module.title,
-                        sinhalaTitle: module.sinhalaTitle,
-                        icon: module.icon,
-                        description: module.description,
-                        activities: module.activities,
-                        isLocked: false,
-                      );
-                    }
-                  });
-                  final moduleTitle = _getModuleTitle(context, module);
-                  final successMsg = tr(
-                    context,
-                    '$moduleTitle කොටස සාර්ථකව විවෘත විය!',
-                    ta: '$moduleTitle பகுதி வெற்றிகரமாக திறக்கப்பட்டது!',
-                    en: '$moduleTitle section successfully unlocked!',
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(successMsg)),
-                  );
-                  _navigateToModule(
-                      _modules.firstWhere((m) => m.id == module.id));
-                } else {
-                  final errorMsg = tr(
-                    context,
-                    'වැරදි පිළිතුරකි! නැවත උත්සාහ කරන්න.',
-                    ta: 'தவறான பதில்! மீண்டும் முயற்சிக்கவும்.',
-                    en: 'Incorrect answer! Try again.',
-                  );
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(errorMsg)),
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0D8B6F),
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-              ),
-              child: Text(
-                tr(context, 'තහවුරු කරන්න', ta: 'உறுதிப்படுத்து', en: 'Confirm'),
-                style: const TextStyle(fontWeight: FontWeight.bold),
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
 
   @override
   Widget build(BuildContext context) {
-    int totalActivities = 0;
-    int completedActivities = 0;
-    for (var m in _modules) {
-      totalActivities += m.activities.length;
-      completedActivities += m.activities.where((a) => a.isCompleted).length;
-    }
-
     final Map<String, _ModuleTheme> moduleThemes = {
       'handwashing_hero': _ModuleTheme(
           bgColor: const Color(0xFFE3F2FD),
@@ -443,12 +324,6 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                 final isLandscape =
                     MediaQuery.of(context).orientation == Orientation.landscape;
 
-                final progressCard = _HealthyBunnyBanner(
-                  completed: completedActivities,
-                  total: totalActivities,
-                  floatAnim: _floatController,
-                );
-
                 // Grid View Builder (Responsive Dynamic columns count)
                 Widget buildGridView(
                     EdgeInsets padding, int defaultCrossAxisCount, double cellHeight) {
@@ -471,20 +346,22 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                     itemCount: _modules.length,
                     itemBuilder: (context, index) {
                       final module = _modules[index];
+                      final locked = _isModuleLocked(index);
+                      final active = _isActiveModule(index);
                       final theme = moduleThemes[module.id] ??
                           _ModuleTheme(
                               bgColor: Colors.white,
                               accentColor: const Color(0xFF0D8B6F));
 
-                      return Card(
+                      final card = Card(
                         color: theme.bgColor,
-                        elevation: 3,
-                        shadowColor: theme.accentColor.withValues(alpha: 0.3),
+                        elevation: 4,
+                        shadowColor: Colors.black.withValues(alpha: 0.18),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(28),
-                          side: BorderSide(
-                            color: theme.accentColor.withValues(alpha: 0.6),
-                            width: 3.5,
+                          side: const BorderSide(
+                            color: Colors.white,
+                            width: 4,
                           ),
                         ),
                         child: ClipRRect(
@@ -492,23 +369,70 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                           child: Stack(
                             children: [
                               InkWell(
-                                onTap: () => _onModuleTap(module),
+                                onTap: () => _onModuleTap(index),
                                 borderRadius: BorderRadius.circular(24),
                                 child: SizedBox.expand(
                                   child: Image(image: AppAssets.image(
                                     'assets/icons/healthy_me/${module.id}.png'),
                                     fit: BoxFit.cover,
                                     // Make it slightly transparent if locked
-                                    color: module.isLocked ? Colors.white.withValues(alpha: 0.3) : null,
-                                    colorBlendMode: module.isLocked ? BlendMode.modulate : null,
+                                    color: locked ? Colors.white.withValues(alpha: 0.3) : null,
+                                    colorBlendMode: locked ? BlendMode.modulate : null,
                                   ),
                                 ),
                               ),
+                              // 3D glass play badge (unlocked cards only)
+                              if (!locked)
+                                Positioned(
+                                  bottom: 10,
+                                  right: 10,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.3),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: ClipOval(
+                                      child: BackdropFilter(
+                                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                                        child: Container(
+                                          width: 34,
+                                          height: 34,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                Colors.white.withValues(alpha: 0.6),
+                                                Colors.white.withValues(alpha: 0.2),
+                                              ],
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white.withValues(alpha: 0.7),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.play_arrow_rounded,
+                                            color: theme.accentColor,
+                                            size: 22,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
                               // Frosted lock overlay
-                              if (module.isLocked)
+                              if (locked)
                                 Positioned.fill(
                                   child: GestureDetector(
-                                    onTap: () => _onModuleTap(module),
+                                    onTap: () => _onModuleTap(index),
                                     child: ClipRRect(
                                       child: BackdropFilter(
                                         filter: ImageFilter.blur(sigmaX: 3.5, sigmaY: 3.5),
@@ -542,48 +466,23 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> with 
                           ),
                         ),
                       );
+
+                      return active ? _PulsingHighlight(child: card) : card;
                     },
                   );
                 }
 
                 if (isLandscape) {
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Left Column: Progress Card
-                      Container(
-                        width: 340,
-                        padding: const EdgeInsets.all(16),
-                        alignment: Alignment.center,
-                        child: SingleChildScrollView(
-                          child: progressCard,
-                        ),
-                      ),
-                      // Right Column: Grid
-                      Expanded(
-                        child: buildGridView(
-                          const EdgeInsets.only(right: 16, top: 16, bottom: 16),
-                          3,
-                          200,
-                        ),
-                      ),
-                    ],
+                  return buildGridView(
+                    const EdgeInsets.all(16),
+                    3,
+                    200,
                   );
                 } else {
-                  return Column(
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.all(16),
-                        child: progressCard,
-                      ),
-                      Expanded(
-                        child: buildGridView(
-                          const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                          2,
-                          200,
-                        ),
-                      ),
-                    ],
+                  return buildGridView(
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    2,
+                    200,
                   );
                 }
               },
@@ -602,6 +501,69 @@ class _ModuleTheme {
   final Color bgColor;
   final Color accentColor;
   _ModuleTheme({required this.bgColor, required this.accentColor});
+}
+
+class _PulsingHighlight extends StatefulWidget {
+  const _PulsingHighlight({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PulsingHighlight> createState() => _PulsingHighlightState();
+}
+
+class _PulsingHighlightState extends State<_PulsingHighlight>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+  late final Animation<double> _glow;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+    _scale = Tween<double>(begin: 1.0, end: 1.05).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+    _glow = Tween<double>(begin: 0.25, end: 0.6).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Transform.scale(
+          scale: _scale.value,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withValues(alpha: _glow.value),
+                  blurRadius: 18,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
+    );
+  }
 }
 
 
@@ -729,157 +691,3 @@ class _GoodHabitsBanner extends StatelessWidget {
     );
   }
 }
-
-// ── Healthy Bunny Banner ───────────────────────────────────────────────────────
-
-class _HealthyBunnyBanner extends StatelessWidget {
-  const _HealthyBunnyBanner({
-    required this.completed,
-    required this.total,
-    required this.floatAnim,
-  });
-
-  final int completed;
-  final int total;
-  final Animation<double> floatAnim;
-
-  @override
-  Widget build(BuildContext context) {
-    final progress = total == 0 ? 0.0 : completed / total;
-    return Container(
-      margin: EdgeInsets.zero,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF56C170), Color(0xFF1B7F5A)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF1B7F5A).withValues(alpha: 0.38),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(28),
-              child: CustomPaint(painter: _BannerDotsPainter()),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(18),
-            child: Row(
-              children: [
-                AnimatedBuilder(
-                  animation: floatAnim,
-                  builder: (_, __) => Transform.translate(
-                    offset: Offset(0, -6 * floatAnim.value),
-                    child: Stack(
-                      clipBehavior: Clip.none,
-                      children: [
-                        Image(image: AppAssets.image(
-                          'assets/images/animals_and_behaviors/bunny_happy_face.png'),
-                          width: 68,
-                          height: 68,
-                          fit: BoxFit.contain,
-                          errorBuilder: (_, __, ___) => const Text(
-                            '🐰',
-                            style: TextStyle(fontSize: 54),
-                          ),
-                        ),
-                        const Positioned(
-                          right: -6,
-                          bottom: -4,
-                          child: Text('🔎', style: TextStyle(fontSize: 20)),
-                        ),
-                        const Positioned(
-                          left: -6,
-                          top: -4,
-                          child: Text('✨', style: TextStyle(fontSize: 15)),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        tr(
-                          context,
-                          'අපි සෙල්ලම් කරමින් නීරෝගීව ඉඳිමු!',
-                          ta: 'விளையாடிக்கொண்டே ஆரோக்கியமாக இருப்போம்!',
-                          en: "Let's stay healthy while playing!",
-                        ),
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 15,
-                          fontWeight: FontWeight.w900,
-                          height: 1.3,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12),
-                        child: LinearProgressIndicator(
-                          value: progress,
-                          minHeight: 10,
-                          backgroundColor:
-                              Colors.white.withValues(alpha: 0.28),
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                              Colors.white),
-                        ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        tr(
-                          context,
-                          'සම්පූර්ණ ප්‍රගතිය: $completed / $total  ⭐',
-                          ta: 'ஒட்டுமொத்த முன்னேற்றம்: $completed / $total  ⭐',
-                          en: 'Overall Progress: $completed / $total  ⭐',
-                        ),
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BannerDotsPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.09)
-      ..style = PaintingStyle.fill;
-    final rand = math.Random(42);
-    for (int i = 0; i < 18; i++) {
-      final x = rand.nextDouble() * size.width;
-      final y = rand.nextDouble() * size.height;
-      final r = 6.0 + rand.nextDouble() * 18;
-      canvas.drawCircle(Offset(x, y), r, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
-}
-
