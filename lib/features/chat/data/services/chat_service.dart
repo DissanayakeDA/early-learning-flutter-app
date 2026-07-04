@@ -12,6 +12,7 @@ import '../../../auth/data/services/auth_service.dart';
 import '../../models/chat_message.dart';
 import '../../models/chat_room.dart';
 import '../../models/notification.dart';
+import '../../models/scheduled_message.dart';
 
 /// Handles Chat REST APIs and WebSocket connection
 class ChatService {
@@ -33,12 +34,14 @@ class ChatService {
   final _errorController = StreamController<String>.broadcast();
   final _messagePinController = StreamController<ChatMessage>.broadcast();
   final _messageUnpinController = StreamController<String>.broadcast();
+  final _roomUpdatedController = StreamController<ChatRoom>.broadcast();
 
   Stream<ChatMessage> get onMessageReceived => _messageController.stream;
   Stream<AppNotification> get onNotificationReceived => _notificationController.stream;
   Stream<String> get onError => _errorController.stream;
   Stream<ChatMessage> get onMessagePinned => _messagePinController.stream;
   Stream<String> get onMessageUnpinned => _messageUnpinController.stream;
+  Stream<ChatRoom> get onRoomUpdated => _roomUpdatedController.stream;
 
   Map<String, String> get _jsonHeaders => const {
         'Content-Type': 'application/json',
@@ -113,6 +116,16 @@ class ChatService {
       }
     });
 
+    _socket!.on('pollUpdated', (data) {
+      debugPrint('WebSocket received pollUpdated event: $data');
+      try {
+        final message = ChatMessage.fromJson(data as Map<String, dynamic>);
+        _messageController.add(message);
+      } catch (e) {
+        debugPrint('Error parsing pollUpdated: $e');
+      }
+    });
+
     _socket!.on('messagePinned', (data) {
       try {
         final message = ChatMessage.fromJson(data as Map<String, dynamic>);
@@ -131,6 +144,16 @@ class ChatService {
       }
     });
 
+    _socket!.on('messageReacted', (data) {
+      debugPrint('WebSocket received messageReacted event: $data');
+      try {
+        final message = ChatMessage.fromJson(data as Map<String, dynamic>);
+        _messageController.add(message);
+      } catch (e) {
+        debugPrint('Error parsing messageReacted: $e');
+      }
+    });
+
     _socket!.on('notification', (data) {
       debugPrint('WebSocket received notification event: $data');
       try {
@@ -138,6 +161,16 @@ class ChatService {
         _notificationController.add(notification);
       } catch (e) {
         debugPrint('Error parsing notification: $e');
+      }
+    });
+
+    _socket!.on('roomUpdated', (data) {
+      debugPrint('WebSocket received roomUpdated event: $data');
+      try {
+        final room = ChatRoom.fromJson(data as Map<String, dynamic>);
+        _roomUpdatedController.add(room);
+      } catch (e) {
+        debugPrint('Error parsing roomUpdated: $e');
       }
     });
 
@@ -164,6 +197,7 @@ class ChatService {
     _notificationController.close();
     _messagePinController.close();
     _messageUnpinController.close();
+    _roomUpdatedController.close();
   }
 
   // ── WebSocket Emits ──────────────────────────────────────────────────────
@@ -195,6 +229,9 @@ class ChatService {
     String? mediaUrl,
     String? parentMessageId,
     String? assignedUserId,
+    String? pollOptions,
+    List<String>? visibleTo,
+    String? transcription,
   }) {
     if (_socket?.connected == true) {
       _socket!.emit('sendMessage', {
@@ -204,7 +241,54 @@ class ChatService {
         if (mediaUrl != null) 'mediaUrl': mediaUrl,
         if (parentMessageId != null) 'parentMessageId': parentMessageId,
         if (assignedUserId != null) 'assignedUserId': assignedUserId,
+        if (pollOptions != null) 'pollOptions': pollOptions,
+        if (visibleTo != null && visibleTo.isNotEmpty) 'visibleTo': jsonEncode(visibleTo),
+        if (transcription != null) 'transcription': transcription,
       });
+    } else {
+      _errorController.add('Not connected to chat server.');
+    }
+  }
+
+  Future<Map<String, dynamic>> transcribeAndUploadVoice({
+    required String filepath,
+    required String filename,
+  }) async {
+    final headers = await _authHeaders();
+    final uri = Uri.parse('${ApiConfig.baseUrl}/chat/transcribe');
+    final request = http.MultipartRequest('POST', uri)
+      ..headers['Authorization'] = headers['Authorization'] ?? '';
+
+    request.files.add(await http.MultipartFile.fromPath('file', filepath, filename: filename));
+
+    final streamed = await _client.send(request);
+    final response = await http.Response.fromStream(streamed);
+
+    if (response.statusCode >= 200 && response.statusCode < 300) {
+      return jsonDecode(response.body) as Map<String, dynamic>;
+    }
+    throw Exception('Failed to transcribe and upload voice note');
+  }
+
+  void votePoll({required String messageId, required String option}) {
+    if (_socket?.connected == true) {
+      _socket!.emit('votePoll', {
+        'messageId': messageId,
+        'option': option,
+      });
+      debugPrint('WebSocket emitted votePoll: $messageId -> $option');
+    } else {
+      _errorController.add('Not connected to chat server.');
+    }
+  }
+
+  void reactMessage({required String messageId, required String? emoji}) {
+    if (_socket?.connected == true) {
+      _socket!.emit('reactMessage', {
+        'messageId': messageId,
+        'emoji': emoji,
+      });
+      debugPrint('WebSocket emitted reactMessage: $messageId -> $emoji');
     } else {
       _errorController.add('Not connected to chat server.');
     }
@@ -535,5 +619,82 @@ class ChatService {
       return ChatRoom.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
     }
     throw Exception('Failed to update group details');
+  }
+
+  Future<List<ScheduledMessage>> getScheduledMessages(String chatRoomId) async {
+    final headers = await _authHeaders();
+    final response = await _client.get(
+      Uri.parse('${ApiConfig.baseUrl}/chat/rooms/$chatRoomId/scheduled'),
+      headers: headers,
+    );
+
+    if (response.statusCode == 200) {
+      final List<dynamic> json = jsonDecode(response.body);
+      return json.map((e) => ScheduledMessage.fromJson(e as Map<String, dynamic>)).toList();
+    }
+    throw Exception('Failed to load scheduled messages');
+  }
+
+  Future<ScheduledMessage> createScheduledMessage({
+    required String chatRoomId,
+    String? content,
+    required DateTime scheduledFor,
+    String messageType = 'TEXT',
+    String? mediaUrl,
+  }) async {
+    final headers = await _authHeaders();
+    final body = {
+      if (content != null) 'content': content,
+      'scheduledFor': scheduledFor.toIso8601String(),
+      'messageType': messageType,
+      if (mediaUrl != null) 'mediaUrl': mediaUrl,
+    };
+
+    final response = await _client.post(
+      Uri.parse('${ApiConfig.baseUrl}/chat/rooms/$chatRoomId/scheduled'),
+      headers: headers,
+      body: jsonEncode(body),
+    );
+
+    if (response.statusCode == 200 || response.statusCode == 201) {
+      return ScheduledMessage.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
+    }
+    throw Exception('Failed to schedule message');
+  }
+
+  Future<void> deleteScheduledMessage(String id) async {
+    final headers = await _authHeaders();
+    final response = await _client.delete(
+      Uri.parse('${ApiConfig.baseUrl}/chat/scheduled/$id'),
+      headers: headers,
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('Failed to delete scheduled message');
+    }
+  }
+
+  Future<void> deleteRoom(String id) async {
+    final headers = await _authHeaders();
+    final response = await _client.delete(
+      Uri.parse('${ApiConfig.baseUrl}/chat/rooms/$id'),
+      headers: headers,
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('Failed to delete chat room');
+    }
+  }
+
+  Future<void> deleteAllInboxRooms() async {
+    final headers = await _authHeaders();
+    final response = await _client.delete(
+      Uri.parse('${ApiConfig.baseUrl}/chat/rooms-all-inbox'),
+      headers: headers,
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 204) {
+      throw Exception('Failed to delete all inbox chat rooms');
+    }
   }
 }

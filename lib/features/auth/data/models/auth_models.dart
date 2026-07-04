@@ -90,6 +90,7 @@ class Teacher {
     required this.maxChildren,
     this.instituteId,
     this.instituteName,
+    this.profileImageUrl,
   });
 
   final String id;
@@ -99,6 +100,7 @@ class Teacher {
   final int maxChildren;
   final String? instituteId;
   final String? instituteName;
+  final String? profileImageUrl;
 
   factory Teacher.fromJson(Map<String, dynamic> json) {
     final institute = json['institute'] as Map<String, dynamic>?;
@@ -110,6 +112,7 @@ class Teacher {
       maxChildren: (json['maxChildren'] as num?)?.toInt() ?? 0,
       instituteId: json['instituteId'] as String?,
       instituteName: institute?['name'] as String?,
+      profileImageUrl: json['profileImageUrl'] as String?,
     );
   }
 }
@@ -122,6 +125,7 @@ class AuthUser {
     this.phone,
     required this.role,
     this.chatNickname,
+    this.profileImageUrl,
     this.children = const [],
     this.maxChildren,
     this.instituteId,
@@ -134,6 +138,7 @@ class AuthUser {
   final String? phone;
   final String role;
   final String? chatNickname;
+  final String? profileImageUrl;
   final List<ChildProfile> children;
 
   // Teacher-only fields (null for parents/super admins).
@@ -156,6 +161,7 @@ class AuthUser {
       phone: json['phone'] as String?,
       role: json['role'] as String? ?? 'PARENT',
       chatNickname: json['chatNickname'] as String?,
+      profileImageUrl: json['profileImageUrl'] as String?,
       children: rawChildren
           .map((c) => ChildProfile.fromJson(c as Map<String, dynamic>))
           .toList(),
