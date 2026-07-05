@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/size_item.dart';
 import 'game_motion.dart';
+import '../../../core/assets/app_assets.dart';
 
 class DraggableSizeItem extends StatelessWidget {
   const DraggableSizeItem({
@@ -20,8 +21,8 @@ class DraggableSizeItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final double sz = size ?? (item.category == SizeCategory.big ? 92.0 : 68.0);
 
-    final image = Image.asset(
-      item.imagePath,
+    final image = Image(image: AppAssets.image(
+      item.imagePath),
       width: sz,
       height: sz,
       fit: BoxFit.contain,

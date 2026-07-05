@@ -5,6 +5,8 @@ import '../../core/localization/tr.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import 'parent_dashboard_screen.dart';
+import 'package:image_picker/image_picker.dart';
+import '../chat/data/services/chat_service.dart';
 
 /// The parent's account hub: their details plus the child profiles on the
 /// account. Parents can switch which child is active (tap a card), add another
@@ -69,6 +71,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Future<void> _changeProfilePicture() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+    if (picked == null) return;
+
+    setState(() => _busy = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final url = await ChatService().uploadMedia(
+        bytes: bytes,
+        filename: picked.name,
+      );
+      final updatedUser = await _authService.updateProfileImage(url);
+      if (!mounted) return;
+      setState(() {
+        _user = updatedUser;
+        _busy = false;
+      });
+      _toast('පැතිකඩ පින්තූරය යාවත්කාලීන කරන ලදී!');
+    } catch (e) {
+      if (mounted) setState(() => _busy = false);
+      _toast('පින්තූරය උඩුගත කිරීම අසාර්ථකයි: $e', error: true);
+    }
+  }
+
   String _displayName(ChildProfile c) =>
       c.nickname?.isNotEmpty == true ? c.nickname! : c.name;
 
@@ -126,7 +153,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ListView(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                         children: [
-                          _ParentCard(user: user, onTap: _openDashboard),
+                          _ParentCard(
+                             user: user,
+                             onTap: _openDashboard,
+                             onProfilePicTap: _changeProfilePicture,
+                           ),
                           const SizedBox(height: 24),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -176,12 +207,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 // ─── Parent card ───────────────────────────────────────────────────────────────
 
 class _ParentCard extends StatelessWidget {
-  const _ParentCard({required this.user, this.onTap});
+  const _ParentCard({required this.user, this.onTap, this.onProfilePicTap});
 
   final AuthUser user;
 
   /// Opens the parent dashboard. The card is tappable when provided.
   final VoidCallback? onTap;
+
+  /// Triggered when the user taps their profile picture.
+  final VoidCallback? onProfilePicTap;
 
   @override
   Widget build(BuildContext context) {
@@ -206,21 +240,54 @@ class _ParentCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Container(
-              width: 64,
-              height: 64,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.22),
-                shape: BoxShape.circle,
-              ),
-              child: Text(
-                _initial(user.name),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.w900,
-                ),
+            GestureDetector(
+              onTap: onProfilePicTap,
+              child: Stack(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      shape: BoxShape.circle,
+                    ),
+                    child: user.profileImageUrl != null && user.profileImageUrl!.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(32),
+                            child: Image.network(
+                              user.profileImageUrl!,
+                              fit: BoxFit.cover,
+                              width: 64,
+                              height: 64,
+                            ),
+                          )
+                        : Text(
+                            _initial(user.name),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt_rounded,
+                        size: 12,
+                        color: Color(0xFF0D8B6F),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(width: 16),

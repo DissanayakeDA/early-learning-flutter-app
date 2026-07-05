@@ -7,6 +7,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 // 🥨 Sweets Counting Game (ගණන් කරන්න) — Count Kokis, Kevum, Asmi, and Aluwa!
 class AvuruduSweetsGame extends StatefulWidget {
@@ -34,7 +35,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       final actualPath = path == 'audio/themes/avurudu_sweets_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
-      await _audioPlayer.play(AssetSource(actualPath));
+      await _audioPlayer.play(AppAssets.audioSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -385,8 +386,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                               child: child,
                                             );
                                           },
-                                          child: Image.asset(
-                                            imagePath,
+                                          child: Image(image: AppAssets.image(
+                                            imagePath),
                                             width: 75,
                                             height: 75,
                                             fit: BoxFit.contain,
@@ -435,7 +436,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                 _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
                               }
                             },
-                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',

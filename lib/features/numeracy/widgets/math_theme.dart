@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import 'game_background.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Shared "3D colorful" design tokens for the numeracy (math) activities.
 ///
@@ -129,8 +130,8 @@ Widget mathSceneBackground({
   return Stack(
     fit: StackFit.expand,
     children: [
-      Image.asset(
-        'assets/images/icons/home_page/background.jpeg',
+      Image(image: AppAssets.image(
+        'assets/images/icons/home_page/background.jpeg'),
         fit: BoxFit.cover,
         width: double.infinity,
         height: double.infinity,

@@ -6,6 +6,7 @@ import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
 import '../models/sel_summary.dart';
 import 'video_question_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class KindWordsHomeScene extends StatefulWidget {
   const KindWordsHomeScene({super.key});
@@ -174,8 +175,8 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/icons/home_page/background.jpeg',
+          Image(image: AppAssets.image(
+            'assets/images/icons/home_page/background.jpeg'),
             fit: BoxFit.cover,
             width: double.infinity,
             height: double.infinity,
@@ -426,8 +427,8 @@ class _KindWordsCardState extends State<_KindWordsCard>
                   child: d.imageAsset != null
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(18),
-                          child: Image.asset(
-                            d.imageAsset!,
+                          child: Image(image: AppAssets.image(
+                            d.imageAsset!),
                             fit: BoxFit.cover,
                             width: double.infinity,
                             height: double.infinity,

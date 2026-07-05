@@ -6,6 +6,7 @@ import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class EidDeedsGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -303,8 +304,8 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                                   ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
                                 }
                               },
-                              child: Image.asset(
-                                'assets/images/items_and_objects/fairy_guide.png',
+                              child: Image(image: AppAssets.image(
+                                'assets/images/items_and_objects/fairy_guide.png'),
                                 height: 60,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',

@@ -8,6 +8,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 // 🙏 Elders Blessing Game — Color betel leaf, offer to grandparents
 class AvuruduEldersGame extends StatefulWidget {
@@ -36,7 +37,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       final actualPath = resolvedPath == 'audio/themes/avurudu_elders_wrong_grandma.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
-      await _audioPlayer.play(AssetSource(actualPath));
+      await _audioPlayer.play(AppAssets.audioSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -289,7 +290,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                                 }
                               }
                             },
-                            child: Image.asset('assets/images/items_and_objects/fairy_guide.png',
+                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
                                 height: 62,
                                 fit: BoxFit.contain,
                                 errorBuilder: (_, __, ___) => const Text('🧚',
@@ -489,8 +490,8 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                       borderRadius: BorderRadius.circular(60),
                       child: Opacity(
                         opacity: (isActive || isOffered) ? 1.0 : 0.6,
-                        child: Image.asset(
-                          'assets/images/$asset',
+                        child: Image(image: AppAssets.image(
+                          'assets/images/$asset'),
                           fit: BoxFit.contain,
                         ),
                       ),
@@ -584,8 +585,8 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(55),
-            child: Image.asset(
-              'assets/images/$asset',
+            child: Image(image: AppAssets.image(
+              'assets/images/$asset'),
               fit: BoxFit.contain,
             ),
           ),

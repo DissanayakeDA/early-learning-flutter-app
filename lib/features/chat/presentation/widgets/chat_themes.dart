@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class ChatTheme {
   final String id;
@@ -161,8 +162,8 @@ class DoodleBackground extends StatelessWidget {
       child: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              assetPath,
+            child: Image(image: AppAssets.image(
+              assetPath),
               fit: BoxFit.cover,
             ),
           ),

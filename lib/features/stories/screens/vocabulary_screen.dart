@@ -7,6 +7,7 @@ import '../widgets/kids_header.dart';
 import '../widgets/mascot_bubble.dart';
 import '../widgets/progress_badge.dart';
 import '../widgets/rounded_learning_card.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// A single new word the child is learning, with a picture and an
 /// example sentence that shows how it is used.
@@ -313,8 +314,8 @@ class _VocabImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Image.asset(
-      imagePath,
+    return Image(image: AppAssets.image(
+      imagePath),
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => Container(
         color: const Color(0xFFE8F5E9),

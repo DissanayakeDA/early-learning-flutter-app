@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../models/size_item.dart';
+import '../../../core/assets/app_assets.dart';
 
 const _kBigLabel = LocalizedText('ලොකු', ta: 'பெரியது', en: 'Big');
 const _kSmallLabel = LocalizedText('කුඩා', ta: 'சிறியது', en: 'Small');
@@ -139,8 +140,8 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                       clipBehavior: Clip.none,
                       alignment: Alignment.bottomCenter,
                       children: [
-                        Image.asset(
-                          'assets/images/math-func/basket.png',
+                        Image(image: AppAssets.image(
+                          'assets/images/math-func/basket.png'),
                           width: basketW,
                           height: basketH,
                           fit: BoxFit.fill,
@@ -168,8 +169,8 @@ class _SizeSortingBasketState extends State<SizeSortingBasket>
                                 left: basketW / 2 - sz / 2 + xOffset,
                                 child: Transform.rotate(
                                   angle: (i % 2 == 0) ? -0.18 : 0.18,
-                                  child: Image.asset(
-                                    item.imagePath,
+                                  child: Image(image: AppAssets.image(
+                                    item.imagePath),
                                     width: sz,
                                     height: sz,
                                     fit: BoxFit.contain,

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_svg/flutter_svg.dart';
-import 'package:lottie/lottie.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
@@ -9,6 +7,7 @@ import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_dub.dart';
+import '../../../core/assets/app_assets.dart';
 import 'share_toy_video_scene.dart';
 
 class KaviChoiceQuestionScene extends StatefulWidget {
@@ -189,7 +188,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
             duration: const Duration(milliseconds: 1200),
             curve: Curves.easeInOut,
             builder: (context, scale, child) => Transform.scale(scale: scale, alignment: const Alignment(-0.3, 0.0), child: child),
-            child: SvgPicture.asset('assets/images/math-func/scene2.svg', fit: BoxFit.cover),
+            child: AppAssets.svg('assets/images/math-func/scene2.svg', fit: BoxFit.cover),
           ),
         ),
         AnimatedOpacity(
@@ -204,7 +203,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
             const SizedBox(height: 16),
             Row(children: [
               const SizedBox(width: 16),
-              if (_phase == 3) GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 68, height: 68, child: _quizSpeaking ? Lottie.asset('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+              if (_phase == 3) GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 68, height: 68, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
               AnimatedOpacity(opacity: _phase == 3 ? 1.0 : 0.0, duration: const Duration(milliseconds: 500), child: MascotGuide(text: _guideText, imageAsset: null)),
               const SizedBox(width: 16),
             ]),
@@ -214,7 +213,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
               child: AnimatedOpacity(
                 opacity: _phase >= 2 ? 1.0 : 0.0,
                 duration: const Duration(milliseconds: 500),
-                child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)), clipBehavior: Clip.antiAlias, child: SvgPicture.asset('assets/images/math-func/question2.svg', fit: BoxFit.cover)))),
+                child: Center(child: AspectRatio(aspectRatio: 16 / 9, child: Container(decoration: BoxDecoration(borderRadius: BorderRadius.circular(24)), clipBehavior: Clip.antiAlias, child: AppAssets.svg('assets/images/math-func/question2.svg', fit: BoxFit.cover)))),
               ),
             ),
             const SizedBox(height: 16),

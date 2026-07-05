@@ -8,6 +8,7 @@ import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
 import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 // ─────────────────────────────────────────────
 // Theme-specific item data
@@ -168,13 +169,13 @@ class _SortingMissionWidgetState extends ConsumerState<SortingMissionWidget>
   }
 
   void _playPrompt() {
-    _sfxPlayer.play(AssetSource(_audioPromptPath));
+    _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath));
   }
 
   void _onItemDropped(_SortItem item, String targetId) {
     if (item.targetId == targetId) {
       // Correct match
-      _sfxPlayer.play(AssetSource('audio/pop.mp3'));
+      _sfxPlayer.play(AppAssets.audioSource('audio/pop.mp3'));
       setState(() {
         _remainingItems.remove(item);
         _currentPlacements[targetId] = _currentPlacements[targetId]! + 1;
@@ -185,7 +186,7 @@ class _SortingMissionWidgetState extends ConsumerState<SortingMissionWidget>
       if (_correctPlacements == _items.length) {
         Future.delayed(const Duration(milliseconds: 800), () {
           if (!mounted) return;
-          _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+          _sfxPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
           showDialog(
             context: context,
             barrierDismissible: false,
@@ -210,7 +211,7 @@ class _SortingMissionWidgetState extends ConsumerState<SortingMissionWidget>
       }
     } else {
       // Wrong match
-      _sfxPlayer.play(AssetSource('audio/wrong.mp3'));
+      _sfxPlayer.play(AppAssets.audioSource('audio/wrong.mp3'));
       widget.onError?.call();
     }
   }

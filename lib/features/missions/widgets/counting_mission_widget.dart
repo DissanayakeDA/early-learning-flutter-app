@@ -8,6 +8,7 @@ import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
 import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 // ─────────────────────────────────────────────
 // Theme-specific item data
@@ -166,7 +167,7 @@ class _CountingMissionWidgetState extends ConsumerState<CountingMissionWidget>
   }
 
   void _playPrompt() {
-    _sfxPlayer.play(AssetSource(_audioPromptPath));
+    _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath));
   }
 
   void _toggleItem(int index) {
@@ -182,7 +183,7 @@ class _CountingMissionWidgetState extends ConsumerState<CountingMissionWidget>
     final selectedCount = _selectedItems.where((s) => s).length;
 
     // Play tap sound
-    _sfxPlayer.play(AssetSource('audio/pop.mp3')); // Changed to a cute pop sound if available, otherwise fallback
+    _sfxPlayer.play(AppAssets.audioSource('audio/pop.mp3')); // Changed to a cute pop sound if available, otherwise fallback
 
     double currentProgress = (selectedCount / _targetCount).clamp(0.0, 1.0);
     widget.onProgress(currentProgress);
@@ -201,7 +202,7 @@ class _CountingMissionWidgetState extends ConsumerState<CountingMissionWidget>
     final selectedCount = _selectedItems.where((s) => s).length;
 
     if (selectedCount == _targetCount) {
-      _sfxPlayer.play(AssetSource('audio/correct.mp3'));
+      _sfxPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
       widget.onProgress(1.0);
 
       showDialog(
@@ -225,7 +226,7 @@ class _CountingMissionWidgetState extends ConsumerState<CountingMissionWidget>
         ),
       );
     } else {
-      _sfxPlayer.play(AssetSource('audio/wrong.mp3'));
+      _sfxPlayer.play(AppAssets.audioSource('audio/wrong.mp3'));
       setState(() {
         for (int i = 0; i < _totalItems; i++) {
           _selectedItems[i] = false;

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
+
 import 'math_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class MascotGuide extends StatefulWidget {
   const MascotGuide({
@@ -55,8 +56,8 @@ class _MascotGuideState extends State<MascotGuide>
         ? AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
-            child: Image.asset(
-              widget.imageAsset!,
+            child: Image(
+              image: AppAssets.image(widget.imageAsset!),
               key: ValueKey(widget.imageAsset),
               width: 160,
               height: 160,
@@ -93,7 +94,7 @@ class _MascotGuideState extends State<MascotGuide>
                       Positioned(
                         right: -24,
                         top: -12,
-                        child: Lottie.asset(
+                        child: AppAssets.lottie(
                           'assets/images/math-func/basic/voice.json',
                           width: 48,
                           height: 48,

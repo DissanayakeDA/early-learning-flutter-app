@@ -8,6 +8,7 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../avurudu_node_painters.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 // 🔥 Hearth Game — Sorting game where kids categorize items into baskets
 class AvuruduHearthGame extends StatefulWidget {
@@ -40,7 +41,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
       final actualPath = resolvedPath == 'audio/themes/avurudu_sort_wrong.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
-      await _audioPlayer.play(AssetSource(actualPath));
+      await _audioPlayer.play(AppAssets.audioSource(actualPath));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
     }
@@ -475,8 +476,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                   }
                                 }
                               },
-                              child: Image.asset(
-                                  'assets/images/items_and_objects/fairy_guide.png',
+                              child: Image(image: AppAssets.image(
+                                  'assets/images/items_and_objects/fairy_guide.png'),
                                   height: 58,
                                   fit: BoxFit.contain,
                                   errorBuilder: (_, __, ___) => const Text('🧚',

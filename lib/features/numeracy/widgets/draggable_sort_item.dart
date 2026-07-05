@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/sort_item.dart';
 import 'game_motion.dart';
+import '../../../core/assets/app_assets.dart';
 
 class DraggableSortItem extends StatelessWidget {
   final SortItem item;
@@ -17,8 +18,8 @@ class DraggableSortItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final image = Image.asset(
-      item.imagePath,
+    final image = Image(image: AppAssets.image(
+      item.imagePath),
       width: size,
       height: size,
       fit: BoxFit.contain,

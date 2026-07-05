@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/localization/tr.dart';
 
@@ -9,6 +8,8 @@ import '../widgets/auth_card.dart';
 import '../widgets/bouncing_mascot.dart';
 import '../widgets/kid_button.dart';
 import '../widgets/kid_text_field.dart';
+import 'confirm_screen.dart';
+import 'forgot_password_screen.dart';
 import 'register_screen.dart';
 
 /// Child-friendly login page. On success it returns the [AuthResult] to the
@@ -49,11 +50,37 @@ class _LoginScreenState extends State<LoginScreen> {
       );
       if (!mounted) return;
       Navigator.of(context).pop(result);
+    } on EmailNotConfirmedException catch (e) {
+      // Account exists but the email was never verified — route to the
+      // confirm-code screen (which can resend the code), then continue.
+      if (!mounted) return;
+      final result = await Navigator.of(context).push<AuthResult>(
+        MaterialPageRoute(
+          builder: (_) => ConfirmScreen(
+            authService: widget.authService,
+            email: e.email,
+          ),
+        ),
+      );
+      if (result != null && mounted) {
+        Navigator.of(context).pop(result);
+      }
     } on AuthException catch (e) {
       _showError(e.message);
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  Future<void> _goToForgotPassword() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute(
+        builder: (_) => ForgotPasswordScreen(
+          authService: widget.authService,
+          initialEmail: _emailController.text.trim(),
+        ),
+      ),
+    );
   }
 
   void _showError(String message) {
@@ -144,7 +171,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     onPressed: () => setState(() => _obscure = !_obscure),
                   ),
                 ),
-                const SizedBox(height: 28),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton(
+                    onPressed: _loading ? null : _goToForgotPassword,
+                    child: Text(
+                      tr(context, 'මුරපදය අමතකද?', ta: 'கடவுச்சொல் மறந்துவிட்டதா?', en: 'Forgot password?'),
+                      style: const TextStyle(
+                        color: Color(0xFF0D8B6F),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
                 KidButton(
                   label: tr(context, 'ඇතුල් වන්න', ta: 'உள்நுழைக', en: 'Log in'),
                   icon: Icons.login_rounded,
@@ -152,72 +192,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   onPressed: _submit,
                 ),
                 const SizedBox(height: 16),
-                if (kDebugMode) ...[
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 8,
-                    alignment: WrapAlignment.center,
-                    children: [
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            _emailController.text = 'parent@example.com';
-                            _passwordController.text = 'Password123';
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0D8B6F).withAlpha(20),
-                            border: Border.all(
-                              color: const Color(0xFF0D8B6F).withAlpha(50),
-                              width: 1.5,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Text(
-                            'Fill Parent',
-                            style: TextStyle(
-                              color: Color(0xFF0D8B6F),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                      InkWell(
-                        onTap: () {
-                          setState(() {
-                            _emailController.text = 'superadmin@example.com';
-                            _passwordController.text = 'Admin123!';
-                          });
-                        },
-                        borderRadius: BorderRadius.circular(12),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF0D8B6F).withAlpha(20),
-                            border: Border.all(
-                              color: const Color(0xFF0D8B6F).withAlpha(50),
-                              width: 1.5,
-                            ),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Text(
-                            'Fill Admin',
-                            style: TextStyle(
-                              color: Color(0xFF0D8B6F),
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 18),
-                ],
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

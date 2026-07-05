@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
@@ -6,6 +8,7 @@ import '../../../l10n/app_localizations.dart';
 import '../data/good_habits_data.dart';
 import '../models/good_habit_model.dart';
 import 'good_habit_player_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Cute, colorful grid of short "good habit" video lessons for ages 2-5.
 class GoodHabitsLibraryScreen extends StatelessWidget {
@@ -18,8 +21,8 @@ class GoodHabitsLibraryScreen extends StatelessWidget {
       body: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/background/bg_01.jpg',
+          Image(image: AppAssets.image(
+            'assets/images/background/bg_01.jpg'),
             fit: BoxFit.cover,
           ),
           Container(color: Colors.white.withValues(alpha: 0.45)),
@@ -56,53 +59,79 @@ class _HabitsHeader extends StatelessWidget {
             const SizedBox(width: 4),
             Expanded(
               child: Center(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFF8F00),
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFF8F00).withValues(alpha: 0.35),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(28),
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 22, vertical: 10),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFF8F00).withValues(alpha: 0.55),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.5),
+                          width: 1.5,
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color:
+                                const Color(0xFFFF8F00).withValues(alpha: 0.25),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
                       ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Icon(
-                        Icons.emoji_emotions_rounded,
-                        color: Colors.white,
-                        size: 20,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Icon(
+                            Icons.emoji_emotions_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            AppLocalizations.of(context)!.goodHabitsTitle,
+                            style: Theme.of(context)
+                                .textTheme
+                                .titleLarge
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w900,
+                                  color: Colors.white,
+                                ),
+                          ),
+                        ],
                       ),
-                      const SizedBox(width: 10),
-                      Text(
-                        AppLocalizations.of(context)!.goodHabitsTitle,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                            ),
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFF8F00).withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Text(
-                AppLocalizations.of(context)!.lessonsCount(goodHabits.length),
-                style: const TextStyle(
-                  color: Color(0xFFE65100),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 13,
+            ClipRRect(
+              borderRadius: BorderRadius.circular(20),
+              child: BackdropFilter(
+                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.35),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: Colors.white.withValues(alpha: 0.5),
+                      width: 1,
+                    ),
+                  ),
+                  child: Text(
+                    AppLocalizations.of(context)!
+                        .lessonsCount(goodHabits.length),
+                    style: const TextStyle(
+                      color: Color(0xFFE65100),
+                      fontWeight: FontWeight.w800,
+                      fontSize: 13,
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -161,7 +190,7 @@ class _HabitCardState extends State<_HabitCard> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (_controller == null) {
-      _controller = VideoPlayerController.asset(widget.habit.videoPath.of(context))
+      _controller = AppAssets.videoController(widget.habit.videoPath.of(context))
         ..initialize().then((_) {
           if (mounted) {
             setState(() {
@@ -250,50 +279,49 @@ class _HabitCardState extends State<_HabitCard> {
                 ),
               ),
 
-            // Dark overlay so text is readable
-            Container(color: Colors.black.withValues(alpha: 0.3)),
-
-            // Title
-            Positioned(
-              left: 10,
-              right: 10,
-              bottom: 14,
-              child: Text(
-                widget.habit.title.of(context),
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w800,
-                  height: 1.25,
-                  shadows: [
-                    Shadow(
-                      color: Color(0x40000000),
-                      offset: Offset(0, 1),
-                      blurRadius: 2,
-                    ),
-                  ],
-                ),
-              ),
-            ),
-
-            // Play badge
+            // 3D glass play badge
             Positioned(
               top: 8,
               right: 8,
-              child: Container(
-                width: 30,
-                height: 30,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
                   shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.3),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
                 ),
-                child: const Icon(
-                  Icons.play_arrow_rounded,
-                  color: Color(0xFFFF7043),
-                  size: 20,
+                child: ClipOval(
+                  child: BackdropFilter(
+                    filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                    child: Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.6),
+                            Colors.white.withValues(alpha: 0.2),
+                          ],
+                        ),
+                        border: Border.all(
+                          color: Colors.white.withValues(alpha: 0.7),
+                          width: 1.2,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.play_arrow_rounded,
+                        color: Color(0xFFFF7043),
+                        size: 20,
+                      ),
+                    ),
+                  ),
                 ),
               ),
             ),

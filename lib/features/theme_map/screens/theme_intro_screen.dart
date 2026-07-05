@@ -12,6 +12,7 @@ import 'dart:math' as math;
 
 import '../../missions/widgets/theme_environment_wrapper.dart';
 import '../../little_explorer/widgets/explorer_title_bar.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ThemeIntroScreen extends ConsumerStatefulWidget {
   final ThemeModel theme;
@@ -101,8 +102,8 @@ class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with Single
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              'assets/images/background/main_bg.jpg',
+            child: Image(image: AppAssets.image(
+              'assets/images/background/main_bg.jpg'),
               fit: BoxFit.cover,
             ),
           ),

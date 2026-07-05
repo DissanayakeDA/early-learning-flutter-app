@@ -12,6 +12,7 @@ import '../chat/presentation/screens/chat_list_screen.dart';
 import '../teacher_dashboard/presentation/screens/student_analysis_screen.dart';
 import 'teacher_roster_screen.dart';
 import '../chat/data/services/chat_service.dart';
+import 'package:image_picker/image_picker.dart';
 import '../chat/presentation/screens/notifications_screen.dart';
 
 /// Professional, commercial-style home screen for TEACHER accounts.
@@ -145,6 +146,27 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
       ));
   }
 
+  Future<void> _changeProfilePicture() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+    if (picked == null) return;
+
+    setState(() => _loading = true);
+    try {
+      final bytes = await picked.readAsBytes();
+      final url = await ChatService().uploadMedia(
+        bytes: bytes,
+        filename: picked.name,
+      );
+      await _authService.updateProfileImage(url);
+      _load(); // Reload the teacher profile to refresh the UI
+      _snack('Profile picture updated successfully!');
+    } catch (e) {
+      setState(() => _loading = false);
+      _snack('Failed to upload profile picture: $e', error: true);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -197,6 +219,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                                 name: _teacher!.name,
                                 email: _teacher!.email,
                                 role: 'TEACHER',
+                                profileImageUrl: _teacher!.profileImageUrl,
                               ),
                             ),
                           ),
@@ -260,7 +283,10 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
       children: [
-        _ProfileHeader(teacher: teacher),
+        _ProfileHeader(
+          teacher: teacher,
+          onProfilePicTap: _changeProfilePicture,
+        ),
         const SizedBox(height: 18),
         _SectionLabel(label: 'Overview', sinhala: 'සාරාංශය', tamil: 'கண்ணோட்டம்'),
         const SizedBox(height: 10),
@@ -327,6 +353,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                     name: teacher.name,
                     email: teacher.email,
                     role: 'TEACHER',
+                    profileImageUrl: teacher.profileImageUrl,
                   ),
                 ),
               ),
@@ -407,10 +434,15 @@ class _SideNav extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                CircleAvatar(
+                 CircleAvatar(
                   radius: 28,
                   backgroundColor: Colors.white.withValues(alpha: 0.2),
-                  child: const Text('🧑‍🏫', style: TextStyle(fontSize: 28)),
+                  backgroundImage: teacher?.profileImageUrl != null && teacher!.profileImageUrl!.isNotEmpty
+                      ? NetworkImage(teacher!.profileImageUrl!)
+                      : null,
+                  child: teacher?.profileImageUrl == null || teacher!.profileImageUrl!.isEmpty
+                      ? const Text('🧑‍🏫', style: TextStyle(fontSize: 28))
+                      : null,
                 ),
                 const SizedBox(height: 14),
                 Text(
@@ -527,9 +559,10 @@ class _NavItem extends StatelessWidget {
 
 // ── Profile header ──────────────────────────────────────────────────────────
 class _ProfileHeader extends StatelessWidget {
-  const _ProfileHeader({required this.teacher});
+  const _ProfileHeader({required this.teacher, this.onProfilePicTap});
 
   final Teacher teacher;
+  final VoidCallback? onProfilePicTap;
 
   @override
   Widget build(BuildContext context) {
@@ -552,10 +585,38 @@ class _ProfileHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          CircleAvatar(
-            radius: 30,
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            child: const Text('🧑‍🏫', style: TextStyle(fontSize: 30)),
+          GestureDetector(
+            onTap: onProfilePicTap,
+            child: Stack(
+              children: [
+                CircleAvatar(
+                  radius: 30,
+                  backgroundColor: Colors.white.withValues(alpha: 0.2),
+                  backgroundImage: teacher.profileImageUrl != null && teacher.profileImageUrl!.isNotEmpty
+                      ? NetworkImage(teacher.profileImageUrl!)
+                      : null,
+                  child: teacher.profileImageUrl == null || teacher.profileImageUrl!.isEmpty
+                      ? const Text('🧑‍🏫', style: TextStyle(fontSize: 30))
+                      : null,
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    padding: const EdgeInsets.all(3),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.camera_alt_rounded,
+                      size: 10,
+                      color: _T.primary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
           const SizedBox(width: 16),
           Expanded(

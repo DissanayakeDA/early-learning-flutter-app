@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../assets/app_assets.dart';
 
 final audioPlaybackProvider = Provider<AudioPlaybackService>((ref) {
   return AudioPlaybackService();
@@ -27,7 +28,7 @@ class AudioPlaybackService {
           audioFocus: AndroidAudioFocus.none,
         ),
       ));
-      await _player.play(AssetSource(relativePath));
+      await _player.play(AppAssets.audioSource(relativePath));
     } catch (e) {
       print("Error playing audio: $e");
     }

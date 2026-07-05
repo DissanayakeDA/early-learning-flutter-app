@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/constants/activity_videos.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class ActivityVideoPopup extends StatefulWidget {
   const ActivityVideoPopup({super.key, required this.activityId});
@@ -33,7 +34,7 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
   }
 
   Future<void> _openVideo(String videoAsset) async {
-    final controller = VideoPlayerController.asset(videoAsset);
+    final controller = AppAssets.videoController(videoAsset);
 
     try {
       await controller.initialize();

@@ -63,7 +63,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
     setState(() => _loading = true);
     try {
-      // Age is required and already validated by the form above.
+      // Age is required and already validated by the form above. Registration
+      // signs the parent straight in — no email-verification step.
       final result = await widget.authService.registerParent(
         parentName: _parentName.text,
         email: _email.text,
@@ -78,6 +79,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         studentId: _instituteId == null ? null : _childStudentId.text,
       );
       if (!mounted) return;
+      // Forward the live session up to the auth gate.
       Navigator.of(context).pop(result);
     } on AuthException catch (e) {
       _showError(e.message);

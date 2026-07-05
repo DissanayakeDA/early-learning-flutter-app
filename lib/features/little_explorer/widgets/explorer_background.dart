@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import '../../../core/assets/app_assets.dart';
 
 class ExplorerBackground extends StatelessWidget {
   const ExplorerBackground({required this.child, super.key});
@@ -12,8 +13,8 @@ class ExplorerBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          'assets/images/background/main_bg.jpg',
+        Image(image: AppAssets.image(
+          'assets/images/background/main_bg.jpg'),
           fit: BoxFit.cover,
           alignment: Alignment.topCenter,
         ),

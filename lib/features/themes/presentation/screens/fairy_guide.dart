@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:math';
+import '../../../../core/assets/app_assets.dart';
 
 class FairyGuide extends StatefulWidget {
   const FairyGuide({super.key});
@@ -64,8 +65,8 @@ class _FairyGuideState extends State<FairyGuide> with SingleTickerProviderStateM
               )
             ]
           ),
-          child: Image.asset(
-            'assets/images/items_and_objects/fairy_guide.png',
+          child: Image(image: AppAssets.image(
+            'assets/images/items_and_objects/fairy_guide.png'),
             fit: BoxFit.contain,
             errorBuilder: (context, error, stackTrace) => const Text('🧚', style: TextStyle(fontSize: 45)),
           ),

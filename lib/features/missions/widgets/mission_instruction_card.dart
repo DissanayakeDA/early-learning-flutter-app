@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// A themed instruction card that shows the fairy guide + voice prompt text.
 /// Matches the style of [DeepawaliInstructionCard] but adapts per world theme.
@@ -142,8 +143,8 @@ class _MissionInstructionCardState extends State<MissionInstructionCard>
                     ],
                   ),
                   child: ClipOval(
-                    child: Image.asset(
-                      'assets/images/items_and_objects/fairy_guide.png',
+                    child: Image(image: AppAssets.image(
+                      'assets/images/items_and_objects/fairy_guide.png'),
                       fit: BoxFit.contain,
                       errorBuilder: (_, __, ___) => Center(
                         child: Text(

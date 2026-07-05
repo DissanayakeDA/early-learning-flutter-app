@@ -313,7 +313,7 @@ class _InstituteAdminDashboardScreenState
         ),
         const SizedBox(height: 16),
         KidButton(
-          label: 'Group Chat  •  කතාබස්',
+          label: 'Group Chat  •  පණිවිඩ',
           icon: Icons.chat_bubble_rounded,
           onPressed: () {
             if (_admin != null) {

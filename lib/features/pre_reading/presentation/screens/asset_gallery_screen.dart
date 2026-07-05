@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
 import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class AssetGalleryScreen extends StatelessWidget {
   const AssetGalleryScreen({super.key});
@@ -19,7 +20,7 @@ class AssetGalleryScreen extends StatelessWidget {
           return Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(color: Colors.white.withOpacity(.92), borderRadius: BorderRadius.circular(22)),
-            child: Column(children: [Expanded(child: Image.asset(asset, fit: BoxFit.contain)), Text('${index + 1}', style: const TextStyle(fontWeight: FontWeight.w900))]),
+            child: Column(children: [Expanded(child: Image(image: AppAssets.image(asset), fit: BoxFit.contain)), Text('${index + 1}', style: const TextStyle(fontWeight: FontWeight.w900))]),
           );
         },
       ),

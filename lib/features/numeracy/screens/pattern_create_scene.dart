@@ -11,6 +11,7 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFF4DB6AC);
 
@@ -325,7 +326,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
               clipBehavior: Clip.none,
               children: [
                 if (slotContent != null)
-                  Image.asset(slotContent,
+                  Image(image: AppAssets.image(slotContent),
                       width: 60, height: 60, fit: BoxFit.contain)
                 else if (!isHovering)
                   const Text('+',
@@ -356,8 +357,8 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
   }
 
   Widget _buildDraggableSource(String assetPath, {Key? key}) {
-    final image = Image.asset(
-      assetPath,
+    final image = Image(
+      image: AppAssets.image(assetPath),
       width: 70,
       height: 70,
       fit: BoxFit.contain,

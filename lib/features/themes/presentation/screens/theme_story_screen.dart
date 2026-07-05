@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../models/theme_activity.dart';
 import '../widgets/theme_header_bar.dart';
 import '../../../../core/localization/tr.dart';
+import '../../../../core/assets/app_assets.dart';
 
 class ThemeStoryScreen extends StatefulWidget {
   final ThemeActivity activity;
@@ -67,8 +68,8 @@ class _ThemeStoryScreenState extends State<ThemeStoryScreen> {
               return Stack(
                 fit: StackFit.expand,
                 children: [
-                  Image.asset(
-                    page['imagePath'],
+                  Image(image: AppAssets.image(
+                    page['imagePath']),
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) {
                       return const Center(

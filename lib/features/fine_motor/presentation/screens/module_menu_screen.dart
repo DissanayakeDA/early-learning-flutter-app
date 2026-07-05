@@ -7,6 +7,7 @@ import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_launcher.dart';
 import '../widgets/app_background.dart';
+import '../../../../core/assets/app_assets.dart';
 
 /// A single module's activity menu. Each micro-activity is a big, tappable
 /// picture card (image-driven, non-reader friendly). Difficulty rises down the
@@ -149,7 +150,7 @@ class _ActivityCard extends StatelessWidget {
                 color: accent.withOpacity(0.16),
                 child: Padding(
                   padding: const EdgeInsets.all(10),
-                  child: Image.asset(mascot, fit: BoxFit.contain),
+                  child: Image(image: AppAssets.image(mascot), fit: BoxFit.contain),
                 ),
               ),
             ),

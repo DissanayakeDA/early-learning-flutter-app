@@ -13,6 +13,7 @@ import '../widgets/next_arrow_button.dart';
 import '../widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
 
 const Color _kThemeColor = Color(0xFF26A69A);
 
@@ -165,7 +166,7 @@ class _SortByShapeSceneState extends State<SortByShapeScene>
       // Play half-way encouragement sound at exactly 3 correct sorts.
       if (_sortedIds.length == 3) {
         AudioPlayer()
-          ..play(AssetSource('images/math-func/audio/play-half.wav'))
+          ..play(AppAssets.audioSource('images/math-func/audio/play-half.wav'))
           ..onPlayerComplete.first.then((_) => null);
       }
       if (_sortedIds.length == _allItems.length) {
@@ -464,8 +465,8 @@ class _ShapeSortingBoxState extends State<_ShapeSortingBox>
                     spacing: 8,
                     runSpacing: 8,
                     children: widget.droppedItems.map((item) {
-                      return Image.asset(
-                        item.imagePath,
+                      return Image(image: AppAssets.image(
+                        item.imagePath),
                         width: 48,
                         height: 48,
                         errorBuilder: (_, __, ___) =>

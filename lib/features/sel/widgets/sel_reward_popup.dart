@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:lottie/lottie.dart';
 
+import '../../../core/assets/app_assets.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/math_theme.dart';
 
@@ -78,7 +78,7 @@ class _SelRewardPopupState extends State<SelRewardPopup>
           child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Lottie.asset(
+            AppAssets.lottie(
               'assets/images/math-func/basic/congratualtions.json',
               height: 120,
             ),

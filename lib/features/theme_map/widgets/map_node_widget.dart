@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'dart:math' as math;
 import '../../../core/models/theme_model.dart';
 import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
+import '../../../core/assets/app_assets.dart';
 
 class MapNodeWidget extends StatefulWidget {
   final ThemeModel theme;
@@ -225,8 +226,8 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                               child: Padding(
                                 padding: const EdgeInsets.all(8.0),
                                 child: ClipOval(
-                                  child: Image.asset(
-                                    widget.theme.iconPath ?? '',
+                                  child: Image(image: AppAssets.image(
+                                    widget.theme.iconPath ?? ''),
                                     width: 75,
                                     height: 75,
                                     fit: BoxFit.cover,
@@ -243,8 +244,8 @@ class _MapNodeWidgetState extends State<MapNodeWidget> with TickerProviderStateM
                         : Padding(
                             padding: const EdgeInsets.all(8.0),
                             child: ClipOval(
-                              child: Image.asset(
-                                widget.theme.iconPath ?? '',
+                              child: Image(image: AppAssets.image(
+                                widget.theme.iconPath ?? ''),
                                 width: 80,
                                 height: 80,
                                 fit: BoxFit.cover,

@@ -5,6 +5,7 @@ import '../../good_habits/screens/good_habits_library_screen.dart';
 import '../data/stories_data.dart';
 import '../models/story_model.dart';
 import 'story_book_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Bright, kid-friendly accent palette cycled across the grid so every cover
 /// gets its own pop of colour instead of one repeated brand blue.
@@ -396,8 +397,8 @@ class _StoryCoverCardState extends State<_StoryCoverCard> {
 
   Widget _coverImage() {
     if (widget.story.coverImagePath == null) return _placeholder();
-    return Image.asset(
-      widget.story.coverImagePath!,
+    return Image(
+      image: AppAssets.image(widget.story.coverImagePath!),
       fit: BoxFit.cover,
       errorBuilder: (_, __, ___) => _placeholder(),
     );

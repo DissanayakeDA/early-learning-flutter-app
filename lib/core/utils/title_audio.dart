@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import '../localization/localized_text.dart';
+import '../assets/app_assets.dart';
 import 'english_tts.dart';
 
 class TitleAudio {
@@ -19,7 +20,7 @@ class TitleAudio {
         return;
       }
       final lang = AppLanguageScope.code == 'ta' ? 'tamil' : 'sinhala';
-      await _player.play(AssetSource('title-audio/$lang/$filename'));
+      await _player.play(AppAssets.audioSource('title-audio/$lang/$filename'));
     } catch (e) {
       debugPrint('TitleAudio error playing $filename: $e');
     }

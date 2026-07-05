@@ -11,6 +11,7 @@ import 'eid_grand_finale_screen.dart';
 import 'vesak_grand_finale_screen.dart';
 import 'christmas_grand_finale_screen.dart';
 import 'deepawali_grand_finale_screen.dart';
+import '../../../../../core/assets/app_assets.dart';
 
 class AvuruduCompletionScreen extends StatefulWidget {
   final ThemeActivity completedActivity;
@@ -157,7 +158,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
         children: [
           // 1. Unified Background matching the whole theme
           Positioned.fill(
-            child: Image.asset(
+            child: Image(image: AppAssets.image(
               widget.module.id == 'eid'
                   ? 'assets/images/background/ramadan_background.png'
                   : widget.module.id == 'vesak'
@@ -166,7 +167,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                           ? 'assets/images/covers_and_bgs/christmas_map_bg.png'
                           : widget.module.id == 'deepawali'
                               ? 'assets/images/covers_and_bgs/deepawali_map_bg.png'
-                              : 'assets/images/avurudu_map_bg.jpg',
+                              : 'assets/images/avurudu_map_bg.jpg'),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return CustomPaint(
@@ -449,8 +450,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                 children: [
                   // Shared Success Illustration (Cute Happy Panda)
                   Positioned.fill(
-                    child: Image.asset(
-                      'assets/images/onboarding_and_general/happy_cartoon_success.png',
+                    child: Image(image: AppAssets.image(
+                      'assets/images/onboarding_and_general/happy_cartoon_success.png'),
                       fit: BoxFit.cover,
                     ),
                   ),

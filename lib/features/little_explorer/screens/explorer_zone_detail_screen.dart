@@ -32,6 +32,7 @@ Widget _activityScreenFor(
     totalActivities: totalActivities,
   );
 }
+import '../../../core/assets/app_assets.dart';
 
 class ExplorerZoneDetailScreen extends StatefulWidget {
   const ExplorerZoneDetailScreen({required this.zone, super.key});
@@ -99,7 +100,7 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
       if (!mounted) return;
       try {
         await _zoneAudioPlayer.stop();
-        await _zoneAudioPlayer.play(AssetSource(_toAssetSource(path)));
+        await _zoneAudioPlayer.play(AppAssets.audioSource(_toAssetSource(path)));
         await _zoneAudioPlayer.onPlayerComplete.first;
       } catch (_) {}
     }
@@ -272,8 +273,8 @@ class _ZoneBannerState extends State<_ZoneBanner>
                   ),
                   child: widget.zone.imageAsset != null
                       ? ClipOval(
-                          child: Image.asset(
-                            widget.zone.imageAsset!,
+                          child: Image(image: AppAssets.image(
+                            widget.zone.imageAsset!),
                             width: 60,
                             height: 60,
                             fit: BoxFit.cover,
@@ -507,7 +508,7 @@ class _AnimalCardState extends State<_AnimalCard> {
     final data = widget.activity.data;
     final videoPath = data['videoPath'] as String?;
     if (videoPath == null) return;
-    _thumbController = VideoPlayerController.asset(videoPath);
+    _thumbController = AppAssets.videoController(videoPath);
     await _thumbController!.initialize();
     await _thumbController!.setLooping(true);
     await _thumbController!.setVolume(0);
@@ -856,8 +857,8 @@ class _ActivityCardState extends State<_ActivityCard>
                   child: hasImage
                       ? ClipRRect(
                           borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            widget.activity.iconAsset!,
+                          child: Image(image: AppAssets.image(
+                            widget.activity.iconAsset!),
                             fit: BoxFit.cover,
                             width: 56,
                             height: 56,

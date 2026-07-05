@@ -9,6 +9,7 @@ import '../screens/mission_screen.dart';
 import 'mission_instruction_card.dart';
 import 'theme_environment_wrapper.dart';
 import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 class DrawingMissionWidget extends ConsumerStatefulWidget {
   final MissionModel mission;
@@ -53,7 +54,7 @@ class _DrawingMissionWidgetState extends ConsumerState<DrawingMissionWidget> {
   void initState() {
     super.initState();
     Future.delayed(const Duration(milliseconds: 400), () {
-      if (mounted) AudioPlayer().play(AssetSource(_audioPromptPath));
+      if (mounted) AudioPlayer().play(AppAssets.audioSource(_audioPromptPath));
     });
   }
 
@@ -145,7 +146,7 @@ class _DrawingMissionWidgetState extends ConsumerState<DrawingMissionWidget> {
   }
 
   void _finishDrawing() {
-    AudioPlayer().play(AssetSource('audio/correct.mp3'));
+    AudioPlayer().play(AppAssets.audioSource('audio/correct.mp3'));
     widget.onProgress(1.0);
     Future.delayed(const Duration(milliseconds: 300), () {
       if (!mounted) return;
@@ -189,7 +190,7 @@ class _DrawingMissionWidgetState extends ConsumerState<DrawingMissionWidget> {
   }
 
   void _showColorPicker() {
-    AudioPlayer().play(AssetSource('audio/pop.mp3'));
+    AudioPlayer().play(AppAssets.audioSource('audio/pop.mp3'));
     showModalBottomSheet(
       context: context,
       backgroundColor: Colors.white,
@@ -212,7 +213,7 @@ class _DrawingMissionWidgetState extends ConsumerState<DrawingMissionWidget> {
                 children: _colors.map((color) {
                   return GestureDetector(
                     onTap: () {
-                      AudioPlayer().play(AssetSource('audio/tap.mp3'));
+                      AudioPlayer().play(AppAssets.audioSource('audio/tap.mp3'));
                       setState(() {
                         _selectedColor = color;
                         if (_mode == DrawingMode.eraser) {
@@ -298,7 +299,7 @@ class _DrawingMissionWidgetState extends ConsumerState<DrawingMissionWidget> {
           MissionInstructionCard(
             themeId: widget.mission.themeId,
             text: _instructionText,
-            onPlayAudio: () => AudioPlayer().play(AssetSource(_audioPromptPath)),
+            onPlayAudio: () => AudioPlayer().play(AppAssets.audioSource(_audioPromptPath)),
           ),
           
           const SizedBox(height: 16),
@@ -418,7 +419,7 @@ class _DrawingMissionWidgetState extends ConsumerState<DrawingMissionWidget> {
     bool isSelected = _mode == mode;
     return GestureDetector(
       onTap: () {
-        AudioPlayer().play(AssetSource('audio/tap.mp3'));
+        AudioPlayer().play(AppAssets.audioSource('audio/tap.mp3'));
         setState(() => _mode = mode);
       },
       child: AnimatedContainer(
