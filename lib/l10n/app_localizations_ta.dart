@@ -39,6 +39,9 @@ class AppLocalizationsTa extends AppLocalizations {
   String get chooseLanguage => 'மொழியைத் தேர்ந்தெடுக்கவும்';
 
   @override
+  String get musicVolumeLabel => 'இசை';
+
+  @override
   String get logout => 'வெளியேறு';
 
   @override
@@ -150,16 +153,16 @@ class AppLocalizationsTa extends AppLocalizations {
   String get tileExplorerSubtitle => 'இயற்கை & STEAM';
 
   @override
-  String get tilePreReadingTitle => 'Pre-Reading';
+  String get tilePreReadingTitle => 'முன் வாசிப்பு';
 
   @override
-  String get tilePreReadingSubtitle => 'Sounds • Pictures • Stories';
+  String get tilePreReadingSubtitle => 'ஒலிகள் • படங்கள் • கதைகள்';
 
   @override
-  String get tileFineMotorTitle => 'Fine Motor';
+  String get tileFineMotorTitle => 'நுண் அசைவுகள்';
 
   @override
-  String get tileFineMotorSubtitle => 'Fingers • Lines • Patterns';
+  String get tileFineMotorSubtitle => 'விரல்கள் • கோடுகள் • வடிவங்கள்';
 
   @override
   String get dashboard => 'டாஷ்போர்டு';

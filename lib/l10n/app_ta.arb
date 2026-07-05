@@ -11,6 +11,7 @@
   "versionLabel": "பதிப்பு",
   "languageLabel": "மொழி",
   "chooseLanguage": "மொழியைத் தேர்ந்தெடுக்கவும்",
+  "musicVolumeLabel": "இசை",
   "logout": "வெளியேறு",
   "logoutConfirmTitle": "வெளியேறவா?",
   "logoutConfirmBody": "நீங்கள் மீண்டும் உள்நுழைய வேண்டும்.",
@@ -49,6 +50,10 @@
   "tileAdventureSubtitle": "உலகம்",
   "tileExplorerTitle": "சிறிய ஆய்வாளர்",
   "tileExplorerSubtitle": "இயற்கை & STEAM",
+  "tilePreReadingTitle": "முன் வாசிப்பு",
+  "tilePreReadingSubtitle": "ஒலிகள் • படங்கள் • கதைகள்",
+  "tileFineMotorTitle": "நுண் அசைவுகள்",
+  "tileFineMotorSubtitle": "விரல்கள் • கோடுகள் • வடிவங்கள்",
 
   "dashboard": "டாஷ்போர்டு",
   "refresh": "புதுப்பி",

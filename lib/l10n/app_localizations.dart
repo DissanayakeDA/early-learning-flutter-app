@@ -162,6 +162,12 @@ abstract class AppLocalizations {
   /// **'Choose language'**
   String get chooseLanguage;
 
+  /// No description provided for @musicVolumeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get musicVolumeLabel;
+
   /// No description provided for @logout.
   ///
   /// In en, this message translates to:

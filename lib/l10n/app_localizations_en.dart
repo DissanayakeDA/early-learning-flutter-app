@@ -39,6 +39,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get chooseLanguage => 'Choose language';
 
   @override
+  String get musicVolumeLabel => 'Music';
+
+  @override
   String get logout => 'Log out';
 
   @override

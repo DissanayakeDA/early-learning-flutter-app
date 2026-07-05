@@ -27,6 +27,7 @@ import '../../app/router/activity_router_screen.dart';
 import '../../shared/models/activity_runtime_type.dart';
 import '../../core/utils/title_audio.dart';
 import '../../core/assets/app_assets.dart';
+import '../../core/widgets/feature_loading_screen.dart';
 
 
 /// The child's launch pad. Unlike the rest of the app (which is landscape), the
@@ -237,7 +238,12 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                           landscape: false,
                         ),
                         onMaths: () => _open(
-                          const NumeracyAgeSelectionScreen(),
+                          FeatureLoadingScreen(
+                            featureKey: 'numeracy',
+                            mascot: '🐰',
+                            builder: (_) =>
+                                const NumeracyAgeSelectionScreen(),
+                          ),
                           landscape: false,
                         ),
                         onHealthyHabits: () => _open(
