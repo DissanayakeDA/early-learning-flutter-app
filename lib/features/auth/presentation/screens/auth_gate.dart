@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../features/numeracy/widgets/math_bg_music.dart';
 import '../../../admin/admin_dashboard_screen.dart';
 import '../../../home/home_screen.dart';
 import '../../../institute_admin/institute_admin_dashboard_screen.dart';
 import '../../../teacher/teacher_dashboard_screen.dart';
+import '../../../onboarding/language_select_screen.dart';
 import '../../../onboarding/onboarding_screen.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/services/auth_service.dart';
@@ -57,8 +61,10 @@ class _AuthGateState extends State<AuthGate> {
     if (!mounted) return;
 
     if (user != null) {
-      // Already signed in → straight into the portrait home screen.
+      // Already signed in → straight into the portrait home screen, with the
+      // app-wide background music running.
       _setOrientation(portrait: true);
+      unawaited(MathBgMusic.start());
       setState(() {
         _user = user;
         _checking = false;
@@ -68,8 +74,13 @@ class _AuthGateState extends State<AuthGate> {
 
     setState(() => _checking = false);
 
-    // First launch: walk a new parent through the intro before the login form.
+    // First launch: pick a language, then walk a new parent through the intro
+    // before the login form. Both are skipped once onboarding is done.
     if (!await OnboardingScreen.hasSeen()) {
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LanguageSelectScreen()),
+      );
       if (!mounted) return;
       await Navigator.of(context).push(
         MaterialPageRoute(builder: (_) => const OnboardingScreen()),
@@ -81,6 +92,9 @@ class _AuthGateState extends State<AuthGate> {
   }
 
   Future<void> _showLogin() async {
+    // No music on the auth screens; this also silences it after a logout,
+    // since logging out lands on a fresh AuthGate that ends up here.
+    unawaited(MathBgMusic.stop());
     final result = await Navigator.of(context).push<AuthResult>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -88,8 +102,10 @@ class _AuthGateState extends State<AuthGate> {
       ),
     );
     if (result != null && mounted) {
-      // Entering the app — the home screen is portrait too.
+      // Entering the app — the home screen is portrait too. Login succeeded,
+      // so kick off the app-wide background music.
       _setOrientation(portrait: true);
+      unawaited(MathBgMusic.start());
       setState(() => _user = result.user);
     }
   }
