@@ -33,6 +33,15 @@ class AudioPlaybackService {
     }
   }
 
+  /// Sets the playback speed for whatever plays next (1.0 = normal speed).
+  Future<void> setPlaybackRate(double rate) async {
+    try {
+      await _player.setPlaybackRate(rate);
+    } catch (e) {
+      print("Error setting playback rate: $e");
+    }
+  }
+
   Future<void> stop() async {
     await _player.stop();
   }

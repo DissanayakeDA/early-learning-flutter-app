@@ -12,6 +12,26 @@ import '../widgets/explorer_background.dart';
 import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'explorer_activity_player_screen.dart';
+import 'seed_diary/seed_diary_intro_screen.dart';
+
+/// `seed_diary` gets its own multi-screen flow (plant → predict → calendar)
+/// instead of the generic activity player — see `SeedDiaryIntroScreen`.
+Widget _activityScreenFor(
+  ExplorerActivity activity,
+  Color color,
+  int activityIndex,
+  int totalActivities,
+) {
+  if (activity.id == 'seed_diary') {
+    return SeedDiaryIntroScreen(activity: activity, color: color);
+  }
+  return ExplorerActivityPlayerScreen(
+    activity: activity,
+    color: color,
+    activityIndex: activityIndex,
+    totalActivities: totalActivities,
+  );
+}
 
 class ExplorerZoneDetailScreen extends StatefulWidget {
   const ExplorerZoneDetailScreen({required this.zone, super.key});
@@ -65,7 +85,7 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
       final text = widget.zone.title.en;
       if (text == null || text.isEmpty) return;
       if (!mounted) return;
-      await EnglishTts.speak(text);
+      await EnglishTts.speak(text, rate: EnglishTts.slowRate);
       return;
     }
     if (lang != 'si') return;
@@ -515,11 +535,11 @@ class _AnimalCardState extends State<_AnimalCard> {
         if (!context.mounted) return;
         await Navigator.of(context).push(
           MaterialPageRoute(
-            builder: (_) => ExplorerActivityPlayerScreen(
-              activity: widget.activity,
-              color: color,
-              activityIndex: widget.activityIndex,
-              totalActivities: widget.totalActivities,
+            builder: (_) => _activityScreenFor(
+              widget.activity,
+              color,
+              widget.activityIndex,
+              widget.totalActivities,
             ),
           ),
         );
@@ -744,9 +764,9 @@ class _ActivityCardState extends State<_ActivityCard>
     super.initState();
     _enter = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 500),
+      duration: const Duration(milliseconds: 900),
     );
-    Future.delayed(Duration(milliseconds: widget.activityIndex * 80), () {
+    Future.delayed(Duration(milliseconds: widget.activityIndex * 150), () {
       if (mounted) _enter.forward();
     });
   }
@@ -787,11 +807,11 @@ class _ActivityCardState extends State<_ActivityCard>
           if (!context.mounted) return;
           await Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => ExplorerActivityPlayerScreen(
-                activity: widget.activity,
-                color: widget.zoneColor,
-                activityIndex: widget.activityIndex,
-                totalActivities: widget.totalActivities,
+              builder: (_) => _activityScreenFor(
+                widget.activity,
+                widget.zoneColor,
+                widget.activityIndex,
+                widget.totalActivities,
               ),
             ),
           );

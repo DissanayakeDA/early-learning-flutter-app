@@ -62,6 +62,15 @@ class _ExplorerActivityPlayerScreenState
     ]);
   }
 
+  /// Quiz/main-activity phases already build orientation-aware layouts (see
+  /// the `isLandscape` checks throughout this file), so — unlike the
+  /// full-bleed intro video, which is locked to landscape — they let the
+  /// child rotate the device freely and just respond to whichever way it
+  /// ends up.
+  void _setFreeRotation() {
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -71,7 +80,7 @@ class _ExplorerActivityPlayerScreenState
     if (_phase == _ActivityPhase.videoIntro) {
       _setLandscape();
     } else {
-      _setPortrait();
+      _setFreeRotation();
       _scheduleIntroAudio();
     }
   }
@@ -107,11 +116,8 @@ class _ExplorerActivityPlayerScreenState
 
   @override
   void dispose() {
-    // Restore portrait when returning to the zone list screen.
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    // Restore portrait when returning to the (portrait-locked) zone list.
+    _setPortrait();
     super.dispose();
   }
 
@@ -121,7 +127,7 @@ class _ExplorerActivityPlayerScreenState
       setState(() => _videoIndex++);
       return;
     }
-    _setPortrait();
+    _setFreeRotation();
     final questions = widget.activity.data['videoQuestions'] as List?;
     final nextPhase = (questions != null && questions.isNotEmpty)
         ? _ActivityPhase.videoQuiz
@@ -611,11 +617,33 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   int _index = 0;
   bool? _correct;
   bool _advancing = false;
+  _OptionShowcase? _showcase;
+  int? _showcaseIndex;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _playQuestionAudio());
+    _startShowcase();
+  }
+
+  @override
+  void dispose() {
+    _showcase?.cancel();
+    super.dispose();
+  }
+
+  void _startShowcase() {
+    _showcase?.cancel();
+    final itemCount =
+        (widget.questions[_index]['options'] as List?)?.length ?? 0;
+    if (itemCount == 0) return;
+    _showcase = _OptionShowcase(
+      itemCount: itemCount,
+      onIndexChanged: (i) {
+        if (mounted) setState(() => _showcaseIndex = i);
+      },
+    )..play();
   }
 
   Future<void> _playQuestionAudio() async {
@@ -633,7 +661,11 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
 
   void _onChoice(bool correct) async {
     if (_advancing) return;
-    setState(() => _correct = correct);
+    _showcase?.cancel();
+    setState(() {
+      _correct = correct;
+      _showcaseIndex = null;
+    });
     if (correct) {
       _advancing = true;
       await _ExplorerAudio.playCorrectBeep();
@@ -645,6 +677,7 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
           _advancing = false;
         });
         _playQuestionAudio();
+        _startShowcase();
       } else {
         await _ExplorerAudio.playTaskDone();
         if (mounted) widget.onDone();
@@ -688,35 +721,46 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
           builder: (context, constraints) {
             final compact = isLandscape || constraints.maxHeight < 390;
             final wasAnswered = _correct != null;
-            final answerCards = options.map((opt) {
+            final answerCards = options.asMap().entries.map((entry) {
+              final opt = entry.value;
               final isCorrect = opt['correct'] as bool;
-              return _QuizAnswerCard(
-                emoji: (opt['emoji'] ?? '') as String,
-                imageAsset: opt['imageAsset'] as String?,
-                label: opt['label'] as String,
+              return _ShowcasePop(
+                active: _showcaseIndex == entry.key,
                 color: widget.color,
-                isCorrectAnswer: isCorrect,
-                answeredCorrectly: _correct,
-                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                child: _QuizAnswerCard(
+                  emoji: (opt['emoji'] ?? '') as String,
+                  imageAsset: opt['imageAsset'] as String?,
+                  label: opt['label'] as String,
+                  color: widget.color,
+                  isCorrectAnswer: isCorrect,
+                  answeredCorrectly: _correct,
+                  onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                ),
               );
             }).toList();
 
-            final compactAnswerButtons = options.map((opt) {
+            final compactAnswerButtons = options.asMap().entries.map((entry) {
+              final opt = entry.value;
               final isCorrect = opt['correct'] as bool;
-              return _QuizCompactAnswerButton(
-                emoji: (opt['emoji'] ?? '') as String,
-                imageAsset: opt['imageAsset'] as String?,
-                label: opt['label'] as String,
+              return _ShowcasePop(
+                active: _showcaseIndex == entry.key,
                 color: widget.color,
-                isCorrectAnswer: isCorrect,
-                answeredCorrectly: _correct,
-                onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                child: _QuizCompactAnswerButton(
+                  emoji: (opt['emoji'] ?? '') as String,
+                  imageAsset: opt['imageAsset'] as String?,
+                  label: opt['label'] as String,
+                  color: widget.color,
+                  isCorrectAnswer: isCorrect,
+                  answeredCorrectly: _correct,
+                  onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                ),
               );
             }).toList();
 
             final questionImage = q['questionImageAsset'] as String?;
             final questionImageWidget = questionImage != null
-                ? Image.asset(questionImage, width: 180, height: 180, fit: BoxFit.contain)
+                ? Image.asset(questionImage,
+                    width: 220, height: 220, fit: BoxFit.contain)
                 : null;
             final replayBtn = _AudioReplayButton(
               color: widget.color,
@@ -831,7 +875,6 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   }
 }
 
-
 class _QuizAnswerCard extends StatelessWidget {
   const _QuizAnswerCard({
     required this.emoji,
@@ -907,7 +950,8 @@ class _QuizAnswerCard extends StatelessWidget {
               imageAsset != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(imageAsset!, width: 120, height: 120, fit: BoxFit.cover),
+                      child: Image.asset(imageAsset!,
+                          width: 120, height: 120, fit: BoxFit.cover),
                     )
                   : Text(emoji, style: const TextStyle(fontSize: 56)),
               const SizedBox(height: 6),
@@ -931,8 +975,12 @@ class _QuizAnswerCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: Icon(
-                    showCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                    color: showCorrect ? Colors.green.shade500 : Colors.orange.shade400,
+                    showCorrect
+                        ? Icons.check_circle_rounded
+                        : Icons.cancel_rounded,
+                    color: showCorrect
+                        ? Colors.green.shade500
+                        : Colors.orange.shade400,
                     size: 24,
                   ),
                 ),
@@ -977,7 +1025,8 @@ class _QuizCompactAnswerButton extends StatelessWidget {
           if (imageAsset != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.asset(imageAsset!, width: 72, height: 72, fit: BoxFit.cover),
+              child: Image.asset(imageAsset!,
+                  width: 72, height: 72, fit: BoxFit.cover),
             )
           else
             Text(emoji, style: const TextStyle(fontSize: 40)),
@@ -1005,7 +1054,9 @@ class _QuizCompactAnswerButton extends StatelessWidget {
               padding: const EdgeInsets.only(left: 6),
               child: Icon(
                 showCorrect ? Icons.check_circle_rounded : Icons.cancel_rounded,
-                color: showCorrect ? Colors.green.shade500 : Colors.orange.shade400,
+                color: showCorrect
+                    ? Colors.green.shade500
+                    : Colors.orange.shade400,
                 size: 22,
               ),
             ),
@@ -1259,8 +1310,8 @@ class _ExplorerMascotBarState extends State<_ExplorerMascotBar>
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(24),
-          border:
-              Border.all(color: widget.color.withValues(alpha: 0.22), width: 2.5),
+          border: Border.all(
+              color: widget.color.withValues(alpha: 0.22), width: 2.5),
           boxShadow: [
             BoxShadow(
               color: widget.color.withValues(alpha: 0.1),
@@ -1364,18 +1415,34 @@ class _PredictionExperiment extends StatefulWidget {
 
 class _PredictionExperimentState extends State<_PredictionExperiment> {
   int _index = 0;
-  String? _prediction;
   String? _observed;
   final List<String> _evidence = [];
   int _lastPlayedIndex = -1;
   bool _validating = false;
+  _OptionShowcase? _showcase;
+  int? _showcaseIndex;
+
+  void _startShowcase() {
+    _showcase?.cancel();
+    _showcase = _OptionShowcase(
+      itemCount: 2, // float, sink
+      onIndexChanged: (i) {
+        if (mounted) setState(() => _showcaseIndex = i);
+      },
+    )..play();
+  }
 
   @override
   void initState() {
     super.initState();
+    _startShowcase();
+    // Only the single "what happened when we tested?" question is asked now
+    // (the separate prediction step was confusing kids — they didn't know
+    // which of the two questions/four buttons to answer and ended up tapping
+    // everything), so this is the only question audio we auto-play.
     final lang = AppLanguageScope.code;
     if (lang == 'en') {
-      final question = widget.data['predictionQuestion'] as String?;
+      final question = widget.data['resultQuestion'] as String?;
       if (question != null && question.isNotEmpty) {
         Future.delayed(const Duration(milliseconds: 3500), () {
           if (mounted) _ExplorerAudio.speakEnglish(question);
@@ -1384,13 +1451,12 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
       return;
     }
     final audioPath = lang == 'ta'
-        ? widget.data['predictionQuestionTaAudio'] as String?
-        : widget.data['predictionQuestionSiAudio'] as String?;
+        ? widget.data['resultQuestionTaAudio'] as String?
+        : widget.data['resultQuestionSiAudio'] as String?;
     if (audioPath != null && (lang == 'si' || lang == 'ta')) {
       Future.delayed(const Duration(milliseconds: 3500), () {
         if (mounted) {
-          _ExplorerAudio.playItemAudio(
-              lang == 'si' ? audioPath : null,
+          _ExplorerAudio.playItemAudio(lang == 'si' ? audioPath : null,
               taAudioPath: lang == 'ta' ? audioPath : null);
         }
       });
@@ -1411,20 +1477,6 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
         taAudioPath: objects[index]['taAudioPath'] as String?);
   }
 
-  Future<void> _onPredictionSelected(String value) async {
-    if (_validating || _prediction != null) return;
-    _validating = true;
-    final objects = List<Map<String, dynamic>>.from(widget.data['objects']);
-    final expected = objects[_index]['result'] as String;
-    if (value == expected) {
-      await _ExplorerAudio.playCorrectBeep();
-      if (mounted) setState(() => _prediction = value);
-    } else {
-      await _ExplorerAudio.playWrongBeep();
-    }
-    _validating = false;
-  }
-
   Future<void> _onObservedSelected(String value) async {
     if (_validating || _observed != null) return;
     _validating = true;
@@ -1432,11 +1484,23 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
     final expected = objects[_index]['result'] as String;
     if (value == expected) {
       await _ExplorerAudio.playCorrectBeep();
-      if (mounted) setState(() => _observed = value);
+      _showcase?.cancel();
+      if (mounted) {
+        setState(() {
+          _observed = value;
+          _showcaseIndex = null;
+        });
+      }
     } else {
       await _ExplorerAudio.playWrongBeep();
     }
     _validating = false;
+  }
+
+  @override
+  void dispose() {
+    _showcase?.cancel();
+    super.dispose();
   }
 
   @override
@@ -1484,7 +1548,11 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 240),
                           child: object['imageAsset'] != null
-                              ? Image.asset(object['imageAsset'], key: ValueKey(object['name']), width: 60, height: 60, fit: BoxFit.contain)
+                              ? Image.asset(object['imageAsset'],
+                                  key: ValueKey(object['name']),
+                                  width: 60,
+                                  height: 60,
+                                  fit: BoxFit.contain)
                               : Text(
                                   object['emoji'] ?? '',
                                   key: ValueKey(object['name']),
@@ -1520,33 +1588,15 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                   const SizedBox(width: 12),
                   Expanded(
                     flex: 2,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        _ChoiceRow(
-                          title: widget.data['predictionQuestion'],
-                          selected: _prediction,
-                          color: widget.color,
-                          floatImageAsset:
-                              widget.data['floatImageAsset'] as String?,
-                          sinkImageAsset:
-                              widget.data['sinkImageAsset'] as String?,
-                          onSelected: _onPredictionSelected,
-                        ),
-                        const SizedBox(height: 10),
-                        _ChoiceRow(
-                          title: widget.data['resultQuestion'],
-                          selected: _observed,
-                          color: widget.color,
-                          floatImageAsset:
-                              widget.data['floatImageAsset'] as String?,
-                          sinkImageAsset:
-                              widget.data['sinkImageAsset'] as String?,
-                          onSelected: _prediction == null
-                              ? null
-                              : _onObservedSelected,
-                        ),
-                      ],
+                    child: _ChoiceRow(
+                      title: widget.data['resultQuestion'],
+                      selected: _observed,
+                      color: widget.color,
+                      floatImageAsset:
+                          widget.data['floatImageAsset'] as String?,
+                      sinkImageAsset: widget.data['sinkImageAsset'] as String?,
+                      onSelected: _onObservedSelected,
+                      showcaseIndex: _showcaseIndex,
                     ),
                   ),
                 ],
@@ -1556,8 +1606,10 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   object['imageAsset'] != null
-                      ? Image.asset(object['imageAsset'], width: 90, height: 90, fit: BoxFit.contain)
-                      : Text(object['emoji'] ?? '', style: const TextStyle(fontSize: 78)),
+                      ? Image.asset(object['imageAsset'],
+                          width: 90, height: 90, fit: BoxFit.contain)
+                      : Text(object['emoji'] ?? '',
+                          style: const TextStyle(fontSize: 78)),
                   const SizedBox(height: 10),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -1582,27 +1634,13 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                   ),
                   const SizedBox(height: 20),
                   _ChoiceRow(
-                    title: widget.data['predictionQuestion'],
-                    selected: _prediction,
-                    color: widget.color,
-                    floatImageAsset:
-                        widget.data['floatImageAsset'] as String?,
-                    sinkImageAsset:
-                        widget.data['sinkImageAsset'] as String?,
-                    onSelected: _onPredictionSelected,
-                  ),
-                  const SizedBox(height: 14),
-                  _ChoiceRow(
                     title: widget.data['resultQuestion'],
                     selected: _observed,
                     color: widget.color,
-                    floatImageAsset:
-                        widget.data['floatImageAsset'] as String?,
-                    sinkImageAsset:
-                        widget.data['sinkImageAsset'] as String?,
-                    onSelected: _prediction == null
-                        ? null
-                        : _onObservedSelected,
+                    floatImageAsset: widget.data['floatImageAsset'] as String?,
+                    sinkImageAsset: widget.data['sinkImageAsset'] as String?,
+                    onSelected: _onObservedSelected,
+                    showcaseIndex: _showcaseIndex,
                   ),
                 ],
               );
@@ -1627,18 +1665,18 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                 label: done
                     ? _Ui.saveEvidence.of(context)
                     : _Ui.nextExperiment.of(context),
-                enabled: _prediction != null && _observed != null,
+                enabled: _observed != null,
                 onTap: () async {
-                  _evidence.add('${object['name']}: $_prediction → $_observed');
+                  _evidence.add('${object['name']}: $_observed');
                   if (_index == objects.length - 1) {
                     await _ExplorerAudio.playTaskDone();
                     if (mounted) widget.onCompleted();
                   } else {
                     setState(() {
                       _index++;
-                      _prediction = null;
                       _observed = null;
                     });
+                    _startShowcase();
                   }
                 },
               ),
@@ -1658,6 +1696,7 @@ class _ChoiceRow extends StatelessWidget {
     required this.onSelected,
     this.floatImageAsset,
     this.sinkImageAsset,
+    this.showcaseIndex,
   });
 
   final String title;
@@ -1667,24 +1706,36 @@ class _ChoiceRow extends StatelessWidget {
   final String? floatImageAsset;
   final String? sinkImageAsset;
 
+  /// When set, pops the float (0) or sink (1) pill to the front — see the
+  /// answer-option showcase in `_PredictionExperimentState`.
+  final int? showcaseIndex;
+
   @override
   Widget build(BuildContext context) {
     final hasImages = floatImageAsset != null || sinkImageAsset != null;
-    Widget floatPill = _PillChoice(
-      label: _Ui.floatLabel.of(context),
-      emoji: floatImageAsset == null ? '🛟' : null,
-      imageAsset: floatImageAsset,
-      selected: selected == 'float',
+    Widget floatPill = _ShowcasePop(
+      active: showcaseIndex == 0,
       color: color,
-      onTap: onSelected == null ? null : () => onSelected!('float'),
+      child: _PillChoice(
+        label: _Ui.floatLabel.of(context),
+        emoji: floatImageAsset == null ? '🛟' : null,
+        imageAsset: floatImageAsset,
+        selected: selected == 'float',
+        color: color,
+        onTap: onSelected == null ? null : () => onSelected!('float'),
+      ),
     );
-    Widget sinkPill = _PillChoice(
-      label: _Ui.sinkLabel.of(context),
-      emoji: sinkImageAsset == null ? '⬇️' : null,
-      imageAsset: sinkImageAsset,
-      selected: selected == 'sink',
+    Widget sinkPill = _ShowcasePop(
+      active: showcaseIndex == 1,
       color: color,
-      onTap: onSelected == null ? null : () => onSelected!('sink'),
+      child: _PillChoice(
+        label: _Ui.sinkLabel.of(context),
+        emoji: sinkImageAsset == null ? '⬇️' : null,
+        imageAsset: sinkImageAsset,
+        selected: selected == 'sink',
+        color: color,
+        onTap: onSelected == null ? null : () => onSelected!('sink'),
+      ),
     );
     if (hasImages) {
       floatPill = SizedBox(height: 80, child: floatPill);
@@ -1742,11 +1793,19 @@ class _SortingActivityState extends State<_SortingActivity> {
   int _lastPlayedIndex = -1;
   bool _playingFeedback = false;
   bool _startupDone = false;
+  _OptionShowcase? _showcase;
+  int? _showcaseIndex;
 
   @override
   void initState() {
     super.initState();
     _playStartupAudio();
+  }
+
+  @override
+  void dispose() {
+    _showcase?.cancel();
+    super.dispose();
   }
 
   Future<void> _playStartupAudio() async {
@@ -1771,8 +1830,7 @@ class _SortingActivityState extends State<_SortingActivity> {
           ? widget.data['titleTaAudio'] as String?
           : widget.data['titleSiAudio'] as String?;
       if (titlePath != null && (lang == 'si' || lang == 'ta')) {
-        await _ExplorerAudio.playItemAudio(
-            lang == 'si' ? titlePath : null,
+        await _ExplorerAudio.playItemAudio(lang == 'si' ? titlePath : null,
             taAudioPath: lang == 'ta' ? titlePath : null,
             waitForComplete: true);
         if (!mounted) return;
@@ -1784,8 +1842,7 @@ class _SortingActivityState extends State<_SortingActivity> {
           ? widget.data['categoryTaAudio'] as String?
           : widget.data['categorySiAudio'] as String?;
       if (categoryPath != null && (lang == 'si' || lang == 'ta')) {
-        await _ExplorerAudio.playItemAudio(
-            lang == 'si' ? categoryPath : null,
+        await _ExplorerAudio.playItemAudio(lang == 'si' ? categoryPath : null,
             taAudioPath: lang == 'ta' ? categoryPath : null,
             waitForComplete: true);
         if (!mounted) return;
@@ -1796,6 +1853,18 @@ class _SortingActivityState extends State<_SortingActivity> {
 
     _lastPlayedIndex = -1;
     _startupDone = true;
+    // Show the two category baskets once, in turn, so the child knows where
+    // to drag items — these targets never change per item, so this only
+    // needs to run once (not on every new item like the tap-to-select
+    // activities).
+    if (mounted && _categories.isNotEmpty) {
+      _showcase = _OptionShowcase(
+        itemCount: _categories.length,
+        onIndexChanged: (i) {
+          if (mounted) setState(() => _showcaseIndex = i);
+        },
+      )..play();
+    }
     final firstIndex = List<int>.generate(_items.length, (i) => i)
         .firstWhere((i) => !_sorted.contains(i), orElse: () => -1);
     if (firstIndex >= 0) {
@@ -1833,11 +1902,13 @@ class _SortingActivityState extends State<_SortingActivity> {
     final current = currentIndex == -1 ? null : _items[currentIndex];
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (_startupDone && !_playingFeedback) _playCurrentItemAudio(currentIndex);
+      if (_startupDone && !_playingFeedback) {
+        _playCurrentItemAudio(currentIndex);
+      }
     });
 
     // Builds a single DragTarget zone card (used in both layouts)
-    Widget buildZone(Map<String, dynamic> category) {
+    Widget buildZone(int categoryIndex, Map<String, dynamic> category) {
       final placed = _items
           .asMap()
           .entries
@@ -1846,96 +1917,104 @@ class _SortingActivityState extends State<_SortingActivity> {
               entry.value['category'] == category['id'])
           .length;
       return Expanded(
-        child: DragTarget<Map<String, dynamic>>(
-          onWillAcceptWithDetails: (_) => true,
-          onAcceptWithDetails: (details) async {
-            final item = details.data;
-            if (item['category'] == category['id']) {
-              _playingFeedback = true;
-              setState(() {
-                _sorted.add(item['_index'] as int);
-              });
-              await _ExplorerAudio.playCorrectBeep();
-              if (!mounted) return;
-              if (_sorted.length == _items.length) {
-                await _ExplorerAudio.playTaskDone();
-                if (mounted) widget.onCompleted();
+        child: _ShowcasePop(
+          active: _showcaseIndex == categoryIndex,
+          color: widget.color,
+          child: DragTarget<Map<String, dynamic>>(
+            onWillAcceptWithDetails: (_) => true,
+            onAcceptWithDetails: (details) async {
+              final item = details.data;
+              if (item['category'] == category['id']) {
+                _playingFeedback = true;
+                setState(() {
+                  _sorted.add(item['_index'] as int);
+                });
+                await _ExplorerAudio.playCorrectBeep();
+                if (!mounted) return;
+                if (_sorted.length == _items.length) {
+                  await _ExplorerAudio.playTaskDone();
+                  if (mounted) widget.onCompleted();
+                } else {
+                  _playingFeedback = false;
+                  _lastPlayedIndex = -1;
+                  final nextIndex = List<int>.generate(_items.length, (i) => i)
+                      .firstWhere((i) => !_sorted.contains(i),
+                          orElse: () => -1);
+                  _playCurrentItemAudio(nextIndex);
+                }
               } else {
-                _playingFeedback = false;
-                _lastPlayedIndex = -1;
-                final nextIndex = List<int>.generate(_items.length, (i) => i)
-                    .firstWhere((i) => !_sorted.contains(i), orElse: () => -1);
-                _playCurrentItemAudio(nextIndex);
+                _playingFeedback = true;
+                await _ExplorerAudio.playWrongBeep();
+                if (mounted) _playingFeedback = false;
               }
-            } else {
-              _playingFeedback = true;
-              await _ExplorerAudio.playWrongBeep();
-              if (mounted) _playingFeedback = false;
-            }
-          },
-          builder: (context, candidate, rejected) {
-            final active = candidate.isNotEmpty;
-            return AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              margin: const EdgeInsets.all(8),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(
-                color: active
-                    ? widget.color.withValues(alpha: 0.10)
-                    : Colors.transparent,
-                borderRadius: BorderRadius.circular(26),
-                border: Border.all(
+            },
+            builder: (context, candidate, rejected) {
+              final active = candidate.isNotEmpty;
+              return AnimatedContainer(
+                duration: const Duration(milliseconds: 180),
+                margin: const EdgeInsets.all(8),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                decoration: BoxDecoration(
                   color: active
-                      ? widget.color.withValues(alpha: 0.40)
+                      ? widget.color.withValues(alpha: 0.10)
                       : Colors.transparent,
-                  width: 2,
+                  borderRadius: BorderRadius.circular(26),
+                  border: Border.all(
+                    color: active
+                        ? widget.color.withValues(alpha: 0.40)
+                        : Colors.transparent,
+                    width: 2,
+                  ),
                 ),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Flexible(
-                    child: category['iconAsset'] != null
-                        ? Image.asset(category['iconAsset'], fit: BoxFit.contain)
-                        : Text(category['icon'] ?? '', style: const TextStyle(fontSize: 50)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Text(
-                      category['name'],
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: widget.color,
-                        fontSize: 13,
-                        height: 1.15,
-                        fontWeight: FontWeight.w900,
-                      ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: category['iconAsset'] != null
+                          ? Image.asset(category['iconAsset'],
+                              fit: BoxFit.contain)
+                          : Text(category['icon'] ?? '',
+                              style: const TextStyle(fontSize: 50)),
                     ),
-                  ),
-                  if (placed > 0)
-                    Container(
-                      margin: const EdgeInsets.only(top: 2),
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: widget.color.withValues(alpha: 0.12),
-                        borderRadius: BorderRadius.circular(999),
-                      ),
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
                       child: Text(
-                        '$placed',
+                        category['name'],
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           color: widget.color,
-                          fontSize: 12,
+                          fontSize: 13,
+                          height: 1.15,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
                     ),
-                ],
-              ),
-            );
-          },
+                    if (placed > 0)
+                      Container(
+                        margin: const EdgeInsets.only(top: 2),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 9, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: widget.color.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          '$placed',
+                          style: TextStyle(
+                            color: widget.color,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            },
+          ),
         ),
       );
     }
@@ -1990,7 +2069,11 @@ class _SortingActivityState extends State<_SortingActivity> {
               ),
               Expanded(
                 child: Column(
-                  children: _categories.map(buildZone).toList(),
+                  children: _categories
+                      .asMap()
+                      .entries
+                      .map((e) => buildZone(e.key, e.value))
+                      .toList(),
                 ),
               ),
             ],
@@ -2008,7 +2091,11 @@ class _SortingActivityState extends State<_SortingActivity> {
             SizedBox(
               height: dropH,
               child: Row(
-                children: _categories.map(buildZone).toList(),
+                children: _categories
+                    .asMap()
+                    .entries
+                    .map((e) => buildZone(e.key, e.value))
+                    .toList(),
               ),
             ),
           ],
@@ -2193,11 +2280,28 @@ class _ObservationJournal extends StatefulWidget {
 
 class _ObservationJournalState extends State<_ObservationJournal> {
   String? _selected;
+  _OptionShowcase? _showcase;
+  int? _showcaseIndex;
 
   @override
   void initState() {
     super.initState();
     _playQuestionAudioAfterIntro();
+    final itemCount = (widget.data['options'] as List?)?.length ?? 0;
+    if (itemCount > 0) {
+      _showcase = _OptionShowcase(
+        itemCount: itemCount,
+        onIndexChanged: (i) {
+          if (mounted) setState(() => _showcaseIndex = i);
+        },
+      )..play();
+    }
+  }
+
+  @override
+  void dispose() {
+    _showcase?.cancel();
+    super.dispose();
   }
 
   Future<void> _playQuestionAudioAfterIntro() async {
@@ -2347,13 +2451,11 @@ class _ObservationJournalState extends State<_ObservationJournal> {
             onTap: playQuestion,
             child: Container(
               width: double.infinity,
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
               decoration: BoxDecoration(
                 color: widget.color.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(16),
-                border:
-                    Border.all(color: widget.color.withValues(alpha: 0.15)),
+                border: Border.all(color: widget.color.withValues(alpha: 0.15)),
               ),
               child: Row(
                 children: [
@@ -2385,19 +2487,29 @@ class _ObservationJournalState extends State<_ObservationJournal> {
               crossAxisSpacing: 10,
               mainAxisSpacing: 10,
               childAspectRatio: crossCount >= 3 ? 0.72 : 0.85,
-              children: options.map((option) {
+              children: options.asMap().entries.map((entry) {
+                final index = entry.key;
+                final option = entry.value;
                 final selected = _selected == option['label'];
-                return _PillChoice(
-                  label: option['label'],
-                  imageAsset: option['imageAsset'] as String?,
-                  emoji: option['emoji'] as String?,
-                  selected: selected,
+                return _ShowcasePop(
+                  active: _showcaseIndex == index,
                   color: widget.color,
-                  onTap: () {
-                    _ExplorerAudio.playItemAudio(
-                        'assets/audio/little_explorer/sinhala/ui_strings/ok.mp3');
-                    setState(() => _selected = option['label']);
-                  },
+                  child: _PillChoice(
+                    label: option['label'],
+                    imageAsset: option['imageAsset'] as String?,
+                    emoji: option['emoji'] as String?,
+                    selected: selected,
+                    color: widget.color,
+                    onTap: () {
+                      _ExplorerAudio.playItemAudio(
+                          'assets/audio/little_explorer/sinhala/ui_strings/ok.mp3');
+                      _showcase?.cancel();
+                      setState(() {
+                        _selected = option['label'];
+                        _showcaseIndex = null;
+                      });
+                    },
+                  ),
                 );
               }).toList(),
             ),
@@ -2434,6 +2546,32 @@ class _CommunityMatchState extends State<_CommunityMatch> {
   int _index = 0;
   String? _selected;
   int _lastPlayedHelper = -1;
+  _OptionShowcase? _showcase;
+  int? _showcaseIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    _startShowcase();
+  }
+
+  @override
+  void dispose() {
+    _showcase?.cancel();
+    super.dispose();
+  }
+
+  void _startShowcase() {
+    _showcase?.cancel();
+    final itemCount = (widget.data['pairs'] as List?)?.length ?? 0;
+    if (itemCount == 0) return;
+    _showcase = _OptionShowcase(
+      itemCount: itemCount,
+      onIndexChanged: (i) {
+        if (mounted) setState(() => _showcaseIndex = i);
+      },
+    )..play();
+  }
 
   void _playHelperAudio(int index) {
     final pairs = List<Map<String, dynamic>>.from(widget.data['pairs']);
@@ -2465,7 +2603,11 @@ class _CommunityMatchState extends State<_CommunityMatch> {
           Expanded(
             child: Center(
               child: _ObjectCard(
-                item: {'emoji': pair['emoji'], 'imageAsset': pair['imageAsset'], 'name': pair['helper']},
+                item: {
+                  'emoji': pair['emoji'],
+                  'imageAsset': pair['imageAsset'],
+                  'name': pair['helper']
+                },
                 color: widget.color,
                 onReplay: () => _playHelperAudio(_index),
               ),
@@ -2475,28 +2617,37 @@ class _CommunityMatchState extends State<_CommunityMatch> {
             spacing: 12,
             runSpacing: 12,
             alignment: WrapAlignment.center,
-            children: pairs.map((candidate) {
+            children: pairs.asMap().entries.map((entry) {
+              final candidate = entry.value;
               final hasImage = candidate['placeImageAsset'] != null;
               return SizedBox(
                 width: 160,
                 height: hasImage ? 120 : null,
-                child: _PillChoice(
-                  label: candidate['place'],
-                  emoji: candidate['placeEmoji'],
-                  imageAsset: candidate['placeImageAsset'] as String?,
-                  selected: _selected == candidate['place'],
+                child: _ShowcasePop(
+                  active: _showcaseIndex == entry.key,
                   color: widget.color,
-                  onTap: () {
-                    if (AppLanguageScope.code == 'en') {
-                      _ExplorerAudio.speakEnglish(candidate['place'] as String?);
-                    } else {
-                      _ExplorerAudio.playItemAudio(
-                          candidate['placeSiAudio'] as String?,
-                          taAudioPath:
-                              candidate['placeTaAudio'] as String?);
-                    }
-                    setState(() => _selected = candidate['place']);
-                  },
+                  child: _PillChoice(
+                    label: candidate['place'],
+                    emoji: candidate['placeEmoji'],
+                    imageAsset: candidate['placeImageAsset'] as String?,
+                    selected: _selected == candidate['place'],
+                    color: widget.color,
+                    onTap: () {
+                      if (AppLanguageScope.code == 'en') {
+                        _ExplorerAudio.speakEnglish(
+                            candidate['place'] as String?);
+                      } else {
+                        _ExplorerAudio.playItemAudio(
+                            candidate['placeSiAudio'] as String?,
+                            taAudioPath: candidate['placeTaAudio'] as String?);
+                      }
+                      _showcase?.cancel();
+                      setState(() {
+                        _selected = candidate['place'];
+                        _showcaseIndex = null;
+                      });
+                    },
+                  ),
                 ),
               );
             }).toList(),
@@ -2520,6 +2671,7 @@ class _CommunityMatchState extends State<_CommunityMatch> {
                     _index++;
                     _selected = null;
                   });
+                  _startShowcase();
                 }
               } else {
                 await _ExplorerAudio.playWrongBeep();
@@ -2574,7 +2726,9 @@ class _SteamChallengeState extends State<_SteamChallenge> {
         type: 'step',
         stepNumber: i + 1,
         totalSteps: steps.length,
-        text: (step['text'] is String ? step['text'] : (step['text'] as dynamic).current) as String,
+        text: (step['text'] is String
+            ? step['text']
+            : (step['text'] as dynamic).current) as String,
         imageAsset: step['imageAsset'] as String?,
         siAudioPath: step['siAudioPath'] as String?,
         taAudioPath: step['taAudioPath'] as String?,
@@ -2584,9 +2738,10 @@ class _SteamChallengeState extends State<_SteamChallenge> {
     pages.add(_SteamPage(
       type: 'share',
       text: (share is Map
-              ? (share['text'] is String ? share['text'] : (share['text'] as dynamic).current)
-              : share)
-          as String,
+          ? (share['text'] is String
+              ? share['text']
+              : (share['text'] as dynamic).current)
+          : share) as String,
       imageAsset: share is Map ? share['imageAsset'] as String? : null,
       siAudioPath: share is Map ? share['siAudioPath'] as String? : null,
       taAudioPath: share is Map ? share['taAudioPath'] as String? : null,
@@ -2626,7 +2781,8 @@ class _SteamChallengeState extends State<_SteamChallenge> {
       final prompt = widget.data['promptSiAudio'] as String?;
       if (title != null) paths.add(title);
       if (prompt != null) paths.add(prompt);
-      paths.add('assets/audio/little_explorer/sinhala/ui_strings/materials.mp3');
+      paths
+          .add('assets/audio/little_explorer/sinhala/ui_strings/materials.mp3');
     } else if (lang == 'ta') {
       final title = widget.data['titleTaAudio'] as String?;
       final prompt = widget.data['promptTaAudio'] as String?;
@@ -2659,13 +2815,13 @@ class _SteamChallengeState extends State<_SteamChallenge> {
     final siCompletion = widget.data['completionSiAudio'] as String?;
     final taCompletion = widget.data['completionTaAudio'] as String?;
     if (lang == 'si' && siCompletion != null) {
-      await _ExplorerAudio.playItemAudio(siCompletion,
-          waitForComplete: true);
+      await _ExplorerAudio.playItemAudio(siCompletion, waitForComplete: true);
     } else if (lang == 'ta' && taCompletion != null) {
       await _ExplorerAudio.playItemAudio(null,
           taAudioPath: taCompletion, waitForComplete: true);
     } else if (lang == 'en') {
-      await EnglishTts.speakAndWait(_Ui.challengeDone.en ?? 'Challenge complete');
+      await EnglishTts.speakAndWait(
+          _Ui.challengeDone.en ?? 'Challenge complete');
     } else {
       await _ExplorerAudio.playTaskDone();
     }
@@ -2786,8 +2942,7 @@ class _SteamChallengeState extends State<_SteamChallenge> {
               end: Alignment.bottomRight,
             ),
             borderRadius: BorderRadius.circular(24),
-            border:
-                Border.all(color: widget.color.withValues(alpha: 0.15)),
+            border: Border.all(color: widget.color.withValues(alpha: 0.15)),
             boxShadow: [
               BoxShadow(
                 color: Colors.black.withValues(alpha: 0.06),
@@ -2800,14 +2955,14 @@ class _SteamChallengeState extends State<_SteamChallenge> {
             children: [
               Text(
                 '${page.icon ?? '🧰'} ${_Ui.materialsTitle.of(context)}',
-                style: const TextStyle(
-                    fontSize: 20, fontWeight: FontWeight.w900),
+                style:
+                    const TextStyle(fontSize: 20, fontWeight: FontWeight.w900),
               ),
               const SizedBox(height: 16),
               ...items.map((item) {
-                final text =
-                    (item['text'] is String ? item['text'] : (item['text'] as dynamic).current)
-                        as String;
+                final text = (item['text'] is String
+                    ? item['text']
+                    : (item['text'] as dynamic).current) as String;
                 final image = item['imageAsset'] as String?;
                 return GestureDetector(
                   onTap: () {
@@ -2816,12 +2971,9 @@ class _SteamChallengeState extends State<_SteamChallenge> {
                       return;
                     }
                     _ExplorerAudio.playItemAudio(
-                      lang == 'si'
-                          ? item['siAudioPath'] as String?
-                          : null,
-                      taAudioPath: lang == 'ta'
-                          ? item['taAudioPath'] as String?
-                          : null,
+                      lang == 'si' ? item['siAudioPath'] as String? : null,
+                      taAudioPath:
+                          lang == 'ta' ? item['taAudioPath'] as String? : null,
                     );
                   },
                   child: Container(
@@ -2892,8 +3044,7 @@ class _SteamChallengeState extends State<_SteamChallenge> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              padding:
-                  const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               decoration: BoxDecoration(
                 color: widget.color.withValues(alpha: 0.12),
                 borderRadius: BorderRadius.circular(999),
@@ -3034,10 +3185,21 @@ class _EcoMission extends StatefulWidget {
 class _EcoMissionState extends State<_EcoMission> {
   final Set<String> _selectedUnsafe = {};
   bool _showPromise = false;
+  _OptionShowcase? _showcase;
+  int? _showcaseIndex;
 
   @override
   void initState() {
     super.initState();
+    final itemCount = (widget.data['choices'] as List?)?.length ?? 0;
+    if (itemCount > 0) {
+      _showcase = _OptionShowcase(
+        itemCount: itemCount,
+        onIndexChanged: (i) {
+          if (mounted) setState(() => _showcaseIndex = i);
+        },
+      )..play();
+    }
     final lang = AppLanguageScope.code;
     if (lang == 'en') {
       final mission = widget.data['mission'] as String?;
@@ -3054,12 +3216,17 @@ class _EcoMissionState extends State<_EcoMission> {
     if (audioPath != null && (lang == 'si' || lang == 'ta')) {
       Future.delayed(const Duration(milliseconds: 3500), () {
         if (mounted) {
-          _ExplorerAudio.playItemAudio(
-              lang == 'si' ? audioPath : null,
+          _ExplorerAudio.playItemAudio(lang == 'si' ? audioPath : null,
               taAudioPath: lang == 'ta' ? audioPath : null);
         }
       });
     }
+  }
+
+  @override
+  void dispose() {
+    _showcase?.cancel();
+    super.dispose();
   }
 
   void _goToPromise() {
@@ -3109,36 +3276,42 @@ class _EcoMissionState extends State<_EcoMission> {
                       : 2,
               crossAxisSpacing: 14,
               mainAxisSpacing: 14,
-              children: choices.map((choice) {
+              children: choices.asMap().entries.map((entry) {
+                final choice = entry.value;
                 final selected = _selectedUnsafe.contains(choice['label']);
-                return _PillChoice(
-                  label: choice['label'],
-                  emoji: choice['emoji'],
-                  imageAsset: choice['imageAsset'] as String?,
-                  selected: selected,
+                return _ShowcasePop(
+                  active: _showcaseIndex == entry.key,
                   color: widget.color,
-                  onTap: () {
-                    final isSafe = choice['safe'] == true;
-                    if (isSafe) {
-                      _ExplorerAudio.playWrongSound();
-                      return;
-                    }
-                    if (AppLanguageScope.code == 'en') {
-                      _ExplorerAudio.speakEnglish(choice['label'] as String?);
-                    } else {
-                      _ExplorerAudio.playItemAudio(
-                          choice['siAudioPath'] as String?,
-                          taAudioPath:
-                              choice['taAudioPath'] as String?);
-                    }
-                    setState(() {
-                      if (selected) {
-                        _selectedUnsafe.remove(choice['label']);
-                      } else {
-                        _selectedUnsafe.add(choice['label']);
+                  child: _PillChoice(
+                    label: choice['label'],
+                    emoji: choice['emoji'],
+                    imageAsset: choice['imageAsset'] as String?,
+                    selected: selected,
+                    color: widget.color,
+                    onTap: () {
+                      final isSafe = choice['safe'] == true;
+                      if (isSafe) {
+                        _ExplorerAudio.playWrongSound();
+                        return;
                       }
-                    });
-                  },
+                      if (AppLanguageScope.code == 'en') {
+                        _ExplorerAudio.speakEnglish(choice['label'] as String?);
+                      } else {
+                        _ExplorerAudio.playItemAudio(
+                            choice['siAudioPath'] as String?,
+                            taAudioPath: choice['taAudioPath'] as String?);
+                      }
+                      _showcase?.cancel();
+                      setState(() {
+                        _showcaseIndex = null;
+                        if (selected) {
+                          _selectedUnsafe.remove(choice['label']);
+                        } else {
+                          _selectedUnsafe.add(choice['label']);
+                        }
+                      });
+                    },
+                  ),
                 );
               }).toList(),
             ),
@@ -3149,9 +3322,8 @@ class _EcoMissionState extends State<_EcoMission> {
             label: _Ui.next.of(context),
             enabled: _selectedUnsafe.isNotEmpty,
             onTap: () async {
-              final isCorrect =
-                  _selectedUnsafe.containsAll(unsafeLabels) &&
-                      _selectedUnsafe.length == unsafeLabels.length;
+              final isCorrect = _selectedUnsafe.containsAll(unsafeLabels) &&
+                  _selectedUnsafe.length == unsafeLabels.length;
               if (isCorrect) {
                 await _ExplorerAudio.playCorrectBeep();
                 if (mounted) _goToPromise();
@@ -3291,13 +3463,14 @@ class _ObjectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 220,
-      height: 220,
+      width: 250,
+      height: 250,
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           item['imageAsset'] != null
-              ? Image.asset(item['imageAsset'], width: 170, height: 170, fit: BoxFit.contain)
+              ? Image.asset(item['imageAsset'],
+                  width: 200, height: 200, fit: BoxFit.contain)
               : Text(item['emoji'] ?? '', style: const TextStyle(fontSize: 80)),
           const SizedBox(height: 4),
           Row(
@@ -3515,8 +3688,7 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor =
-        widget.enabled ? widget.color : Colors.grey.shade400;
+    final effectiveColor = widget.enabled ? widget.color : Colors.grey.shade400;
     return GestureDetector(
       onTapDown: widget.enabled ? (_) => setState(() => _pressed = true) : null,
       onTapUp: widget.enabled ? (_) => setState(() => _pressed = false) : null,
@@ -3735,8 +3907,8 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
                             borderRadius: BorderRadius.circular(18),
                             boxShadow: [
                               BoxShadow(
-                                color:
-                                    const Color(0xFF1B7F5A).withValues(alpha: 0.35),
+                                color: const Color(0xFF1B7F5A)
+                                    .withValues(alpha: 0.35),
                                 blurRadius: 12,
                                 offset: const Offset(0, 4),
                               ),
@@ -3748,8 +3920,7 @@ class _CompletionOverlayState extends State<_CompletionOverlay>
                               backgroundColor: Colors.transparent,
                               shadowColor: Colors.transparent,
                               foregroundColor: Colors.white,
-                              padding:
-                                  const EdgeInsets.symmetric(vertical: 16),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(18),
                               ),
@@ -3873,8 +4044,7 @@ class _Ui {
   static const floatLabel =
       LocalizedText('පාවෙයි', ta: 'மிதக்கும்', en: 'Floats');
   static const sinkLabel = LocalizedText('ගිලෙයි', ta: 'மூழ்கும்', en: 'Sinks');
-  static const prev =
-      LocalizedText('ආපසු', ta: 'பின்', en: 'Back');
+  static const prev = LocalizedText('ආපසු', ta: 'பின்', en: 'Back');
 
   static String stepLabel(int step, int total, BuildContext ctx) {
     final lang = Localizations.localeOf(ctx).languageCode;
@@ -3893,7 +4063,80 @@ class _Ui {
       _ => 'වීඩියෝ ප්‍රශ්නය ${index + 1}/$total',
     };
   }
+}
 
+// ── Answer-option showcase ────────────────────────────────────────────────────
+// Kids kept tapping several answer options at once instead of looking at one
+// at a time, so every activity with a grid of answer-image cards runs this
+// once (and again whenever a new question/object/round appears): each option
+// pops to the front in turn, then settles back, before the child is expected
+// to choose.
+
+/// Drives a one-time sequence over [itemCount] positions, calling
+/// [onIndexChanged] with 0, 1, 2, ... in turn (holding each for
+/// [stepDuration]) and finally `null`. Call [cancel] to stop early — e.g. once
+/// the child has already picked an answer, so the spotlight doesn't keep
+/// cycling after that.
+class _OptionShowcase {
+  _OptionShowcase({
+    required this.itemCount,
+    required this.onIndexChanged,
+    this.stepDuration = const Duration(milliseconds: 650),
+  });
+
+  final int itemCount;
+  final ValueChanged<int?> onIndexChanged;
+  final Duration stepDuration;
+  bool _cancelled = false;
+
+  Future<void> play() async {
+    for (var i = 0; i < itemCount && !_cancelled; i++) {
+      onIndexChanged(i);
+      await Future.delayed(stepDuration);
+    }
+    if (!_cancelled) onIndexChanged(null);
+  }
+
+  void cancel() => _cancelled = true;
+}
+
+/// Wraps an already-built answer-option card so it can pop to the front —
+/// purely visual, never intercepts taps, so it can wrap any card unchanged.
+class _ShowcasePop extends StatelessWidget {
+  const _ShowcasePop({
+    required this.active,
+    required this.color,
+    required this.child,
+  });
+
+  final bool active;
+  final Color color;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedScale(
+      scale: active ? 1.16 : 1.0,
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOut,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: active
+              ? [
+                  BoxShadow(
+                    color: color.withValues(alpha: 0.55),
+                    blurRadius: 18,
+                    spreadRadius: 2,
+                  ),
+                ]
+              : const [],
+        ),
+        child: child,
+      ),
+    );
+  }
 }
 
 // ── Explorer Audio Helper ─────────────────────────────────────────────────────
@@ -3905,9 +4148,10 @@ class _ExplorerAudio {
 
   /// Speak [text] via on-device English TTS. Fire and forget — mirrors the
   /// "start playing, don't block the UI" behaviour of the si/ta audio calls.
+  /// Uses [EnglishTts.slowRate] so 3-5 year olds have time to follow along.
   static void speakEnglish(String? text) {
     if (text == null || text.isEmpty) return;
-    EnglishTts.speak(text);
+    EnglishTts.speak(text, rate: EnglishTts.slowRate);
   }
 
   /// Speak a sequence of English sentences one after another, awaiting each
@@ -3915,7 +4159,7 @@ class _ExplorerAudio {
   static Future<void> speakEnglishSequence(List<String> texts) async {
     for (final text in texts) {
       if (text.isEmpty) continue;
-      await EnglishTts.speakAndWait(text);
+      await EnglishTts.speakAndWait(text, rate: EnglishTts.slowRate);
     }
   }
 
@@ -4006,8 +4250,7 @@ class _ExplorerAudio {
   static Future<void> _awaitPlayback() async {
     await Future.any([
       _player.onPlayerComplete.first,
-      _player.onPlayerStateChanged
-          .firstWhere((s) => s == PlayerState.stopped),
+      _player.onPlayerStateChanged.firstWhere((s) => s == PlayerState.stopped),
     ]);
   }
 

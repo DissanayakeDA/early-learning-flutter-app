@@ -313,32 +313,46 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
                               final x = (hotspot['x'] as num).toDouble();
                               final y = (hotspot['y'] as num).toDouble();
                               final tapped = _tappedHotspots.contains(id);
+                              // While one body part's voice-over is playing,
+                              // every other (not-yet-tapped) dot is disabled —
+                              // kids kept tapping other dots mid-playback and
+                              // never heard the current one.
+                              final disabledWhilePlaying =
+                                  _playingAudio && !tapped;
 
                               return Positioned(
                                 left: x * w - 22,
                                 top: y * h - 22,
-                                child: GestureDetector(
-                                  behavior: HitTestBehavior.opaque,
-                                  onTap: () => _onHotspotTap(hotspot),
-                                  child: AnimatedBuilder(
-                                    animation: _pulseController,
-                                    builder: (context, _) {
-                                      final t = _pulseController.value;
-                                      final scale =
-                                          tapped ? 1.0 : 1.0 + 0.3 * t;
-                                      final glow =
-                                          tapped ? 0.4 : 0.6 + 0.4 * t;
-                                      return Transform.scale(
-                                        scale: scale,
-                                        child: _HotspotDot(
-                                          color: tapped
-                                              ? Colors.green
-                                              : widget.color,
-                                          glow: glow,
-                                          tapped: tapped,
-                                        ),
-                                      );
-                                    },
+                                child: IgnorePointer(
+                                  ignoring: disabledWhilePlaying,
+                                  child: Opacity(
+                                    opacity: disabledWhilePlaying ? 0.35 : 1.0,
+                                    child: GestureDetector(
+                                      behavior: HitTestBehavior.opaque,
+                                      onTap: () => _onHotspotTap(hotspot),
+                                      child: AnimatedBuilder(
+                                        animation: _pulseController,
+                                        builder: (context, _) {
+                                          final t = _pulseController.value;
+                                          final settled =
+                                              tapped || disabledWhilePlaying;
+                                          final scale =
+                                              settled ? 1.0 : 1.0 + 0.3 * t;
+                                          final glow =
+                                              settled ? 0.4 : 0.6 + 0.4 * t;
+                                          return Transform.scale(
+                                            scale: scale,
+                                            child: _HotspotDot(
+                                              color: tapped
+                                                  ? Colors.green
+                                                  : widget.color,
+                                              glow: glow,
+                                              tapped: tapped,
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
                                   ),
                                 ),
                               );
@@ -389,42 +403,6 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
                                   ),
                                 );
                               },
-                            ),
-                          if (!_introAudioDone)
-                            Positioned(
-                              bottom: 12,
-                              left: 0,
-                              right: 0,
-                              child: Center(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 18, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: Colors.black.withValues(alpha: 0.6),
-                                    borderRadius: BorderRadius.circular(20),
-                                  ),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      const Icon(Icons.volume_up_rounded,
-                                          color: Colors.white, size: 20),
-                                      const SizedBox(width: 8),
-                                      Text(
-                                        const LocalizedText(
-                                          'සවන් දෙන්න...',
-                                          ta: 'கவனியுங்கள்...',
-                                          en: 'Listen...',
-                                        ).of(context),
-                                        style: const TextStyle(
-                                          color: Colors.white,
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w800,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ),
                             ),
                         ],
                       );

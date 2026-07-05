@@ -11,6 +11,15 @@ import 'package:flutter_tts/flutter_tts.dart';
 class EnglishTts {
   EnglishTts._();
 
+  /// Default speech rate used everywhere this engine speaks.
+  static const double _defaultRate = 0.38;
+
+  /// Extra-slow rate for the youngest audiences (Little Explorer activities,
+  /// story narration) — those callers pass this explicitly since 3-5 year
+  /// olds following along a story/activity need more time per word than the
+  /// app-wide default (still used by math/feelings prompts) allows.
+  static const double slowRate = 0.30;
+
   static FlutterTts? _tts;
   static bool _ready = false;
   static Completer<void>? _initCompleter;
@@ -69,7 +78,7 @@ class EnglishTts {
     }
 
     try { await tts.setLanguage('en-US'); } catch (_) {}
-    try { await tts.setSpeechRate(0.38); } catch (_) {}
+    try { await tts.setSpeechRate(_defaultRate); } catch (_) {}
     try { await tts.setPitch(1.45); } catch (_) {}
     try { await tts.setVolume(1.0); } catch (_) {}
     // awaitSpeakCompletion is controlled per-call in _speakInternal.
@@ -163,23 +172,34 @@ class EnglishTts {
     }
   }
 
-  /// Speak [text] and return immediately.
-  static Future<void> speak(String text) async {
-    await _speakInternal(text, wait: false);
+  /// Speak [text] and return immediately. Pass [rate] (e.g. [slowRate]) to
+  /// override the app-wide default speed for this utterance.
+  static Future<void> speak(String text, {double? rate}) async {
+    await _speakInternal(text, wait: false, rate: rate);
   }
 
-  /// Speak [text] and wait until playback finishes.
-  static Future<void> speakAndWait(String text) async {
-    await _speakInternal(text, wait: true);
+  /// Speak [text] and wait until playback finishes. Pass [rate] (e.g.
+  /// [slowRate]) to override the app-wide default speed for this utterance.
+  static Future<void> speakAndWait(String text, {double? rate}) async {
+    await _speakInternal(text, wait: true, rate: rate);
   }
 
   static Completer<void>? _speaking;
 
-  static Future<void> _speakInternal(String text, {required bool wait}) async {
+  static Future<void> _speakInternal(
+    String text, {
+    required bool wait,
+    double? rate,
+  }) async {
     for (var attempt = 0; attempt < 3; attempt++) {
       try {
         final tts = await _engine();
         try { await tts.stop(); } catch (_) {}
+        // Explicitly (re)set the rate on every call — this is a shared
+        // singleton engine, so a caller that wants the default must not
+        // inherit whatever rate the previous (possibly slow-rate) caller left
+        // behind.
+        try { await tts.setSpeechRate(rate ?? _defaultRate); } catch (_) {}
         _speaking?.complete();
         _speaking = null;
 
