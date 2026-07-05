@@ -12,22 +12,26 @@ class VoiceRecorderButton extends StatefulWidget {
     required this.onRecordingStart,
     required this.onRecordingComplete,
     required this.onRecordingCancel,
+    this.onDurationChanged,
+    this.onPauseStateChanged,
     required this.theme,
   });
 
   final VoidCallback onRecordingStart;
   final Function(String path, Duration duration) onRecordingComplete;
   final VoidCallback onRecordingCancel;
+  final ValueChanged<Duration>? onDurationChanged;
+  final ValueChanged<bool>? onPauseStateChanged;
   final ChatTheme theme;
 
   @override
-  State<VoiceRecorderButton> createState() => _VoiceRecorderButtonState();
+  State<VoiceRecorderButton> createState() => VoiceRecorderButtonState();
 }
 
-class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
+class VoiceRecorderButtonState extends State<VoiceRecorderButton> {
   final _audioRecorder = AudioRecorder();
   bool _isRecording = false;
-  DateTime? _recordingStartTime;
+  bool _isPaused = false;
   Timer? _timer;
   Duration _recordDuration = Duration.zero;
   double _dragOffset = 0.0;
@@ -45,7 +49,7 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
     try {
       if (await _audioRecorder.hasPermission()) {
         // Haptic feedback
-        if (await Vibration.hasVibrator() ?? false) {
+        if ((await Vibration.hasVibrator()) == true) {
           Vibration.vibrate(duration: 50);
         }
 
@@ -60,56 +64,90 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
 
         setState(() {
           _isRecording = true;
+          _isPaused = false;
           _recordDuration = Duration.zero;
-          _recordingStartTime = DateTime.now();
           _dragOffset = 0.0;
         });
 
         widget.onRecordingStart();
+        widget.onDurationChanged?.call(Duration.zero);
+        widget.onPauseStateChanged?.call(false);
 
         _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-          if (mounted && _isRecording) {
+          if (mounted && _isRecording && !_isPaused) {
             setState(() {
-              _recordDuration = DateTime.now().difference(_recordingStartTime!);
+              _recordDuration += const Duration(seconds: 1);
             });
+            widget.onDurationChanged?.call(_recordDuration);
           }
         });
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Microphone permission is required to record voice messages.")),
-        );
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text("Microphone permission is required to record voice messages.")),
+          );
+        }
       }
     } catch (e) {
       debugPrint("Error starting record: $e");
     }
   }
 
-  Future<void> _stopAndSend() async {
+  Future<void> togglePauseResume() async {
+    if (!_isRecording) return;
+
+    try {
+      if (_isPaused) {
+        await _audioRecorder.resume();
+        setState(() {
+          _isPaused = false;
+        });
+      } else {
+        await _audioRecorder.pause();
+        setState(() {
+          _isPaused = true;
+        });
+      }
+      widget.onPauseStateChanged?.call(_isPaused);
+    } catch (e) {
+      debugPrint("Error pausing/resuming recording: $e");
+    }
+  }
+
+  Future<void> stopAndSend() async {
     if (!_isRecording) return;
 
     _timer?.cancel();
-    final path = await _audioRecorder.stop();
     setState(() {
       _isRecording = false;
+      _isPaused = false;
     });
+    widget.onPauseStateChanged?.call(false);
+
+    final path = await _audioRecorder.stop();
 
     if (path != null && _currentFilePath != null) {
       final file = File(_currentFilePath!);
       if (await file.exists()) {
+        final bytes = await file.length();
+        debugPrint("[VoiceRecorder] Recording completed: $path, size: $bytes bytes, duration: $_recordDuration");
         widget.onRecordingComplete(_currentFilePath!, _recordDuration);
       }
     }
   }
 
-  Future<void> _cancelRecording() async {
+  Future<void> cancelRecording() async {
     if (!_isRecording) return;
 
     _timer?.cancel();
-    await _audioRecorder.stop();
     setState(() {
       _isRecording = false;
+      _isPaused = false;
       _dragOffset = 0.0;
     });
+    widget.onPauseStateChanged?.call(false);
+
+    await _audioRecorder.stop();
 
     if (_currentFilePath != null) {
       final file = File(_currentFilePath!);
@@ -126,9 +164,9 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
 
   void _onLongPressEnd(LongPressEndDetails details) {
     if (_dragOffset <= _cancelThreshold) {
-      _cancelRecording();
+      cancelRecording();
     } else {
-      _stopAndSend();
+      stopAndSend();
     }
   }
 
@@ -140,15 +178,22 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
     });
 
     if (_dragOffset <= _cancelThreshold) {
-      _cancelRecording();
+      cancelRecording();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final activeColor = widget.theme.quoteAccentColor;
+    final activeColor = widget.theme.id == 'plain_white' ? Colors.black : widget.theme.quoteAccentColor;
 
     return GestureDetector(
+      onTap: () {
+        if (_isRecording) {
+          stopAndSend();
+        } else {
+          _startRecording();
+        }
+      },
       onLongPressStart: _onLongPressStart,
       onLongPressEnd: _onLongPressEnd,
       onLongPressMoveUpdate: _onLongPressMoveUpdate,
@@ -156,12 +201,12 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
         duration: const Duration(milliseconds: 150),
         padding: EdgeInsets.all(_isRecording ? 12 : 8),
         decoration: BoxDecoration(
-          color: _isRecording ? Colors.redAccent.withValues(alpha: 0.15) : activeColor,
+          color: _isRecording ? Colors.green : activeColor,
           shape: BoxShape.circle,
           boxShadow: [
             if (_isRecording)
               BoxShadow(
-                color: Colors.redAccent.withValues(alpha: 0.3),
+                color: Colors.green.withValues(alpha: 0.3),
                 blurRadius: 12,
                 spreadRadius: 2,
               )
@@ -174,9 +219,9 @@ class _VoiceRecorderButtonState extends State<VoiceRecorderButton> {
           ],
         ),
         child: Icon(
-          _isRecording ? Icons.mic_rounded : Icons.mic_none_rounded,
+          _isRecording ? Icons.send_rounded : Icons.mic_none_rounded,
           color: Colors.white,
-          size: _isRecording ? 24 : 20,
+          size: _isRecording ? 22 : 20,
         ),
       ),
     );

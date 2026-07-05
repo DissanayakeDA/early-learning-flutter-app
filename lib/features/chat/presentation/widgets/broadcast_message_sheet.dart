@@ -156,7 +156,7 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
             color: widget.chatTheme.backgroundColor.withValues(alpha: 0.75),
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             border: Border.all(
-              color: Colors.white.withValues(alpha: 0.15),
+              color: widget.chatTheme.textColor.withValues(alpha: 0.15),
               width: 1.0,
             ),
           ),
@@ -178,7 +178,7 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
                 height: 4,
                 margin: const EdgeInsets.only(bottom: 20),
                 decoration: BoxDecoration(
-                  color: Colors.white24,
+                  color: widget.chatTheme.textColor.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -209,6 +209,13 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
 
   // ─── Step 0: Compose ──────────────────────────────────────────────────────
   Widget _buildComposeStep() {
+    final isPlainWhite = widget.chatTheme.id == 'plain_white';
+    final textColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final subtextColor = isPlainWhite ? Colors.black54 : Colors.white60;
+    final hintColor = isPlainWhite ? Colors.black38 : Colors.white38;
+    final fieldBg = isPlainWhite ? Colors.black.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.25);
+    final fieldBorder = isPlainWhite ? Colors.black.withValues(alpha: 0.08) : Colors.white12;
+
     return Column(
       key: const ValueKey(0),
       mainAxisSize: MainAxisSize.min,
@@ -227,20 +234,20 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
                   color: widget.chatTheme.quoteAccentColor, size: 28),
             ),
             const SizedBox(width: 16),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     'Private Note',
                     style: TextStyle(
-                        color: Colors.white,
+                        color: textColor,
                         fontSize: 20,
                         fontWeight: FontWeight.bold),
                   ),
                   Text(
                     'Send a private note to selected members',
-                    style: TextStyle(color: Colors.white60, fontSize: 13),
+                    style: TextStyle(color: subtextColor, fontSize: 13),
                   ),
                 ],
               ),
@@ -251,20 +258,20 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
         // Message field
         Container(
           decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.25),
+            color: fieldBg,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white12),
+            border: Border.all(color: fieldBorder),
           ),
           child: TextField(
             controller: _messageController,
             maxLines: 5,
             minLines: 3,
-            style: const TextStyle(color: Colors.white, fontSize: 16),
-            decoration: const InputDecoration(
+            style: TextStyle(color: textColor, fontSize: 16),
+            decoration: InputDecoration(
               hintText: 'Type your message here...',
-              hintStyle: TextStyle(color: Colors.white38),
+              hintStyle: TextStyle(color: hintColor),
               border: InputBorder.none,
-              contentPadding: EdgeInsets.all(16),
+              contentPadding: const EdgeInsets.all(16),
             ),
           ),
         ),
@@ -282,10 +289,10 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
             children: [
               Icon(Icons.tune_rounded, color: widget.chatTheme.quoteAccentColor, size: 18),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Next, choose each member and set per-person whether they need to reply or just read.',
-                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                  style: TextStyle(color: subtextColor, fontSize: 12),
                 ),
               ),
             ],
@@ -326,6 +333,14 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
     final replyCount = _memberReplySettings.values.where((v) => v).length;
     final readCount = _memberReplySettings.values.where((v) => !v).length;
 
+    final isPlainWhite = widget.chatTheme.id == 'plain_white';
+    final textColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final subtextColor = isPlainWhite ? Colors.black54 : Colors.white60;
+    final hintColor = isPlainWhite ? Colors.black38 : Colors.white38;
+    final listBg = isPlainWhite ? Colors.black.withValues(alpha: 0.04) : Colors.black.withValues(alpha: 0.25);
+    final listBorder = isPlainWhite ? Colors.black.withValues(alpha: 0.08) : Colors.white12;
+    final dividerColor = isPlainWhite ? Colors.black.withValues(alpha: 0.06) : Colors.white10;
+
     return Column(
       key: const ValueKey(1),
       mainAxisSize: MainAxisSize.min,
@@ -335,15 +350,15 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
         Row(
           children: [
             IconButton(
-              icon: const Icon(Icons.arrow_back_ios_new_rounded,
-                  color: Colors.white70, size: 20),
+              icon: Icon(Icons.arrow_back_ios_new_rounded,
+                  color: subtextColor, size: 20),
               onPressed: () => setState(() => _currentStep = 0),
             ),
-            const Expanded(
+            Expanded(
               child: Text(
                 'Select Recipients',
                 style: TextStyle(
-                    color: Colors.white,
+                    color: textColor,
                     fontSize: 18,
                     fontWeight: FontWeight.bold),
               ),
@@ -369,15 +384,15 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
           padding: const EdgeInsets.only(left: 14, bottom: 10),
           child: Row(
             children: [
-              const Icon(Icons.touch_app_rounded, size: 13, color: Colors.white38),
+              Icon(Icons.touch_app_rounded, size: 13, color: hintColor),
               const SizedBox(width: 4),
-              const Text('Tap to select  •  ',
-                  style: TextStyle(color: Colors.white38, fontSize: 11)),
+              Text('Tap to select  •  ',
+                  style: TextStyle(color: hintColor, fontSize: 11)),
               _buildLegendDot(Colors.blueGrey, 'Read'),
               const SizedBox(width: 10),
               _buildLegendDot(widget.chatTheme.quoteAccentColor, 'Reply'),
-              const Text('  = tap badge to toggle',
-                  style: TextStyle(color: Colors.white38, fontSize: 11)),
+              Text('  = tap badge to toggle',
+                  style: TextStyle(color: hintColor, fontSize: 11)),
             ],
           ),
         ),
@@ -385,16 +400,16 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
         Flexible(
           child: Container(
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: listBg,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.white12),
+              border: Border.all(color: listBorder),
             ),
             child: ListView.separated(
               shrinkWrap: true,
               padding: const EdgeInsets.symmetric(vertical: 8),
               itemCount: _eligibleMembers.length,
-              separatorBuilder: (_, __) => const Divider(
-                  height: 1, color: Colors.white10, indent: 16, endIndent: 16),
+              separatorBuilder: (_, __) => Divider(
+                  height: 1, color: dividerColor, indent: 16, endIndent: 16),
               itemBuilder: (context, index) {
                 final member = _eligibleMembers[index];
                 final user = member.user!;
@@ -436,7 +451,7 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
                                     ? (replyRequired
                                         ? widget.chatTheme.quoteAccentColor
                                         : Colors.blueGrey)
-                                    : Colors.white38,
+                                    : (isPlainWhite ? Colors.black38 : Colors.white38),
                                 width: 2,
                               ),
                             ),
@@ -471,8 +486,8 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
                                   displayName,
                                   style: TextStyle(
                                     color: isSelected
-                                        ? Colors.white
-                                        : Colors.white60,
+                                        ? textColor
+                                        : subtextColor,
                                     fontWeight: FontWeight.w600,
                                     fontSize: 15,
                                   ),
@@ -481,8 +496,8 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
                                   isParent
                                       ? 'Parent / Member'
                                       : 'Admin / Teacher',
-                                  style: const TextStyle(
-                                      color: Colors.white38, fontSize: 12),
+                                  style: TextStyle(
+                                      color: hintColor, fontSize: 12),
                                 ),
                               ],
                             ),
@@ -523,13 +538,13 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
                                           ? Icons.reply_rounded
                                           : Icons.visibility_rounded,
                                       size: 13,
-                                      color: Colors.white,
+                                      color: replyRequired && isPlainWhite ? Colors.black87 : Colors.white,
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
                                       replyRequired ? 'Reply' : 'Read',
-                                      style: const TextStyle(
-                                          color: Colors.white,
+                                      style: TextStyle(
+                                          color: replyRequired && isPlainWhite ? Colors.black87 : Colors.white,
                                           fontSize: 11,
                                           fontWeight: FontWeight.bold),
                                     ),
@@ -587,7 +602,7 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
               Text(
                 _selectedCount == 0
                     ? 'Select members first'
-                    : 'Send to $_selectedCount member${_selectedCount > 1 ? 's' : ''}',
+                    : 'Send to $_selectedCount member${_selectedCount > 1 ? "s" : ""}',
                 style: const TextStyle(
                     fontSize: 16, fontWeight: FontWeight.bold),
               ),
@@ -600,6 +615,12 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
 
   // ─── Step 2: Sending ──────────────────────────────────────────────────────
   Widget _buildSendingStep() {
+    final isPlainWhite = widget.chatTheme.id == 'plain_white';
+    final textColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final subtextColor = isPlainWhite ? Colors.black54 : Colors.white54;
+    final boxBorder = isPlainWhite ? Border.all(color: Colors.black.withValues(alpha: 0.08)) : null;
+    final shadowColor = isPlainWhite ? Colors.black.withValues(alpha: 0.05) : Colors.black.withValues(alpha: 0.4);
+
     return Container(
       key: const ValueKey(2),
       width: 260,
@@ -607,15 +628,17 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
       decoration: BoxDecoration(
         color: widget.chatTheme.backgroundColor,
         borderRadius: BorderRadius.circular(32),
+        border: boxBorder,
         boxShadow: [
           BoxShadow(
-              color: Colors.black.withValues(alpha: 0.4),
+              color: shadowColor,
               blurRadius: 30,
               offset: const Offset(0, 15)),
-          BoxShadow(
-              color: Colors.white.withValues(alpha: 0.1),
-              blurRadius: 2,
-              offset: const Offset(0, -1)),
+          if (!isPlainWhite)
+            BoxShadow(
+                color: Colors.white.withValues(alpha: 0.1),
+                blurRadius: 2,
+                offset: const Offset(0, -1)),
         ],
       ),
       child: Column(
@@ -636,14 +659,14 @@ class _BroadcastMessageSheetState extends State<BroadcastMessageSheet>
           Text(
             'Sending $_sentCount / ${_memberReplySettings.length}',
             textAlign: TextAlign.center,
-            style: const TextStyle(
-                color: Colors.white,
+            style: TextStyle(
+                color: textColor,
                 fontSize: 20,
                 fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Text('Please wait...',
-              style: TextStyle(color: Colors.white54, fontSize: 14)),
+          Text('Please wait...',
+              style: TextStyle(color: subtextColor, fontSize: 14)),
         ],
       ),
     );

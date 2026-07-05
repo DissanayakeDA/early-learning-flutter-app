@@ -444,11 +444,19 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isPlainWhite = widget.chatTheme.id == 'plain_white';
+    final textColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final subtextColor = isPlainWhite ? Colors.black54 : Colors.white70;
+    final dividerColor = isPlainWhite ? Colors.black.withValues(alpha: 0.08) : Colors.white24;
+    final iconColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final subIconColor = isPlainWhite ? Colors.black54 : Colors.white70;
+    final outlineBtnColor = isPlainWhite ? Colors.black87 : Colors.white;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context)!.chatGroupInfo, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        iconTheme: const IconThemeData(color: Colors.white),
+        title: Text(AppLocalizations.of(context)!.chatGroupInfo, style: TextStyle(color: textColor, fontWeight: FontWeight.bold)),
+        iconTheme: IconThemeData(color: iconColor),
         backgroundColor: Colors.transparent,
         elevation: 0,
         flexibleSpace: ClipRect(
@@ -480,7 +488,7 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                 ? NetworkImage('${ApiConfig.baseUrl.replaceAll('/api', '')}${_chatRoom!.profileImageUrl}')
                                 : null,
                             child: _chatRoom!.profileImageUrl == null
-                                ? const Icon(Icons.group, size: 40, color: Colors.white)
+                                ? Icon(Icons.group, size: 40, color: isPlainWhite ? Colors.white70 : Colors.white)
                                 : null,
                           ),
                           if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
@@ -504,12 +512,12 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                       children: [
                         Text(
                           _chatRoom!.name,
-                          style: const TextStyle(
-                              fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(
+                              fontSize: 24, fontWeight: FontWeight.bold, color: textColor),
                         ),
                         if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
                           IconButton(
-                            icon: const Icon(Icons.edit, size: 18, color: Colors.white70),
+                            icon: Icon(Icons.edit, size: 18, color: subIconColor),
                             onPressed: _editGroupDetails,
                           ),
                       ],
@@ -520,11 +528,11 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                         child: Text(
                           _chatRoom!.description!,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70),
+                          style: TextStyle(color: subtextColor),
                         ),
                       ),
                     const SizedBox(height: 24),
-                    const Divider(color: Colors.white24),
+                    Divider(color: dividerColor),
                     if (widget.currentUser.role == 'INSTITUTE_ADMIN' || widget.currentUser.role == 'TEACHER')
                       Padding(
                         padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -539,8 +547,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                     icon: const Icon(Icons.add, size: 16),
                                     label: const Text('Add Teacher', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                                     style: OutlinedButton.styleFrom(
-                                      foregroundColor: Colors.white,
-                                      side: const BorderSide(color: Colors.white),
+                                      foregroundColor: outlineBtnColor,
+                                      side: BorderSide(color: outlineBtnColor),
                                       padding: const EdgeInsets.symmetric(vertical: 12),
                                     ),
                                     onPressed: () => _showAddMembersSheet(addingTeachers: true),
@@ -554,8 +562,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                   icon: const Icon(Icons.add, size: 16),
                                   label: const Text('Add Member', style: TextStyle(fontSize: 13, fontWeight: FontWeight.bold)),
                                   style: OutlinedButton.styleFrom(
-                                    foregroundColor: Colors.white,
-                                    side: const BorderSide(color: Colors.white),
+                                    foregroundColor: outlineBtnColor,
+                                    side: BorderSide(color: outlineBtnColor),
                                     padding: const EdgeInsets.symmetric(vertical: 12),
                                   ),
                                   onPressed: () => _showAddMembersSheet(addingTeachers: false),
@@ -571,8 +579,8 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                         alignment: Alignment.centerLeft,
                         child: Text(
                           '${_chatRoom!.members.length} Members',
-                          style: const TextStyle(
-                              fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white),
+                          style: TextStyle(
+                              fontSize: 18, fontWeight: FontWeight.bold, color: textColor),
                         ),
                       ),
                     ),
@@ -599,11 +607,11 @@ class _GroupInfoScreenState extends State<GroupInfoScreen> {
                                   ? NetworkImage(user.profileImageUrl!)
                                   : null,
                               child: user.profileImageUrl == null || user.profileImageUrl!.isEmpty
-                                  ? Text(displayName.isEmpty ? '?' : displayName[0].toUpperCase(), style: const TextStyle(color: Colors.white))
+                                  ? Text(displayName.isEmpty ? '?' : displayName[0].toUpperCase(), style: TextStyle(color: isPlainWhite ? Colors.black87 : Colors.white))
                                   : null,
                             ),
-                            title: Text(isMe ? 'You' : displayName, style: const TextStyle(color: Colors.white)),
-                            subtitle: Text(user.role, style: const TextStyle(color: Colors.white70)),
+                            title: Text(isMe ? 'You' : displayName, style: TextStyle(color: textColor)),
+                            subtitle: Text(user.role, style: TextStyle(color: subtextColor)),
                             trailing: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [

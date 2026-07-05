@@ -113,7 +113,7 @@ class _BrowseThemesScreenState extends State<BrowseThemesScreen> {
 
             // Theme selection Grid
             Expanded(
-              flex: 6,
+              flex: 8,
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: GridView.builder(
@@ -254,7 +254,7 @@ class _BrowseThemesScreenState extends State<BrowseThemesScreen> {
 
             // Live Chat Room Preview Section at the bottom
             Expanded(
-              flex: 5,
+              flex: 3,
               child: Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16.0),
@@ -286,9 +286,9 @@ class _BrowseThemesScreenState extends State<BrowseThemesScreen> {
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const Text(
+                                Text(
                                   'Good morning! ',
-                                  style: TextStyle(color: Colors.white, fontSize: 15),
+                                  style: TextStyle(color: _selectedTheme.receiverTextColor, fontSize: 15),
                                 ),
                                 const Text('👏', style: TextStyle(fontSize: 14)),
                               ],
@@ -298,15 +298,15 @@ class _BrowseThemesScreenState extends State<BrowseThemesScreen> {
                               mainAxisSize: MainAxisSize.min,
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                const Text(
+                                Text(
                                   'Do you know what time it is?',
-                                  style: TextStyle(color: Colors.white, fontSize: 15),
+                                  style: TextStyle(color: _selectedTheme.receiverTextColor, fontSize: 15),
                                 ),
                                 const SizedBox(width: 8),
                                 Text(
                                   '14:09',
                                   style: TextStyle(
-                                    color: Colors.white.withValues(alpha: 0.5),
+                                    color: _selectedTheme.receiverTextColor.withValues(alpha: 0.5),
                                     fontSize: 11,
                                   ),
                                 ),
@@ -340,20 +340,20 @@ class _BrowseThemesScreenState extends State<BrowseThemesScreen> {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Text(
+                            Text(
                               "It's morning in Tokyo ",
-                              style: TextStyle(color: Colors.white, fontSize: 15),
+                              style: TextStyle(color: _selectedTheme.senderTextColor, fontSize: 15),
                             ),
                             const Text('😎', style: TextStyle(fontSize: 14)),
                             const SizedBox(width: 8),
                             Text(
                               '14:24',
                               style: TextStyle(
-                                  color: Colors.white.withValues(alpha: 0.7),
+                                  color: _selectedTheme.senderTextColor.withValues(alpha: 0.7),
                                   fontSize: 11),
                             ),
                             const SizedBox(width: 4),
-                            const Icon(Icons.done_all, color: Colors.white, size: 14),
+                            Icon(Icons.done_all, color: _selectedTheme.senderTextColor, size: 14),
                           ],
                         ),
                       ),

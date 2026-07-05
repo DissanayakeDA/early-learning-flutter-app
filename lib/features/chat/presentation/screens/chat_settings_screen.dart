@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'dart:ui';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../../data/services/translation_service.dart';
 import '../../data/services/quiet_hours_service.dart';
 import '../../../auth/data/models/auth_models.dart';
 import '../widgets/chat_themes.dart';
@@ -25,7 +24,6 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
   bool _enterIsSend = false;
   bool _mediaAutoDownload = true;
   bool _readReceipts = true;
-  String _preferredLang = 'en';
   bool _loading = true;
 
   // Quiet Hours state (teachers only)
@@ -53,7 +51,6 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
       _enterIsSend = prefs.getBool('chat_enter_is_send') ?? false;
       _mediaAutoDownload = prefs.getBool('chat_media_auto_download') ?? true;
       _readReceipts = prefs.getBool('chat_read_receipts') ?? true;
-      _preferredLang = prefs.getString('chat_preferred_language') ?? 'en';
       _loading = false;
     });
   }
@@ -63,11 +60,7 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
     await prefs.setBool(key, value);
   }
 
-  Future<void> _savePreferredLang(String lang) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('chat_preferred_language', lang);
-    setState(() => _preferredLang = lang);
-  }
+
 
   Future<void> _loadQuietHours() async {
     final qh = await _quietHoursService.getMyQuietHours();
@@ -152,6 +145,28 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isPlainWhite = widget.chatTheme.id == 'plain_white';
+    final barBgColor = isPlainWhite
+        ? Colors.white.withValues(alpha: 0.9)
+        : Colors.black.withValues(alpha: 0.35);
+    final barBorderColor = isPlainWhite
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.15);
+    final barTextColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final barIconColor = isPlainWhite ? Colors.black87 : Colors.white70;
+
+    final cardBgColor = isPlainWhite
+        ? Colors.white.withValues(alpha: 0.8)
+        : Colors.black.withValues(alpha: 0.35);
+    final cardBorderColor = isPlainWhite
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.1);
+    final textColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final subtextColor = isPlainWhite ? Colors.black54 : Colors.white54;
+    final selectItemSubtextColor = isPlainWhite ? Colors.black54 : Colors.white70;
+    final hintTextColor = isPlainWhite ? Colors.black38 : Colors.white38;
+    final cardDividerColor = isPlainWhite ? Colors.black.withValues(alpha: 0.06) : Colors.white.withValues(alpha: 0.08);
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
@@ -166,10 +181,10 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: barBgColor,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: barBorderColor,
                       width: 1.0,
                     ),
                   ),
@@ -177,14 +192,14 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                     children: [
                       const SizedBox(width: 4),
                       IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70),
+                        icon: Icon(Icons.arrow_back_ios_new_rounded, color: barIconColor),
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 4),
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Chat Settings',
-                          style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
+                          style: TextStyle(fontWeight: FontWeight.bold, color: barTextColor, fontSize: 16),
                         ),
                       ),
                       const SizedBox(width: 16),
@@ -211,18 +226,18 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                   // Settings card
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: cardBgColor,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.1),
+                        color: cardBorderColor,
                         width: 1.0,
                       ),
                     ),
                     child: Column(
                       children: [
                         SwitchListTile(
-                          title: const Text('Enter is send', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                          subtitle: const Text('Enter key will send your message', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                          title: Text('Enter is send', style: TextStyle(color: textColor, fontWeight: FontWeight.w600)),
+                          subtitle: Text('Enter key will send your message', style: TextStyle(color: subtextColor, fontSize: 12)),
                           value: _enterIsSend,
                           activeColor: widget.chatTheme.quoteAccentColor,
                           onChanged: (value) {
@@ -230,10 +245,10 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                             _saveBoolSetting('chat_enter_is_send', value);
                           },
                         ),
-                        Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                        Divider(color: cardDividerColor, height: 1),
                         SwitchListTile(
-                          title: const Text('Media auto-download', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                          subtitle: const Text('Automatically download photos and videos', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                          title: Text('Media auto-download', style: TextStyle(color: textColor, fontWeight: FontWeight.w600)),
+                          subtitle: Text('Automatically download photos and videos', style: TextStyle(color: subtextColor, fontSize: 12)),
                           value: _mediaAutoDownload,
                           activeColor: widget.chatTheme.quoteAccentColor,
                           onChanged: (value) {
@@ -241,10 +256,10 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                             _saveBoolSetting('chat_media_auto_download', value);
                           },
                         ),
-                        Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                        Divider(color: cardDividerColor, height: 1),
                         SwitchListTile(
-                          title: const Text('Read receipts', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                          subtitle: const Text('Show ticks when messages are read', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                          title: Text('Read receipts', style: TextStyle(color: textColor, fontWeight: FontWeight.w600)),
+                          subtitle: Text('Show ticks when messages are read', style: TextStyle(color: subtextColor, fontSize: 12)),
                           value: _readReceipts,
                           activeColor: widget.chatTheme.quoteAccentColor,
                           onChanged: (value) {
@@ -258,158 +273,17 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
 
                   const SizedBox(height: 20),
 
-                  // Translation section
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.1),
-                        width: 1.0,
-                      ),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Section header
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-                          child: Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    colors: widget.chatTheme.senderBubbleGradient,
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                  ),
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: const Icon(Icons.translate_rounded, color: Colors.white, size: 20),
-                              ),
-                              const SizedBox(width: 12),
-                              const Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Translation',
-                                    style: TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  Text(
-                                    'Auto-translate chat messages',
-                                    style: TextStyle(color: Colors.white54, fontSize: 11),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                        Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
 
-                        // Language dropdown
-                        Padding(
-                          padding: const EdgeInsets.all(16),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              const Text(
-                                'Preferred Language',
-                                style: TextStyle(
-                                  color: Colors.white70,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              const Text(
-                                'Messages will be translated to this language',
-                                style: TextStyle(color: Colors.white38, fontSize: 11),
-                              ),
-                              const SizedBox(height: 12),
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.symmetric(horizontal: 16),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.15),
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.4),
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: DropdownButtonHideUnderline(
-                                  child: DropdownButton<String>(
-                                    value: _preferredLang,
-                                    isExpanded: true,
-                                    dropdownColor: widget.chatTheme.backgroundColor,
-                                    icon: Icon(Icons.keyboard_arrow_down_rounded, color: widget.chatTheme.quoteAccentColor),
-                                    style: const TextStyle(color: Colors.white, fontSize: 15),
-                                    items: TranslationService.supportedLanguages.entries.map((entry) {
-                                      return DropdownMenuItem<String>(
-                                        value: entry.key,
-                                        child: Row(
-                                          children: [
-                                            Container(
-                                              width: 28,
-                                              height: 28,
-                                              decoration: BoxDecoration(
-                                                color: _preferredLang == entry.key
-                                                    ? widget.chatTheme.quoteAccentColor.withValues(alpha: 0.2)
-                                                    : Colors.white.withValues(alpha: 0.05),
-                                                borderRadius: BorderRadius.circular(8),
-                                              ),
-                                              child: Center(
-                                                child: Text(
-                                                  _flagEmoji(entry.key),
-                                                  style: const TextStyle(fontSize: 16),
-                                                ),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 12),
-                                            Text(
-                                              entry.value,
-                                              style: TextStyle(
-                                                color: _preferredLang == entry.key
-                                                    ? widget.chatTheme.quoteAccentColor
-                                                    : Colors.white,
-                                                fontWeight: _preferredLang == entry.key
-                                                    ? FontWeight.bold
-                                                    : FontWeight.normal,
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      );
-                                    }).toList(),
-                                    onChanged: (value) {
-                                      if (value != null) {
-                                        _savePreferredLang(value);
-                                      }
-                                    },
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
 
                   // ─── Quiet Hours card ─── (teachers only)
                   if (widget.currentUser.role == 'TEACHER') ...[
                     const SizedBox(height: 20),
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.35),
+                        color: cardBgColor,
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.1),
+                          color: cardBorderColor,
                           width: 1.0,
                         ),
                       ),
@@ -434,7 +308,7 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                                     ),
                                     borderRadius: BorderRadius.circular(10),
                                   ),
-                                  child: const Icon(Icons.bedtime_rounded, color: Colors.white, size: 20),
+                                  child: Icon(Icons.bedtime_rounded, color: isPlainWhite ? Colors.black87 : Colors.white, size: 20),
                                 ),
                                 const SizedBox(width: 12),
                                 Column(
@@ -442,33 +316,33 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                                   children: [
                                     Text(
                                       AppLocalizations.of(context)!.chatQuietHoursTitle,
-                                      style: const TextStyle(
-                                        color: Colors.white,
+                                      style: TextStyle(
+                                        color: textColor,
                                         fontSize: 16,
                                         fontWeight: FontWeight.bold,
                                       ),
                                     ),
                                     Text(
                                       AppLocalizations.of(context)!.chatQuietHoursSubtitle,
-                                      style: const TextStyle(color: Colors.white54, fontSize: 11),
+                                      style: TextStyle(color: subtextColor, fontSize: 11),
                                     ),
                                   ],
                                 ),
                               ],
                             ),
                           ),
-                          Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                          Divider(color: cardDividerColor, height: 1),
 
                           if (_quietHours == null)
-                            const Padding(
-                              padding: EdgeInsets.all(24),
-                              child: Center(child: CircularProgressIndicator(color: Colors.white54, strokeWidth: 2)),
+                            Padding(
+                              padding: const EdgeInsets.all(24),
+                              child: Center(child: CircularProgressIndicator(color: subtextColor, strokeWidth: 2)),
                             )
                           else ...[
                             // Enable toggle
                             SwitchListTile(
-                              title: Text(AppLocalizations.of(context)!.chatQuietHoursEnable, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                              subtitle: Text(AppLocalizations.of(context)!.chatQuietHoursEnableDesc, style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                              title: Text(AppLocalizations.of(context)!.chatQuietHoursEnable, style: TextStyle(color: textColor, fontWeight: FontWeight.w600)),
+                              subtitle: Text(AppLocalizations.of(context)!.chatQuietHoursEnableDesc, style: TextStyle(color: subtextColor, fontSize: 12)),
                               value: _quietHours!.isEnabled,
                               activeColor: const Color(0xFF818CF8),
                               onChanged: (value) {
@@ -486,7 +360,7 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                             ),
 
                             if (_quietHours!.isEnabled) ...[
-                              Divider(color: Colors.white.withValues(alpha: 0.08), height: 1),
+                              Divider(color: cardDividerColor, height: 1),
 
                               // Time range pickers
                               Padding(
@@ -500,26 +374,26 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                                         child: Container(
                                           padding: const EdgeInsets.all(12),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.05),
+                                            color: isPlainWhite ? Colors.black.withValues(alpha: 0.03) : Colors.white.withValues(alpha: 0.05),
                                             borderRadius: BorderRadius.circular(12),
                                             border: Border.all(color: const Color(0xFF818CF8).withValues(alpha: 0.4)),
                                           ),
                                           child: Column(
                                             children: [
-                                              Text(AppLocalizations.of(context)!.chatQuietHoursStart, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                                              Text(AppLocalizations.of(context)!.chatQuietHoursStart, style: TextStyle(color: selectItemSubtextColor, fontSize: 11)),
                                               const SizedBox(height: 4),
                                               Text(
                                                 _quietHours!.startTimeLabel,
-                                                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                                                style: TextStyle(color: textColor, fontSize: 18, fontWeight: FontWeight.bold),
                                               ),
                                             ],
                                           ),
                                         ),
                                       ),
                                     ),
-                                    const Padding(
-                                      padding: EdgeInsets.symmetric(horizontal: 12),
-                                      child: Icon(Icons.arrow_forward_rounded, color: Colors.white38, size: 20),
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                                      child: Icon(Icons.arrow_forward_rounded, color: hintTextColor, size: 20),
                                     ),
                                     // End time
                                     Expanded(
@@ -528,13 +402,13 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
                                         child: Container(
                                           padding: const EdgeInsets.all(12),
                                           decoration: BoxDecoration(
-                                            color: Colors.white.withValues(alpha: 0.05),
+                                            color: isPlainWhite ? Colors.black.withValues(alpha: 0.03) : Colors.white.withValues(alpha: 0.05),
                                             borderRadius: BorderRadius.circular(12),
                                             border: Border.all(color: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.4)),
                                           ),
                                           child: Column(
                                             children: [
-                                              Text(AppLocalizations.of(context)!.chatQuietHoursEnd, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                                              Text(AppLocalizations.of(context)!.chatQuietHoursEnd, style: TextStyle(color: selectItemSubtextColor, fontSize: 11)),
                                               const SizedBox(height: 4),
                                               Text(
                                                 _quietHours!.endTimeLabel,
@@ -585,17 +459,5 @@ class _ChatSettingsScreenState extends State<ChatSettingsScreen> {
     );
   }
 
-  /// Returns a flag-like emoji for a language code.
-  String _flagEmoji(String langCode) {
-    switch (langCode) {
-      case 'en':
-        return '🇬🇧';
-      case 'si':
-        return '🇱🇰';
-      case 'ta':
-        return '🇮🇳';
-      default:
-        return '🌐';
-    }
-  }
+
 }
