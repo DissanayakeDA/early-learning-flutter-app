@@ -7,6 +7,7 @@ import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
 import '../auth/presentation/screens/auth_gate.dart';
 import '../auth/presentation/widgets/kid_button.dart';
+import '../numeracy/widgets/math_bg_music.dart';
 
 /// App settings for the grown-up: app info, the language switcher, and the way
 /// out of the session. Kept portrait to match the home screen it's opened from.
@@ -217,6 +218,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   value: activeLanguage.nativeName,
                   onTap: _pickLanguage,
                 ),
+                const Divider(height: 24),
+                const _MusicVolumeRow(),
               ],
             ),
             const SizedBox(height: 28),
@@ -368,6 +371,91 @@ class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
           ),
         ),
       ],
+    );
+  }
+}
+
+// ─── Background music volume ────────────────────────────────────────────────
+
+/// Volume control for the app-wide background music: a mute toggle plus a
+/// slider. Writes through [MathBgMusic.setVolume], which applies the change
+/// immediately and persists it across launches.
+class _MusicVolumeRow extends StatefulWidget {
+  const _MusicVolumeRow();
+
+  @override
+  State<_MusicVolumeRow> createState() => _MusicVolumeRowState();
+}
+
+class _MusicVolumeRowState extends State<_MusicVolumeRow> {
+  /// Last non-zero volume, so unmuting restores where the slider was.
+  double _lastAudible = 1.0;
+
+  @override
+  void initState() {
+    super.initState();
+    if (MathBgMusic.volume.value > 0) {
+      _lastAudible = MathBgMusic.volume.value;
+    }
+  }
+
+  void _toggleMute(double current) {
+    if (current > 0) {
+      _lastAudible = current;
+      MathBgMusic.setVolume(0);
+    } else {
+      MathBgMusic.setVolume(_lastAudible);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+    return ValueListenableBuilder<double>(
+      valueListenable: MathBgMusic.volume,
+      builder: (context, volume, _) {
+        final muted = volume == 0;
+        return Row(
+          children: [
+            const Text('🎵', style: TextStyle(fontSize: 22)),
+            const SizedBox(width: 14),
+            Text(
+              l10n.musicVolumeLabel,
+              style: const TextStyle(
+                color: Color(0xFF1A6B57),
+                fontSize: 15,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            Expanded(
+              child: SliderTheme(
+                data: SliderTheme.of(context).copyWith(
+                  activeTrackColor: const Color(0xFF12B886),
+                  inactiveTrackColor:
+                      const Color(0xFF12B886).withValues(alpha: 0.22),
+                  thumbColor: const Color(0xFF0D5C49),
+                  overlayColor:
+                      const Color(0xFF12B886).withValues(alpha: 0.15),
+                ),
+                child: Slider(
+                  value: volume,
+                  onChanged: (value) {
+                    if (value > 0) _lastAudible = value;
+                    MathBgMusic.setVolume(value);
+                  },
+                ),
+              ),
+            ),
+            IconButton(
+              onPressed: () => _toggleMute(volume),
+              icon: Icon(
+                muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                color: muted ? const Color(0xFFD9480F) : const Color(0xFF0D5C49),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }

@@ -11,6 +11,7 @@
   "versionLabel": "අනුවාදය",
   "languageLabel": "භාෂාව",
   "chooseLanguage": "භාෂාව තෝරන්න",
+  "musicVolumeLabel": "සංගීතය",
   "logout": "ඉවත් වන්න",
   "logoutConfirmTitle": "ඉවත් වෙන්නද?",
   "logoutConfirmBody": "ඔබට නැවත පිවිසීමට අවශ්‍ය වනු ඇත.",
@@ -49,6 +50,10 @@
   "tileAdventureSubtitle": "ලෝකය",
   "tileExplorerTitle": "පුංචි ගවේෂකයා",
   "tileExplorerSubtitle": "පරිසරය සහ STEAM",
+  "tilePreReadingTitle": "පෙර කියවීම",
+  "tilePreReadingSubtitle": "ශබ්ද • පින්තූර • කතා",
+  "tileFineMotorTitle": "සියුම් චලන",
+  "tileFineMotorSubtitle": "ඇඟිලි • ඉරි • රටා",
 
   "dashboard": "පුවරුව",
   "refresh": "නැවුම් කරන්න",

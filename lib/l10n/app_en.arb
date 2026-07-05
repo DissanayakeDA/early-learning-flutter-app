@@ -11,6 +11,7 @@
   "versionLabel": "Version",
   "languageLabel": "Language",
   "chooseLanguage": "Choose language",
+  "musicVolumeLabel": "Music",
   "logout": "Log out",
   "logoutConfirmTitle": "Log out?",
   "logoutConfirmBody": "You'll need to sign in again.",

@@ -21,6 +21,9 @@ dependencies:
   shared_preferences: ^2.5.5
   lottie: ^3.3.3
   cached_network_image: ^3.4.1
+  # Direct dep (already transitive via cached_network_image): powers the
+  # feature asset preloader's shared disk cache (core/assets/asset_cache.dart).
+  flutter_cache_manager: ^3.4.1
   video_player: ^2.11.1
   isar: ^3.1.0+1
   isar_flutter_libs: ^3.1.0+1
