@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:audioplayers/audioplayers.dart' show AudioPlayer, DeviceFileSource;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -14,6 +15,7 @@ import '../../../core/services/audio_playback_service.dart';
 import '../../../core/utils/english_tts.dart';
 import '../../../core/utils/tamil_tts.dart';
 import '../../../core/services/learning_progress_service.dart';
+import '../../numeracy/widgets/math_bg_music.dart';
 import '../models/story_model.dart';
 import '../../../core/assets/app_assets.dart';
 
@@ -25,6 +27,10 @@ const _kStoryVideoLangs = {'si', 'en', 'ta'};
 /// speak-after-me voice memo, kept out of the way of real vocab word indices
 /// (which start at 0).
 const _kSpeakAfterMeRecordingIndex = -1;
+
+/// Slight slow-down applied only to Sinhala narration recordings (1.0 =
+/// normal speed) so young children have more time to follow along.
+const _kSinhalaNarrationRate = 0.85;
 
 class StoryBookScreen extends StatefulWidget {
   const StoryBookScreen({super.key, required this.story});
@@ -70,6 +76,11 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   @override
   void initState() {
     super.initState();
+    // Every page spread already adapts its layout to portrait/landscape (see
+    // _buildBookSpread/_VocabWordSpread), so let the child freely rotate the
+    // device while reading instead of fighting the portrait lock set by the
+    // screens before this one (library list, home, etc.).
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
@@ -105,6 +116,12 @@ class _StoryBookScreenState extends State<StoryBookScreen>
 
   @override
   void dispose() {
+    // The rest of the app (library list, home, etc.) is portrait-only —
+    // restore that lock now that the child is leaving the free-rotation
+    // reading view.
+    SystemChrome.setPreferredOrientations(
+      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
+    );
     _audioTimer?.cancel();
     _audioCompleteSub?.cancel();
     _audioService.dispose();
@@ -318,7 +335,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
           if (useTamilTts) {
             TamilTts.speak(text);
           } else {
-            EnglishTts.speak(text);
+            EnglishTts.speak(text, rate: EnglishTts.slowRate);
           }
           final duration = Duration(
               seconds: (text.length / 6).ceil().clamp(3, 30));
@@ -347,7 +364,10 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       _audioPlaying = true;
       _audioFinished = false;
     });
-    _audioService.playAssetAudio(narration!.audioPath!);
+    // Sinhala recordings play a touch slower so little ones can follow along
+    // — other languages' voice-overs are untouched (normal speed).
+    final langCode = Localizations.localeOf(context).languageCode;
+    _playNarration(narration!.audioPath!, langCode);
     _audioTimer = Timer(duration, () {
       if (mounted) {
         setState(() {
@@ -356,6 +376,15 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         });
       }
     });
+  }
+
+  /// Plays a recorded voice-over asset, applying the Sinhala slow-down rate
+  /// only after playback has actually started — some platforms ignore a
+  /// playback-rate change made before a source is loaded.
+  Future<void> _playNarration(String assetPath, String langCode) async {
+    await _audioService.playAssetAudio(assetPath);
+    await _audioService.setPlaybackRate(
+        langCode == 'si' ? _kSinhalaNarrationRate : 1.0);
   }
 
   void _goToPage(int index, {bool forward = true}) {
@@ -625,57 +654,45 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                             : Alignment.center,
                         child: Transform.translate(
                           offset: const Offset(-24, 2),
-                          child: Stack(
-                            alignment: Alignment.center,
-                            clipBehavior: Clip.none,
-                            children: [
-                              // Pulsing ring — draws the eye to the button
-                              // whenever tapping it will turn the page. Uses
-                              // a light colour so it stays visible over dark
-                              // full-screen videos, not just pastel pages.
-                              if (canAdvance)
-                                AnimatedBuilder(
-                                  animation: _pulseController,
-                                  builder: (context, child) {
-                                    final t = _pulseController.value;
-                                    return Container(
-                                      width: 42 + 26 * t,
-                                      height: 42 + 26 * t,
-                                      decoration: BoxDecoration(
-                                        shape: BoxShape.circle,
-                                        color: const Color(0xFFFFF59D)
-                                            .withValues(alpha: (1 - t) * 0.55),
-                                      ),
-                                    );
-                                  },
-                                ),
-                              Container(
-                                width: 42,
-                                height: 42,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.15),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 3),
+                          child: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 450),
+                            switchInCurve: Curves.elasticOut,
+                            switchOutCurve: Curves.easeIn,
+                            transitionBuilder: (child, animation) =>
+                                ScaleTransition(
+                              scale: animation,
+                              child: FadeTransition(
+                                  opacity: animation, child: child),
+                            ),
+                            child: canAdvance
+                                ? _NextPageButton(
+                                    key: const ValueKey('next'),
+                                    pulse: _pulseController,
+                                    label: tr(context, 'ඊළඟට',
+                                        ta: 'அடுத்து', en: 'Next'),
+                                  )
+                                : Container(
+                                    key: const ValueKey('listening'),
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black
+                                              .withValues(alpha: 0.15),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 3),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                                child: Icon(
-                                  isStory && hasNarration && !_audioFinished
-                                      ? Icons.volume_up_rounded
-                                      : Icons.chevron_right_rounded,
-                                  color:
-                                      isStory && hasNarration && !_audioFinished
-                                          ? const Color(0xFFFF8F00)
-                                          : const Color(0xFF0D8B6F),
-                                  size: 26,
-                                ),
-                              ),
-                            ],
+                                    child: const Icon(
+                                      Icons.volume_up_rounded,
+                                      color: Color(0xFFFF8F00),
+                                      size: 26,
+                                    ),
+                                  ),
                           ),
                         ),
                       ),
@@ -910,25 +927,47 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       );
     }
 
-    return Row(
-      children: [
-        Expanded(child: _buildLeftPage(context, page)),
-        Container(
-          width: 6,
-          decoration: const BoxDecoration(
+    // Question pages (the only ones reaching this fallback): image card and
+    // text card split side-by-side in landscape, but stacked image-on-top /
+    // text-below in portrait — there's not enough width to keep them side by
+    // side once the phone is upright.
+    final imageCard = _buildLeftPage(context, page);
+    final textCard = _buildRightPage(context, page);
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final isLandscape = constraints.maxWidth > constraints.maxHeight;
+        final divider = Container(
+          width: isLandscape ? 6 : null,
+          height: isLandscape ? null : 6,
+          decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [
+              begin: isLandscape ? Alignment.topCenter : Alignment.centerLeft,
+              end: isLandscape ? Alignment.bottomCenter : Alignment.centerRight,
+              colors: const [
                 Color(0xFFFFD54F),
                 Color(0xFF81D4FA),
                 Color(0xFFFFD54F),
               ],
             ),
           ),
-        ),
-        Expanded(child: _buildRightPage(context, page)),
-      ],
+        );
+        if (isLandscape) {
+          return Row(
+            children: [
+              Expanded(child: imageCard),
+              divider,
+              Expanded(child: textCard),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(child: imageCard),
+            divider,
+            Expanded(child: textCard),
+          ],
+        );
+      },
     );
   }
 
@@ -1367,6 +1406,99 @@ class _TapHandHintState extends State<_TapHandHint>
                 ],
               );
             },
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ─── Attractive "Next" button ─────────────────────────────────────────────────
+// Swapped in (via AnimatedSwitcher) once it's actually OK to turn the page —
+// i.e. the moment the page's voice-over finishes — replacing the subtle
+// speaker icon shown while narration is still playing. Bigger, gradient-
+// filled, and labelled so it reads as a clear call to action rather than a
+// generic nav chevron.
+class _NextPageButton extends StatelessWidget {
+  const _NextPageButton({super.key, required this.pulse, required this.label});
+
+  final Animation<double> pulse;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          clipBehavior: Clip.none,
+          children: [
+            // Pulsing ring — draws the eye to the button now that tapping it
+            // will actually turn the page.
+            AnimatedBuilder(
+              animation: pulse,
+              builder: (context, child) {
+                final t = pulse.value;
+                return Container(
+                  width: 54 + 30 * t,
+                  height: 54 + 30 * t,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: const Color(0xFFFFF59D)
+                        .withValues(alpha: (1 - t) * 0.55),
+                  ),
+                );
+              },
+            ),
+            Container(
+              width: 54,
+              height: 54,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: const LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF26C281), Color(0xFF0D8B6F)],
+                ),
+                border: Border.all(color: Colors.white, width: 2.5),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0D8B6F).withValues(alpha: 0.45),
+                    blurRadius: 14,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.chevron_right_rounded,
+                color: Colors.white,
+                size: 32,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+          decoration: BoxDecoration(
+            color: const Color(0xFF0D8B6F),
+            borderRadius: BorderRadius.circular(999),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.15),
+                blurRadius: 6,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Text(
+            label,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+            ),
           ),
         ),
       ],
@@ -2048,6 +2180,9 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
 
   @override
   void dispose() {
+    // Safety net: if the child navigates away mid-recording, make sure the
+    // background music we stopped for it actually comes back.
+    if (_recording) unawaited(MathBgMusic.start());
     _playerCompleteSub?.cancel();
     _recorder.dispose();
     _player.dispose();
@@ -2057,6 +2192,10 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
   Future<void> _toggleRecord() async {
     if (_recording) {
       final path = await _recorder.stop();
+      // Resume the app's background music now that the mic is free again —
+      // it was stopped (not just ducked) below so it wouldn't bleed into the
+      // recording.
+      unawaited(MathBgMusic.start());
       if (!mounted) return;
       setState(() {
         _recording = false;
@@ -2075,6 +2214,9 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
       setState(() => _permissionDenied = true);
       return;
     }
+    // Stop (rather than duck) the background music so it doesn't get picked
+    // up by the mic while the child is recording.
+    await MathBgMusic.stop();
     final dir = await getTemporaryDirectory();
     final path =
         '${dir.path}/word_take_${widget.storyId}_${widget.wordIndex}.m4a';
@@ -2113,10 +2255,18 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
               onTap: _toggleRecord,
               child: Container(
                 padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                    const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
                 decoration: BoxDecoration(
                   color: _recording ? const Color(0xFFE53935) : widget.accent,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [
+                    BoxShadow(
+                      color: (_recording ? const Color(0xFFE53935) : widget.accent)
+                          .withValues(alpha: 0.35),
+                      blurRadius: 14,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -2124,40 +2274,47 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
                     Icon(
                       _recording ? Icons.stop_rounded : Icons.mic_rounded,
                       color: Colors.white,
-                      size: 18,
+                      size: 30,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 10),
                     Text(
                       _recording
                           ? tr(context, 'නවත්වන්න', ta: 'நிறுத்து', en: 'Stop')
                           : tr(context, 'කියන්න', ta: 'சொல்லு', en: 'Say it'),
                       style: const TextStyle(
                         color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 12,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 18,
                       ),
                     ),
                   ],
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 14),
             GestureDetector(
               onTap: _path == null ? null : _togglePlay,
               child: Opacity(
                 opacity: _path == null ? 0.35 : 1.0,
                 child: Container(
-                  width: 36,
-                  height: 36,
+                  width: 64,
+                  height: 64,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
-                    border: Border.all(color: widget.accent, width: 2),
+                    border: Border.all(color: widget.accent, width: 3),
+                    boxShadow: [
+                      BoxShadow(
+                        color: widget.accent.withValues(alpha: 0.25),
+                        blurRadius: 12,
+                        offset: const Offset(0, 5),
+                      ),
+                    ],
                   ),
                   child: Icon(
                     _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     color: widget.accent,
-                    size: 20,
+                    size: 34,
                   ),
                 ),
               ),

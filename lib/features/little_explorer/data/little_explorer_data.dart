@@ -1078,9 +1078,9 @@ final List<ExplorerZone> littleExplorerZones = [
         title: _t('මගේ බීජ දිනපොත',
             ta: 'என் விதை நாட்குறிப்பு', en: 'My Seed Diary'),
         description: _t(
-          'බීජයක් වැඩෙයිද කියලා අනුමාන කර නිරීක්ෂණ සටහන් කරමු.',
-          ta: 'விதை வளருமா என்று ஊகித்து அவதானிப்புகளைப் பதிவோம்.',
-          en: 'Let\'s predict if the seed will grow and record our observations.',
+          'බීජයක් සිටුවලා වෙනස්කම් නිරීක්ෂණය කරමු.',
+          ta: 'ஒரு விதையை நட்டு மாற்றங்களைக் கவனிப்போம்.',
+          en: 'Let\'s plant a seed and observe the changes.',
         ),
         iconAsset: 'assets/images/little_explorer/plant/seed.jpg',
         type: ExplorerActivityType.observationJournal,
@@ -1109,6 +1109,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'assets/images/little_explorer/plant/plant_lab/plant_lab_seed_diary.jpg',
           'options': [
             {
+              'key': 'grew_taller',
               'label': _t('උස වුණා', ta: 'உயரமானது', en: 'Grew taller'),
               'imageAsset':
                   'assets/images/little_explorer/plant/plant_lab/plant_lab_grew_taller.jpg',
@@ -1116,6 +1117,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'taAudioPath': _taAudio('112'),
             },
             {
+              'key': 'more_leaves',
               'label': _t('කොළ වැඩි වුණා',
                   ta: 'இலைகள் அதிகமாயின', en: 'More leaves'),
               'imageAsset':
@@ -1124,6 +1126,7 @@ final List<ExplorerZone> littleExplorerZones = [
               'taAudioPath': _taAudio('113'),
             },
             {
+              'key': 'no_change',
               'label': _t('වෙනසක් නැහැ', ta: 'மாற்றம் இல்லை', en: 'No change'),
               'imageAsset':
                   'assets/images/little_explorer/plant/plant_lab/plant_lab_no_change.jpg',
@@ -1131,6 +1134,8 @@ final List<ExplorerZone> littleExplorerZones = [
               'taAudioPath': _taAudio('114'),
             },
           ],
+          'seedPlantedImageAsset':
+              'assets/images/little_explorer/plant/plant_lab/add_seeds.jpg',
           'reflection': _t('මගේ පැළය ගැන මම නැවත බලනවා.',
               ta: 'என் செடியை மீண்டும் பார்ப்பேன்.',
               en: 'I will check my plant again.'),
@@ -1316,11 +1321,6 @@ final List<ExplorerZone> littleExplorerZones = [
               'assets/images/little_explorer/floating_sinking/sinking.webp',
           'floatSiAudio': _siAudio('ui_strings/floats.mp3'),
           'sinkSiAudio': _siAudio('ui_strings/sinks.mp3'),
-          'predictionQuestion': _t('මෙය පාවෙයිද? ගිලෙයිද?',
-              ta: 'இது மிதக்குமா? மூழ்குமா?', en: 'Will this float or sink?'),
-          'predictionQuestionSiAudio':
-              _siAudio('float_or_sink_what_is_the_output.mp3'),
-          'predictionQuestionTaAudio': _taAudio('126'),
           'resultQuestion': _t('පරීක්ෂා කළාම මොකද වුණේ?',
               ta: 'பரிசோதித்தபோது என்ன நடந்தது?',
               en: 'What happened when we tested?'),

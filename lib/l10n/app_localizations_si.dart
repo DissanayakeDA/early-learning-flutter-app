@@ -126,13 +126,13 @@ class AppLocalizationsSi extends AppLocalizations {
   String get tileLettersSubtitle => 'ලියමු';
 
   @override
-  String get tileMathsTitle => 'ගණිත';
+  String get tileMathsTitle => 'අංක';
 
   @override
   String get tileMathsSubtitle => 'ගණන්';
 
   @override
-  String get tileHealthyTitle => 'සුවැති දිවිය';
+  String get tileHealthyTitle => 'හොඳ පුරුදු';
 
   @override
   String get tileHealthySubtitle => 'සෙල්ලම්';
