@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -45,6 +46,9 @@ void main() async {
   // computer's Wi-Fi address changes (run `ipconfig`), or remove it to fall
   // back to the automatic emulator/desktop defaults.
   ApiConfig.overrideBaseUrl = 'https://brightsteps.duckdns.org/api';
+  if (kDebugMode) {
+    debugPrint('API baseUrl: ${ApiConfig.baseUrl}');
+  }
 
   final storage = StorageService();
   await storage.init();

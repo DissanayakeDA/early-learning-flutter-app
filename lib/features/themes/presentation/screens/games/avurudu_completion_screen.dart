@@ -263,32 +263,6 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                   ),
                 ),
 
-                const SizedBox(height: 12),
-
-                // Success Text
-                FadeTransition(
-                  opacity: _textEntry,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    child: Text(
-                      tr(context, 'ඔයා හරිම දක්ෂයි! 🌟', ta: 'நீங்கள் மிகவும் சமத்து! 🌟', en: 'You are very smart! 🌟'),
-                      style: const TextStyle(
-                        fontSize: 28,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFF5D4037), // Cute deep brown
-                        shadows: [
-                          Shadow(
-                            color: Colors.white70,
-                            blurRadius: 4,
-                            offset: Offset(0, 1.5),
-                          ),
-                        ],
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ),
-
                 const SizedBox(height: 20),
 
                 // Button options
@@ -411,9 +385,6 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
   }
 
   Widget _buildSuccessCard(Size size) {
-    final cleanTitle =
-        widget.completedActivity.title.replaceAll(RegExp(r'^\d+\.\s*'), '');
-
     return Container(
       width: size.width * 0.78,
       decoration: BoxDecoration(
@@ -533,27 +504,6 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
             ),
           ),
 
-          const SizedBox(height: 12),
-
-          // Completed Activity Badge Title
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-            decoration: BoxDecoration(
-              color: Colors.amber.shade50,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: Colors.amber.shade100, width: 1.5),
-            ),
-            child: Text(
-              cleanTitle,
-              style: const TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w900,
-                color: Color(0xFF5D4037),
-                letterSpacing: 0.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ),
         ],
       ),
     );

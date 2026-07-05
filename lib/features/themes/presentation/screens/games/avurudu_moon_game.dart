@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
@@ -24,23 +25,43 @@ class AvuruduMoonGame extends StatefulWidget {
 class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isNarrating = false;
+  int _narrationToken = 0;
   int _stage = 1; // 1: Search, 2: Completion / Explanation
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
-    if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path, text: _speechText);
-      return;
-    }
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
+        return;
+      }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       final actualPath = resolvedPath == 'audio/themes/avurudu_moon_wrong.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
       await _audioPlayer.play(AppAssets.audioSource(actualPath));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -71,6 +92,13 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   int get _totalSkyItems => _allItems.where((item) => item['isSky']).length;
   bool get _isCompleted => _stage == 2;
 
+  // The single sky item the child must find next, in fixed order.
+  String get _currentSkyTarget {
+    if (!_foundSkyItems.contains('තරු')) return 'තරු';
+    if (!_foundSkyItems.contains('හඳ')) return 'හඳ';
+    return 'වලාකුළු';
+  }
+
   late AnimationController _starController;
   late AnimationController _moonGlowController;
   late AnimationController _infoPanelController;
@@ -88,7 +116,19 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(0.28, -0.42),
+        end: const Alignment(0.28, -0.42),
+        targets: const [
+          Alignment(0.28, -0.42),
+        ],
+      );
+    });
+    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _playAudio('audio/themes/avurudu_moon_prompt.mp3');
     });
@@ -159,14 +199,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   void _handleItemTap(Map<String, dynamic> item) {
     if (_stage == 2 || _foundSkyItems.length == _totalSkyItems) return;
 
-    String currentTarget;
-    if (!_foundSkyItems.contains('තරු')) {
-      currentTarget = 'තරු';
-    } else if (!_foundSkyItems.contains('හඳ')) {
-      currentTarget = 'හඳ';
-    } else {
-      currentTarget = 'වලාකුළු';
-    }
+    final currentTarget = _currentSkyTarget;
 
     if (item['name'] == currentTarget) {
       setState(() {
@@ -185,7 +218,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
             });
             _infoPanelController.forward();
             _successController.forward(from: 0.0);
-            
+
             // Auto-navigate after a 2.5s delay to allow reading/seeing the explanation
             Future.delayed(const Duration(milliseconds: 2500), () {
               if (mounted) {
@@ -307,19 +340,19 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
         actions: [
-        IconButton(
-          onPressed: () => _playAudio('audio/themes/avurudu_moon_prompt.mp3'),
-          icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          IconButton(
+            onPressed: () => _playAudio('audio/themes/avurudu_moon_prompt.mp3'),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
           ),
-          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            shape: const CircleBorder(),
-          ),
-        ),
-      ],
+        ],
       ),
       body: Stack(
         children: [
@@ -652,110 +685,116 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                 ),
 
                 // ── Brain Mascot + Speech Bubble ─────────────────────────
-                AnimatedBuilder(
-                  animation: _brainBounceAnim,
-                  builder: (context, child) {
-                    return Transform.translate(
-                      offset: Offset(0, _brainBounceAnim.value),
-                      child: child,
-                    );
-                  },
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    child: GestureDetector(
-                      onTap: () {
-                        if (_stage == 2) {
-                          _playAudio('audio/themes/avurudu_moon_completed.mp3');
-                        } else {
-                          if (!_foundSkyItems.contains('තරු')) {
-                            _playAudio('audio/themes/avurudu_moon_next_star.mp3');
-                          } else if (!_foundSkyItems.contains('හඳ')) {
-                            _playAudio('audio/themes/avurudu_moon_next_moon.mp3');
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainBounceAnim,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(0, _brainBounceAnim.value),
+                        child: child,
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 6),
+                      child: GestureDetector(
+                        onTap: () {
+                          if (_stage == 2) {
+                            _playAudio(
+                                'audio/themes/avurudu_moon_completed.mp3');
                           } else {
-                            _playAudio('audio/themes/avurudu_moon_next_cloud.mp3');
+                            if (!_foundSkyItems.contains('තරු')) {
+                              _playAudio(
+                                  'audio/themes/avurudu_moon_next_star.mp3');
+                            } else if (!_foundSkyItems.contains('හඳ')) {
+                              _playAudio(
+                                  'audio/themes/avurudu_moon_next_moon.mp3');
+                            } else {
+                              _playAudio(
+                                  'audio/themes/avurudu_moon_next_cloud.mp3');
+                            }
                           }
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.25),
-                            width: 1.5,
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            // Brain mascot
-                            // Brain mascot
-                            Image(image: AppAssets.image(
-                              'assets/images/items_and_objects/fairy_guide.png'),
-                              height: 72,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧚',
-                                  style: TextStyle(fontSize: 45)),
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.25),
+                              width: 1.5,
                             ),
-                            const SizedBox(width: 10),
-                            // Speech bubble pointing left
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 11),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _isCompleted
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(18),
-                                    bottomRight: Radius.circular(18),
-                                    bottomLeft: Radius.circular(18),
-                                  ),
-                                  border: Border.all(
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              // Brain mascot
+                              // Brain mascot
+                              Image(
+                                image: AppAssets.image(
+                                    'assets/images/items_and_objects/fairy_guide.png'),
+                                height: 72,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧚',
+                                    style: TextStyle(fontSize: 45)),
+                              ),
+                              const SizedBox(width: 10),
+                              // Speech bubble pointing left
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 11),
+                                  decoration: BoxDecoration(
                                     color: _showError
-                                        ? Colors.red.shade200
+                                        ? const Color(0xFFFFEBEE)
                                         : _isCompleted
-                                            ? Colors.green.shade300
-                                            : Colors.amber.shade200,
-                                    width: 1.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.12),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                            ? const Color(0xFFE8F5E9)
+                                            : Colors.white,
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4),
+                                      topRight: Radius.circular(18),
+                                      bottomRight: Radius.circular(18),
+                                      bottomLeft: Radius.circular(18),
                                     ),
-                                  ],
-                                ),
-                                child: Text(
-_speechText,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[800]
-                                        : _isCompleted
-                                            ? Colors.green[800]
-                                            : const Color(0xFF1A237E),
-                                    height: 1.4,
+                                    border: Border.all(
+                                      color: _showError
+                                          ? Colors.red.shade200
+                                          : _isCompleted
+                                              ? Colors.green.shade300
+                                              : Colors.amber.shade200,
+                                      width: 1.5,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.12),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Text(
+                                    _speechText,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: _showError
+                                          ? Colors.red[800]
+                                          : _isCompleted
+                                              ? Colors.green[800]
+                                              : const Color(0xFF1A237E),
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Items Selection Panel ─────────────────────────────────
                 Expanded(
@@ -820,6 +859,8 @@ _speechText,
                               final item = _allItems[index];
                               final isFound =
                                   _foundSkyItems.contains(item['name']);
+                              final isCurrentTarget =
+                                  !isFound && item['name'] == _currentSkyTarget;
 
                               return GestureDetector(
                                 onTap: () => _handleItemTap(item),
@@ -852,36 +893,43 @@ _speechText,
                                   child: Stack(
                                     alignment: Alignment.center,
                                     children: [
-                                      Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          AnimatedScale(
-                                            scale: isFound ? 0.65 : 1.0,
-                                            duration: const Duration(
-                                                milliseconds: 350),
-                                            curve: Curves.easeOut,
-                                            child: Opacity(
-                                              opacity: isFound ? 0.35 : 1.0,
-                                              child: Text(
-                                                item['emoji'],
-                                                style: const TextStyle(
-                                                    fontSize: 50),
+                                      if (isCurrentTarget)
+                                        const AvuruduNextTargetHint(size: 74),
+                                      Opacity(
+                                        opacity: isFound
+                                            ? 1.0
+                                            : (isCurrentTarget ? 1.0 : 0.5),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            AnimatedScale(
+                                              scale: isFound ? 0.65 : 1.0,
+                                              duration: const Duration(
+                                                  milliseconds: 350),
+                                              curve: Curves.easeOut,
+                                              child: Opacity(
+                                                opacity: isFound ? 0.35 : 1.0,
+                                                child: Text(
+                                                  item['emoji'],
+                                                  style: const TextStyle(
+                                                      fontSize: 50),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            _localizedLabel(item['label']),
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w800,
-                                              color: isFound
-                                                  ? Colors.white54
-                                                  : Colors.white,
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              _localizedLabel(item['label']),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                                color: isFound
+                                                    ? Colors.white54
+                                                    : Colors.white,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                       // Checkmark overlay for found items
                                       if (isFound)
@@ -912,12 +960,17 @@ _speechText,
                               child: ElevatedButton.icon(
                                 onPressed: _goToCompletion,
                                 icon: const Icon(Icons.star_rounded, size: 22),
-                                label: Text(
-                                    ThemeLocalizer.translate(
-                                        'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                    style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold)),
+                                label:
+                                    AvuruduTeacherGuideConfig.showActivityText
+                                        ? Text(
+                                            ThemeLocalizer.translate(
+                                                'great_next',
+                                                'නියමයි! ඊළඟට යමු 🎉'),
+                                            style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold),
+                                          )
+                                        : const SizedBox.shrink(),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.amber[500],
                                   foregroundColor: const Color(0xFF1A237E),
@@ -939,6 +992,9 @@ _speechText,
                 ),
               ],
             ),
+          ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),

@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -33,18 +34,38 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isCompleted = false;
   bool _isTransitioning = false;
+  bool _isNarrating = false;
+  int _narrationToken = 0;
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
         return;
       }
       await _audioPlayer.play(AppAssets.audioSource(path));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -138,6 +159,17 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     _plants.shuffle();
     _tools.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.45, 0.66),
+        end: const Alignment(0.45, 0.66),
+        targets: const [
+          Alignment(-0.45, 0.66),
+          Alignment(0.0, 0.66),
+          Alignment(0.45, 0.66),
+        ],
+      );
       _playAudio('audio/themes/avurudu_plant_prompt.mp3');
     });
 
@@ -259,8 +291,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = ThemeLocalizer.translate(
-            'plant_err', '❌ ආයෙත් බලලා උදැල්ල තෝරමු!');
+        _errorMsg =
+            ThemeLocalizer.translate('plant_err', '❌ ආයෙත් බලලා උදැල්ල තෝරමු!');
       });
       _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
@@ -375,94 +407,101 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                 ),
 
                 // ── Mascot Speech Bubble ─────────────────────────────
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _brainAnim.value), child: child),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
                     builder: (_, child) => Transform.translate(
-                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                        child: child),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.4),
-                              width: 1.5),
-                        ),
+                        offset: Offset(0, _brainAnim.value), child: child),
+                    child: AnimatedBuilder(
+                      animation: _shakeAnim,
+                      builder: (_, child) => Transform.translate(
+                          offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                          child: child),
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (_isTransitioning) return;
-                              if (_isCompleted || _currentStep == 4) {
-                                _playAudio('audio/themes/avurudu_plant_completed.mp3');
-                              } else if (_currentStep == 1) {
-                                _playAudio('audio/themes/avurudu_plant_prompt.mp3');
-                              } else if (_currentStep == 2) {
-                                _playAudio('audio/themes/avurudu_plant_choose_plant.mp3');
-                              } else if (_currentStep == 3) {
-                                _playAudio('audio/themes/avurudu_plant_choose_tool.mp3');
-                              }
-                            },
-                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40))),
+                            horizontal: 14, vertical: 6),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.4),
+                                width: 1.5),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _showError
-                                    ? const Color(0xFFFFEBEE)
-                                    : (_currentStep == 4 || _isCompleted)
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(4),
-                                  topRight: Radius.circular(16),
-                                  bottomRight: Radius.circular(16),
-                                  bottomLeft: Radius.circular(16),
-                                ),
-                                border: Border.all(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (_isTransitioning) return;
+                                if (_isCompleted || _currentStep == 4) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_completed.mp3');
+                                } else if (_currentStep == 1) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_prompt.mp3');
+                                } else if (_currentStep == 2) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_choose_plant.mp3');
+                                } else if (_currentStep == 3) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_choose_tool.mp3');
+                                }
+                              },
+                              child: Image(
+                                  image: AppAssets.image(
+                                      'assets/images/items_and_objects/fairy_guide.png'),
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40))),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
                                   color: _showError
-                                      ? Colors.red.shade200
+                                      ? const Color(0xFFFFEBEE)
                                       : (_currentStep == 4 || _isCompleted)
-                                          ? Colors.green.shade300
-                                          : Colors.green.shade200,
-                                  width: 1.5,
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: _showError
+                                        ? Colors.red.shade200
+                                        : (_currentStep == 4 || _isCompleted)
+                                            ? Colors.green.shade300
+                                            : Colors.green.shade200,
+                                    width: 1.5,
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-_speechText,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showError
-                                      ? Colors.red[800]
-                                      : (_currentStep == 4 || _isCompleted)
-                                          ? Colors.green[800]
-                                          : const Color(0xFF1B5E20),
-                                  height: 1.4,
+                                child: Text(
+                                  _speechText,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _showError
+                                        ? Colors.red[800]
+                                        : (_currentStep == 4 || _isCompleted)
+                                            ? Colors.green[800]
+                                            : const Color(0xFF1B5E20),
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ]),
+                          ]),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Interaction Panel ─────────────────────────────────
                 Expanded(
@@ -489,6 +528,9 @@ _speechText,
                 ),
               ],
             ),
+          ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),
@@ -618,14 +660,16 @@ _speechText,
     if (_currentStep == 1) {
       return Column(
         children: [
-          Text(
-              ThemeLocalizer.translate(
-                  'plant_choose_pot', '🏺 මල් පෝච්චියක් තෝරන්න:'),
-              style: const TextStyle(
-                  color: Color(0xFF1B5E20),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          if (AvuruduTeacherGuideConfig.showActivityText) ...[
+            Text(
+                ThemeLocalizer.translate(
+                    'plant_choose_pot', '🏺 මල් පෝච්චියක් තෝරන්න:'),
+                style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+          ],
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -640,13 +684,16 @@ _speechText,
     } else if (_currentStep == 2) {
       return Column(
         children: [
-          Text(
-              ThemeLocalizer.translate('plant_choose_plant', '🌱 පැළයක් තෝරන්න:'),
-              style: const TextStyle(
-                  color: Color(0xFF1B5E20),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          if (AvuruduTeacherGuideConfig.showActivityText) ...[
+            Text(
+                ThemeLocalizer.translate(
+                    'plant_choose_plant', '🌱 පැළයක් තෝරන්න:'),
+                style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+          ],
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -661,14 +708,16 @@ _speechText,
     } else if (_currentStep == 3) {
       return Column(
         children: [
-          Text(
-              ThemeLocalizer.translate(
-                  'plant_choose_tool', '⛏️ වළ හාරන්න උදැල්ල තෝරන්න:'),
-              style: const TextStyle(
-                  color: Color(0xFF1B5E20),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          if (AvuruduTeacherGuideConfig.showActivityText) ...[
+            Text(
+                ThemeLocalizer.translate(
+                    'plant_choose_tool', '⛏️ වළ හාරන්න උදැල්ල තෝරන්න:'),
+                style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+          ],
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -683,23 +732,29 @@ _speechText,
     } else {
       // Step 4: Celebration proceed button
       if (!_isCompleted) {
-        return Center(
-          child: Text(
-            ThemeLocalizer.translate('plant_done_label', '🎉 පැළය සිටුවා අවසන්!'),
-            style: const TextStyle(
-              color: Color(0xFF1B5E20),
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        );
+        return AvuruduTeacherGuideConfig.showActivityText
+            ? Center(
+                child: Text(
+                  ThemeLocalizer.translate(
+                      'plant_done_label', '🎉 පැළය සිටුවා අවසන්!'),
+                  style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              )
+            : const SizedBox.shrink();
       }
       return Center(
         child: ScaleTransition(
           scale: _successAnim,
           child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
+            width: AvuruduTeacherGuideConfig.showActivityText
+                ? double.infinity
+                : 72,
+            height: 56,
+            child: ElevatedButton(
               onPressed: () => Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
@@ -709,19 +764,23 @@ _speechText,
                   ),
                 ),
               ),
-              icon: const Icon(Icons.star_rounded, size: 22),
-              label: Text(
-                  ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber[500],
                 foregroundColor: const Color(0xFF1B5E20),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                 elevation: 8,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
+              child: AvuruduTeacherGuideConfig.showActivityText
+                  ? Text(
+                      ThemeLocalizer.translate(
+                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.bold),
+                    )
+                  : const Icon(Icons.arrow_forward_rounded, size: 28),
             ),
           ),
         ),
@@ -753,8 +812,10 @@ _speechText,
         ),
         alignment: Alignment.center,
         child: item.containsKey('image')
-            ? Image(image: AppAssets.image(item['image'] as String),
-                width: size.width * 0.14, fit: BoxFit.contain)
+            ? Image(
+                image: AppAssets.image(item['image'] as String),
+                width: size.width * 0.14,
+                fit: BoxFit.contain)
             : Text(
                 item['emoji'] as String,
                 style: const TextStyle(fontSize: 48),

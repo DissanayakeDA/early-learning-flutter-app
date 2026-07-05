@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -24,21 +25,41 @@ class AvuruduSweetsGame extends StatefulWidget {
 class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
     with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isNarrating = false;
+  int _narrationToken = 0;
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
         return;
       }
       final actualPath = path == 'audio/themes/avurudu_sweets_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AppAssets.audioSource(actualPath));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -87,6 +108,17 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.42, 0.68),
+        end: const Alignment(0.42, 0.68),
+        targets: const [
+          Alignment(-0.42, 0.68),
+          Alignment(0.0, 0.68),
+          Alignment(0.42, 0.68),
+        ],
+      );
       _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
     });
 
@@ -210,8 +242,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
           'sweets_done', '🎉 නියමයි! රස කැවිලි ඔක්කොම හරි!');
     }
     if (_roundSuccess) {
-      return ThemeLocalizer.translate(
-          'sweets_next', '🌟 නියමයි! ඊළඟ එක බලමු!');
+      return ThemeLocalizer.translate('sweets_next', '🌟 නියමයි! ඊළඟ එක බලමු!');
     }
 
     final roundData = _rounds[_currentRound];
@@ -386,8 +417,8 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                               child: child,
                                             );
                                           },
-                                          child: Image(image: AppAssets.image(
-                                            imagePath),
+                                          child: Image(
+                                            image: AppAssets.image(imagePath),
                                             width: 75,
                                             height: 75,
                                             fit: BoxFit.contain,
@@ -406,88 +437,93 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                 ),
 
                 // ── Mascot Speech Bubble ──────────────────────────────
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _brainAnim.value), child: child),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
                     builder: (_, child) => Transform.translate(
-                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                        child: child),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.pink.shade100, width: 1.5),
-                        ),
+                        offset: Offset(0, _brainAnim.value), child: child),
+                    child: AnimatedBuilder(
+                      animation: _shakeAnim,
+                      builder: (_, child) => Transform.translate(
+                          offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                          child: child),
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (_isCompleted) {
-                                _playAudio('audio/themes/avurudu_sweets_completed.mp3');
-                              } else {
-                                _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
-                              }
-                            },
-                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40))),
+                            horizontal: 14, vertical: 6),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.pink.shade100, width: 1.5),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _showError
-                                    ? const Color(0xFFFFEBEE)
-                                    : _roundSuccess || _isCompleted
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(4),
-                                  topRight: Radius.circular(16),
-                                  bottomRight: Radius.circular(16),
-                                  bottomLeft: Radius.circular(16),
-                                ),
-                                border: Border.all(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (_isCompleted) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_sweets_completed.mp3');
+                                } else {
+                                  _playAudio(
+                                      'audio/themes/avurudu_sweets_prompt.mp3');
+                                }
+                              },
+                              child: Image(
+                                  image: AppAssets.image(
+                                      'assets/images/items_and_objects/fairy_guide.png'),
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40))),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
                                   color: _showError
-                                      ? Colors.red.shade200
+                                      ? const Color(0xFFFFEBEE)
                                       : _roundSuccess || _isCompleted
-                                          ? Colors.green.shade300
-                                          : Colors.pink.shade200,
-                                  width: 1.5,
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: _showError
+                                        ? Colors.red.shade200
+                                        : _roundSuccess || _isCompleted
+                                            ? Colors.green.shade300
+                                            : Colors.pink.shade200,
+                                    width: 1.5,
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-_speechText,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showError
-                                      ? Colors.red[800]
-                                      : _roundSuccess || _isCompleted
-                                          ? Colors.green[800]
-                                          : const Color(0xFF880E4F),
-                                  height: 1.4,
+                                child: Text(
+                                  _speechText,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _showError
+                                        ? Colors.red[800]
+                                        : _roundSuccess || _isCompleted
+                                            ? Colors.green[800]
+                                            : const Color(0xFF880E4F),
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ]),
+                          ]),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Number Buttons (Choices) ───────────────────────────
                 Expanded(
@@ -513,12 +549,17 @@ _speechText,
                                   ),
                                   icon:
                                       const Icon(Icons.star_rounded, size: 24),
-                                  label: Text(
-                                      ThemeLocalizer.translate(
-                                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                      style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold)),
+                                  label:
+                                      AvuruduTeacherGuideConfig.showActivityText
+                                          ? Text(
+                                              ThemeLocalizer.translate(
+                                                  'great_next',
+                                                  'නියමයි! ඊළඟට යමු 🎉'),
+                                              style: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold),
+                                            )
+                                          : const SizedBox.shrink(),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.amber[500],
                                     foregroundColor: const Color(0xFF880E4F),
@@ -586,6 +627,9 @@ _speechText,
                 ),
               ],
             ),
+          ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),

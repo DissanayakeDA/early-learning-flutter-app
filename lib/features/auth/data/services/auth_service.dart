@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -571,9 +572,13 @@ class AuthService {
   ) async {
     final http.Response response;
     try {
+      final uri = Uri.parse('${ApiConfig.baseUrl}$path');
+      if (kDebugMode) {
+        debugPrint('AUTH_DEBUG: POST $uri');
+      }
       response = await _client
           .post(
-            Uri.parse('${ApiConfig.baseUrl}$path'),
+            uri,
             headers: _jsonHeaders,
             body: jsonEncode(body),
           )

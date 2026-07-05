@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -68,6 +69,20 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   void initState() {
     super.initState();
     _itemsToPlace.shuffle();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(0.0, 0.70),
+        end: const Alignment(0.0, -0.18),
+        targets: const [
+          Alignment(0.0, 0.70),
+          Alignment(-0.45, -0.18),
+          Alignment(0.45, -0.18),
+        ],
+      );
+    });
     _playAudio('audio/themes/vesak_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -138,7 +153,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
                   padding:

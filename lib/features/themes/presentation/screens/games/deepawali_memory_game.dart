@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'dart:math';
@@ -49,6 +50,19 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   void initState() {
     super.initState();
     _initCards();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.48, -0.18),
+        end: const Alignment(0.48, 0.38),
+        targets: const [
+          Alignment(-0.48, -0.18),
+          Alignment(0.0, 0.10),
+          Alignment(0.48, 0.38),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -143,7 +157,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_memory_completed.mp3');

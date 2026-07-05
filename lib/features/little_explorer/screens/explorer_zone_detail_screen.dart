@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 
+import '../../../core/assets/app_assets.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/utils/english_tts.dart';
 import '../data/little_explorer_data.dart';
@@ -32,7 +33,6 @@ Widget _activityScreenFor(
     totalActivities: totalActivities,
   );
 }
-import '../../../core/assets/app_assets.dart';
 
 class ExplorerZoneDetailScreen extends StatefulWidget {
   const ExplorerZoneDetailScreen({required this.zone, super.key});

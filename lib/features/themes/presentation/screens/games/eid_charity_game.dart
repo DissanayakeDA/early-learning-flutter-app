@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -48,6 +49,21 @@ class _EidCharityGameState extends State<EidCharityGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(0.0, 0.72),
+        end: const Alignment(0.0, -0.12),
+        targets: const [
+          Alignment(-0.42, 0.72),
+          Alignment(0.0, 0.72),
+          Alignment(0.42, 0.72),
+          Alignment(0.0, -0.12),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
 
     _brainBounce = AnimationController(
@@ -192,7 +208,7 @@ class _EidCharityGameState extends State<EidCharityGame>
                 ),
 
                 // Brain Mascot Speech Bubble
-                AnimatedBuilder(
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) AnimatedBuilder(
                   animation: _brainAnim,
                   builder: (_, child) => Transform.translate(
                     offset: Offset(0, _brainAnim.value),

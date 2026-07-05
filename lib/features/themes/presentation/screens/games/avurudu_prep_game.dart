@@ -1,5 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
-import 'dart:math' show cos, sin;
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
@@ -27,26 +27,55 @@ class AvuruduPrepGame extends StatefulWidget {
 
 class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     with TickerProviderStateMixin {
+  static const Color _darkOrangePaint = Color(0xFFE06D00);
+
   int _stage =
-      1; // 1: Cleaning, 2: Room Arranging, 3: Painting, 4: Flower Pot Coloring
+      1; // 1: Cleaning, 3: Painting. Room arranging was removed from the flow.
   final Set<String> _cleanedItems = {};
   final AudioPlayer _audioPlayer = AudioPlayer();
+  // Highlights only the next uncleaned dust item with a persistent ring
+  // (the old full-screen alignment-based intro guide didn't line up with
+  // these items' actual pixel positions inside the play-area box).
+  final bool _showNextHint = true;
+  late AnimationController _broomGuideCtrl;
+  late Animation<Alignment> _broomGuideAlignment;
+  bool _showBroomGuideDemo = true;
+  int _narrationToken = 0;
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
-    if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path, text: _speechText);
-      return;
-    }
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
+        return;
+      }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
-      final actualPath = resolvedPath == 'audio/themes/avurudu_prep_wrong_color.mp3'
-          ? 'audio/wrong.mp3'
-          : resolvedPath;
+      final actualPath =
+          resolvedPath == 'audio/themes/avurudu_prep_wrong_color.mp3'
+              ? 'audio/wrong.mp3'
+              : resolvedPath;
       await _audioPlayer.play(AppAssets.audioSource(actualPath));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -64,12 +93,25 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     await _playAudio('audio/themes/avurudu_prep_prompt.mp4');
   }
 
+  // True while narration is playing; interactions are blocked so tapping the
+  // game cannot interrupt the current voice clip.
+  bool _isNarrating = true;
+
+  Future<void> _playLockedAudio(String path, {int fallbackSeconds = 10}) async {
+    await _playAudio(path);
+  }
+
+  Future<void> _playIntroPromptAndUnlock() async {
+    await _playLockedAudio('audio/themes/avurudu_prep_prompt.mp4');
+  }
+
   // Stage 2: Room Arranging State
   bool _leftChairPlaced = false;
   bool _rightChairPlaced = false;
   bool _vasePlaced = false;
   bool _flowersPlaced = false;
   String? _selectedRoomItemId;
+  String? _wrongRoomTargetId;
 
   // Stage 2: House Painting State
   Color _roofColor = Colors.grey.shade400;
@@ -83,7 +125,26 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   bool _windowPainted = false;
 
   Color? _selectedColor;
+  Color? _wrongPaintColor;
   bool _showStage3Error = false;
+
+  // The one color swatch that's correct for the current paint step, so the
+  // ring hint and dimming can match what onTap already checks against.
+  Color? get _correctPaintColor {
+    switch (_paintStep) {
+      case 1:
+        return Colors.redAccent;
+      case 2:
+        return Colors.amber;
+      case 3:
+        return _darkOrangePaint;
+      case 4:
+        return Colors.lightGreen;
+      default:
+        return null;
+    }
+  }
+
   // Stage 1 items to clean (inside the home)
   final List<Map<String, dynamic>> _dustItems = [
     {
@@ -113,7 +174,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   final List<Map<String, dynamic>> _paintColors = [
     {'name': 'රතු 🔴', 'color': Colors.redAccent},
     {'name': 'කහ 🟡', 'color': Colors.amber},
-    {'name': 'තැඹිලි 🟠', 'color': Colors.orangeAccent},
+    {'name': 'තැඹිලි 🟠', 'color': _darkOrangePaint},
     {'name': 'කොළ 🟢', 'color': Colors.lightGreen},
   ];
 
@@ -137,8 +198,20 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
-    _playPrompt();
+    _broomGuideCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    );
+    _broomGuideAlignment = AlignmentTween(
+      begin: const Alignment(0.0, 0.82),
+      end: const Alignment(-0.58, -0.52),
+    ).animate(
+      CurvedAnimation(parent: _broomGuideCtrl, curve: Curves.easeInOutCubic),
+    );
+    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    _playIntroPromptAndUnlock();
+    _runBroomGuideDemo();
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -202,6 +275,19 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     ));
   }
 
+  Future<void> _runBroomGuideDemo() async {
+    for (int i = 0; i < 2; i++) {
+      if (!mounted || _stage != 1 || _cleanedItems.isNotEmpty) return;
+      await _broomGuideCtrl.forward(from: 0.0);
+      if (!mounted || _stage != 1 || _cleanedItems.isNotEmpty) return;
+      await _broomGuideCtrl.reverse();
+    }
+    if (mounted) {
+      _broomGuideCtrl.stop();
+      setState(() => _showBroomGuideDemo = false);
+    }
+  }
+
   @override
   void dispose() {
     _audioPlayer.dispose();
@@ -209,25 +295,27 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     _brushAnimCtrl.dispose();
+    _broomGuideCtrl.dispose();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
   void _cleanItem(String id) {
+    if (_isNarrating) return;
     if (_cleanedItems.contains(id)) return;
     _audioPlayer.stop();
     setState(() {
       _cleanedItems.add(id);
     });
     if (_cleanedItems.length == _dustItems.length) {
-      _playAudio('audio/themes/avurudu_prep_cleaning_done.mp3');
-      Future.delayed(const Duration(milliseconds: 3200)).then((_) {
+      Future.delayed(const Duration(milliseconds: 700)).then((_) {
         if (mounted && _stage == 1) {
           _audioPlayer.stop();
           setState(() {
-            _stage = 2;
+            _stage = 3;
+            _paintStep = 1;
+            _selectedColor = null;
           });
-          _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
         }
       });
     } else {
@@ -278,8 +366,8 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       await _playAudio(path)
           .timeout(const Duration(seconds: 12), onTimeout: () {});
     } else {
-      _playAudio(path);
-      await Future.delayed(const Duration(milliseconds: 2000));
+      await _playAudio(path);
+      await _waitForAudioOrTimeout(fallbackSeconds: 12);
     }
     if (!mounted) return;
     _audioPlayer.stop();
@@ -346,7 +434,6 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     } else if (nextStep == 4) {
       _playAudio('audio/themes/avurudu_prep_vase_placed.mp3');
     } else if (nextStep == 5) {
-      _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
       Future.delayed(const Duration(milliseconds: 2800)).then((_) {
         if (mounted && _stage == 2) {
           setState(() {
@@ -357,6 +444,30 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         }
       });
     }
+  }
+
+  void _showWrongRoomTarget(String targetId) {
+    if (_wrongRoomTargetId == targetId) return;
+    HapticFeedback.mediumImpact();
+    _playAudio('audio/themes/avurudu_prep_wrong_color.mp3');
+    setState(() => _wrongRoomTargetId = targetId);
+    _shakeCtrl.forward(from: 0);
+    Future.delayed(const Duration(milliseconds: 650)).then((_) {
+      if (mounted && _wrongRoomTargetId == targetId) {
+        setState(() => _wrongRoomTargetId = null);
+      }
+    });
+  }
+
+  bool _checkRoomDrop(String targetId, String itemId) {
+    final isCorrect = targetId == itemId ||
+        (targetId == 'vase' &&
+            ((_vasePlaced && itemId == 'flowers') ||
+                (!_vasePlaced && itemId == 'vase')));
+    if (!isCorrect) {
+      _showWrongRoomTarget(targetId);
+    }
+    return isCorrect;
   }
 
   Widget _buildDraggableRoomItem(String id, String emoji, String label) {
@@ -443,38 +554,72 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             height: 80,
             child: DragTarget<String>(
               onWillAcceptWithDetails: (details) =>
-                  details.data == 'left_chair',
+                  _checkRoomDrop('left_chair', details.data),
               onAcceptWithDetails: (details) => _onRoomItemPlaced('left_chair'),
               builder: (context, candidate, rejected) {
+                final isWrong =
+                    rejected.isNotEmpty || _wrongRoomTargetId == 'left_chair';
                 return GestureDetector(
                   onTap: () {
                     if (_selectedRoomItemId == 'left_chair') {
                       _onRoomItemPlaced('left_chair');
+                    } else if (_selectedRoomItemId != null) {
+                      _showWrongRoomTarget('left_chair');
                     }
                   },
-                  child: _leftChairPlaced
-                      ? const Center(
-                          child: Text('🪑', style: TextStyle(fontSize: 48)),
-                        )
-                      : Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: Colors.orange.shade300, width: 2),
-                            borderRadius: BorderRadius.circular(10),
-                            color: candidate.isNotEmpty
-                                ? Colors.orange.shade100.withValues(alpha: 0.5)
-                                : Colors.transparent,
-                          ),
-                          child: const Center(
-                            child: Text('🪑',
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (context, child) => Transform.translate(
+                      offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+                      child: child,
+                    ),
+                    child: _leftChairPlaced
+                        ? const Center(
+                            child: Text('🪑', style: TextStyle(fontSize: 48)),
+                          )
+                        : Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isWrong
+                                    ? Colors.redAccent
+                                    : Colors.orange.shade300,
+                                width: isWrong ? 3 : 2,
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                              color: isWrong
+                                  ? Colors.redAccent.withValues(alpha: 0.18)
+                                  : candidate.isNotEmpty
+                                      ? Colors.orange.shade100
+                                          .withValues(alpha: 0.5)
+                                      : Colors.transparent,
+                            ),
+                            child: Center(
+                              child: Text(
+                                isWrong ? '✕' : '🪑',
                                 style: TextStyle(
-                                    fontSize: 48, color: Colors.black26)),
+                                  fontSize: isWrong ? 34 : 48,
+                                  color: isWrong
+                                      ? Colors.redAccent
+                                      : Colors.black26,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                  ),
                 );
               },
             ),
           ),
+
+          if (_showNextHint && _roomStep == 1)
+            Positioned(
+              bottom: 80,
+              left: size.width * 0.18 - 55,
+              width: 50,
+              height: 80,
+              child: const Center(child: AvuruduNextTargetHint()),
+            ),
 
           // Right Chair Target
           Positioned(
@@ -484,39 +629,82 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             height: 80,
             child: DragTarget<String>(
               onWillAcceptWithDetails: (details) =>
-                  details.data == 'right_chair',
+                  _checkRoomDrop('right_chair', details.data),
               onAcceptWithDetails: (details) =>
                   _onRoomItemPlaced('right_chair'),
               builder: (context, candidate, rejected) {
+                final isWrong =
+                    rejected.isNotEmpty || _wrongRoomTargetId == 'right_chair';
                 return GestureDetector(
                   onTap: () {
                     if (_selectedRoomItemId == 'right_chair') {
                       _onRoomItemPlaced('right_chair');
+                    } else if (_selectedRoomItemId != null) {
+                      _showWrongRoomTarget('right_chair');
                     }
                   },
-                  child: _rightChairPlaced
-                      ? const Center(
-                          child: Text('🪑', style: TextStyle(fontSize: 48)),
-                        )
-                      : Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: Colors.orange.shade300, width: 2),
-                            borderRadius: BorderRadius.circular(10),
-                            color: candidate.isNotEmpty
-                                ? Colors.orange.shade100.withValues(alpha: 0.5)
-                                : Colors.transparent,
-                          ),
-                          child: const Center(
-                            child: Text('🪑',
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (context, child) => Transform.translate(
+                      offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+                      child: child,
+                    ),
+                    child: _rightChairPlaced
+                        ? const Center(
+                            child: Text('🪑', style: TextStyle(fontSize: 48)),
+                          )
+                        : Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isWrong
+                                    ? Colors.redAccent
+                                    : Colors.orange.shade300,
+                                width: isWrong ? 3 : 2,
+                              ),
+                              borderRadius: BorderRadius.circular(10),
+                              color: isWrong
+                                  ? Colors.redAccent.withValues(alpha: 0.18)
+                                  : candidate.isNotEmpty
+                                      ? Colors.orange.shade100
+                                          .withValues(alpha: 0.5)
+                                      : Colors.transparent,
+                            ),
+                            child: Center(
+                              child: Text(
+                                isWrong ? '✕' : '🪑',
                                 style: TextStyle(
-                                    fontSize: 48, color: Colors.black26)),
+                                  fontSize: isWrong ? 34 : 48,
+                                  color: isWrong
+                                      ? Colors.redAccent
+                                      : Colors.black26,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                  ),
                 );
               },
             ),
           ),
+
+          if (_showNextHint && _roomStep == 2)
+            Positioned(
+              bottom: 80,
+              right: size.width * 0.18 - 55,
+              width: 50,
+              height: 80,
+              child: const Center(child: AvuruduNextTargetHint()),
+            ),
+
+          if (_showNextHint && (_roomStep == 3 || _roomStep == 4))
+            Positioned(
+              bottom: 155,
+              left: size.width * 0.28,
+              right: size.width * 0.28,
+              height: 60,
+              child: const Center(child: AvuruduNextTargetHint()),
+            ),
 
           // Vase Target
           Positioned(
@@ -526,10 +714,11 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
             height: 60,
             child: DragTarget<String>(
               onWillAcceptWithDetails: (details) =>
-                  (!_vasePlaced && details.data == 'vase') ||
-                  (_vasePlaced && !_flowersPlaced && details.data == 'flowers'),
+                  _checkRoomDrop('vase', details.data),
               onAcceptWithDetails: (details) => _onRoomItemPlaced(details.data),
               builder: (context, candidate, rejected) {
+                final isWrong =
+                    rejected.isNotEmpty || _wrongRoomTargetId == 'vase';
                 return GestureDetector(
                   onTap: () {
                     if (!_vasePlaced && _selectedRoomItemId == 'vase') {
@@ -538,117 +727,149 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                         !_flowersPlaced &&
                         _selectedRoomItemId == 'flowers') {
                       _onRoomItemPlaced('flowers');
+                    } else if (_selectedRoomItemId != null) {
+                      _showWrongRoomTarget('vase');
                     }
                   },
-                  child: _vasePlaced
-                      ? Center(
-                          child: Stack(
-                            alignment: Alignment.center,
-                            clipBehavior: Clip.none,
-                            children: [
-                              SizedBox(
-                                width: 50,
-                                height: 60,
-                                child: CustomPaint(
-                                  painter: BeautifulVasePainter(),
-                                ),
-                              ),
-                              if (_flowersPlaced) ...[
-                                // Left flower (pink cherry blossom)
-                                Positioned(
-                                  top: -28,
-                                  left: -12,
-                                  child: Transform.rotate(
-                                    angle: -0.3,
-                                    child: const Text('🌸',
-                                        style: TextStyle(fontSize: 28)),
+                  child: AnimatedBuilder(
+                    animation: _shakeAnim,
+                    builder: (context, child) => Transform.translate(
+                      offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+                      child: child,
+                    ),
+                    child: _vasePlaced
+                        ? Center(
+                            child: Stack(
+                              alignment: Alignment.center,
+                              clipBehavior: Clip.none,
+                              children: [
+                                SizedBox(
+                                  width: 50,
+                                  height: 60,
+                                  child: CustomPaint(
+                                    painter: BeautifulVasePainter(),
                                   ),
                                 ),
-                                // Right flower (tulip)
-                                Positioned(
-                                  top: -26,
-                                  right: -12,
-                                  child: Transform.rotate(
-                                    angle: 0.3,
-                                    child: const Text('🌷',
-                                        style: TextStyle(fontSize: 28)),
+                                if (_flowersPlaced) ...[
+                                  // Left flower (pink cherry blossom)
+                                  Positioned(
+                                    top: -28,
+                                    left: -12,
+                                    child: Transform.rotate(
+                                      angle: -0.3,
+                                      child: const Text('🌸',
+                                          style: TextStyle(fontSize: 28)),
+                                    ),
                                   ),
-                                ),
-                                // Center-back flower (sunflower)
-                                const Positioned(
-                                  top: -40,
-                                  child: Text('🌻',
-                                      style: TextStyle(fontSize: 32)),
-                                ),
-                                // Center-front flower (rose)
-                                const Positioned(
-                                  top: -18,
-                                  child: Text('🌹',
-                                      style: TextStyle(fontSize: 26)),
-                                ),
-                                // Little decorative blossoms/leaves/hibiscus
-                                Positioned(
-                                  top: -20,
-                                  left: -6,
-                                  child: const Text('🌿',
-                                      style: TextStyle(fontSize: 18)),
-                                ),
-                                Positioned(
-                                  top: -20,
-                                  right: -6,
-                                  child: const Text('🌿',
-                                      style: TextStyle(fontSize: 18)),
-                                ),
-                                Positioned(
-                                  top: -10,
-                                  left: 8,
-                                  child: const Text('🌼',
-                                      style: TextStyle(fontSize: 20)),
-                                ),
-                                Positioned(
-                                  top: -10,
-                                  right: 8,
-                                  child: const Text('🌺',
-                                      style: TextStyle(fontSize: 20)),
-                                ),
+                                  // Right flower (tulip)
+                                  Positioned(
+                                    top: -26,
+                                    right: -12,
+                                    child: Transform.rotate(
+                                      angle: 0.3,
+                                      child: const Text('🌷',
+                                          style: TextStyle(fontSize: 28)),
+                                    ),
+                                  ),
+                                  // Center-back flower (sunflower)
+                                  const Positioned(
+                                    top: -40,
+                                    child: Text('🌻',
+                                        style: TextStyle(fontSize: 32)),
+                                  ),
+                                  // Center-front flower (rose)
+                                  const Positioned(
+                                    top: -18,
+                                    child: Text('🌹',
+                                        style: TextStyle(fontSize: 26)),
+                                  ),
+                                  // Little decorative blossoms/leaves/hibiscus
+                                  Positioned(
+                                    top: -20,
+                                    left: -6,
+                                    child: const Text('🌿',
+                                        style: TextStyle(fontSize: 18)),
+                                  ),
+                                  Positioned(
+                                    top: -20,
+                                    right: -6,
+                                    child: const Text('🌿',
+                                        style: TextStyle(fontSize: 18)),
+                                  ),
+                                  Positioned(
+                                    top: -10,
+                                    left: 8,
+                                    child: const Text('🌼',
+                                        style: TextStyle(fontSize: 20)),
+                                  ),
+                                  Positioned(
+                                    top: -10,
+                                    right: 8,
+                                    child: const Text('🌺',
+                                        style: TextStyle(fontSize: 20)),
+                                  ),
+                                ],
+                                if (!_flowersPlaced && candidate.isNotEmpty)
+                                  Container(
+                                    width: 40,
+                                    height: 40,
+                                    decoration: BoxDecoration(
+                                      color: isWrong
+                                          ? Colors.redAccent
+                                              .withValues(alpha: 0.18)
+                                          : Colors.pink.shade100
+                                              .withValues(alpha: 0.5),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isWrong
+                                            ? Colors.redAccent
+                                            : Colors.pink.shade300,
+                                        width: isWrong ? 3 : 2,
+                                      ),
+                                    ),
+                                  ),
                               ],
-                              if (!_flowersPlaced && candidate.isNotEmpty)
-                                Container(
-                                  width: 40,
-                                  height: 40,
-                                  decoration: BoxDecoration(
-                                    color: Colors.pink.shade100
-                                        .withValues(alpha: 0.5),
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                        color: Colors.pink.shade300, width: 2),
-                                  ),
-                                ),
-                            ],
-                          ),
-                        )
-                      : Container(
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                                color: Colors.orange.shade300, width: 2),
-                            shape: BoxShape.circle,
-                            color: candidate.isNotEmpty
-                                ? Colors.orange.shade100.withValues(alpha: 0.5)
-                                : Colors.transparent,
-                          ),
-                          child: Center(
-                            child: SizedBox(
-                              width: 40,
-                              height: 50,
-                              child: Opacity(
-                                opacity: 0.3,
-                                child: CustomPaint(
-                                  painter: BeautifulVasePainter(),
-                                ),
+                            ),
+                          )
+                        : Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: isWrong
+                                    ? Colors.redAccent
+                                    : Colors.orange.shade300,
+                                width: isWrong ? 3 : 2,
                               ),
+                              shape: BoxShape.circle,
+                              color: isWrong
+                                  ? Colors.redAccent.withValues(alpha: 0.18)
+                                  : candidate.isNotEmpty
+                                      ? Colors.orange.shade100
+                                          .withValues(alpha: 0.5)
+                                      : Colors.transparent,
+                            ),
+                            child: Center(
+                              child: isWrong
+                                  ? const Text(
+                                      '✕',
+                                      style: TextStyle(
+                                        fontSize: 34,
+                                        color: Colors.redAccent,
+                                        fontWeight: FontWeight.w900,
+                                      ),
+                                    )
+                                  : SizedBox(
+                                      width: 40,
+                                      height: 50,
+                                      child: Opacity(
+                                        opacity: 0.3,
+                                        child: CustomPaint(
+                                          painter: BeautifulVasePainter(),
+                                        ),
+                                      ),
+                                    ),
                             ),
                           ),
-                        ),
+                  ),
                 );
               },
             ),
@@ -705,7 +926,11 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
-    final bool isCompleted = _stage == 3 && _roofPainted && _wallsPainted && _doorPainted && _windowPainted;
+    final bool isCompleted = _stage == 3 &&
+        _roofPainted &&
+        _wallsPainted &&
+        _doorPainted &&
+        _windowPainted;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -713,19 +938,23 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
         actions: [
-        IconButton(
-          onPressed: () => _playAudio('audio/themes/avurudu_prep_prompt.mp4'),
-          icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          IconButton(
+            onPressed: _isNarrating
+                ? null
+                : () => _playLockedAudio(
+                      'audio/themes/avurudu_prep_prompt.mp4',
+                    ),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
           ),
-          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            shape: const CircleBorder(),
-          ),
-        ),
-      ],
+        ],
       ),
       body: Stack(
         children: [
@@ -792,41 +1021,98 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                 );
                               }
 
+                              final bool isNextHint = _showNextHint &&
+                                  item ==
+                                      _dustItems.firstWhere((d) =>
+                                          !_cleanedItems.contains(d['id']));
+
                               return Positioned(
                                 top: item['top'],
                                 bottom: item['bottom'],
                                 left: item['left'],
                                 right: item['right'],
                                 child: DragTarget<String>(
+                                  // Only the currently-hinted (next) item
+                                  // accepts the broom; the rest are locked
+                                  // until their turn.
                                   onWillAcceptWithDetails: (details) {
-                                    if (details.data == 'broom') {
+                                    if (details.data == 'broom' && isNextHint) {
                                       _cleanItem(item['id'] as String);
                                       return true;
                                     }
                                     return false;
                                   },
                                   onAcceptWithDetails: (details) {
-                                    if (details.data == 'broom') {
+                                    if (details.data == 'broom' && isNextHint) {
                                       _cleanItem(item['id'] as String);
                                     }
                                   },
                                   builder:
                                       (context, candidateData, rejectedData) {
                                     final isHovering = candidateData.isNotEmpty;
-                                    return AnimatedScale(
-                                      scale: isHovering ? 1.3 : 1.0,
-                                      duration:
-                                          const Duration(milliseconds: 200),
-                                      child: Column(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Text(
-                                            item['emoji'] as String,
-                                            style:
-                                                const TextStyle(fontSize: 48),
+                                    final isDemoWeb = item['id'] == 'web' &&
+                                        _cleanedItems.isEmpty;
+                                    return AnimatedBuilder(
+                                      animation: _broomGuideCtrl,
+                                      builder: (context, child) {
+                                        final demoProgress = isDemoWeb
+                                            ? Curves.easeOut.transform(
+                                                ((_broomGuideCtrl.value -
+                                                            0.58) /
+                                                        0.34)
+                                                    .clamp(0.0, 1.0),
+                                              )
+                                            : 0.0;
+                                        return AnimatedScale(
+                                          scale: isHovering ? 1.3 : 1.0,
+                                          duration:
+                                              const Duration(milliseconds: 200),
+                                          child: Stack(
+                                            alignment: Alignment.center,
+                                            clipBehavior: Clip.none,
+                                            children: [
+                                              if (isNextHint)
+                                                const AvuruduNextTargetHint(),
+                                              if (isDemoWeb && demoProgress > 0)
+                                                Positioned(
+                                                  top: -18,
+                                                  right: -18,
+                                                  child: Opacity(
+                                                    opacity: demoProgress,
+                                                    child: const Text(
+                                                      '✨',
+                                                      style: TextStyle(
+                                                          fontSize: 22),
+                                                    ),
+                                                  ),
+                                                ),
+                                              Opacity(
+                                                opacity: isDemoWeb
+                                                    ? (1.0 -
+                                                        (demoProgress * 0.82))
+                                                    : (isNextHint ? 1.0 : 0.4),
+                                                child: Transform.scale(
+                                                  scale: isDemoWeb
+                                                      ? (1.0 -
+                                                          (demoProgress * 0.28))
+                                                      : 1.0,
+                                                  child: Column(
+                                                    mainAxisSize:
+                                                        MainAxisSize.min,
+                                                    children: [
+                                                      Text(
+                                                        item['emoji'] as String,
+                                                        style: const TextStyle(
+                                                            fontSize: 48),
+                                                      ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
                                           ),
-                                        ],
-                                      ),
+                                        );
+                                      },
                                     );
                                   },
                                 ),
@@ -1037,94 +1323,98 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                 ),
 
                 // ── Brain Mascot + Speech Bubble ────────────────────────
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(0, _brainAnim.value),
-                    child: child,
-                  ),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
                     builder: (_, child) => Transform.translate(
-                      offset:
-                          Offset(_showStage3Error ? _shakeAnim.value : 0, 0),
+                      offset: Offset(0, _brainAnim.value),
                       child: child,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      child: GestureDetector(
-                        onTap: () {
-                          if (_stage == 1) {
-                            _playPrompt();
-                          } else if (_stage == 2) {
-                            _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
-                          } else if (_stage == 3) {
-                            if (_paintStep == 4) {
-                              _playAudio('audio/themes/avurudu_prep_window_prompt.mp3');
-                            } else {
-                              _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
+                    child: AnimatedBuilder(
+                      animation: _shakeAnim,
+                      builder: (_, child) => Transform.translate(
+                        offset:
+                            Offset(_showStage3Error ? _shakeAnim.value : 0, 0),
+                        child: child,
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 14, vertical: 6),
+                        child: GestureDetector(
+                          onTap: () {
+                            if (_stage == 1) {
+                              _playPrompt();
+                            } else if (_stage == 2) {
+                              _playAudio(
+                                  'audio/themes/avurudu_prep_arrange_start.mp3');
+                            } else if (_stage == 3) {
+                              if (_paintStep == 4) {
+                                _playAudio(
+                                    'audio/themes/avurudu_prep_window_prompt.mp3');
+                              }
                             }
-                          }
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.5),
-                            borderRadius: BorderRadius.circular(22),
-                            border: Border.all(
-                                color: Colors.orange.shade200, width: 1.5),
-                          ),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 10),
-                          child: Row(
-                            children: [
-                              Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                                  height: 65,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => const Text('🧚',
-                                      style: TextStyle(fontSize: 42))),
-                              const SizedBox(width: 10),
-                              Expanded(
-                                child: Container(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12, vertical: 10),
-                                  decoration: BoxDecoration(
-                                    color: isCompleted
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                    borderRadius: const BorderRadius.only(
-                                      topLeft: Radius.circular(4),
-                                      topRight: Radius.circular(16),
-                                      bottomRight: Radius.circular(16),
-                                      bottomLeft: Radius.circular(16),
-                                    ),
-                                    border: Border.all(
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              color: Colors.white.withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(
+                                  color: Colors.orange.shade200, width: 1.5),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 12, vertical: 10),
+                            child: Row(
+                              children: [
+                                Image(
+                                    image: AppAssets.image(
+                                        'assets/images/items_and_objects/fairy_guide.png'),
+                                    height: 65,
+                                    fit: BoxFit.contain,
+                                    errorBuilder: (_, __, ___) => const Text(
+                                        '🧚',
+                                        style: TextStyle(fontSize: 42))),
+                                const SizedBox(width: 10),
+                                Expanded(
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                        horizontal: 12, vertical: 10),
+                                    decoration: BoxDecoration(
                                       color: isCompleted
-                                          ? Colors.green.shade300
-                                          : Colors.orange.shade200,
-                                      width: 1.5,
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                      borderRadius: const BorderRadius.only(
+                                        topLeft: Radius.circular(4),
+                                        topRight: Radius.circular(16),
+                                        bottomRight: Radius.circular(16),
+                                        bottomLeft: Radius.circular(16),
+                                      ),
+                                      border: Border.all(
+                                        color: isCompleted
+                                            ? Colors.green.shade300
+                                            : Colors.orange.shade200,
+                                        width: 1.5,
+                                      ),
                                     ),
-                                  ),
-                                  child: Text(
-_speechText,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: isCompleted
-                                          ? Colors.green[800]
-                                          : const Color(0xFFE65100),
-                                      height: 1.4,
+                                    child: Text(
+                                      _speechText,
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        color: isCompleted
+                                            ? Colors.green[800]
+                                            : const Color(0xFFE65100),
+                                        height: 1.4,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Bottom Panel (Draggables / Actions) ──────────────────
                 Padding(
@@ -1156,12 +1446,17 @@ _speechText,
                                   ),
                                 ),
                                 icon: const Icon(Icons.star_rounded, size: 24),
-                                label: Text(
-                                    ThemeLocalizer.translate(
-                                        'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                    style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold)),
+                                label:
+                                    AvuruduTeacherGuideConfig.showActivityText
+                                        ? Text(
+                                            ThemeLocalizer.translate(
+                                                'great_next',
+                                                'නියමයි! ඊළඟට යමු 🎉'),
+                                            style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold),
+                                          )
+                                        : const SizedBox.shrink(),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.amber[500],
                                   foregroundColor: const Color(0xFFE65100),
@@ -1287,6 +1582,10 @@ _speechText,
                                           _usedColors.contains(color);
                                       final bool isSelected =
                                           _selectedColor == color;
+                                      final bool isWrong =
+                                          _wrongPaintColor == color;
+                                      final bool isNextHint = !isUsed &&
+                                          color == _correctPaintColor;
 
                                       return GestureDetector(
                                         onTap: isUsed || _isBrushAnimating
@@ -1298,51 +1597,72 @@ _speechText,
                                                 VoidCallback? onComplete;
 
                                                 if (_paintStep == 1) {
-                                                  correctColorForStep = Colors.redAccent;
-                                                  targetAlignment = const Alignment(0.0, -0.45);
+                                                  correctColorForStep =
+                                                      Colors.redAccent;
+                                                  targetAlignment =
+                                                      const Alignment(
+                                                          0.0, -0.45);
                                                   onComplete = () {
                                                     setState(() {
-                                                      _roofColor = Colors.redAccent;
+                                                      _roofColor =
+                                                          Colors.redAccent;
                                                       _roofPainted = true;
                                                       _paintStep = 2;
                                                       _selectedColor = null;
                                                     });
-                                                    _playAudio('audio/themes/avurudu_prep_roof_painted.mp3');
+                                                    _playAudio(
+                                                        'audio/themes/avurudu_prep_roof_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 2) {
-                                                  correctColorForStep = Colors.amber;
-                                                  targetAlignment = const Alignment(0.0, 0.25);
+                                                  correctColorForStep =
+                                                      Colors.amber;
+                                                  targetAlignment =
+                                                      const Alignment(
+                                                          0.0, 0.25);
                                                   onComplete = () {
                                                     setState(() {
-                                                      _wallsColor = Colors.amber;
+                                                      _wallsColor =
+                                                          Colors.amber;
                                                       _wallsPainted = true;
                                                       _paintStep = 3;
                                                       _selectedColor = null;
                                                     });
-                                                    _playAudio('audio/themes/avurudu_prep_walls_painted.mp3');
+                                                    _playAudio(
+                                                        'audio/themes/avurudu_prep_walls_painted.mp3');
                                                   };
                                                 } else if (_paintStep == 3) {
-                                                  correctColorForStep = Colors.orangeAccent;
-                                                  targetAlignment = const Alignment(0.22, 0.32);
+                                                  correctColorForStep =
+                                                      _darkOrangePaint;
+                                                  targetAlignment =
+                                                      const Alignment(
+                                                          0.22, 0.32);
                                                   onComplete = () async {
                                                     setState(() {
-                                                      _doorColor = Colors.orangeAccent;
+                                                      _doorColor =
+                                                          _darkOrangePaint;
                                                       _doorPainted = true;
                                                       _paintStep = 4;
                                                       _selectedColor = null;
                                                     });
-                                                    _playAudio('audio/themes/avurudu_prep_door_painted.mp3');
+                                                    _playAudio(
+                                                        'audio/themes/avurudu_prep_door_painted.mp3');
                                                     await _waitForAudioOrTimeout();
-                                                    if (mounted && _paintStep == 4) {
-                                                      _playAudio('audio/themes/avurudu_prep_window_prompt.mp3');
+                                                    if (mounted &&
+                                                        _paintStep == 4) {
+                                                      _playAudio(
+                                                          'audio/themes/avurudu_prep_window_prompt.mp3');
                                                     }
                                                   };
                                                 } else if (_paintStep == 4) {
-                                                  correctColorForStep = Colors.lightGreen;
-                                                  targetAlignment = const Alignment(-0.25, 0.15);
+                                                  correctColorForStep =
+                                                      Colors.lightGreen;
+                                                  targetAlignment =
+                                                      const Alignment(
+                                                          -0.25, 0.15);
                                                   onComplete = () {
                                                     setState(() {
-                                                      _windowColor = Colors.lightGreen;
+                                                      _windowColor =
+                                                          Colors.lightGreen;
                                                       _windowPainted = true;
                                                       _paintStep = 5;
                                                       _selectedColor = null;
@@ -1351,7 +1671,10 @@ _speechText,
                                                   };
                                                 }
 
-                                                if (correctColorForStep != null && color == correctColorForStep) {
+                                                if (correctColorForStep !=
+                                                        null &&
+                                                    color ==
+                                                        correctColorForStep) {
                                                   setState(() {
                                                     _selectedColor = color;
                                                   });
@@ -1361,81 +1684,147 @@ _speechText,
                                                     onComplete!,
                                                   );
                                                 } else {
-                                                  _playAudio('audio/themes/avurudu_prep_wrong_color.mp3');
+                                                  HapticFeedback.mediumImpact();
+                                                  setState(() {
+                                                    _wrongPaintColor = color;
+                                                    _showStage3Error = true;
+                                                  });
+                                                  _shakeCtrl.forward(from: 0);
+                                                  _playAudio(
+                                                      'audio/themes/avurudu_prep_wrong_color.mp3');
+                                                  Future.delayed(const Duration(
+                                                          milliseconds: 650))
+                                                      .then((_) {
+                                                    if (mounted &&
+                                                        _wrongPaintColor ==
+                                                            color) {
+                                                      setState(() {
+                                                        _wrongPaintColor = null;
+                                                        _showStage3Error =
+                                                            false;
+                                                      });
+                                                    }
+                                                  });
                                                 }
                                               },
-                                        child: AnimatedScale(
-                                          scale: isSelected ? 1.25 : 1.0,
-                                          duration: const Duration(
-                                              milliseconds: 200),
-                                          child: Opacity(
-                                            opacity: isUsed ? 0.35 : 1.0,
-                                            child: Container(
-                                              padding: const EdgeInsets
-                                                  .symmetric(
-                                                  horizontal: 10,
-                                                  vertical: 8),
-                                              decoration: BoxDecoration(
-                                                color: isSelected
-                                                    ? color.withValues(
-                                                        alpha: 0.2)
-                                                    : (isUsed
-                                                        ? Colors
-                                                            .grey.shade200
-                                                        : Colors.white),
-                                                borderRadius:
-                                                    BorderRadius.circular(
-                                                        16),
-                                                border: Border.all(
-                                                  color: isSelected
-                                                      ? color
-                                                      : Colors
-                                                          .grey.shade300,
-                                                  width: 2.5,
-                                                ),
-                                                boxShadow: isSelected
-                                                    ? [
-                                                        BoxShadow(
-                                                            color: color
-                                                                .withValues(
-                                                                    alpha:
-                                                                        0.25),
-                                                            blurRadius: 5,
-                                                            offset:
-                                                                const Offset(
-                                                                    0, 2))
-                                                      ]
-                                                    : [
-                                                        const BoxShadow(
-                                                            color: Colors
-                                                                .black12,
-                                                            blurRadius: 2,
-                                                            offset: Offset(
-                                                                0, 1))
-                                                      ],
+                                        child: Stack(
+                                          alignment: Alignment.center,
+                                          clipBehavior: Clip.none,
+                                          children: [
+                                            if (isNextHint)
+                                              const AvuruduNextTargetHint(),
+                                            AnimatedBuilder(
+                                              animation: _shakeAnim,
+                                              builder: (context, child) =>
+                                                  Transform.translate(
+                                                offset: Offset(
+                                                    isWrong
+                                                        ? _shakeAnim.value
+                                                        : 0,
+                                                    0),
+                                                child: child,
                                               ),
-                                              child: Container(
-                                                width: 32,
-                                                height: 32,
-                                                decoration: BoxDecoration(
-                                                  color: isUsed
-                                                      ? Colors.grey
-                                                      : color,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                      color: Colors.white,
-                                                      width: 2.5),
-                                                  boxShadow: const [
-                                                    BoxShadow(
-                                                      color: Colors.black26,
-                                                      blurRadius: 2,
-                                                      offset: Offset(0, 1),
-                                                    )
-                                                  ],
+                                              child: AnimatedScale(
+                                                scale: isSelected || isWrong
+                                                    ? 1.25
+                                                    : 1.0,
+                                                duration: const Duration(
+                                                    milliseconds: 200),
+                                                child: Opacity(
+                                                  opacity: isUsed
+                                                      ? 0.35
+                                                      : (isNextHint
+                                                          ? 1.0
+                                                          : 0.5),
+                                                  child: Container(
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                        horizontal: 10,
+                                                        vertical: 8),
+                                                    decoration: BoxDecoration(
+                                                      color: isWrong
+                                                          ? Colors.redAccent
+                                                              .withValues(
+                                                                  alpha: 0.16)
+                                                          : isSelected
+                                                              ? color
+                                                                  .withValues(
+                                                                      alpha:
+                                                                          0.2)
+                                                              : (isUsed
+                                                                  ? Colors.grey
+                                                                      .shade200
+                                                                  : Colors
+                                                                      .white),
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                              16),
+                                                      border: Border.all(
+                                                        color: isWrong
+                                                            ? Colors.redAccent
+                                                            : isSelected
+                                                                ? color
+                                                                : Colors.grey
+                                                                    .shade300,
+                                                        width:
+                                                            isWrong ? 3.5 : 2.5,
+                                                      ),
+                                                      boxShadow: isSelected ||
+                                                              isWrong
+                                                          ? [
+                                                              BoxShadow(
+                                                                color: (isWrong
+                                                                        ? Colors
+                                                                            .redAccent
+                                                                        : color)
+                                                                    .withValues(
+                                                                        alpha:
+                                                                            0.25),
+                                                                blurRadius: 5,
+                                                                offset:
+                                                                    const Offset(
+                                                                        0, 2),
+                                                              )
+                                                            ]
+                                                          : const [
+                                                              BoxShadow(
+                                                                color: Colors
+                                                                    .black12,
+                                                                blurRadius: 2,
+                                                                offset: Offset(
+                                                                    0, 1),
+                                                              )
+                                                            ],
+                                                    ),
+                                                    child: Container(
+                                                      width: 32,
+                                                      height: 32,
+                                                      decoration: BoxDecoration(
+                                                        color: isWrong
+                                                            ? Colors.redAccent
+                                                            : isUsed
+                                                                ? Colors.grey
+                                                                : color,
+                                                        shape: BoxShape.circle,
+                                                        border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 2.5),
+                                                        boxShadow: const [
+                                                          BoxShadow(
+                                                            color:
+                                                                Colors.black26,
+                                                            blurRadius: 2,
+                                                            offset:
+                                                                Offset(0, 1),
+                                                          )
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ),
                                               ),
                                             ),
-                                          ),
+                                          ],
                                         ),
                                       );
                                     }).toList(),
@@ -1444,6 +1833,42 @@ _speechText,
                 ),
               ],
             ),
+          ),
+          if (_showBroomGuideDemo && _stage == 1 && _cleanedItems.isEmpty)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: AnimatedBuilder(
+                  animation: _broomGuideCtrl,
+                  builder: (context, _) {
+                    final t = Curves.easeInOut.transform(_broomGuideCtrl.value);
+                    return Align(
+                      alignment: _broomGuideAlignment.value,
+                      child: Transform.rotate(
+                        angle: -0.35 + (0.25 * t),
+                        child: Transform.scale(
+                          scale: 1.0 + (0.08 * t),
+                          child: const Text(
+                            '🧹',
+                            style: TextStyle(
+                              fontSize: 56,
+                              shadows: [
+                                Shadow(
+                                  color: Colors.black26,
+                                  blurRadius: 8,
+                                  offset: Offset(0, 4),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),
@@ -1465,8 +1890,6 @@ class TriangleClipper extends CustomClipper<Path> {
   @override
   bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
 }
-
-
 
 class RoomInteriorPainter extends CustomPainter {
   final bool showSofa;

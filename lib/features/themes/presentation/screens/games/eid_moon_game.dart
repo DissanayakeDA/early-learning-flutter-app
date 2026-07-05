@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -55,6 +56,16 @@ class _EidMoonGameState extends State<EidMoonGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(0.05, -0.55),
+        targets: const [
+          Alignment(0.05, -0.55),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
 
     _glowCtrl = AnimationController(
@@ -235,7 +246,7 @@ class _EidMoonGameState extends State<EidMoonGame>
                 const Spacer(),
 
                 // Mascot Bubble
-                AnimatedBuilder(
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) AnimatedBuilder(
                   animation: _brainAnim,
                   builder: (_, child) => Transform.translate(
                     offset: Offset(0, _brainAnim.value),

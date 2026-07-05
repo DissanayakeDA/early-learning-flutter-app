@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
@@ -50,6 +51,21 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(0.0, 0.72),
+        end: const Alignment(0.0, -0.15),
+        targets: const [
+          Alignment(-0.42, 0.72),
+          Alignment(0.0, 0.72),
+          Alignment(0.42, 0.72),
+          Alignment(0.0, -0.15),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
 
     _glowCtrl = AnimationController(
@@ -224,7 +240,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                 ),
 
                 // Brain Mascot Speech Bubble
-                AnimatedBuilder(
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) AnimatedBuilder(
                   animation: _brainAnim,
                   builder: (_, child) => Transform.translate(
                     offset: Offset(0, _brainAnim.value),

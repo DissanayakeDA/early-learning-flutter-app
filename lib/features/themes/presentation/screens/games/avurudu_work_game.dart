@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
@@ -26,22 +27,42 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isCompleted = false;
+  bool _isNarrating = false;
+  int _narrationToken = 0;
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
-    if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path, text: _speechText);
-      return;
-    }
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
+        return;
+      }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       final actualPath = resolvedPath == 'audio/themes/avurudu_work_wrong.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
       await _audioPlayer.play(AppAssets.audioSource(actualPath));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -85,8 +106,19 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   // Track matched items: maps leftItemId -> rightTargetId
   final Map<String, String> _matches = {};
 
+  // Only the first unmatched left item (in original list order) is
+  // draggable at a time; the rest stay locked until it's their turn.
+  String? get _nextLeftId {
+    for (final item in _leftItems) {
+      final id = item['id'] as String;
+      if (!_matches.containsKey(id)) return id;
+    }
+    return null;
+  }
+
   bool _showError = false;
   String _errorMsg = '';
+  String? _wrongTargetId;
 
   late AnimationController _brainCtrl;
   late AnimationController _successCtrl;
@@ -98,12 +130,24 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     // Shuffle columns independently to make it a puzzle
     _shuffledLeft = List.from(_leftItems)..shuffle();
     _shuffledRight = List.from(_rightItems)..shuffle();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(-0.55, -0.05),
+        end: const Alignment(0.55, -0.05),
+        targets: const [
+          Alignment(-0.55, -0.05),
+          Alignment(0.55, -0.05),
+        ],
+      );
       _playAudio('audio/themes/avurudu_work_prompt.mp3');
     });
 
@@ -136,7 +180,6 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
-
 
   void _onMatchSuccess(String leftId, String rightId) {
     setState(() {
@@ -173,20 +216,25 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     }
   }
 
-  void _onMatchFail(String itemLabel) {
+  void _onMatchFail(String targetId, String itemLabel) {
     setState(() {
       _showError = true;
-      _errorMsg = ThemeLocalizer.translate('work_wrong', '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!');
+      _wrongTargetId = targetId;
+      _errorMsg = ThemeLocalizer.translate(
+          'work_wrong', '❌ අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!');
     });
+    HapticFeedback.mediumImpact();
     _shakeCtrl.forward(from: 0);
     _playAudio('audio/themes/avurudu_work_wrong.mp3');
     Future.delayed(const Duration(milliseconds: 2500), () {
       if (mounted) {
-        setState(() => _showError = false);
+        setState(() {
+          _showError = false;
+          _wrongTargetId = null;
+        });
       }
     });
   }
-
 
   String _localizedLabel(String label) {
     switch (label) {
@@ -220,14 +268,20 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
 
   String get _speechText {
     if (_isCompleted)
-      return ThemeLocalizer.translate('work_completed', '🎉 පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!');
+      return ThemeLocalizer.translate('work_completed',
+          '🎉 පුදුමයි! ඔක්කොම හරි! වැඩ ඇල්ලීම, ගනුදෙනු කිරීම සහ ආහාර ගැනීම චාරිත්‍ර ඔයා ගැලපුවා!');
     if (_showError) return _errorMsg;
 
     final remaining = _leftItems.length - _matches.length;
     if (remaining == 3)
-      return ThemeLocalizer.translate('work_rem3', '🔗 වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්නකෝ (යා කරන්න)!');
-    if (remaining == 2) return ThemeLocalizer.translate('work_rem2', '✨ විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා!');
-    if (remaining == 1) return ThemeLocalizer.translate('work_rem1', '⭐ නියමයි! අන්තිම රූපයත් ගලපලා බලමු!');
+      return ThemeLocalizer.translate('work_rem3',
+          '🔗 වම් පැත්තේ තියෙන චාරිත්‍ර අයිතම දකුණු පැත්තේ ගැලපෙන රූපයට ඇදලා දාන්නකෝ (යා කරන්න)!');
+    if (remaining == 2)
+      return ThemeLocalizer.translate(
+          'work_rem2', '✨ විශිෂ්ටයි! තව රූප දෙකක් ගලපන්න තියෙනවා!');
+    if (remaining == 1)
+      return ThemeLocalizer.translate(
+          'work_rem1', '⭐ නියමයි! අන්තිම රූපයත් ගලපලා බලමු!');
     return '';
   }
 
@@ -241,19 +295,19 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
         actions: [
-        IconButton(
-          onPressed: () => _playAudio('audio/themes/avurudu_work_prompt.mp3'),
-          icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          IconButton(
+            onPressed: () => _playAudio('audio/themes/avurudu_work_prompt.mp3'),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
           ),
-          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            shape: const CircleBorder(),
-          ),
-        ),
-      ],
+        ],
       ),
       body: Stack(
         children: [
@@ -298,6 +352,9 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                             children: _shuffledLeft.map((item) {
                               final id = item['id'] as String;
                               final isMatched = _matches.containsKey(id);
+                              final isNextHint =
+                                  !isMatched && id == _nextLeftId;
+                              final isLocked = !isMatched && !isNextHint;
 
                               final cardContent = Container(
                                 height: size.height * 0.18,
@@ -325,39 +382,58 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                           )
                                         ],
                                 ),
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
+                                child: Stack(
+                                  alignment: Alignment.center,
+                                  clipBehavior: Clip.none,
                                   children: [
-                                    Opacity(
-                                      opacity: isMatched ? 0.4 : 1.0,
-                                      child: Text(item['emoji'] as String,
-                                          style: const TextStyle(fontSize: 50)),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      _localizedLabel(item['label'] as String),
-                                      style: TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w800,
-                                        color: isMatched
-                                            ? Colors.white60
-                                            : Colors.brown[900],
-                                      ),
-                                    ),
-                                    Text(
-                                      _localizedDesc(item['desc'] as String),
-                                      style: TextStyle(
-                                        fontSize: 10,
-                                        color: isMatched
-                                            ? Colors.white38
-                                            : Colors.brown[500],
-                                      ),
+                                    if (isNextHint)
+                                      const AvuruduNextTargetHint(),
+                                    Column(
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
+                                      children: [
+                                        Opacity(
+                                          opacity: isMatched
+                                              ? 0.4
+                                              : isLocked
+                                                  ? 0.4
+                                                  : 1.0,
+                                          child: Text(item['emoji'] as String,
+                                              style: const TextStyle(
+                                                  fontSize: 50)),
+                                        ),
+                                        if (AvuruduTeacherGuideConfig
+                                            .showActivityText) ...[
+                                          const SizedBox(height: 4),
+                                          Text(
+                                            _localizedLabel(
+                                                item['label'] as String),
+                                            style: TextStyle(
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.w800,
+                                              color: isMatched
+                                                  ? Colors.white60
+                                                  : Colors.brown[900],
+                                            ),
+                                          ),
+                                          Text(
+                                            _localizedDesc(
+                                                item['desc'] as String),
+                                            style: TextStyle(
+                                              fontSize: 10,
+                                              color: isMatched
+                                                  ? Colors.white38
+                                                  : Colors.brown[500],
+                                            ),
+                                          ),
+                                        ],
+                                      ],
                                     ),
                                   ],
                                 ),
                               );
 
-                              if (isMatched) {
+                              if (isMatched || isLocked) {
                                 return cardContent;
                               }
 
@@ -392,14 +468,16 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                           Text(item['emoji'] as String,
                                               style: const TextStyle(
                                                   fontSize: 36)),
-                                          Text(
-                                            _localizedLabel(
-                                                item['label'] as String),
-                                            style: const TextStyle(
-                                                fontSize: 10,
-                                                fontWeight: FontWeight.bold,
-                                                color: Colors.black),
-                                          ),
+                                          if (AvuruduTeacherGuideConfig
+                                              .showActivityText)
+                                            Text(
+                                              _localizedLabel(
+                                                  item['label'] as String),
+                                              style: const TextStyle(
+                                                  fontSize: 10,
+                                                  fontWeight: FontWeight.bold,
+                                                  color: Colors.black),
+                                            ),
                                         ],
                                       ),
                                     ),
@@ -442,95 +520,126 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                   if (data == matchId) {
                                     _onMatchSuccess(data, targetId);
                                   } else {
-                                    _onMatchFail(target['label'] as String);
+                                    _onMatchFail(
+                                        targetId, target['label'] as String);
                                   }
                                 },
                                 builder:
                                     (context, candidateData, rejectedData) {
                                   final isHovering = candidateData.isNotEmpty;
+                                  final isWrongHover =
+                                      candidateData.isNotEmpty &&
+                                          candidateData.first != matchId;
+                                  final isWrongFlash =
+                                      _wrongTargetId == targetId;
 
-                                  return AnimatedContainer(
-                                    duration: const Duration(milliseconds: 200),
-                                    height: size.height * 0.18,
-                                    width: double.infinity,
-                                    decoration: BoxDecoration(
-                                      color: isTargetMatched
-                                          ? Colors.green.shade50
-                                              .withValues(alpha: 0.9)
-                                          : isHovering
-                                              ? Colors.white
-                                                  .withValues(alpha: 0.85)
-                                              : Colors.white
-                                                  .withValues(alpha: 0.65),
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(
-                                        color: isTargetMatched
-                                            ? Colors.green.shade600
-                                            : isHovering
-                                                ? Colors.orange.shade400
-                                                : Colors.orange.shade200,
-                                        width: isHovering || isTargetMatched
-                                            ? 3.0
-                                            : 2.0,
-                                      ),
+                                  return AnimatedBuilder(
+                                    animation: _shakeAnim,
+                                    builder: (context, child) =>
+                                        Transform.translate(
+                                      offset: Offset(
+                                          isWrongFlash ? _shakeAnim.value : 0,
+                                          0),
+                                      child: child,
                                     ),
-                                    child: Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        if (isTargetMatched &&
-                                            matchedLeftItem != null) ...[
-                                          Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.center,
-                                            children: [
+                                    child: AnimatedContainer(
+                                      duration:
+                                          const Duration(milliseconds: 200),
+                                      height: size.height * 0.18,
+                                      width: double.infinity,
+                                      decoration: BoxDecoration(
+                                        color: isTargetMatched
+                                            ? Colors.green.shade50
+                                                .withValues(alpha: 0.9)
+                                            : isWrongHover || isWrongFlash
+                                                ? Colors.redAccent
+                                                    .withValues(alpha: 0.16)
+                                                : isHovering
+                                                    ? Colors.white
+                                                        .withValues(alpha: 0.85)
+                                                    : Colors.white.withValues(
+                                                        alpha: 0.65),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: isTargetMatched
+                                              ? Colors.green.shade600
+                                              : isWrongHover || isWrongFlash
+                                                  ? Colors.redAccent
+                                                  : isHovering
+                                                      ? Colors.orange.shade400
+                                                      : Colors.orange.shade200,
+                                          width: isHovering ||
+                                                  isTargetMatched ||
+                                                  isWrongFlash
+                                              ? 3.0
+                                              : 2.0,
+                                        ),
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          if (isTargetMatched &&
+                                              matchedLeftItem != null) ...[
+                                            Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Text(
+                                                    matchedLeftItem['emoji']
+                                                        as String,
+                                                    style: const TextStyle(
+                                                        fontSize: 32)),
+                                                const SizedBox(width: 4),
+                                                Icon(Icons.link_rounded,
+                                                    color:
+                                                        Colors.green.shade900,
+                                                    size: 24),
+                                                const SizedBox(width: 4),
+                                                Text(target['emoji'] as String,
+                                                    style: const TextStyle(
+                                                        fontSize: 32)),
+                                              ],
+                                            ),
+                                            if (AvuruduTeacherGuideConfig
+                                                .showActivityText) ...[
+                                              const SizedBox(height: 6),
                                               Text(
-                                                  matchedLeftItem['emoji']
-                                                      as String,
-                                                  style: const TextStyle(
-                                                      fontSize: 32)),
-                                              const SizedBox(width: 4),
-                                              Icon(Icons.link_rounded,
+                                                ThemeLocalizer.translate(
+                                                        'work_matched',
+                                                        '{item} ගැලපුණා! 🎉')
+                                                    .replaceFirst(
+                                                        '{item}',
+                                                        _localizedLabel(
+                                                            target['label']
+                                                                as String)),
+                                                style: TextStyle(
+                                                  fontSize: 12,
+                                                  fontWeight: FontWeight.bold,
                                                   color: Colors.green.shade900,
-                                                  size: 24),
-                                              const SizedBox(width: 4),
-                                              Text(target['emoji'] as String,
-                                                  style: const TextStyle(
-                                                      fontSize: 32)),
+                                                ),
+                                              ),
                                             ],
-                                          ),
-                                          const SizedBox(height: 6),
-                                          Text(
-                                            ThemeLocalizer.translate(
-                                                    'work_matched',
-                                                    '{item} ගැලපුණා! 🎉')
-                                                .replaceFirst(
-                                                    '{item}',
-                                                    _localizedLabel(
-                                                        target['label']
-                                                            as String)),
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.bold,
-                                              color: Colors.green.shade900,
-                                            ),
-                                          ),
-                                        ] else ...[
-                                          Text(target['emoji'] as String,
-                                              style: const TextStyle(
-                                                  fontSize: 50)),
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            _localizedLabel(
-                                                target['label'] as String),
-                                            style: const TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w700,
-                                              color: Color(0xFF0D47A1),
-                                            ),
-                                          ),
+                                          ] else ...[
+                                            Text(target['emoji'] as String,
+                                                style: const TextStyle(
+                                                    fontSize: 50)),
+                                            if (AvuruduTeacherGuideConfig
+                                                .showActivityText) ...[
+                                              const SizedBox(height: 4),
+                                              Text(
+                                                _localizedLabel(
+                                                    target['label'] as String),
+                                                style: const TextStyle(
+                                                  fontSize: 14,
+                                                  fontWeight: FontWeight.w700,
+                                                  color: Color(0xFF0D47A1),
+                                                ),
+                                              ),
+                                            ],
+                                          ],
                                         ],
-                                      ],
+                                      ),
                                     ),
                                   );
                                 },
@@ -544,89 +653,93 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                 ),
 
                 // ── Brain + Speech Mascot ──────────────────────────────
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _brainAnim.value), child: child),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
                     builder: (_, child) => Transform.translate(
-                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                        child: child),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 8),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.orange.shade200, width: 1.5),
-                        ),
+                        offset: Offset(0, _brainAnim.value), child: child),
+                    child: AnimatedBuilder(
+                      animation: _shakeAnim,
+                      builder: (_, child) => Transform.translate(
+                          offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                          child: child),
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (_isCompleted) {
-                                _playAudio('audio/themes/avurudu_work_completed.mp3');
-                              } else {
-                                _playAudio('audio/themes/avurudu_work_prompt.mp3');
-                              }
-                            },
-
-                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40))),
+                            horizontal: 14, vertical: 8),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.orange.shade200, width: 1.5),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _showError
-                                    ? const Color(0xFFFFEBEE)
-                                    : _isCompleted
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(4),
-                                  topRight: Radius.circular(16),
-                                  bottomRight: Radius.circular(16),
-                                  bottomLeft: Radius.circular(16),
-                                ),
-                                border: Border.all(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (_isCompleted) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_work_completed.mp3');
+                                } else {
+                                  _playAudio(
+                                      'audio/themes/avurudu_work_prompt.mp3');
+                                }
+                              },
+                              child: Image(
+                                  image: AppAssets.image(
+                                      'assets/images/items_and_objects/fairy_guide.png'),
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40))),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
                                   color: _showError
-                                      ? Colors.red.shade200
+                                      ? const Color(0xFFFFEBEE)
                                       : _isCompleted
-                                          ? Colors.green.shade300
-                                          : Colors.amber.shade300,
-                                  width: 1.5,
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: _showError
+                                        ? Colors.red.shade200
+                                        : _isCompleted
+                                            ? Colors.green.shade300
+                                            : Colors.amber.shade300,
+                                    width: 1.5,
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-_speechText,
-                                style: TextStyle(
-                                  fontSize: 10,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showError
-                                      ? Colors.red[800]
-                                      : _isCompleted
-                                          ? Colors.green[800]
-                                          : const Color(0xFFE65100),
-                                  height: 1.4,
+                                child: Text(
+                                  _speechText,
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w700,
+                                    color: _showError
+                                        ? Colors.red[800]
+                                        : _isCompleted
+                                            ? Colors.green[800]
+                                            : const Color(0xFFE65100),
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ]),
+                          ]),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Completion Next Button ────────────────────────────
                 if (_isCompleted)
@@ -647,11 +760,15 @@ _speechText,
                             ),
                           ),
                           icon: const Icon(Icons.star_rounded, size: 24),
-                          label: Text(
-                              ThemeLocalizer.translate(
-                                  'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                              style: const TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.bold)),
+                          label: AvuruduTeacherGuideConfig.showActivityText
+                              ? Text(
+                                  ThemeLocalizer.translate(
+                                      'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                                  style: const TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold),
+                                )
+                              : const SizedBox.shrink(),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.amber[500],
                             foregroundColor: const Color(0xFF1E261A),
@@ -666,6 +783,9 @@ _speechText,
                   ),
               ],
             ),
+          ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),

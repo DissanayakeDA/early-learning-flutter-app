@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -54,6 +55,19 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.48, -0.10),
+        end: const Alignment(0.48, 0.22),
+        targets: const [
+          Alignment(-0.48, -0.10),
+          Alignment(0.0, 0.05),
+          Alignment(0.48, 0.22),
+        ],
+      );
+    });
     _playAudio('audio/themes/vesak_counting_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -152,7 +166,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
             child: Column(
               children: [
                 // --- Top Progress Bar ---
-                Padding(
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
                   child: Row(

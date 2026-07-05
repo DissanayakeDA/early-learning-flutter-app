@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import '../../../../core/localization/tr.dart';
 
@@ -70,6 +71,14 @@ class _LoginScreenState extends State<LoginScreen> {
     } finally {
       if (mounted) setState(() => _loading = false);
     }
+  }
+
+  /// Debug-only convenience: fills the real test account's credentials and
+  /// submits through the normal backend login flow (not the demo bypass).
+  void _quickFill() {
+    _emailController.text = 'r@gmail.com';
+    _passwordController.text = '123456';
+    _submit();
   }
 
   Future<void> _goToForgotPassword() async {
@@ -191,6 +200,17 @@ class _LoginScreenState extends State<LoginScreen> {
                   loading: _loading,
                   onPressed: _submit,
                 ),
+                if (kDebugMode) ...[
+                  const SizedBox(height: 10),
+                  TextButton.icon(
+                    onPressed: _loading ? null : _quickFill,
+                    icon: const Icon(Icons.bolt_rounded, size: 18),
+                    label: const Text('Quick Fill (Debug)'),
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.black.withValues(alpha: 0.45),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
