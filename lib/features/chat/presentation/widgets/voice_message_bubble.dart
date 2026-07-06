@@ -45,6 +45,9 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
             _position = Duration.zero;
           }
         });
+        if (state == PlayerState.completed) {
+          _audioPlayer.seek(Duration.zero);
+        }
       }
     });
 
@@ -63,6 +66,24 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
         });
       }
     });
+
+    _initAudio();
+  }
+
+  Future<void> _initAudio() async {
+    final url = widget.message.mediaUrl;
+    if (url == null || url.isEmpty) return;
+    try {
+      await _audioPlayer.setSource(UrlSource(url));
+      final d = await _audioPlayer.getDuration();
+      if (d != null && mounted) {
+        setState(() {
+          _duration = d;
+        });
+      }
+    } catch (e) {
+      debugPrint("Error pre-loading audio: $e");
+    }
   }
 
   @override
@@ -82,11 +103,20 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
       if (_playerState == PlayerState.playing) {
         await _audioPlayer.pause();
       } else {
-        setState(() => _isLoading = true);
-        await _audioPlayer.setSource(UrlSource(url));
-        await _audioPlayer.setPlaybackRate(_playbackSpeed);
+        if (_playerState == PlayerState.completed || _position >= _duration) {
+          await _audioPlayer.seek(Duration.zero);
+        }
+        if (_duration == Duration.zero) {
+          setState(() => _isLoading = true);
+          await _audioPlayer.setSource(UrlSource(url));
+          setState(() => _isLoading = false);
+        }
+        try {
+          await _audioPlayer.setPlaybackRate(_playbackSpeed);
+        } catch (e) {
+          debugPrint("Error setting playback rate: $e");
+        }
         await _audioPlayer.resume();
-        setState(() => _isLoading = false);
       }
     } catch (e) {
       if (mounted) {
@@ -112,8 +142,10 @@ class _VoiceMessageBubbleState extends State<VoiceMessageBubble> {
       _playbackSpeed = nextSpeed;
     });
 
-    if (_playerState == PlayerState.playing) {
+    try {
       await _audioPlayer.setPlaybackRate(nextSpeed);
+    } catch (e) {
+      debugPrint("Error setting playback rate: $e");
     }
   }
 
