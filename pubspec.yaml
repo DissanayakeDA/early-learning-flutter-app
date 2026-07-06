@@ -82,6 +82,7 @@ flutter:
     # deleted from assets/.
     - assets/
     - assets/audio/little_explorer/sinhala/
+    - assets/audio/themes/
     - assets/data/
     - assets/fonts/
     - assets/icons/

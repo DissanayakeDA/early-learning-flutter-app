@@ -28,6 +28,18 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   bool _isNarrating = false;
   int _narrationToken = 0;
 
+  int _countedIndex = -1;
+  bool _isCounting = false;
+  final List<GlobalKey> _sweetKeys = List.generate(5, (_) => GlobalKey());
+
+  final Map<int, GlobalKey> _optionKeys = {
+    1: GlobalKey(),
+    2: GlobalKey(),
+    3: GlobalKey(),
+    4: GlobalKey(),
+    5: GlobalKey(),
+  };
+
   Future<void> _playAudio(String path) async {
     final token = ++_narrationToken;
     if (mounted) setState(() => _isNarrating = true);
@@ -104,21 +116,109 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   late Animation<double> _shakeAnim;
   late Animation<double> _bounceAnim;
 
+  void _runCountingSequence() {
+    if (!mounted) return;
+    setState(() {
+      _isCounting = true;
+      _countedIndex = -1;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final roundData = _rounds[_currentRound];
+      final count = roundData['count'] as int;
+
+      // 1. Counting phase
+      for (int i = 0; i < count; i++) {
+        if (!mounted) return;
+        await Future.delayed(const Duration(milliseconds: 600));
+        if (!mounted) return;
+
+        setState(() {
+          _countedIndex = i;
+        });
+
+        // Play click / pop sound
+        await _audioPlayer.stop();
+        await _audioPlayer.play(AppAssets.audioSource('audio/wrong.mp3')); // click sound
+
+        // Move guide finger to point to this sweet
+        final RenderBox? box = _sweetKeys[i].currentContext?.findRenderObject() as RenderBox?;
+        if (box != null && mounted) {
+          final pos = box.localToGlobal(Offset.zero);
+          final size = box.size;
+          final center = pos + Offset(size.width / 2, size.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startX = (center.dx / screenSize.width) * 2 - 1;
+          final startY = (center.dy / screenSize.height) * 2 - 1;
+          final align = Alignment(startX, startY);
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.tap,
+            start: align,
+            end: align,
+            targets: [align],
+          );
+        }
+      }
+
+      // 2. Options phase
+      await Future.delayed(const Duration(milliseconds: 800));
+      if (!mounted) return;
+
+      setState(() {
+        _isCounting = false;
+      });
+
+      // Show guide hand pointing/tapping the correct option
+      final correctCount = roundData['count'] as int;
+      final RenderBox? optionBox = _optionKeys[correctCount]?.currentContext?.findRenderObject() as RenderBox?;
+      if (optionBox != null && mounted) {
+        final pos = optionBox.localToGlobal(Offset.zero);
+        final size = optionBox.size;
+        final center = pos + Offset(size.width / 2, size.height / 2);
+
+        final mediaQuery = MediaQuery.of(context);
+        final screenSize = mediaQuery.size;
+
+        final startX = (center.dx / screenSize.width) * 2 - 1;
+        final startY = (center.dy / screenSize.height) * 2 - 1;
+        final align = Alignment(startX, startY);
+
+        showAvuruduTeacherGuide(
+          context,
+          action: AvuruduGuideAction.tap,
+          start: align,
+          end: align,
+          targets: [align],
+        );
+      } else {
+        // Fallback options alignment
+        const fallbackAlignMap = {
+          2: Alignment(-0.42, 0.68),
+          3: Alignment(0.0, 0.68),
+          4: Alignment(0.42, 0.68),
+        };
+        final fallbackAlign = fallbackAlignMap[correctCount] ?? Alignment.center;
+        showAvuruduTeacherGuide(
+          context,
+          start: fallbackAlign,
+          end: fallbackAlign,
+          targets: [fallbackAlign],
+        );
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        start: const Alignment(-0.42, 0.68),
-        end: const Alignment(0.42, 0.68),
-        targets: const [
-          Alignment(-0.42, 0.68),
-          Alignment(0.0, 0.68),
-          Alignment(0.42, 0.68),
-        ],
-      );
+      _runCountingSequence();
       _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
     });
 
@@ -160,7 +260,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   }
 
   void _onOptionTap(int option) {
-    if (_roundSuccess || _isCompleted) return;
+    if (_isCounting || _roundSuccess || _isCompleted) return;
 
     final roundData = _rounds[_currentRound];
     final correctCount = roundData['count'] as int;
@@ -182,6 +282,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
               _currentRound++;
               _roundSuccess = false;
             });
+            _runCountingSequence();
           }
         });
       } else {
@@ -275,6 +376,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
               if (_isCompleted) {
                 _playAudio('audio/themes/avurudu_sweets_completed.mp3');
               } else {
+                _runCountingSequence();
                 _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
               }
             },
@@ -408,20 +510,90 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                       crossAxisAlignment:
                                           WrapCrossAlignment.center,
                                       children: List.generate(count, (idx) {
+                                        final isCounted = _countedIndex >= idx;
+                                        final isActive = _countedIndex == idx;
+
                                         return AnimatedBuilder(
+                                          key: _sweetKeys[idx],
                                           animation: _bounceAnim,
                                           builder: (context, child) {
                                             return Transform.rotate(
                                               angle: idx * 0.2 +
                                                   (_bounceAnim.value * 0.05),
-                                              child: child,
+                                              child: Transform.scale(
+                                                scale: isActive ? 1.15 : 1.0,
+                                                child: child,
+                                              ),
                                             );
                                           },
-                                          child: Image(
-                                            image: AppAssets.image(imagePath),
-                                            width: 75,
-                                            height: 75,
-                                            fit: BoxFit.contain,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: isActive
+                                                    ? Colors.amber.shade600
+                                                    : isCounted
+                                                        ? Colors.green.shade400
+                                                        : Colors.transparent,
+                                                width: 4.0,
+                                              ),
+                                              boxShadow: isActive
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: Colors.amber.shade400
+                                                            .withValues(alpha: 0.8),
+                                                        blurRadius: 15,
+                                                        spreadRadius: 4,
+                                                      )
+                                                    ]
+                                                  : isCounted
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: Colors.green.shade300
+                                                                .withValues(alpha: 0.5),
+                                                            blurRadius: 10,
+                                                          )
+                                                        ]
+                                                      : [],
+                                            ),
+                                            child: Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                Image(
+                                                  image: AppAssets.image(imagePath),
+                                                  width: 75,
+                                                  height: 75,
+                                                  fit: BoxFit.contain,
+                                                ),
+                                                if (isCounted)
+                                                  Positioned(
+                                                    right: -6,
+                                                    top: -6,
+                                                    child: Container(
+                                                      padding: const EdgeInsets.all(6),
+                                                      decoration: BoxDecoration(
+                                                        color: isActive
+                                                            ? Colors.amber.shade700
+                                                            : Colors.green.shade600,
+                                                        shape: BoxShape.circle,
+                                                        border: Border.all(
+                                                          color: Colors.white,
+                                                          width: 1.5,
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        '${idx + 1}',
+                                                        style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.bold,
+                                                          height: 1.0,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
                                           ),
                                         );
                                       }),
@@ -583,6 +755,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                 return GestureDetector(
                                   onTap: () => _onOptionTap(option),
                                   child: AnimatedContainer(
+                                    key: _optionKeys[option],
                                     duration: const Duration(milliseconds: 200),
                                     width: size.width * 0.20,
                                     height: 105,
@@ -629,7 +802,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
             ),
           ),
           Positioned.fill(
-            child: AvuruduNarrationLock(locked: _isNarrating),
+            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
           ),
         ],
       ),

@@ -28,6 +28,12 @@ class AvuruduDawnGame extends StatefulWidget {
 
 class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     with TickerProviderStateMixin {
+  // GlobalKeys for dynamic guide pointer coordinates
+  final GlobalKey _hearthKey = GlobalKey();
+  final GlobalKey _potTrayItemKey = GlobalKey();
+  final GlobalKey _woodTrayItemKey = GlobalKey();
+  final GlobalKey _milkTrayItemKey = GlobalKey();
+
   final Set<String> _droppedItems = {};
   bool _showError = false;
   String _errorMsg = '';
@@ -143,16 +149,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.72),
-        end: const Alignment(0.0, -0.25),
-        targets: const [
-          Alignment(0.0, 0.72),
-          Alignment(0.0, -0.25),
-        ],
-      );
+      _triggerGuideHandForCurrentStep();
     });
     SystemChrome.setPreferredOrientations(
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
@@ -203,6 +200,67 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
     _flameAnim = Tween<double>(begin: 0.85, end: 1.15).animate(
       CurvedAnimation(parent: _flameCtrl, curve: Curves.easeInOut),
     );
+  }
+
+  void _triggerGuideHandForCurrentStep() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+
+        final RenderBox? hearthBox = _hearthKey.currentContext?.findRenderObject() as RenderBox?;
+
+        GlobalKey? activeItemKey;
+        if (_currentStep == 1) {
+          activeItemKey = _potTrayItemKey;
+        } else if (_currentStep == 2) {
+          activeItemKey = _woodTrayItemKey;
+        } else if (_currentStep == 3) {
+          activeItemKey = _milkTrayItemKey;
+        }
+
+        final RenderBox? itemBox = activeItemKey?.currentContext?.findRenderObject() as RenderBox?;
+
+        if (hearthBox != null && itemBox != null) {
+          final itemPos = itemBox.localToGlobal(Offset.zero);
+          final itemSize = itemBox.size;
+          final itemCenter = itemPos + Offset(itemSize.width / 2, itemSize.height / 2);
+
+          final hearthPos = hearthBox.localToGlobal(Offset.zero);
+          final hearthSize = hearthBox.size;
+          final hearthCenter = hearthPos + Offset(hearthSize.width / 2, hearthSize.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startX = (itemCenter.dx / screenSize.width) * 2 - 1;
+          final startY = (itemCenter.dy / screenSize.height) * 2 - 1;
+          final startAlign = Alignment(startX, startY);
+
+          final endX = (hearthCenter.dx / screenSize.width) * 2 - 1;
+          final endY = (hearthCenter.dy / screenSize.height) * 2 - 1;
+          final endAlign = Alignment(endX, endY);
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: startAlign,
+            end: endAlign,
+            targets: [startAlign, endAlign],
+          );
+        } else {
+          // Fallback alignment points if render boxes are not yet laid out
+          const fallbackStart = Alignment(0.0, 0.72);
+          const fallbackEnd = Alignment(0.0, -0.25);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: fallbackStart,
+            end: fallbackEnd,
+            targets: const [fallbackStart, fallbackEnd],
+          );
+        }
+      });
+    });
   }
 
   @override
@@ -298,6 +356,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
             _currentStep = 2;
             _isTransitioning = false;
           });
+          _triggerGuideHandForCurrentStep();
         }
       });
     } else if (id == 'wood') {
@@ -308,6 +367,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
             _currentStep = 3;
             _isTransitioning = false;
           });
+          _triggerGuideHandForCurrentStep();
         }
       });
     } else if (id == 'milk') {
@@ -663,26 +723,41 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                                   return const SizedBox(width: 90);
                                 }
 
-                                final Widget itemCard = _buildTrayItem(item);
-                                return Padding(
+                                final bool isCorrect = (_currentStep == 1 && id == 'pot') ||
+                                    (_currentStep == 2 && id == 'wood') ||
+                                    (_currentStep == 3 && id == 'milk');
+                                final bool isBlocked = _isNarrating && !isCorrect;
+
+                                final Widget childWidget = Padding(
                                   padding:
                                       const EdgeInsets.symmetric(horizontal: 6),
                                   child: Draggable<Map<String, dynamic>>(
                                     data: item,
                                     feedback: Material(
                                       color: Colors.transparent,
-                                      child: itemCard,
+                                      child: _buildTrayItem(item, withKey: false),
                                     ),
                                     childWhenDragging: Opacity(
                                       opacity: 0.3,
-                                      child: itemCard,
+                                      child: _buildTrayItem(item, withKey: false),
                                     ),
                                     child: MouseRegion(
                                       cursor: SystemMouseCursors.grab,
-                                      child: itemCard,
+                                      child: _buildTrayItem(item, withKey: true),
                                     ),
                                   ),
                                 );
+
+                                if (isBlocked) {
+                                  return IgnorePointer(
+                                    ignoring: true,
+                                    child: Opacity(
+                                      opacity: 0.35,
+                                      child: childWidget,
+                                    ),
+                                  );
+                                }
+                                return childWidget;
                               }).toList(),
                             ),
                           ),
@@ -692,19 +767,30 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
             ),
           ),
           Positioned.fill(
-            child: AvuruduNarrationLock(locked: _isNarrating),
+            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildTrayItem(Map<String, dynamic> item) {
+  Widget _buildTrayItem(Map<String, dynamic> item, {required bool withKey}) {
     final String id = item['id'] as String;
     final bool isNextHint = id == _nextTrayItemId;
+
+    Key? itemKey;
+    if (id == 'pot') {
+      itemKey = _potTrayItemKey;
+    } else if (id == 'wood') {
+      itemKey = _woodTrayItemKey;
+    } else if (id == 'milk') {
+      itemKey = _milkTrayItemKey;
+    }
+
     return Container(
+      key: withKey ? itemKey : null,
       width: 95,
-      height: 135,
+      height: 110,
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
@@ -728,27 +814,12 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
           if (isNextHint) const AvuruduNextTargetHint(),
           Opacity(
             opacity: isNextHint ? 1.0 : 0.5,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 55,
-                  height: 55,
-                  child: _buildTrayItemPainter(id, scale: 0.8),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  _localizedLabel(item['label'] as String),
-                  style: const TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFFE65100),
-                  ),
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+            child: SizedBox(
+              width: 78,
+              height: 78,
+              child: Center(
+                child: _buildTrayItemPainter(id, scale: 1.1),
+              ),
             ),
           ),
         ],
@@ -819,6 +890,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
               bottom: h * 0.08,
               left: w * 0.5 - 90,
               child: CustomPaint(
+                key: _hearthKey,
                 painter:
                     ClayHearthPainter(hasWood: hasWood, isLit: isCompleted),
                 size: const Size(180, 110),

@@ -34,6 +34,10 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
   int _narrationToken = 0;
   int _stage = 2; // 2: Light Clay Lamps
 
+  // GlobalKeys for dynamic drag-and-drop teacher guide in Stage 3
+  final GlobalKey _candleKey = GlobalKey();
+  final GlobalKey _firstLampKey = GlobalKey();
+
   Future<void> _playAudio(String path) async {
     final token = ++_narrationToken;
     if (mounted) setState(() => _isNarrating = true);
@@ -184,6 +188,56 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       });
       _playAudio('audio/themes/avurudu_temple_stage3_prompt.mp3');
       _successCtrl.forward(from: 0);
+
+      // Trigger the drag guide hand for lighting the lamps
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Future.delayed(const Duration(milliseconds: 600), () {
+          if (!mounted) return;
+          final RenderBox? candleBox = _candleKey.currentContext?.findRenderObject() as RenderBox?;
+          final RenderBox? lampBox = _firstLampKey.currentContext?.findRenderObject() as RenderBox?;
+
+          if (candleBox != null && lampBox != null) {
+            final candlePos = candleBox.localToGlobal(Offset.zero);
+            final candleSize = candleBox.size;
+            final candleCenter = candlePos + Offset(candleSize.width / 2, candleSize.height / 2);
+
+            final lampPos = lampBox.localToGlobal(Offset.zero);
+            final lampSize = lampBox.size;
+            final lampCenter = lampPos + Offset(lampSize.width / 2, lampSize.height / 2);
+
+            final mediaQuery = MediaQuery.of(context);
+            final screenSize = mediaQuery.size;
+
+            final startX = (candleCenter.dx / screenSize.width) * 2 - 1;
+            final startY = (candleCenter.dy / screenSize.height) * 2 - 1;
+            final startAlign = Alignment(startX, startY);
+
+            final endX = (lampCenter.dx / screenSize.width) * 2 - 1;
+            final endY = (lampCenter.dy / screenSize.height) * 2 - 1;
+            final endAlign = Alignment(endX, endY);
+
+            showAvuruduTeacherGuide(
+              context,
+              action: AvuruduGuideAction.drag,
+              start: startAlign,
+              end: endAlign,
+              targets: [startAlign, endAlign],
+            );
+          } else {
+            // Keep a reasonable fallback align if render boxes aren't laid out yet
+            const fallbackStart = Alignment(0.0, 0.72);
+            const fallbackEnd = Alignment(-0.62, 0.15);
+            showAvuruduTeacherGuide(
+              context,
+              action: AvuruduGuideAction.drag,
+              start: fallbackStart,
+              end: fallbackEnd,
+              targets: const [fallbackStart, fallbackEnd],
+            );
+          }
+        });
+      });
     } else {
       setState(() {
         _showError = true;
@@ -360,55 +414,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                             ),
                           ),
 
-                          // Completed flower tray placed on a pedestal above the altar
-                          Positioned(
-                            top: 30,
-                            child: Container(
-                              width: 110,
-                              height: 110,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: const RadialGradient(
-                                  colors: [
-                                    Color(0xFFF5F5F5),
-                                    Color(0xFFE0D4C3),
-                                    Color(0xFFD2B48C)
-                                  ],
-                                ),
-                                border: Border.all(
-                                    color: const Color(0xFF8D6E63), width: 3.5),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.1),
-                                    blurRadius: 6,
-                                    offset: const Offset(0, 3),
-                                  )
-                                ],
-                              ),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  Positioned(
-                                    top: 15,
-                                    child: Text('💮',
-                                        style: const TextStyle(fontSize: 20)),
-                                  ),
-                                  Positioned(
-                                    bottom: 15,
-                                    left: 15,
-                                    child: Text('🪷',
-                                        style: const TextStyle(fontSize: 20)),
-                                  ),
-                                  Positioned(
-                                    bottom: 15,
-                                    right: 15,
-                                    child: Text('🌼',
-                                        style: const TextStyle(fontSize: 20)),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
+
                         ],
                       ),
                     ),
@@ -574,7 +580,13 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                     MainAxisAlignment.spaceEvenly,
                                 children: _lampNumberOptions.map((num) {
                                   final isWrong = _wrongLampNumber == num;
-                                  return GestureDetector(
+                                  final bool isCorrect = num == 3;
+                                  final bool isBlocked = _isNarrating && !isCorrect;
+                                  return IgnorePointer(
+                                    ignoring: isBlocked,
+                                    child: Opacity(
+                                      opacity: isBlocked ? 0.35 : 1.0,
+                                      child: GestureDetector(
                                     onTap: () => _onLampNumberSelected(num),
                                     child: AnimatedBuilder(
                                       animation: _shakeAnim,
@@ -615,8 +627,10 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                                                     : const Color(0xFF4A148C))),
                                       ),
                                     ),
-                                  );
-                                }).toList(),
+                                  ),
+                                 ),
+                                );
+                              }).toList(),
                               )
                             : Column(
                                 children: [
@@ -689,7 +703,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
             ),
           ),
           Positioned.fill(
-            child: AvuruduNarrationLock(locked: _isNarrating),
+            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
           ),
         ],
       ),
@@ -715,6 +729,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
         return AnimatedScale(
+          key: index == 0 ? _firstLampKey : null,
           scale: isHovering ? 1.25 : 1.0,
           duration: const Duration(milliseconds: 200),
           child: Container(

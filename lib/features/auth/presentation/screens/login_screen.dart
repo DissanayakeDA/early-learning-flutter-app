@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import '../../../../core/localization/tr.dart';
+import '../../../../core/config/dev_credentials.dart';
 
 import '../../data/models/auth_models.dart';
 import '../../data/services/auth_service.dart';
@@ -76,8 +77,8 @@ class _LoginScreenState extends State<LoginScreen> {
   /// Debug-only convenience: fills the real test account's credentials and
   /// submits through the normal backend login flow (not the demo bypass).
   void _quickFill() {
-    _emailController.text = 'r@gmail.com';
-    _passwordController.text = '123456';
+    _emailController.text = devEmail;
+    _passwordController.text = devPassword;
     _submit();
   }
 

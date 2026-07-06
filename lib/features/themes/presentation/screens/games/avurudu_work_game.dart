@@ -25,6 +25,15 @@ class AvuruduWorkGame extends StatefulWidget {
 
 class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     with TickerProviderStateMixin {
+  // GlobalKeys for dynamic guide hand coordinates
+  final GlobalKey _pencilKey = GlobalKey();
+  final GlobalKey _coinKey = GlobalKey();
+  final GlobalKey _kiribathKey = GlobalKey();
+
+  final GlobalKey _bookKey = GlobalKey();
+  final GlobalKey _moneyBagKey = GlobalKey();
+  final GlobalKey _plateKey = GlobalKey();
+
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isCompleted = false;
   bool _isNarrating = false;
@@ -138,16 +147,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(-0.55, -0.05),
-        end: const Alignment(0.55, -0.05),
-        targets: const [
-          Alignment(-0.55, -0.05),
-          Alignment(0.55, -0.05),
-        ],
-      );
+      _triggerGuideHandForCurrentStep();
       _playAudio('audio/themes/avurudu_work_prompt.mp3');
     });
 
@@ -169,6 +169,74 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       TweenSequenceItem(tween: Tween(begin: -10, end: 10), weight: 2),
       TweenSequenceItem(tween: Tween(begin: 10, end: 0), weight: 1),
     ]).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.easeInOut));
+  }
+
+  void _triggerGuideHandForCurrentStep() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+
+        final nextId = _nextLeftId;
+        if (nextId == null) return;
+
+        GlobalKey? activeLeftKey;
+        GlobalKey? activeRightKey;
+
+        if (nextId == 'pencil') {
+          activeLeftKey = _pencilKey;
+          activeRightKey = _bookKey;
+        } else if (nextId == 'coin') {
+          activeLeftKey = _coinKey;
+          activeRightKey = _moneyBagKey;
+        } else if (nextId == 'kiribath') {
+          activeLeftKey = _kiribathKey;
+          activeRightKey = _plateKey;
+        }
+
+        final RenderBox? leftBox = activeLeftKey?.currentContext?.findRenderObject() as RenderBox?;
+        final RenderBox? rightBox = activeRightKey?.currentContext?.findRenderObject() as RenderBox?;
+
+        if (leftBox != null && rightBox != null) {
+          final leftPos = leftBox.localToGlobal(Offset.zero);
+          final leftSize = leftBox.size;
+          final leftCenter = leftPos + Offset(leftSize.width / 2, leftSize.height / 2);
+
+          final rightPos = rightBox.localToGlobal(Offset.zero);
+          final rightSize = rightBox.size;
+          final rightCenter = rightPos + Offset(rightSize.width / 2, rightSize.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startX = (leftCenter.dx / screenSize.width) * 2 - 1;
+          final startY = (leftCenter.dy / screenSize.height) * 2 - 1;
+          final startAlign = Alignment(startX, startY);
+
+          final endX = (rightCenter.dx / screenSize.width) * 2 - 1;
+          final endY = (rightCenter.dy / screenSize.height) * 2 - 1;
+          final endAlign = Alignment(endX, endY);
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: startAlign,
+            end: endAlign,
+            targets: [startAlign, endAlign],
+          );
+        } else {
+          // Fallback alignment points
+          const fallbackStart = Alignment(-0.55, -0.05);
+          const fallbackEnd = Alignment(0.55, -0.05);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: fallbackStart,
+            end: fallbackEnd,
+            targets: const [fallbackStart, fallbackEnd],
+          );
+        }
+      });
+    });
   }
 
   @override
@@ -213,6 +281,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
       });
     } else {
       _successCtrl.forward(from: 0);
+      _triggerGuideHandForCurrentStep();
     }
   }
 
@@ -356,85 +425,66 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                   !isMatched && id == _nextLeftId;
                               final isLocked = !isMatched && !isNextHint;
 
-                              final cardContent = Container(
-                                height: size.height * 0.18,
-                                width: double.infinity,
-                                decoration: BoxDecoration(
-                                  color: isMatched
-                                      ? Colors.white.withValues(alpha: 0.35)
-                                      : Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
+                              Key? leftKey;
+                              if (id == 'pencil') {
+                                leftKey = _pencilKey;
+                              } else if (id == 'coin') {
+                                leftKey = _coinKey;
+                              } else if (id == 'kiribath') {
+                                leftKey = _kiribathKey;
+                              }
+
+                              Widget buildLeftItemContent({required bool withKey}) {
+                                return Container(
+                                  key: withKey ? leftKey : null,
+                                  height: size.height * 0.18,
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
                                     color: isMatched
-                                        ? Colors.green.shade600
-                                            .withValues(alpha: 0.5)
-                                        : Colors.orange.shade300,
-                                    width: 3.0,
-                                  ),
-                                  boxShadow: isMatched
-                                      ? []
-                                      : [
-                                          BoxShadow(
-                                            color: Colors.black
-                                                .withValues(alpha: 0.05),
-                                            blurRadius: 6,
-                                            offset: const Offset(0, 3),
-                                          )
-                                        ],
-                                ),
-                                child: Stack(
-                                  alignment: Alignment.center,
-                                  clipBehavior: Clip.none,
-                                  children: [
-                                    if (isNextHint)
-                                      const AvuruduNextTargetHint(),
-                                    Column(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.center,
-                                      children: [
-                                        Opacity(
-                                          opacity: isMatched
-                                              ? 0.4
-                                              : isLocked
-                                                  ? 0.4
-                                                  : 1.0,
-                                          child: Text(item['emoji'] as String,
-                                              style: const TextStyle(
-                                                  fontSize: 50)),
-                                        ),
-                                        if (AvuruduTeacherGuideConfig
-                                            .showActivityText) ...[
-                                          const SizedBox(height: 4),
-                                          Text(
-                                            _localizedLabel(
-                                                item['label'] as String),
-                                            style: TextStyle(
-                                              fontSize: 14,
-                                              fontWeight: FontWeight.w800,
-                                              color: isMatched
-                                                  ? Colors.white60
-                                                  : Colors.brown[900],
-                                            ),
-                                          ),
-                                          Text(
-                                            _localizedDesc(
-                                                item['desc'] as String),
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              color: isMatched
-                                                  ? Colors.white38
-                                                  : Colors.brown[500],
-                                            ),
-                                          ),
-                                        ],
-                                      ],
+                                        ? Colors.white.withValues(alpha: 0.35)
+                                        : Colors.white,
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: isMatched
+                                          ? Colors.green.shade600
+                                              .withValues(alpha: 0.5)
+                                          : Colors.orange.shade300,
+                                      width: 3.0,
                                     ),
-                                  ],
-                                ),
-                              );
+                                    boxShadow: isMatched
+                                        ? []
+                                        : [
+                                            BoxShadow(
+                                              color: Colors.black
+                                                  .withValues(alpha: 0.05),
+                                              blurRadius: 6,
+                                              offset: const Offset(0, 3),
+                                            )
+                                          ],
+                                  ),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    clipBehavior: Clip.none,
+                                    children: [
+                                      if (isNextHint)
+                                        const AvuruduNextTargetHint(),
+                                      Opacity(
+                                        opacity: isMatched
+                                            ? 0.4
+                                            : isLocked
+                                                ? 0.4
+                                                : 1.0,
+                                        child: Text(item['emoji'] as String,
+                                            style: const TextStyle(
+                                                fontSize: 64)),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              }
 
                               if (isMatched || isLocked) {
-                                return cardContent;
+                                return buildLeftItemContent(withKey: true);
                               }
 
                               // Wrap in Draggable if not matched
@@ -443,7 +493,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                 feedback: Material(
                                   color: Colors.transparent,
                                   child: Container(
-                                    width: 120,
+                                    width: 100,
                                     height: 100,
                                     decoration: BoxDecoration(
                                       color:
@@ -461,33 +511,20 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                       ],
                                     ),
                                     child: Center(
-                                      child: Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Text(item['emoji'] as String,
-                                              style: const TextStyle(
-                                                  fontSize: 36)),
-                                          if (AvuruduTeacherGuideConfig
-                                              .showActivityText)
-                                            Text(
-                                              _localizedLabel(
-                                                  item['label'] as String),
-                                              style: const TextStyle(
-                                                  fontSize: 10,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.black),
-                                            ),
-                                        ],
-                                      ),
+                                      child: Text(item['emoji'] as String,
+                                          style: const TextStyle(
+                                              fontSize: 48)),
                                     ),
                                   ),
                                 ),
                                 childWhenDragging: Opacity(
                                   opacity: 0.3,
-                                  child: cardContent,
+                                  child: buildLeftItemContent(withKey: false),
                                 ),
-                                child: cardContent,
+                                child: MouseRegion(
+                                  cursor: SystemMouseCursors.grab,
+                                  child: buildLeftItemContent(withKey: true),
+                                ),
                               );
                             }).toList(),
                           ),
@@ -513,6 +550,15 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                   ? _leftItems.firstWhere((item) =>
                                       _matches[item['id']] == targetId)
                                   : null;
+
+                              Key? rightKey;
+                              if (targetId == 'book') {
+                                rightKey = _bookKey;
+                              } else if (targetId == 'money_bag') {
+                                rightKey = _moneyBagKey;
+                              } else if (targetId == 'plate') {
+                                rightKey = _plateKey;
+                              }
 
                               return DragTarget<String>(
                                 onWillAccept: (data) => !isTargetMatched,
@@ -543,6 +589,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                       child: child,
                                     ),
                                     child: AnimatedContainer(
+                                      key: rightKey,
                                       duration:
                                           const Duration(milliseconds: 200),
                                       height: size.height * 0.18,
@@ -589,54 +636,22 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
                                                     matchedLeftItem['emoji']
                                                         as String,
                                                     style: const TextStyle(
-                                                        fontSize: 32)),
+                                                        fontSize: 36)),
                                                 const SizedBox(width: 4),
                                                 Icon(Icons.link_rounded,
                                                     color:
-                                                        Colors.green.shade900,
-                                                    size: 24),
+                                                        Colors.green.shade800,
+                                                    size: 20),
                                                 const SizedBox(width: 4),
                                                 Text(target['emoji'] as String,
                                                     style: const TextStyle(
-                                                        fontSize: 32)),
+                                                        fontSize: 36)),
                                               ],
                                             ),
-                                            if (AvuruduTeacherGuideConfig
-                                                .showActivityText) ...[
-                                              const SizedBox(height: 6),
-                                              Text(
-                                                ThemeLocalizer.translate(
-                                                        'work_matched',
-                                                        '{item} ගැලපුණා! 🎉')
-                                                    .replaceFirst(
-                                                        '{item}',
-                                                        _localizedLabel(
-                                                            target['label']
-                                                                as String)),
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.green.shade900,
-                                                ),
-                                              ),
-                                            ],
                                           ] else ...[
                                             Text(target['emoji'] as String,
                                                 style: const TextStyle(
-                                                    fontSize: 50)),
-                                            if (AvuruduTeacherGuideConfig
-                                                .showActivityText) ...[
-                                              const SizedBox(height: 4),
-                                              Text(
-                                                _localizedLabel(
-                                                    target['label'] as String),
-                                                style: const TextStyle(
-                                                  fontSize: 14,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFF0D47A1),
-                                                ),
-                                              ),
-                                            ],
+                                                    fontSize: 64)),
                                           ],
                                         ],
                                       ),
@@ -785,7 +800,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
             ),
           ),
           Positioned.fill(
-            child: AvuruduNarrationLock(locked: _isNarrating),
+            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
           ),
         ],
       ),

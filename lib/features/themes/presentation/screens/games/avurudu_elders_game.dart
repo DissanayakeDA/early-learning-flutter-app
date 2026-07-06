@@ -29,6 +29,11 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   bool _isNarrating = false;
   int _narrationToken = 0;
 
+  final GlobalKey _colorButtonKey = GlobalKey();
+  final GlobalKey _draggableLeafKey = GlobalKey();
+  final GlobalKey _achchiKey = GlobalKey();
+  final GlobalKey _siyaKey = GlobalKey();
+
   Future<void> _playAudio(String path) async {
     final token = ++_narrationToken;
     if (mounted) setState(() => _isNarrating = true);
@@ -96,6 +101,92 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   late Animation<double> _successAnim;
   late Animation<double> _shakeAnim;
 
+  void _triggerGuideHandForCurrentStep() {
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      if (_currentStep == 1) {
+        // Step 1: tap color button
+        final RenderBox? buttonBox = _colorButtonKey.currentContext?.findRenderObject() as RenderBox?;
+        if (buttonBox != null && mounted) {
+          final pos = buttonBox.localToGlobal(Offset.zero);
+          final size = buttonBox.size;
+          final center = pos + Offset(size.width / 2, size.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startX = (center.dx / screenSize.width) * 2 - 1;
+          final startY = (center.dy / screenSize.height) * 2 - 1;
+          final align = Alignment(startX, startY);
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.tap,
+            start: align,
+            end: align,
+            targets: [align],
+          );
+        } else {
+          // Fallback
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.tap,
+            start: const Alignment(0, 0.62),
+            end: const Alignment(0, 0.62),
+            targets: const [Alignment(0, 0.62)],
+          );
+        }
+      } else if (_currentStep == 2) {
+        // Step 2: drag betel leaf to Achchi or Siya
+        final RenderBox? leafBox = _draggableLeafKey.currentContext?.findRenderObject() as RenderBox?;
+        final targetKey = !_offeredToAchchi ? _achchiKey : _siyaKey;
+        final RenderBox? targetBox = targetKey.currentContext?.findRenderObject() as RenderBox?;
+
+        if (leafBox != null && targetBox != null && mounted) {
+          final leafPos = leafBox.localToGlobal(Offset.zero);
+          final leafSize = leafBox.size;
+          final leafCenter = leafPos + Offset(leafSize.width / 2, leafSize.height / 2);
+
+          final targetPos = targetBox.localToGlobal(Offset.zero);
+          final targetSize = targetBox.size;
+          final targetCenter = targetPos + Offset(targetSize.width / 2, targetSize.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startAlign = Alignment(
+            (leafCenter.dx / screenSize.width) * 2 - 1,
+            (leafCenter.dy / screenSize.height) * 2 - 1,
+          );
+          final endAlign = Alignment(
+            (targetCenter.dx / screenSize.width) * 2 - 1,
+            (targetCenter.dy / screenSize.height) * 2 - 1,
+          );
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: startAlign,
+            end: endAlign,
+            targets: [startAlign, endAlign],
+          );
+        } else {
+          // Fallback
+          final endAlign = !_offeredToAchchi ? const Alignment(-0.5, 0.0) : const Alignment(0.5, 0.0);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: const Alignment(0.0, 0.62),
+            end: endAlign,
+            targets: [const Alignment(0.0, 0.62), endAlign],
+          );
+        }
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -103,15 +194,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        start: const Alignment(0.0, -0.10),
-        end: const Alignment(0.0, 0.62),
-        targets: const [
-          Alignment(0.0, -0.10),
-          Alignment(0.0, 0.62),
-        ],
-      );
+      _triggerGuideHandForCurrentStep();
       _playAudio('audio/themes/avurudu_elders_prompt.mp3');
     });
 
@@ -163,6 +246,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         setState(() {
           _currentStep = 2;
         });
+        _triggerGuideHandForCurrentStep();
       }
     });
   }
@@ -177,6 +261,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       });
       _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
       _successCtrl.forward(from: 0);
+      _triggerGuideHandForCurrentStep();
     } else if (grandparent == 'siya') {
       if (!_offeredToAchchi) {
         HapticFeedback.mediumImpact();
@@ -249,8 +334,10 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         themeColor: const Color(0xFFE85D04),
         actions: [
           IconButton(
-            onPressed: () =>
-                _playAudio('audio/themes/avurudu_elders_prompt.mp3'),
+            onPressed: () {
+              _triggerGuideHandForCurrentStep();
+              _playAudio('audio/themes/avurudu_elders_prompt.mp3');
+            },
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
@@ -421,7 +508,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
             ),
           ),
           Positioned.fill(
-            child: AvuruduNarrationLock(locked: _isNarrating),
+            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
           ),
         ],
       ),
@@ -511,6 +598,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     required bool isActive,
   }) {
     return DragTarget<String>(
+      key: id == 'achchi' ? _achchiKey : _siyaKey,
       onWillAcceptWithDetails: (details) => details.data == 'leaf',
       onAcceptWithDetails: (details) {
         if (details.data == 'leaf') {
@@ -700,6 +788,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         GestureDetector(
           onTap: _colorLeaf,
           child: Container(
+            key: _colorButtonKey,
             width: 80,
             height: 80,
             decoration: BoxDecoration(
@@ -753,6 +842,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
     return Center(
       child: Draggable<String>(
+        key: _draggableLeafKey,
         data: 'leaf',
         feedback: Material(
           color: Colors.transparent,

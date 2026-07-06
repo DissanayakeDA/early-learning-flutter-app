@@ -199,6 +199,7 @@ class _AvuruduTeacherGuideOverlayState extends State<AvuruduTeacherGuideOverlay>
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: _hide,
+          onPanStart: (_) => _hide(),
           child: Container(
             color: Colors.black.withValues(alpha: 0.10),
             child: Stack(

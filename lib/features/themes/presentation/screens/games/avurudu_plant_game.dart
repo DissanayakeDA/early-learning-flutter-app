@@ -27,6 +27,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   int _currentStep =
       1; // 1: Select Pot, 2: Select Plant, 3: Select Tool, 4: Celebration
 
+  final List<GlobalKey> _cardKeys = List.generate(4, (_) => GlobalKey());
+
   Map<String, dynamic>? _selectedPot;
   Map<String, dynamic>? _selectedPlant;
   bool _showError = false;
@@ -152,6 +154,73 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   late Animation<double> _growAnim;
   late Animation<double> _waterAnim;
 
+  void _triggerGuideForCurrentStep() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+
+        GlobalKey? targetKey;
+        if (_currentStep == 1) {
+          targetKey = _cardKeys[0];
+        } else if (_currentStep == 2) {
+          targetKey = _cardKeys[0];
+        } else if (_currentStep == 3) {
+          final hoeIndex = _tools.indexWhere((t) => t['id'] == 'hoe');
+          if (hoeIndex != -1) {
+            targetKey = _cardKeys[hoeIndex];
+          }
+        }
+
+        if (targetKey != null) {
+          final RenderBox? box =
+              targetKey.currentContext?.findRenderObject() as RenderBox?;
+          if (box != null) {
+            final pos = box.localToGlobal(Offset.zero);
+            final size = box.size;
+            final center = pos + Offset(size.width / 2, size.height / 2);
+
+            final mediaQuery = MediaQuery.of(context);
+            final screenSize = mediaQuery.size;
+
+            final x = (center.dx / screenSize.width) * 2 - 1;
+            final y = (center.dy / screenSize.height) * 2 - 1;
+            final align = Alignment(x, y);
+
+            showAvuruduTeacherGuide(
+              context,
+              action: AvuruduGuideAction.drag,
+              start: align,
+              end: const Alignment(0.0, -0.15),
+              targets: [align, const Alignment(0.0, -0.15)],
+            );
+            return;
+          }
+        }
+
+        // Fallbacks
+        if (_currentStep == 1 || _currentStep == 2) {
+          const fallback = Alignment(-0.6, 0.66);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: fallback,
+            end: const Alignment(0.0, -0.15),
+            targets: const [fallback, Alignment(0.0, -0.15)],
+          );
+        } else if (_currentStep == 3) {
+          const fallback = Alignment(0.0, 0.66);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: fallback,
+            end: const Alignment(0.0, -0.15),
+            targets: const [fallback, Alignment(0.0, -0.15)],
+          );
+        }
+      });
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -160,16 +229,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     _tools.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        start: const Alignment(-0.45, 0.66),
-        end: const Alignment(0.45, 0.66),
-        targets: const [
-          Alignment(-0.45, 0.66),
-          Alignment(0.0, 0.66),
-          Alignment(0.45, 0.66),
-        ],
-      );
+      _triggerGuideForCurrentStep();
       _playAudio('audio/themes/avurudu_plant_prompt.mp3');
     });
 
@@ -235,6 +295,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           _currentStep = 2;
           _isTransitioning = false;
         });
+        _triggerGuideForCurrentStep();
       }
     });
   }
@@ -252,6 +313,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           _currentStep = 3;
           _isTransitioning = false;
         });
+        _triggerGuideForCurrentStep();
       }
     });
   }
@@ -330,9 +392,9 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
-        actions: [
+         title: widget.activity.title,
+         themeColor: const Color(0xFFE85D04),
+         actions: [
           IconButton(
             onPressed: () {
               if (_currentStep == 1) {
@@ -344,6 +406,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
               } else if (_currentStep == 4) {
                 _playAudio('audio/themes/avurudu_plant_completed.mp3');
               }
+              _triggerGuideForCurrentStep();
             },
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
@@ -530,7 +593,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
             ),
           ),
           Positioned.fill(
-            child: AvuruduNarrationLock(locked: _isNarrating),
+            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
           ),
         ],
       ),
@@ -538,28 +601,53 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   }
 
   Widget _buildCentralScene(Size size) {
-    return AnimatedBuilder(
-      animation: _glowAnim,
-      builder: (_, child) {
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            // Soft background glow
-            Container(
-              width: 170,
-              height: 170,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.greenAccent
-                        .withValues(alpha: 0.08 + _glowAnim.value * 0.12),
-                    blurRadius: 40 + _glowAnim.value * 20,
-                    spreadRadius: 6,
+    return DragTarget<Map<String, dynamic>>(
+      onWillAcceptWithDetails: (details) {
+        if (_isTransitioning || _isCompleted) return false;
+        final item = details.data;
+        if (_currentStep == 1) {
+          return _pots.any((p) => p['id'] == item['id']);
+        } else if (_currentStep == 2) {
+          return _plants.any((p) => p['id'] == item['id']);
+        } else if (_currentStep == 3) {
+          return _tools.any((t) => t['id'] == item['id']);
+        }
+        return false;
+      },
+      onAcceptWithDetails: (details) {
+        final item = details.data;
+        if (_currentStep == 1) {
+          _onPotSelected(item);
+        } else if (_currentStep == 2) {
+          _onPlantSelected(item);
+        } else if (_currentStep == 3) {
+          _onToolSelected(item);
+        }
+      },
+      builder: (context, candidateData, rejectedData) {
+        final isHovered = candidateData.isNotEmpty;
+        return AnimatedBuilder(
+          animation: _glowAnim,
+          builder: (_, child) {
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                // Soft background glow
+                Container(
+                  width: 170,
+                  height: 170,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.greenAccent
+                            .withValues(alpha: isHovered ? 0.25 : 0.08 + _glowAnim.value * 0.12),
+                        blurRadius: 40 + _glowAnim.value * 20,
+                        spreadRadius: isHovered ? 12 : 6,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
 
             if (_currentStep == 1) ...[
               // Silhouette of pot/plant
@@ -655,6 +743,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
       },
     );
   }
+);
+}
 
   Widget _buildInteractionPanel(Size size) {
     if (_currentStep == 1) {
@@ -673,9 +763,11 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _pots.map((pot) {
+              children: _pots.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final pot = entry.value;
                 return _buildSelectionCard(
-                    pot, () => _onPotSelected(pot), size);
+                    pot, () => _onPotSelected(pot), size, key: _cardKeys[idx]);
               }).toList(),
             ),
           ),
@@ -697,9 +789,11 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _plants.map((plant) {
+              children: _plants.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final plant = entry.value;
                 return _buildSelectionCard(
-                    plant, () => _onPlantSelected(plant), size);
+                    plant, () => _onPlantSelected(plant), size, key: _cardKeys[idx]);
               }).toList(),
             ),
           ),
@@ -721,9 +815,19 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _tools.map((tool) {
-                return _buildSelectionCard(
-                    tool, () => _onToolSelected(tool), size);
+              children: _tools.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final tool = entry.value;
+                final bool isCorrect = tool['isCorrect'] as bool;
+                final bool isBlocked = _isNarrating && !isCorrect;
+                return IgnorePointer(
+                  ignoring: isBlocked,
+                  child: Opacity(
+                    opacity: isBlocked ? 0.35 : 1.0,
+                    child: _buildSelectionCard(
+                        tool, () => _onToolSelected(tool), size, key: _cardKeys[idx]),
+                  ),
+                );
               }).toList(),
             ),
           ),
@@ -789,37 +893,58 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   }
 
   Widget _buildSelectionCard(
-      Map<String, dynamic> item, VoidCallback onTap, Size size) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size.width * 0.21,
-        height: size.width * 0.21,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: Colors.green.shade200,
-            width: 2.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.green.shade900.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            )
-          ],
+      Map<String, dynamic> item, VoidCallback onTap, Size size, {Key? key}) {
+    final cardContent = Container(
+      width: size.width * 0.21,
+      height: size.width * 0.21,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.green.shade200,
+          width: 2.5,
         ),
-        alignment: Alignment.center,
-        child: item.containsKey('image')
-            ? Image(
-                image: AppAssets.image(item['image'] as String),
-                width: size.width * 0.14,
-                fit: BoxFit.contain)
-            : Text(
-                item['emoji'] as String,
-                style: const TextStyle(fontSize: 48),
-              ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.shade900.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          )
+        ],
+      ),
+      alignment: Alignment.center,
+      child: item.containsKey('image')
+          ? Image(
+              image: AppAssets.image(item['image'] as String),
+              width: size.width * 0.14,
+              fit: BoxFit.contain)
+          : Text(
+              item['emoji'] as String,
+              style: const TextStyle(fontSize: 48),
+            ),
+    );
+
+    return Draggable<Map<String, dynamic>>(
+      data: item,
+      feedback: Material(
+        color: Colors.transparent,
+        child: Opacity(
+          opacity: 0.8,
+          child: SizedBox(
+            width: size.width * 0.21,
+            height: size.width * 0.21,
+            child: cardContent,
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(
+        opacity: 0.3,
+        child: cardContent,
+      ),
+      child: GestureDetector(
+        key: key,
+        onTap: onTap,
+        child: cardContent,
       ),
     );
   }

@@ -210,9 +210,6 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     });
     if (_foundFlowers.length == 1) {
       _playTargetVoice('audio/themes/avurudu_koha_one_left.mp3', 'flower$id');
-    } else if (_foundFlowers.length == 2 && !_foundKoha) {
-      _playTargetVoice(
-          'audio/themes/avurudu_koha_flowers_found.mp3', 'flower$id');
     }
     _checkCompletion();
   }
@@ -237,8 +234,8 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       await _playAudio(path)
           .timeout(const Duration(seconds: 12), onTimeout: () {});
     } else {
-      _playAudio(path);
-      await Future.delayed(const Duration(milliseconds: 1000));
+      await _playAudio(path);
+      await _waitForAudioOrTimeout(fallbackSeconds: 10);
     }
     if (!mounted) return;
     _audioPlayer.stop();
@@ -256,7 +253,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   String get _speechText {
     if (_foundKoha && _foundFlowers.length == 2) {
       return ThemeLocalizer.translate('koha_speech_all_done',
-          '🎉 විශිෂ්ටයි! ඔයා සැඟවුණු කොහා කුරුල්ලාවයි, ලස්සන එරබදු මල් 2මයි හොයාගත්තා! දැන් ඊළඟ චාරිත්‍රයට යමු!');
+          '🎉 විශිෂ්ටයි!');
     }
     if (_foundKoha && _foundFlowers.isNotEmpty) {
       return ThemeLocalizer.translate(
@@ -265,10 +262,6 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     if (_foundKoha) {
       return ThemeLocalizer.translate('koha_speech_koha_found',
           '🎶 "කෝ...හූ...!" 🐦 කොහා කුරුල්ලා සින්දු කියනවා ඇහුණා නේද! දැන් එරබදු මල් 2ත් හොයන්නකෝ!');
-    }
-    if (_foundFlowers.length == 2) {
-      return ThemeLocalizer.translate('koha_speech_flowers_done',
-          '🌺 නියමයි! මල් 2ම හම්බුණා! දැන් ගස් අතු අතර සැඟවිලා ඉන්න කොහා කුරුල්ලාවත් හොයමු!');
     }
     if (_foundFlowers.isNotEmpty) {
       return ThemeLocalizer.translate('koha_speech_one_flower',
@@ -824,10 +817,6 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                   } else if (_foundFlowers.length == 1) {
                                     _playAudio(
                                         'audio/themes/avurudu_koha_one_left.mp3');
-                                  } else if (_foundFlowers.length == 2 &&
-                                      !_foundKoha) {
-                                    _playAudio(
-                                        'audio/themes/avurudu_koha_flowers_found.mp3');
                                   } else if (_foundKoha &&
                                       _foundFlowers.length == 2) {
                                     _playAudio(
@@ -973,7 +962,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
             ),
           ),
           Positioned.fill(
-            child: AvuruduNarrationLock(locked: _isNarrating),
+            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
           ),
         ],
       ),

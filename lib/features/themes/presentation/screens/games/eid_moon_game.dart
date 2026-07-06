@@ -395,7 +395,7 @@ _speechText,
                               borderRadius: BorderRadius.circular(16),
                             ),
                             child: const Text(
-                              '🔍 අහස පිරික්සා අඩ හඳ තට්ටු කරන්න!',
+                              '🔍 අහස පිරික්සා අඩ හඳ සොයමු!',
                               style: TextStyle(
                                   color: Colors.white70,
                                   fontSize: 13,
