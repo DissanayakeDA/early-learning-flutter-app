@@ -28,31 +28,23 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
-  Color _selectedColor = Colors.yellow;
+  late AnimationController _pencilCtrl;
+  late Animation<double> _pencilAnim;
+
+  Color _selectedColor = Colors.orange;
   String _wrongPartId = '';
 
   final List<Color> _colors = [
-    Colors.red,
-    Colors.pink,
     Colors.orange,
-    Colors.yellow,
-    Colors.green,
-    Colors.blue,
     Colors.purple,
-    Colors.brown,
-    Colors.white,
+    Colors.green,
   ];
 
-  final List<Color> _referencePool = [
-    Colors.red,
-    Colors.pink,
-    Colors.orange,
-    Colors.yellow,
-    Colors.green,
-    Colors.blue,
-    Colors.purple,
-    Colors.brown,
-  ];
+  String _wrongPartId = '';
+
+  bool _isColoring = false;
+  String _coloringPart = '';
+  Color _coloringColor = Colors.white;
 
   late Map<String, Color> _referenceColors;
   late Map<String, Color> _targetColors;
@@ -75,15 +67,23 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       curve: Curves.elasticOut,
     );
 
+    _pencilCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _pencilAnim = Tween<double>(begin: -0.15, end: 0.15).animate(
+      CurvedAnimation(parent: _pencilCtrl, curve: Curves.easeInOutSine),
+    );
+
     _initColors();
   }
 
   void _initColors() {
-    final shuffled = List<Color>.from(_referencePool)..shuffle();
+    // Fixed colors instead of shuffled
     _referenceColors = {
-      'top': shuffled[0],
-      'middle': shuffled[1],
-      'bottom': shuffled[2],
+      'top': Colors.orange,
+      'middle': Colors.purple,
+      'bottom': Colors.green,
     };
 
     _targetColors = {
@@ -96,6 +96,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   @override
   void dispose() {
     _successCtrl.dispose();
+    _pencilCtrl.dispose();
     super.dispose();
   }
 
@@ -147,11 +148,25 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
     final correctColor = _referenceColors[part];
     if (correctColor == color) {
+      // Play pencil animation
       setState(() {
-        _targetColors[part] = color;
         _wrongPartId = '';
+        _isColoring = true;
+        _coloringPart = part;
+        _coloringColor = color;
       });
-      _checkCompletion();
+      _pencilCtrl.repeat(reverse: true);
+      ThemeSounds.play('audio/themes/eid_drawing_correct.mp3');
+
+      Future.delayed(const Duration(milliseconds: 800), () {
+        if (!mounted) return;
+        _pencilCtrl.stop();
+        setState(() {
+          _isColoring = false;
+          _targetColors[part] = color;
+        });
+        _checkCompletion();
+      });
     } else {
       setState(() {
         _wrongPartId = part;
@@ -177,9 +192,8 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      ThemeSounds.play('audio/themes/eid_drawing_correct.mp3');
       // Show guide for next part after a tiny delay
-      Future.delayed(const Duration(milliseconds: 600), () {
+      Future.delayed(const Duration(milliseconds: 300), () {
         if (mounted) _showNextGuide();
       });
     }
@@ -224,64 +238,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         child: SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8F0),
-                      borderRadius: BorderRadius.circular(20),
-                      border:
-                          Border.all(color: const Color(0xFFFFD166), width: 3),
-                      boxShadow: const [
-                        BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 4)),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            if (widget.activity.isCompleted) {
-                              ThemeSounds.play(
-                                  'audio/themes/eid_drawing_completed.mp3');
-                            } else {
-                              ThemeSounds.play(
-                                  'audio/themes/eid_drawing_prompt.mp3');
-                            }
-                          },
-                          child: Image(
-                              image: AppAssets.image(
-                                  'assets/images/items_and_objects/fairy_guide.png'),
-                              height: 65,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧚',
-                                  style: TextStyle(fontSize: 42))),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-                            _wrongPartId.isNotEmpty
-                                ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!'
-                                : _speechText,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: _wrongPartId.isNotEmpty
-                                  ? Colors.red.shade800
-                                  : const Color(0xFF1F3A60),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+              const SizedBox(height: 16),
 
               // --- Drawing Canvas Area (Interactive Cards) ---
               Expanded(
@@ -354,36 +311,33 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                   ),
                   child: Column(
                     children: [
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: _colors.map((color) {
-                            final isSelected = _selectedColor == color;
-                            return Draggable<Color>(
-                              key: ValueKey('drag_color_${color.toARGB32()}'),
-                              data: color,
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: _buildPaintBucketUI(color, scale: 1.25),
-                              ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: _buildPaintBucketUI(color),
-                              ),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  setState(() {
-                                    _selectedColor = color;
-                                  });
-                                },
-                                child: _buildPaintBucketUI(color,
-                                    isSelected: isSelected),
-                              ),
-                            );
-                          }).toList(),
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: _colors.map((color) {
+                          final isSelected = _selectedColor == color;
+                          return Draggable<Color>(
+                            key: ValueKey('drag_color_${color.toARGB32()}'),
+                            data: color,
+                            feedback: Material(
+                              color: Colors.transparent,
+                              child: _buildPaintBucketUI(color, scale: 1.25),
+                            ),
+                            childWhenDragging: Opacity(
+                              opacity: 0.3,
+                              child: _buildPaintBucketUI(color),
+                            ),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                setState(() {
+                                  _selectedColor = color;
+                                });
+                              },
+                              child: _buildPaintBucketUI(color,
+                                  isSelected: isSelected),
+                            ),
+                          );
+                        }).toList(),
                       ),
                       const SizedBox(height: 12),
                       Row(
@@ -618,6 +572,57 @@ class _EidDrawingGameState extends State<EidDrawingGame>
               textAlign: TextAlign.center,
             ),
           ),
+
+          // Pencil Animation Overlay
+          if (_isColoring)
+            Positioned(
+              left: 180 *
+                  (_coloringPart == 'top'
+                      ? 0.35
+                      : _coloringPart == 'middle'
+                          ? 0.4
+                          : 0.35),
+              top: 240 *
+                  (_coloringPart == 'top'
+                      ? 0.12
+                      : _coloringPart == 'middle'
+                          ? 0.4
+                          : 0.72),
+              child: AnimatedBuilder(
+                animation: _pencilAnim,
+                builder: (context, child) {
+                  return Transform.translate(
+                    offset:
+                        Offset(_pencilAnim.value * 50, _pencilAnim.value * -20),
+                    child: Transform.rotate(
+                      angle: _pencilAnim.value,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Icon(
+                            Icons.edit_rounded,
+                            size: 64,
+                            color: _coloringColor,
+                            shadows: const [
+                              Shadow(
+                                  color: Colors.black26,
+                                  blurRadius: 4,
+                                  offset: Offset(2, 2)),
+                            ],
+                          ),
+                          // Add outline for contrast
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 64,
+                            color: Colors.white.withValues(alpha: 0.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
         ],
       ),
     );
