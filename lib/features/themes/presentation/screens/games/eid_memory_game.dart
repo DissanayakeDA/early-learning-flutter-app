@@ -74,6 +74,34 @@ class _EidMemoryGameState extends State<EidMemoryGame>
       parent: _successCtrl,
       curve: Curves.elasticOut,
     );
+
+    Future.delayed(const Duration(milliseconds: 1500), _playTutorial);
+  }
+
+  Future<void> _playTutorial() async {
+    if (!mounted || _cards.isEmpty) return;
+    
+    final targetEmoji = _cards[0].emoji;
+    final firstIndex = 0;
+    final secondIndex = _cards.indexWhere((c) => c.emoji == targetEmoji && c != _cards[0]);
+    
+    if (secondIndex != -1) {
+      if (!mounted) return;
+      setState(() => _cards[firstIndex].isFlipped = true);
+      ThemeSounds.play('audio/themes/eid_memory_correct.mp3');
+      
+      await Future.delayed(const Duration(milliseconds: 800));
+      if (!mounted) return;
+      setState(() => _cards[secondIndex].isFlipped = true);
+      ThemeSounds.play('audio/themes/eid_memory_correct.mp3');
+      
+      await Future.delayed(const Duration(milliseconds: 800));
+      if (!mounted) return;
+      setState(() {
+        _cards[firstIndex].isMatched = true;
+        _cards[secondIndex].isMatched = true;
+      });
+    }
   }
 
   void _initCards() {
@@ -95,6 +123,8 @@ class _EidMemoryGameState extends State<EidMemoryGame>
     return widget.activity.voicePrompt;
   }
 
+  List<int> _wrongSelections = [];
+
   void _onCardTap(int index) async {
     if (_isProcessing || _cards[index].isFlipped || _cards[index].isMatched) {
       return;
@@ -107,14 +137,21 @@ class _EidMemoryGameState extends State<EidMemoryGame>
     if (_firstSelectedIndex == null) {
       _firstSelectedIndex = index;
     } else {
-      _isProcessing = true;
       final firstIndex = _firstSelectedIndex!;
 
       if (_cards[firstIndex].emoji == _cards[index].emoji) {
-        // Match!
+        // Match
         setState(() {
           _cards[firstIndex].isMatched = true;
           _cards[index].isMatched = true;
+          _cards[firstIndex].isWrong = false;
+          _cards[index].isWrong = false;
+          
+          for (final wIndex in _wrongSelections) {
+            _cards[wIndex].isWrong = false;
+            _cards[wIndex].isFlipped = false;
+          }
+          _wrongSelections.clear();
         });
 
         if (_cards.every((c) => c.isMatched)) {
@@ -126,25 +163,15 @@ class _EidMemoryGameState extends State<EidMemoryGame>
         }
 
         _firstSelectedIndex = null;
-        _isProcessing = false;
       } else {
         // No match
         setState(() {
           _cards[firstIndex].isWrong = true;
           _cards[index].isWrong = true;
+          _wrongSelections.add(index);
         });
         ThemeSounds.play('audio/themes/eid_memory_wrong.mp3');
-        await Future.delayed(const Duration(seconds: 1));
-        if (mounted) {
-          setState(() {
-            _cards[firstIndex].isWrong = false;
-            _cards[index].isWrong = false;
-            _cards[firstIndex].isFlipped = false;
-            _cards[index].isFlipped = false;
-            _firstSelectedIndex = null;
-            _isProcessing = false;
-          });
-        }
+        // Do not flip back! Stay red.
       }
     }
   }

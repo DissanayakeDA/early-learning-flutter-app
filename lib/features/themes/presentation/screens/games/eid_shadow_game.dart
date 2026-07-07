@@ -112,7 +112,7 @@ class _EidShadowGameState extends State<EidShadowGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
+      body: Stack(children: [ Positioned.fill(child: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
@@ -264,6 +264,27 @@ class _EidShadowGameState extends State<EidShadowGame>
                 ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+  Widget _buildGuideOverlay() {
+    final unmatchedItem = _shuffledDraggables.cast<String>().firstWhere(
+      (item) => _matched[item] == false,
+      orElse: () => '',
+    );
+    if (unmatchedItem.isEmpty) return const SizedBox.shrink();
+    final startIndex = _shuffledDraggables.indexOf(unmatchedItem);
+    final targetIndex = _shuffledTargets.indexOf(unmatchedItem);
+    final startY = -0.7 + (startIndex * 0.35);
+    final endY = -0.7 + (targetIndex * 0.35);
+    return Positioned.fill(
+      child: IgnorePointer(
+        child: AvuruduTeacherGuideOverlay(
+          key: ValueKey('guide_$unmatchedItem'),
+          start: Alignment(-0.6, startY),
+          end: Alignment(0.6, endY),
+          duration: const Duration(seconds: 4),
         ),
       ),
     );
