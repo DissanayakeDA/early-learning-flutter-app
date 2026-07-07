@@ -183,19 +183,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(
-                              left: 20, right: 20, top: 24, bottom: 8),
-                          child: Text(
-                            tr(context, 'ක්‍රියාකාරකම්', ta: 'செயல்பாடுகள்', en: 'Activities'),
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: themeColor.darken(0.2),
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
+
                         buildActivitiesList(
                             const EdgeInsets.symmetric(horizontal: 16),
                             grid: true),
@@ -207,18 +195,7 @@ class _ModuleDetailScreenState extends State<ModuleDetailScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24.0, vertical: 8.0),
-                          child: Text(
-                            tr(context, 'ක්‍රියාකාරකම්', ta: 'செயல்பாடுகள்', en: 'Activities'),
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.bold,
-                              color: themeColor.darken(0.2),
-                              letterSpacing: 0.5,
-                            ),
-                          ),
-                        ),
+
                         buildActivitiesList(
                             const EdgeInsets.symmetric(horizontal: 16),
                             grid: true),
