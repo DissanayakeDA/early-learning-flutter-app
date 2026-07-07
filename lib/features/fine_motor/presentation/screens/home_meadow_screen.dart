@@ -26,9 +26,12 @@ class HomeMeadowScreen extends StatelessWidget {
       builder: (context, _) {
         final repo = ProgressRepository.instance;
         final ageBand = repo.selectedAgeBand;
-        final modules = ageBand == null
-            ? ActivityCatalog.modules
-            : ActivityCatalog.modulesForAge(ageBand);
+        final modules = (ageBand == null
+                ? ActivityCatalog.modules
+                : ActivityCatalog.modulesForAge(ageBand))
+            // Letter-writing card hidden for now.
+            .where((m) => m.id != 'letter_practice')
+            .toList();
 
         return Scaffold(
           backgroundColor: Colors.transparent,
