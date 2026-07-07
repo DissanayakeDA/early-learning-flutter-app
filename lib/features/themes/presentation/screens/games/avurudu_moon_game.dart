@@ -1,6 +1,8 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'dart:ui' show lerpDouble;
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -24,23 +26,43 @@ class AvuruduMoonGame extends StatefulWidget {
 class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isNarrating = false;
+  int _narrationToken = 0;
   int _stage = 1; // 1: Search, 2: Completion / Explanation
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
-    if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path, text: _speechText);
-      return;
-    }
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
+        return;
+      }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       final actualPath = resolvedPath == 'audio/themes/avurudu_moon_wrong.mp3'
           ? 'audio/wrong.mp3'
           : resolvedPath;
       await _audioPlayer.play(AppAssets.audioSource(actualPath));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -68,8 +90,32 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   bool _showInfoPanel = false;
   String _lastErrorItem = '';
 
+  // Target GlobalKeys for flight animation targets
+  final GlobalKey _starsKey = GlobalKey();
+  final GlobalKey _moonKey = GlobalKey();
+  final GlobalKey _cloudsKey = GlobalKey();
+  final GlobalKey _starsCardKey = GlobalKey();
+
+  late final Map<String, GlobalKey> _targetKeys = {
+    'තරු': _starsKey,
+    'හඳ': _moonKey,
+    'වලාකුළු': _cloudsKey,
+  };
+
+  late AnimationController _flightController;
+  late Animation<double> _flightAnim;
+  _FlyingItem? _activeFlight;
+  String? _activeWrongItem;
+
   int get _totalSkyItems => _allItems.where((item) => item['isSky']).length;
   bool get _isCompleted => _stage == 2;
+
+  // The single sky item the child must find next, in fixed order.
+  String get _currentSkyTarget {
+    if (!_foundSkyItems.contains('තරු')) return 'තරු';
+    if (!_foundSkyItems.contains('හඳ')) return 'හඳ';
+    return 'වලාකුළු';
+  }
 
   late AnimationController _starController;
   late AnimationController _moonGlowController;
@@ -88,9 +134,63 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      
+      final RenderBox? box = _starsCardKey.currentContext?.findRenderObject() as RenderBox?;
+      if (box != null) {
+        final position = box.localToGlobal(Offset.zero);
+        final size = box.size;
+        final center = position + Offset(size.width / 2, size.height / 2);
+        
+        final mediaQuery = MediaQuery.of(context);
+        final screenSize = mediaQuery.size;
+        
+        final px = (center.dx / screenSize.width) * 2 - 1;
+        final py = (center.dy / screenSize.height) * 2 - 1;
+        final align = Alignment(px, py);
+        
+        showAvuruduTeacherGuide(
+          context,
+          start: align,
+          end: align,
+          targets: [align],
+        );
+      } else {
+        const fallbackAlign = Alignment(0.55, 0.65);
+        showAvuruduTeacherGuide(
+          context,
+          start: fallbackAlign,
+          end: fallbackAlign,
+          targets: const [fallbackAlign],
+        );
+      }
+    });
+    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _playAudio('audio/themes/avurudu_moon_prompt.mp3');
+    });
+
+    _flightController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    );
+    _flightAnim = CurvedAnimation(
+      parent: _flightController,
+      curve: Curves.easeInOutCubic,
+    );
+    _flightController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        if (_activeFlight != null) {
+          final item = _activeFlight!.item;
+          setState(() {
+            _foundSkyItems.add(item['name']);
+            _activeFlight = null;
+          });
+          _handlePostFlight(item);
+        }
+      }
     });
 
     // Generate random stars
@@ -151,65 +251,100 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
     _infoPanelController.dispose();
     _brainBounceController.dispose();
     _successController.dispose();
+    _flightController.dispose();
     _audioPlayer.dispose();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
-  void _handleItemTap(Map<String, dynamic> item) {
-    if (_stage == 2 || _foundSkyItems.length == _totalSkyItems) return;
+  void _handleItemTap(Map<String, dynamic> item, BuildContext itemContext) {
+    if (_stage == 2 || _foundSkyItems.length == _totalSkyItems || _activeFlight != null) return;
 
-    String currentTarget;
-    if (!_foundSkyItems.contains('තරු')) {
-      currentTarget = 'තරු';
-    } else if (!_foundSkyItems.contains('හඳ')) {
-      currentTarget = 'හඳ';
-    } else {
-      currentTarget = 'වලාකුළු';
-    }
+    final currentTarget = _currentSkyTarget;
 
     if (item['name'] == currentTarget) {
+      final RenderBox? itemBox = itemContext.findRenderObject() as RenderBox?;
+      final itemPos = itemBox?.localToGlobal(Offset.zero);
+      final itemSize = itemBox?.size;
+
+      Offset startOffset = Offset.zero;
+      if (itemPos != null && itemSize != null) {
+        startOffset = itemPos + Offset(itemSize.width / 2, itemSize.height / 2);
+      }
+
+      final targetKey = _targetKeys[item['name']];
+      final RenderBox? targetBox = targetKey?.currentContext?.findRenderObject() as RenderBox?;
+      final targetPos = targetBox?.localToGlobal(Offset.zero);
+      final targetSize = targetBox?.size;
+
+      Offset endOffset = Offset.zero;
+      if (targetPos != null && targetSize != null) {
+        endOffset = targetPos + Offset(targetSize.width / 2, targetSize.height / 2);
+      } else {
+        if (item['name'] == 'තරු') {
+          endOffset = Offset(MediaQuery.of(context).size.width * 0.64, MediaQuery.of(context).size.height * 0.25);
+        } else if (item['name'] == 'හඳ') {
+          endOffset = Offset(MediaQuery.of(context).size.width * 0.65, MediaQuery.of(context).size.height * 0.22);
+        } else {
+          endOffset = Offset(MediaQuery.of(context).size.width * 0.35, MediaQuery.of(context).size.height * 0.40);
+        }
+      }
+
       setState(() {
-        _foundSkyItems.add(item['name']);
+        _activeFlight = _FlyingItem(
+          item: item,
+          startOffset: startOffset,
+          endOffset: endOffset,
+        );
         _showError = false;
       });
 
-      if (_foundSkyItems.length == _totalSkyItems) {
-        _playAudio('audio/themes/avurudu_moon_completed.mp3');
-        _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
-          if (mounted) {
-            setState(() {
-              _stage = 2;
-              widget.activity.isCompleted = true;
-              _showInfoPanel = true;
-            });
-            _infoPanelController.forward();
-            _successController.forward(from: 0.0);
-            
-            // Auto-navigate after a 2.5s delay to allow reading/seeing the explanation
-            Future.delayed(const Duration(milliseconds: 2500), () {
-              if (mounted) {
-                _goToCompletion();
-              }
-            });
-          }
-        });
-      } else {
-        if (item['name'] == 'තරු') {
-          _playAudio('audio/themes/avurudu_moon_choose_moon.mp3');
-        } else if (item['name'] == 'හඳ') {
-          _playAudio('audio/themes/avurudu_moon_choose_clouds.mp3');
-        }
-      }
+      _flightController.forward(from: 0.0);
     } else {
       setState(() {
+        _activeWrongItem = item['name'];
         _showError = true;
         _lastErrorItem = item['label'];
       });
       _playAudio('audio/themes/avurudu_moon_wrong.mp3');
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) setState(() => _showError = false);
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted) {
+          setState(() {
+            _showError = false;
+            if (_activeWrongItem == item['name']) {
+              _activeWrongItem = null;
+            }
+          });
+        }
       });
+    }
+  }
+
+  void _handlePostFlight(Map<String, dynamic> item) {
+    if (_foundSkyItems.length == _totalSkyItems) {
+      _playAudio('audio/themes/avurudu_moon_completed.mp3');
+      _waitForAudioOrTimeout(fallbackSeconds: 15).then((_) {
+        if (mounted) {
+          setState(() {
+            _stage = 2;
+            widget.activity.isCompleted = true;
+            _showInfoPanel = false;
+          });
+          _successController.forward(from: 0.0);
+
+          Future.delayed(const Duration(milliseconds: 2500), () {
+            if (mounted) {
+              _goToCompletion();
+            }
+          });
+        }
+      });
+    } else {
+      if (item['name'] == 'තරු') {
+        _playAudio('audio/themes/avurudu_moon_choose_moon.mp3');
+      } else if (item['name'] == 'හඳ') {
+        _playAudio('audio/themes/avurudu_moon_choose_clouds.mp3');
+      }
     }
   }
 
@@ -307,19 +442,19 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
         actions: [
-        IconButton(
-          onPressed: () => _playAudio('audio/themes/avurudu_moon_prompt.mp3'),
-          icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          IconButton(
+            onPressed: () => _playAudio('audio/themes/avurudu_moon_prompt.mp3'),
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
           ),
-          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            shape: const CircleBorder(),
-          ),
-        ),
-      ],
+        ],
       ),
       body: Stack(
         children: [
@@ -384,6 +519,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                           // Discovered stars (big sparkle stars in sky) - if found in Stage 1
                           if (_foundSkyItems.contains('තරු')) ...[
                             Positioned(
+                                key: _starsKey,
                                 top: 60, left: 30, child: _buildSparkle(30)),
                             Positioned(
                                 top: 30, left: 120, child: _buildSparkle(20)),
@@ -395,7 +531,8 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
 
                           // Clouds (appear when found in Stage 1)
                           if (_foundSkyItems.contains('වලාකුළු')) ...[
-                            const Positioned(
+                            Positioned(
+                              key: _cloudsKey,
                               top: 110,
                               left: 10,
                               child: AnimatedOpacity(
@@ -416,6 +553,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                             // Stage 1 widgets
                             // Moon (center-right, large, glowing)
                             Positioned(
+                              key: _moonKey,
                               top: 20,
                               right: 30,
                               child: GestureDetector(
@@ -450,37 +588,6 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                           : '🌑',
                                       style: const TextStyle(fontSize: 90),
                                     ),
-                                    // Tap hint badge
-                                    if (!_showInfoPanel)
-                                      Positioned(
-                                        bottom: -18,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.amber
-                                                .withValues(alpha: 0.9),
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.amber
-                                                    .withValues(alpha: 0.4),
-                                                blurRadius: 6,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Text(
-                                            ThemeLocalizer.translate(
-                                                'moon_tap', 'තට්ටු කරන්න'),
-                                            style: const TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF1A237E),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                     // Sparkle decoration
                                     Positioned(
                                       top: -15,
@@ -652,110 +759,116 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                 ),
 
                 // ── Brain Mascot + Speech Bubble ─────────────────────────
-                AnimatedBuilder(
-                  animation: _brainBounceAnim,
-                  builder: (context, child) {
-                    return Transform.translate(
-                      offset: Offset(0, _brainBounceAnim.value),
-                      child: child,
-                    );
-                  },
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    child: GestureDetector(
-                      onTap: () {
-                        if (_stage == 2) {
-                          _playAudio('audio/themes/avurudu_moon_completed.mp3');
-                        } else {
-                          if (!_foundSkyItems.contains('තරු')) {
-                            _playAudio('audio/themes/avurudu_moon_next_star.mp3');
-                          } else if (!_foundSkyItems.contains('හඳ')) {
-                            _playAudio('audio/themes/avurudu_moon_next_moon.mp3');
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainBounceAnim,
+                    builder: (context, child) {
+                      return Transform.translate(
+                        offset: Offset(0, _brainBounceAnim.value),
+                        child: child,
+                      );
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 6),
+                      child: GestureDetector(
+                        onTap: () {
+                          if (_stage == 2) {
+                            _playAudio(
+                                'audio/themes/avurudu_moon_completed.mp3');
                           } else {
-                            _playAudio('audio/themes/avurudu_moon_next_cloud.mp3');
+                            if (!_foundSkyItems.contains('තරු')) {
+                              _playAudio(
+                                  'audio/themes/avurudu_moon_next_star.mp3');
+                            } else if (!_foundSkyItems.contains('හඳ')) {
+                              _playAudio(
+                                  'audio/themes/avurudu_moon_next_moon.mp3');
+                            } else {
+                              _playAudio(
+                                  'audio/themes/avurudu_moon_next_cloud.mp3');
+                            }
                           }
-                        }
-                      },
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.25),
-                            width: 1.5,
-                          ),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            // Brain mascot
-                            // Brain mascot
-                            Image(image: AppAssets.image(
-                              'assets/images/items_and_objects/fairy_guide.png'),
-                              height: 72,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧚',
-                                  style: TextStyle(fontSize: 45)),
+                        },
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(24),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.25),
+                              width: 1.5,
                             ),
-                            const SizedBox(width: 10),
-                            // Speech bubble pointing left
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 14, vertical: 11),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _isCompleted
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(18),
-                                    bottomRight: Radius.circular(18),
-                                    bottomLeft: Radius.circular(18),
-                                  ),
-                                  border: Border.all(
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.center,
+                            children: [
+                              // Brain mascot
+                              // Brain mascot
+                              Image(
+                                image: AppAssets.image(
+                                    'assets/images/items_and_objects/fairy_guide.png'),
+                                height: 72,
+                                fit: BoxFit.contain,
+                                errorBuilder: (_, __, ___) => const Text('🧚',
+                                    style: TextStyle(fontSize: 45)),
+                              ),
+                              const SizedBox(width: 10),
+                              // Speech bubble pointing left
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 14, vertical: 11),
+                                  decoration: BoxDecoration(
                                     color: _showError
-                                        ? Colors.red.shade200
+                                        ? const Color(0xFFFFEBEE)
                                         : _isCompleted
-                                            ? Colors.green.shade300
-                                            : Colors.amber.shade200,
-                                    width: 1.5,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color:
-                                          Colors.black.withValues(alpha: 0.12),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 3),
+                                            ? const Color(0xFFE8F5E9)
+                                            : Colors.white,
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4),
+                                      topRight: Radius.circular(18),
+                                      bottomRight: Radius.circular(18),
+                                      bottomLeft: Radius.circular(18),
                                     ),
-                                  ],
-                                ),
-                                child: Text(
-_speechText,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[800]
-                                        : _isCompleted
-                                            ? Colors.green[800]
-                                            : const Color(0xFF1A237E),
-                                    height: 1.4,
+                                    border: Border.all(
+                                      color: _showError
+                                          ? Colors.red.shade200
+                                          : _isCompleted
+                                              ? Colors.green.shade300
+                                              : Colors.amber.shade200,
+                                      width: 1.5,
+                                    ),
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black
+                                            .withValues(alpha: 0.12),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 3),
+                                      ),
+                                    ],
+                                  ),
+                                  child: Text(
+                                    _speechText,
+                                    style: TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w700,
+                                      color: _showError
+                                          ? Colors.red[800]
+                                          : _isCompleted
+                                              ? Colors.green[800]
+                                              : const Color(0xFF1A237E),
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Items Selection Panel ─────────────────────────────────
                 Expanded(
@@ -774,36 +887,7 @@ _speechText,
                     child: Column(
                       children: [
                         // Panel title
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 1.5,
-                              color: Colors.white.withValues(alpha: 0.4),
-                            ),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 10),
-                              child: Text(
-                                ThemeLocalizer.translate(
-                                    'moon_pick_sky', 'අහසේ තියෙන දේ තෝරන්න'),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  letterSpacing: 0.5,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: 40,
-                              height: 1.5,
-                              color: Colors.white.withValues(alpha: 0.4),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
+// Panel title removed
                         // Items Grid
                         Expanded(
                           child: GridView.builder(
@@ -820,24 +904,38 @@ _speechText,
                               final item = _allItems[index];
                               final isFound =
                                   _foundSkyItems.contains(item['name']);
+                              final isCurrentTarget =
+                                  !isFound && item['name'] == _currentSkyTarget;
 
-                              return GestureDetector(
-                                onTap: () => _handleItemTap(item),
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 350),
-                                  curve: Curves.easeOut,
-                                  decoration: BoxDecoration(
-                                    color: isFound
-                                        ? Colors.white.withValues(alpha: 0.15)
-                                        : Colors.white,
-                                    borderRadius: BorderRadius.circular(18),
-                                    border: Border.all(
-                                      color: isFound
-                                          ? Colors.greenAccent
-                                              .withValues(alpha: 0.6)
-                                          : Colors.amber.shade200,
-                                      width: 2.5,
-                                    ),
+                              return Builder(
+                                builder: (innerContext) {
+                                  final bool isBlocked = _isNarrating && !isCurrentTarget && !isFound;
+                                  return IgnorePointer(
+                                    ignoring: isBlocked,
+                                    child: Opacity(
+                                      opacity: isBlocked ? 0.35 : 1.0,
+                                      child: GestureDetector(
+                                        onTap: () => _handleItemTap(item, innerContext),
+                                        child: AnimatedContainer(
+                                      key: item['name'] == 'තරු' ? _starsCardKey : null,
+                                      duration: const Duration(milliseconds: 350),
+                                      curve: Curves.easeOut,
+                                      decoration: BoxDecoration(
+                                        color: isFound
+                                            ? Colors.white.withValues(alpha: 0.15)
+                                            : ((item['name'] == _activeWrongItem)
+                                                ? const Color(0xFFFFEBEE)
+                                                : Colors.white),
+                                        borderRadius: BorderRadius.circular(18),
+                                        border: Border.all(
+                                          color: isFound
+                                              ? Colors.greenAccent
+                                                  .withValues(alpha: 0.6)
+                                              : ((item['name'] == _activeWrongItem)
+                                                  ? Colors.red
+                                                  : Colors.amber.shade200),
+                                          width: 2.5,
+                                        ),
                                     boxShadow: isFound
                                         ? []
                                         : [
@@ -852,36 +950,43 @@ _speechText,
                                   child: Stack(
                                     alignment: Alignment.center,
                                     children: [
-                                      Column(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          AnimatedScale(
-                                            scale: isFound ? 0.65 : 1.0,
-                                            duration: const Duration(
-                                                milliseconds: 350),
-                                            curve: Curves.easeOut,
-                                            child: Opacity(
-                                              opacity: isFound ? 0.35 : 1.0,
-                                              child: Text(
-                                                item['emoji'],
-                                                style: const TextStyle(
-                                                    fontSize: 50),
+                                      if (isCurrentTarget)
+                                        const AvuruduNextTargetHint(size: 74),
+                                      Opacity(
+                                        opacity: isFound
+                                            ? 1.0
+                                            : (isCurrentTarget ? 1.0 : 0.5),
+                                        child: Column(
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.center,
+                                          children: [
+                                            AnimatedScale(
+                                              scale: isFound ? 0.65 : 1.0,
+                                              duration: const Duration(
+                                                  milliseconds: 350),
+                                              curve: Curves.easeOut,
+                                              child: Opacity(
+                                                opacity: isFound ? 0.35 : 1.0,
+                                                child: Text(
+                                                  item['emoji'],
+                                                  style: const TextStyle(
+                                                      fontSize: 50),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                          const SizedBox(height: 3),
-                                          Text(
-                                            _localizedLabel(item['label']),
-                                            style: TextStyle(
-                                              fontSize: 12,
-                                              fontWeight: FontWeight.w800,
-                                              color: isFound
-                                                  ? Colors.white54
-                                                  : Colors.white,
+                                            const SizedBox(height: 3),
+                                            Text(
+                                              _localizedLabel(item['label']),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                fontWeight: FontWeight.w800,
+                                                color: isFound
+                                                    ? Colors.white54
+                                                    : Colors.white,
+                                              ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                       // Checkmark overlay for found items
                                       if (isFound)
@@ -897,6 +1002,10 @@ _speechText,
                                     ],
                                   ),
                                 ),
+                              ),
+                            ),
+                          );
+                                },
                               );
                             },
                           ),
@@ -912,12 +1021,17 @@ _speechText,
                               child: ElevatedButton.icon(
                                 onPressed: _goToCompletion,
                                 icon: const Icon(Icons.star_rounded, size: 22),
-                                label: Text(
-                                    ThemeLocalizer.translate(
-                                        'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                    style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold)),
+                                label:
+                                    AvuruduTeacherGuideConfig.showActivityText
+                                        ? Text(
+                                            ThemeLocalizer.translate(
+                                                'great_next',
+                                                'නියමයි! ඊළඟට යමු 🎉'),
+                                            style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold),
+                                          )
+                                        : const SizedBox.shrink(),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: Colors.amber[500],
                                   foregroundColor: const Color(0xFF1A237E),
@@ -939,6 +1053,59 @@ _speechText,
                 ),
               ],
             ),
+          ),
+          // Flying animation overlay item
+          if (_activeFlight != null)
+            AnimatedBuilder(
+              animation: _flightAnim,
+              builder: (context, child) {
+                final double t = _flightAnim.value;
+                final double currentX = lerpDouble(_activeFlight!.startOffset.dx, _activeFlight!.endOffset.dx, t)!;
+                final double curveOffset = -80.0 * sin(t * pi);
+                final double currentY = lerpDouble(_activeFlight!.startOffset.dy, _activeFlight!.endOffset.dy, t)! + curveOffset;
+                
+                final double scale = 1.0 + (1.2 - 1.0) * sin(t * pi);
+                final double opacity = t < 0.1 ? (t / 0.1) : (t > 0.9 ? (1.0 - t) / 0.1 : 1.0);
+
+                return Positioned(
+                  left: currentX - 35,
+                  top: currentY - 35,
+                  child: Opacity(
+                    opacity: opacity.clamp(0.0, 1.0),
+                    child: Transform.scale(
+                      scale: scale,
+                      child: Container(
+                        width: 70,
+                        height: 70,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.white,
+                          border: Border.all(
+                            color: Colors.amber.shade200,
+                            width: 2,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black26,
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        alignment: Alignment.center,
+                        child: Text(
+                          _activeFlight!.item['emoji'],
+                          style: const TextStyle(fontSize: 40),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),
@@ -967,5 +1134,18 @@ class _StarParticle {
     required this.size,
     required this.opacity,
     required this.phase,
+  });
+}
+
+
+class _FlyingItem {
+  final Map<String, dynamic> item;
+  final Offset startOffset;
+  final Offset endOffset;
+
+  _FlyingItem({
+    required this.item,
+    required this.startOffset,
+    required this.endOffset,
   });
 }

@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -24,21 +25,53 @@ class AvuruduSweetsGame extends StatefulWidget {
 class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
     with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isNarrating = false;
+  int _narrationToken = 0;
+
+  int _countedIndex = -1;
+  bool _isCounting = false;
+  final List<GlobalKey> _sweetKeys = List.generate(5, (_) => GlobalKey());
+
+  final Map<int, GlobalKey> _optionKeys = {
+    1: GlobalKey(),
+    2: GlobalKey(),
+    3: GlobalKey(),
+    4: GlobalKey(),
+    5: GlobalKey(),
+  };
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
         return;
       }
       final actualPath = path == 'audio/themes/avurudu_sweets_wrong.mp3'
           ? 'audio/wrong.mp3'
           : path;
       await _audioPlayer.play(AppAssets.audioSource(actualPath));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -83,10 +116,109 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   late Animation<double> _shakeAnim;
   late Animation<double> _bounceAnim;
 
+  void _runCountingSequence() {
+    if (!mounted) return;
+    setState(() {
+      _isCounting = true;
+      _countedIndex = -1;
+    });
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final roundData = _rounds[_currentRound];
+      final count = roundData['count'] as int;
+
+      // 1. Counting phase
+      for (int i = 0; i < count; i++) {
+        if (!mounted) return;
+        await Future.delayed(const Duration(milliseconds: 600));
+        if (!mounted) return;
+
+        setState(() {
+          _countedIndex = i;
+        });
+
+        // Play click / pop sound
+        await _audioPlayer.stop();
+        await _audioPlayer.play(AppAssets.audioSource('audio/wrong.mp3')); // click sound
+
+        // Move guide finger to point to this sweet
+        final RenderBox? box = _sweetKeys[i].currentContext?.findRenderObject() as RenderBox?;
+        if (box != null && mounted) {
+          final pos = box.localToGlobal(Offset.zero);
+          final size = box.size;
+          final center = pos + Offset(size.width / 2, size.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startX = (center.dx / screenSize.width) * 2 - 1;
+          final startY = (center.dy / screenSize.height) * 2 - 1;
+          final align = Alignment(startX, startY);
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.tap,
+            start: align,
+            end: align,
+            targets: [align],
+          );
+        }
+      }
+
+      // 2. Options phase
+      await Future.delayed(const Duration(milliseconds: 800));
+      if (!mounted) return;
+
+      setState(() {
+        _isCounting = false;
+      });
+
+      // Show guide hand pointing/tapping the correct option
+      final correctCount = roundData['count'] as int;
+      final RenderBox? optionBox = _optionKeys[correctCount]?.currentContext?.findRenderObject() as RenderBox?;
+      if (optionBox != null && mounted) {
+        final pos = optionBox.localToGlobal(Offset.zero);
+        final size = optionBox.size;
+        final center = pos + Offset(size.width / 2, size.height / 2);
+
+        final mediaQuery = MediaQuery.of(context);
+        final screenSize = mediaQuery.size;
+
+        final startX = (center.dx / screenSize.width) * 2 - 1;
+        final startY = (center.dy / screenSize.height) * 2 - 1;
+        final align = Alignment(startX, startY);
+
+        showAvuruduTeacherGuide(
+          context,
+          action: AvuruduGuideAction.tap,
+          start: align,
+          end: align,
+          targets: [align],
+        );
+      } else {
+        // Fallback options alignment
+        const fallbackAlignMap = {
+          2: Alignment(-0.42, 0.68),
+          3: Alignment(0.0, 0.68),
+          4: Alignment(0.42, 0.68),
+        };
+        final fallbackAlign = fallbackAlignMap[correctCount] ?? Alignment.center;
+        showAvuruduTeacherGuide(
+          context,
+          start: fallbackAlign,
+          end: fallbackAlign,
+          targets: [fallbackAlign],
+        );
+      }
+    });
+  }
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _runCountingSequence();
       _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
     });
 
@@ -128,7 +260,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   }
 
   void _onOptionTap(int option) {
-    if (_roundSuccess || _isCompleted) return;
+    if (_isCounting || _roundSuccess || _isCompleted) return;
 
     final roundData = _rounds[_currentRound];
     final correctCount = roundData['count'] as int;
@@ -150,6 +282,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
               _currentRound++;
               _roundSuccess = false;
             });
+            _runCountingSequence();
           }
         });
       } else {
@@ -163,15 +296,19 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
             _successCtrl.forward();
 
             // Automatically navigate to Stage 2 UI (Completion Screen)
-            Navigator.pushReplacement(
-              context,
-              MaterialPageRoute(
-                builder: (_) => AvuruduCompletionScreen(
-                  completedActivity: widget.activity,
-                  module: widget.module,
-                ),
-              ),
-            );
+            Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
           }
         });
       }
@@ -210,8 +347,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
           'sweets_done', '🎉 නියමයි! රස කැවිලි ඔක්කොම හරි!');
     }
     if (_roundSuccess) {
-      return ThemeLocalizer.translate(
-          'sweets_next', '🌟 නියමයි! ඊළඟ එක බලමු!');
+      return ThemeLocalizer.translate('sweets_next', '🌟 නියමයි! ඊළඟ එක බලමු!');
     }
 
     final roundData = _rounds[_currentRound];
@@ -244,6 +380,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
               if (_isCompleted) {
                 _playAudio('audio/themes/avurudu_sweets_completed.mp3');
               } else {
+                _runCountingSequence();
                 _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
               }
             },
@@ -377,20 +514,90 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                       crossAxisAlignment:
                                           WrapCrossAlignment.center,
                                       children: List.generate(count, (idx) {
+                                        final isCounted = _countedIndex >= idx;
+                                        final isActive = _countedIndex == idx;
+
                                         return AnimatedBuilder(
+                                          key: _sweetKeys[idx],
                                           animation: _bounceAnim,
                                           builder: (context, child) {
                                             return Transform.rotate(
                                               angle: idx * 0.2 +
                                                   (_bounceAnim.value * 0.05),
-                                              child: child,
+                                              child: Transform.scale(
+                                                scale: isActive ? 1.15 : 1.0,
+                                                child: child,
+                                              ),
                                             );
                                           },
-                                          child: Image(image: AppAssets.image(
-                                            imagePath),
-                                            width: 75,
-                                            height: 75,
-                                            fit: BoxFit.contain,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              shape: BoxShape.circle,
+                                              border: Border.all(
+                                                color: isActive
+                                                    ? Colors.amber.shade600
+                                                    : isCounted
+                                                        ? Colors.green.shade400
+                                                        : Colors.transparent,
+                                                width: 4.0,
+                                              ),
+                                              boxShadow: isActive
+                                                  ? [
+                                                      BoxShadow(
+                                                        color: Colors.amber.shade400
+                                                            .withValues(alpha: 0.8),
+                                                        blurRadius: 15,
+                                                        spreadRadius: 4,
+                                                      )
+                                                    ]
+                                                  : isCounted
+                                                      ? [
+                                                          BoxShadow(
+                                                            color: Colors.green.shade300
+                                                                .withValues(alpha: 0.5),
+                                                            blurRadius: 10,
+                                                          )
+                                                        ]
+                                                      : [],
+                                            ),
+                                            child: Stack(
+                                              clipBehavior: Clip.none,
+                                              children: [
+                                                Image(
+                                                  image: AppAssets.image(imagePath),
+                                                  width: 75,
+                                                  height: 75,
+                                                  fit: BoxFit.contain,
+                                                ),
+                                                if (isCounted)
+                                                  Positioned(
+                                                    right: -6,
+                                                    top: -6,
+                                                    child: Container(
+                                                      padding: const EdgeInsets.all(6),
+                                                      decoration: BoxDecoration(
+                                                        color: isActive
+                                                            ? Colors.amber.shade700
+                                                            : Colors.green.shade600,
+                                                        shape: BoxShape.circle,
+                                                        border: Border.all(
+                                                          color: Colors.white,
+                                                          width: 1.5,
+                                                        ),
+                                                      ),
+                                                      child: Text(
+                                                        '${idx + 1}',
+                                                        style: const TextStyle(
+                                                          color: Colors.white,
+                                                          fontSize: 12,
+                                                          fontWeight: FontWeight.bold,
+                                                          height: 1.0,
+                                                        ),
+                                                      ),
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
                                           ),
                                         );
                                       }),
@@ -406,88 +613,93 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                 ),
 
                 // ── Mascot Speech Bubble ──────────────────────────────
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _brainAnim.value), child: child),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
                     builder: (_, child) => Transform.translate(
-                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                        child: child),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.5),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.pink.shade100, width: 1.5),
-                        ),
+                        offset: Offset(0, _brainAnim.value), child: child),
+                    child: AnimatedBuilder(
+                      animation: _shakeAnim,
+                      builder: (_, child) => Transform.translate(
+                          offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                          child: child),
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (_isCompleted) {
-                                _playAudio('audio/themes/avurudu_sweets_completed.mp3');
-                              } else {
-                                _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
-                              }
-                            },
-                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40))),
+                            horizontal: 14, vertical: 6),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.5),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.pink.shade100, width: 1.5),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _showError
-                                    ? const Color(0xFFFFEBEE)
-                                    : _roundSuccess || _isCompleted
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(4),
-                                  topRight: Radius.circular(16),
-                                  bottomRight: Radius.circular(16),
-                                  bottomLeft: Radius.circular(16),
-                                ),
-                                border: Border.all(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (_isCompleted) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_sweets_completed.mp3');
+                                } else {
+                                  _playAudio(
+                                      'audio/themes/avurudu_sweets_prompt.mp3');
+                                }
+                              },
+                              child: Image(
+                                  image: AppAssets.image(
+                                      'assets/images/items_and_objects/fairy_guide.png'),
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40))),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
                                   color: _showError
-                                      ? Colors.red.shade200
+                                      ? const Color(0xFFFFEBEE)
                                       : _roundSuccess || _isCompleted
-                                          ? Colors.green.shade300
-                                          : Colors.pink.shade200,
-                                  width: 1.5,
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: _showError
+                                        ? Colors.red.shade200
+                                        : _roundSuccess || _isCompleted
+                                            ? Colors.green.shade300
+                                            : Colors.pink.shade200,
+                                    width: 1.5,
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-_speechText,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showError
-                                      ? Colors.red[800]
-                                      : _roundSuccess || _isCompleted
-                                          ? Colors.green[800]
-                                          : const Color(0xFF880E4F),
-                                  height: 1.4,
+                                child: Text(
+                                  _speechText,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _showError
+                                        ? Colors.red[800]
+                                        : _roundSuccess || _isCompleted
+                                            ? Colors.green[800]
+                                            : const Color(0xFF880E4F),
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ]),
+                          ]),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Number Buttons (Choices) ───────────────────────────
                 Expanded(
@@ -513,12 +725,17 @@ _speechText,
                                   ),
                                   icon:
                                       const Icon(Icons.star_rounded, size: 24),
-                                  label: Text(
-                                      ThemeLocalizer.translate(
-                                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                      style: const TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold)),
+                                  label:
+                                      AvuruduTeacherGuideConfig.showActivityText
+                                          ? Text(
+                                              ThemeLocalizer.translate(
+                                                  'great_next',
+                                                  'නියමයි! ඊළඟට යමු 🎉'),
+                                              style: const TextStyle(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.bold),
+                                            )
+                                          : const SizedBox.shrink(),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.amber[500],
                                     foregroundColor: const Color(0xFF880E4F),
@@ -542,6 +759,7 @@ _speechText,
                                 return GestureDetector(
                                   onTap: () => _onOptionTap(option),
                                   child: AnimatedContainer(
+                                    key: _optionKeys[option],
                                     duration: const Duration(milliseconds: 200),
                                     width: size.width * 0.20,
                                     height: 105,
@@ -586,6 +804,9 @@ _speechText,
                 ),
               ],
             ),
+          ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),

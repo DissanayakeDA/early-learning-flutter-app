@@ -134,15 +134,15 @@
   },
   "chatVisibleTo": "පෙනෙන්නේ: ",
   "chatPinnedMessage": "පින් කළ පණිවිඩය",
-  "chatQuietHoursTitle": "නිවාඩු කාලය (Quiet Hours)",
+  "chatQuietHoursTitle": "විවේක කාලය (Quiet Hours)",
   "chatQuietHoursSubtitle": "රාත්‍රී කාලයේදී මාපිය දැනුම්දීම් නිහඬ කරන්න",
-  "chatQuietHoursEnable": "නිවාඩු කාලය සක්‍රීය කරන්න",
+  "chatQuietHoursEnable": "විවේක කාලය සක්‍රීය කරන්න",
   "chatQuietHoursEnableDesc": "මාපියන්ට ස්වයංක්‍රීය පිළිතුරු යවා ඇඟවීම් නිහඬ කරන්න",
   "chatQuietHoursStart": "ආරම්භය",
   "chatQuietHoursEnd": "අවසානය",
   "chatQuietHoursSave": "සුරකින්න",
   "chatQuietHoursSaving": "සුරකිමින්...",
-  "chatQuietHoursSaved": "නිවාඩු කාලය සුරකින ලදී!",
+  "chatQuietHoursSaved": "විවේක කාලය සුරකින ලදී!",
   "chatQuietHoursFailedSave": "සුරැකීම අසාර්ථකයි: {error}",
   "@chatQuietHoursFailedSave": {
     "placeholders": {
@@ -151,7 +151,7 @@
   },
   "chatQuietHoursCustomAutoReply": "ස්වයංක්‍රීය පිළිතුරු පණිවිඩය",
   "chatQuietHoursCustomAutoReplyHint": "උදා: මම දැනට නොබැඳිව සිටිමි. හෙට උදෑසන ඔබට පිළිතුරු දෙන්නෙමි.",
-  "chatQuietHoursTeacherInQh": "{teacherName} නිවාඩු කාලයක පසුවේ",
+  "chatQuietHoursTeacherInQh": "{teacherName} විවේක කාලයක පසුවේ",
   "@chatQuietHoursTeacherInQh": {
     "placeholders": {
       "teacherName": { "type": "String" }
@@ -164,7 +164,7 @@
   "chatVoiceRecording": "පටිගත කිරීම...",
   "chatVoiceSlideToCancel": "අවලංගු කිරීමට ඇදගෙන යන්න",
   "chatSettingsTranslation": "පරිවර්තන සැකසුම්",
-  "chatSettingsQuietHours": "නිවාඩු කාලය",
+  "chatSettingsQuietHours": "විවේක කාලය",
   "chatSettingsMarkAllRead": "සියල්ල කියවූ ලෙස සලකුණු කරන්න",
   "chatSettingsClearCache": "චැට් දත්ත පිරිසිදු කරන්න",
   "chatSettingsNotifications": "දැනුම්දීම් සැකසුම්",

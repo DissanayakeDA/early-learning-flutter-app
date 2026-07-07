@@ -62,20 +62,11 @@ class ThemeLocalizer {
       'prep_dirt': 'Dirt 🍂',
       'prep_speech_clean_done': '🧹 Great! The hall is all swept!',
       'prep_speech_clean': '🧹 Let\'s sweep up the toffee wrappers, tissues, and cobwebs!',
-      'prep_speech_room_step1': '🪑 Let\'s arrange the hall nicely! First, place the chair on the left next to the table!',
-      'prep_speech_room_step2': '🪑 Now place the chair on the right next to the table!',
-      'prep_speech_room_step3': '🏺 Next, place the flower vase in the middle of the table!',
-      'prep_speech_room_step4': '🌸 Finally, put the flowers in the vase!',
-      'prep_speech_room_done': '🎨 Great! The hall is all set up!',
       'prep_speech_paint_roof': '🎨 Let\'s paint the roof. Look at the Erabadu flowers near the roof and pick the red color for the roof!',
       'prep_speech_paint_walls': '🎨 Now let\'s paint the walls. Pick the yellow color for the walls!',
       'prep_speech_paint_door': '🎨 Now let\'s paint the door. Pick the orange color for the door!',
       'prep_speech_paint_window': '🎨 Finally, let\'s paint the window. Pick the green color for the window!',
       'prep_speech_paint_done': '🏡 Wow! Now our home looks beautiful! 🏡✨',
-      'prep_label_left_chair': 'Left chair',
-      'prep_label_right_chair': 'Right chair',
-      'prep_label_vase': 'Flower vase',
-      'prep_label_flowers': 'Flowers',
 
       // 3. Moon Game
       'moon_prompt': 'Find the new moon, stars, and clouds in the sky!',
@@ -312,20 +303,11 @@ class ThemeLocalizer {
       'prep_dirt': 'குப்பை 🍂',
       'prep_speech_clean_done': '🧹 அருமை! மண்டபம் முழுவதும் பெருக்கிவிட்டது!',
       'prep_speech_clean': '🧹 டோஃபி காகிதங்கள், டிஷ்யூ, சிலந்தி வலைகளைப் பெருக்குவோம்!',
-      'prep_speech_room_step1': '🪑 மண்டபத்தை அழகாக ஒழுங்கமைப்போம்! முதலில் இடதுபுறம் உள்ள நாற்காலியை மேசைக்கு அருகில் வைப்போம்!',
-      'prep_speech_room_step2': '🪑 இப்போது வலதுபுறம் உள்ள நாற்காலியை மேசைக்கு அருகில் வைப்போம்!',
-      'prep_speech_room_step3': '🏺 அடுத்து பூ ஜாடியை மேசையின் நடுவில் வைப்போம்!',
-      'prep_speech_room_step4': '🌸 கடைசியாக ஜாடியில் பூக்களை வைப்போம்!',
-      'prep_speech_room_done': '🎨 அருமை! மண்டபம் ஒழுங்காக அமைக்கப்பட்டது!',
-      'prep_speech_paint_roof': '🎨 கூரையை வர்ணம் தீட்டுவோம். கூரைக்கு அருகில் உள்ள எரபது பூக்களைப் பார்த்து கூரைக்கு சிவப்பு நிறத்தைத் தேர்ந்தெடுங்கள்!',
+      'prep_speech_paint_roof': '🎨 கூரையை வர்ணம் தீட்டுவோம். கூரைக்கு அருகில் உள்ள எරபது பூக்களைப் பார்த்து கூரைக்கு சிவப்பு நிறத்தைத் தேர்ந்தெடுங்கள்!',
       'prep_speech_paint_walls': '🎨 இப்போது சுவர்களை வர்ணம் தீட்டுவோம். சுவர்களுக்கு மஞ்சள் நிறத்தைத் தேர்ந்தெடுங்கள்!',
       'prep_speech_paint_door': '🎨 இப்போது கதவை வர்ணம் தீட்டுவோம். கதவுக்கு ஆரஞ்சு நிறத்தைத் தேர்ந்தெடுங்கள்!',
       'prep_speech_paint_window': '🎨 கடைசியாக ஜன்னலை வர்ணம் தீட்டுவோம். ஜன்னலுக்கு பச்சை நிறத்தைத் தேர்ந்தெடுங்கள்!',
       'prep_speech_paint_done': '🏡 வாவ்! இப்போது நமது வீடு அழகாக உள்ளது! 🏡✨',
-      'prep_label_left_chair': 'இடது நாற்காலி',
-      'prep_label_right_chair': 'வலது நாற்காலி',
-      'prep_label_vase': 'பூ ஜாடி',
-      'prep_label_flowers': 'பூக்கள்',
 
       // 3. Moon Game
       'moon_prompt': 'வானத்தில் உள்ள புதிய நிலவு, நட்சத்திரங்கள் மற்றும் மேகங்களை கண்டுபிடிப்போம்!',
@@ -537,6 +519,14 @@ class ThemeLocalizer {
         return translate('prep_prompt', 'අවුරුද්දට ගෙදර පිරිසිදු කරලා, මිදුලේ තියෙන මල් පෝච්චිත් ලස්සනට පාට කරමු!');
       case 'avurudu_prep_cleaning_done.mp3':
         return translate('prep_step2', 'දැන් පෝච්චි දෙක ලස්සන පාටවලින් පාට කරමු!');
+      case 'avurudu_prep_roof_painted.mp3':
+        return translate('prep_speech_paint_roof', '🎨 වහලය පාට කරමු. වහලය ළඟ තියෙන එරබදු මල් දිහා බලලා, වහලයට රතු පාට තෝරාගන්න!');
+      case 'avurudu_prep_walls_painted.mp3':
+        return translate('prep_speech_paint_door', '🎨 දැන් බිත්ති පාට කරමු. බිත්තිවලට කහ පාට තෝරාගන්න!');
+      case 'avurudu_prep_door_painted.mp3':
+        return translate('prep_speech_paint_walls', '🎨 දැන් දොර පාට කරමු. දොරට තැඹිලි පාට තෝරාගන්න!');
+      case 'avurudu_prep_window_prompt.mp3':
+        return translate('prep_speech_paint_window', '🎨 අවසාන වශයෙන් ජනේලය පාට කරමු. ජනේලයට කොළ පාට තෝරාගන්න!');
       case 'avurudu_prep_completed.mp3':
         return translate('prep_completed', 'හරිම ලස්සනයි! පිරිසිදු කිරීම් සහ පෝච්චි පාට කිරීම් ඔක්කොම ඉවරයි!');
       case 'avurudu_moon_prompt.mp3':

@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
@@ -43,6 +44,23 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(0.0, 0.70),
+        end: const Alignment(0.0, -0.12),
+        targets: const [
+          Alignment(-0.45, 0.70),
+          Alignment(0.0, 0.70),
+          Alignment(0.45, 0.70),
+          Alignment(-0.45, -0.12),
+          Alignment(0.0, -0.12),
+          Alignment(0.45, -0.12),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_size_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -189,7 +207,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_size_completed.mp3');

@@ -33,6 +33,19 @@ class ChatTheme {
 class ChatThemes {
   static const List<ChatTheme> availableThemes = [
     ChatTheme(
+      id: 'plain_white',
+      name: 'Plain White',
+      appBarColor: Color(0xFFFAF8F5), // Light cream/white to match the clean light style
+      backgroundColor: Color(0xFFF4EFE3), // Warm cream background
+      senderBubbleGradient: [Colors.white, Colors.white], // Plain white
+      receiverBubbleColor: Colors.white, // Plain white
+      textColor: Colors.black, // Black font
+      senderTextColor: Colors.black,
+      receiverTextColor: Colors.black,
+      previewEmoji: '📄',
+      quoteAccentColor: Color(0xFF7D6B58), // Warm muted taupe
+    ),
+    ChatTheme(
       id: 'classic_blue',
       name: 'Classic Blue',
       appBarColor: Color(0xFF1E293B), // Slate 800
@@ -102,7 +115,7 @@ class ChatThemes {
 
   static Future<ChatTheme> getThemeForRoom(String roomId) async {
     final prefs = await SharedPreferences.getInstance();
-    final themeId = prefs.getString('chat_theme_$roomId') ?? 'classic_blue';
+    final themeId = prefs.getString('chat_theme_$roomId') ?? 'plain_white';
     return availableThemes.firstWhere(
       (t) => t.id == themeId,
       orElse: () => availableThemes.first,
@@ -127,6 +140,11 @@ class DoodleBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = ChatThemes.availableThemes.firstWhere(
+      (t) => t.id == themeId,
+      orElse: () => ChatThemes.availableThemes.first,
+    );
+
     final String assetPath;
 
     switch (themeId) {
@@ -148,29 +166,50 @@ class DoodleBackground extends StatelessWidget {
       case 'sunset_rose':
         assetPath = 'assets/images/background/theme_cute_animals.png';
         break;
+      case 'plain_white':
+        assetPath = 'assets/images/background/theme_cute_animals.png';
+        break;
       default:
         assetPath = 'assets/images/background/theme_space_wars.png';
     }
 
-    final theme = ChatThemes.availableThemes.firstWhere(
-      (t) => t.id == themeId,
-      orElse: () => ChatThemes.availableThemes.first,
-    );
+    final isPlainWhite = themeId == 'plain_white';
+    final opacity = isPlainWhite ? 0.3 : 0.12;
+
+    debugPrint('DoodleBackground build: themeId = $themeId, isPlainWhite = $isPlainWhite, opacity = $opacity, assetPath = $assetPath');
 
     return Container(
       color: theme.backgroundColor,
       child: Stack(
         children: [
           Positioned.fill(
-            child: Image(image: AppAssets.image(
-              assetPath),
-              fit: BoxFit.cover,
+            child: Opacity(
+              opacity: opacity,
+              child: isPlainWhite
+                  ? ColorFiltered(
+                      colorFilter: const ColorFilter.matrix(<double>[
+                        0, 0, 0, 0, 255.0,
+                        0, 0, 0, 0, 255.0,
+                        0, 0, 0, 0, 255.0,
+                        4.0, 4.0, 4.0, 0, 0,
+                      ]),
+                      child: Image(
+                        image: AppAssets.image(assetPath),
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Image(
+                      image: AppAssets.image(assetPath),
+                      fit: BoxFit.cover,
+                    ),
             ),
           ),
           // Subtle overlay to ensure chat bubble text readability
           Positioned.fill(
             child: Container(
-              color: Colors.black.withValues(alpha: 0.15),
+              color: isPlainWhite
+                  ? Colors.white.withValues(alpha: 0.02)
+                  : Colors.black.withValues(alpha: 0.15),
             ),
           ),
           child,
