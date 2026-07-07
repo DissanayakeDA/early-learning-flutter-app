@@ -75,6 +75,9 @@ class BigSmallSortScene extends StatefulWidget {
 
 class _BigSmallSortSceneState extends State<BigSmallSortScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
   final GlobalKey _firstItemKey = GlobalKey();
@@ -91,12 +94,13 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
 
   bool _completed = false;
   bool _celebrating = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = SortingAttempt(
       activityId: 'NUM_BIG_SMALL_001',
@@ -132,21 +136,26 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     });
   }
 
-  void _onNextPressed() {
+  void _onNextPressed() async {
     if (_celebrating) return;
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
-      setState(() {
-        _celebrating = false;
-        _showNextArrow = true;
-      });
+      if (mounted) setState(() => _celebrating = false);
     });
+
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -158,6 +167,8 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _sortedIds.clear();
@@ -166,7 +177,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
       _smallBasket.clear();
       _completed = false;
       _celebrating = false;
-      _showNextArrow = false;
+      
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _subtitle = _kInstructionText.current;
@@ -182,6 +193,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     _celebrationCtrl.dispose();
@@ -238,7 +250,29 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg5.svg',
@@ -246,7 +280,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   // Proportional heights so portrait AND landscape both fit exactly
@@ -260,7 +294,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 4),
-                      MathHeaderBar(
+                      MathHeaderBar(isDisabled: voiceActive, 
                         title: _kHeaderText.current,
                         accentColor: _kThemeColor,
                       ),
@@ -280,15 +314,15 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
                   );
                 },
               ),
-            ),
+            )),
             if (!_completed)
               DragPathHint(
                 fromKey: _firstItemKey,
                 toKey: _bigBasketKey,
-                visible: _attempt.correctDrops == 0,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _attempt.correctDrops == 0,
               ),
             if (_celebrating) _buildSuccessOverlay(),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            
           ],
         ),
       ),

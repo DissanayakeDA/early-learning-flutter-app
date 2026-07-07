@@ -76,16 +76,20 @@ class ShapeHuntScene extends StatefulWidget {
 }
 
 class _ShapeHuntSceneState extends State<ShapeHuntScene> {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final Set<String> _selected = {};
   late final ShapeHuntAttempt _attempt;
 
   bool _completed = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = ShapeHuntAttempt(
       activityId: 'NUM_45_SHAPE_HUNT_001',
@@ -99,6 +103,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     super.dispose();
   }
 
@@ -131,14 +136,11 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
   }
 
   void _showRewardPopup() {
-    Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
-      setState(() => _showNextArrow = true);
-    });
+    _autoShowCompletion();
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -153,11 +155,13 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _selected.clear();
       _completed = false;
-      _showNextArrow = false;
+      
       _attempt.attempts = 0;
       _attempt.correctTaps = 0;
       _attempt.wrongTaps = 0;
@@ -169,7 +173,29 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg1.svg',
@@ -177,7 +203,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final double mascotH =
@@ -186,7 +212,7 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 4),
-                      MathHeaderBar(
+                      MathHeaderBar(isDisabled: voiceActive, 
                         title: _kHeaderTitle.current,
                         accentColor: _kThemeColor,
                       ),
@@ -249,8 +275,8 @@ class _ShapeHuntSceneState extends State<ShapeHuntScene> {
                   );
                 },
               ),
-            ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            )),
+            
           ],
         ),
       ),

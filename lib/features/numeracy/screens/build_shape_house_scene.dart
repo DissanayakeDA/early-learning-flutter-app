@@ -112,9 +112,12 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
 
   bool _completed = false;
   bool _celebrating = false;
-  bool _showNextArrow = false;
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
+
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+  bool get _voiceActive => !_introVoiceEnded || MathDub.isQuizSpeaking.value;
 
   @override
   void initState() {
@@ -139,10 +142,21 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     Future.delayed(const Duration(milliseconds: 250), () {
       if (mounted) _entranceCtrl.forward();
     });
     _playIntroThenQuiz();
+  }
+
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
   }
 
   void _playIntroThenQuiz() {
@@ -153,6 +167,7 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     _celebrationCtrl.dispose();
@@ -213,15 +228,17 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
-              child: _portraitLayout(),
+            IgnorePointer(
+              ignoring: _voiceActive,
+              child: SafeArea(
+                child: _portraitLayout(),
+              ),
             ),
             if (_celebrating) _buildSuccessOverlay(),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
             DragPathHint(
               fromKey: _firstPieceKey,
               toKey: _firstTargetKey,
-              visible: _placed.isEmpty,
+              visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _placed.isEmpty,
             ),
           ],
         ),
@@ -252,7 +269,11 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 4),
-            MathHeaderBar(title: _kHeaderText.current, accentColor: _kThemeColor),
+            MathHeaderBar(
+              title: _kHeaderText.current,
+              accentColor: _kThemeColor,
+              isDisabled: _voiceActive,
+            ),
             const SizedBox(height: 8),
             const SizedBox(height: vPad),
             SizedBox(
@@ -502,22 +523,26 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
           );
   }
 
-  void _onComplete() {
+  void _onComplete() async {
     if (!_celebrating) {
       setState(() => _celebrating = true);
       _celebrationCtrl.forward(from: 0);
     }
     Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
-      setState(() {
-        _celebrating = false;
-        _showNextArrow = true;
-      });
+      if (mounted) setState(() => _celebrating = false);
     });
+
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -535,7 +560,8 @@ class _BuildShapeHouseSceneState extends State<BuildShapeHouseScene>
       _hoveringZone = null;
       _completed = false;
       _celebrating = false;
-      _showNextArrow = false;
+      _introVoiceEnded = false;
+      _voiceStarted = false;
       _attempt.shapesPlaced = 0;
       _attempt.wrongDrops = 0;
       _subtitle = _kInstructionText.current;
