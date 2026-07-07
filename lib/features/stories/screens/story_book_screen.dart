@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:audioplayers/audioplayers.dart' show AudioPlayer, DeviceFileSource;
 import 'package:flutter/material.dart';
@@ -43,14 +44,20 @@ class StoryBookScreen extends StatefulWidget {
 
 class _StoryBookScreenState extends State<StoryBookScreen>
     with SingleTickerProviderStateMixin {
-  /// Persists whether the child has already seen the "tap to go forward"
-  /// hand hint, so it only ever appears once across all stories.
-  static const _nextTapHintSeenKey = 'story_book.next_tap_hint_seen';
+  /// Persists how many times the child has successfully used the "next"
+  /// button/tap-zone across all stories. Below [_nextTapLearnThreshold] the
+  /// ghost-hand hint keeps reappearing on every page as the enabled "next"
+  /// button appears, teaching the gesture until it's clearly learned.
+  static const _nextTapLearnedCountKey = 'story_book.next_tap_learned_count';
+  static const _nextTapLearnThreshold = 3;
 
   int _currentPage = 0;
   bool _goingForward = true;
   bool _audioPlaying = false;
   bool _audioFinished = false;
+  /// Mirrors [_audioFinished] but for full-bleed video pages: true once the
+  /// clip on the current page has played through to the end at least once.
+  bool _videoFinished = false;
   Timer? _audioTimer;
   final AudioPlaybackService _audioService = AudioPlaybackService();
   StreamSubscription<void>? _audioCompleteSub;
@@ -59,9 +66,12 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   /// Drives the "next" button pulse and the tap-hint ripple.
   late final AnimationController _pulseController;
 
-  /// Shown once, on first launch, to teach the child how to advance pages.
+  /// Shown next to the "next" button/tap-zone, each time it becomes enabled
+  /// on a page, while the child hasn't yet learned the gesture.
   bool _showTapHint = false;
   Timer? _tapHintTimer;
+  int _nextTapLearnedCount = 0;
+  bool _nextHintReady = false;
 
   /// Voice memos the child records on the vocabulary word-card pages, keyed
   /// by word index. These live only on-device for the duration of this
@@ -76,11 +86,11 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   @override
   void initState() {
     super.initState();
-    // Every page spread already adapts its layout to portrait/landscape (see
-    // _buildBookSpread/_VocabWordSpread), so let the child freely rotate the
-    // device while reading instead of fighting the portrait lock set by the
-    // screens before this one (library list, home, etc.).
-    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
+    // Stories are landscape-only — Home already flips to landscape before
+    // opening the library, keep that lock through the actual reading view too.
+    SystemChrome.setPreferredOrientations(
+      [DeviceOrientation.landscapeLeft, DeviceOrientation.landscapeRight],
+    );
     _pulseController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1100),
@@ -92,20 +102,74 @@ class _StoryBookScreenState extends State<StoryBookScreen>
           _audioPlaying = false;
           _audioFinished = true;
         });
+        // Narration finishing is exactly when "next" becomes enabled on a
+        // story page — that's the moment to teach the gesture, if needed.
+        _maybeShowTapHint();
       }
     });
+    _loadNextTapLearnedCount();
+    // The cover/title page is shown first without going through _goToPage
+    // (which is what normally schedules narration on arrival), so kick off
+    // the title voice-over explicitly once the first frame has the locale
+    // available via context.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _currentPage == 0) _startAudio();
+      _maybeShowTapHint();
+    });
+  }
+
+  Future<void> _loadNextTapLearnedCount() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    _nextTapLearnedCount = prefs.getInt(_nextTapLearnedCountKey) ?? 0;
+    _nextHintReady = true;
     _maybeShowTapHint();
   }
 
-  Future<void> _maybeShowTapHint() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(_nextTapHintSeenKey) ?? false) return;
-    await prefs.setBool(_nextTapHintSeenKey, true);
-    if (!mounted) return;
+  /// Full-bleed "watch then continue" video pages — advancing is gated on
+  /// having played the clip through to the end at least once, the same way
+  /// narrated story pages gate on [_audioFinished].
+  static const _videoGatedTypes = {
+    _PageType.vocabularyVideo,
+    _PageType.vocabIntroVideo,
+    _PageType.recordInstructions,
+    _PageType.questionIntroVideo,
+  };
+
+  /// True when tapping the right zone / "next" button will actually turn the
+  /// page for [page] right now, given the current audio/video state.
+  bool _canAdvanceOn(_BookPage page, {required bool isLast}) {
+    if (isLast) return false;
+    if (page.type == _PageType.story && _hasAudioOrTts && !_audioFinished) {
+      return false;
+    }
+    if (_videoGatedTypes.contains(page.type) && !_videoFinished) return false;
+    return true;
+  }
+
+  /// Shows the ghost-hand hint next to the "next" button/tap-zone whenever
+  /// it's actually enabled on the current page — on every story page, not
+  /// just once — until the child has used it [_nextTapLearnThreshold] times.
+  void _maybeShowTapHint() {
+    if (!_nextHintReady || !mounted || _pagesCache == null) return;
+    if (_nextTapLearnedCount >= _nextTapLearnThreshold) return;
+    if (_showTapHint) return;
+    final page = _pages[_currentPage];
+    final isLast = _currentPage == _pages.length - 1;
+    final canAdvance = _canAdvanceOn(page, isLast: isLast);
+    if (!canAdvance) return;
     setState(() => _showTapHint = true);
+    _tapHintTimer?.cancel();
     _tapHintTimer = Timer(const Duration(seconds: 6), () {
       if (mounted) setState(() => _showTapHint = false);
     });
+  }
+
+  Future<void> _recordNextTapLearned() async {
+    if (_nextTapLearnedCount >= _nextTapLearnThreshold) return;
+    _nextTapLearnedCount++;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(_nextTapLearnedCountKey, _nextTapLearnedCount);
   }
 
   void _dismissTapHint() {
@@ -191,6 +255,12 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   /// read-along timer for the current page, if it has narration.
   ({String? audioPath, int textLength})? _narrationForCurrentPage() {
     final page = _pages[_currentPage];
+    if (page.type == _PageType.cover) {
+      return (
+        audioPath: _localizedAudioPath(widget.story.titleAudioPath),
+        textLength: widget.story.title.of(context).length,
+      );
+    }
     if (page.type == _PageType.story) {
       final sp = widget.story.scriptPages[page.index];
       return (
@@ -303,6 +373,13 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     }
   }
 
+  /// Marks the current page's video as watched, letting "next" become
+  /// enabled. Safe to call more than once (e.g. a language fallback with no
+  /// actual video calling it immediately) — a no-op once already true.
+  void _onVideoEnd() {
+    if (mounted && !_videoFinished) setState(() => _videoFinished = true);
+  }
+
   void _startAudio() {
     if (_audioPlaying) {
       _audioTimer?.cancel();
@@ -398,6 +475,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       _currentPage = index;
       _audioPlaying = false;
       _audioFinished = false;
+      _videoFinished = false;
       _voiceoverStarted = false;
     });
     // Auto-play audio when landing on pages with localized narration. The
@@ -427,6 +505,11 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       );
       _clearWordRecordings();
     }
+    // Pages without narration gating (e.g. vocab words, questions) can
+    // advance immediately — check right away whether to teach the gesture
+    // on this new page too. Narrated story pages are handled separately,
+    // once their narration actually finishes (see _audioCompleteSub).
+    _maybeShowTapHint();
   }
 
   bool get _hasAudioOrTts {
@@ -445,7 +528,10 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       if (!_audioPlaying) _startAudio();
       return;
     }
-    if (_currentPage < _pages.length - 1) _goToPage(_currentPage + 1);
+    if (_currentPage < _pages.length - 1) {
+      _recordNextTapLearned();
+      _goToPage(_currentPage + 1);
+    }
   }
 
   void _handleTapLeft() {
@@ -460,24 +546,11 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         _buildPages(Localizations.localeOf(context).languageCode);
 
     final page = _pages[_currentPage];
-    final isStory = page.type == _PageType.story;
-    final hasNarration = _hasAudioOrTts;
     final isLast = _currentPage == _pages.length - 1;
     // True when tapping the right zone will actually turn the page (as
-    // opposed to just starting narration audio first).
-    final canAdvance =
-        !isLast && !(isStory && hasNarration && !_audioFinished);
-    // Full-bleed video pages hide the middle of the screen behind the clip,
-    // so the "next" hint is dropped to the bottom edge instead of dead
-    // centre, where it would sit on top of the video.
-    final langCode = Localizations.localeOf(context).languageCode;
-    final isVideoPage = page.type == _PageType.vocabularyVideo ||
-        page.type == _PageType.vocabIntroVideo ||
-        page.type == _PageType.recordInstructions ||
-        page.type == _PageType.questionIntroVideo ||
-        page.type == _PageType.speakAfterMeVideo ||
-        // The speak-after-me title page is itself a video for en/ta.
-        (page.type == _PageType.speakAfterMe && langCode != 'si');
+    // opposed to just starting narration audio first, or a video/narration
+    // clip that hasn't finished playing yet).
+    final canAdvance = _canAdvanceOn(page, isLast: isLast);
     final safePadding = MediaQuery.paddingOf(context);
     final floatingTop = safePadding.top + 10;
     final floatingLeft = safePadding.left + 10;
@@ -649,9 +722,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                       opacity: isLast ? 0.0 : 1.0,
                       duration: const Duration(milliseconds: 200),
                       child: Align(
-                        alignment: isVideoPage
-                            ? const Alignment(0, 0.82)
-                            : Alignment.center,
+                        alignment: Alignment.center,
                         child: Transform.translate(
                           offset: const Offset(-24, 2),
                           child: AnimatedSwitcher(
@@ -711,11 +782,9 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                       child: AnimatedOpacity(
                         opacity: _showTapHint ? 1.0 : 0.0,
                         duration: const Duration(milliseconds: 300),
-                        child: Align(
-                          alignment: isVideoPage
-                              ? const Alignment(0, 0.82)
-                              : Alignment.center,
-                          child: const _TapHandHint(),
+                        child: const Align(
+                          alignment: Alignment.center,
+                          child: _TapHandHint(),
                         ),
                       ),
                     ),
@@ -837,6 +906,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     if (page.type == _PageType.vocabIntroVideo) {
       return _VocabIntroVideoSpread(
         langCode: Localizations.localeOf(context).languageCode,
+        onVideoEnd: _onVideoEnd,
       );
     }
 
@@ -845,11 +915,10 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       final isMuted = Localizations.localeOf(context).languageCode != 'si';
       return _StoryVideoSpread(
         videoPath: widget.story.vocabularyVideoPath!,
-        label: tr(context, 'නව වචන වීඩියෝව', ta: 'புதிய சொற்கள் வீடியோ', en: 'Vocabulary video'),
-        icon: Icons.local_florist_rounded,
         color: const Color(0xFF43A047),
         muted: isMuted,
         onPlayStateChanged: isMuted ? _onVideoPlayStateChanged : null,
+        onVideoEnd: _onVideoEnd,
       );
     }
 
@@ -861,7 +930,10 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         'ta': 'assets/videos/stories/record_instructions_tamil_landscape.mp4',
       };
       final langCode = Localizations.localeOf(context).languageCode;
-      return _SharedVideoPage(videoPath: videosByLang[langCode]!);
+      return _SharedVideoPage(
+        videoPath: videosByLang[langCode]!,
+        onVideoEnd: _onVideoEnd,
+      );
     }
 
     // Question intro video: shown before the question pages.
@@ -872,7 +944,10 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         'ta': 'assets/videos/stories/question_page_tamil_landscape.mp4',
       };
       final langCode = Localizations.localeOf(context).languageCode;
-      return _SharedVideoPage(videoPath: videosByLang[langCode]!);
+      return _SharedVideoPage(
+        videoPath: videosByLang[langCode]!,
+        onVideoEnd: _onVideoEnd,
+      );
     }
 
     // Speak-after-me intro/title page: English and Tamil now have their own
@@ -902,7 +977,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
       final isMuted = Localizations.localeOf(context).languageCode != 'si';
       return _SpeakAfterMeVideoSpread(
         videoPath: widget.story.speakAfterMeVideoPath!,
-        sentence: widget.story.speakAfterMe.of(context),
         muted: isMuted,
         onPlayStateChanged: isMuted ? _onVideoPlayStateChanged : null,
         storyId: widget.story.id,
@@ -977,10 +1051,12 @@ class _StoryBookScreenState extends State<StoryBookScreen>
     final story = widget.story;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final langCode = Localizations.localeOf(context).languageCode;
-    // Sinhala has no title voice-over — only English (always) and Tamil
-    // (title only) fall back to on-device TTS, so the listen control is
-    // hidden entirely for other languages instead of doing nothing.
-    final canSpeakTitle = langCode == 'en' || langCode == 'ta';
+    // English (always) and Tamil (title only) fall back to on-device TTS when
+    // no recorded voice-over exists; Sinhala has a real recorded title
+    // voice-over (story.titleAudioPath) instead of TTS.
+    final canSpeakTitle = langCode == 'en' ||
+        langCode == 'ta' ||
+        _localizedAudioPath(story.titleAudioPath) != null;
 
     return ColoredBox(
       color: Colors.black,
@@ -989,9 +1065,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         children: [
           // ── Full-screen cover illustration ─────────────────────
           story.coverImagePath != null
-              ? Image(
-                  image: AppAssets.image(story.coverImagePath!),
-                  fit: BoxFit.cover,
+              ? _FullBleedImage(
+                  imagePath: story.coverImagePath!,
                   errorBuilder: (_, __, ___) => _storyPlaceholder(),
                 )
               : _storyPlaceholder(),
@@ -1098,9 +1173,8 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         children: [
           // ── Full-width story illustration ──────────────────────
           sp.imagePath != null
-              ? Image(image: AppAssets.image(
-                  sp.imagePath!),
-                  fit: BoxFit.cover,
+              ? _FullBleedImage(
+                  imagePath: sp.imagePath!,
                   errorBuilder: (_, __, ___) => _storyPlaceholder(),
                 )
               : _storyPlaceholder(),
@@ -1323,6 +1397,7 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         return _QuestionPage(
           question: q.question.of(context),
           answer: q.answer?.of(context),
+          answerAudioPath: _localizedAudioPath(q.answerAudioPath),
           questionNumber: page.index + 1,
           total: widget.story.questions.length,
           audioPlaying: _audioPlaying,
@@ -1532,6 +1607,37 @@ class _BookPage {
 
 // ─── Shared decorative helpers ────────────────────────────────────────────────
 
+/// Fills the available space without ever cropping the source image: a
+/// blurred, dimmed copy of the same image covers the full area as a
+/// backdrop, and the untouched image sits on top at its natural (contained)
+/// size. Reads as full-screen with no lost edges and no flat black bars.
+class _FullBleedImage extends StatelessWidget {
+  const _FullBleedImage({required this.imagePath, this.errorBuilder});
+
+  final String imagePath;
+  final ImageErrorWidgetBuilder? errorBuilder;
+
+  @override
+  Widget build(BuildContext context) {
+    final image = AppAssets.image(imagePath);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        ImageFiltered(
+          imageFilter: ui.ImageFilter.blur(
+            sigmaX: 30,
+            sigmaY: 30,
+            tileMode: TileMode.decal,
+          ),
+          child: Image(image: image, fit: BoxFit.cover, errorBuilder: errorBuilder),
+        ),
+        Container(color: Colors.black.withValues(alpha: 0.30)),
+        Image(image: image, fit: BoxFit.contain, errorBuilder: errorBuilder),
+      ],
+    );
+  }
+}
+
 class _BgCircle extends StatelessWidget {
   const _BgCircle(this.size, this.color, this.opacity);
   final double size;
@@ -1565,9 +1671,8 @@ class _ImagePage extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           if (imagePath != null)
-            Image(image: AppAssets.image(
-              imagePath!),
-              fit: BoxFit.cover,
+            _FullBleedImage(
+              imagePath: imagePath!,
               errorBuilder: (_, __, ___) => _placeholder(),
             )
           else
@@ -2031,6 +2136,7 @@ class _VocabWordCard extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(
             width: double.infinity,
@@ -2086,47 +2192,17 @@ class _VocabWordCard extends StatelessWidget {
               ],
             ),
           ),
-          const Spacer(),
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(
-              word.word.of(context),
-              textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: Color(0xFF4E342E),
-                fontSize: 44,
-                fontWeight: FontWeight.w900,
-                height: 1.1,
+          Expanded(
+            child: Center(
+              child: _RecordWordButton(
+                key: ValueKey('record_${storyId}_$index'),
+                storyId: storyId,
+                wordIndex: index,
+                initialPath: recordingPath,
+                accent: accent,
+                onRecordingChanged: onRecordingChanged,
               ),
             ),
-          ),
-          if (word.meaning != null) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFF8E1),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFFFE0B2)),
-              ),
-              child: Text(
-                word.meaning!,
-                style: const TextStyle(
-                  color: Color(0xFF8D6E63),
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-          const Spacer(),
-          _RecordWordButton(
-            key: ValueKey('record_${storyId}_$index'),
-            storyId: storyId,
-            wordIndex: index,
-            initialPath: recordingPath,
-            accent: accent,
-            onRecordingChanged: onRecordingChanged,
           ),
         ],
       ),
@@ -2247,79 +2323,89 @@ class _RecordWordButtonState extends State<_RecordWordButton> {
   Widget build(BuildContext context) {
     return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GestureDetector(
-              onTap: _toggleRecord,
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
-                decoration: BoxDecoration(
-                  color: _recording ? const Color(0xFFE53935) : widget.accent,
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: (_recording ? const Color(0xFFE53935) : widget.accent)
-                          .withValues(alpha: 0.35),
-                      blurRadius: 14,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
+        // Row 1: speak (record) button.
+        GestureDetector(
+          onTap: _toggleRecord,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+            decoration: BoxDecoration(
+              color: _recording ? const Color(0xFFE53935) : widget.accent,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: [
+                BoxShadow(
+                  color: (_recording ? const Color(0xFFE53935) : widget.accent)
+                      .withValues(alpha: 0.35),
+                  blurRadius: 14,
+                  offset: const Offset(0, 6),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      _recording ? Icons.stop_rounded : Icons.mic_rounded,
-                      color: Colors.white,
-                      size: 30,
-                    ),
-                    const SizedBox(width: 10),
-                    Text(
-                      _recording
-                          ? tr(context, 'නවත්වන්න', ta: 'நிறுத்து', en: 'Stop')
-                          : tr(context, 'කියන්න', ta: 'சொல்லு', en: 'Say it'),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+              ],
             ),
-            const SizedBox(width: 14),
-            GestureDetector(
-              onTap: _path == null ? null : _togglePlay,
-              child: Opacity(
-                opacity: _path == null ? 0.35 : 1.0,
-                child: Container(
-                  width: 64,
-                  height: 64,
-                  decoration: BoxDecoration(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  _recording ? Icons.stop_rounded : Icons.mic_rounded,
+                  color: Colors.white,
+                  size: 30,
+                ),
+                const SizedBox(width: 10),
+                Text(
+                  _recording
+                      ? tr(context, 'නවත්වන්න', ta: 'நிறுத்து', en: 'Stop')
+                      : tr(context, 'කියමු', ta: 'சொல்லுவோம்', en: "Let's say it"),
+                  style: const TextStyle(
                     color: Colors.white,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: widget.accent, width: 3),
-                    boxShadow: [
-                      BoxShadow(
-                        color: widget.accent.withValues(alpha: 0.25),
-                        blurRadius: 12,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
+                    fontWeight: FontWeight.w800,
+                    fontSize: 18,
                   ),
-                  child: Icon(
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        // Row 2, below it: listen-back (play) button.
+        GestureDetector(
+          onTap: _path == null ? null : _togglePlay,
+          child: Opacity(
+            opacity: _path == null ? 0.35 : 1.0,
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: widget.accent, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: widget.accent.withValues(alpha: 0.25),
+                    blurRadius: 12,
+                    offset: const Offset(0, 5),
+                  ),
+                ],
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
                     _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
                     color: widget.accent,
-                    size: 34,
+                    size: 30,
                   ),
-                ),
+                  const SizedBox(width: 10),
+                  Text(
+                    tr(context, 'අහමු', ta: 'கேட்போம்', en: "Let's listen"),
+                    style: TextStyle(
+                      color: widget.accent,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 18,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
         if (_permissionDenied) ...[
           const SizedBox(height: 6),
@@ -2346,10 +2432,12 @@ class _QuestionPage extends StatefulWidget {
     required this.audioPlaying,
     required this.onPlay,
     this.answer,
+    this.answerAudioPath,
   });
 
   final String question;
   final String? answer;
+  final String? answerAudioPath;
   final int questionNumber;
   final int total;
   final bool audioPlaying;
@@ -2359,8 +2447,57 @@ class _QuestionPage extends StatefulWidget {
   State<_QuestionPage> createState() => _QuestionPageState();
 }
 
-class _QuestionPageState extends State<_QuestionPage> {
+class _QuestionPageState extends State<_QuestionPage>
+    with SingleTickerProviderStateMixin {
   bool _answered = false;
+  bool _answerAudioPlaying = false;
+
+  /// Own player for the "answer" clip - kept separate from the parent's
+  /// narration player/timer so answering never disturbs the question-audio
+  /// playback state (and vice versa).
+  final AudioPlayer _answerPlayer = AudioPlayer();
+  StreamSubscription<void>? _answerCompleteSub;
+
+  /// Drives the pulsing ring around the Answer button - active once the
+  /// question narration is done playing, inviting the child to tap it.
+  late final AnimationController _answerPulse;
+
+  @override
+  void initState() {
+    super.initState();
+    _answerPulse = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat();
+    _answerCompleteSub = _answerPlayer.onPlayerComplete.listen((_) {
+      if (mounted) setState(() => _answerAudioPlaying = false);
+    });
+  }
+
+  @override
+  void dispose() {
+    _answerPulse.dispose();
+    _answerCompleteSub?.cancel();
+    _answerPlayer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _revealAnswer() async {
+    setState(() => _answered = true);
+    await _playAnswerAudio();
+  }
+
+  Future<void> _playAnswerAudio() async {
+    final path = widget.answerAudioPath;
+    if (path == null || path.isEmpty) return;
+    try {
+      await _answerPlayer.stop();
+      setState(() => _answerAudioPlaying = true);
+      await _answerPlayer.play(AppAssets.audioSource(path));
+    } catch (_) {
+      if (mounted) setState(() => _answerAudioPlaying = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -2446,21 +2583,49 @@ class _QuestionPageState extends State<_QuestionPage> {
 
           const SizedBox(height: 16),
 
-          // ── Answer button / revealed answer ───────────────────────
+          // ── Answer button / revealed answer ───────────────────
+          // Pulses once the question narration finishes playing, inviting
+          // the child to tap it and hear the recorded answer.
           if (!_answered)
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFE65100),
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                ),
-                onPressed: () => setState(() => _answered = true),
-                icon: const Icon(Icons.lightbulb_rounded),
-                label: Text(
-                  tr(context, 'පිළිතුර', ta: 'பதில்', en: 'Answer'),
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w800),
+            AnimatedBuilder(
+              animation: _answerPulse,
+              builder: (context, child) {
+                final pulseActive = !widget.audioPlaying;
+                final t = pulseActive ? _answerPulse.value : 0.0;
+                return Transform.scale(
+                  scale: 1.0 + (pulseActive ? 0.04 : 0.0) * (1 - (t - 0.5).abs() * 2),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: pulseActive
+                          ? [
+                              BoxShadow(
+                                color: const Color(0xFFE65100)
+                                    .withValues(alpha: (1 - t) * 0.5),
+                                blurRadius: 14 + 10 * t,
+                                spreadRadius: 2 + 4 * t,
+                              ),
+                            ]
+                          : null,
+                    ),
+                    child: child,
+                  ),
+                );
+              },
+              child: SizedBox(
+                width: double.infinity,
+                child: FilledButton.icon(
+                  style: FilledButton.styleFrom(
+                    backgroundColor: const Color(0xFFE65100),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                  ),
+                  onPressed: _revealAnswer,
+                  icon: const Icon(Icons.lightbulb_rounded),
+                  label: Text(
+                    tr(context, 'පිළිතුර', ta: 'பதில்', en: 'Answer'),
+                    style: const TextStyle(
+                        fontSize: 15, fontWeight: FontWeight.w800),
+                  ),
                 ),
               ),
             )
@@ -2504,6 +2669,21 @@ class _QuestionPageState extends State<_QuestionPage> {
                       ),
                     ),
                   ),
+                  // Replay the recorded answer clip, if one exists.
+                  if (widget.answerAudioPath != null)
+                    GestureDetector(
+                      onTap: _playAnswerAudio,
+                      child: Padding(
+                        padding: const EdgeInsets.only(left: 8, top: 2),
+                        child: Icon(
+                          _answerAudioPlaying
+                              ? Icons.pause_circle_rounded
+                              : Icons.volume_up_rounded,
+                          color: const Color(0xFF43A047),
+                          size: 22,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -2715,7 +2895,6 @@ class _SpeakAfterMeIntroSpreadState extends State<_SpeakAfterMeIntroSpread>
 class _SpeakAfterMeVideoSpread extends StatefulWidget {
   const _SpeakAfterMeVideoSpread({
     required this.videoPath,
-    required this.sentence,
     required this.muted,
     required this.storyId,
     required this.recordingPath,
@@ -2724,7 +2903,6 @@ class _SpeakAfterMeVideoSpread extends StatefulWidget {
   });
 
   final String videoPath;
-  final String sentence;
   final bool muted;
   final String storyId;
   final String? recordingPath;
@@ -2931,42 +3109,19 @@ class _SpeakAfterMeVideoSpreadState extends State<_SpeakAfterMeVideoSpread> {
                   ],
                 ),
               ),
-              const Spacer(),
-
-              // Sentence in a speech-bubble style
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFF3E0),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(
-                    color: const Color(0xFFFFCC80),
-                    width: 2,
-                  ),
-                ),
-                child: Text(
-                  widget.sentence,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    color: Color(0xFF4E342E),
-                    fontSize: 20,
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const SizedBox(height: 10),
-
               // Record-and-listen-back, same control as the vocab word cards.
-              _RecordWordButton(
-                key: ValueKey('record_speak_after_me_${widget.storyId}'),
-                storyId: widget.storyId,
-                wordIndex: _kSpeakAfterMeRecordingIndex,
-                initialPath: widget.recordingPath,
-                accent: const Color(0xFF6A1B9A),
-                onRecordingChanged: widget.onRecordingChanged,
+              Expanded(
+                child: Center(
+                  child: _RecordWordButton(
+                    key: ValueKey('record_speak_after_me_${widget.storyId}'),
+                    storyId: widget.storyId,
+                    wordIndex: _kSpeakAfterMeRecordingIndex,
+                    initialPath: widget.recordingPath,
+                    accent: const Color(0xFF6A1B9A),
+                    onRecordingChanged: widget.onRecordingChanged,
+                  ),
+                ),
               ),
-              const Spacer(),
 
               // Stars
               Row(
@@ -3177,19 +3332,20 @@ class _ParentActivitySpread extends StatelessWidget {
 class _StoryVideoSpread extends StatefulWidget {
   const _StoryVideoSpread({
     required this.videoPath,
-    required this.label,
-    required this.icon,
     required this.color,
     required this.muted,
     this.onPlayStateChanged,
+    this.onVideoEnd,
   });
 
   final String videoPath;
-  final String label;
-  final IconData icon;
   final Color color;
   final bool muted;
   final ValueChanged<bool>? onPlayStateChanged;
+
+  /// Called once, the first time the clip reaches its end — lets the parent
+  /// gate the "next" button on having actually watched the video.
+  final VoidCallback? onVideoEnd;
 
   @override
   State<_StoryVideoSpread> createState() => _StoryVideoSpreadState();
@@ -3197,11 +3353,13 @@ class _StoryVideoSpread extends StatefulWidget {
 
 class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
   late final VideoPlayerController _controller;
+  bool _endReported = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AppAssets.videoController(widget.videoPath)
+      ..addListener(_checkForEnd)
       ..initialize().then((_) {
         if (!mounted) return;
         setState(() {});
@@ -3211,23 +3369,27 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
       });
   }
 
+  void _checkForEnd() {
+    final value = _controller.value;
+    if (!_endReported &&
+        value.duration > Duration.zero &&
+        value.position >= value.duration) {
+      _endReported = true;
+      widget.onVideoEnd?.call();
+    }
+  }
+
   @override
   void dispose() {
+    _controller.removeListener(_checkForEnd);
     _controller.dispose();
     super.dispose();
   }
 
-  void _togglePlay() {
-    if (_controller.value.isPlaying) {
-      _controller.pause();
-      widget.onPlayStateChanged?.call(false);
-    } else {
-      if (_controller.value.position >= _controller.value.duration) {
-        _controller.seekTo(Duration.zero);
-      }
-      _controller.play();
-      widget.onPlayStateChanged?.call(true);
-    }
+  void _replay() {
+    _controller.seekTo(Duration.zero);
+    _controller.play();
+    widget.onPlayStateChanged?.call(true);
   }
 
   @override
@@ -3257,67 +3419,35 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
             },
           ),
 
-          // Title badge
-          Positioned(
-            top: 12,
-            left: 12,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: widget.color,
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(widget.icon, color: Colors.white, size: 16),
-                  const SizedBox(width: 6),
-                  Text(
-                    widget.label,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          // Play/pause control
+          // Replay control — bottom-right corner, clear of the right-edge
+          // page-advance tap zone so it doesn't also turn the page.
           ValueListenableBuilder<VideoPlayerValue>(
             valueListenable: _controller,
             builder: (context, value, child) {
               if (!value.isInitialized) return const SizedBox.shrink();
               return Positioned(
-                bottom: 16,
-                left: 0,
-                right: 0,
-                child: Center(
-                  child: GestureDetector(
-                    onTap: _togglePlay,
-                    child: Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.25),
-                            blurRadius: 10,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Icon(
-                        value.isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: widget.color,
-                        size: 32,
-                      ),
+                bottom: 20,
+                right: 78,
+                child: GestureDetector(
+                  onTap: _replay,
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                    child: Icon(
+                      Icons.replay_rounded,
+                      color: widget.color,
+                      size: 26,
                     ),
                   ),
                 ),
@@ -3336,9 +3466,13 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
 // finished so the child can tap "next" at their own pace.
 
 class _SharedVideoPage extends StatefulWidget {
-  const _SharedVideoPage({super.key, required this.videoPath});
+  const _SharedVideoPage({super.key, required this.videoPath, this.onVideoEnd});
 
   final String videoPath;
+
+  /// Called once, the first time the clip reaches its end — lets the parent
+  /// gate the "next" button on having actually watched the video.
+  final VoidCallback? onVideoEnd;
 
   @override
   State<_SharedVideoPage> createState() => _SharedVideoPageState();
@@ -3346,11 +3480,13 @@ class _SharedVideoPage extends StatefulWidget {
 
 class _SharedVideoPageState extends State<_SharedVideoPage> {
   late final VideoPlayerController _controller;
+  bool _endReported = false;
 
   @override
   void initState() {
     super.initState();
     _controller = AppAssets.videoController(widget.videoPath)
+      ..addListener(_checkForEnd)
       ..initialize().then((_) {
         if (!mounted) return;
         setState(() {});
@@ -3358,21 +3494,26 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
       });
   }
 
+  void _checkForEnd() {
+    final value = _controller.value;
+    if (!_endReported &&
+        value.duration > Duration.zero &&
+        value.position >= value.duration) {
+      _endReported = true;
+      widget.onVideoEnd?.call();
+    }
+  }
+
   @override
   void dispose() {
+    _controller.removeListener(_checkForEnd);
     _controller.dispose();
     super.dispose();
   }
 
-  void _togglePlay() {
-    if (_controller.value.isPlaying) {
-      _controller.pause();
-    } else {
-      if (_controller.value.position >= _controller.value.duration) {
-        _controller.seekTo(Duration.zero);
-      }
-      _controller.play();
-    }
+  void _replay() {
+    _controller.seekTo(Duration.zero);
+    _controller.play();
     setState(() {});
   }
 
@@ -3381,55 +3522,58 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
     final ready = _controller.value.isInitialized;
     return ColoredBox(
       color: Colors.black,
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: _togglePlay,
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            // Video scaled to fill the full screen (cover), matching the
-            // device orientation. FittedBox clips any overflow so there are
-            // no black bars regardless of the video's native aspect ratio.
-            if (ready)
-              FittedBox(
-                fit: BoxFit.cover,
-                clipBehavior: Clip.hardEdge,
-                child: SizedBox(
-                  width: _controller.value.size.width,
-                  height: _controller.value.size.height,
-                  child: VideoPlayer(_controller),
-                ),
-              )
-            else
-              const Center(
-                child: CircularProgressIndicator(color: Colors.white),
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          // Video scaled to fill the full screen (cover), matching the
+          // device orientation. FittedBox clips any overflow so there are
+          // no black bars regardless of the video's native aspect ratio.
+          if (ready)
+            FittedBox(
+              fit: BoxFit.cover,
+              clipBehavior: Clip.hardEdge,
+              child: SizedBox(
+                width: _controller.value.size.width,
+                height: _controller.value.size.height,
+                child: VideoPlayer(_controller),
               ),
+            )
+          else
+            const Center(
+              child: CircularProgressIndicator(color: Colors.white),
+            ),
 
-            // Pause overlay — only visible while not playing.
-            if (ready)
-              ValueListenableBuilder<VideoPlayerValue>(
-                valueListenable: _controller,
-                builder: (context, value, _) {
-                  if (value.isPlaying) return const SizedBox.shrink();
-                  return Center(
-                    child: Container(
-                      width: 68,
-                      height: 68,
-                      decoration: const BoxDecoration(
-                        color: Colors.black54,
-                        shape: BoxShape.circle,
+          // Replay control — bottom-right corner, clear of the right-edge
+          // page-advance tap zone so it doesn't also turn the page.
+          if (ready)
+            Positioned(
+              bottom: 20,
+              right: 78,
+              child: GestureDetector(
+                onTap: _replay,
+                child: Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withValues(alpha: 0.25),
+                        blurRadius: 10,
+                        offset: const Offset(0, 3),
                       ),
-                      child: const Icon(
-                        Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 42,
-                      ),
-                    ),
-                  );
-                },
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.replay_rounded,
+                    color: Color(0xFF0D8B6F),
+                    size: 26,
+                  ),
+                ),
               ),
-          ],
-        ),
+            ),
+        ],
       ),
     );
   }
@@ -3445,9 +3589,14 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
 //                     the language-specific videos are uploaded.
 
 class _VocabIntroVideoSpread extends StatelessWidget {
-  const _VocabIntroVideoSpread({required this.langCode});
+  const _VocabIntroVideoSpread({required this.langCode, this.onVideoEnd});
 
   final String langCode;
+
+  /// Called once the clip reaches its end — or immediately, deferred to the
+  /// next frame, when falling back to the non-video title card so "next"
+  /// isn't stuck waiting for a video that will never play.
+  final VoidCallback? onVideoEnd;
 
   // Portrait variants only exist for Sinhala today, so English/Tamil reuse
   // their landscape video regardless of device orientation.
@@ -3466,7 +3615,9 @@ class _VocabIntroVideoSpread extends StatelessWidget {
   Widget build(BuildContext context) {
     if (!_kStoryVideoLangs.contains(langCode)) {
       // Fallback: keep the coloured section-title card for languages without
-      // a translated video yet (e.g. Indonesian).
+      // a translated video yet (e.g. Indonesian). There's no video to watch
+      // here, so "next" shouldn't wait on one.
+      WidgetsBinding.instance.addPostFrameCallback((_) => onVideoEnd?.call());
       return _SectionIconPage(
         icon: Icons.local_florist_rounded,
         label:
@@ -3486,7 +3637,11 @@ class _VocabIntroVideoSpread extends StatelessWidget {
             : _portraitVideosByLang[langCode]!;
         // ValueKey forces a full widget rebuild — and thus a fresh
         // VideoPlayerController — whenever the orientation changes.
-        return _SharedVideoPage(key: ValueKey(videoPath), videoPath: videoPath);
+        return _SharedVideoPage(
+          key: ValueKey(videoPath),
+          videoPath: videoPath,
+          onVideoEnd: onVideoEnd,
+        );
       },
     );
   }

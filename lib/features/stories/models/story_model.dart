@@ -17,6 +17,7 @@ class StoryModel {
     this.parentActivityAudioPath,
     this.vocabularyVideoPath,
     this.speakAfterMeVideoPath,
+    this.titleAudioPath,
   });
 
   final String id;
@@ -34,6 +35,10 @@ class StoryModel {
   final LocalizedText? parentActivityAudioPath;
   final String? vocabularyVideoPath;
   final String? speakAfterMeVideoPath;
+
+  /// Narrated title read-aloud, played automatically when the cover/title
+  /// page opens (see `story_XX_title.m4a.wav` under `assets/audio/stories/`).
+  final LocalizedText? titleAudioPath;
 }
 
 class StoryScriptPage {
@@ -66,10 +71,15 @@ class StoryPictureQuestion {
     this.answer,
     this.imagePath,
     this.audioPath,
+    this.answerAudioPath,
   });
 
   final LocalizedText question;
   final LocalizedText? answer;
   final String? imagePath;
   final LocalizedText? audioPath;
+
+  /// Narrated answer, played when the child taps the "පිළිතුර" (Answer)
+  /// button (see `story_XX_q_ans_YY.m4a.wav` under `assets/audio/stories/`).
+  final LocalizedText? answerAudioPath;
 }

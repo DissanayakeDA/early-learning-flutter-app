@@ -15,6 +15,7 @@ import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'animal_exploration_screen.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../core/widgets/drag_drop_teaching_demo.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
 
@@ -227,6 +228,7 @@ class _ExplorerActivityPlayerScreenState
           onCompleted: _showCompleted,
           titleEnglish: widget.activity.title.en,
           promptEnglish: widget.activity.prompt.en,
+          activityId: widget.activity.id,
         );
       case ExplorerActivityType.observationJournal:
         return _ObservationJournal(
@@ -760,8 +762,18 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
 
             final questionImage = q['questionImageAsset'] as String?;
             final questionImageWidget = questionImage != null
-                ? Image.asset(questionImage,
-                    width: 220, height: 220, fit: BoxFit.contain)
+                ? Image(
+                    image: AppAssets.image(questionImage),
+                    width: 220,
+                    height: 220,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, __, ___) => const SizedBox(
+                      width: 220,
+                      height: 220,
+                      child: Icon(Icons.image_not_supported_outlined,
+                          color: Colors.black26, size: 48),
+                    ),
+                  )
                 : null;
             final replayBtn = _AudioReplayButton(
               color: widget.color,
@@ -951,8 +963,20 @@ class _QuizAnswerCard extends StatelessWidget {
               imageAsset != null
                   ? ClipRRect(
                       borderRadius: BorderRadius.circular(14),
-                      child: Image.asset(imageAsset!,
-                          width: 120, height: 120, fit: BoxFit.cover),
+                      child: Image(
+                        image: AppAssets.image(imageAsset!),
+                        width: 120,
+                        height: 120,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, __, ___) => SizedBox(
+                          width: 120,
+                          height: 120,
+                          child: Center(
+                            child: Text(emoji,
+                                style: const TextStyle(fontSize: 56)),
+                          ),
+                        ),
+                      ),
                     )
                   : Text(emoji, style: const TextStyle(fontSize: 56)),
               const SizedBox(height: 6),
@@ -1026,8 +1050,19 @@ class _QuizCompactAnswerButton extends StatelessWidget {
           if (imageAsset != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
-              child: Image.asset(imageAsset!,
-                  width: 72, height: 72, fit: BoxFit.cover),
+              child: Image(
+                image: AppAssets.image(imageAsset!),
+                width: 72,
+                height: 72,
+                fit: BoxFit.cover,
+                errorBuilder: (_, __, ___) => SizedBox(
+                  width: 72,
+                  height: 72,
+                  child: Center(
+                    child: Text(emoji, style: const TextStyle(fontSize: 40)),
+                  ),
+                ),
+              ),
             )
           else
             Text(emoji, style: const TextStyle(fontSize: 40)),
@@ -1549,11 +1584,17 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                         AnimatedSwitcher(
                           duration: const Duration(milliseconds: 240),
                           child: object['imageAsset'] != null
-                              ? Image.asset(object['imageAsset'],
+                              ? Image(
+                                  image: AppAssets.image(object['imageAsset']),
                                   key: ValueKey(object['name']),
                                   width: 60,
                                   height: 60,
-                                  fit: BoxFit.contain)
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => Text(
+                                    object['emoji'] ?? '',
+                                    style: const TextStyle(fontSize: 52),
+                                  ),
+                                )
                               : Text(
                                   object['emoji'] ?? '',
                                   key: ValueKey(object['name']),
@@ -1607,8 +1648,15 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   object['imageAsset'] != null
-                      ? Image.asset(object['imageAsset'],
-                          width: 90, height: 90, fit: BoxFit.contain)
+                      ? Image(
+                          image: AppAssets.image(object['imageAsset']),
+                          width: 90,
+                          height: 90,
+                          fit: BoxFit.contain,
+                          errorBuilder: (_, __, ___) => Text(
+                              object['emoji'] ?? '',
+                              style: const TextStyle(fontSize: 78)),
+                        )
                       : Text(object['emoji'] ?? '',
                           style: const TextStyle(fontSize: 78)),
                   const SizedBox(height: 10),
@@ -1767,6 +1815,7 @@ class _SortingActivity extends StatefulWidget {
     required this.data,
     required this.color,
     required this.onCompleted,
+    required this.activityId,
     this.titleEnglish,
     this.promptEnglish,
   });
@@ -1774,6 +1823,7 @@ class _SortingActivity extends StatefulWidget {
   final Map<String, dynamic> data;
   final Color color;
   final VoidCallback onCompleted;
+  final String activityId;
 
   /// English narration equivalent of the si/ta title+category intro audio
   /// (`titleSiAudio`/`categorySiAudio`), sourced from the activity's own
@@ -1796,16 +1846,21 @@ class _SortingActivityState extends State<_SortingActivity> {
   bool _startupDone = false;
   _OptionShowcase? _showcase;
   int? _showcaseIndex;
+  final GlobalKey _dragItemKey = GlobalKey();
+  final GlobalKey _firstBasketKey = GlobalKey();
+  late final DragDropTeachingController _teachCtrl;
 
   @override
   void initState() {
     super.initState();
+    _teachCtrl = DragDropTeachingController(activityId: widget.activityId)..init();
     _playStartupAudio();
   }
 
   @override
   void dispose() {
     _showcase?.cancel();
+    _teachCtrl.dispose();
     super.dispose();
   }
 
@@ -1918,7 +1973,9 @@ class _SortingActivityState extends State<_SortingActivity> {
               entry.value['category'] == category['id'])
           .length;
       return Expanded(
-        child: _ShowcasePop(
+        child: KeyedSubtree(
+          key: categoryIndex == 0 ? _firstBasketKey : null,
+          child: _ShowcasePop(
           active: _showcaseIndex == categoryIndex,
           color: widget.color,
           child: DragTarget<Map<String, dynamic>>(
@@ -1927,6 +1984,7 @@ class _SortingActivityState extends State<_SortingActivity> {
               final item = details.data;
               if (item['category'] == category['id']) {
                 _playingFeedback = true;
+                _teachCtrl.recordAttempt(correct: true);
                 setState(() {
                   _sorted.add(item['_index'] as int);
                 });
@@ -1945,6 +2003,7 @@ class _SortingActivityState extends State<_SortingActivity> {
                 }
               } else {
                 _playingFeedback = true;
+                _teachCtrl.recordAttempt(correct: false);
                 await _ExplorerAudio.playWrongBeep();
                 if (mounted) _playingFeedback = false;
               }
@@ -1973,8 +2032,13 @@ class _SortingActivityState extends State<_SortingActivity> {
                   children: [
                     Flexible(
                       child: category['iconAsset'] != null
-                          ? Image.asset(category['iconAsset'],
-                              fit: BoxFit.contain)
+                          ? Image(
+                              image: AppAssets.image(category['iconAsset']),
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => Text(
+                                  category['icon'] ?? '',
+                                  style: const TextStyle(fontSize: 50)),
+                            )
                           : Text(category['icon'] ?? '',
                               style: const TextStyle(fontSize: 50)),
                     ),
@@ -2016,6 +2080,7 @@ class _SortingActivityState extends State<_SortingActivity> {
               );
             },
           ),
+          ),
         ),
       );
     }
@@ -2031,24 +2096,36 @@ class _SortingActivityState extends State<_SortingActivity> {
       }
     }
 
-    final draggableChild = current == null
-        ? Text(_Ui.allSorted.of(context),
-            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900))
-        : Draggable<Map<String, dynamic>>(
-            data: {...current, '_index': currentIndex},
-            feedback: Material(
-              color: Colors.transparent,
-              child: _ObjectCard(item: current, color: widget.color),
+    final draggableChild = KeyedSubtree(
+      key: _dragItemKey,
+      child: current == null
+          ? Text(_Ui.allSorted.of(context),
+              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900))
+          : Draggable<Map<String, dynamic>>(
+              data: {...current, '_index': currentIndex},
+              feedback: Material(
+                color: Colors.transparent,
+                child: _ObjectCard(item: current, color: widget.color),
+              ),
+              childWhenDragging: Opacity(
+                opacity: 0.3,
+                child: _ObjectCard(item: current, color: widget.color),
+              ),
+              child: _ObjectCard(
+                item: current,
+                color: widget.color,
+                onReplay: replayCurrent,
+              ),
             ),
-            childWhenDragging: Opacity(
-              opacity: 0.3,
-              child: _ObjectCard(item: current, color: widget.color),
-            ),
-            child: _ObjectCard(
-              item: current,
-              color: widget.color,
-              onReplay: replayCurrent,
-            ),
+    );
+
+    final teachingDemo = current == null
+        ? const SizedBox.shrink()
+        : DragDropTeachingDemo(
+            controller: _teachCtrl,
+            fromKey: _dragItemKey,
+            toKey: _firstBasketKey,
+            itemBuilder: (context) => _ObjectCard(item: current, color: widget.color),
           );
 
     return LayoutBuilder(
@@ -2056,212 +2133,58 @@ class _SortingActivityState extends State<_SortingActivity> {
         final compact = constraints.maxHeight < 320;
 
         if (compact) {
-          return Row(
+          return Stack(
             children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    _DragPracticeHint(color: widget.color, compact: true),
-                    const SizedBox(height: 8),
-                    Flexible(child: Center(child: draggableChild)),
-                  ],
-                ),
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(child: Center(child: draggableChild)),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: Column(
+                      children: _categories
+                          .asMap()
+                          .entries
+                          .map((e) => buildZone(e.key, e.value))
+                          .toList(),
+                    ),
+                  ),
+                ],
               ),
-              Expanded(
-                child: Column(
-                  children: _categories
-                      .asMap()
-                      .entries
-                      .map((e) => buildZone(e.key, e.value))
-                      .toList(),
-                ),
-              ),
+              teachingDemo,
             ],
           );
         }
 
         final dropH = (constraints.maxHeight * 0.36).clamp(140.0, 190.0);
-        return Column(
+        return Stack(
           children: [
-            _DragPracticeHint(
-              color: widget.color,
-              compact: constraints.maxHeight < 520,
+            Column(
+              children: [
+                Expanded(child: Center(child: draggableChild)),
+                SizedBox(
+                  height: dropH,
+                  child: Row(
+                    children: _categories
+                        .asMap()
+                        .entries
+                        .map((e) => buildZone(e.key, e.value))
+                        .toList(),
+                  ),
+                ),
+              ],
             ),
-            Expanded(child: Center(child: draggableChild)),
-            SizedBox(
-              height: dropH,
-              child: Row(
-                children: _categories
-                    .asMap()
-                    .entries
-                    .map((e) => buildZone(e.key, e.value))
-                    .toList(),
-              ),
-            ),
+            teachingDemo,
           ],
         );
       },
     );
   }
-}
-
-class _DragPracticeHint extends StatefulWidget {
-  const _DragPracticeHint({
-    required this.color,
-    this.compact = false,
-  });
-
-  final Color color;
-  final bool compact;
-
-  @override
-  State<_DragPracticeHint> createState() => _DragPracticeHintState();
-}
-
-class _DragPracticeHintState extends State<_DragPracticeHint>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1700),
-    )..repeat(reverse: true);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final height = widget.compact ? 54.0 : 70.0;
-    return Container(
-      height: height,
-      margin: EdgeInsets.symmetric(
-        horizontal: widget.compact ? 8 : 16,
-        vertical: widget.compact ? 2 : 4,
-      ),
-      padding: EdgeInsets.symmetric(
-        horizontal: widget.compact ? 10 : 14,
-        vertical: widget.compact ? 6 : 8,
-      ),
-      decoration: BoxDecoration(
-        color: widget.color.withValues(alpha: 0.08),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: widget.color.withValues(alpha: 0.18)),
-      ),
-      child: AnimatedBuilder(
-        animation: _controller,
-        builder: (context, _) {
-          final t = Curves.easeInOut.transform(_controller.value);
-          return Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              _MiniItem(color: widget.color),
-              Expanded(
-                child: SizedBox(
-                  height: widget.compact ? 28 : 38,
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      Positioned.fill(
-                        child: CustomPaint(
-                          painter: _DottedLinePainter(widget.color),
-                        ),
-                      ),
-                      Align(
-                        alignment: Alignment(-0.82 + (1.64 * t), 0.1),
-                        child: Transform.rotate(
-                          angle: -0.18 + (0.12 * t),
-                          child: Text(
-                            '👆',
-                            style:
-                                TextStyle(fontSize: widget.compact ? 24 : 30),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              _MiniBasket(color: widget.color),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-class _MiniItem extends StatelessWidget {
-  const _MiniItem({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 38,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: color.withValues(alpha: 0.28), width: 2),
-      ),
-      child: const Text('🌸', style: TextStyle(fontSize: 22)),
-    );
-  }
-}
-
-class _MiniBasket extends StatelessWidget {
-  const _MiniBasket({required this.color});
-
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 42,
-      height: 38,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: color.withValues(alpha: 0.35), width: 2),
-      ),
-      child: const Text('🧺', style: TextStyle(fontSize: 22)),
-    );
-  }
-}
-
-class _DottedLinePainter extends CustomPainter {
-  const _DottedLinePainter(this.color);
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = color.withValues(alpha: 0.42)
-      ..style = PaintingStyle.fill;
-    const dotCount = 9;
-    for (var i = 0; i < dotCount; i++) {
-      final x = size.width * (i + 1) / (dotCount + 1);
-      final y = size.height / 2;
-      canvas.drawCircle(Offset(x, y), 3.0, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _DottedLinePainter oldDelegate) =>
-      oldDelegate.color != color;
 }
 
 class _ObservationJournal extends StatefulWidget {
@@ -2597,89 +2520,120 @@ class _CommunityMatchState extends State<_CommunityMatch> {
       _playHelperAudio(_index);
     });
 
-    return Padding(
-      padding: const EdgeInsets.all(16),
-      child: Column(
-        children: [
-          Expanded(
-            child: Center(
-              child: _ObjectCard(
-                item: {
-                  'emoji': pair['emoji'],
-                  'imageAsset': pair['imageAsset'],
-                  'name': pair['helper']
-                },
-                color: widget.color,
-                onReplay: () => _playHelperAudio(_index),
-              ),
+    final objectCard = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: _ObjectCard(
+        item: {
+          'emoji': pair['emoji'],
+          'imageAsset': pair['imageAsset'],
+          'name': pair['helper']
+        },
+        color: widget.color,
+        onReplay: () => _playHelperAudio(_index),
+      ),
+    );
+
+    final choices = Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      alignment: WrapAlignment.center,
+      children: pairs.asMap().entries.map((entry) {
+        final candidate = entry.value;
+        final hasImage = candidate['placeImageAsset'] != null;
+        return SizedBox(
+          width: 160,
+          height: hasImage ? 120 : null,
+          child: _ShowcasePop(
+            active: _showcaseIndex == entry.key,
+            color: widget.color,
+            child: _PillChoice(
+              label: candidate['place'],
+              emoji: candidate['placeEmoji'],
+              imageAsset: candidate['placeImageAsset'] as String?,
+              selected: _selected == candidate['place'],
+              color: widget.color,
+              onTap: () {
+                if (AppLanguageScope.code == 'en') {
+                  _ExplorerAudio.speakEnglish(candidate['place'] as String?);
+                } else {
+                  _ExplorerAudio.playItemAudio(
+                      candidate['placeSiAudio'] as String?,
+                      taAudioPath: candidate['placeTaAudio'] as String?);
+                }
+                _showcase?.cancel();
+                setState(() {
+                  _selected = candidate['place'];
+                  _showcaseIndex = null;
+                });
+              },
             ),
           ),
-          Wrap(
-            spacing: 12,
-            runSpacing: 12,
-            alignment: WrapAlignment.center,
-            children: pairs.asMap().entries.map((entry) {
-              final candidate = entry.value;
-              final hasImage = candidate['placeImageAsset'] != null;
-              return SizedBox(
-                width: 160,
-                height: hasImage ? 120 : null,
-                child: _ShowcasePop(
-                  active: _showcaseIndex == entry.key,
-                  color: widget.color,
-                  child: _PillChoice(
-                    label: candidate['place'],
-                    emoji: candidate['placeEmoji'],
-                    imageAsset: candidate['placeImageAsset'] as String?,
-                    selected: _selected == candidate['place'],
-                    color: widget.color,
-                    onTap: () {
-                      if (AppLanguageScope.code == 'en') {
-                        _ExplorerAudio.speakEnglish(
-                            candidate['place'] as String?);
-                      } else {
-                        _ExplorerAudio.playItemAudio(
-                            candidate['placeSiAudio'] as String?,
-                            taAudioPath: candidate['placeTaAudio'] as String?);
-                      }
-                      _showcase?.cancel();
-                      setState(() {
-                        _selected = candidate['place'];
-                        _showcaseIndex = null;
-                      });
-                    },
+        );
+      }).toList(),
+    );
+
+    final saveButton = _PrimaryButton(
+      color: widget.color,
+      label: _index == pairs.length - 1
+          ? _Ui.save.of(context)
+          : _Ui.next.of(context),
+      enabled: _selected != null,
+      onTap: () async {
+        if (_selected == pair['place']) {
+          await _ExplorerAudio.playCorrectBeep();
+          if (!mounted) return;
+          if (_index == pairs.length - 1) {
+            await _ExplorerAudio.playTaskDone();
+            if (mounted) widget.onCompleted();
+          } else {
+            setState(() {
+              _index++;
+              _selected = null;
+            });
+            _startShowcase();
+          }
+        } else {
+          await _ExplorerAudio.playWrongBeep();
+        }
+      },
+    );
+
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // Short landscape heights can't fit the image above the choice
+          // pills and button stacked vertically — lay them out side by side
+          // instead, with the pills scrollable so they never overflow.
+          final compact = constraints.maxHeight < 400;
+          if (compact) {
+            return Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(flex: 2, child: Center(child: objectCard)),
+                const SizedBox(width: 12),
+                Expanded(
+                  flex: 3,
+                  child: Column(
+                    children: [
+                      Expanded(child: SingleChildScrollView(child: choices)),
+                      const SizedBox(height: 12),
+                      saveButton,
+                    ],
                   ),
                 ),
-              );
-            }).toList(),
-          ),
-          const SizedBox(height: 18),
-          _PrimaryButton(
-            color: widget.color,
-            label: _index == pairs.length - 1
-                ? _Ui.save.of(context)
-                : _Ui.next.of(context),
-            enabled: _selected != null,
-            onTap: () async {
-              if (_selected == pair['place']) {
-                await _ExplorerAudio.playCorrectBeep();
-                if (!mounted) return;
-                if (_index == pairs.length - 1) {
-                  await _ExplorerAudio.playTaskDone();
-                  if (mounted) widget.onCompleted();
-                } else {
-                  setState(() {
-                    _index++;
-                    _selected = null;
-                  });
-                  _startShowcase();
-                }
-              } else {
-                await _ExplorerAudio.playWrongBeep();
-              }
-            },
-          ),
-        ],
+              ],
+            );
+          }
+          return Column(
+            children: [
+              Expanded(child: Center(child: objectCard)),
+              choices,
+              const SizedBox(height: 18),
+              saveButton,
+            ],
+          );
+        },
       ),
     );
   }
@@ -3341,11 +3295,27 @@ class _EcoMissionState extends State<_EcoMission> {
   Widget _buildPromiseScreen(BuildContext context) {
     final promiseImageAsset = widget.data['promiseImageAsset'] as String?;
 
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        children: [
-          const Spacer(flex: 2),
+    // Scrollable + centered rather than Spacer-based: the fixed 200x200
+    // image plus text card doesn't fit the shorter available height in
+    // landscape, so this scrolls instead of overflowing there while still
+    // centering nicely whenever it does fit (tall portrait phones/tablets).
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: constraints.maxHeight - 48),
+            child: _buildPromiseContent(context, promiseImageAsset),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildPromiseContent(BuildContext context, String? promiseImageAsset) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
           if (promiseImageAsset != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(20),
@@ -3405,7 +3375,7 @@ class _EcoMissionState extends State<_EcoMission> {
               ],
             ),
           ),
-          const Spacer(flex: 3),
+          const SizedBox(height: 28),
           _PrimaryButton(
             color: widget.color,
             label: _Ui.saveEcoMission.of(context),
@@ -3415,8 +3385,7 @@ class _EcoMissionState extends State<_EcoMission> {
               if (mounted) widget.onCompleted();
             },
           ),
-        ],
-      ),
+      ],
     );
   }
 }
@@ -3470,8 +3439,14 @@ class _ObjectCard extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           item['imageAsset'] != null
-              ? Image.asset(item['imageAsset'],
-                  width: 200, height: 200, fit: BoxFit.contain)
+              ? Image(
+                  image: AppAssets.image(item['imageAsset']),
+                  width: 200,
+                  height: 200,
+                  fit: BoxFit.contain,
+                  errorBuilder: (_, __, ___) => Text(item['emoji'] ?? '',
+                      style: const TextStyle(fontSize: 80)),
+                )
               : Text(item['emoji'] ?? '', style: const TextStyle(fontSize: 80)),
           const SizedBox(height: 4),
           Row(
