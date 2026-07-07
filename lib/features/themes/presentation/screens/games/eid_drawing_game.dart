@@ -381,14 +381,10 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                                 ),
                               ],
                             ),
-                            child: ElevatedButton.icon(
+                            child: ElevatedButton(
                               onPressed: isCompleted ? null : _onDonePressed,
-                              icon: const Icon(Icons.check_circle_rounded,
-                                  size: 22),
-                              label: const Text('ඉවරයි',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
+                              child: const Icon(Icons.check_circle_rounded,
+                                  size: 28),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 foregroundColor: const Color(0xFF1D3557),

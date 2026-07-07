@@ -33,14 +33,14 @@ class _EidIftarGameState extends State<EidIftarGame>
   final List<Map<String, dynamic>> _iftarFoods = [
     {
       'id': 'dates',
-      'emoji': '🌴',
+      'emoji': '🧆',
       'label': 'රටඉඳි',
       'color': const Color(0xFFB5541A),
       'glowColor': const Color(0xFFFF8C42),
     },
     {
       'id': 'water',
-      'emoji': '💧',
+      'emoji': '🥛',
       'label': 'වතුර වීදුරුව',
       'color': const Color(0xFF1565C0),
       'glowColor': const Color(0xFF42A5F5),
@@ -277,269 +277,7 @@ class _EidIftarGameState extends State<EidIftarGame>
 
           // ── Main Content ──
           SafeArea(
-            child: Column(
-              children: [
-                // Swinging Lanterns Header
-                _buildLanternsRow(),
-
-                // Dining Scene (main area)
-                Expanded(
-                  flex: 4,
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 4, 12, 8),
-                    child: Container(
-                      width: double.infinity,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(28),
-                        border: Border.all(
-                          color: const Color(0xFFFFD700).withValues(alpha: 0.3),
-                          width: 1.5,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: const Color(0xFFFFD700).withValues(alpha: 0.08),
-                            blurRadius: 20,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: DragTarget<String>(
-                        onWillAccept: (_) => !_isCompleted,
-                        onAccept: (data) => _onItemDropped(data),
-                        builder: (context, candidateData, rejectedData) {
-                          final isHovering = candidateData.isNotEmpty;
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 200),
-                            decoration: BoxDecoration(
-                              color: isHovering
-                                  ? const Color(0xFFFFD700).withValues(alpha: 0.08)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(28),
-                            ),
-                            child: _buildDiningScene(size),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-                ),
-
-                // Fairy Guide Speech Bubble
-                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) _buildSpeechBubble(),
-
-                // Draggable Tray Panel
-                _buildDraggableTray(size),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────
-  //  Swinging Lanterns Row
-  // ─────────────────────────────────────────────
-  Widget _buildLanternsRow() {
-    return SizedBox(
-      height: 64,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: List.generate(5, (i) {
-          // Alternating swing phases
-          final phase = i.isEven ? _lanternSwing.value : -_lanternSwing.value;
-          return AnimatedBuilder(
-            animation: _lanternSwing,
-            builder: (_, child) => Transform.rotate(
-              angle: phase,
-              alignment: Alignment.topCenter,
-              child: child,
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 2,
-                  height: 16,
-                  color: const Color(0xFFFFD700).withValues(alpha: 0.6),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(4),
-                  decoration: BoxDecoration(
-                    color: [
-                      const Color(0xFFD32F2F),
-                      const Color(0xFFE65100),
-                      const Color(0xFF880E4F),
-                      const Color(0xFF1B5E20),
-                      const Color(0xFF0D47A1),
-                    ][i],
-                    borderRadius: BorderRadius.circular(6),
-                    boxShadow: [
-                      BoxShadow(
-                        color: [
-                          Colors.red,
-                          Colors.orange,
-                          Colors.pink,
-                          Colors.green,
-                          Colors.blue,
-                        ][i].withValues(alpha: 0.5),
-                        blurRadius: 10,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
-                  child: const Text('🏮', style: TextStyle(fontSize: 20)),
-                ),
-              ],
-            ),
-          );
-        }),
-      ),
-    );
-  }
-
-  // ─────────────────────────────────────────────
-  //  Fairy Guide Speech Bubble
-  // ─────────────────────────────────────────────
-  Widget _buildSpeechBubble() {
-    return const SizedBox();
-  }
-
-  // ─────────────────────────────────────────────
-  //  Draggable Tray at Bottom
-  // ─────────────────────────────────────────────
-  Widget _buildDraggableTray(Size size) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
-      child: Container(
-        height: size.height * 0.17,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1A0A4E),
-              Color(0xFF2D1B69),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: const Color(0xFFFFD700).withValues(alpha: 0.5),
-            width: 2,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: const Color(0xFFFFD700).withValues(alpha: 0.2),
-              blurRadius: 16,
-              spreadRadius: 2,
-            ),
-          ],
-        ),
-        alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-        child: _isCompleted
-            ? Stack(
-                children: [
-                  AutoNavigateOverlay(
-                      activity: widget.activity, module: widget.module),
-                  ScaleTransition(
-                    scale: _successAnim,
-                    child: SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
-                        },
-                        icon: const Icon(Icons.star_rounded, size: 24),
-                        label: const Text(
-                          'නියමයි! ඊළඟට යමු 🎉',
-                          style: TextStyle(
-                              fontSize: 16, fontWeight: FontWeight.bold),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFFFFD700),
-                          foregroundColor: const Color(0xFF1A0A4E),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          elevation: 8,
-                          shadowColor:
-                              const Color(0xFFFFD700).withValues(alpha: 0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: _iftarFoods.map((item) {
-                  final String id = item['id'] as String;
-                  final bool isPlaced = _droppedItems.contains(id);
-
-                  if (isPlaced) {
-                    return const SizedBox(width: 76);
-                  }
-
-                  final Color itemColor = item['color'] as Color;
-                  final Color glowColor = item['glowColor'] as Color;
-
-                  final Widget itemCard = Container(
-                    width: 76,
-                    height: 76,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          itemColor.withValues(alpha: 0.25),
-                          itemColor.withValues(alpha: 0.12),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: glowColor, width: 2.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: glowColor.withValues(alpha: 0.5),
-                          blurRadius: 14,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(item['emoji'] as String,
-                            style: const TextStyle(fontSize: 34)),
-                        const SizedBox(height: 2),
-                        Text(
-                          item['label'] as String,
-                          style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.bold,
-                            color: glowColor,
-                          ),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                    ),
+            child: Center(child: Text(item['emoji'] as String, style: const TextStyle(fontSize: 48))),
                   );
 
                   return Draggable<String>(
@@ -597,41 +335,20 @@ class _EidIftarGameState extends State<EidIftarGame>
               child: AnimatedBuilder(
                 animation: _tablePattern,
                 builder: (_, child) => Container(
-                  width: w * 0.82,
-                  height: h * 0.52,
+                  width: w * 0.85,
+                  height: h * 0.58,
                   decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment.center,
-                      radius: 0.85,
-                      colors: [
-                        const Color(0xFF6D2400), // warm mahogany center
-                        const Color(0xFF4A1700), // deep brown edge
-                      ],
-                    ),
-                    borderRadius: BorderRadius.all(
-                      Radius.elliptical(w * 0.41, h * 0.26),
-                    ),
-                    border: Border.all(
-                      color: const Color(0xFFFFD700).withValues(alpha: _tablePattern.value),
-                      width: 4,
-                    ),
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFF8B4513).withValues(alpha: 0.6),
                         blurRadius: 30,
                         offset: const Offset(0, 12),
                       ),
-                      BoxShadow(
-                        color: const Color(0xFFFFD700).withValues(alpha: 0.15 * _tablePattern.value),
-                        blurRadius: 20,
-                        spreadRadius: 2,
-                      ),
                     ],
                   ),
-                  child: child,
-                ),
-                child: CustomPaint(
-                  painter: _IslamicPatternPainter(),
+                  child: CustomPaint(
+                    painter: IftarTablePainter(),
+                  ),
                 ),
               ),
             ),
@@ -683,21 +400,21 @@ class _EidIftarGameState extends State<EidIftarGame>
               Positioned(
                 bottom: h * 0.26,
                 left: w * 0.30,
-                child: _buildPlacedItem('🌴', 50,
+                child: _buildPlacedItem('🧆', 60,
                     const Color(0xFFFF8C42), _glowAnim),
               ),
             if (hasWater)
               Positioned(
                 bottom: h * 0.32,
                 left: w * 0.48,
-                child: _buildPlacedItem('💧', 50,
+                child: _buildPlacedItem('🥛', 60,
                     const Color(0xFF42A5F5), _glowAnim),
               ),
             if (hasFruits)
               Positioned(
                 bottom: h * 0.20,
                 left: w * 0.46,
-                child: _buildPlacedItem('🍉', 56,
+                child: _buildPlacedItem('🍉', 66,
                     const Color(0xFFEF5350), _glowAnim),
               ),
 
@@ -845,6 +562,55 @@ class _IslamicPatternPainter extends CustomPainter {
       final y = cy + r * 0.55 * math.sin(angle);
       canvas.drawCircle(Offset(x, y), 3.5, dotPaint);
     }
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+class IftarTablePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Outer wooden table
+    final tableRect = Rect.fromLTWH(0, 0, w, h);
+    final tableRRect = RRect.fromRectAndRadius(tableRect, Radius.elliptical(w * 0.45, h * 0.5));
+    final woodPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [const Color(0xFF6D4C41), const Color(0xFF4E342E), const Color(0xFF3E2723)],
+        radius: 0.8,
+      ).createShader(tableRect);
+    canvas.drawRRect(tableRRect, woodPaint);
+
+    // Inner table cloth
+    final clothRect = Rect.fromLTWH(w * 0.05, h * 0.08, w * 0.9, h * 0.84);
+    final clothRRect = RRect.fromRectAndRadius(clothRect, Radius.elliptical(w * 0.4, h * 0.42));
+    final clothPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [const Color(0xFF006064), const Color(0xFF00838F)],
+      ).createShader(clothRect);
+    canvas.drawRRect(clothRRect, clothPaint);
+
+    // Decorative golden rim on cloth
+    final rimPaint = Paint()
+      ..color = const Color(0xFFFFD54F)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3;
+    canvas.drawRRect(clothRRect, rimPaint);
+    
+    // Central glowing platter base
+    final platterRect = Rect.fromLTWH(w * 0.25, h * 0.2, w * 0.5, h * 0.6);
+    final platterRRect = RRect.fromRectAndRadius(platterRect, Radius.elliptical(w * 0.25, h * 0.3));
+    final platterPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [Colors.white.withValues(alpha: 0.9), const Color(0xFFFFF9C4)],
+      ).createShader(platterRect)
+      ;
+    canvas.drawRRect(platterRRect, platterPaint);
   }
 
   @override
