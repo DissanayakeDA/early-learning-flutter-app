@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -42,6 +43,20 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   void initState() {
     super.initState();
     _colors.shuffle(); // Shuffle the options
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(0.0, 0.62),
+        end: const Alignment(0.0, -0.05),
+        targets: const [
+          Alignment(-0.42, 0.62),
+          Alignment(0.0, 0.62),
+          Alignment(0.42, 0.62),
+          Alignment(0.0, -0.05),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_rangoli_color_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -95,7 +110,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (_isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_rangoli_color_completed.mp3');

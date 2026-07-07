@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/sort_item.dart';
 import 'game_motion.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../core/localization/localized_text.dart';
 
 class SortingBasket extends StatefulWidget {
   const SortingBasket({
@@ -10,6 +11,7 @@ class SortingBasket extends StatefulWidget {
     required this.imageAsset,
     required this.droppedItems,
     required this.onCorrectDrop,
+    this.onWrongDrop,
     super.key,
   });
 
@@ -17,6 +19,7 @@ class SortingBasket extends StatefulWidget {
   final String imageAsset;
   final List<SortItem> droppedItems;
   final void Function(SortItem item) onCorrectDrop;
+  final void Function(SortItem item)? onWrongDrop;
 
   @override
   State<SortingBasket> createState() => _SortingBasketState();
@@ -53,11 +56,14 @@ class _SortingBasketState extends State<SortingBasket>
   @override
   Widget build(BuildContext context) {
     return DragTarget<SortItem>(
-      onWillAcceptWithDetails: (details) =>
-          details.data.category == widget.category,
+      onWillAcceptWithDetails: (details) => true,
       onAcceptWithDetails: (details) {
-        widget.onCorrectDrop(details.data);
-        _triggerSparkle();
+        if (details.data.category == widget.category) {
+          widget.onCorrectDrop(details.data);
+          _triggerSparkle();
+        } else {
+          widget.onWrongDrop?.call(details.data);
+        }
       },
       builder: (context, candidateData, _) {
         final isHovering = candidateData.isNotEmpty;
@@ -93,6 +99,19 @@ class _SortingBasketState extends State<SortingBasket>
                           height: 110,
                           fit: BoxFit.contain,
                         ),
+                        if (widget.category == SortCategory.fruit)
+                          Positioned(
+                            bottom: 28,
+                            child: Container(
+                              width: 48,
+                              height: 18,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFD32F2F),
+                                border: Border.all(color: const Color(0xFF5D1D1D), width: 2),
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                            ),
+                          ),
                         // The dropped items displayed inside/on top of the basket
                         Positioned(
                           bottom: 25,

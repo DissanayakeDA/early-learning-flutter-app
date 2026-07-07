@@ -67,6 +67,9 @@ class BuildPlaygroundShapesScene extends StatefulWidget {
 
 class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final Set<ShapeType> _placed = {};
   final GlobalKey _firstPieceKey = GlobalKey();
   final GlobalKey _firstOutlineKey = GlobalKey();
@@ -78,12 +81,13 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   late final Animation<double> _entranceFade;
 
   bool _completed = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = BuildPlaygroundShapesAttempt(
       activityId: 'NUM_45_BUILD_PLAYGROUND_SHAPES_001',
@@ -110,6 +114,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     super.dispose();
@@ -131,16 +136,13 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
-        Future.delayed(const Duration(milliseconds: 2200), () {
-          if (!mounted) return;
-          setState(() => _showNextArrow = true);
-        });
+        _autoShowCompletion();
       });
     }
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -152,11 +154,13 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _placed.clear();
       _completed = false;
-      _showNextArrow = false;
+      
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _subtitle = _kInstructionText.current;
@@ -186,7 +190,29 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg3.svg',
@@ -194,7 +220,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final double h = constraints.maxHeight;
@@ -207,7 +233,7 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 4),
-                      MathHeaderBar(
+                      MathHeaderBar(isDisabled: voiceActive, 
                         title: _kHeaderTitle.current,
                         accentColor: _kThemeColor,
                       ),
@@ -307,13 +333,13 @@ class _BuildPlaygroundShapesSceneState extends State<BuildPlaygroundShapesScene>
                   );
                 },
               ),
-            ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            )),
+            
             if (!_completed)
               DragPathHint(
                 fromKey: _firstPieceKey,
                 toKey: _firstOutlineKey,
-                visible: _placed.isEmpty,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _placed.isEmpty,
               ),
           ],
         ),

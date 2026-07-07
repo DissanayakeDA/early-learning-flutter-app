@@ -43,6 +43,9 @@ class MatchNumberBasketScene extends StatefulWidget {
 
 class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final int _targetNumber = 5;
   final List<int> _basketCounts = [3, 5, 7];
 
@@ -50,7 +53,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
   bool _hasInteracted = false;
-  bool _showNextArrow = false;
+  
 
   late final MatchNumberAttempt _attempt;
 
@@ -60,6 +63,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = MatchNumberAttempt(
       activityId: 'NUM_45_MATCH_NUMBER_BASKET_001',
@@ -84,6 +88,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -107,10 +112,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
       });
       _successCtrl.forward();
       MathDub.matchNumberEnd();
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (!mounted) return;
-        setState(() => _showNextArrow = true);
-      });
+      _autoShowCompletion();
     } else {
       GameSounds.wrong();
       setState(() {
@@ -126,7 +128,7 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -138,11 +140,13 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
       _hasInteracted = false;
-      _showNextArrow = false;
+      
       _attempt.attempts = 0;
       _attempt.wrongDrops = 0;
       _attempt.status = AttemptStatus.emerging;
@@ -154,7 +158,29 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg4.svg',
@@ -162,12 +188,12 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(
+                  MathHeaderBar(isDisabled: voiceActive, 
                     title: _kHeaderTitle.current,
                     accentColor: _kThemeColor,
                   ),
@@ -236,13 +262,13 @@ class _MatchNumberBasketSceneState extends State<MatchNumberBasketScene>
                   const SizedBox(height: 24),
                 ],
               ),
-            ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            )),
+            
             if (!_completed)
               DragPathHint(
                 fromKey: _numberCardKey,
                 toKey: _correctBasketKey,
-                visible: !_hasInteracted,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && !_hasInteracted,
               ),
           ],
         ),

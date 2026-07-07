@@ -25,6 +25,7 @@ class FeelingsHomeScreen extends StatefulWidget {
 class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   final SelService _selService = SelService();
   final AuthService _authService = AuthService();
+  final ScrollController _scrollController = ScrollController();
   SelSummary _summary = const SelSummary(childName: '', points: 0);
   Set<String> _completedSlugs = {};
 
@@ -178,6 +179,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         endAudio: 'culture-end.wav',
         tamilQuizAudio: 'respect.mp3',
         tamilAnsDelayMs: 5000,
+        answerZoomMs: 3400,
       ));
       },
     ),
@@ -236,6 +238,7 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         endAudio: 'i-can-end.wav',
         tamilQuizAudio: 'i can do it.mp3',
         tamilAnsDelayMs: 7000,
+        answerZoomMs: 3400,
       ));
       },
     ),
@@ -308,11 +311,15 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    _lockLandscape();
     _loadSummary();
+  }
+
+  void _lockLandscape() {
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
   }
 
   Future<void> _loadSummary() async {
@@ -337,6 +344,8 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
 
   @override
   void dispose() {
+    _scrollController.dispose();
+    SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
   }
 
@@ -347,11 +356,20 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
         settings: RouteSettings(name: routeName),
       ),
     );
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    _lockLandscape();
     _loadSummary();
+  }
+
+  void _scrollBy(double offset) {
+    final target = (_scrollController.offset + offset).clamp(
+      0.0,
+      _scrollController.position.maxScrollExtent,
+    );
+    _scrollController.animateTo(
+      target,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOut,
+    );
   }
 
   @override
@@ -471,59 +489,62 @@ class _FeelingsHomeScreenState extends State<FeelingsHomeScreen> {
               ),
             ),
 
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
 
-            // ── Scrollable card grid ────────────────────────────────
+            // ── Horizontally scrolling activity row ──────────────────
             Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-                physics: const BouncingScrollPhysics(),
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final tileWidth = (constraints.maxWidth - 16) / 2;
-                    final tileHeight = tileWidth / 0.85;
-                    final List<Widget> rows = [];
-                    for (int i = 0; i < _activities.length; i += 2) {
-                      final a1 = _activities[i];
-                      final card1 = _FeelingsCard(
-                        data: a1,
-                        completed: _completedSlugs.contains(a1.slug),
-                      );
-                      if (i + 1 < _activities.length) {
-                        final a2 = _activities[i + 1];
-                        final card2 = _FeelingsCard(
-                          data: a2,
-                          completed: _completedSlugs.contains(a2.slug),
-                        );
-                        rows.add(Row(
-                          children: [
-                            SizedBox(
-                                width: tileWidth,
-                                height: tileHeight,
-                                child: card1),
-                            const SizedBox(width: 16),
-                            SizedBox(
-                                width: tileWidth,
-                                height: tileHeight,
-                                child: card2),
-                          ],
-                        ));
-                      } else {
-                        rows.add(Center(
-                          child: SizedBox(
-                              width: tileWidth,
-                              height: tileHeight,
-                              child: card1),
-                        ));
-                      }
-                      if (i + 2 < _activities.length ||
-                          i + 1 == _activities.length) {
-                        rows.add(const SizedBox(height: 16));
-                      }
-                    }
-                    return Column(children: rows);
-                  },
-                ),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Square-ish tiles sized to the available height so they
+                  // never exceed the screen, with a comfortable side margin
+                  // for the scroll arrows.
+                  final tileSize =
+                      (constraints.maxHeight - 8).clamp(120.0, 220.0);
+                  const arrowSize = 40.0;
+
+                  return Row(
+                    children: [
+                      _ScrollArrowButton(
+                        icon: Icons.chevron_left_rounded,
+                        size: arrowSize,
+                        onTap: () => _scrollBy(-(tileSize + 16) * 2),
+                      ),
+                      Expanded(
+                        child: ListView.separated(
+                          controller: _scrollController,
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          padding: const EdgeInsets.symmetric(horizontal: 8),
+                          itemCount: _activities.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(width: 16),
+                          itemBuilder: (context, index) {
+                            final activity = _activities[index];
+                            final completed =
+                                _completedSlugs.contains(activity.slug);
+                            final unlocked = index == 0 ||
+                                _completedSlugs
+                                    .contains(_activities[index - 1].slug);
+                            return SizedBox(
+                              width: tileSize,
+                              height: tileSize,
+                              child: _FeelingsCard(
+                                data: activity,
+                                completed: completed,
+                                locked: !unlocked,
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                      _ScrollArrowButton(
+                        icon: Icons.chevron_right_rounded,
+                        size: arrowSize,
+                        onTap: () => _scrollBy((tileSize + 16) * 2),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ],
@@ -560,10 +581,15 @@ class _ActivityCardData {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _FeelingsCard extends StatefulWidget {
-  const _FeelingsCard({required this.data, required this.completed});
+  const _FeelingsCard({
+    required this.data,
+    required this.completed,
+    this.locked = false,
+  });
 
   final _ActivityCardData data;
   final bool completed;
+  final bool locked;
 
   @override
   State<_FeelingsCard> createState() => _FeelingsCardState();
@@ -593,26 +619,29 @@ class _FeelingsCardState extends State<_FeelingsCard>
   @override
   Widget build(BuildContext context) {
     final d = widget.data;
+    final locked = widget.locked;
 
     return GestureDetector(
-      onTapDown: (_) => _pressCtrl.reverse(),
-      onTapUp: (_) {
-        _pressCtrl.forward();
-        d.onTap();
-      },
-      onTapCancel: () => _pressCtrl.forward(),
+      onTapDown: locked ? null : (_) => _pressCtrl.reverse(),
+      onTapUp: locked
+          ? null
+          : (_) {
+              _pressCtrl.forward();
+              d.onTap();
+            },
+      onTapCancel: locked ? null : () => _pressCtrl.forward(),
       child: ScaleTransition(
         scale: _pressCtrl,
         child: Container(
           clipBehavior: Clip.none,
           decoration: BoxDecoration(
-            color: d.color,
+            color: locked ? Colors.grey.shade400 : d.color,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
                 color: Colors.white.withValues(alpha: 0.6), width: 3),
             boxShadow: [
               BoxShadow(
-                color: d.color.withValues(alpha: 0.45),
+                color: (locked ? Colors.grey : d.color).withValues(alpha: 0.45),
                 blurRadius: 18,
                 offset: const Offset(0, 10),
               ),
@@ -633,11 +662,14 @@ class _FeelingsCardState extends State<_FeelingsCard>
                       child: d.imageAsset != null
                           ? ClipRRect(
                               borderRadius: BorderRadius.circular(18),
-                              child: Image(image: AppAssets.image(
-                                d.imageAsset!),
-                                fit: BoxFit.cover,
-                                width: double.infinity,
-                                height: double.infinity,
+                              child: Opacity(
+                                opacity: locked ? 0.5 : 1.0,
+                                child: Image(image: AppAssets.image(
+                                  d.imageAsset!),
+                                  fit: BoxFit.cover,
+                                  width: double.infinity,
+                                  height: double.infinity,
+                                ),
                               ),
                             )
                           : null,
@@ -688,8 +720,66 @@ class _FeelingsCardState extends State<_FeelingsCard>
                     ),
                   ),
                 ),
+              if (locked)
+                Positioned.fill(
+                  child: Center(
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.45),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.lock_rounded,
+                        color: Colors.white,
+                        size: 24,
+                      ),
+                    ),
+                  ),
+                ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _ScrollArrowButton extends StatelessWidget {
+  const _ScrollArrowButton({
+    required this.icon,
+    required this.size,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final double size;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 4),
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: size,
+          height: size,
+          decoration: BoxDecoration(
+            color: const Color(0xFFE65100),
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFE65100).withValues(alpha: 0.35),
+                blurRadius: 8,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Icon(icon, color: Colors.white, size: size * 0.6),
         ),
       ),
     );

@@ -44,17 +44,21 @@ class BiscuitCompareScene extends StatefulWidget {
 }
 
 class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   late final ActivityAttempt _attempt;
 
   bool _answered = false;
   bool _correct = false;
-  bool _showNextArrow = false;
+  
   int? _choice;
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = ActivityAttempt(
       activityId: 'NUM_MORE_BISCUITS_001',
@@ -74,6 +78,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     super.dispose();
   }
 
@@ -92,10 +97,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
         _subtitle = _kSuccessText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (!mounted) return;
-        setState(() => _showNextArrow = true);
-      });
+      _autoShowCompletion();
     } else {
       GameSounds.wrong();
       MathDub.wrongBiscuit();
@@ -107,7 +109,7 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -119,11 +121,13 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _answered = false;
       _correct = false;
-      _showNextArrow = false;
+      
       _choice = null;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
@@ -134,7 +138,29 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg3.svg',
@@ -142,11 +168,11 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(
+                  MathHeaderBar(isDisabled: voiceActive, 
                     title: _kHeaderText.current,
                     accentColor: _kThemeColor,
                   ),
@@ -187,8 +213,8 @@ class _BiscuitCompareSceneState extends State<BiscuitCompareScene> {
                   const Spacer(),
                 ],
               ),
-            ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            )),
+            
           ],
         ),
       ),

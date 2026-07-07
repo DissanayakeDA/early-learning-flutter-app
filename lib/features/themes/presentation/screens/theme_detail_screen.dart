@@ -113,8 +113,9 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         children: [
           // Background image
           Positioned.fill(
-            child: Image(image: AppAssets.image(
-              widget.module.background ?? 'assets/images/avurudu_map_bg.jpg'),
+            child: Image(
+              image: AppAssets.image(widget.module.background ??
+                  'assets/images/avurudu_map_bg.jpg'),
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) {
                 return Container(color: colors.scaffoldBg);
@@ -136,16 +137,19 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                 itemCount: widget.module.activities.length,
                 itemBuilder: (context, index) {
                   final baseActivity = widget.module.activities[index];
-                  final appLang = AppLanguage.fromCode(currentLanguage.languageCode);
-                  final activity = baseActivity.copyWithLocalizedStrings(appLang);
+                  final appLang =
+                      AppLanguage.fromCode(currentLanguage.languageCode);
+                  final activity =
+                      baseActivity.copyWithLocalizedStrings(appLang);
                   final isLeft = index % 2 == 0;
 
                   return Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Align(
-                        alignment:
-                            isLeft ? Alignment.centerLeft : Alignment.centerRight,
+                        alignment: isLeft
+                            ? Alignment.centerLeft
+                            : Alignment.centerRight,
                         child: Padding(
                           padding: EdgeInsets.only(
                             left: isLeft ? 16.0 : 0.0,
@@ -167,8 +171,10 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                       decoration: BoxDecoration(
                                         gradient: RadialGradient(
                                           colors: [
-                                            colors.progressCardBg.withOpacity(0.98),
-                                            colors.progressCardBg.withOpacity(0.90),
+                                            colors.progressCardBg
+                                                .withOpacity(0.98),
+                                            colors.progressCardBg
+                                                .withOpacity(0.90),
                                           ],
                                         ),
                                         shape: BoxShape.circle,
@@ -178,7 +184,8 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                         ),
                                         boxShadow: [
                                           BoxShadow(
-                                            color: colors.progressVal.withOpacity(0.45),
+                                            color: colors.progressVal
+                                                .withOpacity(0.45),
                                             blurRadius: 12,
                                             spreadRadius: 2,
                                             offset: const Offset(0, 4),
@@ -190,63 +197,86 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                           ),
                                         ],
                                       ),
-                                      clipBehavior: Clip.hardEdge,
                                       child: Stack(
                                         children: [
                                           Positioned.fill(
-                                            child: Container(
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                gradient: RadialGradient(
-                                                  colors: [
-                                                    colors.progressCardBorder.withOpacity(0.15),
-                                                    Colors.transparent,
-                                                  ],
-                                                ),
-                                              ),
-                                            ),
-                                          ),
-                                          Positioned.fill(
-                                            child: _getImagePathForActivity(activity.id).isNotEmpty
-                                                ? Image(image: AppAssets.image(
-                                                    _getImagePathForActivity(
-                                                        activity.id)),
-                                                        fit: BoxFit.cover,
-                                                        width: 140,
-                                                        height: 140,
-                                                        errorBuilder: (context, error,
-                                                                stackTrace) =>
-                                                            Center(
+                                            child: ClipOval(
+                                              child: Stack(
+                                                fit: StackFit.expand,
+                                                children: [
+                                                  Container(
+                                                    decoration: BoxDecoration(
+                                                      shape: BoxShape.circle,
+                                                      gradient: RadialGradient(
+                                                        colors: [
+                                                          colors
+                                                              .progressCardBorder
+                                                              .withOpacity(
+                                                                  0.15),
+                                                          Colors.transparent,
+                                                        ],
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  _getImagePathForActivity(
+                                                              activity.id)
+                                                          .isNotEmpty
+                                                      ? Image(
+                                                          image:
+                                                              AppAssets.image(
+                                                            _getImagePathForActivity(
+                                                                activity.id),
+                                                          ),
+                                                          fit: BoxFit.contain,
+                                                          width: 140,
+                                                          height: 140,
+                                                          errorBuilder: (context,
+                                                                  error,
+                                                                  stackTrace) =>
+                                                              Center(
+                                                            child: Text(
+                                                              _getEmojiForActivity(
+                                                                  activity.id),
+                                                              style:
+                                                                  const TextStyle(
+                                                                fontSize: 60,
+                                                                fontFamily:
+                                                                    'Roboto',
+                                                              ),
+                                                            ),
+                                                          ),
+                                                        )
+                                                      : Center(
                                                           child: Text(
                                                             _getEmojiForActivity(
                                                                 activity.id),
-                                                            style: const TextStyle(
-                                                                fontSize: 60,
-                                                                fontFamily: 'Roboto'),
+                                                            style:
+                                                                const TextStyle(
+                                                              fontSize: 60,
+                                                              fontFamily:
+                                                                  'Roboto',
+                                                            ),
                                                           ),
                                                         ),
-                                                      )
-                                                    : Center(
-                                                        child: Text(
-                                                          _getEmojiForActivity(
-                                                              activity.id),
-                                                          style: const TextStyle(
-                                                              fontSize: 60,
-                                                              fontFamily: 'Roboto'),
-                                                        ),
-                                                      ),
+                                                ],
+                                              ),
+                                            ),
                                           ),
                                           // Number sequence badge
                                           Positioned(
-                                            top: 8,
-                                            left: 8,
+                                            top: 4,
+                                            left: 4,
                                             child: Container(
-                                              padding: const EdgeInsets.symmetric(
-                                                  horizontal: 10, vertical: 5),
+                                              width: 30,
+                                              height: 30,
+                                              alignment: Alignment.center,
                                               decoration: BoxDecoration(
                                                 color: colors.pathArrowColor,
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: Colors.white,
+                                                  width: 2,
+                                                ),
                                                 boxShadow: const [
                                                   BoxShadow(
                                                     color: Colors.black26,
@@ -260,20 +290,27 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                                 style: const TextStyle(
                                                   color: Colors.white,
                                                   fontWeight: FontWeight.w900,
-                                                  fontSize: 13,
+                                                  fontSize: 12,
+                                                  height: 1,
                                                 ),
                                               ),
                                             ),
                                           ),
                                           if (activity.isCompleted)
                                             Positioned(
-                                              top: 8,
-                                              right: 8,
+                                              top: 4,
+                                              right: 4,
                                               child: Container(
-                                                padding: const EdgeInsets.all(4),
-                                                decoration: const BoxDecoration(
-                                                  color: Colors.green,
+                                                width: 30,
+                                                height: 30,
+                                                alignment: Alignment.center,
+                                                decoration: BoxDecoration(
+                                                  color: Colors.green.shade600,
                                                   shape: BoxShape.circle,
+                                                  border: Border.all(
+                                                    color: Colors.white,
+                                                    width: 2,
+                                                  ),
                                                 ),
                                                 child: const Icon(
                                                   Icons.check,
@@ -291,10 +328,12 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                     padding: const EdgeInsets.symmetric(
                                         horizontal: 10, vertical: 5),
                                     decoration: BoxDecoration(
-                                      color: colors.progressCardBg.withOpacity(0.95),
+                                      color: colors.progressCardBg
+                                          .withOpacity(0.95),
                                       borderRadius: BorderRadius.circular(12),
                                       border: Border.all(
-                                        color: colors.progressCardBorder.withOpacity(0.5),
+                                        color: colors.progressCardBorder
+                                            .withOpacity(0.5),
                                         width: 1.5,
                                       ),
                                       boxShadow: const [
@@ -322,16 +361,14 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                         ),
                       ),
                       if (index < widget.module.activities.length - 1)
-                        MapPathConnector(fromLeftToRight: isLeft, colors: colors),
+                        MapPathConnector(
+                            fromLeftToRight: isLeft, colors: colors),
                     ],
                   );
                 },
               ),
             ),
           ),
-
-
-
         ],
       ),
     );
@@ -400,32 +437,55 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '🍚';
 
       // Christmas Emojis
-      case 'christmas_counting': return '🔢';
-      case 'christmas_sorting': return '🎄';
-      case 'christmas_listening': return '🎧';
-      case 'christmas_finding': return '🕵️';
-      case 'christmas_drawing': return '🎨';
-      case 'christmas_pattern': return '🧩';
-      case 'christmas_shadow': return '🌓';
-      case 'christmas_memory': return '🧠';
-      case 'christmas_size': return '📏';
+      case 'christmas_counting':
+        return '🔢';
+      case 'christmas_sorting':
+        return '🎄';
+      case 'christmas_listening':
+        return '🎧';
+      case 'christmas_finding':
+        return '🕵️';
+      case 'christmas_drawing':
+        return '🎨';
+      case 'christmas_pattern':
+        return '🧩';
+      case 'christmas_shadow':
+        return '🌓';
+      case 'christmas_memory':
+        return '🧠';
+      case 'christmas_size':
+        return '📏';
 
       // Deepawali Emojis
-      case 'deepawali_counting_diya': return '🪔';
-      case 'deepawali_counting_flower': return '🌺';
+      case 'deepawali_counting_diya':
+        return '🪔';
+      case 'deepawali_counting_flower':
+        return '🌺';
 
-      case 'deepawali_rangoli_color': return '🎨';
-      case 'deepawali_sweet_tray': return '🥮';
-      case 'deepawali_listening': return '🔔';
-      case 'deepawali_finding_diya': return '🔎';
-      case 'deepawali_finding_star': return '✨';
-      case 'deepawali_pattern': return '💠';
-      case 'deepawali_shadow': return '👤';
-      case 'deepawali_memory': return '🧠';
-      case 'deepawali_size': return '📏';
-      case 'deepawali_drawing_rangoli': return '🖍️';
-      case 'deepawali_decorate_diya': return '🎉';
-      case 'deepawali_sharing': return '💖';
+      case 'deepawali_rangoli_color':
+        return '🎨';
+      case 'deepawali_sweet_tray':
+        return '🥮';
+      case 'deepawali_listening':
+        return '🔔';
+      case 'deepawali_finding_diya':
+        return '🔎';
+      case 'deepawali_finding_star':
+        return '✨';
+      case 'deepawali_pattern':
+        return '💠';
+      case 'deepawali_shadow':
+        return '👤';
+      case 'deepawali_memory':
+        return '🧠';
+      case 'deepawali_size':
+        return '📏';
+      case 'deepawali_drawing_rangoli':
+        return '🖍️';
+      case 'deepawali_decorate_diya':
+        return '🎉';
+      case 'deepawali_sharing':
+        return '💖';
 
       default:
         return '⭐';
@@ -512,8 +572,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
         return '';
     }
   }
-
-
 
   void _navigateToGame(BuildContext context, ThemeActivity baseActivity) {
     final currentLanguage = ref.read(languageControllerProvider);
@@ -750,8 +808,8 @@ class _PulsingNodeWrapperState extends State<PulsingNodeWrapper>
       animation: _ctrl,
       builder: (context, child) {
         final scale = widget.isPulsing ? _glowScale.value : 1.0;
-        final shadowOpacity = widget.isPulsing 
-            ? widget.glowColor.withOpacity(0.35 * (1.15 - scale) / 0.15) 
+        final shadowOpacity = widget.isPulsing
+            ? widget.glowColor.withOpacity(0.35 * (1.15 - scale) / 0.15)
             : Colors.transparent;
         final blur = widget.isPulsing ? 18 * scale : 0.0;
         final spread = widget.isPulsing ? 8 * (scale - 1.0) * 10 : 0.0;
@@ -761,13 +819,15 @@ class _PulsingNodeWrapperState extends State<PulsingNodeWrapper>
           child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              boxShadow: widget.isPulsing ? [
-                BoxShadow(
-                  color: shadowOpacity,
-                  blurRadius: blur,
-                  spreadRadius: spread,
-                ),
-              ] : null,
+              boxShadow: widget.isPulsing
+                  ? [
+                      BoxShadow(
+                        color: shadowOpacity,
+                        blurRadius: blur,
+                        spreadRadius: spread,
+                      ),
+                    ]
+                  : null,
             ),
             child: Transform.scale(
               scale: scale,
@@ -805,7 +865,8 @@ class _LanguageCard extends StatefulWidget {
   State<_LanguageCard> createState() => _LanguageCardState();
 }
 
-class _LanguageCardState extends State<_LanguageCard> with SingleTickerProviderStateMixin {
+class _LanguageCardState extends State<_LanguageCard>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
 
   @override

@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -59,6 +60,20 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.55, -0.20),
+        end: const Alignment(0.60, 0.48),
+        targets: const [
+          Alignment(-0.55, -0.20),
+          Alignment(0.35, -0.05),
+          Alignment(-0.25, 0.38),
+          Alignment(0.60, 0.48),
+        ],
+      );
+    });
     _playAudio('audio/themes/vesak_finding_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -146,7 +161,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
                   padding:
@@ -315,15 +330,19 @@ _speechText,
                           width: double.infinity,
                           child: ElevatedButton.icon(
                             onPressed: () {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
-                                  ),
-                                ),
-                              );
+                              Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
                             },
                             icon: const Icon(Icons.star_rounded, size: 24),
                             label: const Text('ඊළඟට',
