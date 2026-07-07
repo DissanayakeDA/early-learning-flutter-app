@@ -39,6 +39,7 @@ final List<ExplorerZone> littleExplorerZones = [
         id: 'leaf_living_sort',
         title: _t('අපිම හදපු දේවල් හඳුනාගමු',
             ta: 'நாமே செய்தவற்றை அறிவோம்', en: 'Natural vs Man-made'),
+        tileLabel: _t('දේවල්', ta: 'பொருட்கள்', en: 'Things'),
         description: _t(
           'වටපිටාවේ දේවල් පොළොවෙන් ලැබෙනවාද අපි හදනවාද බලමු.',
           ta: 'சுற்றுப்புறத்தில் உள்ளவை இயற்கையானவையா நாம் செய்தவையா பார்ப்போம்.',
@@ -246,6 +247,7 @@ final List<ExplorerZone> littleExplorerZones = [
         id: 'plant_needs',
         title: _t('පැළයට ඕනෑ මොනවාද?',
             ta: 'செடிக்கு என்ன தேவை?', en: 'What does a plant need?'),
+        tileLabel: _t('පැළ', ta: 'செடி', en: 'Plant'),
         description: _t('පැළ වර්ධනයට අවශ්‍ය දේ තෝරමු.',
             ta: 'செடி வளர்ச்சிக்கு தேவையானவற்றைத் தேர்வோம்.',
             en: 'Let\'s pick what a plant needs to grow.'),
@@ -445,6 +447,7 @@ final List<ExplorerZone> littleExplorerZones = [
         title: _t('කැලෑ සතෙක්ද? සුරතල් සතෙක්ද?',
             ta: 'காட்டு விலங்கா? வீட்டு விலங்கா?',
             en: 'Wild or domestic animal?'),
+        tileLabel: _t('සතුන්', ta: 'விலங்கு', en: 'Animals'),
         description: _t(
           'වීඩියෝවේ දකින සතුන් කැලෑ සතුන්ද සුරතල් සතුන්ද කියා වර්ග කරමු.',
           ta: 'வீடியோவில் காணும் விலங்குகளை காட்டு அல்லது வீட்டு விலங்கு என வகைப்படுத்துவோம்.',
@@ -1169,6 +1172,7 @@ final List<ExplorerZone> littleExplorerZones = [
         id: 'float_or_sink',
         title: _t('පාවෙයිද? ගිලෙයිද?',
             ta: 'மிதக்குமா? மூழ்குமா?', en: 'Float or sink?'),
+        tileLabel: _t('පාවීම', ta: 'மிதவை', en: 'Float'),
         description: _t(
           'කොළ, ගල්, කඩදාසි බෝට්ටුව වතුරේ පරීක්ෂා කරමු.',
           ta: 'இலை, கற்கள், காகித படகு ஆகியவற்றை நீரில் பரிசோதிப்போம்.',

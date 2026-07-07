@@ -82,6 +82,7 @@ flutter:
     - assets/
     - assets/audio/little_explorer/sinhala/
     - assets/audio/chat/
+    - assets/audio/stories/
     - assets/data/
     - assets/fonts/
     - assets/icons/
