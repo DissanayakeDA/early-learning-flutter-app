@@ -387,15 +387,19 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
           _successCtrl.forward();
 
           // Automatically transition to Stage 2 UI (Completion Screen)
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AvuruduCompletionScreen(
-                completedActivity: widget.activity,
-                module: widget.module,
-              ),
-            ),
-          );
+          Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
         }
       });
     }

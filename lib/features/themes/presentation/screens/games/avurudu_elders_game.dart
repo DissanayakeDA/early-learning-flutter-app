@@ -292,15 +292,19 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           });
 
           // Automatically navigate to Completion Screen (Stage 3/Final UI)
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AvuruduCompletionScreen(
-                completedActivity: widget.activity,
-                module: widget.module,
-              ),
-            ),
-          );
+          Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
         }
       });
     }

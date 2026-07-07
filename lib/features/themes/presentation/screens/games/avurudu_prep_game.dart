@@ -372,15 +372,19 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     }
     if (!mounted) return;
     _audioPlayer.stop();
-    Navigator.pushReplacement(
-      context,
-      MaterialPageRoute(
-        builder: (_) => AvuruduCompletionScreen(
-          completedActivity: widget.activity,
-          module: widget.module,
-        ),
-      ),
-    );
+    Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
   }
 
   Set<Color> get _usedColors {

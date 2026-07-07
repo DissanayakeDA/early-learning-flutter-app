@@ -237,15 +237,19 @@ class _EidCharityGameState extends State<EidCharityGame>
                                   height: 52,
                                   child: ElevatedButton.icon(
                                     onPressed: () {
-                                      Navigator.pushReplacement(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => AvuruduCompletionScreen(
-                                            completedActivity: widget.activity,
-                                            module: widget.module,
-                                          ),
-                                        ),
-                                      );
+                                      Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
                                     },
                                     icon: const Icon(Icons.star_rounded, size: 24),
                                     label: const Text(
