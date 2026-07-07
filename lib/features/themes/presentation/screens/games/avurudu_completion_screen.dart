@@ -101,43 +101,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
         ),
       );
     } else {
-      final allDone = widget.module.activities
-          .every((a) => a.isCompleted);
-      if (allDone) {
-        Navigator.pushReplacement(
-          context,
-          PageRouteBuilder(
-            pageBuilder: (_, a, __) {
-              if (widget.module.id == 'eid') {
-                return const EidGrandFinaleScreen();
-              } else if (widget.module.id == 'vesak') {
-                return VesakGrandFinaleScreen(module: widget.module);
-              } else if (widget.module.id == 'christmas') {
-                return ChristmasGrandFinaleScreen(module: widget.module);
-              } else if (widget.module.id == 'deepawali') {
-                return DeepawaliGrandFinaleScreen(module: widget.module);
-              } else {
-                return const AvuruduGrandFinaleScreen();
-              }
-            },
-            transitionDuration: const Duration(milliseconds: 800),
-            transitionsBuilder: (_, anim, __, child) {
-              return FadeTransition(
-                opacity: anim,
-                child: ScaleTransition(
-                  scale: Tween(begin: 0.85, end: 1.0).animate(
-                    CurvedAnimation(parent: anim, curve: Curves.easeOut),
-                  ),
-                  child: child,
-                ),
-              );
-            },
-          ),
-        );
-      } else {
-        Navigator.of(context).popUntil((route) =>
-            route.settings.name == '/themes');
-      }
+      Navigator.of(context).popUntil((route) => route.settings.name == '/themes');
     }
   }
 
