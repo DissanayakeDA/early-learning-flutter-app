@@ -9,7 +9,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../activity_launcher.dart';
-import '../../../../../core/assets/app_assets.dart';
 
 /// Puzzle Corner
 /// Play Store-ready picture puzzle:
@@ -260,8 +259,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
           children: [
             Opacity(
               opacity: 0.26,
-              child: Image(image: AppAssets.image(
-                _image),
+              child: Image.asset(
+                _image,
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 filterQuality: FilterQuality.high,
@@ -517,8 +516,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     double h,
   ) {
     if (_pieceAssets.length == _pieces) {
-      return Image(image: AppAssets.image(
-        _pieceAssets[index]),
+      return Image.asset(
+        _pieceAssets[index],
         width: w,
         height: h,
         fit: BoxFit.cover,
@@ -551,8 +550,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
         child: SizedBox(
           width: w * _cols,
           height: h * _rows,
-          child: Image(image: AppAssets.image(
-            _image),
+          child: Image.asset(
+            _image,
             fit: BoxFit.cover,
             gaplessPlayback: true,
             filterQuality: FilterQuality.high,

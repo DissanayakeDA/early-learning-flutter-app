@@ -19,6 +19,7 @@ import 'portfolio_screen.dart';
 import 'fine_motor_progress_screen.dart';
 import '../widgets/app_background.dart';
 import '../../../../core/assets/app_assets.dart';
+import '../widgets/blinking_button.dart';
 
 /// Main dashboard after language + age level selection.
 /// Only the activities that match the selected age level are shown.
@@ -56,8 +57,7 @@ class HomeMeadowScreen extends StatelessWidget {
                                 child: Text(AppLocalizer.noActivitiesForLevel),
                               )
                             : GridView.builder(
-                                padding:
-                                    const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                                padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
                                 gridDelegate:
                                     const SliverGridDelegateWithMaxCrossAxisExtent(
                                   maxCrossAxisExtent: 230,
@@ -97,17 +97,13 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
       child: Row(
         children: [
-          _RoleButton(
-            icon: Icons.arrow_back_rounded,
-            color: AppColors.berry,
-            onTap: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(width: 8),
-          Image(image: AppAssets.image(
-            Assets.pandaWave),
+          Image.asset(
+            Assets.pandaWave,
             height: 56,
           ),
+
           const SizedBox(width: 8),
+
           Expanded(
             child: Text(
               'අත හුරු කරමු'.l10n,
@@ -120,6 +116,7 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
+
           AnimatedBuilder(
             animation: repo,
             builder: (_, __) => Container(
@@ -195,7 +192,7 @@ class _TopBar extends StatelessWidget {
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) => const HomeScreen(),
+                builder: (_) => const ParentHomeScreen(),
               ),
             ),
           ),
@@ -247,7 +244,9 @@ class _LevelPill extends StatelessWidget {
             color: AppColors.sunDeep,
             size: 22,
           ),
+
           const SizedBox(width: 8),
+
           Flexible(
             child: Text(
               AppLocalizer.ageLevelTitle(ageBand),
@@ -280,20 +279,22 @@ class _RoleButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      shape: const CircleBorder(),
-      elevation: 4,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 42,
-          height: 42,
-          child: Icon(
-            icon,
-            color: Colors.white,
-            size: 23,
+    return BlinkingButton(
+      child: Material(
+        color: color,
+        shape: const CircleBorder(),
+        elevation: 4,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 42,
+            height: 42,
+            child: Icon(
+              icon,
+              color: Colors.white,
+              size: 23,
+            ),
           ),
         ),
       ),
@@ -316,74 +317,77 @@ class _ModuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = cardColor;
 
-    return GestureDetector(
-      onTap: () {
-        AudioService.instance.say(module.titleSi.l10n);
+    return BlinkingButton(
+      child: GestureDetector(
+        onTap: () {
+          AudioService.instance.say(module.titleSi.l10n);
 
-        if (module.id == 'letter_practice' && module.activities.isNotEmpty) {
-          openActivity(context, module.activities.first);
-          return;
-        }
+          if (module.id == 'letter_practice' && module.activities.isNotEmpty) {
+            openActivity(context, module.activities.first);
+            return;
+          }
 
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ModuleMenuScreen(module: module),
-          ),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: color,
-            width: 4,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black38,
-              blurRadius: 10,
-              offset: Offset(0, 5),
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ModuleMenuScreen(module: module),
             ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                color: color.withOpacity(0.16),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Image(image: AppAssets.image(
-                    module.heroAsset),
-                    fit: BoxFit.contain,
+          );
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(
+              color: color,
+              width: 4,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 10,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  color: color.withOpacity(0.16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Image.asset(
+                      module.heroAsset,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                vertical: 14,
-                horizontal: 8,
-              ),
-              color: color,
-              child: Text(
-                module.titleSi.l10n,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 8,
+                ),
+                color: color,
+                child: Text(
+                  module.titleSi.l10n,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

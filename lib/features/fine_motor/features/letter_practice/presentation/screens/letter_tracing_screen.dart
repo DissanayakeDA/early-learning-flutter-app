@@ -9,6 +9,7 @@ import '../utils/letter_tracing_geometry.dart';
 import '../../../../core/localization/app_localizer.dart';
 import '../../../../domain/entities/enums.dart';
 import '../../../../presentation/widgets/app_background.dart';
+import '../../../../presentation/widgets/blinking_button.dart';
 
 /// Phases of the guided experience.
 enum _TracePhase { demo, ready, tracing, success }
@@ -248,28 +249,29 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        title: Text(widget.letter.displayName.l10n),
-        backgroundColor: Colors.transparent,
-        foregroundColor: const Color(0xFF111827),
-        elevation: 0,
-      ),
       body: AppBackground(
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.all(20),
             child: widget.letter.hasStrokePaths
                 ? _buildContent()
-                : Center(
-                    child: Text(
-                      switch (AppLocalizer.currentLanguage) {
-                        AppLanguage.tamil => 'இந்த எழுத்துக்கான வழிகாட்டி விரைவில் வரும்.',
-                        AppLanguage.english => 'A guide for this letter will come soon.',
-                        AppLanguage.sinhala => 'මෙම අකුරට මාර්ගෝපදේශය ඉදිරියේදී එයි.',
-                      },
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(color: Color(0xFF64748B), fontSize: 16),
-                    ),
+                : Column(
+                    children: [
+                      _buildBackButton(),
+                      Expanded(
+                        child: Center(
+                          child: Text(
+                            switch (AppLocalizer.currentLanguage) {
+                              AppLanguage.tamil => 'இந்த எழுத்துக்கான வழிகாட்டி விரைவில் வரும்.',
+                              AppLanguage.english => 'A guide for this letter will come soon.',
+                              AppLanguage.sinhala => 'මෙම අකුරට මාර්ගෝපදේශය ඉදිරියේදී එයි.',
+                            },
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: Color(0xFF64748B), fontSize: 16),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
           ),
         ),
@@ -280,8 +282,7 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
   Widget _buildContent() {
     return Column(
       children: [
-        _buildHeader(),
-        const SizedBox(height: 16),
+        _buildBackButton(),
         Expanded(
           child: Center(
             child: LayoutBuilder(
@@ -304,6 +305,31 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
         const SizedBox(height: 16),
         _buildControls(),
       ],
+    );
+  }
+
+  Widget _buildBackButton() {
+    return Align(
+      alignment: Alignment.centerLeft,
+      child: BlinkingButton(
+        child: Material(
+          color: Colors.white.withValues(alpha: 0.94),
+          borderRadius: BorderRadius.circular(18),
+          elevation: 0,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => Navigator.of(context).maybePop(),
+            child: const SizedBox(
+              width: 46,
+              height: 46,
+              child: Icon(
+                Icons.arrow_back_rounded,
+                color: Color(0xFF111827),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 
@@ -398,18 +424,24 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
     return Row(
       children: [
         Expanded(
-          child: OutlinedButton.icon(
-            onPressed: _phase == _TracePhase.demo ? null : _replayDemo,
-            icon: const Icon(Icons.play_circle_outline_rounded),
-            label: Text('නැවත බලමු'.l10n),
+          child: BlinkingButton(
+            enabled: _phase != _TracePhase.demo,
+            child: OutlinedButton.icon(
+              onPressed: _phase == _TracePhase.demo ? null : _replayDemo,
+              icon: const Icon(Icons.play_circle_outline_rounded),
+              label: Text('නැවත බලමු'.l10n),
+            ),
           ),
         ),
         const SizedBox(width: 12),
         Expanded(
-          child: FilledButton.icon(
-            onPressed: _phase == _TracePhase.demo ? null : _restartTracing,
-            icon: const Icon(Icons.refresh_rounded),
-            label: Text('නැවත උත්සාහ කරන්න'.l10n),
+          child: BlinkingButton(
+            enabled: _phase != _TracePhase.demo,
+            child: FilledButton.icon(
+              onPressed: _phase == _TracePhase.demo ? null : _restartTracing,
+              icon: const Icon(Icons.refresh_rounded),
+              label: Text('නැවත උත්සාහ කරන්න'.l10n),
+            ),
           ),
         ),
       ],

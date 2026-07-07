@@ -25,7 +25,7 @@ class Str {
   static const sandTray = 'වැලි තැටිය';
   static const patternPath = 'රටා මාවත';
   static const colourControl = 'පාට කරමු';
-  static const pegBoard = 'ඇණ පුවරුව';
+  static const pegBoard = 'Peg පුවරුව';
   static const puzzleCorner = 'ප්‍රහේලිකා';
   static const cuttingReadiness = 'කතුරෙන් කපමු';
   static const drawingBook = 'මගේ චිත්‍ර පොත';

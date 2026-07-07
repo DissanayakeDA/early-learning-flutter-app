@@ -1,15 +1,17 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+
 import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/app_strings_si.dart';
 import '../../../core/constants/asset_paths.dart';
-import '../../../core/theme/app_colors.dart';
 import '../../../core/localization/app_localizer.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/models.dart';
-import '../../../domain/entities/enums.dart';
 import '../../widgets/activity_scaffold.dart';
+import '../../widgets/blinking_button.dart';
 import '../activity_launcher.dart';
 
 // pubspec.yaml වලට මේවා add කරන්න:
@@ -20,6 +22,7 @@ class _Stroke {
   final List<Offset> points;
   final Color color;
   final double width;
+
   _Stroke(this.points, this.color, this.width);
 }
 
@@ -29,25 +32,49 @@ class _Stroke {
 class DrawingBookScreen extends StatefulWidget {
   final Activity activity;
   final Activity? next;
-  const DrawingBookScreen({super.key, required this.activity, this.next});
+
+  const DrawingBookScreen({
+    super.key,
+    required this.activity,
+    this.next,
+  });
 
   @override
   State<DrawingBookScreen> createState() => _DrawingBookScreenState();
 }
 
-class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityCompletion {
+class _DrawingBookScreenState extends State<DrawingBookScreen>
+    with ActivityCompletion {
   @override
   Activity get activity => widget.activity;
+
   @override
   Activity? get next => widget.next;
 
   final List<_Stroke> _strokes = [];
+
   Color _color = AppColors.berry;
   double _width = 10;
 
   // Canvas එක image එකක් විදිහට අල්ලගන්න key එක
   final GlobalKey _canvasKey = GlobalKey();
+
   bool _isSaving = false;
+
+  String? get _drawingHintAsset {
+    switch (widget.activity.id) {
+      case 'FM_DRAW_SUN_001':
+        return 'assets/images/FM_DRAW_SUN_001.png';
+      case 'FM_DRAW_TREE_002':
+        return 'assets/images/FM_DRAW_TREE_002.png';
+      case 'FM_DRAW_FACE_003':
+        return 'assets/images/FM_DRAW_FACE_003.png';
+      case 'FM_DRAW_HOME_004':
+        return 'assets/images/FM_DRAW_HOME_004.png';
+      default:
+        return null;
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -66,33 +93,14 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 8),
                 children: [
-                  for (final col in [...AppColors.playful, Colors.black, Colors.white])
+                  for (final col in [
+                    ...AppColors.playful,
+                    Colors.black,
+                    Colors.white,
+                  ])
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: GestureDetector(
-                        onTap: () => setState(() => _color = col),
-                        child: Container(
-                          width: _color == col ? 48 : 40,
-                          height: _color == col ? 48 : 40,
-                          decoration: BoxDecoration(
-                            color: col,
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: _color == col ? AppColors.ink : Colors.black26,
-                              width: _color == col ? 4 : 2,
-                            ),
-                            boxShadow: _color == col
-                                ? [
-                                    BoxShadow(
-                                      color: Colors.black26,
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
-                                    )
-                                  ]
-                                : null,
-                          ),
-                        ),
-                      ),
+                      child: _colorButton(col),
                     ),
                 ],
               ),
@@ -108,14 +116,46 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
                 child: Container(
                   color: Colors.white,
                   child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
                     onPanStart: (d) => setState(
-                        () => _strokes.add(_Stroke([d.localPosition], _color, _width))),
+                      () => _strokes.add(
+                        _Stroke(
+                          [d.localPosition],
+                          _color,
+                          _width,
+                        ),
+                      ),
+                    ),
                     onPanUpdate: (d) => setState(() {
-                      if (_strokes.isNotEmpty) _strokes.last.points.add(d.localPosition);
+                      if (_strokes.isNotEmpty) {
+                        _strokes.last.points.add(d.localPosition);
+                      }
                     }),
-                    child: CustomPaint(
-                      painter: _DrawPainter(_strokes),
-                      size: Size.infinite,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        if (_drawingHintAsset != null)
+                          IgnorePointer(
+                            child: Padding(
+                              padding: const EdgeInsets.all(28),
+                              child: Opacity(
+                                opacity: 0.12,
+                                child: Image.asset(
+                                  _drawingHintAsset!,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) {
+                                    return const SizedBox.shrink();
+                                  },
+                                ),
+                              ),
+                            ),
+                          ),
+
+                        CustomPaint(
+                          painter: _DrawPainter(_strokes),
+                          size: Size.infinite,
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -135,35 +175,15 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 // Brush size buttons
-                for (final w in [6.0, 12.0, 22.0])
-                  GestureDetector(
-                    onTap: () => setState(() => _width = w),
-                    child: Container(
-                      width: 44,
-                      height: 44,
-                      decoration: BoxDecoration(
-                        color: _width == w ? AppColors.grape : Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: AppColors.grape, width: 2),
-                      ),
-                      child: Center(
-                        child: Container(
-                          width: w,
-                          height: w,
-                          decoration: BoxDecoration(
-                            color: _width == w ? Colors.white : AppColors.grape,
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
+                for (final w in [6.0, 12.0, 22.0]) _brushButton(w),
 
                 // Undo
                 _btn(
                   Icons.undo_rounded,
                   AppColors.sun,
-                  () => setState(() => _strokes.isNotEmpty ? _strokes.removeLast() : null),
+                  () => setState(
+                    () => _strokes.isNotEmpty ? _strokes.removeLast() : null,
+                  ),
                 ),
 
                 // Clear all
@@ -195,7 +215,8 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
                   Icons.check_rounded,
                   AppColors.achieved,
                   () {
-                    final stars = _strokes.length > 6 ? 3 : (_strokes.isNotEmpty ? 2 : 1);
+                    final stars =
+                        _strokes.length > 6 ? 3 : (_strokes.isNotEmpty ? 2 : 1);
                     AudioService.instance.say(Str.promptTellAboutDrawing);
                     finishActivity(stars: stars);
                   },
@@ -207,6 +228,61 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
       ),
     );
   }
+
+  Widget _colorButton(Color col) => BlinkingButton(
+        child: GestureDetector(
+          onTap: () => setState(() => _color = col),
+          child: Container(
+            width: _color == col ? 48 : 40,
+            height: _color == col ? 48 : 40,
+            decoration: BoxDecoration(
+              color: col,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: _color == col ? AppColors.ink : Colors.black26,
+                width: _color == col ? 4 : 2,
+              ),
+              boxShadow: _color == col
+                  ? [
+                      const BoxShadow(
+                        color: Colors.black26,
+                        blurRadius: 4,
+                        offset: Offset(0, 2),
+                      ),
+                    ]
+                  : null,
+            ),
+          ),
+        ),
+      );
+
+  Widget _brushButton(double w) => BlinkingButton(
+        child: GestureDetector(
+          onTap: () => setState(() => _width = w),
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: _width == w ? AppColors.grape : Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: AppColors.grape,
+                width: 2,
+              ),
+            ),
+            child: Center(
+              child: Container(
+                width: w,
+                height: w,
+                decoration: BoxDecoration(
+                  color: _width == w ? Colors.white : AppColors.grape,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
 
   /// කැන්වස් එක PNG image එකක් විදිහට device gallery එකට save කරයි.
   Future<void> _saveDrawing() async {
@@ -223,6 +299,7 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
 
       // Higher resolution image සඳහා pixelRatio වැඩි කරයි
       final ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+
       final ByteData? byteData =
           await image.toByteData(format: ui.ImageByteFormat.png);
 
@@ -237,7 +314,10 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
       // pubspec.yaml: gal: ^2.3.0
       //
       // import 'package:gal/gal.dart';
-      // await Gal.putImageBytes(pngBytes, name: 'my_drawing_${DateTime.now().millisecondsSinceEpoch}');
+      // await Gal.putImageBytes(
+      //   pngBytes,
+      //   name: 'my_drawing_${DateTime.now().millisecondsSinceEpoch}',
+      // );
 
       // Demo / placeholder save (uncomment සහ adjust කරගන්න):
       await _saveToGallery(pngBytes);
@@ -246,7 +326,9 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
     } catch (e) {
       _showSnack("${AppLocalizer.tr('Save කරන්න බැරි වුණා:')} $e");
     } finally {
-      if (mounted) setState(() => _isSaving = false);
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
     }
   }
 
@@ -269,33 +351,55 @@ class _DrawingBookScreenState extends State<DrawingBookScreen> with ActivityComp
 
     // ⚠️ Above import comments uncomment කරලා, dependency
     // pubspec.yaml වල add කරාම මේ method එක ක්‍රියාත්මක වෙයි.
-    debugPrint('PNG bytes ready (${pngBytes.length} bytes) — gallery save package එක add කරන්න.');
+    debugPrint(
+      'PNG bytes ready (${pngBytes.length} bytes) — gallery save package එක add කරන්න.',
+    );
   }
 
   void _showSnack(String msg) {
     if (!mounted) return;
+
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(msg), behavior: SnackBarBehavior.floating),
+      SnackBar(
+        content: Text(msg),
+        behavior: SnackBarBehavior.floating,
+      ),
     );
   }
 
-  Widget _btn(IconData icon, Color color, VoidCallback? onTap, {Widget? child}) =>
-      GestureDetector(
-        onTap: onTap,
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: onTap == null ? color.withOpacity(0.5) : color,
-            shape: BoxShape.circle,
+  Widget _btn(
+    IconData icon,
+    Color color,
+    VoidCallback? onTap, {
+    Widget? child,
+  }) =>
+      BlinkingButton(
+        enabled: onTap != null,
+        child: GestureDetector(
+          onTap: onTap,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: onTap == null ? color.withOpacity(0.5) : color,
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: child ??
+                  Icon(
+                    icon,
+                    color: Colors.white,
+                    size: 24,
+                  ),
+            ),
           ),
-          child: Center(child: child ?? Icon(icon, color: Colors.white, size: 24)),
         ),
       );
 }
 
 class _DrawPainter extends CustomPainter {
   final List<_Stroke> strokes;
+
   _DrawPainter(this.strokes);
 
   @override
@@ -307,19 +411,27 @@ class _DrawPainter extends CustomPainter {
         ..strokeWidth = s.width
         ..strokeCap = StrokeCap.round
         ..strokeJoin = StrokeJoin.round;
+
       if (s.points.length == 1) {
-        canvas.drawCircle(s.points.first, s.width / 2, Paint()..color = s.color);
+        canvas.drawCircle(
+          s.points.first,
+          s.width / 2,
+          Paint()..color = s.color,
+        );
         continue;
       }
+
       final path = Path()..moveTo(s.points.first.dx, s.points.first.dy);
+
       for (final p in s.points.skip(1)) {
         path.lineTo(p.dx, p.dy);
       }
+
       canvas.drawPath(path, paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _DrawPainter old) => true;
+  bool shouldRepaint(covariant _DrawPainter oldDelegate) => true;
 }
 

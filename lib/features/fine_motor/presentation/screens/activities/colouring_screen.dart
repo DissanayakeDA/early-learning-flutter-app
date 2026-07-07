@@ -6,14 +6,15 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:path_drawing/path_drawing.dart';
 
-import '../../../../../core/assets/app_assets.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
+import '../../widgets/blinking_button.dart';
 import '../activity_launcher.dart';
 
 class ColouringScreen extends StatefulWidget {
@@ -89,7 +90,7 @@ class _ColouringScreenState extends State<ColouringScreen>
   }
 
   Future<void> _loadArtwork() async {
-    final text = await AppAssets.loadString(_jsonAssetPath);
+    final text = await rootBundle.loadString(_jsonAssetPath);
     final decoded = jsonDecode(text) as Map<String, dynamic>;
     final items = decoded['colouringPaths'] as List<dynamic>;
 
@@ -593,53 +594,57 @@ class _ColouringScreenState extends State<ColouringScreen>
                 runSpacing: 10,
                 children: [
                   for (final color in palette)
-                    GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          selectedColor = color;
-                        });
-                      },
-                      child: SizedBox(
-                        width: 58,
-                        height: 58,
-                        child: Center(
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 150),
-                            width: selectedColor == color ? 58 : 46,
-                            height: selectedColor == color ? 58 : 46,
-                            decoration: BoxDecoration(
-                              color: color,
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: selectedColor == color
-                                    ? Colors.white
-                                    : Colors.white70,
-                                width: selectedColor == color ? 5 : 3,
-                              ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 4,
+                    BlinkingButton(
+                      child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            selectedColor = color;
+                          });
+                        },
+                        child: SizedBox(
+                          width: 58,
+                          height: 58,
+                          child: Center(
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              width: selectedColor == color ? 58 : 46,
+                              height: selectedColor == color ? 58 : 46,
+                              decoration: BoxDecoration(
+                                color: color,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: selectedColor == color
+                                      ? Colors.white
+                                      : Colors.white70,
+                                  width: selectedColor == color ? 5 : 3,
                                 ),
-                              ],
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black26,
+                                    blurRadius: 4,
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
                       ),
                     ),
-                  GestureDetector(
-                    onTap: _finish,
-                    child: Container(
-                      width: 58,
-                      height: 58,
-                      decoration: const BoxDecoration(
-                        color: AppColors.achieved,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 34,
+                  BlinkingButton(
+                    child: GestureDetector(
+                      onTap: _finish,
+                      child: Container(
+                        width: 58,
+                        height: 58,
+                        decoration: const BoxDecoration(
+                          color: AppColors.achieved,
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.check_rounded,
+                          color: Colors.white,
+                          size: 34,
+                        ),
                       ),
                     ),
                   ),

@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/services/learning_progress_service.dart';
-
 import '../../core/audio/audio_service.dart';
+import '../../core/audio/sfx_player.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/models.dart';
 import '../widgets/celebration_overlay.dart';
@@ -19,20 +16,36 @@ import '../../features/letter_practice/presentation/screens/letter_practice_scre
 
 /// Builds the correct engine screen for an [Activity]. Adding a new activity to
 /// the catalog automatically routes here — no extra wiring needed.
-Widget buildActivityScreen(Activity activity, {Activity? next}) {
+Widget buildActivityScreen(
+  Activity activity, {
+  Activity? next,
+  bool autoPlayIntro = true,
+}) {
   switch (activity.kind) {
     case ActivityKind.bubblePop:
-      return BubblePopScreen(activity: activity, next: next);
+      return BubblePopScreen(
+        activity: activity,
+        next: next,
+        autoPlayIntro: autoPlayIntro,
+      );
     case ActivityKind.lineTrace:
     case ActivityKind.shapeTrace:
     case ActivityKind.cutting:
       return TraceActivityScreen(activity: activity, next: next);
     case ActivityKind.sandTray:
-      return SandTrayScreen(activity: activity, next: next);
+      return SandTrayScreen(
+        activity: activity,
+        next: next,
+        autoPlayIntro: autoPlayIntro,
+      );
     case ActivityKind.colouring:
       return ColouringScreen(activity: activity, next: next);
     case ActivityKind.patternPath:
-      return PatternPathScreen(activity: activity, next: next);
+      return PatternPathScreen(
+        activity: activity,
+        next: next,
+        autoPlayIntro: autoPlayIntro,
+      );
     case ActivityKind.pegBoard:
       return PegBoardScreen(activity: activity, next: next);
     case ActivityKind.puzzle:
@@ -46,8 +59,7 @@ Widget buildActivityScreen(Activity activity, {Activity? next}) {
 
 void openActivity(BuildContext context, Activity activity, {Activity? next}) {
   Navigator.of(context).push(
-    MaterialPageRoute(
-        builder: (_) => buildActivityScreen(activity, next: next)),
+    MaterialPageRoute(builder: (_) => buildActivityScreen(activity, next: next)),
   );
 }
 
@@ -65,16 +77,9 @@ mixin ActivityCompletion<T extends StatefulWidget> on State<T> {
       stars: stars,
       accuracy: accuracy,
     );
-    unawaited(
-      recordLearningCompletion(
-        source: 'fine_motor',
-        gameActivityId: activity.id,
-        domainId: LearningDomains.physicalFineMotor,
-        title: activity.titleSi,
-        score: stars,
-      ),
-    );
     if (!mounted) return;
+
+    SfxPlayer.playOnce('audio/success-sound-effect.mp3');
 
     await showGeneralDialog(
       context: context,
@@ -92,7 +97,9 @@ mixin ActivityCompletion<T extends StatefulWidget> on State<T> {
           final n = next;
           if (n != null) {
             Navigator.of(context).pushReplacement(
-              MaterialPageRoute(builder: (_) => buildActivityScreen(n)),
+              MaterialPageRoute(
+                builder: (_) => buildActivityScreen(n, autoPlayIntro: false),
+              ),
             );
           } else {
             Navigator.of(context).pop();
