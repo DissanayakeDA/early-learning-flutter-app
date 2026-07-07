@@ -604,12 +604,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
   }
 
   void _startIdleTimer() {
-    _cancelIdleTimer();
-    _idleTimer = Timer(const Duration(seconds: 35), () {
-      if (mounted) {
-        _showHelpDialog();
-      }
-    });
+    // Disabled idle timer to prevent the dialog from showing.
   }
 
   void _cancelIdleTimer() {
@@ -1079,15 +1074,13 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    // Every storybook page is narrated (video, audio, or TTS), so the
-    // play/scrub control is always available.
-    const showAudioController = true;
-
-
-    // Animated Illustration â€” show the video region only when a controller is
+    // Animated Illustration — show the video region only when a controller is
     // actually live (or we're loading a chosen-answer video).
     final showVideo =
         (_videoController != null && _isVideoInitialized) || _showingChoiceVideo;
+
+    // Hide play/scrub control when playing videos
+    final showAudioController = !showVideo;
     final illustrationContainer = Container(
       width: double.infinity,
       height: double.infinity,
