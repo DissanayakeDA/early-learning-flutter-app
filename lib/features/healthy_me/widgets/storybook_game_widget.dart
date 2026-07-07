@@ -1,9 +1,11 @@
-import 'dart:async';
+﻿import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:video_player/video_player.dart';
 import '../../../core/utils/tts_helper.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../features/numeracy/widgets/math_bg_music.dart';
 
 class StorybookGameWidget extends StatefulWidget {
   final String activityId;
@@ -23,7 +25,8 @@ class StorybookGameWidget extends StatefulWidget {
   State<StorybookGameWidget> createState() => _StorybookGameWidgetState();
 }
 
-class _StorybookGameWidgetState extends State<StorybookGameWidget> {
+class _StorybookGameWidgetState extends State<StorybookGameWidget>
+    with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
   StreamSubscription? _durationSubscription;
   StreamSubscription? _positionSubscription;
@@ -33,7 +36,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
 
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
-  bool _isVideoLoading = false;
 
   bool get _isCurrentlyPlayingVideo =>
       _videoController != null && _isVideoInitialized;
@@ -43,13 +45,27 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   double _audioProgress = 0.0;
   Timer? _idleTimer;
   Timer? _ttsProgressTimer;
+
+  // Question/Interaction States
   int? _selectedChoiceIndex;
   bool? _isCorrectChoice;
   String _feedbackText = '';
+  bool _showingChoiceVideo = false;
+  bool _isProcessingChoice = false;
+
+  // Animation controllers
+  late AnimationController _bounceController;
+  late AnimationController _floatController;
+  late AnimationController _correctPulseController;
+  late Animation<double> _bounceAnim;
+  late Animation<double> _floatAnim;
+  late Animation<double> _correctPulseAnim;
 
   @override
   void initState() {
     super.initState();
+    MathBgMusic.stop();
+    _initAnimations();
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
       _playPageAudio(0);
@@ -81,6 +97,36 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     });
   }
 
+  void _initAnimations() {
+    // Bounce animation for choice images (idle loop)
+    _bounceController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat(reverse: true);
+    _bounceAnim = Tween<double>(begin: 0.0, end: -8.0).animate(
+      CurvedAnimation(parent: _bounceController, curve: Curves.easeInOut),
+    );
+
+    // Float/wobble animation for story illustration emoji
+    _floatController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2000),
+    )..repeat(reverse: true);
+    _floatAnim = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(parent: _floatController, curve: Curves.easeInOut),
+    );
+
+    // Correct answer pulse animation
+    _correctPulseController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _correctPulseAnim = Tween<double>(begin: 1.0, end: 1.12).animate(
+      CurvedAnimation(
+          parent: _correctPulseController, curve: Curves.elasticOut),
+    );
+  }
+
   @override
   void dispose() {
     _durationSubscription?.cancel();
@@ -95,11 +141,19 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       _videoController!.dispose();
     }
     _cancelIdleTimer();
+    _bounceController.dispose();
+    _floatController.dispose();
+    _correctPulseController.dispose();
+    MathBgMusic.start();
     super.dispose();
   }
 
-  String _getVideoAssetPath(int pageIndex) {
-    return 'assets/videos/storybook/${widget.activityId}/page_$pageIndex.mp4';
+  String _getVideoAssetPath(int pageIndex, {int? choiceIndex}) {
+    final String baseDir = 'assets/videos/storybook/${widget.activityId}';
+    if (choiceIndex != null) {
+      return '$baseDir/choice_$choiceIndex.mp4';
+    }
+    return '$baseDir/page_$pageIndex.mp4';
   }
 
   /// Loads and plays the video at [assetPath]. Returns `true` if the video
@@ -107,7 +161,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   /// to load) so the caller can fall back to plain audio / TTS.
   ///
   /// Media now lives on S3, so we can't consult the local asset manifest to
-  /// know what exists — we just try and fall back on failure.
+  /// know what exists â€” we just try and fall back on failure.
   Future<bool> _initVideo(String assetPath, {String? audioPath, String? ttsText}) async {
     // Release other audio locks/focus
     await _audioPlayer.stop();
@@ -115,7 +169,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
 
     setState(() {
       _isVideoInitialized = false;
-      _isVideoLoading = true;
     });
     if (_videoController != null) {
       _videoController!.removeListener(_videoListener);
@@ -145,7 +198,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       if (mounted) {
         setState(() {
           _isVideoInitialized = false;
-          _isVideoLoading = false;
         });
       }
       return false;
@@ -167,7 +219,6 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     controller.addListener(_videoListener);
     setState(() {
       _isVideoInitialized = true;
-      _isVideoLoading = false;
       _isPlayingAudio = true;
       _audioProgress = 0.0;
       _audioDuration = null;
@@ -178,7 +229,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       try {
         await _audioPlayer.play(AppAssets.audioSource(audioPath));
       } catch (e) {
-        // Dub track missing — unmute the video so there's still narration.
+        // Dub track missing â€” unmute the video so there's still narration.
         debugPrint("Dub audio unavailable, using video audio: $e");
         await controller.setVolume(1.0);
         if (mounted) {
@@ -222,28 +273,52 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   void _handleVideoCompleted() async {
     if (!mounted || _isAutoTransitioning) return;
 
-    final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
-    final isLastPage = _currentPageIndex == pages.length - 1;
-
-    final currentPage = pages[_currentPageIndex];
-    final hasChoices = currentPage['choices'] != null;
-    if (hasChoices) {
-      _startIdleTimer();
-      return;
+    // Case 1: A choice video or choice audio finished playing
+    if (_showingChoiceVideo || _selectedChoiceIndex != null) {
+      if (_isCorrectChoice == true) {
+        setState(() {
+          _isAutoTransitioning = true;
+        });
+        // Wait a short moment so the user sees the feedback
+        await Future.delayed(const Duration(milliseconds: 1500));
+        if (!mounted) return;
+        widget.onCompleted();
+      } else if (_isCorrectChoice == false) {
+        setState(() {
+          _showingChoiceVideo = false;
+          _selectedChoiceIndex = null;
+          _isCorrectChoice = null;
+          _feedbackText = '';
+          _audioProgress = 0.0;
+          _isProcessingChoice = false;
+        });
+        await _playPageAudio(_currentPageIndex);
+      }
     }
+    // Case 2: Main page narration finished playing
+    else {
+      final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
+      final currentPage = pages[_currentPageIndex];
+      final hasChoices = currentPage['choices'] != null;
 
-    setState(() {
-      _isAutoTransitioning = true;
-    });
+      if (!hasChoices) {
+        // If this page has no choices, we automatically go to the next page or finish
+        final isLastPage = _currentPageIndex == pages.length - 1;
 
-    // Wait a short moment (e.g. 1.8 seconds) so the page transition doesn't feel abrupt
-    await Future.delayed(const Duration(milliseconds: 1800));
-    if (!mounted) return;
+        setState(() {
+          _isAutoTransitioning = true;
+        });
 
-    if (isLastPage) {
-      widget.onCompleted();
-    } else {
-      _changePage(1);
+        // Wait a short moment (e.g. 1.8 seconds) so the page transition doesn't feel abrupt
+        await Future.delayed(const Duration(milliseconds: 1800));
+        if (!mounted) return;
+
+        if (isLastPage) {
+          widget.onCompleted();
+        } else {
+          _changePage(1);
+        }
+      }
     }
   }
 
@@ -271,52 +346,59 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     return currentPage['text'] as String? ?? '';
   }
 
-  List<Map<String, dynamic>> _getCurrentPageChoices() {
-    final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
-    if (_currentPageIndex >= pages.length) return [];
-    
-    final defaultPage = pages[_currentPageIndex];
-    final defaultChoices = defaultPage['choices'] != null 
-        ? List<Map<String, dynamic>>.from(defaultPage['choices'])
+  List<Map<String, dynamic>> _getResolvedChoices(Map<String, dynamic> currentPage, int pageIndex) {
+    final originalChoices = currentPage['choices'] != null
+        ? List<Map<String, dynamic>>.from(currentPage['choices'])
         : <Map<String, dynamic>>[];
-
-    List<Map<String, dynamic>> localizedChoices = [];
+    
     if (widget.languageCode == 'ta' && widget.gameData['tamil'] != null) {
       final tamilPages = widget.gameData['tamil']['pages'] as List?;
-      if (tamilPages != null && _currentPageIndex < tamilPages.length) {
-        final tamilPage = tamilPages[_currentPageIndex] as Map<String, dynamic>?;
-        if (tamilPage != null && tamilPage['choices'] != null) {
-          localizedChoices = List<Map<String, dynamic>>.from(tamilPage['choices']);
+      if (tamilPages != null && pageIndex < tamilPages.length) {
+        final tamilPage = tamilPages[pageIndex] as Map<String, dynamic>?;
+        final tamilChoices = tamilPage?['choices'] as List?;
+        if (tamilChoices != null) {
+          final resolved = <Map<String, dynamic>>[];
+          for (int i = 0; i < originalChoices.length; i++) {
+            final orig = originalChoices[i];
+            if (i < tamilChoices.length) {
+              final tam = tamilChoices[i] as Map<String, dynamic>;
+              resolved.add({
+                ...orig,
+                'text': tam['text'] ?? orig['text'],
+                'feedback': tam['feedback'] ?? orig['feedback'],
+              });
+            } else {
+              resolved.add(orig);
+            }
+          }
+          return resolved;
         }
       }
     } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
       final englishPages = widget.gameData['english']['pages'] as List?;
-      if (englishPages != null && _currentPageIndex < englishPages.length) {
-        final englishPage = englishPages[_currentPageIndex] as Map<String, dynamic>?;
-        if (englishPage != null && englishPage['choices'] != null) {
-          localizedChoices = List<Map<String, dynamic>>.from(englishPage['choices']);
+      if (englishPages != null && pageIndex < englishPages.length) {
+        final englishPage = englishPages[pageIndex] as Map<String, dynamic>?;
+        final englishChoices = englishPage?['choices'] as List?;
+        if (englishChoices != null) {
+          final resolved = <Map<String, dynamic>>[];
+          for (int i = 0; i < originalChoices.length; i++) {
+            final orig = originalChoices[i];
+            if (i < englishChoices.length) {
+              final eng = englishChoices[i] as Map<String, dynamic>;
+              resolved.add({
+                ...orig,
+                'text': eng['text'] ?? orig['text'],
+                'feedback': eng['feedback'] ?? orig['feedback'],
+              });
+            } else {
+              resolved.add(orig);
+            }
+          }
+          return resolved;
         }
       }
     }
-
-    if (localizedChoices.isEmpty) {
-      return defaultChoices;
-    }
-
-    for (int i = 0; i < localizedChoices.length; i++) {
-      if (i < defaultChoices.length) {
-        final defaultChoice = defaultChoices[i];
-        final entry = Map<String, dynamic>.from(localizedChoices[i]);
-        if (!entry.containsKey('isCorrect')) {
-          entry['isCorrect'] = defaultChoice['isCorrect'];
-        }
-        if (!entry.containsKey('imagePath')) {
-          entry['imagePath'] = defaultChoice['imagePath'];
-        }
-        localizedChoices[i] = entry;
-      }
-    }
-    return localizedChoices;
+    return originalChoices;
   }
 
   Future<void> _playPageAudio(int pageIndex) async {
@@ -345,8 +427,42 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     }
   }
 
+  /// Plays the feedback for a selected choice. Returns `true` if a choice video
+  /// is now playing (so completion is handled by [_handleVideoCompleted]), or
+  /// `false` if it fell back to audio / TTS.
+  Future<bool> _playChoiceAudio(int choiceIndex, String feedbackText) async {
+    final videoPath = _getVideoAssetPath(_currentPageIndex, choiceIndex: choiceIndex);
+
+    if (widget.languageCode == 'en') {
+      final playedVideo = await _initVideo(videoPath, ttsText: feedbackText);
+      if (playedVideo) {
+        if (mounted) setState(() => _showingChoiceVideo = true);
+        return true;
+      }
+      await _playTts(feedbackText);
+      return false;
+    }
+
+    final String audioPrefix = widget.languageCode == 'ta' ? 'audio/tamil/' : 'audio/';
+    final String audioPath = '$audioPrefix${widget.activityId}_choice_$choiceIndex.mp3';
+    final playedVideo = await _initVideo(
+      videoPath,
+      audioPath: widget.languageCode == 'ta' ? audioPath : null,
+    );
+    if (playedVideo) {
+      if (mounted) setState(() => _showingChoiceVideo = true);
+      return true;
+    }
+    await _playFile(audioPath);
+    return false;
+  }
+
   void _replayCurrentAudio() {
-    _playPageAudio(_currentPageIndex);
+    if (_selectedChoiceIndex != null) {
+      _playChoiceAudio(_selectedChoiceIndex!, _feedbackText);
+    } else {
+      _playPageAudio(_currentPageIndex);
+    }
   }
 
   Future<void> _playFile(String assetPath) async {
@@ -488,12 +604,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   }
 
   void _startIdleTimer() {
-    _cancelIdleTimer();
-    _idleTimer = Timer(const Duration(seconds: 35), () {
-      if (mounted) {
-        _showHelpDialog();
-      }
-    });
+    // Disabled idle timer to prevent the dialog from showing.
   }
 
   void _cancelIdleTimer() {
@@ -523,12 +634,12 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     const Text(
-                      '💡',
+                      'ðŸ’¡',
                       style: TextStyle(fontSize: 28),
                     ),
                     const SizedBox(width: 8),
                     Text(
-                      widget.languageCode == 'ta' ? 'உதவி தேவையா?' : 'උදව්වක් අවශ්‍යද?',
+                      widget.languageCode == 'ta' ? 'à®‰à®¤à®µà®¿ à®¤à¯‡à®µà¯ˆà®¯à®¾?' : 'à¶‹à¶¯à·€à·Šà·€à¶šà·Š à¶…à·€à·à·Šâ€à¶ºà¶¯?',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.bold,
@@ -542,8 +653,8 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                 const SizedBox(height: 12),
                 Text(
                   widget.languageCode == 'ta'
-                      ? 'தங்கம், இந்த கேள்விக்கான பதில் உங்களுக்கு மறந்துவிட்டதா? நாம் மீண்டும் கதையைப் படிப்போமா?'
-                      : 'පැටියෝ, ඔයාට මේ ප්‍රශ්නයට උත්තරය අමතකද? අපි ආයෙත් මුල් කතාව කියවමුද?',
+                      ? 'à®¤à®™à¯à®•à®®à¯, à®‡à®¨à¯à®¤ à®•à¯‡à®³à¯à®µà®¿à®•à¯à®•à®¾à®© à®ªà®¤à®¿à®²à¯ à®‰à®™à¯à®•à®³à¯à®•à¯à®•à¯ à®®à®±à®¨à¯à®¤à¯à®µà®¿à®Ÿà¯à®Ÿà®¤à®¾? à®¨à®¾à®®à¯ à®®à¯€à®£à¯à®Ÿà¯à®®à¯ à®•à®¤à¯ˆà®¯à¯ˆà®ªà¯ à®ªà®Ÿà®¿à®ªà¯à®ªà¯‹à®®à®¾?'
+                      : 'à¶´à·à¶§à·’à¶ºà·, à¶”à¶ºà·à¶§ à¶¸à·š à¶´à·Šâ€à¶»à·à·Šà¶±à¶ºà¶§ à¶‹à¶­à·Šà¶­à¶»à¶º à¶…à¶¸à¶­à¶šà¶¯? à¶…à¶´à·’ à¶†à¶ºà·™à¶­à·Š à¶¸à·”à¶½à·Š à¶šà¶­à·à·€ à¶šà·’à¶ºà·€à¶¸à·”à¶¯?',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -596,7 +707,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                widget.languageCode == 'ta' ? 'ஆம், கதையைப் படிப்போம் 📖' : 'ඔව්, කතාව කියවමු 📖',
+                                widget.languageCode == 'ta' ? 'à®†à®®à¯, à®•à®¤à¯ˆà®¯à¯ˆà®ªà¯ à®ªà®Ÿà®¿à®ªà¯à®ªà¯‹à®®à¯ ðŸ“–' : 'à¶”à·€à·Š, à¶šà¶­à·à·€ à¶šà·’à¶ºà·€à¶¸à·” ðŸ“–',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -650,7 +761,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                               ),
                               const SizedBox(height: 8),
                               Text(
-                                widget.languageCode == 'ta' ? 'நான் பதிலளிக்கிறேன் 💪' : 'මම උත්තර දෙන්නම් 💪',
+                                widget.languageCode == 'ta' ? 'à®¨à®¾à®©à¯ à®ªà®¤à®¿à®²à®³à®¿à®•à¯à®•à®¿à®±à¯‡à®©à¯ ðŸ’ª' : 'à¶¸à¶¸ à¶‹à¶­à·Šà¶­à¶» à¶¯à·™à¶±à·Šà¶±à¶¸à·Š ðŸ’ª',
                                 style: const TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.bold,
@@ -687,6 +798,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       _selectedChoiceIndex = null;
       _isCorrectChoice = null;
       _feedbackText = '';
+      _showingChoiceVideo = false;
     });
 
     await Future.delayed(const Duration(milliseconds: 300));
@@ -694,22 +806,60 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   }
 
   void _selectChoice(int index, Map<String, dynamic> choice) async {
+    if (_isProcessingChoice) return;
+    setState(() { _isProcessingChoice = true; });
+
     await _audioPlayer.stop();
-    await TtsHelper.stop();
+    if (_videoController != null && _isVideoInitialized) {
+      await _videoController!.pause();
+    }
     _cancelIdleTimer();
+    final isCorrect = choice['isCorrect'] as bool? ?? false;
     setState(() {
       _selectedChoiceIndex = index;
-      _isCorrectChoice = choice['isCorrect'] as bool? ?? false;
+      _isCorrectChoice = isCorrect;
       _feedbackText = choice['feedback'] as String? ?? '';
       _isPlayingAudio = false;
-      _audioProgress = 1.0;
+      _audioProgress = 0.0;
     });
-    
-    final String langCode = widget.languageCode == 'ta' ? 'ta-IN' : (widget.languageCode == 'en' ? 'en-US' : 'si-LK');
-    await TtsHelper.speak(_feedbackText, languageCode: langCode);
+
+    // Play correct pulse animation
+    if (isCorrect) {
+      _correctPulseController.forward(from: 0.0);
+    } else {
+      HapticFeedback.vibrate();
+      // After 1.2s show correct answer automatically
+      Future.delayed(const Duration(milliseconds: 1200), () {
+        if (mounted) {
+          setState(() {}); // triggers correct card to glow
+          _correctPulseController.forward(from: 0.0);
+        }
+      });
+    }
+
+    // Give child time to see the highlight and read the feedback text
+    // If incorrect, wait 2.5s to see the red highlight before video plays.
+    // If correct, wait 1.5s before video plays.
+    await Future.delayed(isCorrect ? const Duration(milliseconds: 1500) : const Duration(milliseconds: 2500));
+
+    if (!mounted) {
+      _isProcessingChoice = false;
+      return;
+    }
+
+    // We no longer know up front whether a choice video exists (media is remote
+    // on S3). _playChoiceAudio tries the video and reports whether it's playing;
+    // it sets _showingChoiceVideo itself on success.
+    final playingChoiceVideo = await _playChoiceAudio(index, _feedbackText);
 
     if (_isCorrectChoice == false) {
       _startIdleTimer();
+    }
+
+    // If no choice video is playing, reset the processing flag immediately.
+    // Otherwise, _handleVideoCompleted will handle it when the video ends.
+    if (!playingChoiceVideo || !mounted) {
+      setState(() { _isProcessingChoice = false; });
     }
   }
 
@@ -731,30 +881,206 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
         _selectedChoiceIndex = null;
         _isCorrectChoice = null;
         _feedbackText = '';
+        _showingChoiceVideo = false;
       });
 
+      final nextPage = pages[newIndex];
       await Future.delayed(const Duration(milliseconds: 300));
       await _playPageAudio(newIndex);
+      if (nextPage['choices'] != null) {
+        _startIdleTimer();
+      }
     }
+  }
+
+  // â”€â”€â”€ Animated Image Choice Card â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+
+  Widget _buildAnimatedImageChoiceCard({
+    required int index,
+    required Map<String, dynamic> choice,
+    required bool isSelected,
+    bool isCorrectReveal = false,
+  }) {
+    final isCorrect = choice['isCorrect'] as bool? ?? false;
+    final imagePath = choice['imagePath'] as String?;
+    final label = choice['text'] as String? ?? '';
+
+    // Visual state
+    Color borderColor = const Color(0xFFB2DFDB);
+    Color bgTop = Colors.white;
+    Color bgBot = const Color(0xFFF0FFF4);
+    Color labelBg = const Color(0xFF0D8B6F);
+    double borderWidth = 2.0;
+
+    if (isCorrectReveal) {
+      borderColor = Colors.green.shade400;
+      bgTop = const Color(0xFFE8F5E9);
+      bgBot = const Color(0xFFC8E6C9);
+      labelBg = Colors.green.shade600;
+      borderWidth = 3.5;
+    } else if (isSelected && isCorrect) {
+      borderColor = Colors.green.shade500;
+      bgTop = const Color(0xFFE8F5E9);
+      bgBot = const Color(0xFFC8E6C9);
+      labelBg = Colors.green.shade600;
+      borderWidth = 3.5;
+    } else if (isSelected && !isCorrect) {
+      borderColor = Colors.red.shade400;
+      bgTop = const Color(0xFFFFEBEE);
+      bgBot = const Color(0xFFFFCDD2);
+      labelBg = Colors.red.shade500;
+      borderWidth = 3.5;
+    }
+
+    // Image content
+    Widget imageWidget = imagePath != null
+        ? Image(image: AppAssets.image(imagePath), fit: BoxFit.contain)
+        : Text(label,
+            style: const TextStyle(fontSize: 52), textAlign: TextAlign.center);
+
+    // Animation
+    Widget animatedImage;
+    if ((isSelected && isCorrect) || isCorrectReveal) {
+      animatedImage =
+          ScaleTransition(scale: _correctPulseAnim, child: imageWidget);
+    } else if (!isSelected && !isCorrectReveal) {
+      animatedImage = AnimatedBuilder(
+        animation: _bounceAnim,
+        builder: (ctx, child) => Transform.translate(
+          offset:
+              Offset(0, index.isEven ? _bounceAnim.value : -_bounceAnim.value),
+          child: child,
+        ),
+        child: imageWidget,
+      );
+    } else {
+      animatedImage = imageWidget;
+    }
+
+    // Badge icon
+    IconData? badgeIcon;
+    Color? badgeColor;
+    if (isSelected && isCorrect) {
+      badgeIcon = Icons.check_rounded;
+      badgeColor = Colors.green.shade600;
+    } else if (isSelected && !isCorrect) {
+      badgeIcon = Icons.close_rounded;
+      badgeColor = Colors.red.shade600;
+    } else if (isCorrectReveal) {
+      badgeIcon = Icons.check_rounded;
+      badgeColor = Colors.green.shade600;
+    }
+
+    return GestureDetector(
+      onTap: (_selectedChoiceIndex == null || _isCorrectChoice == false)
+          ? () => _selectChoice(index, choice)
+          : null,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 350),
+        curve: Curves.easeOut,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [bgTop, bgBot],
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: borderColor, width: borderWidth),
+          boxShadow: [
+            BoxShadow(
+              color: (isSelected || isCorrectReveal)
+                  ? borderColor.withValues(alpha: 0.30)
+                  : const Color(0xFF0D8B6F).withValues(alpha: 0.10),
+              blurRadius: (isSelected || isCorrectReveal) ? 18 : 10,
+              offset: const Offset(0, 5),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(22),
+          child: SizedBox.expand(
+            child: Stack(
+              children: [
+                // Image area - top portion
+                Positioned(
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  bottom: (imagePath != null && widget.activityId == 'handwash_storybook') ? 0 : 38,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: animatedImage,
+                  ),
+                ),
+                // Label bar - fixed 38px at bottom
+                if (imagePath == null || widget.activityId != 'handwash_storybook')
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    height: 38,
+                    child: Container(
+                      color: labelBg,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 8),
+                      child: Text(
+                        label,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          height: 1.2,
+                        ),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ),
+                // Badge top-right
+                if (badgeIcon != null)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: CircleAvatar(
+                      radius: 14,
+                      backgroundColor: badgeColor,
+                      child: Icon(badgeIcon, color: Colors.white, size: 17),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
+    final currentPage = pages[_currentPageIndex];
+    final pageEmoji = currentPage['emoji'] as String? ?? 'ðŸ“–';
 
     final isLastPage = _currentPageIndex == pages.length - 1;
-    final choices = _getCurrentPageChoices();
-    final hasChoices = choices.isNotEmpty;
+
+    final hasChoices = currentPage['choices'] != null;
+    final showChoicesLayout = hasChoices && !_showingChoiceVideo;
+    final choices = hasChoices
+        ? _getResolvedChoices(currentPage, _currentPageIndex)
+        : [];
     final canGoNext = !hasChoices || (_isCorrectChoice == true);
 
-    // Every storybook page is narrated (video, audio, or TTS), so the
-    // play/scrub control is always available except when answering questions.
-    final showAudioController = !hasChoices;
-
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     // Animated Illustration — show the video region only when a controller is
-    // actually live.
-    final showVideo = _videoController != null && _isVideoInitialized;
+    // actually live (or we're loading a chosen-answer video).
+    final showVideo =
+        (_videoController != null && _isVideoInitialized) || _showingChoiceVideo;
+
+    // Hide play/scrub control when playing videos
+    final showAudioController = !showVideo;
     final illustrationContainer = Container(
       width: double.infinity,
       height: double.infinity,
@@ -771,23 +1097,23 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
             ),
       alignment: Alignment.center,
       child: showVideo
-          ? SizedBox.expand(
-              child: FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _videoController!.value.size.width,
-                  height: _videoController!.value.size.height,
-                  child: VideoPlayer(_videoController!),
-                ),
-              ),
-            )
-          : (_isVideoLoading
-              ? const Center(
+          ? (_isVideoInitialized && _videoController != null
+              ? SizedBox.expand(
+                  child: FittedBox(
+                    fit: BoxFit.cover,
+                    child: SizedBox(
+                      width: _videoController!.value.size.width,
+                      height: _videoController!.value.size.height,
+                      child: VideoPlayer(_videoController!),
+                    ),
+                  ),
+                )
+              : const Center(
                   child: CircularProgressIndicator(
                     color: Color(0xFF0D8B6F),
                   ),
-                )
-              : const SizedBox.shrink()),
+                ))
+          : const SizedBox.shrink(),
     );
 
     // Audio Narration Player
@@ -854,6 +1180,159 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     );
 
 
+    final hasImageChoices =
+        choices.isNotEmpty && choices.every((c) => c['imagePath'] != null);
+
+    // Choices Widget
+    final choicesWidget = hasImageChoices
+        ? Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(choices.length, (index) {
+              final choice = choices[index];
+              final isSelected = _selectedChoiceIndex == index;
+              // Reveal correct answer when wrong was selected
+              final isCorrectReveal = _selectedChoiceIndex != null &&
+                  _isCorrectChoice == false &&
+                  (choice['isCorrect'] as bool? ?? false) &&
+                  !isSelected;
+              return Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: AspectRatio(
+                    aspectRatio: isLandscape ? 1.2 : 0.85,
+                    child: _buildAnimatedImageChoiceCard(
+                      index: index,
+                      choice: choice,
+                      isSelected: isSelected,
+                      isCorrectReveal: isCorrectReveal,
+                    ),
+                  ),
+                ),
+              );
+            }),
+          )
+        : ListView.builder(
+            shrinkWrap: true,
+            physics: isLandscape
+                ? const ClampingScrollPhysics()
+                : const NeverScrollableScrollPhysics(),
+            itemCount: choices.length,
+            itemBuilder: (context, index) {
+              final choice = choices[index];
+              final isSelected = _selectedChoiceIndex == index;
+              Color cardColor = Colors.white;
+              Color borderColor = Colors.grey.shade300;
+              Widget leadingIcon = Container(
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.grey.shade400, width: 2),
+                ),
+              );
+
+              if (isSelected) {
+                if (choice['isCorrect'] == true) {
+                  cardColor = const Color(0xFFE8F5E9);
+                  borderColor = Colors.green.shade600;
+                  leadingIcon = Icon(Icons.check_circle_rounded,
+                      color: Colors.green.shade700, size: 24);
+                } else {
+                  cardColor = const Color(0xFFFFEBEE);
+                  borderColor = Colors.red.shade600;
+                  leadingIcon = Icon(Icons.cancel_rounded,
+                      color: Colors.red.shade700, size: 24);
+                }
+              }
+
+              return Container(
+                margin: const EdgeInsets.only(bottom: 10),
+                decoration: BoxDecoration(
+                  color: cardColor,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                      color: borderColor, width: isSelected ? 3 : 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.02),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                child: InkWell(
+                  onTap: () => _selectChoice(index, choice),
+                  borderRadius: BorderRadius.circular(16),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    child: Row(
+                      children: [
+                        leadingIcon,
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            choice['text'] as String? ?? '',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.bold,
+                              color: isSelected
+                                  ? (choice['isCorrect'] == true
+                                      ? Colors.green.shade800
+                                      : Colors.red.shade800)
+                                  : const Color(0xFF5D4037),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            },
+          );
+
+    // Feedback Container
+    final feedbackWidget = AnimatedContainer(
+      duration: const Duration(milliseconds: 400),
+      curve: Curves.easeOut,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: _isCorrectChoice == true
+            ? const Color(0xFFE0F2F1)
+            : const Color(0xFFFFF3E0),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _isCorrectChoice == true
+              ? const Color(0xFF80CBC4)
+              : const Color(0xFFFFCC80),
+          width: 1.5,
+        ),
+      ),
+      child: Row(
+        children: [
+          Text(
+            _isCorrectChoice == true ? 'ðŸŽ‰' : 'ðŸ’¡',
+            style: const TextStyle(fontSize: 24),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              _feedbackText,
+              style: TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.bold,
+                color: _isCorrectChoice == true
+                    ? const Color(0xFF004D40)
+                    : const Color(0xFFE65100),
+                height: 1.3,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
     return Stack(
       children: [
         // 1. Full Screen Illustration/Video
@@ -879,7 +1358,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
           ),
 
         // 3. Previous Button (left side, floating)
-        if (_currentPageIndex > 0 && !hasChoices)
+        if (_currentPageIndex > 0 && !_showingChoiceVideo)
           Positioned(
             left: 24,
             top: 0,
@@ -901,7 +1380,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
           ),
 
         // 4. Next / Finish Button (right side, floating)
-        if (!hasChoices)
+        if (canGoNext && !_showingChoiceVideo)
           Positioned(
             right: 24,
             top: 0,
@@ -933,198 +1412,24 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
             ),
           ),
 
-        // 5. Choices Overlay
-        if (hasChoices)
+        // 5. Choices Layout (if any)
+        if (showChoicesLayout)
           Positioned.fill(
             child: Container(
-              color: Colors.black.withValues(alpha: 0.45),
-              child: Center(
-                child: SingleChildScrollView(
-                  child: Container(
-                    margin: const EdgeInsets.all(24),
-                    padding: const EdgeInsets.all(24),
-                    constraints: const BoxConstraints(maxWidth: 480),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.95),
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(color: const Color(0xFF0D8B6F), width: 3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
-                          blurRadius: 15,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(
-                          _getCurrentPageText(),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF0D8B6F),
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 16),
-                        ...choices.asMap().entries.map((entry) {
-                          final index = entry.key;
-                          final choice = entry.value;
-                          final isSelected = _selectedChoiceIndex == index;
-                          Color cardColor = Colors.white;
-                          Color borderColor = Colors.grey.shade300;
-                          Widget leadingIcon = Container(
-                            width: 24,
-                            height: 24,
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.grey.shade400, width: 2),
-                            ),
-                          );
-
-                          if (isSelected) {
-                            if (choice['isCorrect'] == true) {
-                              cardColor = const Color(0xFFE8F5E9);
-                              borderColor = Colors.green.shade600;
-                              leadingIcon = Icon(Icons.check_circle_rounded, color: Colors.green.shade700, size: 24);
-                            } else {
-                              cardColor = const Color(0xFFFFEBEE);
-                              borderColor = Colors.red.shade600;
-                              leadingIcon = Icon(Icons.cancel_rounded, color: Colors.red.shade700, size: 24);
-                            }
-                          }
-
-                          return Container(
-                            margin: const EdgeInsets.only(bottom: 10),
-                            decoration: BoxDecoration(
-                              color: cardColor,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: borderColor, width: isSelected ? 3 : 1.5),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.03),
-                                  blurRadius: 6,
-                                  offset: const Offset(0, 3),
-                                ),
-                              ],
-                            ),
-                            child: InkWell(
-                              onTap: () => _selectChoice(index, choice),
-                              borderRadius: BorderRadius.circular(18),
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                                child: Row(
-                                  children: [
-                                    leadingIcon,
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        choice['text'] as String? ?? '',
-                                        style: TextStyle(
-                                          fontSize: 15,
-                                          fontWeight: FontWeight.bold,
-                                          color: isSelected
-                                              ? (choice['isCorrect'] == true ? Colors.green.shade800 : Colors.red.shade800)
-                                              : const Color(0xFF5D4037),
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          );
-                        }),
-                        if (_selectedChoiceIndex != null) ...[
-                          const SizedBox(height: 12),
-                          Container(
-                            padding: const EdgeInsets.all(14),
-                            decoration: BoxDecoration(
-                              color: _isCorrectChoice == true ? const Color(0xFFE0F2F1) : const Color(0xFFFFF3E0),
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: _isCorrectChoice == true ? const Color(0xFF80CBC4) : const Color(0xFFFFCC80),
-                                width: 1.5,
-                              ),
-                            ),
-                            child: Row(
-                              children: [
-                                Text(
-                                  _isCorrectChoice == true ? '🎉' : '💡',
-                                  style: const TextStyle(fontSize: 24),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    _feedbackText,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.bold,
-                                      color: _isCorrectChoice == true ? const Color(0xFF004D40) : const Color(0xFFE65100),
-                                      height: 1.3,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                        const SizedBox(height: 16),
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            TextButton.icon(
-                              onPressed: () => _changePage(-1),
-                              icon: const Icon(Icons.arrow_back_rounded, size: 20, color: Color(0xFF0D8B6F)),
-                              label: Text(
-                                widget.languageCode == 'ta' ? 'முந்தையது' : 'පෙර පිටුව',
-                                style: const TextStyle(
-                                  color: Color(0xFF0D8B6F),
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ),
-                            if (canGoNext)
-                              ElevatedButton.icon(
-                                onPressed: () {
-                                  if (isLastPage) {
-                                    widget.onCompleted();
-                                  } else {
-                                    _changePage(1);
-                                  }
-                                },
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: const Color(0xFF0D8B6F),
-                                  foregroundColor: Colors.white,
-                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16),
-                                  ),
-                                ),
-                                icon: Icon(
-                                  isLastPage ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
-                                  size: 20,
-                                ),
-                                label: Text(
-                                  isLastPage ? (widget.languageCode == 'ta' ? 'முடிந்தது' : 'අවසන්') : (widget.languageCode == 'ta' ? 'அடுத்தது' : 'මීළඟ පිටුව'),
-                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ],
-                    ),
+              color: Colors.white.withValues(alpha: 0.95), // overlay
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Expanded(
+                    child: hasImageChoices
+                        ? Center(child: choicesWidget)
+                        : SingleChildScrollView(child: choicesWidget),
                   ),
-                ),
+                ],
               ),
             ),
           ),
-
       ],
     );
   }

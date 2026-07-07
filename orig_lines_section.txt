@@ -1,0 +1,60 @@
+1261:                                                 VoidCallback? onComplete;
+1262: 
+1263:                                                 if (_paintStep == 1) {
+1264:                                                   correctColorForStep = Colors.redAccent;
+1265:                                                   targetAlignment = const Alignment(0.0, -0.45);
+1266:                                                   onComplete = () {
+1267:                                                     setState(() {
+1268:                                                       _roofColor = Colors.redAccent;
+1269:                                                       _roofPainted = true;
+1270:                                                       _paintStep = 2;
+1271:                                                       _selectedColor = null;
+1272:                                                     });
+1273:                                                     _playAudio('audio/themes/avurudu_prep_roof_painted.mp3');
+1274:                                                   };
+1275:                                                 } else if (_paintStep == 2) {
+1276:                                                   correctColorForStep = Colors.amber;
+1277:                                                   targetAlignment = const Alignment(0.0, 0.25);
+1278:                                                   onComplete = () {
+1279:                                                     setState(() {
+1280:                                                       _wallsColor = Colors.amber;
+1281:                                                       _wallsPainted = true;
+1282:                                                       _paintStep = 3;
+1283:                                                       _selectedColor = null;
+1284:                                                     });
+1285:                                                     _playAudio('audio/themes/avurudu_prep_walls_painted.mp3');
+1286:                                                   };
+1287:                                                 } else if (_paintStep == 3) {
+1288:                                                   correctColorForStep = Colors.orangeAccent;
+1289:                                                   targetAlignment = const Alignment(0.22, 0.32);
+1290:                                                   onComplete = () async {
+1291:                                                     setState(() {
+1292:                                                       _doorColor = Colors.orangeAccent;
+1293:                                                       _doorPainted = true;
+1294:                                                       _paintStep = 4;
+1295:                                                       _selectedColor = null;
+1296:                                                     });
+1297:                                                     _playAudio('audio/themes/avurudu_prep_door_painted.mp3');
+1298:                                                     await _waitForAudioOrTimeout();
+1299:                                                     if (mounted && _paintStep == 4) {
+1300:                                                       _playAudio('audio/themes/avurudu_prep_window_prompt.mp3');
+1301:                                                     }
+1302:                                                   };
+1303:                                                 } else if (_paintStep == 4) {
+1304:                                                   correctColorForStep = Colors.lightGreen;
+1305:                                                   targetAlignment = const Alignment(-0.25, 0.15);
+1306:                                                   onComplete = () {
+1307:                                                     setState(() {
+1308:                                                       _windowColor = Colors.lightGreen;
+1309:                                                       _windowPainted = true;
+1310:                                                       _paintStep = 5;
+1311:                                                       _selectedColor = null;
+1312:                                                     });
+1313:                                                     _checkCompletion();
+1314:                                                   };
+1315:                                                 }
+1316: 
+1317:                                                 if (correctColorForStep != null && color == correctColorForStep) {
+1318:                                                   setState(() {
+1319:                                                     _selectedColor = color;
+1320:                                                   });

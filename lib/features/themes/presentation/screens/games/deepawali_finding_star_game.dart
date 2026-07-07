@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -47,6 +48,19 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.45, -0.38),
+        end: const Alignment(0.50, 0.30),
+        targets: const [
+          Alignment(-0.45, -0.38),
+          Alignment(0.10, -0.08),
+          Alignment(0.50, 0.30),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/avurudu_moon_next_star.mp3');
 
     _successCtrl = AnimationController(
@@ -126,7 +140,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   final remaining = _items.where((i) => !i.isFound).length;
                   if (remaining == 0) {

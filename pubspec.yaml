@@ -81,6 +81,7 @@ flutter:
     # deleted from assets/.
     - assets/
     - assets/audio/little_explorer/sinhala/
+    - assets/audio/themes/
     - assets/audio/chat/
     - assets/audio/stories/
     - assets/data/
@@ -109,7 +110,9 @@ flutter:
     - assets/images/math-func/audio-tamil/feelings/
     - assets/images/math-func/basic/
     - assets/images/background/
+    - assets/images/new/
     - assets/letters/
     - assets/lottie/
     - assets/placeholders/
     - assets/videos/stories/
+    - assets/videos/storybook/handwash_dirty_hands_storybook/

@@ -7,6 +7,7 @@ import '../../core/localization/app_localizer.dart';
 import '../../core/constants/asset_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../../../core/assets/app_assets.dart';
+import 'blinking_button.dart';
 
 /// Full-screen celebration shown when a child finishes an activity.
 /// Positive reinforcement only — stars, confetti, mascot praise (spec 4.7, 11).
@@ -158,17 +159,19 @@ class _RoundIconButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final size = big ? 84.0 : 68.0;
-    return Material(
-      color: color,
-      shape: const CircleBorder(),
-      elevation: 4,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: size,
-          height: size,
-          child: Icon(icon, color: Colors.white, size: big ? 44 : 36),
+    return BlinkingButton(
+      child: Material(
+        color: color,
+        shape: const CircleBorder(),
+        elevation: 4,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Icon(icon, color: Colors.white, size: big ? 44 : 36),
+          ),
         ),
       ),
     );

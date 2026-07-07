@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../core/assets/app_assets.dart';
+import 'avurudu_teacher_guide_overlay.dart';
 
 // ═══════════════════════════════════════════════════════════
 //  DIWALI SPARKLE (LIGHT PARTICLE) CLASS
@@ -367,6 +368,10 @@ class _DeepawaliInstructionCardState extends State<DeepawaliInstructionCard>
 
   @override
   Widget build(BuildContext context) {
+    if (!AvuruduTeacherGuideConfig.showLegacySpeechBubble) {
+      return const SizedBox.shrink();
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Container(

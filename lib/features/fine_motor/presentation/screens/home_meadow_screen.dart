@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/features/profile/parent_dashboard_screen.dart';
-import 'package:early_learning_flutter_app/features/teacher/teacher_dashboard_screen.dart';
 
 import '../../core/audio/audio_service.dart';
 import '../../core/constants/asset_paths.dart';
@@ -11,14 +9,10 @@ import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_launcher.dart';
-import 'age_level_screen.dart';
 import 'module_menu_screen.dart';
-import '../../../home/home_screen.dart';
-import '../../../teacher/teacher_dashboard_screen.dart';
-import 'portfolio_screen.dart';
-import 'fine_motor_progress_screen.dart';
 import '../widgets/app_background.dart';
 import '../../../../core/assets/app_assets.dart';
+import '../widgets/blinking_button.dart';
 
 /// Main dashboard after language + age level selection.
 /// Only the activities that match the selected age level are shown.
@@ -32,9 +26,12 @@ class HomeMeadowScreen extends StatelessWidget {
       builder: (context, _) {
         final repo = ProgressRepository.instance;
         final ageBand = repo.selectedAgeBand;
-        final modules = ageBand == null
-            ? ActivityCatalog.modules
-            : ActivityCatalog.modulesForAge(ageBand);
+        final modules = (ageBand == null
+                ? ActivityCatalog.modules
+                : ActivityCatalog.modulesForAge(ageBand))
+            // Letter-writing card hidden for now.
+            .where((m) => m.id != 'letter_practice')
+            .toList();
 
         return Scaffold(
           backgroundColor: Colors.transparent,
@@ -56,8 +53,7 @@ class HomeMeadowScreen extends StatelessWidget {
                                 child: Text(AppLocalizer.noActivitiesForLevel),
                               )
                             : GridView.builder(
-                                padding:
-                                    const EdgeInsets.fromLTRB(14, 6, 14, 20),
+                                padding: const EdgeInsets.fromLTRB(14, 6, 14, 20),
                                 gridDelegate:
                                     const SliverGridDelegateWithMaxCrossAxisExtent(
                                   maxCrossAxisExtent: 230,
@@ -97,17 +93,13 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
       child: Row(
         children: [
-          _RoleButton(
-            icon: Icons.arrow_back_rounded,
-            color: AppColors.berry,
-            onTap: () => Navigator.of(context).pop(),
-          ),
-          const SizedBox(width: 8),
-          Image(image: AppAssets.image(
-            Assets.pandaWave),
+          Image(
+            image: AppAssets.image(Assets.pandaWave),
             height: 56,
           ),
+
           const SizedBox(width: 8),
+
           Expanded(
             child: Text(
               'අත හුරු කරමු'.l10n,
@@ -120,6 +112,7 @@ class _TopBar extends StatelessWidget {
               ),
             ),
           ),
+
           AnimatedBuilder(
             animation: repo,
             builder: (_, __) => Container(
@@ -133,8 +126,8 @@ class _TopBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Image.asset(
-                    Assets.star,
+                  Image(
+                    image: AppAssets.image(Assets.star),
                     height: 26,
                   ),
 
@@ -149,66 +142,6 @@ class _TopBar extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.translate_rounded,
-            color: AppColors.berry,
-            onTap: () => repo.clearLanguageAndAge(),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.child_care_rounded,
-            color: AppColors.tangerine,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AgeLevelScreen(),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.insights_rounded,
-            color: AppColors.grape,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const TeacherDashboardScreen(),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.home_filled,
-            color: AppColors.mintDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const HomeScreen(),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.collections_bookmark_rounded,
-            color: AppColors.skyDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const PortfolioScreen(),
               ),
             ),
           ),
@@ -247,7 +180,9 @@ class _LevelPill extends StatelessWidget {
             color: AppColors.sunDeep,
             size: 22,
           ),
+
           const SizedBox(width: 8),
+
           Flexible(
             child: Text(
               AppLocalizer.ageLevelTitle(ageBand),
@@ -262,40 +197,6 @@ class _LevelPill extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RoleButton extends StatelessWidget {
-  const _RoleButton({
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      shape: const CircleBorder(),
-      elevation: 4,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 42,
-          height: 42,
-          child: Icon(
-            icon,
-            color: Colors.white,
-            size: 23,
-          ),
-        ),
       ),
     );
   }
@@ -316,74 +217,77 @@ class _ModuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = cardColor;
 
-    return GestureDetector(
-      onTap: () {
-        AudioService.instance.say(module.titleSi.l10n);
+    return BlinkingButton(
+      child: GestureDetector(
+        onTap: () {
+          AudioService.instance.say(module.titleSi.l10n);
 
-        if (module.id == 'letter_practice' && module.activities.isNotEmpty) {
-          openActivity(context, module.activities.first);
-          return;
-        }
+          if (module.id == 'letter_practice' && module.activities.isNotEmpty) {
+            openActivity(context, module.activities.first);
+            return;
+          }
 
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => ModuleMenuScreen(module: module),
-          ),
-        );
-      },
-      child: Container(
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(26),
-          border: Border.all(
-            color: color,
-            width: 4,
-          ),
-          boxShadow: const [
-            BoxShadow(
-              color: Colors.black38,
-              blurRadius: 10,
-              offset: Offset(0, 5),
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => ModuleMenuScreen(module: module),
             ),
-          ],
-        ),
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            Expanded(
-              child: Container(
-                width: double.infinity,
-                color: color.withOpacity(0.16),
-                child: Padding(
-                  padding: const EdgeInsets.all(8),
-                  child: Image(image: AppAssets.image(
-                    module.heroAsset),
-                    fit: BoxFit.contain,
+          );
+        },
+        child: Container(
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(
+              color: color,
+              width: 4,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 10,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  width: double.infinity,
+                  color: color.withOpacity(0.16),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8),
+                    child: Image(
+                      image: AppAssets.image(module.heroAsset),
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
-            ),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(
-                vertical: 14,
-                horizontal: 8,
-              ),
-              color: color,
-              child: Text(
-                module.titleSi.l10n,
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w900,
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  vertical: 14,
+                  horizontal: 8,
+                ),
+                color: color,
+                child: Text(
+                  module.titleSi.l10n,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

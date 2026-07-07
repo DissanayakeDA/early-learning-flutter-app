@@ -12,6 +12,8 @@ class MathHeaderBar extends StatelessWidget {
     this.progressLabel,
     this.points,
     this.onBack,
+    this.isDisabled = false,
+    this.blinkBack = false,
     super.key,
   });
 
@@ -20,6 +22,8 @@ class MathHeaderBar extends StatelessWidget {
   final String? progressLabel;
   final int? points;
   final VoidCallback? onBack;
+  final bool isDisabled;
+  final bool blinkBack;
 
   @override
   Widget build(BuildContext context) {
@@ -30,29 +34,35 @@ class MathHeaderBar extends StatelessWidget {
         children: [
           // Back Button
           Center(
-            child: Container(
-              width: 42,
-              height: 42,
-              margin: const EdgeInsets.only(left: 12),
-              decoration: BoxDecoration(
-                color: accentColor,
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: accentColor.withValues(alpha: 0.35),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
+            child: _BlinkingWidget(
+              enabled: blinkBack,
+              child: Container(
+                width: 42,
+                height: 42,
+                margin: const EdgeInsets.only(left: 12),
+                decoration: BoxDecoration(
+                  color: isDisabled ? Colors.grey : accentColor,
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: (isDisabled ? Colors.grey : accentColor).withValues(alpha: 0.35),
+                      blurRadius: 10,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Material(
+                  color: Colors.transparent,
+                  child: Opacity(
+                    opacity: isDisabled ? 0.5 : 1.0,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      splashRadius: 22,
+                      icon: const Icon(Icons.arrow_back_rounded,
+                          color: Colors.white, size: 20),
+                      onPressed: isDisabled ? null : (onBack ?? () { MathDub.stop(); Navigator.of(context).maybePop(); }),
+                    ),
                   ),
-                ],
-              ),
-              child: Material(
-                color: Colors.transparent,
-                child: IconButton(
-                  padding: EdgeInsets.zero,
-                  splashRadius: 22,
-                  icon: const Icon(Icons.arrow_back_rounded,
-                      color: Colors.white, size: 20),
-                  onPressed: onBack ?? () { MathDub.stop(); Navigator.of(context).maybePop(); },
                 ),
               ),
             ),
@@ -161,6 +171,64 @@ class MathHeaderBar extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+class _BlinkingWidget extends StatefulWidget {
+  const _BlinkingWidget({required this.child, required this.enabled});
+  final Widget child;
+  final bool enabled;
+
+  @override
+  State<_BlinkingWidget> createState() => _BlinkingWidgetState();
+}
+
+class _BlinkingWidgetState extends State<_BlinkingWidget>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    );
+    if (widget.enabled) {
+      _controller.repeat(reverse: true);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _BlinkingWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.enabled && !oldWidget.enabled) {
+      _controller.repeat(reverse: true);
+    } else if (!widget.enabled && oldWidget.enabled) {
+      _controller.stop();
+      _controller.value = 0.0;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled) return widget.child;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Opacity(
+          opacity: 0.3 + 0.7 * _controller.value,
+          child: child,
+        );
+      },
+      child: widget.child,
     );
   }
 }

@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
@@ -51,6 +52,19 @@ class _VesakShadowGameState extends State<VesakShadowGame>
       _matched[key] = false;
     }
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(-0.45, -0.08),
+        end: const Alignment(0.45, 0.48),
+        targets: const [
+          Alignment(-0.45, -0.08),
+          Alignment(0.45, 0.48),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/vesak_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -115,7 +129,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
                   padding:

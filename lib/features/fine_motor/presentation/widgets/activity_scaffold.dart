@@ -4,10 +4,11 @@ import '../../core/constants/activity_videos.dart';
 import '../../core/constants/asset_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/localization/app_localizer.dart';
+import '../../../../core/assets/app_assets.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_video_popup.dart';
-import '../../../../core/assets/app_assets.dart';
+import 'blinking_button.dart';
 
 /// Shared frame for every activity, styled like the supplied reference mockups
 /// (Sinhala title banner + panda at top, playful body, flower borders feel).
@@ -18,6 +19,8 @@ class ActivityScaffold extends StatefulWidget {
   final Widget body;
   final String backgroundAsset;
   final VoidCallback? onHint;
+  final VoidCallback? onIntroComplete;
+  final bool autoPlayIntro;
 
   const ActivityScaffold({
     super.key,
@@ -25,6 +28,8 @@ class ActivityScaffold extends StatefulWidget {
     required this.body,
     this.backgroundAsset = Assets.uiBackground,
     this.onHint,
+    this.onIntroComplete,
+    this.autoPlayIntro = true,
   });
 
   @override
@@ -44,17 +49,21 @@ class _ActivityScaffoldState extends State<ActivityScaffold> {
     // has a mapped video for this activity. Otherwise speak the prompt.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final video = _videoAsset;
-      if (video != null) {
+      if (video != null && widget.autoPlayIntro) {
         _showHowTo(video);
       } else {
         AudioService.instance.say(widget.activity.promptSi.l10n);
+        widget.onIntroComplete?.call();
       }
     });
   }
 
   void _showHowTo(String videoAsset) {
     ActivityVideoPopup.show(context, videoAsset: videoAsset).then((_) {
-      if (mounted) AudioService.instance.say(widget.activity.promptSi.l10n);
+      if (!mounted) return;
+
+      AudioService.instance.say(widget.activity.promptSi.l10n);
+      widget.onIntroComplete?.call();
     });
   }
 
@@ -65,8 +74,8 @@ class _ActivityScaffoldState extends State<ActivityScaffold> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image(image: AppAssets.image(
-              Assets.uiBackground),
+            child: Image(
+              image: AppAssets.image(Assets.uiBackground),
               fit: BoxFit.cover,
             ),
           ),
@@ -92,6 +101,16 @@ class _ActivityScaffoldState extends State<ActivityScaffold> {
               onTap: () => Navigator.of(context).maybePop(),
             ),
           ),
+          if (widget.onHint != null)
+            Positioned(
+              top: MediaQuery.of(context).padding.top + 6,
+              right: 10,
+              child: _CircleBtn(
+                icon: Icons.volume_up_rounded,
+                color: AppColors.sky,
+                onTap: widget.onHint!,
+              ),
+            ),
         ],
       ),
     );
@@ -143,17 +162,19 @@ class _CircleBtn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: color,
-      shape: const CircleBorder(),
-      elevation: 4,
-      child: InkWell(
-        customBorder: const CircleBorder(),
-        onTap: onTap,
-        child: SizedBox(
-          width: 52,
-          height: 52,
-          child: Icon(icon, color: Colors.white, size: 28),
+    return BlinkingButton(
+      child: Material(
+        color: color,
+        shape: const CircleBorder(),
+        elevation: 4,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: SizedBox(
+            width: 52,
+            height: 52,
+            child: Icon(icon, color: Colors.white, size: 28),
+          ),
         ),
       ),
     );

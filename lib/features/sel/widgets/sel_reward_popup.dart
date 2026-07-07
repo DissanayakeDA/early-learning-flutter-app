@@ -7,29 +7,19 @@ import '../../numeracy/widgets/math_theme.dart';
 class SelRewardPopup extends StatefulWidget {
   const SelRewardPopup({
     required this.onBackToHome,
-    this.showPoints = true,
-    this.showPointsFuture,
     super.key,
   });
 
   final VoidCallback onBackToHome;
-  final bool showPoints;
-  final Future<bool>? showPointsFuture;
 
   static Future<void> show(
     BuildContext context, {
     required VoidCallback onBackToHome,
-    bool showPoints = true,
-    Future<bool>? showPointsFuture,
   }) {
     return showDialog<void>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => SelRewardPopup(
-        onBackToHome: onBackToHome,
-        showPoints: showPoints,
-        showPointsFuture: showPointsFuture,
-      ),
+      builder: (_) => SelRewardPopup(onBackToHome: onBackToHome),
     );
   }
 
@@ -39,18 +29,12 @@ class SelRewardPopup extends StatefulWidget {
 
 class _SelRewardPopupState extends State<SelRewardPopup>
     with SingleTickerProviderStateMixin {
-  late bool _showPoints = widget.showPoints;
   late final AnimationController _pulseCtrl;
   late final Animation<double> _scaleAnim;
 
   @override
   void initState() {
     super.initState();
-    widget.showPointsFuture?.then((resolved) {
-      if (mounted && resolved != _showPoints) {
-        setState(() => _showPoints = resolved);
-      }
-    });
     _pulseCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 750),
@@ -70,40 +54,21 @@ class _SelRewardPopupState extends State<SelRewardPopup>
   Widget build(BuildContext context) {
     final maxDialogHeight = MediaQuery.of(context).size.height * 0.85;
     return Dialog(
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: maxDialogHeight),
+        constraints: BoxConstraints(maxHeight: maxDialogHeight, maxWidth: 280),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
           child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             AppAssets.lottie(
               'assets/images/math-func/basic/congratualtions.json',
-              height: 120,
+              height: 90,
             ),
-            if (_showPoints) ...[
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFFFEBEE),
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFE53935), width: 2),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('+10', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFFE53935))),
-                    SizedBox(width: 4),
-                    Text('❤️', style: TextStyle(fontSize: 16)),
-                  ],
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
+            const SizedBox(height: 16),
             SizedBox(
-              width: double.infinity,
+              width: 160,
               child: AnimatedBuilder(
                 animation: _scaleAnim,
                 builder: (context, child) => Transform.scale(
@@ -114,15 +79,19 @@ class _SelRewardPopupState extends State<SelRewardPopup>
                   style: ElevatedButton.styleFrom(
                     backgroundColor: kMathGreenBottom,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-                    textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                    padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 10),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                    textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
                     elevation: 6,
                     shadowColor: kMathGreenBottom.withValues(alpha: 0.5),
                   ),
                   onPressed: widget.onBackToHome,
-                  icon: const Icon(Icons.arrow_back_rounded),
-                  label: Text(const LocalizedText('මගේ හිත වෙත', ta: 'என் உணர்வுகள்', en: 'My Feelings').current),
+                  icon: const Icon(Icons.arrow_back_rounded, size: 16),
+                  label: Text(
+                    const LocalizedText('මගේ හිත වෙත', ta: 'என் உணர்வுகள்', en: 'My Feelings').current,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ),
             ),

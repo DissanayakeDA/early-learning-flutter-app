@@ -1,0 +1,36 @@
+Loaded original file: 1677 lines
+Line 7: import 'package:audioplayers/audioplayers.dart';
+Line 32: final AudioPlayer _audioPlayer = AudioPlayer();
+Line 34: Future<void> _playAudio(String path) async {
+Line 36: await _audioPlayer.stop();
+Line 42: final actualPath = resolvedPath == 'audio/themes/avurudu_prep_wrong_color.mp3'
+Line 43: ? 'audio/wrong.mp3'
+Line 45: await _audioPlayer.play(AssetSource(actualPath));
+Line 47: debugPrint("Error playing audio $path: $e");
+Line 54: _audioPlayer.onPlayerComplete.first,
+Line 58: debugPrint("Error waiting for audio: $e");
+Line 62: Future<void> _playPrompt() async {
+Line 63: await _playAudio('audio/themes/avurudu_prep_prompt.mp4');
+Line 140: _playPrompt();
+Line 206: _audioPlayer.dispose();
+Line 217: _audioPlayer.stop();
+Line 222: _playAudio('audio/themes/avurudu_prep_cleaning_done.mp3');
+Line 225: _audioPlayer.stop();
+Line 229: _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
+Line 268: _playAudio('audio/themes/avurudu_prep_completed.mp3');
+Line 271: _audioPlayer.stop();
+Line 306: _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
+Line 332: _playAudio('audio/themes/avurudu_prep_left_chair_placed.mp3');
+Line 334: _playAudio('audio/themes/avurudu_prep_chairs_placed.mp3');
+Line 336: _playAudio('audio/themes/avurudu_prep_vase_placed.mp3');
+Line 338: _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
+Line 694: onPressed: () => _playAudio('audio/themes/avurudu_prep_prompt.mp4'),
+Line 1036: _playPrompt();
+Line 1038: _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
+Line 1041: _playAudio('audio/themes/avurudu_prep_window_prompt.mp3');
+Line 1043: _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
+Line 1273: _playAudio('audio/themes/avurudu_prep_roof_painted.mp3');
+Line 1285: _playAudio('audio/themes/avurudu_prep_walls_painted.mp3');
+Line 1297: _playAudio('audio/themes/avurudu_prep_door_painted.mp3');
+Line 1300: _playAudio('audio/themes/avurudu_prep_window_prompt.mp3');
+Line 1327: _playAudio('audio/themes/avurudu_prep_wrong_color.mp3');

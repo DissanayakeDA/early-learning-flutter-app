@@ -4,7 +4,6 @@ import '../../core/audio/audio_service.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import 'age_level_screen.dart';
-import 'home_meadow_screen.dart';
 
 /// Entry point for the merged BrightSteps **fine-motor** module.
 ///
@@ -49,9 +48,10 @@ class _FineMotorEntryScreenState extends State<FineMotorEntryScreen> {
             body: Center(child: CircularProgressIndicator()),
           );
         }
-        return ProgressRepository.instance.selectedAgeBand == null
-            ? const AgeLevelScreen()
-            : const HomeMeadowScreen();
+        // Always start at the level picker so either level stays reachable.
+        // Picking a level pushes that level's home on top, and system-back
+        // returns here to switch levels.
+        return const AgeLevelScreen();
       },
     );
   }

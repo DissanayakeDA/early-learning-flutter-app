@@ -76,9 +76,11 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   bool _answered = false;
   bool _correct = false;
   bool _celebrating = false;
-  bool _showNextArrow = false;
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
+
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
 
   @override
   void initState() {
@@ -117,7 +119,18 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       duration: const Duration(milliseconds: 900),
     );
 
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     _playIntroThenQuiz();
+  }
+
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
   }
 
   void _playIntroThenQuiz() {
@@ -128,6 +141,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     for (final c in _bounceControllers) {
       c.dispose();
     }
@@ -136,21 +150,28 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     super.dispose();
   }
 
-  void _onNextPressed() {
-    if (_celebrating) return;
-    setState(() => _celebrating = true);
-    _celebrationCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
+  void _autoShowCompletion() async {
+    if (mounted) {
       setState(() {
-        _celebrating = false;
-        _showNextArrow = true;
+        _celebrating = true;
       });
+      _celebrationCtrl.forward(from: 0);
+    }
+    Future.delayed(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _celebrating = false);
     });
+
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -173,7 +194,8 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       _answered = false;
       _correct = false;
       _celebrating = false;
-      _showNextArrow = false;
+      _introVoiceEnded = false;
+      _voiceStarted = false;
       _attempt.attempts = 0;
       _attempt.status = AttemptStatus.emerging;
       _subtitle = _kInstructionText.current;
@@ -222,7 +244,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successController.forward(from: 0);
-      _onNextPressed();
+      _autoShowCompletion();
     } else {
       GameSounds.wrong();
       MathDub.tryAgain();
@@ -233,8 +255,16 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     }
   }
 
+  int get nextUnclickedIndex {
+    for (int idx = 0; idx < _flowerCount; idx++) {
+      if (!_isAwake[idx]) return idx;
+    }
+    return -1;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg1.svg',
@@ -243,29 +273,32 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
           fit: StackFit.expand,
           children: [
             SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: 4),
-                  MathHeaderBar(
-                    title: _kHeaderText.current,
-                    accentColor: _kThemeColor,
-                  ),
-                  const SizedBox(height: 8),
-                  MascotGuide(
-                    text: _subtitle,
-                    imageAsset: _mascotAsset,
-                    maxWidth: 620,
-                  ),
-                  const Spacer(),
-                  _buildFlowerRow(),
-                  const Spacer(),
-                  if (!(_answered && _correct)) _buildAnswerButtons(),
-                  const SizedBox(height: 28),
-                ],
+              child: IgnorePointer(
+                ignoring: voiceActive,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 4),
+                    MathHeaderBar(
+                      title: _kHeaderText.current,
+                      accentColor: _kThemeColor,
+                      isDisabled: voiceActive,
+                    ),
+                    const SizedBox(height: 8),
+                    MascotGuide(
+                      text: _subtitle,
+                      imageAsset: _mascotAsset,
+                      maxWidth: 620,
+                    ),
+                    const Spacer(),
+                    _buildFlowerRow(),
+                    const Spacer(),
+                    if (!(_answered && _correct)) _buildAnswerButtons(),
+                    const SizedBox(height: 28),
+                  ],
+                ),
               ),
             ),
             if (_celebrating) _buildSuccessOverlay(),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),
@@ -341,11 +374,12 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                                 key: ValueKey('bubble-$i-${_countBubble[i]}'),
                                 count: _countBubble[i]!),
                           ),
-                        if (i == 0)
-                          Positioned(
-                            top: -36,
-                            child: BlackTapHintArrow(visible: _tapCount == 0),
+                        Positioned(
+                          top: -36,
+                          child: BlackTapHintArrow(
+                            visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && nextUnclickedIndex == i,
                           ),
+                        ),
                       ],
                     ),
                   ),
@@ -359,6 +393,8 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   }
 
   Widget _buildAnswerButtons() {
+    final bool allClicked = _isAwake.every((awake) => awake);
+    final bool enabled = allClicked && _introVoiceEnded && !MathDub.isQuizSpeaking.value;
     return Padding(
       padding: const EdgeInsets.fromLTRB(28, 10, 28, 0),
       child: Stack(
@@ -367,13 +403,17 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
         children: [
           Container(
             height: 110,
-            decoration: mathCardDecoration(borderColor: _kThemeColor),
+            decoration: mathCardDecoration(borderColor: enabled ? _kThemeColor : Colors.grey),
           ),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [1, 2, 3]
                 .map((n) => Flexible(
-                      child: AnswerButton(number: n, onTap: () => _onAnswer(n)),
+                      child: AnswerButton(
+                        number: n,
+                        onTap: () => _onAnswer(n),
+                        enabled: enabled,
+                      ),
                     ))
                 .toList(),
           ),

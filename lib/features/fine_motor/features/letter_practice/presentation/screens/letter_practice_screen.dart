@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -12,6 +10,7 @@ import '../../../../core/localization/app_localizer.dart';
 import '../../../../data/repositories/progress_repository.dart';
 import '../../../../domain/entities/enums.dart' as app_enums;
 import '../../../../presentation/widgets/app_background.dart';
+import '../../../../presentation/widgets/blinking_button.dart';
 
 enum _LetterScript { sinhala, tamil }
 
@@ -198,12 +197,6 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
     );
   }
 
-  void _clearTrace() {
-    setState(() {
-      _activeStrokeIndex = 0;
-      _tracePoints = <Offset?>[];
-    });
-  }
 
   void _handlePanStart(DragStartDetails details) {
     setState(() {
@@ -245,15 +238,6 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                             )
                           : LayoutBuilder(
                               builder: (context, constraints) {
-                                const reservedHeight = 325.0;
-                                final boardSize = math.max(
-                                  235.0,
-                                  math.min(
-                                    constraints.maxWidth - 32,
-                                    constraints.maxHeight - reservedHeight,
-                                  ),
-                                );
-
                                 return SingleChildScrollView(
                                   physics: const BouncingScrollPhysics(),
                                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
@@ -282,33 +266,9 @@ class _LetterPracticeScreenState extends State<LetterPracticeScreen> {
                                           onLetterSelected: _selectLetterById,
                                         ),
                                         const SizedBox(height: 18),
-                                        Center(
-                                          child: SizedBox(
-                                            width: boardSize,
-                                            height: boardSize,
-                                            child: _PracticeBoard(
-                                              letter: selectedLetter,
-                                              tracePoints: _tracePoints,
-                                              activeStrokeIndex: _activeStrokeIndex,
-                                              activeScript: _activeScript,
-                                              onTap: () => _openTracing(selectedLetter),
-                                              onPanStart: _handlePanStart,
-                                              onPanUpdate: _handlePanUpdate,
-                                              onPanEnd: _handlePanEnd,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(height: 16),
                                         _LearnButton(
                                           activeScript: _activeScript,
                                           onPressed: () => _openTracing(selectedLetter),
-                                        ),
-                                        const SizedBox(height: 12),
-                                        _BottomStatusRow(
-                                          activeScript: _activeScript,
-                                          activeStrokeIndex: _activeStrokeIndex,
-                                          strokeCount: selectedLetter.strokes.length,
-                                          onClear: _clearTrace,
                                         ),
                                       ],
                                     ),
@@ -412,10 +372,12 @@ class _TopBar extends StatelessWidget {
               ),
             ],
           ),
-          child: IconButton(
-            onPressed: () => Navigator.of(context).maybePop(),
-            icon: const Icon(Icons.arrow_back_rounded),
-            color: const Color(0xFF111827),
+          child: BlinkingButton(
+            child: IconButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back_rounded),
+              color: const Color(0xFF111827),
+            ),
           ),
         ),
         const SizedBox(width: 14),
@@ -481,7 +443,6 @@ class _LanguageTabs extends StatelessWidget {
           Expanded(
             child: _TabButton(
               label: AppLocalizer.currentLanguage == app_enums.AppLanguage.english ? 'Sinhala' : 'සිංහල',
-              icon: 'අ',
               selected: activeScript == _LetterScript.sinhala,
               selectedColor: const Color(0xFF0D8B6F),
               onTap: () => onSelected(_LetterScript.sinhala),
@@ -491,7 +452,6 @@ class _LanguageTabs extends StatelessWidget {
           Expanded(
             child: _TabButton(
               label: AppLocalizer.currentLanguage == app_enums.AppLanguage.english ? 'Tamil' : 'தமிழ்',
-              icon: 'ப',
               selected: activeScript == _LetterScript.tamil,
               selectedColor: const Color(0xFF7C3AED),
               onTap: () => onSelected(_LetterScript.tamil),
@@ -506,54 +466,44 @@ class _LanguageTabs extends StatelessWidget {
 class _TabButton extends StatelessWidget {
   const _TabButton({
     required this.label,
-    required this.icon,
     required this.selected,
     required this.selectedColor,
     required this.onTap,
   });
 
   final String label;
-  final String icon;
   final bool selected;
   final Color selectedColor;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 220),
-      height: 54,
-      decoration: BoxDecoration(
-        color: selected ? selectedColor : Colors.transparent,
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
+    return BlinkingButton(
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 220),
+        height: 54,
+        decoration: BoxDecoration(
+          color: selected ? selectedColor : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
-          onTap: onTap,
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Text(
-                icon,
-                style: TextStyle(
-                  fontSize: 25,
-                  fontWeight: FontWeight.w900,
-                  color: selected ? Colors.white : const Color(0xFF334155),
-                  height: 1,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(20),
+            onTap: onTap,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                    color: selected ? Colors.white : const Color(0xFF334155),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w900,
-                  color: selected ? Colors.white : const Color(0xFF334155),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -760,25 +710,27 @@ class _LearnButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = AppLocalizer.tr('ලියන්න ඉගෙන ගමු');
 
-    return SizedBox(
-      width: double.infinity,
-      height: 58,
-      child: FilledButton.icon(
-        onPressed: onPressed,
-        style: FilledButton.styleFrom(
-          backgroundColor: _scriptActionColor(activeScript),
-          foregroundColor: Colors.white,
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(23),
+    return BlinkingButton(
+      child: SizedBox(
+        width: double.infinity,
+        height: 58,
+        child: FilledButton.icon(
+          onPressed: onPressed,
+          style: FilledButton.styleFrom(
+            backgroundColor: _scriptActionColor(activeScript),
+            foregroundColor: Colors.white,
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(23),
+            ),
           ),
-        ),
-        icon: const Icon(Icons.draw_rounded),
-        label: Text(
-          label,
-          style: const TextStyle(
-            fontSize: 17,
-            fontWeight: FontWeight.w900,
+          icon: const Icon(Icons.draw_rounded),
+          label: Text(
+            label,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w900,
+            ),
           ),
         ),
       ),
@@ -829,12 +781,14 @@ class _BottomStatusRow extends StatelessWidget {
           ),
         ),
         const Spacer(),
-        TextButton.icon(
-          onPressed: onClear,
-          icon: const Icon(Icons.refresh_rounded),
-          label: Text(
-            clearLabel,
-            style: const TextStyle(fontWeight: FontWeight.w900),
+        BlinkingButton(
+          child: TextButton.icon(
+            onPressed: onClear,
+            icon: const Icon(Icons.refresh_rounded),
+            label: Text(
+              clearLabel,
+              style: const TextStyle(fontWeight: FontWeight.w900),
+            ),
           ),
         ),
       ],
