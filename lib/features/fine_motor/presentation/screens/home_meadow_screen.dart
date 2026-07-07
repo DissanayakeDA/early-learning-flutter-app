@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/features/profile/parent_dashboard_screen.dart';
-import 'package:early_learning_flutter_app/features/teacher/teacher_dashboard_screen.dart';
 
 import '../../core/audio/audio_service.dart';
 import '../../core/constants/asset_paths.dart';
@@ -11,12 +9,7 @@ import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_launcher.dart';
-import 'age_level_screen.dart';
 import 'module_menu_screen.dart';
-import '../../../home/home_screen.dart';
-import '../../../teacher/teacher_dashboard_screen.dart';
-import 'portfolio_screen.dart';
-import 'fine_motor_progress_screen.dart';
 import '../widgets/app_background.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../widgets/blinking_button.dart';
@@ -97,8 +90,8 @@ class _TopBar extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 4),
       child: Row(
         children: [
-          Image.asset(
-            Assets.pandaWave,
+          Image(
+            image: AppAssets.image(Assets.pandaWave),
             height: 56,
           ),
 
@@ -130,8 +123,8 @@ class _TopBar extends StatelessWidget {
               ),
               child: Row(
                 children: [
-                  Image.asset(
-                    Assets.star,
+                  Image(
+                    image: AppAssets.image(Assets.star),
                     height: 26,
                   ),
 
@@ -146,66 +139,6 @@ class _TopBar extends StatelessWidget {
                     ),
                   ),
                 ],
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.translate_rounded,
-            color: AppColors.berry,
-            onTap: () => repo.clearLanguageAndAge(),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.child_care_rounded,
-            color: AppColors.tangerine,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const AgeLevelScreen(),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.insights_rounded,
-            color: AppColors.grape,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const TeacherDashboardScreen(),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.home_filled,
-            color: AppColors.mintDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const ParentHomeScreen(),
-              ),
-            ),
-          ),
-
-          const SizedBox(width: 6),
-
-          _RoleButton(
-            icon: Icons.collections_bookmark_rounded,
-            color: AppColors.skyDeep,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const PortfolioScreen(),
               ),
             ),
           ),
@@ -261,42 +194,6 @@ class _LevelPill extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _RoleButton extends StatelessWidget {
-  const _RoleButton({
-    required this.icon,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlinkingButton(
-      child: Material(
-        color: color,
-        shape: const CircleBorder(),
-        elevation: 4,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: SizedBox(
-            width: 42,
-            height: 42,
-            child: Icon(
-              icon,
-              color: Colors.white,
-              size: 23,
-            ),
-          ),
-        ),
       ),
     );
   }
@@ -359,8 +256,8 @@ class _ModuleCard extends StatelessWidget {
                   color: color.withOpacity(0.16),
                   child: Padding(
                     padding: const EdgeInsets.all(8),
-                    child: Image.asset(
-                      module.heroAsset,
+                    child: Image(
+                      image: AppAssets.image(module.heroAsset),
                       fit: BoxFit.contain,
                     ),
                   ),

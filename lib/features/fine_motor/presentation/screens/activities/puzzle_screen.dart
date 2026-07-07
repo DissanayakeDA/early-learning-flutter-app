@@ -6,6 +6,7 @@ import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/app_strings_si.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../../../core/assets/app_assets.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../activity_launcher.dart';
@@ -259,8 +260,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
           children: [
             Opacity(
               opacity: 0.26,
-              child: Image.asset(
-                _image,
+              child: Image(
+                image: AppAssets.image(_image),
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 filterQuality: FilterQuality.high,
@@ -516,8 +517,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     double h,
   ) {
     if (_pieceAssets.length == _pieces) {
-      return Image.asset(
-        _pieceAssets[index],
+      return Image(
+        image: AppAssets.image(_pieceAssets[index]),
         width: w,
         height: h,
         fit: BoxFit.cover,
@@ -550,8 +551,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
         child: SizedBox(
           width: w * _cols,
           height: h * _rows,
-          child: Image.asset(
-            _image,
+          child: Image(
+            image: AppAssets.image(_image),
             fit: BoxFit.cover,
             gaplessPlayback: true,
             filterQuality: FilterQuality.high,

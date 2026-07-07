@@ -3,6 +3,7 @@ import '../../core/constants/app_strings_si.dart';
 import '../../core/constants/asset_paths.dart';
 import '../../core/localization/app_localizer.dart';
 import '../../core/theme/app_colors.dart';
+import '../../../../core/assets/app_assets.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
@@ -77,7 +78,7 @@ class _Header extends StatelessWidget {
               style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppColors.ink),
             ),
           ),
-          Image.asset(Assets.star, height: 30),
+          Image(image: AppAssets.image(Assets.star), height: 30),
           const SizedBox(width: 4),
           Text(
             '$total',
@@ -98,7 +99,7 @@ class _EmptyState extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Image.asset(Assets.panda, height: 140),
+          Image(image: AppAssets.image(Assets.panda), height: 140),
           const SizedBox(height: 12),
           Text(
             'සෙල්ලම් කරලා තරු එකතු කරමු!'.l10n,

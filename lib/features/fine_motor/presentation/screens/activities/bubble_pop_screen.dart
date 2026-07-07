@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../../../core/assets/app_assets.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../activity_launcher.dart';
@@ -150,7 +151,7 @@ class _BubblePopScreenState extends State<BubblePopScreen>
     try {
       await _popSoundPlayer.stop();
       await _popSoundPlayer.play(
-        AssetSource('audio/pop.wav'),
+        AppAssets.audioSource('audio/pop.wav'),
         volume: 1.0,
       );
     } catch (e) {
@@ -240,7 +241,7 @@ class _BubblePopScreenState extends State<BubblePopScreen>
                                       ),
                                     ),
                                     padding: const EdgeInsets.all(8),
-                                    child: Image.asset(b.sprite),
+                                    child: Image(image: AppAssets.image(b.sprite)),
                                   ),
                                 ),
                               ),

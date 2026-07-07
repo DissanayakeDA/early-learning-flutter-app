@@ -239,6 +239,7 @@ import '../../core/audio/audio_service.dart';
 import '../../core/constants/asset_paths.dart';
 import '../../core/localization/app_localizer.dart';
 import '../../core/theme/app_colors.dart';
+import '../../../../core/assets/app_assets.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/models.dart';
 import '../widgets/app_background.dart';
@@ -469,8 +470,8 @@ class _ActivityCard extends StatelessWidget {
                   color: accent.withOpacity(0.16),
                   child: Padding(
                     padding: const EdgeInsets.all(10),
-                    child: Image.asset(
-                      mascot,
+                    child: Image(
+                      image: AppAssets.image(mascot),
                       fit: BoxFit.contain,
                     ),
                   ),
@@ -785,8 +786,8 @@ class _MapActivityButton extends StatelessWidget {
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(11),
-                      child: Image.asset(
-                        mascot,
+                      child: Image(
+                        image: AppAssets.image(mascot),
                         fit: BoxFit.contain,
                       ),
                     ),

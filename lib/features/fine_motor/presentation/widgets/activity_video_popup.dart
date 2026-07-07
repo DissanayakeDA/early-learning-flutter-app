@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import '../../../../core/assets/app_assets.dart';
 import '../../core/constants/app_strings_si.dart';
 import '../../core/localization/app_localizer.dart';
 import '../../core/theme/app_colors.dart';
@@ -49,7 +50,7 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
   @override
   void initState() {
     super.initState();
-    final controller = VideoPlayerController.asset(widget.videoAsset);
+    final controller = AppAssets.videoController(widget.videoAsset);
     _controller = controller;
     controller.addListener(_handleVideoTick);
     controller.initialize().then((_) {

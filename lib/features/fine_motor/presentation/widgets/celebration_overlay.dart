@@ -6,6 +6,7 @@ import '../../core/constants/app_strings_si.dart';
 import '../../core/localization/app_localizer.dart';
 import '../../core/constants/asset_paths.dart';
 import '../../core/theme/app_colors.dart';
+import '../../../../core/assets/app_assets.dart';
 import 'blinking_button.dart';
 
 /// Full-screen celebration shown when a child finishes an activity.
@@ -86,7 +87,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(Assets.pandaWave, height: 120),
+                Image(image: AppAssets.image(Assets.pandaWave), height: 120),
                 const SizedBox(height: 8),
                 Text(
                   (widget.stars >= 2 ? Str.youDidIt : Str.goodEffort).l10n,
@@ -108,7 +109,7 @@ class _CelebrationOverlayState extends State<CelebrationOverlay>
                           opacity: earned ? 1 : 0.4,
                           child: Transform.scale(
                             scale: 0.6 + 0.6 * v,
-                            child: Image.asset(Assets.star, height: 64),
+                            child: Image(image: AppAssets.image(Assets.star), height: 64),
                           ),
                         ),
                       ),

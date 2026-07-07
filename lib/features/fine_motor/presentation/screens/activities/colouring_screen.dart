@@ -6,12 +6,12 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:path_drawing/path_drawing.dart';
 
 import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../../../core/assets/app_assets.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../../widgets/blinking_button.dart';
@@ -90,7 +90,7 @@ class _ColouringScreenState extends State<ColouringScreen>
   }
 
   Future<void> _loadArtwork() async {
-    final text = await rootBundle.loadString(_jsonAssetPath);
+    final text = await AppAssets.loadString(_jsonAssetPath);
     final decoded = jsonDecode(text) as Map<String, dynamic>;
     final items = decoded['colouringPaths'] as List<dynamic>;
 

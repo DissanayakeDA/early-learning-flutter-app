@@ -4,6 +4,7 @@ import '../../core/constants/activity_videos.dart';
 import '../../core/constants/asset_paths.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/localization/app_localizer.dart';
+import '../../../../core/assets/app_assets.dart';
 import '../../domain/entities/enums.dart';
 import '../../domain/entities/models.dart';
 import 'activity_video_popup.dart';
@@ -73,8 +74,8 @@ class _ActivityScaffoldState extends State<ActivityScaffold> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              Assets.uiBackground,
+            child: Image(
+              image: AppAssets.image(Assets.uiBackground),
               fit: BoxFit.cover,
             ),
           ),

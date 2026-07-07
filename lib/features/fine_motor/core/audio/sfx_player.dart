@@ -1,5 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 
+import '../../../../core/assets/app_assets.dart';
+
 /// Fire-and-forget short sound-effect player.
 ///
 /// Each call spins up its own short-lived [AudioPlayer] so a one-shot cue
@@ -14,7 +16,7 @@ class SfxPlayer {
     try {
       await player.setReleaseMode(ReleaseMode.release);
       player.onPlayerComplete.listen((_) => player.dispose());
-      await player.play(AssetSource(assetPath), volume: volume);
+      await player.play(AppAssets.audioSource(assetPath), volume: volume);
     } catch (_) {
       player.dispose();
     }

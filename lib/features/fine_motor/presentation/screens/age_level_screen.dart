@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/constants/asset_paths.dart';
 import '../../core/theme/app_colors.dart';
+import '../../../../core/assets/app_assets.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../domain/entities/enums.dart';
 import '../widgets/app_background.dart';
@@ -24,8 +25,8 @@ class AgeLevelScreen extends StatelessWidget {
 
                 const SizedBox(height: 12),
 
-                Image.asset(
-                  Assets.panda,
+                Image(
+                  image: AppAssets.image(Assets.panda),
                   height: 112,
                 ),
 

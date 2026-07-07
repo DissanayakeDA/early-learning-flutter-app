@@ -8,6 +8,7 @@ import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/app_strings_si.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../../../core/assets/app_assets.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../../widgets/blinking_button.dart';
@@ -77,7 +78,7 @@ class _SandTrayScreenState extends State<SandTrayScreen>
     try {
       await _sandSoundPlayer.setReleaseMode(ReleaseMode.loop);
       await _sandSoundPlayer.play(
-        AssetSource('audio/sand_draw.mp3'),
+        AppAssets.audioSource('audio/sand_draw.mp3'),
         volume: 0.65,
       );
     } catch (e) {
