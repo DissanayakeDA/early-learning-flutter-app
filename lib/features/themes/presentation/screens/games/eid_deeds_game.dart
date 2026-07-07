@@ -68,12 +68,12 @@ class _EidDeedsGameState extends State<EidDeedsGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.2, -0.6),
-        end: const Alignment(-0.2, 0.0),
+        start: const Alignment(-0.66, -0.05),
+        end: const Alignment(0.0, -0.05),
         action: AvuruduGuideAction.tap,
         targets: const [
-          Alignment(-0.2, -0.6),
-          Alignment(-0.2, 0.0),
+          Alignment(-0.66, -0.05),
+          Alignment(0.0, -0.05),
         ],
       );
     });
@@ -195,90 +195,51 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                   flex: 4,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                    child: Column(
+                    child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: _deeds.map((deed) {
                         final String id = deed['id'] as String;
                         final bool isSelected = _selectedDeeds.contains(id);
                         final bool isWrong = _wrongDeedId == id;
 
-                        return GestureDetector(
-                          onTap: () => _onDeedTap(deed),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            width: double.infinity,
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: isSelected
-                                  ? const Color(0xFFE8F5E9)
-                                  : isWrong 
-                                      ? Colors.red.shade50
-                                      : Colors.white,
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(
-                                color: isSelected
-                                    ? const Color(0xFF2E7D32)
-                                    : isWrong
-                                        ? Colors.red.shade400
-                                        : const Color(0xFFFFB74D),
-                                width: isSelected || isWrong ? 4.0 : 2.5,
-                              ),
-                              boxShadow: const [
-                                BoxShadow(
-                                    color: Colors.black12,
-                                    blurRadius: 6,
-                                    offset: Offset(0, 3)),
-                              ],
-                            ),
-                            child: Row(
-                              children: [
-                                // Large emoji on the left
-                                Container(
-                                  width: 60,
-                                  height: 60,
+                        return Expanded(
+                          child: GestureDetector(
+                            onTap: () => _onDeedTap(deed),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                              child: AspectRatio(
+                                aspectRatio: 1,
+                                child: AnimatedContainer(
+                                  duration: const Duration(milliseconds: 250),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? Colors.green.shade100
-                                        : isWrong
-                                            ? Colors.red.shade100
-                                            : const Color(0xFFF3E5F5),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  alignment: Alignment.center,
-                                  child: Text(deed['emoji'] as String,
-                                      style: const TextStyle(fontSize: 36)),
-                                ),
-                                const SizedBox(width: 16),
-                                // Text details
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        deed['label'] as String,
-                                        style: TextStyle(
-                                          fontSize: 14,
-                                          fontWeight: FontWeight.w900,
-                                          color: isSelected
-                                              ? Colors.green.shade800
-                                              : const Color(0xFF311B92),
-                                        ),
-                                      ),
-                                      const SizedBox(height: 4),
-                                      Text(
-                                        deed['desc'] as String,
-                                        style: const TextStyle(
-                                            fontSize: 11,
-                                            color: Colors.black54),
-                                      ),
+                                        ? const Color(0xFFE8F5E9)
+                                        : isWrong 
+                                            ? Colors.red.shade50
+                                            : Colors.white,
+                                    borderRadius: BorderRadius.circular(28),
+                                    border: Border.all(
+                                      color: isSelected
+                                          ? const Color(0xFF2E7D32)
+                                          : isWrong
+                                              ? Colors.red.shade400
+                                              : const Color(0xFFFFB74D),
+                                      width: isSelected || isWrong ? 5.0 : 3.0,
+                                    ),
+                                    boxShadow: const [
+                                      BoxShadow(
+                                          color: Colors.black12,
+                                          blurRadius: 8,
+                                          offset: Offset(0, 4)),
                                     ],
                                   ),
+                                  alignment: Alignment.center,
+                                  child: Text(
+                                    deed['emoji'] as String,
+                                    style: const TextStyle(fontSize: 60),
+                                  ),
                                 ),
-                                if (isSelected)
-                                  const Icon(Icons.check_circle_rounded,
-                                      color: Colors.green, size: 28),
-                              ],
+                              ),
                             ),
                           ),
                         );
