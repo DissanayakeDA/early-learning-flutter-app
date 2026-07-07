@@ -802,7 +802,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
             ),
           ),
           Positioned.fill(
-            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),

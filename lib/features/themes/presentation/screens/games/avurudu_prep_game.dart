@@ -1284,7 +1284,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
               ),
             ),
           Positioned.fill(
-            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),

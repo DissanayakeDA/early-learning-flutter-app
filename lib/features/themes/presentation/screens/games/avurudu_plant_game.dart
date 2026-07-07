@@ -593,7 +593,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
             ),
           ),
           Positioned.fill(
-            child: IgnorePointer(ignoring: true, child: AvuruduNarrationLock(locked: _isNarrating)),
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),
