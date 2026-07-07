@@ -191,9 +191,14 @@ class _EidDrawingGameState extends State<EidDrawingGame>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF0F2027), // Deep Dark Blue
-              Color(0xFF203A43), // Dark Teal
+              Color(0xFF0A0A2E), // Deep midnight
+              Color(0xFF1A0A4E), // Indigo night
+              Color(0xFF2D1B69), // Rich purple
+              Color(0xFF4A2080), // Violet
+              Color(0xFF7B3F20), // Warm dusk horizon
+              Color(0xFFB5601A), // Golden horizon
             ],
+            stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
           ),
         ),
         child: SafeArea(

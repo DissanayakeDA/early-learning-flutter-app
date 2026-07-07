@@ -180,9 +180,11 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFFEDE7F6),
-                    Color(0xFFFFFFFF),
+                    Color(0xFF80DEEA), // Soft sky cyan
+                    Color(0xFFE1F5FE), // Light sky blue
+                    Color(0xFFFFE082), // Warm early morning orange/yellow glow
                   ],
+                  stops: [0.0, 0.45, 1.0],
                 ),
               ),
             ),
@@ -212,12 +214,12 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                               color: isSelected
                                   ? const Color(0xFFE8F5E9)
                                   : Colors.white,
-                              borderRadius: BorderRadius.circular(20),
+                              borderRadius: BorderRadius.circular(28),
                               border: Border.all(
                                 color: isSelected
-                                    ? Colors.green.shade400
-                                    : Colors.deepPurple.shade100,
-                                width: isSelected ? 3.0 : 1.5,
+                                    ? const Color(0xFF2E7D32)
+                                    : const Color(0xFFFFB74D),
+                                width: isSelected ? 4.0 : 2.5,
                               ),
                               boxShadow: const [
                                 BoxShadow(

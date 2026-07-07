@@ -108,6 +108,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   String _errorText = '';
   bool _isCompleted = false;
   int _shakeTriggerIndex = -1; // -1: none, 0-3: basket index
+  String? _wrongItemId;
 
   // Mascot and general animations
   late AnimationController _brainCtrl;
@@ -318,10 +319,13 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     }
   }
 
-  void _handleSortFailure(int basketIndex, String itemLabel) {
+  void _handleSortFailure(int basketIndex, String itemLabel, {String? itemId}) {
     HapticFeedback.vibrate();
     setState(() {
       _shakeTriggerIndex = basketIndex;
+      if (itemId != null) {
+        _wrongItemId = itemId;
+      }
       _showError = true;
       _errorText = ThemeLocalizer.translate(
               'hearth_err_not_fit', '❌ "{item}" ඒ කූඩයට ගැලපෙන්නේ නැහැ!')
@@ -329,9 +333,10 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     });
     _playAudio('audio/themes/avurudu_sort_wrong.mp3');
 
-    Future.delayed(const Duration(seconds: 2), () {
+    Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted) {
         setState(() {
+          _wrongItemId = null;
           _showError = false;
         });
       }
@@ -377,13 +382,16 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
             'hearth_sort_match_last', '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!');
       }
       setState(() {
+        _wrongItemId = _selectedItemId;
+        _selectedItemId = null;
         _showError = true;
         _errorText = wrongMsg;
       });
       _playAudio('audio/themes/avurudu_sort_wrong.mp3');
-      Future.delayed(const Duration(seconds: 2), () {
+      Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           setState(() {
+            _wrongItemId = null;
             _showError = false;
           });
         }
@@ -394,7 +402,10 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     if (selectedType == basketType) {
       _handleSortSuccess(_selectedItemId!, basketType);
     } else {
-      _handleSortFailure(index, selectedItem['label'] as String);
+      _handleSortFailure(index, selectedItem['label'] as String, itemId: _selectedItemId);
+      setState(() {
+        _selectedItemId = null;
+      });
     }
   }
 
@@ -861,13 +872,15 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                 'hearth_sort_match_last', '📦 අන්තිමට ගිනිපෙට්ටිය වර්ග කරමු!');
           }
           setState(() {
+            _wrongItemId = item['id'] as String;
             _showError = true;
             _errorText = wrongMsg;
           });
-          // Removed TTS speak to avoid robotic voice
-          Future.delayed(const Duration(seconds: 2), () {
+          _playAudio('audio/themes/avurudu_sort_wrong.mp3');
+          Future.delayed(const Duration(milliseconds: 1500), () {
             if (mounted) {
               setState(() {
+                _wrongItemId = null;
                 _showError = false;
               });
             }
@@ -878,7 +891,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
         if (selectedType == basketType) {
           _handleSortSuccess(item['id'] as String, basketType);
         } else {
-          _handleSortFailure(index, item['label'] as String);
+          _handleSortFailure(index, item['label'] as String, itemId: item['id'] as String);
         }
       },
       builder: (context, candidateData, rejectedData) {
@@ -913,31 +926,48 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     final isFirstActive = item['id'] == firstActiveItem['id'];
 
     Widget buildItemContent({required bool withKey}) {
+      final isWrong = item['id'] == _wrongItemId;
       return AnimatedContainer(
         key: (isFirstActive && withKey) ? _activeItemKey : null,
         duration: const Duration(milliseconds: 200),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.amber[100] : Colors.white,
+          color: isWrong
+              ? Colors.red[50]
+              : isSelected
+                  ? Colors.amber[100]
+                  : Colors.white,
           borderRadius: BorderRadius.circular(20),
           border: Border.all(
-            color: isSelected ? Colors.amber.shade700 : Colors.orange.shade200,
-            width: isSelected ? 3.0 : 2.5,
+            color: isWrong
+                ? Colors.red.shade700
+                : isSelected
+                    ? Colors.amber.shade700
+                    : Colors.orange.shade200,
+            width: (isWrong || isSelected) ? 3.0 : 2.5,
           ),
-          boxShadow: isSelected
+          boxShadow: isWrong
               ? [
                   BoxShadow(
-                    color: Colors.amber.withValues(alpha: 0.5),
+                    color: Colors.red.withValues(alpha: 0.3),
                     blurRadius: 8,
                     spreadRadius: 2,
                   )
                 ]
-              : [
-                  BoxShadow(
-                    color: Colors.orange.shade900.withValues(alpha: 0.08),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  )
-                ],
+              : isSelected
+                  ? [
+                      BoxShadow(
+                        color: Colors.amber.withValues(alpha: 0.5),
+                        blurRadius: 8,
+                        spreadRadius: 2,
+                      )
+                    ]
+                  : [
+                      BoxShadow(
+                        color: Colors.orange.shade900.withValues(alpha: 0.08),
+                        blurRadius: 10,
+                        offset: const Offset(0, 5),
+                      )
+                    ],
         ),
         child: Material(
           color: Colors.transparent,

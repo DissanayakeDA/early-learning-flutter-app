@@ -39,11 +39,13 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   ];
 
   late AnimationController _glowCtrl;
+  late AnimationController _lanternCtrl;
   late AnimationController _brainBounce;
   late AnimationController _successCtrl;
   late AnimationController _shakeCtrl;
 
   late Animation<double> _glowAnim;
+  late Animation<double> _lanternSwing;
   late Animation<double> _brainAnim;
   late Animation<double> _successAnim;
   late Animation<double> _shakeAnim;
@@ -74,6 +76,14 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     )..repeat(reverse: true);
     _glowAnim = Tween<double>(begin: 0.85, end: 1.15).animate(
       CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut),
+    );
+
+    _lanternCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+    _lanternSwing = Tween<double>(begin: -0.08, end: 0.08).animate(
+      CurvedAnimation(parent: _lanternCtrl, curve: Curves.easeInOut),
     );
 
     _brainBounce = AnimationController(
@@ -107,6 +117,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   @override
   void dispose() {
     _glowCtrl.dispose();
+    _lanternCtrl.dispose();
     _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
@@ -158,6 +169,63 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     return '✨ නියමයි! තව සැරසිලි $remaining ක් තියෙනවා!';
   }
 
+  Widget _buildLanternsRow() {
+    return SizedBox(
+      height: 64,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: List.generate(5, (i) {
+          final phase = i.isEven ? _lanternSwing.value : -_lanternSwing.value;
+          return AnimatedBuilder(
+            animation: _lanternSwing,
+            builder: (_, child) => Transform.rotate(
+              angle: phase,
+              alignment: Alignment.topCenter,
+              child: child,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 2,
+                  height: 16,
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.6),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: [
+                      const Color(0xFFD32F2F),
+                      const Color(0xFFE65100),
+                      const Color(0xFF880E4F),
+                      const Color(0xFF1B5E20),
+                      const Color(0xFF0D47A1),
+                    ][i],
+                    borderRadius: BorderRadius.circular(6),
+                    boxShadow: [
+                      BoxShadow(
+                        color: [
+                          Colors.red,
+                          Colors.orange,
+                          Colors.pink,
+                          Colors.green,
+                          Colors.blue,
+                        ][i].withValues(alpha: 0.5),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: const Text('🏮', style: TextStyle(fontSize: 20)),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -178,9 +246,14 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFF1F1C2C),
-                    Color(0xFF928DAB),
+                    Color(0xFF0A0A2E), // Deep midnight
+                    Color(0xFF1A0A4E), // Indigo night
+                    Color(0xFF2D1B69), // Rich purple
+                    Color(0xFF4A2080), // Violet
+                    Color(0xFF7B3F20), // Warm dusk horizon
+                    Color(0xFFB5601A), // Golden horizon
                   ],
+                  stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
                 ),
               ),
             ),
@@ -190,6 +263,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
           SafeArea(
             child: Column(
               children: [
+                _buildLanternsRow(),
                 Expanded(
                   flex: 4,
                   child: Padding(

@@ -132,7 +132,9 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
 
   void _openTheme() {
     final index = themesData.indexOf(widget.module);
-    final isLocked = index > 0 && themesData[index - 1].progress < 1.0;
+    final isLocked = index > 0 &&
+        widget.module.id != 'eid' &&
+        themesData[index - 1].progress < 1.0;
 
     if (isLocked) {
       final msg = tr(
@@ -207,7 +209,9 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
             : widget.module.description;
 
     final index = themesData.indexOf(widget.module);
-    final isLocked = index > 0 && themesData[index - 1].progress < 1.0;
+    final isLocked = index > 0 &&
+        widget.module.id != 'eid' &&
+        themesData[index - 1].progress < 1.0;
 
     return GestureDetector(
       onTapDown: _onTapDown,

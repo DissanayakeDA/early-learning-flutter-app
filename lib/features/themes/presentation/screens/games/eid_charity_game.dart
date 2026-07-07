@@ -163,9 +163,11 @@ class _EidCharityGameState extends State<EidCharityGame>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFFE0F2F1),
-                    Color(0xFFB2DFDB),
+                    Color(0xFF80DEEA), // Soft cyan blue sky
+                    Color(0xFFE0F2F1), // Very light teal sky
+                    Color(0xFFFFF9C4), // Warm light yellow sun glow
                   ],
+                  stops: [0.0, 0.5, 1.0],
                 ),
               ),
             ),
@@ -435,39 +437,52 @@ _speechText,
           children: [
             // Charity Box
             Positioned(
-              bottom: h * 0.2,
+              bottom: h * 0.15,
               child: Container(
-                width: w * 0.5,
-                height: h * 0.4,
+                width: w * 0.52,
+                height: h * 0.45,
                 decoration: BoxDecoration(
-                  color: Colors.brown.shade600,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.brown.shade800, width: 4),
-                  boxShadow: const [
+                  color: Colors.teal.shade50.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(40),
+                  border: Border.all(color: Colors.teal.shade300, width: 5),
+                  boxShadow: [
                     BoxShadow(
-                        color: Colors.black26,
-                        blurRadius: 12,
-                        offset: Offset(0, 6)),
+                        color: Colors.teal.shade200.withValues(alpha: 0.3),
+                        blurRadius: 15,
+                        spreadRadius: 2,
+                        offset: const Offset(0, 6)),
                   ],
                 ),
                 alignment: Alignment.center,
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
+                    // Jar top lip
                     Container(
-                      width: w * 0.3,
-                      height: 10,
-                      color: Colors.black54,
+                      width: w * 0.35,
+                      height: 14,
+                      decoration: BoxDecoration(
+                        color: Colors.teal.shade400,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
                     ),
-                    const SizedBox(height: 20),
-                    const Icon(Icons.favorite,
-                        color: Colors.redAccent, size: 40),
-                    const SizedBox(height: 10),
+                    const SizedBox(height: 12),
+                    // Cute smiling face sticker
+                    const Text('😊', style: TextStyle(fontSize: 32)),
+                    const SizedBox(height: 6),
                     const Text(
-                      'සදකා',
+                      '- සදකා -',
                       style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
+                          color: Color(0xFF004D40),
+                          fontSize: 20,
+                          fontWeight: FontWeight.w900),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Charity Box',
+                      style: TextStyle(
+                          color: Color(0xFF00796B),
+                          fontSize: 12,
                           fontWeight: FontWeight.bold),
                     ),
                   ],

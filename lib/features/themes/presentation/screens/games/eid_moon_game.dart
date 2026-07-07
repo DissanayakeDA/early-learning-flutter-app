@@ -164,10 +164,14 @@ class _EidMoonGameState extends State<EidMoonGame>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFF0F2027),
-                    Color(0xFF203A43),
-                    Color(0xFF2C5364),
+                    Color(0xFF0A0A2E), // Deep midnight
+                    Color(0xFF1A0A4E), // Indigo night
+                    Color(0xFF2D1B69), // Rich purple
+                    Color(0xFF4A2080), // Violet
+                    Color(0xFF7B3F20), // Warm dusk horizon
+                    Color(0xFFB5601A), // Golden horizon
                   ],
+                  stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
                 ),
               ),
             ),
@@ -430,10 +434,14 @@ class RamadanWelcomePainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          Color(0xFF0F2027),
-          Color(0xFF203A43),
-          Color(0xFF2C5364),
+          Color(0xFF0A0A2E), // Deep midnight
+          Color(0xFF1A0A4E), // Indigo night
+          Color(0xFF2D1B69), // Rich purple
+          Color(0xFF4A2080), // Violet
+          Color(0xFF7B3F20), // Warm dusk horizon
+          Color(0xFFB5601A), // Golden horizon
         ],
+        stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
   }

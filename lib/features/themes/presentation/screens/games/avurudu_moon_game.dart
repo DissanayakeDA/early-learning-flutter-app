@@ -588,37 +588,6 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
                                           : '🌑',
                                       style: const TextStyle(fontSize: 90),
                                     ),
-                                    // Tap hint badge
-                                    if (!_showInfoPanel)
-                                      Positioned(
-                                        bottom: -18,
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(
-                                              horizontal: 10, vertical: 4),
-                                          decoration: BoxDecoration(
-                                            color: Colors.amber
-                                                .withValues(alpha: 0.9),
-                                            borderRadius:
-                                                BorderRadius.circular(12),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: Colors.amber
-                                                    .withValues(alpha: 0.4),
-                                                blurRadius: 6,
-                                              ),
-                                            ],
-                                          ),
-                                          child: Text(
-                                            ThemeLocalizer.translate(
-                                                'moon_tap', 'තට්ටු කරන්න'),
-                                            style: const TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.bold,
-                                              color: Color(0xFF1A237E),
-                                            ),
-                                          ),
-                                        ),
-                                      ),
                                     // Sparkle decoration
                                     Positioned(
                                       top: -15,

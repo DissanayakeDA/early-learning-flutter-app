@@ -193,48 +193,6 @@ final List<ThemeModule> themesData = [
         },
       ),
 
-      ThemeActivity(
-        id: 'avurudu_plant',
-        title: 'පැළයක් සිටුවීම',
-        description: 'අලුත් පැළයක් සිටුවමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'අපේ වත්ත ලස්සන කරන්න අලුත් පැළයක් හිටවමු!',
-        gameData: {
-          'english': {
-            'title': 'Planting a Sapling',
-            'description': 'Plant a new sapling in the garden',
-            'voicePrompt': 'Let\'s plant a new sapling to make our garden beautiful!',
-          },
-          'tamil': {
-            'title': 'கன்று நடுதல்',
-            'description': 'தோட்டத்தில் ஒரு புதிய மரக்கன்றை நடுதல்',
-            'voicePrompt': 'நமது தோட்டத்தை அழகாக்க ஒரு புதிய மரக்கன்றை நடுவோம்!',
-          },
-          'explanation':
-              'පැළයක් සිටුවීම – පරිසරය ලස්සන කිරීමට හා රැක ගැනීමට.',
-          'target': {'name': 'පෝච්චිය 🪴'},
-          'items': [
-            {
-              'id': 'plant',
-              'name': '🌱 පැළය',
-              'isCorrect': true,
-              'isDropped': false
-            },
-            {
-              'id': 'stone',
-              'name': '🪨 ගලක්',
-              'isCorrect': false,
-              'isDropped': false
-            },
-            {
-              'id': 'pencil',
-              'name': '✏️ පැන්සල',
-              'isCorrect': false,
-              'isDropped': false
-            },
-          ]
-        },
-      ),
     ],
   ),
   ThemeModule(
