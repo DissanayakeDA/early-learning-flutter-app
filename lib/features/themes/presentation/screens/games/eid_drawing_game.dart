@@ -482,12 +482,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            '👀',
-            style: TextStyle(fontSize: 24),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           SizedBox(
             width: 100,
             height: 150,
@@ -559,16 +554,6 @@ class _EidDrawingGameState extends State<EidDrawingGame>
             left: 180 * 0.25,
             width: 180 * 0.5,
             height: 240 * 0.1,
-          ),
-
-          // Top label
-          const Positioned(
-            top: 8,
-            child: Text(
-              '🎨',
-              style: TextStyle(fontSize: 24),
-              textAlign: TextAlign.center,
-            ),
           ),
 
           // Pencil Animation Overlay
