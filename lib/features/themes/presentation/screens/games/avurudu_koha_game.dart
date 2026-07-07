@@ -401,53 +401,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                       ),
                                     ),
 
-                                    // Sun details (glowing sun)
-                                    Positioned(
-                                      top: 15,
-                                      left: 20,
-                                      child: AnimatedBuilder(
-                                        animation: _brainBounce,
-                                        builder: (context, _) {
-                                          final glowScale =
-                                              1.0 + (_brainBounce.value * 0.12);
-                                          return Stack(
-                                            alignment: Alignment.center,
-                                            children: [
-                                              Transform.scale(
-                                                scale: glowScale,
-                                                child: Container(
-                                                  width: 50,
-                                                  height: 50,
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color: Colors.orange
-                                                        .withValues(alpha: 0.2),
-                                                  ),
-                                                ),
-                                              ),
-                                              Transform.scale(
-                                                scale: glowScale * 0.8,
-                                                child: Container(
-                                                  width: 40,
-                                                  height: 40,
-                                                  decoration: BoxDecoration(
-                                                    shape: BoxShape.circle,
-                                                    color: Colors.amber
-                                                        .withValues(
-                                                            alpha: 0.35),
-                                                  ),
-                                                ),
-                                              ),
-                                              const Icon(
-                                                Icons.wb_sunny_rounded,
-                                                size: 32,
-                                                color: Colors.amber,
-                                              ),
-                                            ],
-                                          );
-                                        },
-                                      ),
-                                    ),
+
 
                                     // Floating Clouds
                                     Positioned(
