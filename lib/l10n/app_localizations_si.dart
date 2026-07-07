@@ -395,14 +395,14 @@ class AppLocalizationsSi extends AppLocalizations {
   String get chatPinnedMessage => 'පින් කළ පණිවිඩය';
 
   @override
-  String get chatQuietHoursTitle => 'නිවාඩු කාලය (Quiet Hours)';
+  String get chatQuietHoursTitle => 'විවේක කාලය (Quiet Hours)';
 
   @override
   String get chatQuietHoursSubtitle =>
       'රාත්‍රී කාලයේදී මාපිය දැනුම්දීම් නිහඬ කරන්න';
 
   @override
-  String get chatQuietHoursEnable => 'නිවාඩු කාලය සක්‍රීය කරන්න';
+  String get chatQuietHoursEnable => 'විවේක කාලය සක්‍රීය කරන්න';
 
   @override
   String get chatQuietHoursEnableDesc =>
@@ -421,7 +421,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get chatQuietHoursSaving => 'සුරකිමින්...';
 
   @override
-  String get chatQuietHoursSaved => 'නිවාඩු කාලය සුරකින ලදී!';
+  String get chatQuietHoursSaved => 'විවේක කාලය සුරකින ලදී!';
 
   @override
   String chatQuietHoursFailedSave(String error) {
@@ -437,7 +437,7 @@ class AppLocalizationsSi extends AppLocalizations {
 
   @override
   String chatQuietHoursTeacherInQh(String teacherName) {
-    return '$teacherName නිවාඩු කාලයක පසුවේ';
+    return '$teacherName විවේක කාලයක පසුවේ';
   }
 
   @override
@@ -463,7 +463,7 @@ class AppLocalizationsSi extends AppLocalizations {
   String get chatSettingsTranslation => 'පරිවර්තන සැකසුම්';
 
   @override
-  String get chatSettingsQuietHours => 'නිවාඩු කාලය';
+  String get chatSettingsQuietHours => 'විවේක කාලය';
 
   @override
   String get chatSettingsMarkAllRead => 'සියල්ල කියවූ ලෙස සලකුණු කරන්න';

@@ -43,6 +43,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   double _audioProgress = 0.0;
   Timer? _idleTimer;
   Timer? _ttsProgressTimer;
+  int? _selectedChoiceIndex;
+  bool? _isCorrectChoice;
+  String _feedbackText = '';
 
   @override
   void initState() {
@@ -219,10 +222,15 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
   void _handleVideoCompleted() async {
     if (!mounted || _isAutoTransitioning) return;
 
-    // Main page narration finished playing; every page is plain narration
-    // (question/choice pages are disabled), so always advance or finish.
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
     final isLastPage = _currentPageIndex == pages.length - 1;
+
+    final currentPage = pages[_currentPageIndex];
+    final hasChoices = currentPage['choices'] != null;
+    if (hasChoices) {
+      _startIdleTimer();
+      return;
+    }
 
     setState(() {
       _isAutoTransitioning = true;
@@ -261,6 +269,54 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       }
     }
     return currentPage['text'] as String? ?? '';
+  }
+
+  List<Map<String, dynamic>> _getCurrentPageChoices() {
+    final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
+    if (_currentPageIndex >= pages.length) return [];
+    
+    final defaultPage = pages[_currentPageIndex];
+    final defaultChoices = defaultPage['choices'] != null 
+        ? List<Map<String, dynamic>>.from(defaultPage['choices'])
+        : <Map<String, dynamic>>[];
+
+    List<Map<String, dynamic>> localizedChoices = [];
+    if (widget.languageCode == 'ta' && widget.gameData['tamil'] != null) {
+      final tamilPages = widget.gameData['tamil']['pages'] as List?;
+      if (tamilPages != null && _currentPageIndex < tamilPages.length) {
+        final tamilPage = tamilPages[_currentPageIndex] as Map<String, dynamic>?;
+        if (tamilPage != null && tamilPage['choices'] != null) {
+          localizedChoices = List<Map<String, dynamic>>.from(tamilPage['choices']);
+        }
+      }
+    } else if (widget.languageCode == 'en' && widget.gameData['english'] != null) {
+      final englishPages = widget.gameData['english']['pages'] as List?;
+      if (englishPages != null && _currentPageIndex < englishPages.length) {
+        final englishPage = englishPages[_currentPageIndex] as Map<String, dynamic>?;
+        if (englishPage != null && englishPage['choices'] != null) {
+          localizedChoices = List<Map<String, dynamic>>.from(englishPage['choices']);
+        }
+      }
+    }
+
+    if (localizedChoices.isEmpty) {
+      return defaultChoices;
+    }
+
+    for (int i = 0; i < localizedChoices.length; i++) {
+      if (i < defaultChoices.length) {
+        final defaultChoice = defaultChoices[i];
+        final entry = Map<String, dynamic>.from(localizedChoices[i]);
+        if (!entry.containsKey('isCorrect')) {
+          entry['isCorrect'] = defaultChoice['isCorrect'];
+        }
+        if (!entry.containsKey('imagePath')) {
+          entry['imagePath'] = defaultChoice['imagePath'];
+        }
+        localizedChoices[i] = entry;
+      }
+    }
+    return localizedChoices;
   }
 
   Future<void> _playPageAudio(int pageIndex) async {
@@ -628,10 +684,33 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
       _currentPageIndex = 0;
       _isPlayingAudio = false;
       _audioProgress = 0.0;
+      _selectedChoiceIndex = null;
+      _isCorrectChoice = null;
+      _feedbackText = '';
     });
 
     await Future.delayed(const Duration(milliseconds: 300));
     await _playPageAudio(0);
+  }
+
+  void _selectChoice(int index, Map<String, dynamic> choice) async {
+    await _audioPlayer.stop();
+    await TtsHelper.stop();
+    _cancelIdleTimer();
+    setState(() {
+      _selectedChoiceIndex = index;
+      _isCorrectChoice = choice['isCorrect'] as bool? ?? false;
+      _feedbackText = choice['feedback'] as String? ?? '';
+      _isPlayingAudio = false;
+      _audioProgress = 1.0;
+    });
+    
+    final String langCode = widget.languageCode == 'ta' ? 'ta-IN' : (widget.languageCode == 'en' ? 'en-US' : 'si-LK');
+    await TtsHelper.speak(_feedbackText, languageCode: langCode);
+
+    if (_isCorrectChoice == false) {
+      _startIdleTimer();
+    }
   }
 
   void _changePage(int direction) async {
@@ -649,6 +728,9 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
         _isAutoTransitioning = false;
         _isPlayingAudio = false;
         _audioProgress = 0.0;
+        _selectedChoiceIndex = null;
+        _isCorrectChoice = null;
+        _feedbackText = '';
       });
 
       await Future.delayed(const Duration(milliseconds: 300));
@@ -661,10 +743,13 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
     final pages = List<Map<String, dynamic>>.from(widget.gameData['pages']);
 
     final isLastPage = _currentPageIndex == pages.length - 1;
+    final choices = _getCurrentPageChoices();
+    final hasChoices = choices.isNotEmpty;
+    final canGoNext = !hasChoices || (_isCorrectChoice == true);
 
     // Every storybook page is narrated (video, audio, or TTS), so the
-    // play/scrub control is always available.
-    const showAudioController = true;
+    // play/scrub control is always available except when answering questions.
+    final showAudioController = !hasChoices;
 
 
     // Animated Illustration — show the video region only when a controller is
@@ -794,7 +879,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
           ),
 
         // 3. Previous Button (left side, floating)
-        if (_currentPageIndex > 0)
+        if (_currentPageIndex > 0 && !hasChoices)
           Positioned(
             left: 24,
             top: 0,
@@ -816,6 +901,7 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
           ),
 
         // 4. Next / Finish Button (right side, floating)
+        if (!hasChoices)
           Positioned(
             right: 24,
             top: 0,
@@ -841,6 +927,198 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget> {
                         : Icons.arrow_forward_rounded,
                     color: const Color(0xFF0D8B6F),
                     size: 32,
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+        // 5. Choices Overlay
+        if (hasChoices)
+          Positioned.fill(
+            child: Container(
+              color: Colors.black.withValues(alpha: 0.45),
+              child: Center(
+                child: SingleChildScrollView(
+                  child: Container(
+                    margin: const EdgeInsets.all(24),
+                    padding: const EdgeInsets.all(24),
+                    constraints: const BoxConstraints(maxWidth: 480),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.95),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: const Color(0xFF0D8B6F), width: 3),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.25),
+                          blurRadius: 15,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(
+                          _getCurrentPageText(),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                            color: Color(0xFF0D8B6F),
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+                        ...choices.asMap().entries.map((entry) {
+                          final index = entry.key;
+                          final choice = entry.value;
+                          final isSelected = _selectedChoiceIndex == index;
+                          Color cardColor = Colors.white;
+                          Color borderColor = Colors.grey.shade300;
+                          Widget leadingIcon = Container(
+                            width: 24,
+                            height: 24,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.grey.shade400, width: 2),
+                            ),
+                          );
+
+                          if (isSelected) {
+                            if (choice['isCorrect'] == true) {
+                              cardColor = const Color(0xFFE8F5E9);
+                              borderColor = Colors.green.shade600;
+                              leadingIcon = Icon(Icons.check_circle_rounded, color: Colors.green.shade700, size: 24);
+                            } else {
+                              cardColor = const Color(0xFFFFEBEE);
+                              borderColor = Colors.red.shade600;
+                              leadingIcon = Icon(Icons.cancel_rounded, color: Colors.red.shade700, size: 24);
+                            }
+                          }
+
+                          return Container(
+                            margin: const EdgeInsets.only(bottom: 10),
+                            decoration: BoxDecoration(
+                              color: cardColor,
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(color: borderColor, width: isSelected ? 3 : 1.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.03),
+                                  blurRadius: 6,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: InkWell(
+                              onTap: () => _selectChoice(index, choice),
+                              borderRadius: BorderRadius.circular(18),
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                                child: Row(
+                                  children: [
+                                    leadingIcon,
+                                    const SizedBox(width: 12),
+                                    Expanded(
+                                      child: Text(
+                                        choice['text'] as String? ?? '',
+                                        style: TextStyle(
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.bold,
+                                          color: isSelected
+                                              ? (choice['isCorrect'] == true ? Colors.green.shade800 : Colors.red.shade800)
+                                              : const Color(0xFF5D4037),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                        if (_selectedChoiceIndex != null) ...[
+                          const SizedBox(height: 12),
+                          Container(
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(
+                              color: _isCorrectChoice == true ? const Color(0xFFE0F2F1) : const Color(0xFFFFF3E0),
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: _isCorrectChoice == true ? const Color(0xFF80CBC4) : const Color(0xFFFFCC80),
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Row(
+                              children: [
+                                Text(
+                                  _isCorrectChoice == true ? '🎉' : '💡',
+                                  style: const TextStyle(fontSize: 24),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    _feedbackText,
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.bold,
+                                      color: _isCorrectChoice == true ? const Color(0xFF004D40) : const Color(0xFFE65100),
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton.icon(
+                              onPressed: () => _changePage(-1),
+                              icon: const Icon(Icons.arrow_back_rounded, size: 20, color: Color(0xFF0D8B6F)),
+                              label: Text(
+                                widget.languageCode == 'ta' ? 'முந்தையது' : 'පෙර පිටුව',
+                                style: const TextStyle(
+                                  color: Color(0xFF0D8B6F),
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            if (canGoNext)
+                              ElevatedButton.icon(
+                                onPressed: () {
+                                  if (isLastPage) {
+                                    widget.onCompleted();
+                                  } else {
+                                    _changePage(1);
+                                  }
+                                },
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF0D8B6F),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                ),
+                                icon: Icon(
+                                  isLastPage ? Icons.check_circle_rounded : Icons.arrow_forward_rounded,
+                                  size: 20,
+                                ),
+                                label: Text(
+                                  isLastPage ? (widget.languageCode == 'ta' ? 'முடிந்தது' : 'අවසන්') : (widget.languageCode == 'ta' ? 'அடுத்தது' : 'මීළඟ පිටුව'),
+                                  style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
