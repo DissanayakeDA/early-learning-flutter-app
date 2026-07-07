@@ -53,7 +53,11 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _showNextGuide();
+      // Auto-color the Top part as a tutorial instead of just guiding it right away
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (!mounted || _isGameCompleted) return;
+        _onColorDropped('top', _referenceColors['top']!);
+      });
     });
     ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
 
