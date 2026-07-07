@@ -14,6 +14,7 @@ import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'explorer_activity_player_screen.dart';
 import 'seed_diary/seed_diary_intro_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// `seed_diary` gets its own multi-screen flow (plant → predict → calendar)
 /// instead of the generic activity player — see `SeedDiaryIntroScreen`.

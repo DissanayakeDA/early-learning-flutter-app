@@ -15,7 +15,6 @@ import '../../data/services/chat_service.dart';
 import '../../models/chat_message.dart';
 import '../../models/chat_room.dart';
 import '../../models/chat_member.dart';
-import '../../data/services/translation_service.dart';
 import '../widgets/chat_themes.dart';
 import '../widgets/broadcast_message_sheet.dart';
 import '../widgets/create_poll_sheet.dart';
@@ -24,9 +23,11 @@ import 'group_info_screen.dart';
 import 'browse_themes_screen.dart';
 import 'scheduled_messages_screen.dart';
 import '../../data/services/quiet_hours_service.dart';
+import '../../data/services/chat_notification_service.dart';
 import 'package:early_learning_flutter_app/l10n/app_localizations.dart';
 import '../widgets/voice_recorder_button.dart';
 import '../widgets/voice_message_bubble.dart';
+import '../../../numeracy/widgets/math_bg_music.dart';
 
 class ChatRoomScreen extends StatefulWidget {
   const ChatRoomScreen({
@@ -46,7 +47,7 @@ class ChatRoomScreen extends StatefulWidget {
 
 class _ChatRoomScreenState extends State<ChatRoomScreen> {
   final _chatService = ChatService();
-  final _translationService = TranslationService();
+
   final _textController = TextEditingController();
   final _scrollController = ScrollController();
 
@@ -59,12 +60,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   double _textSize = 16.0;
   bool _showAttachmentMenu = false;
   bool _isRecording = false;
+  bool _isRecordingPaused = false;
+  Duration _recordingDuration = Duration.zero;
+  final _voiceRecorderKey = GlobalKey<VoiceRecorderButtonState>();
 
-  // Translation state
-  String _preferredLang = 'en';
-  final Map<String, TranslationResult> _translatedTexts = {};
-  final Set<String> _translatingIds = {};
-  final Set<String> _showTranslationIds = {};
+
 
   StreamSubscription? _messageSub;
   StreamSubscription? _errorSub;
@@ -156,6 +156,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   @override
   void initState() {
     super.initState();
+    MathBgMusic.stop();
     _chatRoom = widget.chatRoom;
     _userChatNickname = widget.currentUser.chatNickname;
     _loadSettings();
@@ -248,52 +249,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
         _currentTheme = theme;
         _enterIsSend = prefs.getBool('chat_enter_is_send') ?? false;
         _textSize = prefs.getDouble('chat_text_size') ?? 16.0;
-        _preferredLang = prefs.getString('chat_preferred_language') ?? 'en';
       });
     }
   }
 
-  Future<void> _handleTranslate(ChatMessage msg) async {
-    if (msg.content == null || msg.content!.isEmpty) return;
 
-    // Toggle off if already showing
-    if (_showTranslationIds.contains(msg.id)) {
-      setState(() => _showTranslationIds.remove(msg.id));
-      return;
-    }
-
-    // If already cached, just show
-    if (_translatedTexts.containsKey(msg.id)) {
-      setState(() => _showTranslationIds.add(msg.id));
-      return;
-    }
-
-    // Fetch translation
-    setState(() => _translatingIds.add(msg.id));
-    try {
-      final result = await _translationService.translate(
-        msg.content!.replaceAll('[RR] ', '').replaceAll('[RO] ', ''),
-        _preferredLang,
-      );
-      if (mounted) {
-        setState(() {
-          _translatedTexts[msg.id] = result;
-          _showTranslationIds.add(msg.id);
-          _translatingIds.remove(msg.id);
-        });
-      }
-    } catch (e) {
-      if (mounted) {
-        setState(() => _translatingIds.remove(msg.id));
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Translation failed: $e'),
-            backgroundColor: Colors.redAccent,
-          ),
-        );
-      }
-    }
-  }
 
   Future<void> _checkAndPromptNickname() async {
     if (widget.currentUser.role == 'PARENT' && _chatRoom.isGroup) {
@@ -522,6 +482,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             // Mark room read immediately since user is inside the chat
             _markRoomAsReadTimestamp();
 
+            // Subtle vibration for messages from other users (no sound since user is in chat)
+            if (message.senderId != widget.currentUser.id) {
+              ChatNotificationService().notifyNewMessage(insideRoom: true);
+            }
+
             if (_chatRoom.isPrivateNote && message.senderId != widget.currentUser.id) {
               _markPrivateNoteAsRead(message.id);
               if (_chatRoom.seenAt == null) {
@@ -632,6 +597,9 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
   void _scrollToAndHighlightMessage(String targetId) {
+    final index = _messages.indexWhere((m) => m.id == targetId);
+    if (index == -1) return; // Message not found in loaded list
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final key = _bubbleKeys[targetId];
       if (key != null && key.currentContext != null) {
@@ -651,10 +619,41 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           }
         });
       } else {
-        // If context isn't ready, retry in a short delay
-        Future.delayed(const Duration(milliseconds: 200), () {
-          if (mounted) _scrollToAndHighlightMessage(targetId);
-        });
+        if (_scrollController.hasClients) {
+          final totalHeight = _scrollController.position.maxScrollExtent;
+          final averageHeight = _messages.isEmpty ? 120.0 : (totalHeight / _messages.length);
+          final estimatedAverage = averageHeight.clamp(80.0, 250.0);
+          final targetOffset = (index * estimatedAverage).clamp(0.0, totalHeight);
+
+          _scrollController.animateTo(
+            targetOffset,
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeOut,
+          ).then((_) {
+            Future.delayed(const Duration(milliseconds: 100), () {
+              if (mounted) {
+                final retryKey = _bubbleKeys[targetId];
+                if (retryKey != null && retryKey.currentContext != null) {
+                  Scrollable.ensureVisible(
+                    retryKey.currentContext!,
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                  );
+                  setState(() {
+                    _highlightedMessageId = targetId;
+                  });
+                  Timer(const Duration(seconds: 3), () {
+                    if (mounted) {
+                      setState(() {
+                        _highlightedMessageId = null;
+                      });
+                    }
+                  });
+                }
+              }
+            });
+          });
+        }
       }
     });
   }
@@ -663,11 +662,33 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     final isStaff = widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN';
     if (!isStaff) return const SizedBox.shrink();
 
+    final isPlainWhite = _currentTheme.id == 'plain_white';
+    final barBgColor = isPlainWhite
+        ? Colors.white.withValues(alpha: 0.9)
+        : Colors.black.withValues(alpha: 0.35);
+    final barBorderColor = isPlainWhite
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.15);
+
     String privateMessageLabel(BuildContext context) {
       final lang = Localizations.localeOf(context).languageCode;
       if (lang == 'si') return 'පුද්ගලික පණිවිඩ';
       if (lang == 'ta') return 'தனிப்பட்ட செய்தி';
       return 'Private Msg';
+    }
+
+    String documentLabel(BuildContext context) {
+      final lang = Localizations.localeOf(context).languageCode;
+      if (lang == 'si') return 'ලේඛනය';
+      if (lang == 'ta') return 'ஆவணம்';
+      return 'Document';
+    }
+
+    String pollLabel(BuildContext context) {
+      final lang = Localizations.localeOf(context).languageCode;
+      if (lang == 'si') return 'මත විමසුම';
+      if (lang == 'ta') return 'வாக்கெடுப்பு';
+      return 'Poll';
     }
 
     return AnimatedSize(
@@ -683,17 +704,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.35),
+                      color: barBgColor,
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                      border: Border.all(color: barBorderColor),
                     ),
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         _buildAttachmentOption(
                           icon: Icons.insert_drive_file,
-                          label: 'Document',
-                          color: _currentTheme.quoteAccentColor,
+                          label: documentLabel(context),
+                          color: isPlainWhite ? Colors.black : _currentTheme.quoteAccentColor,
                           onTap: () {
                             setState(() => _showAttachmentMenu = false);
                             _pickAndUploadDocument();
@@ -701,8 +722,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         ),
                         _buildAttachmentOption(
                           icon: Icons.poll_rounded,
-                          label: 'Poll',
-                          color: _currentTheme.quoteAccentColor,
+                          label: pollLabel(context),
+                          color: isPlainWhite ? Colors.black : _currentTheme.quoteAccentColor,
                           onTap: () {
                             setState(() => _showAttachmentMenu = false);
                             _showCreatePollBottomSheet();
@@ -711,7 +732,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         _buildAttachmentOption(
                           icon: Icons.people_alt_rounded,
                           label: privateMessageLabel(context),
-                          color: _currentTheme.quoteAccentColor,
+                          color: isPlainWhite ? Colors.black : _currentTheme.quoteAccentColor,
                           onTap: () {
                             setState(() => _showAttachmentMenu = false);
                             _showMemberPickerBottomSheet();
@@ -733,6 +754,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     required Color color,
     required VoidCallback onTap,
   }) {
+    final isPlainWhite = _currentTheme.id == 'plain_white';
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
@@ -753,8 +775,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             const SizedBox(height: 6),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white70,
+              style: TextStyle(
+                color: isPlainWhite ? Colors.black : Colors.white70,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -791,8 +813,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   Future<void> _pickAndUploadMedia() async {
     final picker = ImagePicker();
-    // Allow user to pick image or video from gallery
-    final XFile? file = await picker.pickMedia();
+    // Directly open the gallery to select an image
+    final XFile? file = await picker.pickImage(source: ImageSource.gallery);
 
     if (file == null) return;
 
@@ -980,9 +1002,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
   Widget _getRoomAvatar() {
+    final isPlainWhite = _currentTheme.id == 'plain_white';
+    final avatarBgColor = isPlainWhite
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white24;
+    final avatarTextColor = isPlainWhite
+        ? Colors.black87
+        : Colors.white;
+
     if (_chatRoom.isGroup) {
       return CircleAvatar(
-        backgroundColor: Colors.white24,
+        backgroundColor: avatarBgColor,
         radius: 18,
         backgroundImage: _chatRoom.profileImageUrl != null
             ? NetworkImage(_chatRoom.profileImageUrl!.startsWith('http')
@@ -990,33 +1020,50 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 : '${ApiConfig.baseUrl.replaceAll('/api', '')}${_chatRoom.profileImageUrl}')
             : null,
         child: _chatRoom.profileImageUrl == null
-            ? const Icon(Icons.group, color: Colors.white, size: 20)
+            ? Icon(Icons.group, color: avatarTextColor, size: 20)
             : null,
       );
     }
     final otherMembers = _chatRoom.members.where((m) => m.userId != widget.currentUser.id).toList();
     final otherUser = otherMembers.isEmpty ? null : otherMembers.first.user;
-    final displayName = otherUser?.chatNickname ?? otherUser?.name ?? 'Me';
+    final lang = Localizations.localeOf(context).languageCode;
+    String getMeText() {
+      if (lang == 'si') return 'මම';
+      if (lang == 'ta') return 'நான்';
+      return 'Me';
+    }
+    final displayName = otherUser?.chatNickname ?? otherUser?.name ?? getMeText();
     final initial = displayName.isNotEmpty ? displayName[0].toUpperCase() : '?';
     if (otherUser?.profileImageUrl != null && otherUser!.profileImageUrl!.isNotEmpty) {
       return CircleAvatar(
-        backgroundColor: Colors.white24,
+        backgroundColor: avatarBgColor,
         radius: 18,
         backgroundImage: NetworkImage(otherUser.profileImageUrl!),
       );
     }
     return CircleAvatar(
-      backgroundColor: Colors.white24,
+      backgroundColor: avatarBgColor,
       radius: 18,
       child: Text(
         initial,
-        style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+        style: TextStyle(color: avatarTextColor, fontWeight: FontWeight.bold),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final isPlainWhite = _currentTheme.id == 'plain_white';
+    final barBgColor = isPlainWhite
+        ? Colors.white.withValues(alpha: 0.9)
+        : Colors.black.withValues(alpha: 0.35);
+    final barBorderColor = isPlainWhite
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.15);
+    final barTextColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final barSubtextColor = isPlainWhite ? Colors.black45 : Colors.white60;
+    final barIconColor = isPlainWhite ? Colors.black87 : Colors.white;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
@@ -1031,10 +1078,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: barBgColor,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: barBorderColor,
                       width: 1.0,
                     ),
                   ),
@@ -1042,7 +1089,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                     children: [
                       const SizedBox(width: 4),
                       IconButton(
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
+                        icon: Icon(Icons.arrow_back, color: barIconColor),
                         onPressed: () {
                           Navigator.pop(context, _userChatNickname != widget.currentUser.chatNickname);
                         },
@@ -1084,8 +1131,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           } : null,
                           child: Text(
                             _getRoomDisplayName(),
-                            style: const TextStyle(
-                              color: Colors.white,
+                            style: TextStyle(
+                              color: barTextColor,
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
                             ),
@@ -1120,16 +1167,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                   child: Stack(
                                     alignment: Alignment.center,
                                     children: [
-                                      const Icon(
+                                      Icon(
                                         Icons.chat_bubble_rounded,
-                                        color: Colors.white,
+                                        color: barIconColor,
                                         size: 24,
                                       ),
                                       Positioned(
                                         top: 3,
                                         child: Icon(
                                           Icons.lock_rounded,
-                                          color: const Color(0xFF1E293B),
+                                          color: isPlainWhite ? Colors.white : const Color(0xFF1E293B),
                                           size: 11,
                                         ),
                                       ),
@@ -1154,14 +1201,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                           height: 36,
                           margin: const EdgeInsets.symmetric(horizontal: 4),
                           decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.1),
+                            color: isPlainWhite ? Colors.black.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.1),
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.15),
+                              color: barBorderColor,
                               width: 1,
                             ),
                           ),
-                          child: const Icon(Icons.more_vert, color: Colors.white, size: 20),
+                          child: Icon(Icons.more_vert, color: barIconColor, size: 20),
                         ),
                         onSelected: (value) async {
                           if (value == 'info') {
@@ -1206,42 +1253,43 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         },
                         itemBuilder: (context) {
                           final isStaff = widget.currentUser.role == 'TEACHER' || widget.currentUser.role == 'INSTITUTE_ADMIN';
+                          final popupTextColor = _currentTheme.id == 'plain_white' ? Colors.black87 : Colors.white;
                           return [
                             if (_chatRoom.isGroup)
                               PopupMenuItem(
                                 value: 'info',
                                 child: Text(
                                   AppLocalizations.of(context)!.chatGroupInfo,
-                                  style: const TextStyle(color: Colors.white),
+                                  style: TextStyle(color: popupTextColor),
                                 ),
                               ),
                             if (isStaff && _chatRoom.isGroup)
-                              const PopupMenuItem(
+                              PopupMenuItem(
                                 value: 'scheduled',
                                 child: Text(
                                   'Scheduled Messages',
-                                  style: TextStyle(color: Colors.white),
+                                  style: TextStyle(color: popupTextColor),
                                 ),
                               ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'themes',
                               child: Text(
                                 'Themes',
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: popupTextColor),
                               ),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'text_size',
                               child: Text(
                                 'Text Size',
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: popupTextColor),
                               ),
                             ),
-                            const PopupMenuItem(
+                            PopupMenuItem(
                               value: 'settings',
                               child: Text(
                                 'Settings',
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: popupTextColor),
                               ),
                             ),
                           ];
@@ -1297,7 +1345,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             }
                           }
 
-                          final bool canReply = _canParentReply();
+                          final bool canReply = _canParentReply() &&
+                              !(widget.currentUser.role == 'PARENT' && msg.isPrivateTargeted);
 
                           final itemWidget = canReply
                               ? Dismissible(
@@ -1333,7 +1382,6 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                         },
                       ),
               ),
-              if (_uploading) const LinearProgressIndicator(color: Color(0xFF38BDF8)),
               _buildMentionSuggestions(),
               _buildReplyPreview(),
               _buildInputBar(),
@@ -1348,23 +1396,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     final bubbleKey = _bubbleKeys.putIfAbsent(msg.id, () => GlobalKey());
     final isHighlighted = _highlightedMessageId == msg.id;
 
-    final bubbleColor = isHighlighted
-        ? const Color(0xFFFEF08A) // Soft yellow highlight
-        : (isMe ? null : _currentTheme.receiverBubbleColor);
-    final bubbleGradient = isHighlighted
-        ? null
-        : (isMe ? LinearGradient(
+    final bubbleColor = isMe ? null : _currentTheme.receiverBubbleColor;
+    final bubbleGradient = isMe
+        ? LinearGradient(
             colors: _currentTheme.senderBubbleGradient,
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-          ) : null);
-    final textColor = isHighlighted ? Colors.black87 : (isMe ? _currentTheme.senderTextColor : _currentTheme.textColor);
-    final timeColor = isHighlighted
-        ? Colors.black54
-        : (isMe ? _currentTheme.senderTextColor.withValues(alpha: 0.7) : _currentTheme.textColor.withValues(alpha: 0.5));
-    final senderNameColor = isHighlighted
-        ? Colors.amber.shade900
-        : _currentTheme.quoteAccentColor;
+          )
+        : null;
+    final textColor = isMe ? _currentTheme.senderTextColor : _currentTheme.textColor;
+    final timeColor = isMe ? _currentTheme.senderTextColor.withValues(alpha: 0.7) : _currentTheme.textColor.withValues(alpha: 0.5);
+    final senderNameColor = _currentTheme.quoteAccentColor;
 
     final uniqueEmojis = msg.reactions.map((r) => r.emoji).toSet().toList();
     final totalCount = msg.reactions.length;
@@ -1378,7 +1420,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
       ),
       decoration: BoxDecoration(
         color: bubbleColor ?? (isMe ? null : _currentTheme.receiverBubbleColor),
-        gradient: bubbleGradient ?? (isMe && !isHighlighted
+        gradient: bubbleGradient ?? (isMe
             ? LinearGradient(
                 colors: _currentTheme.senderBubbleGradient,
                 begin: Alignment.topLeft,
@@ -1386,23 +1428,23 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               )
             : null),
         border: isHighlighted
-            ? Border.all(color: Colors.amber, width: 2)
+            ? Border.all(color: Colors.amber, width: 3)
             : msg.isPrivateTargeted
                 ? Border.all(color: _currentTheme.quoteAccentColor, width: 1.5)
                 : Border.all(color: Colors.white.withValues(alpha: 0.1), width: 0.5),
         boxShadow: [
-          if (!isHighlighted) ...[
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.15),
-              blurRadius: 8,
-              offset: Offset(isMe ? -2 : 2, 4),
-            ),
-            BoxShadow(
-              color: Colors.white.withValues(alpha: isMe ? 0.2 : 0.05),
-              blurRadius: 4,
-              offset: Offset(isMe ? 1 : -1, -1),
-            ),
-          ]
+          BoxShadow(
+            color: isHighlighted
+                ? Colors.amber.withValues(alpha: 0.3)
+                : Colors.black.withValues(alpha: 0.15),
+            blurRadius: isHighlighted ? 12 : 8,
+            offset: Offset(isMe ? -2 : 2, 4),
+          ),
+          BoxShadow(
+            color: Colors.white.withValues(alpha: isMe ? 0.2 : 0.05),
+            blurRadius: 4,
+            offset: Offset(isMe ? 1 : -1, -1),
+          ),
         ],
         borderRadius: BorderRadius.only(
           topLeft: const Radius.circular(20),
@@ -1411,9 +1453,10 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           bottomRight: Radius.circular(isMe ? 4 : 20),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
+      child: IntrinsicWidth(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
         children: [
           if (msg.isPrivateTargeted) ...[
             Row(
@@ -1507,42 +1550,70 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
           if (msg.parentMessage != null)
             GestureDetector(
               onTap: () => _scrollToAndHighlightMessage(msg.parentMessageId!),
-              child: Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                decoration: BoxDecoration(
-                  color: isHighlighted ? Colors.black.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border(
-                    left: BorderSide(color: isHighlighted ? Colors.amber.shade900 : _currentTheme.quoteAccentColor, width: 3),
-                  ),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      msg.parentMessage!.sender?.chatNickname ?? msg.parentMessage!.sender?.name ?? 'Message',
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 11,
-                        color: isHighlighted ? Colors.amber.shade900 : _currentTheme.quoteAccentColor,
+              child: Builder(
+                builder: (context) {
+                  final bubbleTextColor = isMe ? _currentTheme.senderTextColor : _currentTheme.textColor;
+                  final isDarkText = bubbleTextColor.computeLuminance() < 0.5;
+
+                  final parentBgColor = isHighlighted
+                      ? Colors.black.withValues(alpha: 0.08)
+                      : (isDarkText
+                          ? Colors.black.withValues(alpha: 0.05)
+                          : Colors.white.withValues(alpha: 0.15));
+
+                  final parentTextColor = isHighlighted
+                      ? Colors.black54
+                      : (isDarkText
+                          ? Colors.black.withValues(alpha: 0.6)
+                          : Colors.white.withValues(alpha: 0.8));
+
+                  return Container(
+                    margin: const EdgeInsets.only(bottom: 6),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                    decoration: BoxDecoration(
+                      color: parentBgColor,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border(
+                        left: BorderSide(
+                          color: isHighlighted ? Colors.amber.shade900 : _currentTheme.quoteAccentColor,
+                          width: 3,
+                        ),
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      msg.parentMessage!.messageType == 'TEXT'
-                          ? (msg.parentMessage!.content ?? '')
-                          : '[${msg.parentMessage!.messageType}] Attachment',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: isHighlighted ? Colors.black54 : Colors.white.withValues(alpha: 0.9),
-                      ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          msg.parentMessage!.sender?.chatNickname ??
+                              msg.parentMessage!.sender?.name ??
+                              (Localizations.localeOf(context).languageCode == 'si'
+                                  ? 'පණිවිඩය'
+                                  : Localizations.localeOf(context).languageCode == 'ta'
+                                      ? 'செய்தி'
+                                      : 'Message'),
+                          style: TextStyle(
+                            fontWeight: FontWeight.bold,
+                            fontSize: 11,
+                            color: isHighlighted ? Colors.amber.shade900 : _currentTheme.quoteAccentColor,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          msg.parentMessage!.messageType == 'TEXT'
+                              ? (msg.parentMessage!.content ?? '')
+                              : '[${msg.parentMessage!.messageType}] ${Localizations.localeOf(context).languageCode == 'si' ? 'ඇමුණුම' : Localizations.localeOf(context).languageCode == 'ta' ? 'இணைப்பு' : 'Attachment'}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: parentTextColor,
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
+                  );
+                }
               ),
             ),
           if (msg.messageType == 'VOICE')
@@ -1671,104 +1742,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               msg.content!.replaceAll('[RR] ', '').replaceAll('[RO] ', ''),
               style: TextStyle(fontSize: _textSize, color: textColor),
             ),
-            // ── Translation display ──
-            AnimatedSize(
-              duration: const Duration(milliseconds: 300),
-              curve: Curves.easeInOut,
-              child: _showTranslationIds.contains(msg.id) && _translatedTexts.containsKey(msg.id)
-                  ? Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 6),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Container(
-                                  height: 1,
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: [
-                                        const Color(0xFF6366F1).withValues(alpha: 0.5),
-                                        const Color(0xFF6366F1).withValues(alpha: 0.0),
-                                      ],
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Icon(Icons.translate_rounded, size: 14, color: Color(0xFF6366F1)),
-                            const SizedBox(width: 4),
-                            Expanded(
-                              child: Text(
-                                _translatedTexts[msg.id]!.translatedText,
-                                style: TextStyle(
-                                  fontSize: _textSize,
-                                  color: textColor.withValues(alpha: 0.9),
-                                  fontStyle: FontStyle.italic,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          'Translated from ${TranslationService.sourceLanguageLabel(_translatedTexts[msg.id]!.detectedSourceLang)}',
-                          style: TextStyle(
-                            fontSize: (_textSize - 6 < 8.0) ? 8.0 : _textSize - 6,
-                            color: const Color(0xFF6366F1).withValues(alpha: 0.7),
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                      ],
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            // ── Translate button ──
-            if (!isMe)
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: _translatingIds.contains(msg.id)
-                    ? const SizedBox(
-                        width: 14,
-                        height: 14,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: Color(0xFF6366F1),
-                        ),
-                      )
-                    : GestureDetector(
-                        onTap: () => _handleTranslate(msg),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.translate_rounded,
-                              size: 13,
-                              color: _showTranslationIds.contains(msg.id)
-                                  ? const Color(0xFF6366F1)
-                                  : textColor.withValues(alpha: 0.5),
-                            ),
-                            const SizedBox(width: 3),
-                            Text(
-                              _showTranslationIds.contains(msg.id) ? 'Show Original' : 'Translate',
-                              style: TextStyle(
-                                fontSize: (_textSize - 5 < 9.0) ? 9.0 : _textSize - 5,
-                                color: _showTranslationIds.contains(msg.id)
-                                    ? const Color(0xFF6366F1)
-                                    : textColor.withValues(alpha: 0.5),
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-              ),
+
           ],
           if (msg.messageType == 'POLL')
             _buildPollCard(msg, isMe, textColor),
@@ -1842,6 +1816,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
             ),
           ),
         ],
+      ),
       ),
     );
 
@@ -2186,16 +2161,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   const SizedBox(height: 8),
 
                   // Actions List
-                  ListTile(
-                    leading: Icon(Icons.reply_rounded, color: _currentTheme.quoteAccentColor),
-                    title: const Text('Reply', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                    onTap: () {
-                      Navigator.pop(context);
-                      setState(() {
-                        _replyingTo = msg;
-                      });
-                    },
-                  ),
+                  if (_canParentReply() && !(widget.currentUser.role == 'PARENT' && msg.isPrivateTargeted))
+                    ListTile(
+                      leading: Icon(Icons.reply_rounded, color: _currentTheme.quoteAccentColor),
+                      title: const Text('Reply', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                      onTap: () {
+                        Navigator.pop(context);
+                        setState(() {
+                          _replyingTo = msg;
+                        });
+                      },
+                    ),
                   if (hasContent)
                     ListTile(
                       leading: Icon(Icons.copy_rounded, color: _currentTheme.quoteAccentColor),
@@ -2357,9 +2333,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Pinned Message',
-                    style: TextStyle(
+                  Text(
+                    Localizations.localeOf(context).languageCode == 'si'
+                        ? 'පින් කරන ලද පණිවිඩය'
+                        : Localizations.localeOf(context).languageCode == 'ta'
+                            ? 'பதிவு செய்யப்பட்ட செய்தி'
+                            : 'Pinned Message',
+                    style: const TextStyle(
                       color: Color(0xFFD97706),
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -2367,8 +2347,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   ),
                   Text(
                     latestPin.messageType == 'POLL'
-                        ? '📊 Poll: ${latestPin.content}'
-                        : (latestPin.content ?? 'Attachment'),
+                        ? '${Localizations.localeOf(context).languageCode == 'si' ? '📊 මත විමසුම: ' : Localizations.localeOf(context).languageCode == 'ta' ? '📊 வாக்கெடுப்பு: ' : '📊 Poll: '}${latestPin.content}'
+                        : (latestPin.content ??
+                            (Localizations.localeOf(context).languageCode == 'si'
+                                ? 'ඇමුණුම'
+                                : Localizations.localeOf(context).languageCode == 'ta'
+                                    ? 'இணைப்பு'
+                                    : 'Attachment')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
@@ -2421,7 +2406,13 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _replyingTo!.sender?.chatNickname ?? _replyingTo!.sender?.name ?? 'Message',
+                  _replyingTo!.sender?.chatNickname ??
+                      _replyingTo!.sender?.name ??
+                      (Localizations.localeOf(context).languageCode == 'si'
+                          ? 'පණිවිඩය'
+                          : Localizations.localeOf(context).languageCode == 'ta'
+                              ? 'செய்தி'
+                              : 'Message'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: _currentTheme.quoteAccentColor,
@@ -2431,7 +2422,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 Text(
                   _replyingTo!.messageType == 'TEXT'
                       ? (_replyingTo!.content ?? '')
-                      : '[${_replyingTo!.messageType}] Attachment',
+                      : '[${_replyingTo!.messageType}] ${Localizations.localeOf(context).languageCode == 'si' ? 'ඇමුණුම' : Localizations.localeOf(context).languageCode == 'ta' ? 'இணைப்பு' : 'Attachment'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(color: Colors.white70, fontSize: 13),
@@ -2439,7 +2430,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 if (_assignedAdmin != null) ...[
                   const SizedBox(height: 2),
                   Text(
-                    'Assigned to: ${_assignedAdmin!.name}',
+                    '${Localizations.localeOf(context).languageCode == 'si' ? 'අනුයුක්ත කර ඇත' : Localizations.localeOf(context).languageCode == 'ta' ? 'ஒதுக்கப்பட்டது' : 'Assigned to'}: ${_assignedAdmin!.name}',
                     style: const TextStyle(
                       fontStyle: FontStyle.italic,
                       color: Colors.orangeAccent,
@@ -2471,32 +2462,32 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     return Container(
       constraints: const BoxConstraints(maxHeight: 180),
       color: const Color(0xFF1E293B),
-      child: ListView.builder(
-        shrinkWrap: true,
-        itemCount: _mentionSuggestions.length,
-        itemBuilder: (context, index) {
-          final admin = _mentionSuggestions[index];
-          return ListTile(
-            dense: true,
-            leading: CircleAvatar(
-              backgroundColor: Colors.orange.withValues(alpha: 0.2),
-              radius: 14,
-              child: Text(
-                admin.name[0].toUpperCase(),
-                style: const TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: _mentionSuggestions.map((admin) {
+            return ListTile(
+              dense: true,
+              leading: CircleAvatar(
+                backgroundColor: Colors.orange.withValues(alpha: 0.2),
+                radius: 14,
+                child: Text(
+                  admin.name[0].toUpperCase(),
+                  style: const TextStyle(color: Colors.orange, fontSize: 12, fontWeight: FontWeight.bold),
+                ),
               ),
-            ),
-            title: Text(
-              admin.name,
-              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
-            subtitle: Text(
-              admin.role == 'TEACHER' ? 'Teacher • ගුරුවරයා' : 'Manager • පරිපාලක',
-              style: const TextStyle(color: Colors.white60, fontSize: 11),
-            ),
-            onTap: () => _selectMention(admin),
-          );
-        },
+              title: Text(
+                admin.name,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+              ),
+              subtitle: Text(
+                admin.role == 'TEACHER' ? 'Teacher • ගුරුවරයා' : 'Manager • පරිපාලක',
+                style: const TextStyle(color: Colors.white60, fontSize: 11),
+              ),
+              onTap: () => _selectMention(admin),
+            );
+          }).toList(),
+        ),
       ),
     );
   }
@@ -2508,14 +2499,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
   String _getDateHeaderString(DateTime date) {
+    final lang = Localizations.localeOf(context).languageCode;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final yesterday = DateTime(now.year, now.month, now.day - 1);
     final messageDate = DateTime(date.year, date.month, date.day);
 
     if (messageDate == today) {
+      if (lang == 'si') return 'අද';
+      if (lang == 'ta') return 'இன்று';
       return 'Today';
     } else if (messageDate == yesterday) {
+      if (lang == 'si') return 'ඊයේ';
+      if (lang == 'ta') return 'நேற்று';
       return 'Yesterday';
     } else {
       final day = date.day.toString().padLeft(2, '0');
@@ -2555,6 +2551,16 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
   }
 
   Widget _buildInputBar() {
+    final isPlainWhite = _currentTheme.id == 'plain_white';
+    final barBgColor = isPlainWhite
+        ? Colors.white.withValues(alpha: 0.9)
+        : Colors.black.withValues(alpha: 0.35);
+    final barBorderColor = isPlainWhite
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.15);
+    final barTextColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final barSubtextColor = isPlainWhite ? Colors.black45 : Colors.white60;
+
     if (!_canParentReply()) {
       return Container(
         color: Colors.transparent,
@@ -2572,15 +2578,19 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 16),
               decoration: BoxDecoration(
-                color: Colors.black.withValues(alpha: 0.35),
+                color: barBgColor,
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.15)),
+                border: Border.all(color: barBorderColor),
               ),
-              child: const Text(
-                '🔒 You can only read Private Notes.',
+              child: Text(
+                Localizations.localeOf(context).languageCode == 'si'
+                    ? '🔒 ඔබට කියවිය හැක්කේ පුද්ගලික සටහන් පමණි.'
+                    : Localizations.localeOf(context).languageCode == 'ta'
+                        ? '🔒 நீங்கள் தனிப்பட்ட குறிப்புகளை மட்டுமே படிக்க முடியும்.'
+                        : '🔒 You can only read Private Notes.',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: Colors.white70,
+                  color: barTextColor,
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
                 ),
@@ -2650,190 +2660,184 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
               child: Container(
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.35),
+                  color: barBgColor,
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.15),
+                    color: barBorderColor,
                     width: 1.0,
                   ),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-                child: _isRecording
-                    ? Row(
-                        children: [
-                          const SizedBox(width: 8),
-                          const _PulsingRedDot(),
-                          const SizedBox(width: 8),
-                          Text(
-                            AppLocalizations.of(context)!.chatVoiceRecording,
-                            style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 14),
-                          ),
-                          const Spacer(),
-                          Text(
-                            AppLocalizations.of(context)!.chatVoiceSlideToCancel,
-                            style: const TextStyle(color: Colors.white54, fontSize: 12),
-                          ),
-                          const SizedBox(width: 12),
-                          VoiceRecorderButton(
-                            theme: _currentTheme,
-                            onRecordingStart: () {},
-                            onRecordingCancel: () {
-                              setState(() {
-                                _isRecording = false;
-                              });
-                            },
-                            onRecordingComplete: (path, duration) async {
-                              setState(() {
-                                _isRecording = false;
-                                _uploading = true;
-                              });
-                              try {
-                                final filename = path.split('/').last;
-                                final result = await _chatService.transcribeAndUploadVoice(
-                                  filepath: path,
-                                  filename: filename,
-                                );
-                                final url = result['url'] as String;
-                                final transcription = result['transcription'] as String?;
-                                
-                                await _sendMessage(
-                                  mediaUrl: url,
-                                  messageType: 'VOICE',
-                                  content: transcription ?? '',
-                                );
-                              } catch (e) {
-                                if (mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Failed to send voice note: $e')),
-                                  );
-                                }
-                              } finally {
-                                if (mounted) {
-                                  setState(() => _uploading = false);
-                                }
-                              }
-                            },
-                          ),
-                        ],
-                      )
-                    : Row(
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.08),
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                            ),
-                            child: IconButton(
-                              icon: AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 200),
-                                child: _showAttachmentMenu
-                                    ? const Icon(Icons.close, color: Colors.redAccent, key: ValueKey('close'), size: 20)
-                                    : Icon(Icons.attach_file, color: _currentTheme.quoteAccentColor, key: ValueKey('attach'), size: 20),
-                              ),
-                              onPressed: _uploading
-                                  ? null
-                                  : () {
-                                      if (isStaff) {
-                                        setState(() {
-                                          _showAttachmentMenu = !_showAttachmentMenu;
-                                        });
-                                      } else {
-                                        _pickAndUploadDocument();
-                                      }
-                                    },
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: TextField(
-                              controller: _textController,
-                              style: TextStyle(color: Colors.white, fontSize: _textSize),
-                              decoration: InputDecoration(
-                                hintText: AppLocalizations.of(context)!.chatTypeMessage,
-                                hintStyle: TextStyle(color: Colors.white60, fontSize: _textSize),
-                                border: InputBorder.none,
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                                suffixIcon: IconButton(
-                                  icon: Icon(Icons.camera_alt, color: _currentTheme.quoteAccentColor, size: 22),
-                                  onPressed: _uploading ? null : _pickAndUploadMedia,
-                                ),
-                              ),
-                              textInputAction: TextInputAction.send,
-                              onSubmitted: (val) {
-                                if (_enterIsSend) _sendMessage(content: val);
-                              },
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          (widget.currentUser.role != 'PARENT' && _textController.text.trim().isEmpty)
-                              ? VoiceRecorderButton(
-                                  theme: _currentTheme,
-                                  onRecordingStart: () {
-                                    setState(() {
-                                      _isRecording = true;
-                                    });
-                                  },
-                                  onRecordingCancel: () {
-                                    setState(() {
-                                      _isRecording = false;
-                                    });
-                                  },
-                                  onRecordingComplete: (path, duration) async {
-                                    setState(() {
-                                      _isRecording = false;
-                                      _uploading = true;
-                                    });
-                                    try {
-                                      final filename = path.split('/').last;
-                                      final result = await _chatService.transcribeAndUploadVoice(
-                                        filepath: path,
-                                        filename: filename,
-                                      );
-                                      final url = result['url'] as String;
-                                      final transcription = result['transcription'] as String?;
-                                      
-                                      await _sendMessage(
-                                        mediaUrl: url,
-                                        messageType: 'VOICE',
-                                        content: transcription ?? '',
-                                      );
-                                    } catch (e) {
-                                      if (mounted) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('Failed to send voice note: $e')),
-                                        );
-                                      }
-                                    } finally {
-                                      if (mounted) {
-                                        setState(() => _uploading = false);
-                                      }
-                                    }
-                                  },
-                                )
-                              : Container(
-                                  decoration: BoxDecoration(
-                                    gradient: LinearGradient(
-                                      colors: _currentTheme.senderBubbleGradient,
-                                      begin: Alignment.topLeft,
-                                      end: Alignment.bottomRight,
-                                    ),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: _currentTheme.quoteAccentColor.withValues(alpha: 0.3),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ],
-                                  ),
-                                  child: IconButton(
-                                    icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
-                                    onPressed: () => _sendMessage(content: _textController.text),
-                                  ),
-                                ),
-                        ],
+                child: Row(
+                  children: [
+                    if (_isRecording) ...[
+                      const SizedBox(width: 8),
+                      _PulsingRedDot(isPaused: _isRecordingPaused),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          _isRecordingPaused
+                              ? 'විරාම කර ඇත (${_formatDuration(_recordingDuration)})'
+                              : '${AppLocalizations.of(context)!.chatVoiceRecording} (${_formatDuration(_recordingDuration)})',
+                          style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 13),
+                          overflow: TextOverflow.ellipsis,
+                          maxLines: 1,
+                        ),
                       ),
+                      IconButton(
+                        icon: Icon(
+                          _isRecordingPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                          color: isPlainWhite ? Colors.black : _currentTheme.quoteAccentColor,
+                          size: 24,
+                        ),
+                        onPressed: () {
+                          _voiceRecorderKey.currentState?.togglePauseResume();
+                        },
+                      ),
+                      const SizedBox(width: 4),
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline_rounded, color: Colors.redAccent, size: 24),
+                        onPressed: () {
+                          _voiceRecorderKey.currentState?.cancelRecording();
+                        },
+                      ),
+                      const SizedBox(width: 8),
+                    ] else ...[
+                      Container(
+                        decoration: BoxDecoration(
+                          color: isPlainWhite ? Colors.black.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.08),
+                          shape: BoxShape.circle,
+                          border: Border.all(color: isPlainWhite ? Colors.black.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.1)),
+                        ),
+                        child: IconButton(
+                          icon: AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 200),
+                            child: _showAttachmentMenu
+                                ? const Icon(Icons.close, color: Colors.redAccent, key: ValueKey('close'), size: 20)
+                                : Icon(Icons.attach_file, color: isPlainWhite ? Colors.black : _currentTheme.quoteAccentColor, key: const ValueKey('attach'), size: 20),
+                          ),
+                          onPressed: _uploading
+                              ? null
+                              : () {
+                                  if (isStaff) {
+                                    setState(() {
+                                      _showAttachmentMenu = !_showAttachmentMenu;
+                                    });
+                                  } else {
+                                    _pickAndUploadDocument();
+                                  }
+                                },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: _textController,
+                          style: TextStyle(color: barTextColor, fontSize: _textSize),
+                          decoration: InputDecoration(
+                            hintText: AppLocalizations.of(context)!.chatTypeMessage,
+                            hintStyle: TextStyle(color: barSubtextColor, fontSize: _textSize),
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                            suffixIcon: IconButton(
+                              icon: Icon(Icons.camera_alt, color: isPlainWhite ? Colors.black : _currentTheme.quoteAccentColor, size: 22),
+                              onPressed: _uploading ? null : _pickAndUploadMedia,
+                            ),
+                          ),
+                          textInputAction: TextInputAction.send,
+                          onSubmitted: (val) {
+                            if (_enterIsSend) _sendMessage(content: val);
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    if (_isRecording || (widget.currentUser.role != 'PARENT' && _textController.text.trim().isEmpty))
+                      VoiceRecorderButton(
+                        key: _voiceRecorderKey,
+                        theme: _currentTheme,
+                        onRecordingStart: () {
+                          setState(() {
+                            _isRecording = true;
+                            _isRecordingPaused = false;
+                            _recordingDuration = Duration.zero;
+                          });
+                        },
+                        onDurationChanged: (duration) {
+                          setState(() {
+                            _recordingDuration = duration;
+                          });
+                        },
+                        onPauseStateChanged: (isPaused) {
+                          setState(() {
+                            _isRecordingPaused = isPaused;
+                          });
+                        },
+                        onRecordingCancel: () {
+                          setState(() {
+                            _isRecording = false;
+                            _isRecordingPaused = false;
+                          });
+                        },
+                        onRecordingComplete: (path, duration) async {
+                          setState(() {
+                            _isRecording = false;
+                            _isRecordingPaused = false;
+                            _uploading = true;
+                          });
+                          try {
+                            final filename = path.split('/').last;
+                            final result = await _chatService.transcribeAndUploadVoice(
+                              filepath: path,
+                              filename: filename,
+                            );
+                            final url = result['url'] as String;
+                            final transcription = result['transcription'] as String?;
+                            
+                            await _sendMessage(
+                              mediaUrl: url,
+                              messageType: 'VOICE',
+                              content: transcription ?? '',
+                            );
+                          } catch (e) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Failed to send voice note: $e')),
+                              );
+                            }
+                          } finally {
+                            if (mounted) {
+                              setState(() => _uploading = false);
+                            }
+                          }
+                        },
+                      )
+                    else
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: isPlainWhite
+                                ? [Colors.black, Colors.black]
+                                : _currentTheme.senderBubbleGradient,
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: _currentTheme.quoteAccentColor.withValues(alpha: 0.3),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: IconButton(
+                          icon: const Icon(Icons.send_rounded, color: Colors.white, size: 20),
+                          onPressed: () => _sendMessage(content: _textController.text),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -2875,6 +2879,17 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
               return displayName.toLowerCase().contains(searchQuery.toLowerCase());
             }).toList();
 
+            final isPlainWhite = _currentTheme.id == 'plain_white';
+            final sheetTextColor = isPlainWhite ? Colors.black87 : Colors.white;
+            final sheetSubtextColor = isPlainWhite ? Colors.black54 : Colors.white60;
+            final sheetHintColor = isPlainWhite ? Colors.black38 : Colors.white38;
+            final sheetFieldBg = isPlainWhite ? Colors.black.withValues(alpha: 0.04) : Colors.white.withValues(alpha: 0.05);
+            final sheetFieldBorder = isPlainWhite ? Colors.black.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.1);
+            final tileBg = isPlainWhite ? Colors.black.withValues(alpha: 0.02) : Colors.white.withValues(alpha: 0.03);
+            final tileBorder = isPlainWhite ? Colors.black.withValues(alpha: 0.05) : Colors.white.withValues(alpha: 0.05);
+            final avatarBg = isPlainWhite ? Colors.black.withValues(alpha: 0.08) : Colors.white.withValues(alpha: 0.1);
+            final dragHandleColor = isPlainWhite ? Colors.black.withValues(alpha: 0.15) : Colors.white24;
+
             return Container(
               decoration: BoxDecoration(
                 color: _currentTheme.appBarColor,
@@ -2884,11 +2899,14 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.5),
+                    color: Colors.black.withValues(alpha: isPlainWhite ? 0.08 : 0.5),
                     blurRadius: 20,
                     offset: const Offset(0, -10),
                   ),
                 ],
+                border: isPlainWhite
+                    ? Border(top: BorderSide(color: Colors.black.withValues(alpha: 0.06), width: 1))
+                    : null,
               ),
               padding: EdgeInsets.only(
                 left: 20,
@@ -2905,7 +2923,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       width: 50,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: Colors.white24,
+                        color: dragHandleColor,
                         borderRadius: BorderRadius.circular(10),
                       ),
                     ),
@@ -2917,8 +2935,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       const SizedBox(width: 10),
                       Text(
                         AppLocalizations.of(context)!.chatSelectPrivateRecipients,
-                        style: const TextStyle(
-                          color: Colors.white,
+                        style: TextStyle(
+                          color: sheetTextColor,
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
                         ),
@@ -2928,21 +2946,21 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                   const SizedBox(height: 8),
                   Text(
                     AppLocalizations.of(context)!.chatPrivateRecipientsHint,
-                    style: const TextStyle(
-                      color: Colors.white60,
+                    style: TextStyle(
+                      color: sheetSubtextColor,
                       fontSize: 12,
                     ),
                   ),
                   const SizedBox(height: 16),
                   TextField(
-                    style: const TextStyle(color: Colors.white, fontSize: 14),
+                    style: TextStyle(color: sheetTextColor, fontSize: 14),
                     cursorColor: _currentTheme.quoteAccentColor,
                     decoration: InputDecoration(
                       hintText: AppLocalizations.of(context)!.chatSearchContacts,
-                      hintStyle: const TextStyle(color: Colors.white38, fontSize: 13),
+                      hintStyle: TextStyle(color: sheetHintColor, fontSize: 13),
                       prefixIcon: Icon(Icons.search_rounded, color: _currentTheme.quoteAccentColor.withValues(alpha: 0.5), size: 20),
                       filled: true,
-                      fillColor: Colors.white.withValues(alpha: 0.05),
+                      fillColor: sheetFieldBg,
                       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -2950,7 +2968,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
-                        borderSide: BorderSide(color: Colors.white.withValues(alpha: 0.1)),
+                        borderSide: BorderSide(color: sheetFieldBorder),
                       ),
                     ),
                     onChanged: (value) {
@@ -2970,7 +2988,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                             child: Center(
                               child: Text(
                                 noMembersFoundText(context),
-                                style: const TextStyle(color: Colors.white38, fontSize: 14),
+                                style: TextStyle(color: sheetHintColor, fontSize: 14),
                               ),
                             ),
                           )
@@ -2987,12 +3005,12 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                 decoration: BoxDecoration(
                                   color: isSelected
                                       ? _currentTheme.quoteAccentColor.withValues(alpha: 0.08)
-                                      : Colors.white.withValues(alpha: 0.03),
+                                      : tileBg,
                                   borderRadius: BorderRadius.circular(12),
                                   border: Border.all(
                                     color: isSelected
                                         ? _currentTheme.quoteAccentColor.withValues(alpha: 0.2)
-                                        : Colors.white.withValues(alpha: 0.05),
+                                        : tileBorder,
                                   ),
                                 ),
                                 child: ListTile(
@@ -3000,11 +3018,11 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 2),
                                   leading: CircleAvatar(
                                     radius: 16,
-                                    backgroundColor: isSelected ? _currentTheme.quoteAccentColor : Colors.white.withValues(alpha: 0.1),
+                                    backgroundColor: isSelected ? _currentTheme.quoteAccentColor : avatarBg,
                                     child: Text(
                                       displayName.isNotEmpty ? displayName[0].toUpperCase() : 'U',
                                       style: TextStyle(
-                                        color: isSelected ? Colors.black87 : Colors.white70,
+                                        color: isSelected ? Colors.black87 : (isPlainWhite ? Colors.black54 : Colors.white70),
                                         fontWeight: FontWeight.bold,
                                         fontSize: 13,
                                       ),
@@ -3012,8 +3030,8 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                   ),
                                   title: Text(
                                     displayName,
-                                    style: const TextStyle(
-                                      color: Colors.white,
+                                    style: TextStyle(
+                                      color: sheetTextColor,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 14,
                                     ),
@@ -3021,7 +3039,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
                                   subtitle: Text(
                                     member.role == 'PARENT' ? 'Member' : 'Admin',
                                     style: TextStyle(
-                                      color: Colors.white.withValues(alpha: 0.4),
+                                      color: sheetSubtextColor.withValues(alpha: 0.7),
                                       fontSize: 10,
                                     ),
                                   ),
@@ -3097,6 +3115,7 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
 
   @override
   void dispose() {
+    MathBgMusic.start();
     _messageSub?.cancel();
     _errorSub?.cancel();
     _messagePinSub?.cancel();
@@ -3108,10 +3127,18 @@ class _ChatRoomScreenState extends State<ChatRoomScreen> {
     _scrollController.dispose();
     super.dispose();
   }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+    return '$minutes:$seconds';
+  }
 }
 
 class _PulsingRedDot extends StatefulWidget {
-  const _PulsingRedDot();
+  final bool isPaused;
+  const _PulsingRedDot({this.isPaused = false});
 
   @override
   State<_PulsingRedDot> createState() => _PulsingRedDotState();
@@ -3126,7 +3153,25 @@ class _PulsingRedDotState extends State<_PulsingRedDot> with SingleTickerProvide
     _controller = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 600),
-    )..repeat(reverse: true);
+    );
+    if (!widget.isPaused) {
+      _controller.repeat(reverse: true);
+    } else {
+      _controller.value = 0.5;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _PulsingRedDot oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.isPaused) {
+      _controller.stop();
+      _controller.value = 0.5;
+    } else {
+      if (!_controller.isAnimating) {
+        _controller.repeat(reverse: true);
+      }
+    }
   }
 
   @override
@@ -3138,12 +3183,12 @@ class _PulsingRedDotState extends State<_PulsingRedDot> with SingleTickerProvide
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: _controller,
+      opacity: widget.isPaused ? const AlwaysStoppedAnimation(0.6) : _controller,
       child: Container(
         width: 10,
         height: 10,
-        decoration: const BoxDecoration(
-          color: Colors.redAccent,
+        decoration: BoxDecoration(
+          color: widget.isPaused ? Colors.grey : Colors.redAccent,
           shape: BoxShape.circle,
         ),
       ),
