@@ -28,6 +28,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
   final Set<String> _selectedDeeds = {};
   bool _showError = false;
   String _errorMsg = '';
+  String _wrongDeedId = '';
 
   final List<Map<String, dynamic>> _deeds = [
     {
@@ -127,12 +128,18 @@ class _EidDeedsGameState extends State<EidDeedsGame>
     if (!isGood) {
       setState(() {
         _showError = true;
+        _wrongDeedId = id;
         _errorMsg = '❌ අනේ! රණ්ඩු වීම නරක පුරුද්දක්! ❌';
       });
       ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 3000), () {
-        if (mounted) setState(() => _showError = false);
+        if (mounted) {
+          setState(() {
+            _showError = false;
+            _wrongDeedId = '';
+          });
+        }
       });
       return;
     }
@@ -203,6 +210,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                       children: _deeds.map((deed) {
                         final String id = deed['id'] as String;
                         final bool isSelected = _selectedDeeds.contains(id);
+                        final bool isWrong = _wrongDeedId == id;
 
                         return GestureDetector(
                           onTap: () => _onDeedTap(deed),
@@ -213,13 +221,17 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                             decoration: BoxDecoration(
                               color: isSelected
                                   ? const Color(0xFFE8F5E9)
-                                  : Colors.white,
+                                  : isWrong 
+                                      ? Colors.red.shade50
+                                      : Colors.white,
                               borderRadius: BorderRadius.circular(28),
                               border: Border.all(
                                 color: isSelected
                                     ? const Color(0xFF2E7D32)
-                                    : const Color(0xFFFFB74D),
-                                width: isSelected ? 4.0 : 2.5,
+                                    : isWrong
+                                        ? Colors.red.shade400
+                                        : const Color(0xFFFFB74D),
+                                width: isSelected || isWrong ? 4.0 : 2.5,
                               ),
                               boxShadow: const [
                                 BoxShadow(
@@ -237,7 +249,9 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                                   decoration: BoxDecoration(
                                     color: isSelected
                                         ? Colors.green.shade100
-                                        : const Color(0xFFF3E5F5),
+                                        : isWrong
+                                            ? Colors.red.shade100
+                                            : const Color(0xFFF3E5F5),
                                     shape: BoxShape.circle,
                                   ),
                                   alignment: Alignment.center,

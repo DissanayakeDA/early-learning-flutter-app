@@ -29,6 +29,7 @@ class _EidMoonGameState extends State<EidMoonGame>
   bool _foundMoon = false;
   bool _showError = false;
   String _errorMsg = '';
+  String _wrongDistractorId = '';
 
   late AnimationController _glowCtrl;
   late AnimationController _shakeCtrl;
@@ -128,12 +129,18 @@ class _EidMoonGameState extends State<EidMoonGame>
     if (_foundMoon) return;
     setState(() {
       _showError = true;
+      _wrongDistractorId = item['id'];
       _errorMsg = '❌ අයියෝ! ඒ "${item['label']}" නෙවෙයි! අඩ හඳ හොයමු!';
     });
     ThemeSounds.play('audio/themes/eid_moon_wrong.mp3');
     _shakeCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2500), () {
-      if (mounted) setState(() => _showError = false);
+      if (mounted) {
+        setState(() {
+          _showError = false;
+          _wrongDistractorId = '';
+        });
+      }
     });
   }
 
@@ -194,9 +201,28 @@ class _EidMoonGameState extends State<EidMoonGame>
                 onTap: () => _onDistractorTap(item),
                 child: Opacity(
                   opacity: _foundMoon ? 0.3 : 1.0,
-                  child: Text(
-                    item['emoji'] as String,
-                    style: const TextStyle(fontSize: 48),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: _wrongDistractorId == item['id']
+                          ? Colors.red.withValues(alpha: 0.5)
+                          : Colors.transparent,
+                      shape: BoxShape.circle,
+                      boxShadow: _wrongDistractorId == item['id']
+                          ? [
+                              BoxShadow(
+                                color: Colors.red.withValues(alpha: 0.8),
+                                blurRadius: 15,
+                                spreadRadius: 5,
+                              )
+                            ]
+                          : [],
+                    ),
+                    child: Text(
+                      item['emoji'] as String,
+                      style: const TextStyle(fontSize: 48),
+                    ),
                   ),
                 ),
               ),

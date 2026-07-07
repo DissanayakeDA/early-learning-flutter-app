@@ -29,6 +29,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   final Set<String> _placedItems = {};
   bool _showError = false;
   String _errorMsg = '';
+  String _wrongTargetId = '';
 
   // 4 items to place: 3 stars, 1 moon
   final List<Map<String, dynamic>> _decorations = [
@@ -139,6 +140,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       setState(() {
         _placedItems.add(itemId);
         _showError = false;
+        _wrongTargetId = '';
       });
 
       if (_isCompleted) {
@@ -150,12 +152,18 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     } else {
       setState(() {
         _showError = true;
+        _wrongTargetId = targetId;
         _errorMsg = '❌ අයියෝ! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ!';
       });
       ThemeSounds.playWrongVoice();
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
-        if (mounted) setState(() => _showError = false);
+        if (mounted) {
+          setState(() {
+            _showError = false;
+            _wrongTargetId = '';
+          });
+        }
       });
     }
   }
@@ -455,25 +463,31 @@ class _EidMosqueGameState extends State<EidMosqueGame>
             animation: _pulseAnim,
             builder: (context, child) {
               final double scale = (!isMatched && !isHovering) ? _pulseAnim.value : 1.0;
+              final bool isWrong = _wrongTargetId == targetId;
               return Transform.scale(
                 scale: scale,
-                child: Container(
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
                   decoration: BoxDecoration(
                     border: Border.all(
                       color: isMatched
                           ? Colors.transparent
-                          : isHovering
-                              ? Colors.amberAccent
-                              : Colors.white.withOpacity(0.6),
-                      width: 2.5,
+                          : isWrong
+                              ? Colors.red.shade400
+                              : isHovering
+                                  ? Colors.amberAccent
+                                  : Colors.white.withOpacity(0.6),
+                      width: isWrong ? 4.0 : 2.5,
                       style: BorderStyle.solid,
                     ),
                     shape: BoxShape.circle,
-                    color: isHovering
-                        ? Colors.amber.withOpacity(0.3)
-                        : isMatched 
-                           ? Colors.transparent 
-                           : Colors.white.withOpacity(0.15),
+                    color: isWrong
+                        ? Colors.red.withOpacity(0.3)
+                        : isHovering
+                            ? Colors.amber.withOpacity(0.3)
+                            : isMatched 
+                               ? Colors.transparent 
+                               : Colors.white.withOpacity(0.15),
                   ),
                   alignment: Alignment.center,
                   child: isMatched
