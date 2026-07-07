@@ -43,6 +43,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   bool _isColoring = false;
   String _coloringPart = '';
   Color _coloringColor = Colors.white;
+  bool _isGameCompleted = false;
 
   late Map<String, Color> _referenceColors;
   late Map<String, Color> _targetColors;
@@ -52,7 +53,11 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      _showNextGuide();
+      // Auto-color the Top part as a tutorial instead of just guiding it right away
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (!mounted || widget.activity.isCompleted) return;
+        _onColorDropped('top', _referenceColors['top']!);
+      });
     });
     ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
 
@@ -102,33 +107,29 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
   void _showNextGuide() {
     if (_targetColors['top'] == Colors.white) {
-      _showGuide(const Alignment(0.0, -0.05));
+      _showGuide(const Alignment(-0.25, 0.68), const Alignment(0.0, -0.05));
     } else if (_targetColors['middle'] == Colors.white) {
-      _showGuide(const Alignment(0.0, 0.18));
+      _showGuide(const Alignment(0.0, 0.68), const Alignment(0.0, 0.18));
     } else if (_targetColors['bottom'] == Colors.white) {
-      _showGuide(const Alignment(0.0, 0.40));
+      _showGuide(const Alignment(0.25, 0.68), const Alignment(0.0, 0.40));
     }
   }
 
-  void _showGuide(Alignment endAlignment) {
+  void _showGuide(Alignment startAlignment, Alignment endAlignment) {
     showAvuruduTeacherGuide(
       context,
       action: AvuruduGuideAction.drag,
-      start: const Alignment(-0.48, 0.68),
+      start: startAlignment,
       end: endAlignment,
       duration: const Duration(milliseconds: 3200),
-      targets: const [
-        Alignment(-0.48, 0.68),
-        Alignment(0.0, -0.05),
-        Alignment(0.0, 0.18),
-        Alignment(0.0, 0.40),
-      ],
+      targets: const [],
     );
   }
 
   void _completeGame() {
     ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
     widget.activity.isCompleted = true;
+    _isGameCompleted = true;
     _successCtrl.forward();
     setState(() {});
   }
@@ -142,7 +143,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   }
 
   void _onColorDropped(String part, Color color) {
-    if (widget.activity.isCompleted) return;
+    if (_isGameCompleted) return;
 
     final correctColor = _referenceColors[part];
     if (correctColor == color) {
@@ -209,7 +210,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
   @override
   Widget build(BuildContext context) {
-    final isCompleted = widget.activity.isCompleted;
+    final isCompleted = _isGameCompleted;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
