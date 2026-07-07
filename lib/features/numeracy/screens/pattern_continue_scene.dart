@@ -45,13 +45,16 @@ class PatternContinueScene extends StatefulWidget {
 
 class _PatternContinueSceneState extends State<PatternContinueScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   late final PatternContinueAttempt _attempt;
   late final AnimationController _successCtrl;
   late final AnimationController _bounceCtrl;
 
   bool _completed = false;
   bool _hasInteracted = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
@@ -63,6 +66,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = PatternContinueAttempt(
       activityId: 'NUM_45_PATTERN_CONTINUE_001',
@@ -83,6 +87,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _bounceCtrl.dispose();
     super.dispose();
@@ -103,10 +108,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
       _successCtrl.forward(from: 0);
       _bounceCtrl.forward(from: 0);
       MathDub.patternContinueCorrect();
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (!mounted) return;
-        setState(() => _showNextArrow = true);
-      });
+      _autoShowCompletion();
     } else {
       _attempt.recordAction(false);
       GameSounds.wrong();
@@ -119,7 +121,7 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -131,10 +133,12 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
-      _showNextArrow = false;
+      
       _attempt.attempts = 0;
       _attempt.correctActions = 0;
       _attempt.wrongActions = 0;
@@ -156,7 +160,29 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg4.svg',
@@ -164,11 +190,11 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(
+                  MathHeaderBar(isDisabled: voiceActive, 
                       title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
@@ -235,8 +261,8 @@ class _PatternContinueSceneState extends State<PatternContinueScene>
                   const Spacer(flex: 2),
                 ],
               ),
-            ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            )),
+            
           ],
         ),
       ),

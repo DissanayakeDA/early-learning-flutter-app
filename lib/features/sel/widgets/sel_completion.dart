@@ -20,18 +20,17 @@ Future<void> awardSelHeartPoints(
   final authService = AuthService();
   final selService = SelService();
 
-  final completionFuture = () async {
+  () async {
     final childId = await authService.activeChildId();
-    if (childId == null) return true;
+    if (childId == null) return;
     try {
-      return await selService.completeActivity(
+      await selService.completeActivity(
         childId,
         activityId,
         durationSeconds: durationSeconds,
       );
     } catch (_) {
       // Ignore — points sync failure shouldn't affect the celebration.
-      return true;
     }
   }();
 
@@ -41,8 +40,6 @@ Future<void> awardSelHeartPoints(
 
   await SelRewardPopup.show(
     context,
-    showPoints: true,
-    showPointsFuture: completionFuture,
     onBackToHome: () {
       Navigator.of(context).pop();
       onBackToHome();
