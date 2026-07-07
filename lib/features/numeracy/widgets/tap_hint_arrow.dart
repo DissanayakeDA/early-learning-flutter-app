@@ -6,10 +6,16 @@ import 'package:flutter/material.dart';
 /// [RenderBox.localToGlobal]. Returns null if the key isn't attached yet
 /// (not laid out, or already disposed).
 Rect? _rectOf(GlobalKey key) {
-  final renderObject = key.currentContext?.findRenderObject();
-  if (renderObject is! RenderBox || !renderObject.attached) return null;
-  final topLeft = renderObject.localToGlobal(Offset.zero);
-  return Rect.fromLTWH(topLeft.dx, topLeft.dy, renderObject.size.width, renderObject.size.height);
+  final context = key.currentContext;
+  if (context == null || !context.mounted) return null;
+  try {
+    final renderObject = context.findRenderObject();
+    if (renderObject is! RenderBox || !renderObject.attached) return null;
+    final topLeft = renderObject.localToGlobal(Offset.zero);
+    return Rect.fromLTWH(topLeft.dx, topLeft.dy, renderObject.size.width, renderObject.size.height);
+  } catch (_) {
+    return null;
+  }
 }
 
 /// A one-shot hint: a hand slides from [fromKey]'s widget to [toKey]'s
@@ -124,7 +130,11 @@ class _DragPathHintState extends State<DragPathHint>
   void _hide() {
     _entry?.remove();
     _entry = null;
-    if (mounted) _ctrl.value = 0;
+    if (mounted && !_disposed) {
+      try {
+        _ctrl.value = 0;
+      } catch (_) {}
+    }
   }
 
   @override

@@ -106,17 +106,21 @@ class ShapeThreeSidesScene extends StatefulWidget {
 
 class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   late final ShapeThreeSidesAttempt _attempt;
   late final AnimationController _successCtrl;
 
   final Set<int> _foundIndexes = {};
   bool _completed = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kIntroSubtitle.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = ShapeThreeSidesAttempt(
       activityId: 'NUM_45_SHAPE_THREE_SIDES_001',
@@ -135,6 +139,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -159,10 +164,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       if (_completed) {
         _successCtrl.forward(from: 0);
         MathDub.roundShapeEnd();
-        Future.delayed(const Duration(milliseconds: 2200), () {
-          if (!mounted) return;
-          setState(() => _showNextArrow = true);
-        });
+        _autoShowCompletion();
       } else {
         MathDub.roundShapeCorrect();
       }
@@ -178,7 +180,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -190,11 +192,13 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _foundIndexes.clear();
       _completed = false;
-      _showNextArrow = false;
+      
       _attempt.attempts = 0;
       _attempt.wrongTaps = 0;
       _attempt.status = AttemptStatus.emerging;
@@ -206,7 +210,29 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg3.svg',
@@ -214,7 +240,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final double h = constraints.maxHeight;
@@ -224,7 +250,7 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 4),
-                      MathHeaderBar(
+                      MathHeaderBar(isDisabled: voiceActive, 
                           title: _kHeaderTitle.current, accentColor: _kThemeColor),
                       const SizedBox(height: 8),
                       const SizedBox(height: 10),
@@ -290,9 +316,9 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
                   );
                 },
               ),
-            ),
+            )),
             if (_completed) _buildSuccessOverlay(),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            
           ],
         ),
       ),

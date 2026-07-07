@@ -8,11 +8,13 @@ class DraggableSortItem extends StatelessWidget {
   final SortItem item;
   final VoidCallback onDragCanceled;
   final double size;
+  final VoidCallback? onTap;
 
   const DraggableSortItem({
     required this.item,
     required this.onDragCanceled,
     this.size = 68,
+    this.onTap,
     super.key,
   });
 
@@ -25,12 +27,16 @@ class DraggableSortItem extends StatelessWidget {
       fit: BoxFit.contain,
     );
 
-    return Draggable<SortItem>(
-      data: item,
-      onDraggableCanceled: (_, __) => onDragCanceled(),
-      feedback: DragLiftFeedback(child: image),
-      childWhenDragging: Opacity(opacity: 0.25, child: image),
-      child: HoverFloat(amplitude: 3, child: image),
+    return GestureDetector(
+      onTap: onTap,
+      child: Draggable<SortItem>(
+        data: item,
+        onDragStarted: onTap,
+        onDraggableCanceled: (_, __) => onDragCanceled(),
+        feedback: DragLiftFeedback(child: image),
+        childWhenDragging: Opacity(opacity: 0.25, child: image),
+        child: HoverFloat(amplitude: 3, child: image),
+      ),
     );
   }
 }

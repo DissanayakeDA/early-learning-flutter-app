@@ -10,7 +10,7 @@ import 'math_theme.dart';
 /// level list / continue) actions.
 class CompletionPopup extends StatefulWidget {
   const CompletionPopup({
-    required this.onReplay,
+    this.onReplay,
     required this.onNext,
     this.title,
     this.subtitle,
@@ -19,12 +19,12 @@ class CompletionPopup extends StatefulWidget {
 
   final String? title;
   final String? subtitle;
-  final VoidCallback onReplay;
+  final VoidCallback? onReplay;
   final VoidCallback onNext;
 
   static Future<void> show(
     BuildContext context, {
-    required VoidCallback onReplay,
+    VoidCallback? onReplay,
     required VoidCallback onNext,
     String? title,
     String? subtitle,
@@ -90,21 +90,6 @@ class _CompletionPopupState extends State<CompletionPopup>
             const SizedBox(height: 24),
             Row(
               children: [
-                Expanded(
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: kMathGreenBottom,
-                      side: const BorderSide(color: kMathGreenBottom, width: 2),
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18)),
-                    ),
-                    onPressed: widget.onReplay,
-                    icon: const Icon(Icons.replay_rounded),
-                    label: Text(LocalizedText('ආයෙත්', ta: 'மீண்டும்', en: 'Again').current),
-                  ),
-                ),
-                const SizedBox(width: 12),
                 Expanded(
                   child: AnimatedBuilder(
                     animation: _scaleAnim,

@@ -51,13 +51,16 @@ class PositionBetweenLeavesScene extends StatefulWidget {
 
 class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   late final PositionAttempt _attempt;
   late final AnimationController _successCtrl;
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
   bool _hasInteracted = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -70,6 +73,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = PositionAttempt(
       activityId: 'NUM_45_POS_BETWEEN_001',
@@ -90,6 +94,7 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
     super.dispose();
@@ -112,14 +117,11 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _showSparkle = false);
     });
-    Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
-      setState(() => _showNextArrow = true);
-    });
+    _autoShowCompletion();
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -131,11 +133,13 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
       _hasInteracted = false;
-      _showNextArrow = false;
+      
       _showSparkle = false;
       _attempt.attempts = 0;
       _attempt.correctDrops = 0;
@@ -161,7 +165,29 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg1.svg',
@@ -169,11 +195,11 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(
+                  MathHeaderBar(isDisabled: voiceActive, 
                       title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
@@ -319,13 +345,13 @@ class _PositionBetweenLeavesSceneState extends State<PositionBetweenLeavesScene>
                   ),
                 ],
               ),
-            ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            )),
+            
             if (!_completed)
               DragPathHint(
                 fromKey: _flowerKey,
                 toKey: _dropTargetKey,
-                visible: !_hasInteracted,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && !_hasInteracted,
               ),
           ],
         ),

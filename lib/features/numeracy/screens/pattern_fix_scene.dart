@@ -46,13 +46,16 @@ class PatternFixScene extends StatefulWidget {
 
 class _PatternFixSceneState extends State<PatternFixScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   late final PatternFixAttempt _attempt;
   late final AnimationController _successCtrl;
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
   bool _hasInteracted = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -65,6 +68,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = PatternFixAttempt(
       activityId: 'NUM_45_PATTERN_FIX_001',
@@ -84,6 +88,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
     super.dispose();
@@ -102,17 +107,12 @@ class _PatternFixSceneState extends State<PatternFixScene>
       });
       _sparkleCtrl.forward(from: 0);
       _successCtrl.forward(from: 0);
-      MathDub.partialCorrect();
-    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
       MathDub.patternFixEnd();
 
       Future.delayed(const Duration(milliseconds: 700), () {
         if (mounted) setState(() => _showSparkle = false);
       });
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (!mounted) return;
-        setState(() => _showNextArrow = true);
-      });
+      _autoShowCompletion();
     } else {
       _attempt.recordAction(false);
       GameSounds.wrong();
@@ -125,7 +125,7 @@ class _PatternFixSceneState extends State<PatternFixScene>
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -137,11 +137,13 @@ class _PatternFixSceneState extends State<PatternFixScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _completed = false;
       _hasInteracted = false;
-      _showNextArrow = false;
+      
       _showSparkle = false;
       _attempt.attempts = 0;
       _attempt.correctActions = 0;
@@ -164,7 +166,29 @@ class _PatternFixSceneState extends State<PatternFixScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/picnic-background.svg',
@@ -172,11 +196,11 @@ class _PatternFixSceneState extends State<PatternFixScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(
+                  MathHeaderBar(isDisabled: voiceActive, 
                       title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
@@ -231,13 +255,13 @@ class _PatternFixSceneState extends State<PatternFixScene>
                   const Spacer(flex: 2),
                 ],
               ),
-            ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            )),
+            
             if (!_completed)
               DragPathHint(
                 fromKey: _correctOptionKey,
                 toKey: _dropTargetKey,
-                visible: !_hasInteracted,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && !_hasInteracted,
               ),
           ],
         ),
