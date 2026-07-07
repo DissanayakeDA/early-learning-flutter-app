@@ -49,10 +49,7 @@ void main() async {
     if (kDebugMode) {
       debugPrint('API baseUrl: ${ApiConfig.baseUrl}');
     }
-=======
-  //ApiConfig.overrideBaseUrl = 'http://172.20.10.6:4225/api';
-  ApiConfig.overrideBaseUrl = 'https://brightsteps.duckdns.org/api';
->>>>>>> origin/staging_v2
+
 
   final storage = StorageService();
   await storage.init();
