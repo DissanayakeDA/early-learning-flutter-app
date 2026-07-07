@@ -43,6 +43,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   bool _isColoring = false;
   String _coloringPart = '';
   Color _coloringColor = Colors.white;
+  bool _isGameCompleted = false;
 
   late Map<String, Color> _referenceColors;
   late Map<String, Color> _targetColors;
@@ -129,6 +130,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   void _completeGame() {
     ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
     widget.activity.isCompleted = true;
+    _isGameCompleted = true;
     _successCtrl.forward();
     setState(() {});
   }
@@ -142,7 +144,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   }
 
   void _onColorDropped(String part, Color color) {
-    if (widget.activity.isCompleted) return;
+    if (_isGameCompleted) return;
 
     final correctColor = _referenceColors[part];
     if (correctColor == color) {
@@ -209,7 +211,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
   @override
   Widget build(BuildContext context) {
-    final isCompleted = widget.activity.isCompleted;
+    final isCompleted = _isGameCompleted;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
