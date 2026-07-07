@@ -13,11 +13,13 @@ class MemoryCard {
   final String emoji;
   bool isFlipped;
   bool isMatched;
+  bool isWrong;
 
   MemoryCard({
     required this.emoji,
     this.isFlipped = false,
     this.isMatched = false,
+    this.isWrong = false,
   });
 }
 
@@ -54,12 +56,11 @@ class _EidMemoryGameState extends State<EidMemoryGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.48, -0.18),
-        end: const Alignment(0.48, 0.38),
+        start: const Alignment(-0.6, -0.6),
+        end: const Alignment(0.0, -0.6),
         targets: const [
-          Alignment(-0.48, -0.18),
-          Alignment(0.0, 0.10),
-          Alignment(0.48, 0.38),
+          Alignment(-0.6, -0.6),
+          Alignment(0.0, -0.6),
         ],
       );
     });
@@ -128,10 +129,16 @@ class _EidMemoryGameState extends State<EidMemoryGame>
         _isProcessing = false;
       } else {
         // No match
+        setState(() {
+          _cards[firstIndex].isWrong = true;
+          _cards[index].isWrong = true;
+        });
         ThemeSounds.play('audio/themes/eid_memory_wrong.mp3');
         await Future.delayed(const Duration(seconds: 1));
         if (mounted) {
           setState(() {
+            _cards[firstIndex].isWrong = false;
+            _cards[index].isWrong = false;
             _cards[firstIndex].isFlipped = false;
             _cards[index].isFlipped = false;
             _firstSelectedIndex = null;
@@ -171,55 +178,7 @@ class _EidMemoryGameState extends State<EidMemoryGame>
         child: SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (isCompleted) {
-                            ThemeSounds.play('audio/themes/eid_memory_completed.mp3');
-                          } else {
-                            ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
-                          }
-                        },
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F3A60),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              const SizedBox(height: 16),
 
               Expanded(
                   child: Center(
@@ -243,15 +202,19 @@ _speechText,
                               duration: const Duration(milliseconds: 300),
                               curve: Curves.easeInOut,
                               decoration: BoxDecoration(
-                                color: card.isFlipped || card.isMatched
-                                    ? Colors.white
-                                    : const Color(0xFF1F3A60),
+                                color: card.isWrong
+                                    ? Colors.red.shade100
+                                    : card.isFlipped || card.isMatched
+                                        ? Colors.white
+                                        : const Color(0xFF1F3A60),
                                 borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                   color: card.isMatched
                                       ? const Color(0xFFFFD166)
-                                      : Colors.white,
-                                  width: card.isMatched ? 4 : 2,
+                                      : card.isWrong
+                                          ? Colors.red.shade400
+                                          : Colors.white,
+                                  width: card.isMatched || card.isWrong ? 4 : 2,
                                 ),
                                 boxShadow: const [
                                   BoxShadow(

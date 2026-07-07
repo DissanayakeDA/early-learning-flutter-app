@@ -55,11 +55,11 @@ class _EidShadowGameState extends State<EidShadowGame>
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
-        start: const Alignment(-0.45, -0.08),
-        end: const Alignment(0.45, 0.48),
+        start: const Alignment(-0.5, 0.0),
+        end: const Alignment(0.5, 0.0),
         targets: const [
-          Alignment(-0.45, -0.08),
-          Alignment(0.45, 0.48),
+          Alignment(-0.5, 0.0),
+          Alignment(0.5, 0.0),
         ],
       );
     });
@@ -131,55 +131,7 @@ class _EidShadowGameState extends State<EidShadowGame>
         child: SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (isCompleted) {
-                            ThemeSounds.play('audio/themes/eid_shadow_completed.mp3');
-                          } else {
-                            ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3');
-                          }
-                        },
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1F3A60),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              const SizedBox(height: 16),
 
               Expanded(
                   child: Padding(
@@ -254,11 +206,15 @@ _speechText,
                                           ? Colors.white
                                           : Colors.black.withValues(alpha: 0.4),
                                       borderRadius: BorderRadius.circular(16),
-                                      border: candidateData.isNotEmpty
+                                      border: rejectedData.isNotEmpty
                                           ? Border.all(
-                                              color: const Color(0xFFFFD166),
-                                              width: 4)
-                                          : null,
+                                              color: Colors.red.shade400,
+                                              width: 4) 
+                                          : candidateData.isNotEmpty
+                                              ? Border.all(
+                                                  color: const Color(0xFFFFD166),
+                                                  width: 4)
+                                              : null,
                                       boxShadow: isMatched
                                           ? [
                                               const BoxShadow(
@@ -266,7 +222,14 @@ _speechText,
                                                   blurRadius: 10,
                                                   spreadRadius: 2)
                                             ]
-                                          : null,
+                                          : rejectedData.isNotEmpty
+                                              ? [
+                                                  BoxShadow(
+                                                      color: Colors.red.withValues(alpha: 0.5),
+                                                      blurRadius: 10,
+                                                      spreadRadius: 2)
+                                                ]
+                                              : null,
                                     ),
                                     child: Center(
                                       child: isMatched

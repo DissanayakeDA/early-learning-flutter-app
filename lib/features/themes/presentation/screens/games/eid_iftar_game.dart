@@ -54,8 +54,6 @@ class _EidIftarGameState extends State<EidIftarGame>
     },
   ];
 
-  // Animation controllers
-  late AnimationController _brainBounce;
   late AnimationController _successCtrl;
   late AnimationController _shakeCtrl;
   late AnimationController _glowCtrl;
@@ -63,8 +61,6 @@ class _EidIftarGameState extends State<EidIftarGame>
   late AnimationController _moonCtrl;
   late AnimationController _lanternCtrl;
   late AnimationController _tablePatternCtrl;
-
-  late Animation<double> _brainAnim;
   late Animation<double> _successAnim;
   late Animation<double> _shakeAnim;
   late Animation<double> _glowAnim;
@@ -98,14 +94,6 @@ class _EidIftarGameState extends State<EidIftarGame>
     ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
 
     _stars = List.generate(60, (_) => _StarParticle(_rng));
-
-    _brainBounce = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1400),
-    )..repeat(reverse: true);
-    _brainAnim = Tween<double>(begin: 0, end: -8).animate(
-      CurvedAnimation(parent: _brainBounce, curve: Curves.easeInOut),
-    );
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -167,7 +155,6 @@ class _EidIftarGameState extends State<EidIftarGame>
 
   @override
   void dispose() {
-    _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     _glowCtrl.dispose();
@@ -416,100 +403,7 @@ class _EidIftarGameState extends State<EidIftarGame>
   //  Fairy Guide Speech Bubble
   // ─────────────────────────────────────────────
   Widget _buildSpeechBubble() {
-    return AnimatedBuilder(
-      animation: _brainAnim,
-      builder: (_, child) =>
-          Transform.translate(offset: Offset(0, _brainAnim.value), child: child),
-      child: AnimatedBuilder(
-        animation: _shakeAnim,
-        builder: (_, child) => Transform.translate(
-          offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-          child: child,
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          child: Container(
-            decoration: BoxDecoration(
-              color: const Color(0xFF1A0A4E).withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(22),
-              border: Border.all(
-                color: const Color(0xFFFFD700).withValues(alpha: 0.5),
-                width: 1.5,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFFD700).withValues(alpha: 0.15),
-                  blurRadius: 12,
-                  spreadRadius: 1,
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () {
-                    if (_isCompleted) {
-                      ThemeSounds.play('audio/themes/eid_iftar_completed.mp3');
-                    } else {
-                      ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
-                    }
-                  },
-                  child: Image(image: AppAssets.image(
-                    'assets/images/items_and_objects/fairy_guide.png'),
-                    height: 58,
-                    fit: BoxFit.contain,
-                    errorBuilder: (_, __, ___) =>
-                        const Text('🧚', style: TextStyle(fontSize: 40)),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                    decoration: BoxDecoration(
-                      color: _showError
-                          ? const Color(0xFF4A0010).withValues(alpha: 0.9)
-                          : _isCompleted
-                              ? const Color(0xFF003300).withValues(alpha: 0.9)
-                              : const Color(0xFF0D1B3E).withValues(alpha: 0.9),
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(4),
-                        topRight: Radius.circular(16),
-                        bottomRight: Radius.circular(16),
-                        bottomLeft: Radius.circular(16),
-                      ),
-                      border: Border.all(
-                        color: _showError
-                            ? Colors.red.shade400
-                            : _isCompleted
-                                ? const Color(0xFF00E676)
-                                : const Color(0xFFFFD700).withValues(alpha: 0.5),
-                        width: 1.5,
-                      ),
-                    ),
-                    child: Text(
-_speechText,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: _showError
-                            ? const Color(0xFFFF8A80)
-                            : _isCompleted
-                                ? const Color(0xFF69F0AE)
-                                : const Color(0xFFFFE082),
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    return const SizedBox();
   }
 
   // ─────────────────────────────────────────────

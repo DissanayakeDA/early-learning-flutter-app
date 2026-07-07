@@ -58,7 +58,6 @@ class _EidDeedsGameState extends State<EidDeedsGame>
   late AnimationController _successCtrl;
   late AnimationController _shakeCtrl;
 
-  late Animation<double> _brainAnim;
   late Animation<double> _successAnim;
   late Animation<double> _shakeAnim;
 
@@ -69,24 +68,16 @@ class _EidDeedsGameState extends State<EidDeedsGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.45, -0.05),
-        end: const Alignment(0.45, 0.35),
+        start: const Alignment(-0.2, -0.6),
+        end: const Alignment(-0.2, 0.0),
+        action: AvuruduGuideAction.tap,
         targets: const [
-          Alignment(-0.45, -0.05),
-          Alignment(0.0, 0.15),
-          Alignment(0.45, 0.35),
+          Alignment(-0.2, -0.6),
+          Alignment(-0.2, 0.0),
         ],
       );
     });
     ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
-
-    _brainBounce = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat(reverse: true);
-    _brainAnim = Tween<double>(begin: 0, end: -7).animate(
-      CurvedAnimation(parent: _brainBounce, curve: Curves.easeInOut),
-    );
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -110,7 +101,6 @@ class _EidDeedsGameState extends State<EidDeedsGame>
 
   @override
   void dispose() {
-    _brainBounce.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     super.dispose();
@@ -297,98 +287,7 @@ class _EidDeedsGameState extends State<EidDeedsGame>
                   ),
                 ),
 
-                // Brain Mascot Speech Bubble
-                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(0, _brainAnim.value),
-                    child: child,
-                  ),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
-                    builder: (_, child) => Transform.translate(
-                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                      child: child,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 4),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.6),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.deepPurple.shade100, width: 1.5),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                if (_isCompleted) {
-                                  ThemeSounds.play('audio/themes/eid_deeds_completed.mp3');
-                                } else if (_showError) {
-                                  ThemeSounds.play('audio/themes/eid_deeds_wrong.mp3');
-                                } else {
-                                  ThemeSounds.play('audio/themes/eid_deeds_prompt.mp3');
-                                }
-                              },
-                              child: Image(image: AppAssets.image(
-                                'assets/images/items_and_objects/fairy_guide.png'),
-                                height: 60,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40)),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _isCompleted
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(16),
-                                    bottomRight: Radius.circular(16),
-                                    bottomLeft: Radius.circular(16),
-                                  ),
-                                  border: Border.all(
-                                    color: _showError
-                                        ? Colors.red.shade200
-                                        : _isCompleted
-                                            ? Colors.green.shade300
-                                            : Colors.deepPurple.shade200,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Text(
-_speechText,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[800]
-                                        : _isCompleted
-                                            ? Colors.green[800]
-                                            : const Color(0xFF311B92),
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 16),
 
                 // Button Tray
                 Padding(
@@ -439,21 +338,7 @@ _speechText,
                               ),
                             ],
                           )
-                        : Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(16),
-                            ),
-                            child: const Text(
-                              '👆 යහපත් ක්‍රියා දෙකට තට්ටු කරන්න!',
-                              style: TextStyle(
-                                  color: Colors.black45,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
+                        : const SizedBox(),
                   ),
                 ),
               ],
