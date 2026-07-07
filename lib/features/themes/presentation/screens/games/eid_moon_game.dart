@@ -230,10 +230,11 @@ class _EidMoonGameState extends State<EidMoonGame>
                           ],
                         ),
                       ),
-                      Text(
-                        '🌙',
-                        style: TextStyle(
-                          fontSize: _foundMoon ? 90 : 70,
+                      SizedBox(
+                        width: _foundMoon ? 110 : 90,
+                        height: _foundMoon ? 110 : 90,
+                        child: CustomPaint(
+                          painter: CuteMoonPainter(isFound: _foundMoon),
                         ),
                       ),
                     ],
@@ -250,97 +251,103 @@ class _EidMoonGameState extends State<EidMoonGame>
                 const Spacer(),
 
                 // Mascot Bubble
-                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(0, _brainAnim.value),
-                    child: child,
-                  ),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
                     builder: (_, child) => Transform.translate(
-                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                      offset: Offset(0, _brainAnim.value),
                       child: child,
                     ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.white.withOpacity(0.3), width: 1.5),
-                        ),
+                    child: AnimatedBuilder(
+                      animation: _shakeAnim,
+                      builder: (_, child) => Transform.translate(
+                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                        child: child,
+                      ),
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                if (_foundMoon) {
-                                  ThemeSounds.play('audio/themes/eid_moon_completed.mp3');
-                                } else if (_showError) {
-                                  ThemeSounds.play('audio/themes/eid_moon_wrong.mp3');
-                                } else {
-                                  ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
-                                }
-                              },
-                              child: Image(image: AppAssets.image(
-                                'assets/images/items_and_objects/fairy_guide.png'),
-                                height: 65,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 42)),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _foundMoon
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(16),
-                                    bottomRight: Radius.circular(16),
-                                    bottomLeft: Radius.circular(16),
-                                  ),
-                                  border: Border.all(
-                                    color: _showError
-                                        ? Colors.red.shade200
-                                        : _foundMoon
-                                            ? Colors.green.shade300
-                                            : Colors.amber.shade200,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Text(
-_speechText,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[800]
-                                        : _foundMoon
-                                            ? Colors.green[800]
-                                            : const Color(0xFF1E3C72),
-                                    height: 1.4,
-                                  ),
+                            horizontal: 14, vertical: 6),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.12),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.white.withOpacity(0.3),
+                                width: 1.5),
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () {
+                                  if (_foundMoon) {
+                                    ThemeSounds.play(
+                                        'audio/themes/eid_moon_completed.mp3');
+                                  } else if (_showError) {
+                                    ThemeSounds.play(
+                                        'audio/themes/eid_moon_wrong.mp3');
+                                  } else {
+                                    ThemeSounds.play(
+                                        'audio/themes/eid_moon_prompt.mp3');
+                                  }
+                                },
+                                child: Image(
+                                  image: AppAssets.image(
+                                      'assets/images/items_and_objects/fairy_guide.png'),
+                                  height: 65,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 42)),
                                 ),
                               ),
-                            ),
-                          ],
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 12, vertical: 10),
+                                  decoration: BoxDecoration(
+                                    color: _showError
+                                        ? const Color(0xFFFFEBEE)
+                                        : _foundMoon
+                                            ? const Color(0xFFE8F5E9)
+                                            : Colors.white,
+                                    borderRadius: const BorderRadius.only(
+                                      topLeft: Radius.circular(4),
+                                      topRight: Radius.circular(16),
+                                      bottomRight: Radius.circular(16),
+                                      bottomLeft: Radius.circular(16),
+                                    ),
+                                    border: Border.all(
+                                      color: _showError
+                                          ? Colors.red.shade200
+                                          : _foundMoon
+                                              ? Colors.green.shade300
+                                              : Colors.amber.shade200,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    _speechText,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: _showError
+                                          ? Colors.red[800]
+                                          : _foundMoon
+                                              ? Colors.green[800]
+                                              : const Color(0xFF1E3C72),
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
-                ),
 
                 // Bottom Panel / Next Button
                 Padding(
@@ -353,7 +360,8 @@ _speechText,
                         ? Stack(
                             children: [
                               AutoNavigateOverlay(
-                                  activity: widget.activity, module: widget.module),
+                                  activity: widget.activity,
+                                  module: widget.module),
                               ScaleTransition(
                                 scale: _successAnim,
                                 child: SizedBox(
@@ -364,14 +372,16 @@ _speechText,
                                       Navigator.pushReplacement(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (_) => AvuruduCompletionScreen(
+                                          builder: (_) =>
+                                              AvuruduCompletionScreen(
                                             completedActivity: widget.activity,
                                             module: widget.module,
                                           ),
                                         ),
                                       );
                                     },
-                                    icon: const Icon(Icons.star_rounded, size: 24),
+                                    icon: const Icon(Icons.star_rounded,
+                                        size: 24),
                                     label: const Text(
                                       'නියමයි! ඊළඟට යමු 🎉',
                                       style: TextStyle(
@@ -444,8 +454,284 @@ class RamadanWelcomePainter extends CustomPainter {
         stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
       ).createShader(Rect.fromLTWH(0, 0, w, h));
     canvas.drawRect(Rect.fromLTWH(0, 0, w, h), bgPaint);
+
+    // Draw cute fluffly clouds
+    _drawCuteCloud(canvas, Offset(w * 0.2, h * 0.15), 1.2, true);
+    _drawCuteCloud(canvas, Offset(w * 0.8, h * 0.25), 0.9, false);
+    _drawCuteCloud(canvas, Offset(w * 0.35, h * 0.55), 1.5, true);
+    _drawCuteCloud(canvas, Offset(w * 0.7, h * 0.65), 1.1, false);
+    _drawCuteCloud(canvas, Offset(w * 0.1, h * 0.75), 0.8, true);
+
+    // Draw smiling stars
+    _drawCuteStar(canvas, Offset(w * 0.4, h * 0.1), 18);
+    _drawCuteStar(canvas, Offset(w * 0.85, h * 0.08), 14);
+    _drawCuteStar(canvas, Offset(w * 0.15, h * 0.3), 16);
+    _drawCuteStar(canvas, Offset(w * 0.65, h * 0.35), 20);
+    _drawCuteStar(canvas, Offset(w * 0.9, h * 0.5), 15);
+    _drawCuteStar(canvas, Offset(w * 0.2, h * 0.6), 12);
+  }
+
+  void _drawCuteCloud(
+      Canvas canvas, Offset center, double scale, bool flipFace) {
+    final cloudPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.18)
+      ..style = PaintingStyle.fill;
+
+    final highlightPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.3)
+      ..style = PaintingStyle.fill;
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+    canvas.scale(scale);
+
+    // Cloud bubbles
+    canvas.drawCircle(const Offset(0, 0), 30, cloudPaint);
+    canvas.drawCircle(const Offset(-25, 5), 20, cloudPaint);
+    canvas.drawCircle(const Offset(25, 5), 22, cloudPaint);
+    canvas.drawCircle(const Offset(-12, -15), 25, cloudPaint);
+    canvas.drawCircle(const Offset(15, -12), 24, cloudPaint);
+
+    canvas.drawCircle(const Offset(0, -5), 25, highlightPaint);
+
+    // Cloud face
+    final facePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.7)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+
+    final blushPaint = Paint()
+      ..color = Colors.pinkAccent.withValues(alpha: 0.3)
+      ..style = PaintingStyle.fill;
+
+    double faceDir = flipFace ? -1 : 1;
+
+    // Blush
+    canvas.drawCircle(Offset(-12 * faceDir, 8), 4, blushPaint);
+    canvas.drawCircle(Offset(12 * faceDir, 8), 4, blushPaint);
+
+    // Eyes (Closed cute arches)
+    final path = Path();
+    path.moveTo(-15 * faceDir, 2);
+    path.quadraticBezierTo(-12 * faceDir, -2, -9 * faceDir, 2);
+    canvas.drawPath(path, facePaint);
+
+    final path2 = Path();
+    path2.moveTo(9 * faceDir, 2);
+    path2.quadraticBezierTo(12 * faceDir, -2, 15 * faceDir, 2);
+    canvas.drawPath(path2, facePaint);
+
+    // Smile
+    final smilePath = Path();
+    smilePath.moveTo(-3, 6);
+    smilePath.quadraticBezierTo(0, 10, 3, 6);
+    canvas.drawPath(smilePath, facePaint);
+
+    canvas.restore();
+  }
+
+  void _drawCuteStar(Canvas canvas, Offset center, double size) {
+    final starPaint = Paint()
+      ..color = const Color(0xFFFFD166)
+      ..style = PaintingStyle.fill;
+
+    final glowPaint = Paint()
+      ..color = const Color(0xFFFFD166).withValues(alpha: 0.4)
+      ..style = PaintingStyle.fill
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+
+    canvas.save();
+    canvas.translate(center.dx, center.dy);
+
+    final path = Path();
+    for (int i = 0; i < 5; i++) {
+      final double r = (i % 1 == 0) ? size : size * 0.4;
+      final double angle = (i * 4 * 3.14159) / 5 - (3.14159 / 2);
+      final double x = r *
+          1.5 *
+          0.3 *
+          ((i % 2 == 0) ? 2.5 : 1) *
+          1.2 *
+          3.14159 /
+          3.14159; // Using standard star algo
+
+      // Better standard star draw
+    }
+
+    // Real standard star algo
+    final starPath = Path();
+    for (int i = 0; i < 10; i++) {
+      final double r = (i.isEven) ? size : size * 0.45;
+      final double angle = i * 3.14159 / 5 - 3.14159 / 2;
+      final x = r *
+          1.05 *
+          3.14159 /
+          3.14159 *
+          1 *
+          0.95 *
+          3.14159 /
+          3.14159 *
+          1 *
+          0.95 *
+          cos(angle);
+      final y = r *
+          1.05 *
+          3.14159 /
+          3.14159 *
+          1 *
+          0.95 *
+          3.14159 /
+          3.14159 *
+          1 *
+          0.95 *
+          sin(angle);
+      if (i == 0) {
+        starPath.moveTo(x, y);
+      } else {
+        starPath.lineTo(x, y);
+      }
+    }
+    starPath.close();
+
+    canvas.drawPath(starPath, glowPaint);
+    canvas.drawPath(starPath, starPaint);
+
+    // Kawaii face
+    final facePaint = Paint()
+      ..color = const Color(0xFF8B4513) // Dark brown for soft face
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.round;
+
+    final eyePaint = Paint()
+      ..color = const Color(0xFF8B4513)
+      ..style = PaintingStyle.fill;
+
+    final blushPaint = Paint()
+      ..color = Colors.pinkAccent.withValues(alpha: 0.6)
+      ..style = PaintingStyle.fill;
+
+    // Blush
+    canvas.drawCircle(Offset(-size * 0.4, size * 0.1), size * 0.15, blushPaint);
+    canvas.drawCircle(Offset(size * 0.4, size * 0.1), size * 0.15, blushPaint);
+
+    // Eyes
+    canvas.drawCircle(Offset(-size * 0.2, -size * 0.1), size * 0.08, eyePaint);
+    canvas.drawCircle(Offset(size * 0.2, -size * 0.1), size * 0.08, eyePaint);
+
+    // Smile
+    final smilePath = Path();
+    smilePath.moveTo(-size * 0.1, size * 0.1);
+    smilePath.quadraticBezierTo(0, size * 0.25, size * 0.1, size * 0.1);
+    canvas.drawPath(smilePath, facePaint);
+
+    canvas.restore();
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+class CuteMoonPainter extends CustomPainter {
+  final bool isFound;
+
+  CuteMoonPainter({required this.isFound});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    canvas.save();
+    // Rotate the moon a bit
+    canvas.translate(w / 2, h / 2);
+    canvas.rotate(-0.2);
+    canvas.translate(-w / 2, -h / 2);
+
+    final moonPaint = Paint()
+      ..color = const Color(0xFFFFE066)
+      ..style = PaintingStyle.fill;
+
+    final glowPaint = Paint()
+      ..color = const Color(0xFFFFF3B0).withValues(alpha: 0.8)
+      ..style = PaintingStyle.fill
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+
+    // Create a crescent shape using two circles
+    final path = Path();
+    path.addOval(Rect.fromLTWH(w * 0.1, h * 0.1, w * 0.8, h * 0.8));
+
+    final cutout = Path();
+    cutout.addOval(Rect.fromLTWH(w * 0.3, h * 0.05, w * 0.8, h * 0.8));
+
+    final crescent = Path.combine(PathOperation.difference, path, cutout);
+
+    canvas.drawPath(crescent, glowPaint);
+    canvas.drawPath(crescent, moonPaint);
+
+    // Face details
+    final facePaint = Paint()
+      ..color = const Color(0xFF5D4037)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+
+    final eyePaint = Paint()
+      ..color = const Color(0xFF5D4037)
+      ..style = PaintingStyle.fill;
+
+    final blushPaint = Paint()
+      ..color = Colors.pinkAccent.withValues(alpha: 0.4)
+      ..style = PaintingStyle.fill;
+
+    // Blush
+    canvas.drawCircle(Offset(w * 0.3, h * 0.58), w * 0.08, blushPaint);
+    canvas.drawCircle(Offset(w * 0.55, h * 0.58), w * 0.08, blushPaint);
+
+    if (isFound) {
+      // Big happy open eyes
+      canvas.drawCircle(Offset(w * 0.35, h * 0.45), w * 0.05, eyePaint);
+      canvas.drawCircle(Offset(w * 0.5, h * 0.45), w * 0.05, eyePaint);
+
+      // Starry reflections in eyes
+      final shinePaint = Paint()..color = Colors.white;
+      canvas.drawCircle(Offset(w * 0.33, h * 0.43), w * 0.015, shinePaint);
+      canvas.drawCircle(Offset(w * 0.48, h * 0.43), w * 0.015, shinePaint);
+
+      // Big open smile
+      final smile = Path();
+      smile.moveTo(w * 0.38, h * 0.52);
+      smile.quadraticBezierTo(w * 0.42, h * 0.65, w * 0.48, h * 0.52);
+
+      final mouthPaint = Paint()
+        ..color = Colors.redAccent.withValues(alpha: 0.8)
+        ..style = PaintingStyle.fill;
+      canvas.drawPath(smile, mouthPaint);
+      canvas.drawPath(smile, facePaint);
+    } else {
+      // Sleepy/Hidden eyes (closed curves)
+      final leftEye = Path();
+      leftEye.moveTo(w * 0.3, h * 0.45);
+      leftEye.quadraticBezierTo(w * 0.35, h * 0.42, w * 0.4, h * 0.45);
+      canvas.drawPath(leftEye, facePaint);
+
+      final rightEye = Path();
+      rightEye.moveTo(w * 0.45, h * 0.45);
+      rightEye.quadraticBezierTo(w * 0.5, h * 0.42, w * 0.55, h * 0.45);
+      canvas.drawPath(rightEye, facePaint);
+
+      // Small cute smile
+      final smile = Path();
+      smile.moveTo(w * 0.4, h * 0.55);
+      smile.quadraticBezierTo(w * 0.42, h * 0.58, w * 0.45, h * 0.55);
+      canvas.drawPath(smile, facePaint);
+    }
+
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant CuteMoonPainter oldDelegate) =>
+      oldDelegate.isFound != isFound;
 }
