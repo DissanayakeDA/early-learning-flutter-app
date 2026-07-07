@@ -281,27 +281,7 @@ final List<ThemeModule> themesData = [
             'voicePrompt': 'ஏழைகளுக்கு உதவ தர்மம் செய்வோம்! நாணயங்களை உண்டியலுக்குள் இழுத்து வையுங்கள்.',
           },
         },
-      ),
-      ThemeActivity(
-        id: 'eid_deeds',
-        title: 'යහපත් ක්‍රියා කරමු',
-        description: 'රාමසාන් මාසයේ යහපත් ක්‍රියා හඳුනා ගනිමු',
-        gameType: ThemeGameType.custom,
-        voicePrompt: 'රාමසාන් මාසයේදී අපි කරන්න ඕනේ යහපත් ක්‍රියා තෝරමු!',
-        gameData: {
-          'english': {
-            'title': 'Do Good Deeds',
-            'description': 'Choose good deeds for Ramadan',
-            'voicePrompt': 'Let\'s choose the good deeds we should do during Ramadan!',
-          },
-          'tamil': {
-            'title': 'நற்செயல்கள் செய்வோம்',
-            'description': 'ரமலானில் செய்ய வேண்டிய நற்செயல்களைத் தேர்ந்தெடுங்கள்',
-            'voicePrompt': 'ரமலான் மாதத்தில் நாம் செய்ய வேண்டிய நற்செயல்களைத் தேர்ந்தெடுப்போம்!',
-          },
-        },
-      ),
-      ThemeActivity(
+      ),ThemeActivity(
         id: 'eid_iftar',
         title: 'ඉෆ්තාර් ආහාර මේසය',
         description: 'කෑම මේසයට රටඉඳි, වතුර, පළතුරු එකතු කරමු',

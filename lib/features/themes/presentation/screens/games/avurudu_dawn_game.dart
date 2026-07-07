@@ -1586,3 +1586,42 @@ class FirewoodTrayPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
+
+class MatchboxTrayPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    
+    // Outer box
+    final outerRect = RRect.fromRectAndRadius(Rect.fromLTWH(w*0.1, h*0.25, w*0.8, h*0.5), const Radius.circular(4));
+    canvas.drawRRect(outerRect, Paint()..color = const Color(0xFFD32F2F)); // Red
+    
+    // Inner box sticking out slightly to the right
+    final innerRect = Rect.fromLTWH(w*0.7, h*0.27, w*0.2, h*0.46);
+    canvas.drawRect(innerRect, Paint()..color = const Color(0xFFFFCC80)); // Wood
+    
+    // label area
+    final labelRect = Rect.fromLTWH(w*0.2, h*0.35, w*0.5, h*0.3);
+    canvas.drawRect(labelRect, Paint()..color = const Color(0xFFFFF9C4)); // Yellow label
+    
+    // strike side (dark brown dots)
+    final strikePaint = Paint()..color = const Color(0xFF5D4037)..strokeWidth=2;
+    canvas.drawLine(Offset(w*0.1, h*0.3), Offset(w*0.1, h*0.7), strikePaint);
+    
+    // A couple yellow matchsticks sitting on top
+    final stickPaint = Paint()..color = const Color(0xFFFFCC80)..strokeWidth=3..strokeCap=StrokeCap.round;
+    final headPaint = Paint()..color = const Color(0xFFC62828)..strokeWidth=5..strokeCap=StrokeCap.round;
+    
+    // Matchstick 1
+    canvas.drawLine(Offset(w*0.15, h*0.15), Offset(w*0.6, h*0.2), stickPaint);
+    canvas.drawPoints(PointMode.points, [Offset(w*0.15, h*0.15)], headPaint);
+    
+    // Matchstick 2
+    canvas.drawLine(Offset(w*0.4, h*0.1), Offset(w*0.7, h*0.15), stickPaint);
+    canvas.drawPoints(PointMode.points, [Offset(w*0.7, h*0.15)], headPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
