@@ -53,10 +53,6 @@ class _ActivityPlayerScreenState extends State<ActivityPlayerScreen> {
 
   @override
   void dispose() {
-    // Reset to portrait only, blocking auto-rotate globally
-    SystemChrome.setPreferredOrientations([
-      DeviceOrientation.portraitUp,
-    ]);
     super.dispose();
   }
 

@@ -1006,14 +1006,14 @@ class _StorybookGameWidgetState extends State<StorybookGameWidget>
                   top: 0,
                   left: 0,
                   right: 0,
-                  bottom: imagePath != null ? 0 : 38,
+                  bottom: (imagePath != null && widget.activityId == 'handwash_storybook') ? 0 : 38,
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
                     child: animatedImage,
                   ),
                 ),
-                // Label bar - fixed 38px at bottom (only if no image)
-                if (imagePath == null)
+                // Label bar - fixed 38px at bottom
+                if (imagePath == null || widget.activityId != 'handwash_storybook')
                   Positioned(
                     left: 0,
                     right: 0,
