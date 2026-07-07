@@ -209,96 +209,7 @@ class _EidCharityGameState extends State<EidCharityGame>
                   ),
                 ),
 
-                // Brain Mascot Speech Bubble
-                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(0, _brainAnim.value),
-                    child: child,
-                  ),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
-                    builder: (_, child) => Transform.translate(
-                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                      child: child,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 4),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.6),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.teal.shade100, width: 1.5),
-                        ),
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                if (_isCompleted) {
-                                  ThemeSounds.play('audio/themes/eid_charity_completed.mp3');
-                                } else {
-                                  ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
-                                }
-                              },
-                              child: Image(image: AppAssets.image(
-                                'assets/images/items_and_objects/fairy_guide.png'),
-                                height: 58,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40)),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _isCompleted
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(16),
-                                    bottomRight: Radius.circular(16),
-                                    bottomLeft: Radius.circular(16),
-                                  ),
-                                  border: Border.all(
-                                    color: _showError
-                                        ? Colors.red.shade200
-                                        : _isCompleted
-                                            ? Colors.green.shade300
-                                            : Colors.teal.shade200,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Text(
-_speechText,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[800]
-                                        : _isCompleted
-                                            ? Colors.green[800]
-                                            : Colors.teal.shade900,
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 16),
 
                 // Draggable Tray Panel
                 Padding(
@@ -366,38 +277,25 @@ _speechText,
                                 return const SizedBox(width: 70);
                               }
 
-                              final Widget itemCard = Container(
-                                width: 70,
-                                height: 70,
+                              final Widget itemCard = AnimatedContainer(
+                                duration: const Duration(milliseconds: 200),
+                                width: 85,
+                                height: 85,
                                 decoration: BoxDecoration(
                                   color: Colors.white,
-                                  borderRadius: BorderRadius.circular(16),
+                                  borderRadius: BorderRadius.circular(24),
                                   border: Border.all(
-                                      color: Colors.teal.shade300, width: 2),
-                                  boxShadow: const [
+                                      color: Colors.teal.shade300, width: 2.5),
+                                  boxShadow: [
                                     BoxShadow(
-                                        color: Colors.black12,
-                                        blurRadius: 4,
-                                        offset: Offset(0, 2)),
+                                        color: Colors.teal.withOpacity(0.3),
+                                        blurRadius: 8,
+                                        offset: const Offset(0, 4)),
                                   ],
                                 ),
                                 alignment: Alignment.center,
-                                child: Column(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    Text(item['emoji'] as String,
-                                        style: const TextStyle(fontSize: 32)),
-                                    const SizedBox(height: 2),
-                                    Text(
-                                      item['label'] as String,
-                                      style: TextStyle(
-                                          fontSize: 10,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.teal.shade900),
-                                      textAlign: TextAlign.center,
-                                    ),
-                                  ],
-                                ),
+                                child: Text(item['emoji'] as String,
+                                    style: const TextStyle(fontSize: 52)),
                               );
 
                               return Draggable<String>(
@@ -459,64 +357,57 @@ _speechText,
                   children: [
                     // Jar top lip
                     Container(
-                      width: w * 0.35,
-                      height: 14,
+                      width: w * 0.40,
+                      height: 16,
                       decoration: BoxDecoration(
                         color: Colors.teal.shade400,
-                        borderRadius: BorderRadius.circular(10),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                     ),
-                    const SizedBox(height: 12),
-                    // Cute smiling face sticker
-                    const Text('😊', style: TextStyle(fontSize: 32)),
-                    const SizedBox(height: 6),
-                    const Text(
-                      '- සදකා -',
-                      style: TextStyle(
-                          color: Color(0xFF004D40),
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900),
+                    const Spacer(),
+                    AnimatedBuilder(
+                      animation: _glowAnim,
+                      builder: (ctx, child) => Transform.scale(
+                        scale: _glowAnim.value,
+                        child: child,
+                      ),
+                      child: const Text('💖', style: TextStyle(fontSize: 65)),
                     ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'Charity Box',
-                      style: TextStyle(
-                          color: Color(0xFF00796B),
-                          fontSize: 12,
-                          fontWeight: FontWeight.bold),
-                    ),
+                    const SizedBox(height: 16),
+                    const Text('😊', style: TextStyle(fontSize: 45)),
+                    const Spacer(),
                   ],
                 ),
               ),
             ),
 
-            // Visual representations of dropped items
+            // Visual representations of dropped items (inside/above the jar)
             if (hasCoins)
               Positioned(
-                bottom: h * 0.55,
-                child: const Text('🪙', style: TextStyle(fontSize: 48)),
+                bottom: h * 0.35,
+                child: const Text('🪙', style: TextStyle(fontSize: 60)),
               ),
             if (hasNotes)
               Positioned(
-                bottom: h * 0.62,
-                left: w * 0.4,
-                child: const Text('💵', style: TextStyle(fontSize: 48)),
+                bottom: h * 0.30,
+                left: w * 0.52,
+                child: const Text('💵', style: TextStyle(fontSize: 60)),
               ),
             if (hasGift)
               Positioned(
-                bottom: h * 0.65,
-                right: w * 0.4,
-                child: const Text('🎁', style: TextStyle(fontSize: 54)),
+                bottom: h * 0.42,
+                right: w * 0.55,
+                child: const Text('🎁', style: TextStyle(fontSize: 65)),
               ),
 
             if (_isCompleted) ...[
               Positioned(
-                top: h * 0.1,
+                top: h * 0.05,
                 child: AnimatedBuilder(
                   animation: _glowAnim,
                   builder: (ctx, _) => Transform.scale(
-                    scale: _glowAnim.value,
-                    child: const Text('✨', style: TextStyle(fontSize: 60)),
+                    scale: _glowAnim.value * 1.5,
+                    child: const Text('✨', style: TextStyle(fontSize: 70)),
                   ),
                 ),
               ),
