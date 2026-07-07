@@ -181,61 +181,65 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     if (_stage != 2) return;
 
     if (number == 3) {
-      setState(() {
-        _stage = 3;
-        _showError = false;
-        _wrongLampNumber = null;
-      });
-      _playAudio('audio/themes/avurudu_temple_stage3_prompt.mp3');
       _successCtrl.forward(from: 0);
-
-      // Trigger the drag guide hand for lighting the lamps
-      WidgetsBinding.instance.addPostFrameCallback((_) {
+      
+      Future.delayed(const Duration(milliseconds: 2500), () {
         if (!mounted) return;
-        Future.delayed(const Duration(milliseconds: 600), () {
+        setState(() {
+          _stage = 3;
+          _showError = false;
+          _wrongLampNumber = null;
+        });
+        _playAudio('audio/themes/avurudu_temple_stage3_prompt.mp3');
+
+        // Trigger the drag guide hand for lighting the lamps
+        WidgetsBinding.instance.addPostFrameCallback((_) {
           if (!mounted) return;
-          final RenderBox? candleBox = _candleKey.currentContext?.findRenderObject() as RenderBox?;
-          final RenderBox? lampBox = _firstLampKey.currentContext?.findRenderObject() as RenderBox?;
+          Future.delayed(const Duration(milliseconds: 600), () {
+            if (!mounted) return;
+            final RenderBox? candleBox = _candleKey.currentContext?.findRenderObject() as RenderBox?;
+            final RenderBox? lampBox = _firstLampKey.currentContext?.findRenderObject() as RenderBox?;
 
-          if (candleBox != null && lampBox != null) {
-            final candlePos = candleBox.localToGlobal(Offset.zero);
-            final candleSize = candleBox.size;
-            final candleCenter = candlePos + Offset(candleSize.width / 2, candleSize.height / 2);
+            if (candleBox != null && lampBox != null) {
+              final candlePos = candleBox.localToGlobal(Offset.zero);
+              final candleSize = candleBox.size;
+              final candleCenter = candlePos + Offset(candleSize.width / 2, candleSize.height / 2);
 
-            final lampPos = lampBox.localToGlobal(Offset.zero);
-            final lampSize = lampBox.size;
-            final lampCenter = lampPos + Offset(lampSize.width / 2, lampSize.height / 2);
+              final lampPos = lampBox.localToGlobal(Offset.zero);
+              final lampSize = lampBox.size;
+              final lampCenter = lampPos + Offset(lampSize.width / 2, lampSize.height / 2);
 
-            final mediaQuery = MediaQuery.of(context);
-            final screenSize = mediaQuery.size;
+              final mediaQuery = MediaQuery.of(context);
+              final screenSize = mediaQuery.size;
 
-            final startX = (candleCenter.dx / screenSize.width) * 2 - 1;
-            final startY = (candleCenter.dy / screenSize.height) * 2 - 1;
-            final startAlign = Alignment(startX, startY);
+              final startX = (candleCenter.dx / screenSize.width) * 2 - 1;
+              final startY = (candleCenter.dy / screenSize.height) * 2 - 1;
+              final startAlign = Alignment(startX, startY);
 
-            final endX = (lampCenter.dx / screenSize.width) * 2 - 1;
-            final endY = (lampCenter.dy / screenSize.height) * 2 - 1;
-            final endAlign = Alignment(endX, endY);
+              final endX = (lampCenter.dx / screenSize.width) * 2 - 1;
+              final endY = (lampCenter.dy / screenSize.height) * 2 - 1;
+              final endAlign = Alignment(endX, endY);
 
-            showAvuruduTeacherGuide(
-              context,
-              action: AvuruduGuideAction.drag,
-              start: startAlign,
-              end: endAlign,
-              targets: [startAlign, endAlign],
-            );
-          } else {
-            // Keep a reasonable fallback align if render boxes aren't laid out yet
-            const fallbackStart = Alignment(0.0, 0.72);
-            const fallbackEnd = Alignment(-0.62, 0.15);
-            showAvuruduTeacherGuide(
-              context,
-              action: AvuruduGuideAction.drag,
-              start: fallbackStart,
-              end: fallbackEnd,
-              targets: const [fallbackStart, fallbackEnd],
-            );
-          }
+              showAvuruduTeacherGuide(
+                context,
+                action: AvuruduGuideAction.drag,
+                start: startAlign,
+                end: endAlign,
+                targets: [startAlign, endAlign],
+              );
+            } else {
+              // Keep a reasonable fallback align if render boxes aren't laid out yet
+              const fallbackStart = Alignment(0.0, 0.72);
+              const fallbackEnd = Alignment(-0.62, 0.15);
+              showAvuruduTeacherGuide(
+                context,
+                action: AvuruduGuideAction.drag,
+                start: fallbackStart,
+                end: fallbackEnd,
+                targets: const [fallbackStart, fallbackEnd],
+              );
+            }
+          });
         });
       });
     } else {

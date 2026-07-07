@@ -308,7 +308,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       _cleanedItems.add(id);
     });
     if (_cleanedItems.length == _dustItems.length) {
-      Future.delayed(const Duration(milliseconds: 700)).then((_) {
+      Future.delayed(const Duration(milliseconds: 2500)).then((_) {
         if (mounted && _stage == 1) {
           _audioPlayer.stop();
           setState(() {
