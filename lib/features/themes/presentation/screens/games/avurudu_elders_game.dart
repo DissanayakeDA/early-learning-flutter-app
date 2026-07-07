@@ -240,12 +240,14 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     });
 
     _successCtrl.forward(from: 0);
-    _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
-    _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+    
+    // Slight pause to show the colored leaf, then transition and play audio
+    Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted && _currentStep == 1) {
         setState(() {
           _currentStep = 2;
         });
+        _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
         _triggerGuideHandForCurrentStep();
       }
     });
