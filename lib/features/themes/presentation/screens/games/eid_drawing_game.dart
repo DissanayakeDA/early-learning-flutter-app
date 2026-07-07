@@ -103,27 +103,22 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
   void _showNextGuide() {
     if (_targetColors['top'] == Colors.white) {
-      _showGuide(const Alignment(0.0, -0.05));
+      _showGuide(const Alignment(-0.25, 0.68), const Alignment(0.0, -0.05));
     } else if (_targetColors['middle'] == Colors.white) {
-      _showGuide(const Alignment(0.0, 0.18));
+      _showGuide(const Alignment(0.0, 0.68), const Alignment(0.0, 0.18));
     } else if (_targetColors['bottom'] == Colors.white) {
-      _showGuide(const Alignment(0.0, 0.40));
+      _showGuide(const Alignment(0.25, 0.68), const Alignment(0.0, 0.40));
     }
   }
 
-  void _showGuide(Alignment endAlignment) {
+  void _showGuide(Alignment startAlignment, Alignment endAlignment) {
     showAvuruduTeacherGuide(
       context,
       action: AvuruduGuideAction.drag,
-      start: const Alignment(-0.48, 0.68),
+      start: startAlignment,
       end: endAlignment,
       duration: const Duration(milliseconds: 3200),
-      targets: const [
-        Alignment(-0.48, 0.68),
-        Alignment(0.0, -0.05),
-        Alignment(0.0, 0.18),
-        Alignment(0.0, 0.40),
-      ],
+      targets: const [],
     );
   }
 
