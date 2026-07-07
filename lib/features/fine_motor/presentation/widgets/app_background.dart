@@ -13,8 +13,8 @@ class AppBackground extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image(image: AppAssets.image(
-          Assets.uiBackground),
+        Image(
+          image: AppAssets.image(Assets.uiBackground),
           fit: BoxFit.cover,
         ),
         child,

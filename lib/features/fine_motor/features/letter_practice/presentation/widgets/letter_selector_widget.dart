@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../../core/localization/app_localizer.dart';
+import '../../../../presentation/widgets/blinking_button.dart';
 
 import '../../data/models/sinhala_letter_model.dart';
 
@@ -67,78 +68,77 @@ class _LetterCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedScale(
-      scale: selected ? 1.0 : 0.94,
-      duration: const Duration(milliseconds: 180),
-      curve: Curves.easeOutBack,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 220),
-        width: 90,
-        decoration: BoxDecoration(
-          color: selected ? selectedColor : Colors.white,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(
-            color: selected
-                ? selectedColor
-                : const Color(0xFFEADFCB),
-            width: 1.4,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: selected
-                  ? selectedColor.withValues(alpha: 0.30)
-                  : Colors.black.withValues(alpha: 0.07),
-              blurRadius: selected ? 20 : 14,
-              offset: const Offset(0, 10),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          child: InkWell(
+    return BlinkingButton(
+      child: AnimatedScale(
+        scale: selected ? 1.0 : 0.94,
+        duration: const Duration(milliseconds: 180),
+        curve: Curves.easeOutBack,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 220),
+          width: 90,
+          decoration: BoxDecoration(
+            color: selected ? selectedColor : Colors.white,
             borderRadius: BorderRadius.circular(28),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: selected
-                          ? Colors.white.withValues(alpha: 0.18)
-                          : const Color(0xFFFFF7EA),
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Text(
-                      letter.char,
-                      style: TextStyle(
-                        fontSize: 34,
-                        height: 1,
-                        fontWeight: FontWeight.w900,
-                        color:
-                            selected ? Colors.white : const Color(0xFF111827),
+            border: Border.all(
+              color: selected ? selectedColor : const Color(0xFFEADFCB),
+              width: 1.4,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: selected
+                    ? selectedColor.withValues(alpha: 0.30)
+                    : Colors.black.withValues(alpha: 0.07),
+                blurRadius: selected ? 20 : 14,
+                offset: const Offset(0, 10),
+              ),
+            ],
+          ),
+          child: Material(
+            color: Colors.transparent,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(28),
+              onTap: onTap,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Container(
+                      width: 48,
+                      height: 48,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? Colors.white.withValues(alpha: 0.18)
+                            : const Color(0xFFFFF7EA),
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: Text(
+                        letter.char,
+                        style: TextStyle(
+                          fontSize: 34,
+                          height: 1,
+                          fontWeight: FontWeight.w900,
+                          color: selected ? Colors.white : const Color(0xFF111827),
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  Text(
-                    letter.displayName.l10n,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w900,
-                      color: selected
-                          ? Colors.white.withValues(alpha: 0.95)
-                          : const Color(0xFF64748B),
+                    const SizedBox(height: 8),
+                    Text(
+                      letter.displayName.l10n,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w900,
+                        color: selected
+                            ? Colors.white.withValues(alpha: 0.95)
+                            : const Color(0xFF64748B),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -147,4 +147,3 @@ class _LetterCard extends StatelessWidget {
     );
   }
 }
-

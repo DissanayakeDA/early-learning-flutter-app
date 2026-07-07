@@ -22,7 +22,7 @@ class AppLocalizer {
   static String tr(String text, {AppLanguage? language}) {
     final lang = language ?? currentLanguage;
     return switch (lang) {
-      AppLanguage.sinhala => text,
+      AppLanguage.sinhala => _si[text] ?? text,
       AppLanguage.tamil => _ta[text] ?? text,
       AppLanguage.english => _en[text] ?? text,
     };
@@ -76,6 +76,10 @@ class AppLocalizer {
         AppLanguage.sinhala => 'මෙම වයස් මට්ටමට ක්‍රියාකාරකම් නැහැ.',
       };
 
+  static const Map<String, String> _si = {
+    'ඇණ පුවරුව': 'Peg පුවරුව',
+  };
+
   static const Map<String, String> _ta = {
     // App / onboarding / navigation
     'අත හුරු කරමු': 'கைகளை பழகுவோம்',
@@ -121,6 +125,7 @@ class AppLocalizer {
     'රටා මාවත': 'முறை பாதை',
     'පාට කරමු': 'நிறம் போடுவோம்',
     'ඇණ පුවරුව': 'குச்சி பலகை',
+    'Peg පුවරුව': 'குச்சி பலகை',
     'ප්‍රහේලිකා': 'புதிர்கள்',
     'කතුරෙන් කපමු': 'கத்தரியால் வெட்டுவோம்',
     'මගේ චිත්‍ර පොත': 'என் ஓவியப் புத்தகம்',
@@ -403,6 +408,7 @@ class AppLocalizer {
     'රටා මාවත': 'Pattern Path',
     'පාට කරමු': 'Colour and Control',
     'ඇණ පුවරුව': 'Peg Board',
+    'Peg පුවරුව': 'Peg Board',
     'ප්‍රහේලිකා': 'Puzzles',
     'කතුරෙන් කපමු': 'Cutting Readiness',
     'මගේ චිත්‍ර පොත': 'My Drawing Book',

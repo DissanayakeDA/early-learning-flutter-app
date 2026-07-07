@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
+import '../../../../core/assets/app_assets.dart';
 import '../../core/constants/app_strings_si.dart';
 import '../../core/localization/app_localizer.dart';
 import '../../core/theme/app_colors.dart';
-import '../../../../core/assets/app_assets.dart';
+import 'blinking_button.dart';
 
 /// A friendly modal that plays a short "how to play" demo clip before a
 /// child starts an activity.
@@ -30,7 +31,7 @@ class ActivityVideoPopup extends StatefulWidget {
   }) {
     return showDialog<void>(
       context: context,
-      barrierDismissible: true,
+      barrierDismissible: false,
       barrierColor: Colors.black54,
       builder: (_) => ActivityVideoPopup(videoAsset: videoAsset, titleSi: titleSi),
     );
@@ -44,17 +45,20 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
   VideoPlayerController? _controller;
   bool _ready = false;
   bool _failed = false;
+  bool _videoCompleted = false;
 
   @override
   void initState() {
     super.initState();
     final controller = AppAssets.videoController(widget.videoAsset);
     _controller = controller;
+    controller.addListener(_handleVideoTick);
     controller.initialize().then((_) {
       if (!mounted) return;
       setState(() => _ready = true);
       controller
-        ..setLooping(true)
+        ..setLooping(false)
+        ..seekTo(Duration.zero)
         ..play();
     }).catchError((_) {
       if (!mounted) return;
@@ -62,8 +66,26 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
     });
   }
 
+  void _handleVideoTick() {
+    final controller = _controller;
+    if (!_ready || controller == null || _videoCompleted) return;
+
+    final value = controller.value;
+    final duration = value.duration;
+    if (!value.isInitialized || duration == Duration.zero) return;
+
+    final isAtEnd = value.position >= duration - const Duration(milliseconds: 200);
+    if (isAtEnd) {
+      controller.pause();
+      if (mounted) {
+        setState(() => _videoCompleted = true);
+      }
+    }
+  }
+
   @override
   void dispose() {
+    _controller?.removeListener(_handleVideoTick);
     _controller?.dispose();
     super.dispose();
   }
@@ -83,10 +105,12 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
         ? controller.value.aspectRatio
         : 16 / 9;
 
-    return Dialog(
-      backgroundColor: Colors.transparent,
-      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-      child: Container(
+    return PopScope(
+      canPop: _videoCompleted,
+      child: Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+        child: Container(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
         decoration: BoxDecoration(
           color: AppColors.cream,
@@ -131,31 +155,42 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
               ),
             ),
             const SizedBox(height: 14),
-            Material(
-              color: AppColors.achieved,
-              borderRadius: BorderRadius.circular(24),
-              child: InkWell(
-                borderRadius: BorderRadius.circular(24),
-                onTap: () => Navigator.of(context).maybePop(),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        Str.letsStart.l10n,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
-                          fontWeight: FontWeight.w800,
-                        ),
+            Visibility(
+              visible: _videoCompleted,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: BlinkingButton(
+                child: Material(
+                  color: AppColors.achieved,
+                  borderRadius: BorderRadius.circular(24),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(24),
+                    onTap: _videoCompleted
+                        ? () => Navigator.of(context).maybePop()
+                        : null,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            Str.letsStart.l10n,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 18,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
               ),
             ),
           ],
+        ),
         ),
       ),
     );
