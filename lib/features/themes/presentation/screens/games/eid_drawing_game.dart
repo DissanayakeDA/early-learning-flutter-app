@@ -29,7 +29,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   late Animation<double> _successAnim;
 
   Color _selectedColor = Colors.yellow;
-  bool _showError = false;
+  String _wrongPartId = '';
 
   final List<Color> _colors = [
     Colors.red,
@@ -62,17 +62,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(-0.48, 0.68),
-        end: const Alignment(0.0, -0.05),
-        targets: const [
-          Alignment(-0.48, 0.68),
-          Alignment(0.0, -0.05),
-          Alignment(0.0, 0.18),
-        ],
-      );
+      _showNextGuide();
     });
     ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
 
@@ -111,6 +101,32 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
   String get _speechText => widget.activity.voicePrompt;
 
+  void _showNextGuide() {
+    if (_targetColors['top'] == Colors.white) {
+      _showGuide(const Alignment(0.0, -0.05));
+    } else if (_targetColors['middle'] == Colors.white) {
+      _showGuide(const Alignment(0.0, 0.18));
+    } else if (_targetColors['bottom'] == Colors.white) {
+      _showGuide(const Alignment(0.0, 0.40));
+    }
+  }
+
+  void _showGuide(Alignment endAlignment) {
+    showAvuruduTeacherGuide(
+      context,
+      action: AvuruduGuideAction.drag,
+      start: const Alignment(-0.48, 0.68),
+      end: endAlignment,
+      duration: const Duration(milliseconds: 3200),
+      targets: const [
+        Alignment(-0.48, 0.68),
+        Alignment(0.0, -0.05),
+        Alignment(0.0, 0.18),
+        Alignment(0.0, 0.40),
+      ],
+    );
+  }
+
   void _completeGame() {
     ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
     widget.activity.isCompleted = true;
@@ -121,7 +137,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   void _resetGame() {
     setState(() {
       _initColors();
-      _showError = false;
+      _wrongPartId = '';
     });
     ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
   }
@@ -133,18 +149,18 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     if (correctColor == color) {
       setState(() {
         _targetColors[part] = color;
-        _showError = false;
+        _wrongPartId = '';
       });
       _checkCompletion();
     } else {
       setState(() {
-        _showError = true;
+        _wrongPartId = part;
       });
       ThemeSounds.play('audio/themes/eid_drawing_wrong.mp3');
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) {
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted && _wrongPartId == part) {
           setState(() {
-            _showError = false;
+            _wrongPartId = '';
           });
         }
       });
@@ -162,6 +178,10 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       _completeGame();
     } else {
       ThemeSounds.play('audio/themes/eid_drawing_correct.mp3');
+      // Show guide for next part after a tiny delay
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted) _showNextGuide();
+      });
     }
   }
 
@@ -205,54 +225,63 @@ class _EidDrawingGameState extends State<EidDrawingGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (widget.activity.isCompleted) {
-                            ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
-                          } else {
-                            ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
-                          }
-                        },
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_showError ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!' : _speechText,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: _showError ? Colors.red.shade800 : const Color(0xFF1F3A60),
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFFFF8F0),
+                      borderRadius: BorderRadius.circular(20),
+                      border:
+                          Border.all(color: const Color(0xFFFFD166), width: 3),
+                      boxShadow: const [
+                        BoxShadow(
+                            color: Colors.black26,
+                            blurRadius: 8,
+                            offset: Offset(0, 4)),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () {
+                            if (widget.activity.isCompleted) {
+                              ThemeSounds.play(
+                                  'audio/themes/eid_drawing_completed.mp3');
+                            } else {
+                              ThemeSounds.play(
+                                  'audio/themes/eid_drawing_prompt.mp3');
+                            }
+                          },
+                          child: Image(
+                              image: AppAssets.image(
+                                  'assets/images/items_and_objects/fairy_guide.png'),
+                              height: 65,
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Text('🧚',
+                                  style: TextStyle(fontSize: 42))),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            _wrongPartId.isNotEmpty
+                                ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!'
+                                : _speechText,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                              color: _wrongPartId.isNotEmpty
+                                  ? Colors.red.shade800
+                                  : const Color(0xFF1F3A60),
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
               // --- Drawing Canvas Area (Interactive Cards) ---
               Expanded(
@@ -287,7 +316,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           ScaleTransition(
                             scale: _successAnim,
                             child: const Center(
-                              child: Text('🎉', style: TextStyle(fontSize: 120)),
+                              child:
+                                  Text('🎉', style: TextStyle(fontSize: 120)),
                             ),
                           ),
                           AutoNavigateOverlay(
@@ -348,20 +378,21 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                                     _selectedColor = color;
                                   });
                                 },
-                                child: _buildPaintBucketUI(color, isSelected: isSelected),
+                                child: _buildPaintBucketUI(color,
+                                    isSelected: isSelected),
                               ),
                             );
                           }).toList(),
                         ),
                       ),
                       const SizedBox(height: 12),
-
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           ElevatedButton.icon(
                             onPressed: _resetGame,
-                            icon: const Icon(Icons.delete_sweep_rounded, size: 20),
+                            icon: const Icon(Icons.delete_sweep_rounded,
+                                size: 20),
                             label: const Text('මකන්න',
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold, fontSize: 14)),
@@ -431,7 +462,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
     );
   }
 
-  Widget _buildPaintBucketUI(Color color, {bool isSelected = false, double scale = 1.0}) {
+  Widget _buildPaintBucketUI(Color color,
+      {bool isSelected = false, double scale = 1.0}) {
     return Transform.scale(
       scale: scale,
       child: AnimatedContainer(
@@ -468,7 +500,9 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                 key: ValueKey('checkmark_icon_${color.toARGB32()}'),
                 child: Icon(
                   Icons.check_rounded,
-                  color: color == Colors.white ? Colors.grey.shade700 : Colors.white,
+                  color: color == Colors.white
+                      ? Colors.grey.shade700
+                      : Colors.white,
                   size: 24,
                   shadows: const [
                     Shadow(
@@ -605,6 +639,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
         },
         builder: (context, candidateData, rejectedData) {
           final isHovering = candidateData.isNotEmpty;
+          final isWrong = _wrongPartId == part;
+
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
@@ -613,10 +649,27 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               decoration: BoxDecoration(
-                color: isHovering ? Colors.black.withValues(alpha: 0.08) : Colors.transparent,
+                color: isWrong
+                    ? Colors.red.withValues(alpha: 0.25)
+                    : isHovering
+                        ? Colors.black.withValues(alpha: 0.08)
+                        : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
-                border: isHovering
-                    ? Border.all(color: Colors.orange.withValues(alpha: 0.5), width: 2.0)
+                border: isWrong
+                    ? Border.all(color: Colors.red, width: 3.0)
+                    : isHovering
+                        ? Border.all(
+                            color: Colors.orange.withValues(alpha: 0.5),
+                            width: 2.0)
+                        : null,
+                boxShadow: isWrong
+                    ? [
+                        BoxShadow(
+                          color: Colors.red.withValues(alpha: 0.4),
+                          blurRadius: 12,
+                          spreadRadius: 2,
+                        )
+                      ]
                     : null,
               ),
             ),
@@ -663,7 +716,8 @@ class CartoonLanternPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // 1. Hanging Chain & Star Ornament at top
-    canvas.drawLine(Offset(width * 0.5, height * 0.04), Offset(width * 0.5, height * 0.16), goldStrokePaint);
+    canvas.drawLine(Offset(width * 0.5, height * 0.04),
+        Offset(width * 0.5, height * 0.16), goldStrokePaint);
     canvas.drawCircle(Offset(width * 0.5, height * 0.04), 4, goldPaint);
     canvas.drawCircle(Offset(width * 0.5, height * 0.08), 3, goldPaint);
     canvas.drawCircle(Offset(width * 0.5, height * 0.12), 3, goldPaint);
@@ -689,16 +743,20 @@ class CartoonLanternPainter extends CustomPainter {
     final topPaint = Paint()
       ..color = topColor
       ..style = PaintingStyle.fill;
-    
+
     final topPath = Path();
     topPath.moveTo(width * 0.35, height * 0.24); // Bottom left of cap
     topPath.lineTo(width * 0.65, height * 0.24); // Bottom right of cap
-    topPath.quadraticBezierTo(width * 0.65, height * 0.19, width * 0.56, height * 0.18);
-    topPath.quadraticBezierTo(width * 0.5, height * 0.15, width * 0.5, height * 0.14); // Peak
-    topPath.quadraticBezierTo(width * 0.5, height * 0.15, width * 0.44, height * 0.18);
-    topPath.quadraticBezierTo(width * 0.35, height * 0.19, width * 0.35, height * 0.24);
+    topPath.quadraticBezierTo(
+        width * 0.65, height * 0.19, width * 0.56, height * 0.18);
+    topPath.quadraticBezierTo(
+        width * 0.5, height * 0.15, width * 0.5, height * 0.14); // Peak
+    topPath.quadraticBezierTo(
+        width * 0.5, height * 0.15, width * 0.44, height * 0.18);
+    topPath.quadraticBezierTo(
+        width * 0.35, height * 0.19, width * 0.35, height * 0.24);
     topPath.close();
-    
+
     canvas.drawPath(topPath, topPaint);
     canvas.drawPath(topPath, borderPaint);
 
@@ -714,19 +772,25 @@ class CartoonLanternPainter extends CustomPainter {
     final middlePaint = Paint()
       ..color = middleColor
       ..style = PaintingStyle.fill;
-    
+
     final middlePath = Path();
     middlePath.moveTo(width * 0.37, height * 0.26); // Top-left of body
     middlePath.cubicTo(
-      width * 0.16, height * 0.38,
-      width * 0.16, height * 0.62,
-      width * 0.37, height * 0.74,
+      width * 0.16,
+      height * 0.38,
+      width * 0.16,
+      height * 0.62,
+      width * 0.37,
+      height * 0.74,
     );
     middlePath.lineTo(width * 0.63, height * 0.74); // Bottom-right of body
     middlePath.cubicTo(
-      width * 0.84, height * 0.62,
-      width * 0.84, height * 0.38,
-      width * 0.63, height * 0.26,
+      width * 0.84,
+      height * 0.62,
+      width * 0.84,
+      height * 0.38,
+      width * 0.63,
+      height * 0.26,
     );
     middlePath.close();
 
@@ -743,9 +807,12 @@ class CartoonLanternPainter extends CustomPainter {
     final leftPanePath = Path();
     leftPanePath.moveTo(width * 0.45, height * 0.26);
     leftPanePath.cubicTo(
-      width * 0.32, height * 0.38,
-      width * 0.32, height * 0.62,
-      width * 0.45, height * 0.74,
+      width * 0.32,
+      height * 0.38,
+      width * 0.32,
+      height * 0.62,
+      width * 0.45,
+      height * 0.74,
     );
     canvas.drawPath(leftPanePath, panePaint);
 
@@ -753,9 +820,12 @@ class CartoonLanternPainter extends CustomPainter {
     final rightPanePath = Path();
     rightPanePath.moveTo(width * 0.55, height * 0.26);
     rightPanePath.cubicTo(
-      width * 0.68, height * 0.38,
-      width * 0.68, height * 0.62,
-      width * 0.55, height * 0.74,
+      width * 0.68,
+      height * 0.38,
+      width * 0.68,
+      height * 0.62,
+      width * 0.55,
+      height * 0.74,
     );
     canvas.drawPath(rightPanePath, panePaint);
 
@@ -763,7 +833,7 @@ class CartoonLanternPainter extends CustomPainter {
     final starPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.4)
       ..style = PaintingStyle.fill;
-    
+
     void drawTinyStar(Offset center, double size) {
       final path = Path();
       for (int i = 0; i < 5; i++) {
@@ -788,14 +858,18 @@ class CartoonLanternPainter extends CustomPainter {
     final bottomPaint = Paint()
       ..color = bottomColor
       ..style = PaintingStyle.fill;
-    
+
     final bottomPath = Path();
     bottomPath.moveTo(width * 0.37, height * 0.74);
     bottomPath.lineTo(width * 0.63, height * 0.74);
-    bottomPath.quadraticBezierTo(width * 0.63, height * 0.79, width * 0.56, height * 0.8);
-    bottomPath.quadraticBezierTo(width * 0.5, height * 0.82, width * 0.5, height * 0.83); // Bottom peak
-    bottomPath.quadraticBezierTo(width * 0.5, height * 0.82, width * 0.44, height * 0.8);
-    bottomPath.quadraticBezierTo(width * 0.37, height * 0.79, width * 0.37, height * 0.74);
+    bottomPath.quadraticBezierTo(
+        width * 0.63, height * 0.79, width * 0.56, height * 0.8);
+    bottomPath.quadraticBezierTo(
+        width * 0.5, height * 0.82, width * 0.5, height * 0.83); // Bottom peak
+    bottomPath.quadraticBezierTo(
+        width * 0.5, height * 0.82, width * 0.44, height * 0.8);
+    bottomPath.quadraticBezierTo(
+        width * 0.37, height * 0.79, width * 0.37, height * 0.74);
     bottomPath.close();
 
     canvas.drawPath(bottomPath, bottomPaint);
@@ -836,17 +910,20 @@ class CartoonLanternPainter extends CustomPainter {
 
     final pCenter = Path()
       ..moveTo(width * 0.5, height * 0.90)
-      ..quadraticBezierTo(width * 0.5, height * 0.94, width * 0.5, height * 0.97);
+      ..quadraticBezierTo(
+          width * 0.5, height * 0.94, width * 0.5, height * 0.97);
     drawTasselStrand(pCenter);
 
     final pLeft = Path()
       ..moveTo(width * 0.49, height * 0.90)
-      ..quadraticBezierTo(width * 0.45, height * 0.93, width * 0.44, height * 0.95);
+      ..quadraticBezierTo(
+          width * 0.45, height * 0.93, width * 0.44, height * 0.95);
     drawTasselStrand(pLeft);
 
     final pRight = Path()
       ..moveTo(width * 0.51, height * 0.90)
-      ..quadraticBezierTo(width * 0.55, height * 0.93, width * 0.56, height * 0.95);
+      ..quadraticBezierTo(
+          width * 0.55, height * 0.93, width * 0.56, height * 0.95);
     drawTasselStrand(pRight);
 
     // Highlight sheen
@@ -855,12 +932,15 @@ class CartoonLanternPainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: 0.25)
         ..style = PaintingStyle.fill;
 
-      canvas.drawCircle(Offset(width * 0.42, height * 0.20), width * 0.015, highlightPaint);
+      canvas.drawCircle(
+          Offset(width * 0.42, height * 0.20), width * 0.015, highlightPaint);
 
       final highlightPath = Path();
       highlightPath.moveTo(width * 0.35, height * 0.32);
-      highlightPath.quadraticBezierTo(width * 0.28, height * 0.5, width * 0.35, height * 0.68);
-      highlightPath.quadraticBezierTo(width * 0.38, height * 0.5, width * 0.35, height * 0.32);
+      highlightPath.quadraticBezierTo(
+          width * 0.28, height * 0.5, width * 0.35, height * 0.68);
+      highlightPath.quadraticBezierTo(
+          width * 0.38, height * 0.5, width * 0.35, height * 0.32);
       canvas.drawPath(highlightPath, highlightPaint);
     }
   }
