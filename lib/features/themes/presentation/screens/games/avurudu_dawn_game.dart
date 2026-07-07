@@ -867,22 +867,8 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
             // Drop-here indicator
             if (isEmpty)
               Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(Icons.arrow_downward_rounded,
-                        size: 36, color: Colors.orange.shade400),
-                    const SizedBox(height: 4),
-                    Text(
-                      ThemeLocalizer.translate(
-                          'dawn_drag_here', 'ලිප ළඟට ඇදලා දාන්න'),
-                      style: TextStyle(
-                          fontSize: 10,
-                          color: Colors.orange.shade600,
-                          fontWeight: FontWeight.bold),
-                    ),
-                  ],
-                ),
+                child: Icon(Icons.arrow_downward_rounded,
+                    size: 36, color: Colors.orange.shade400),
               ),
 
             // Clay hearth - always visible
