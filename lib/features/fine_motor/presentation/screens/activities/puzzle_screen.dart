@@ -50,6 +50,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
   late final List<bool> _placed;
 
   static const double _boardBorderWidth = 5.0;
+  static const double _boardInnerPadding = 5.0;
 
   @override
   void initState() {
@@ -156,8 +157,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
             boardW = boardH * aspect;
           }
 
-          final innerBoardW = boardW - (_boardBorderWidth * 2);
-          final innerBoardH = boardH - (_boardBorderWidth * 2);
+          // The board Container insets its child by both the decoration
+          // border (auto) and the explicit inner Padding below, so the slot
+          // grid must subtract both to avoid overflowing the board.
+          const boardInset = (_boardBorderWidth + _boardInnerPadding) * 2;
+          final innerBoardW = boardW - boardInset;
+          final innerBoardH = boardH - boardInset;
 
           final pieceW = innerBoardW / _cols;
           final pieceH = innerBoardH / _rows;
@@ -254,7 +259,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(_boardBorderWidth),
+        padding: const EdgeInsets.all(_boardInnerPadding),
         child: Stack(
           fit: StackFit.expand,
           children: [
