@@ -55,7 +55,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       if (!mounted) return;
       // Auto-color the Top part as a tutorial instead of just guiding it right away
       Future.delayed(const Duration(milliseconds: 1500), () {
-        if (!mounted || _isGameCompleted) return;
+        if (!mounted || widget.activity.isCompleted) return;
         _onColorDropped('top', _referenceColors['top']!);
       });
     });
