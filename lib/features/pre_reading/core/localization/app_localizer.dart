@@ -1,5 +1,5 @@
-import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/enums.dart';
+import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
+import 'package:sinhala_pre_reading_app/domain/entities/enums.dart';
 
 class L {
   L._();
@@ -15,10 +15,7 @@ class L {
   }
 
   static String v(String text) {
-    if (isTamil) {
-      final englishKey = _siInverse[text] ?? text;
-      return _ta[englishKey] ?? _ta[text] ?? text;
-    }
+    if (isTamil) return _ta[text] ?? text;
     if (isEnglish) return _en[text] ?? _siInverse[text] ?? text;
     return _si[text] ?? text;
   }

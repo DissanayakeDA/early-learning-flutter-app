@@ -1,1 +1,1 @@
-export 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+export 'package:sinhala_pre_reading_app/core/constants/assets.dart';

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/data/datasources/app_content.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/core/audio/audio_service.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
+import 'package:sinhala_pre_reading_app/data/datasources/app_content.dart';
+import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
+import 'package:sinhala_pre_reading_app/core/audio/audio_service.dart';
+import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
+import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
+import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
 
 class TeacherDashboardScreen extends StatefulWidget {
   const TeacherDashboardScreen({super.key});
@@ -48,7 +48,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     ));
     noteController.clear();
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('ගුරු සටහන සුරැකිණි', 'ஆசிரியர் குறிப்பு சேமிக்கப்பட்டது', 'Teacher note saved'))));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L.pick('Teacher note saved', 'ஆசிரியர் குறிப்பு சேமிக்கப்பட்டது'))));
       setState(() {});
     }
   }
@@ -59,20 +59,20 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
     final skillAreas = AppContent.modules.expand((m) => m.activities.map((a) => a.skillArea)).toSet().toList()..sort();
     final voiceEvents = service.events.where((e) => e.activityId.contains('tell') || e.outcome.contains('voice_recording')).toList().reversed.take(6).toList();
     return GradientScaffold(
-      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, title: Text(L.pick('ගුරු උපකරණ පුවරුව', 'ஆசிரியர் அறிக்கை', 'Teacher Dashboard'), style: const TextStyle(fontWeight: FontWeight.w900))),
+      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0, title: Text(L.pick('Teacher Dashboard', 'ஆசிரியர் அறிக்கை'), style: const TextStyle(fontWeight: FontWeight.w900))),
       child: AnimatedBuilder(
         animation: service,
         builder: (context, _) => ListView(
           padding: const EdgeInsets.all(16),
           children: [
             MascotHeader(
-              title: L.pick('${service.childName} - ප්‍රගති සාක්ෂි', '${service.childName} - முன்னேற்ற பதிவு', '${service.childName} - Progress Evidence'),
-              subtitle: L.pick('ක්‍රීඩාව තුළ සැඟවුණු ප්‍රගති තත්ත්වයන්', 'விளையாட்டின் மூலம் முன்னேற்ற நிலை பதிவாகும்', 'Emerging, Developing, Achieved, Extending status hidden inside play'),
+              title: L.pick('${service.childName} - Progress Evidence', '${service.childName} - முன்னேற்ற பதிவு'),
+              subtitle: L.pick('Emerging, Developing, Achieved, Extending status hidden inside play', 'விளையாட்டின் மூலம் முன்னேற்ற நிலை பதிவாகும்'),
             ),
             Row(children: [
-              Expanded(child: _StatCard(label: L.pick('සාක්ෂි', 'பதிவுகள்', 'Evidence'), value: '${service.events.length}', icon: Icons.analytics_rounded, color: Colors.blue)),
+              Expanded(child: _StatCard(label: L.pick('Evidence', 'பதிவுகள்'), value: '${service.events.length}', icon: Icons.analytics_rounded, color: Colors.blue)),
               const SizedBox(width: 12),
-              Expanded(child: _StatCard(label: L.pick('නිවැරදි', 'சரி', 'Correct'), value: '${service.events.where((e) => e.correct).length}', icon: Icons.check_circle_rounded, color: Colors.green)),
+              Expanded(child: _StatCard(label: L.pick('Correct', 'சரி'), value: '${service.events.where((e) => e.correct).length}', icon: Icons.check_circle_rounded, color: Colors.green)),
             ]),
             const SizedBox(height: 16),
             _TeacherActionPanel(
@@ -84,7 +84,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
               onSave: _saveObservation,
             ),
             const SizedBox(height: 16),
-            Text(L.pick('ක්ශේත්‍ර ප්‍රගතිය', 'திறன் பதிவுகள்', 'Skill Evidence'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+            Text(L.pick('Skill Evidence', 'திறன் பதிவுகள்'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             const SizedBox(height: 8),
             ...skillAreas.map((skill) {
               final status = service.statusForSkill(skill);
@@ -104,9 +104,9 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
               );
             }),
             const SizedBox(height: 18),
-            Text(L.pick('දරුවාගේ හඬ / Portfolio සාක්ෂි', 'குழந்தை குரல் / Portfolio பதிவு', 'Child Voice / Portfolio Evidence'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+            Text(L.pick('Child Voice / Portfolio Evidence', 'குழந்தை குரல் / Portfolio பதிவு'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             if (voiceEvents.isEmpty)
-              Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(L.pick('තවම කතා හඬ පටිගත කිරීම් කිසිවක් නැත.', 'இன்னும் கதை குரல் பதிவு இல்லை.', 'No story narration recorded yet.'), style: const TextStyle(fontWeight: FontWeight.w700))))
+              Card(child: Padding(padding: const EdgeInsets.all(16), child: Text(L.pick('No story narration recorded yet.', 'இன்னும் கதை குரல் பதிவு இல்லை.'), style: const TextStyle(fontWeight: FontWeight.w700))))
             else
               ...voiceEvents.map((e) => ListTile(
                     leading: IconButton(
@@ -118,7 +118,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                     isThreeLine: true,
                   )),
             const SizedBox(height: 18),
-            Text(L.pick('මෑත සාක්ෂි', 'சமீபத்திய பதிவுகள்', 'Recent Evidence'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+            Text(L.pick('Recent Evidence', 'சமீபத்திய பதிவுகள்'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
             ...service.events.reversed.take(12).map((e) => ListTile(
                   leading: Icon(e.correct ? Icons.star_rounded : Icons.refresh_rounded, color: e.correct ? Colors.orange : Colors.blueGrey),
                   title: Text(e.outcome, style: const TextStyle(fontWeight: FontWeight.w800)),
@@ -126,7 +126,7 @@ class _TeacherDashboardScreenState extends State<TeacherDashboardScreen> {
                   isThreeLine: true,
                 )),
             const SizedBox(height: 12),
-            OutlinedButton.icon(onPressed: service.clear, icon: const Icon(Icons.delete_sweep_rounded), label: Text(L.pick('සාක්ෂි මකන්න', 'பதிவுகளை நீக்கு', 'Clear Evidence'))),
+            OutlinedButton.icon(onPressed: service.clear, icon: const Icon(Icons.delete_sweep_rounded), label: Text(L.pick('Clear Evidence', 'பதிவுகளை நீக்கு'))),
           ],
         ),
       ),
@@ -166,18 +166,18 @@ class _TeacherActionPanel extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(L.pick('ගුරු සැලසුම් ක්‍රියාකාරකම්', 'ஆசிரியர் திட்டமிடல்', 'Teacher Planning Actions'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+          Text(L.pick('Teacher Planning Actions', 'ஆசிரியர் திட்டமிடல்'), style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
           const SizedBox(height: 10),
           DropdownButtonFormField<LearningModule>(
             value: selectedModule,
-            decoration: InputDecoration(labelText: L.pick('සතිපතා ශබ්ද / ක්‍රියාකාරකම් සමූහය', 'வார ஒலி / செயல்பாட்டு குழு', 'Weekly sound / function group')),
+            decoration: InputDecoration(labelText: L.pick('Weekly sound / function group', 'வார ஒலி / செயல்பாட்டு குழு')),
             items: AppContent.modules.map((m) => DropdownMenuItem(value: m, child: Text('${m.number}. ${L.v(m.titleSi)}'))).toList(),
             onChanged: (m) { if (m != null) onModuleChanged(m); },
           ),
           const SizedBox(height: 10),
           DropdownButtonFormField<LetterItem>(
             value: selectedLetter,
-            decoration: InputDecoration(labelText: L.pick('සතිපතා තෝරාගත් සිංහල අකුර', 'வாரத் தேர்ந்தெடுத்த எழுத்து', 'Weekly selected Sinhala letter')),
+            decoration: InputDecoration(labelText: L.pick('Weekly selected Sinhala letter', 'வாரத் தேர்ந்தெடுத்த எழுத்து')),
             items: AppContent.letters.map((l) => DropdownMenuItem(value: l, child: Text('${l.letter} - ${L.v(l.pictureWordSi)}'))).toList(),
             onChanged: (l) { if (l != null) onLetterChanged(l); },
           ),
@@ -187,13 +187,13 @@ class _TeacherActionPanel extends StatelessWidget {
             minLines: 2,
             maxLines: 4,
             decoration: InputDecoration(
-              labelText: L.pick('නිරීක්ෂණ සටහන', 'கவனிப்பு குறிப்பு', 'Observation note'),
-              hintText: L.pick('උදා: උපකාර ඇතිව අ සහ ම හඳුනයි', 'உதா: உதவியுடன் எழுத்தை அடையாளம் காண்கிறார்', 'Example: recognises අ and ම with support'),
+              labelText: L.pick('Observation note', 'கவனிப்பு குறிப்பு'),
+              hintText: L.pick('Example: recognises අ and ම with support', 'உதா: உதவியுடன் எழுத்தை அடையாளம் காண்கிறார்'),
               border: const OutlineInputBorder(),
             ),
           ),
           const SizedBox(height: 12),
-          Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: onSave, icon: const Icon(Icons.save_rounded), label: Text(L.pick('ගුරු සටහන සුරකින්න', 'குறிப்பை சேமி', 'Save teacher note')))),
+          Align(alignment: Alignment.centerRight, child: FilledButton.icon(onPressed: onSave, icon: const Icon(Icons.save_rounded), label: Text(L.pick('Save teacher note', 'குறிப்பை சேமி')))),
         ]),
       ),
     );

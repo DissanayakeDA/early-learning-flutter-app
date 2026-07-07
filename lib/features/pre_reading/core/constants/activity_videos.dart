@@ -1,4 +1,4 @@
-import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
+import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
 
 class ActivityVideos {
   ActivityVideos._();
@@ -10,19 +10,19 @@ class ActivityVideos {
     'sound_home': 'assets/videos/popups/sinhala/sound_home_sinhala.mp4',
     'sound_replay': 'assets/videos/popups/sinhala/sound_replay_sinhala.mp4',
     'sp_tap_picture': 'assets/videos/popups/sinhala/sp_tap_picture_sinhala.mp4',
-    'sp_bubble': 'assets/videos/popups/sinhala/sp_bubble_sinhala.mp4',
-    'sp_two_choice': 'assets/videos/popups/sinhala/sp_two_choice_sinhala.mp4',
+    'sp_bubble': 'assets/videos/popups/sinhala/sp_tap_picture_sinhala.mp4',
+    'sp_two_choice': 'assets/videos/popups/sinhala/sp_tap_picture_sinhala.mp4',
     'sp_four_choice': 'assets/videos/popups/sinhala/sp_four_choice_sinhala.mp4',
     'sp_hidden_sound': 'assets/videos/popups/sinhala/sp_hidden_sound_sinhala.mp4',
-    'rh_clap_tap': 'assets/videos/popups/sinhala/rh_clap_tap_sinhala.mp4',
-    'rh_drum': 'assets/videos/popups/sinhala/rh_drum_sinhala.mp4',
-    'rh_slow_fast': 'assets/videos/popups/sinhala/rh_slow_fast_sinhala.mp4',
+    'rh_clap_tap': 'assets/videos/popups/sinhala/rh_rhyme_sinhala.mp4',
+    'rh_drum': 'assets/videos/popups/sinhala/rh_rhyme_sinhala.mp4',
+    'rh_slow_fast': 'assets/videos/popups/sinhala/rh_rhyme_sinhala.mp4',
     'rh_rhyme': 'assets/videos/popups/sinhala/rh_rhyme_sinhala.mp4',
-    'rh_animal': 'assets/videos/popups/sinhala/rh_animal_sinhala.mp4',
-    'sd_same': 'assets/videos/popups/sinhala/sd_same_sinhala.mp4',
-    'sd_diff': 'assets/videos/popups/sinhala/sd_dif_sinhala.mp4',
-    'sd_dif': 'assets/videos/popups/sinhala/sd_dif_sinhala.mp4',
-    'sd_loud_soft': 'assets/videos/popups/sinhala/sd_loud_soft_sinhala.mp4',
+    'rh_animal': 'assets/videos/popups/sinhala/rh_rhyme_sinhala.mp4',
+    'sd_same': 'assets/videos/popups/sinhala/sd_replay_sinhala.mp4',
+    'sd_diff': 'assets/videos/popups/sinhala/sd_replay_sinhala.mp4',
+    'sd_dif': 'assets/videos/popups/sinhala/sd_replay_sinhala.mp4',
+    'sd_loud_soft': 'assets/videos/popups/sinhala/sd_replay_sinhala.mp4',
     'sd_replay': 'assets/videos/popups/sinhala/sd_replay_sinhala.mp4',
     'sd_memory': 'assets/videos/popups/sinhala/sd_memory_sinhala.mp4',
     'ps_beginning': 'assets/videos/popups/sinhala/ps_beginning_sinhala.mp4',

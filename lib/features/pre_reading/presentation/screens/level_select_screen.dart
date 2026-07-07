@@ -1,11 +1,11 @@
 // import 'package:flutter/material.dart';
-// import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
-// import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
-// import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
-// import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
-// import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
-// import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/home_meadow_screen.dart';
-// import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/language_selection_screen.dart';
+// import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
+// import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
+// import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
+// import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
+// import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
+// import 'package:sinhala_pre_reading_app/presentation/screens/home_meadow_screen.dart';
+// import 'package:sinhala_pre_reading_app/presentation/screens/language_selection_screen.dart';
 
 // class LevelSelectScreen extends StatefulWidget {
 //   const LevelSelectScreen({super.key});
@@ -15,16 +15,14 @@
 // }
 
 // class _LevelSelectScreenState extends State<LevelSelectScreen> {
-//   AgeLevel _selected = AgeLevel.nursery;
-
-//   Future<void> _start() async {
-//     await EvidenceService.instance.setChild('', _selected);
+//   Future<void> _openLevel(AgeLevel level) async {
+//     await EvidenceService.instance.setChild('', level);
 
 //     if (!mounted) return;
 
 //     Navigator.of(context).pushReplacement(
 //       MaterialPageRoute(
-//         builder: (_) => HomeMeadowScreen(level: _selected),
+//         builder: (_) => HomeMeadowScreen(level: level),
 //       ),
 //     );
 //   }
@@ -43,6 +41,8 @@
 
 //   @override
 //   Widget build(BuildContext context) {
+//     final lockedLevel = EvidenceService.instance.selectedLevel;
+
 //     return GradientScaffold(
 //       backgroundAsset: ImgAssets.uiMeadowOpen,
 //       darkScrim: .10,
@@ -60,62 +60,22 @@
 //                 subtitle: '',
 //                 asset: ImgAssets.uiPandaWave,
 //               ),
-
 //               const SizedBox(height: 18),
-
 //               _LevelCard(
 //                 level: AgeLevel.nursery,
 //                 image: ImgAssets.uiRabbit,
-//                 selected: _selected == AgeLevel.nursery,
-//                 onTap: () {
-//                   setState(() {
-//                     _selected = AgeLevel.nursery;
-//                   });
-//                 },
+//                 enabled: lockedLevel == null || lockedLevel == AgeLevel.nursery,
+//                 onTap: () => _openLevel(AgeLevel.nursery),
 //               ),
-
 //               const SizedBox(height: 14),
-
 //               _LevelCard(
 //                 level: AgeLevel.schoolReadiness,
 //                 image: ImgAssets.uiElephant,
-//                 selected: _selected == AgeLevel.schoolReadiness,
-//                 onTap: () {
-//                   setState(() {
-//                     _selected = AgeLevel.schoolReadiness;
-//                   });
-//                 },
-//               ),
-
-//               const SizedBox(height: 22),
-
-//               GestureDetector(
-//                 onTap: _start,
-//                 child: Container(
-//                   height: 58,
-//                   decoration: BoxDecoration(
-//                     color: AppColors.berry,
-//                     borderRadius: BorderRadius.circular(30),
-//                     boxShadow: [
-//                       BoxShadow(
-//                         color: AppColors.berry.withOpacity(.28),
-//                         blurRadius: 14,
-//                         offset: const Offset(0, 7),
-//                       ),
-//                     ],
-//                   ),
-//                   child: const Center(
-//                     child: Icon(
-//                       Icons.play_arrow_rounded,
-//                       color: Colors.white,
-//                       size: 36,
-//                     ),
-//                   ),
-//                 ),
+//                 enabled: lockedLevel == null || lockedLevel == AgeLevel.schoolReadiness,
+//                 onTap: () => _openLevel(AgeLevel.schoolReadiness),
 //               ),
 //             ],
 //           ),
-
 //           Positioned(
 //             top: 6,
 //             left: 10,
@@ -137,89 +97,78 @@
 //   const _LevelCard({
 //     required this.level,
 //     required this.image,
-//     required this.selected,
 //     required this.onTap,
+//     this.enabled = true,
 //   });
 
 //   final AgeLevel level;
 //   final String image;
-//   final bool selected;
 //   final VoidCallback onTap;
+//   final bool enabled;
+
+//   String _levelTitle() {
+//     if (level == AgeLevel.nursery) {
+//       return L.pick('මට්ටම 01', 'நிலை 01', 'Level 01');
+//     }
+//     return L.pick('මට්ටම 02', 'நிலை 02', 'Level 02');
+//   }
 
 //   @override
 //   Widget build(BuildContext context) {
-//     final color = level == AgeLevel.nursery
-//         ? AppColors.mint
-//         : AppColors.grape;
+//     final color = level == AgeLevel.nursery ? AppColors.mint : AppColors.grape;
 
 //     return GestureDetector(
-//       onTap: onTap,
-//       child: AnimatedContainer(
+//       onTap: enabled ? onTap : null,
+//       child: AnimatedOpacity(
+//         opacity: enabled ? 1.0 : .42,
+//         duration: const Duration(milliseconds: 200),
+//         child: AnimatedContainer(
 //         duration: const Duration(milliseconds: 220),
-//         padding: const EdgeInsets.all(14),
+//         padding: const EdgeInsets.all(16),
 //         decoration: BoxDecoration(
 //           color: Colors.white.withOpacity(.94),
-//           borderRadius: BorderRadius.circular(30),
-//           border: Border.all(
-//             color: selected ? color : Colors.white,
-//             width: selected ? 5 : 3,
-//           ),
+//           borderRadius: BorderRadius.circular(34),
+//           border: Border.all(color: color, width: 4),
 //           boxShadow: [
 //             BoxShadow(
-//               color: color.withOpacity(.25),
-//               blurRadius: 15,
-//               offset: const Offset(0, 7),
+//               color: color.withOpacity(.28),
+//               blurRadius: 18,
+//               offset: const Offset(0, 8),
 //             ),
 //           ],
 //         ),
 //         child: Row(
 //           children: [
-//             Image.asset(
-//               image,
-//               width: 92,
-//               height: 92,
-//               fit: BoxFit.contain,
-//             ),
-
-//             const SizedBox(width: 14),
-
+//             Image.asset(image, width: 104, height: 104, fit: BoxFit.contain),
+//             const SizedBox(width: 16),
 //             Expanded(
 //               child: Text(
-//                 level.title(L.language),
+//                 _levelTitle(),
 //                 maxLines: 1,
 //                 overflow: TextOverflow.ellipsis,
-//                 style: TextStyle(
-//                   fontSize: 21,
-//                   fontWeight: FontWeight.w900,
-//                   color: color,
-//                 ),
+//                 style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: color),
 //               ),
 //             ),
-
 //             const SizedBox(width: 8),
-
-//             if (selected)
-//               Icon(
-//                 Icons.check_circle_rounded,
-//                 color: color,
-//                 size: 36,
-//               ),
+//             Icon(enabled ? Icons.touch_app_rounded : Icons.lock_rounded, color: color, size: 40),
 //           ],
 //         ),
+//       ),
 //       ),
 //     );
 //   }
 // }
 
 
+
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/home_meadow_screen.dart';
-import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
+import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
+import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
+import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
+import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
+import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
+import 'package:sinhala_pre_reading_app/presentation/screens/home_meadow_screen.dart';
+import 'package:sinhala_pre_reading_app/presentation/screens/language_selection_screen.dart';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -229,22 +178,28 @@ class LevelSelectScreen extends StatefulWidget {
 }
 
 class _LevelSelectScreenState extends State<LevelSelectScreen> {
-  AgeLevel _selected = AgeLevel.nursery;
-
-  Future<void> _start() async {
-    await EvidenceService.instance.setChild('', _selected);
+  Future<void> _openLevel(AgeLevel level) async {
+    await EvidenceService.instance.setChild('', level);
 
     if (!mounted) return;
 
     Navigator.of(context).pushReplacement(
       MaterialPageRoute(
-        builder: (_) => HomeMeadowScreen(level: _selected),
+        builder: (_) => HomeMeadowScreen(level: level),
       ),
     );
   }
 
   Future<void> _backToLanguage() async {
-    Navigator.of(context).pop();
+    await EvidenceService.instance.resetOnboarding();
+
+    if (!mounted) return;
+
+    Navigator.of(context).pushReplacement(
+      MaterialPageRoute(
+        builder: (_) => const LanguageSelectionScreen(),
+      ),
+    );
   }
 
   @override
@@ -266,62 +221,22 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
                 subtitle: '',
                 asset: ImgAssets.uiPandaWave,
               ),
-
               const SizedBox(height: 18),
-
               _LevelCard(
                 level: AgeLevel.nursery,
                 image: ImgAssets.uiRabbit,
-                selected: _selected == AgeLevel.nursery,
-                onTap: () {
-                  setState(() {
-                    _selected = AgeLevel.nursery;
-                  });
-                },
+                enabled: true,
+                onTap: () => _openLevel(AgeLevel.nursery),
               ),
-
               const SizedBox(height: 14),
-
               _LevelCard(
                 level: AgeLevel.schoolReadiness,
                 image: ImgAssets.uiElephant,
-                selected: _selected == AgeLevel.schoolReadiness,
-                onTap: () {
-                  setState(() {
-                    _selected = AgeLevel.schoolReadiness;
-                  });
-                },
-              ),
-
-              const SizedBox(height: 22),
-
-              GestureDetector(
-                onTap: _start,
-                child: Container(
-                  height: 58,
-                  decoration: BoxDecoration(
-                    color: AppColors.berry,
-                    borderRadius: BorderRadius.circular(30),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.berry.withOpacity(.28),
-                        blurRadius: 14,
-                        offset: const Offset(0, 7),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.play_arrow_rounded,
-                      color: Colors.white,
-                      size: 36,
-                    ),
-                  ),
-                ),
+                enabled: true,
+                onTap: () => _openLevel(AgeLevel.schoolReadiness),
               ),
             ],
           ),
-
           Positioned(
             top: 6,
             left: 10,
@@ -343,92 +258,67 @@ class _LevelCard extends StatelessWidget {
   const _LevelCard({
     required this.level,
     required this.image,
-    required this.selected,
     required this.onTap,
+    this.enabled = true,
   });
 
   final AgeLevel level;
   final String image;
-  final bool selected;
   final VoidCallback onTap;
+  final bool enabled;
 
   String _levelTitle() {
     if (level == AgeLevel.nursery) {
-      return L.pick(
-        'මට්ටම 01',
-        'நிலை 01',
-        'Level 01',
-      );
+      return L.pick('මට්ටම 01', 'நிலை 01', 'Level 01');
     }
-
-    return L.pick(
-      'මට්ටම 02',
-      'நிலை 02',
-      'Level 02',
-    );
+    return L.pick('මට්ටම 02', 'நிலை 02', 'Level 02');
   }
 
   @override
   Widget build(BuildContext context) {
-    final color = level == AgeLevel.nursery
-        ? AppColors.mint
-        : AppColors.grape;
+    final color = level == AgeLevel.nursery ? AppColors.mint : AppColors.grape;
 
     return GestureDetector(
-      onTap: onTap,
-      child: AnimatedContainer(
+      onTap: enabled ? onTap : null,
+      child: AnimatedOpacity(
+        opacity: enabled ? 1.0 : .42,
+        duration: const Duration(milliseconds: 200),
+        child: AnimatedContainer(
         duration: const Duration(milliseconds: 220),
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Colors.white.withOpacity(.94),
-          borderRadius: BorderRadius.circular(30),
-          border: Border.all(
-            color: selected ? color : Colors.white,
-            width: selected ? 5 : 3,
-          ),
+          borderRadius: BorderRadius.circular(34),
+          border: Border.all(color: color, width: 4),
           boxShadow: [
             BoxShadow(
-              color: color.withOpacity(.25),
-              blurRadius: 15,
-              offset: const Offset(0, 7),
+              color: color.withOpacity(.28),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
             ),
           ],
         ),
         child: Row(
           children: [
-            Image(
-              image: AppAssets.image(image),
-              width: 92,
-              height: 92,
-              fit: BoxFit.contain,
-            ),
-
-            const SizedBox(width: 14),
-
+            Image.asset(image, width: 104, height: 104, fit: BoxFit.contain),
+            const SizedBox(width: 16),
             Expanded(
               child: Text(
                 _levelTitle(),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.w900,
-                  color: color,
-                ),
+                style: TextStyle(fontSize: 23, fontWeight: FontWeight.w900, color: color),
               ),
             ),
-
             const SizedBox(width: 8),
-
-            if (selected)
-              Icon(
-                Icons.check_circle_rounded,
-                color: color,
-                size: 36,
-              ),
+            Icon(enabled ? Icons.touch_app_rounded : Icons.lock_rounded, color: color, size: 40),
           ],
         ),
+      ),
       ),
     );
   }
 }
+
+
+

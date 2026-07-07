@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/core/audio/audio_service.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
-import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/activity_launcher.dart';
-import '../../../../core/assets/app_assets.dart';
+import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
+import 'package:sinhala_pre_reading_app/core/constants/activity_visuals.dart';
+import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
+import 'package:sinhala_pre_reading_app/core/audio/audio_service.dart';
+import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
+import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
+import 'package:sinhala_pre_reading_app/presentation/screens/activity_launcher.dart';
 
 class ModuleScreen extends StatelessWidget {
   const ModuleScreen({super.key, required this.module, required this.level});
@@ -60,6 +60,7 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hideHeaderSoundIcons = module.id == 'listen_sounds';
     return Padding(
       padding: const EdgeInsets.fromLTRB(70, 10, 16, 4),
       child: Row(
@@ -78,27 +79,23 @@ class _Header extends StatelessWidget {
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(module.icon, color: Colors.white, size: 26),
-                  const SizedBox(width: 8),
+                  if (!hideHeaderSoundIcons) ...[
+                    Icon(module.icon, color: Colors.white, size: 26),
+                    const SizedBox(width: 8),
+                  ],
                   Flexible(child: Text(L.v(module.titleSi), maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w900))),
                 ],
               ),
             ),
           ),
-          const SizedBox(width: 10),
-          CircleIconButton(
-            icon: Icons.volume_up_rounded,
-            color: AppColors.mint,
-            onTap: () async {
-              await AudioService.instance.playAsset(AudioAssets.tap);
-              if (context.mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(L.v(module.purposeSi)), duration: const Duration(seconds: 3)),
-                );
-              }
-            },
-            size: 52,
-          ),
+          if (!hideHeaderSoundIcons) ...[
+            const SizedBox(width: 10),
+            BlinkingSpeakerButton(
+              color: AppColors.mint,
+              size: 52,
+              onTap: () => AudioService.instance.playAsset(AudioAssets.tap),
+            ),
+          ],
         ],
       ),
     );
@@ -115,7 +112,7 @@ class _ActivityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = AppColors.playful[index % AppColors.playful.length];
-    final mascot = _mascots[index % _mascots.length];
+    final activityImage = ActivityVisuals.imageForActivity(activity.id, fallback: module.heroAsset);
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -123,7 +120,7 @@ class _ActivityCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            Expanded(child: Container(width: double.infinity, color: accent.withOpacity(.16), child: Padding(padding: const EdgeInsets.all(10), child: Image(image: AppAssets.image(mascot), fit: BoxFit.contain)))),
+            Expanded(child: Container(width: double.infinity, color: accent.withOpacity(.16), child: Padding(padding: const EdgeInsets.all(10), child: Image.asset(activityImage, fit: BoxFit.contain)))),
             Container(
               width: double.infinity,
               color: accent,
@@ -142,13 +139,3 @@ class _ActivityCard extends StatelessWidget {
     );
   }
 }
-
-const _mascots = <String>[
-  ImgAssets.uiPanda,
-  ImgAssets.uiBee,
-  ImgAssets.uiButterfly,
-  ImgAssets.uiFlower,
-  ImgAssets.uiRabbit,
-  ImgAssets.uiLion,
-  ImgAssets.uiElephant,
-];
