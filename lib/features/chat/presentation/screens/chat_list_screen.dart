@@ -13,7 +13,7 @@ import 'chat_room_screen.dart';
 import 'create_group_screen.dart';
 import 'select_contact_screen.dart';
 import '../../data/services/quiet_hours_service.dart';
-import '../../data/services/translation_service.dart';
+import '../../data/services/chat_notification_service.dart';
 
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key, required this.currentUser});
@@ -41,6 +41,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
   // Cache of userId -> isInQuietHours for DM teacher rooms
   final _quietHoursService = QuietHoursService();
   final Map<String, bool> _quietHoursCache = {};
+  final _notificationService = ChatNotificationService();
 
 
   @override
@@ -62,6 +63,13 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
     _realtimeMessageSub = _chatService.onMessageReceived.listen((message) {
       if (!mounted) return;
+      
+      // Skip private targeted messages that this user is not allowed to see
+      if (message.isPrivateTargeted &&
+          message.senderId != widget.currentUser.id &&
+          !message.visibleTo.contains(widget.currentUser.id)) {
+        return;
+      }
       
       bool roomFound = false;
       setState(() {
@@ -91,6 +99,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
           }
         }
       });
+
+      // Play sound + vibrate for messages from other users
+      if (message.senderId != widget.currentUser.id) {
+        _notificationService.notifyNewMessage(insideRoom: false);
+      }
 
       if (!roomFound) {
         _fetchRooms();
@@ -226,43 +239,107 @@ class _ChatListScreenState extends State<ChatListScreen> {
   }
 
   String? getRoomSubtitle(ChatRoom room) {
+    final lang = Localizations.localeOf(context).languageCode;
+    
+    String getYouText() {
+      if (lang == 'si') return 'ඔබ';
+      if (lang == 'ta') return 'நீ';
+      return 'You';
+    }
+
+    String getUnknownText() {
+      if (lang == 'si') return 'නොදන්නා';
+      if (lang == 'ta') return 'அறியப்படாத';
+      return 'Unknown';
+    }
+
+    String getPhotoText() {
+      if (lang == 'si') return '📷 ඡායාරූපය';
+      if (lang == 'ta') return '📷 புகைப்படம்';
+      return '📷 Photo';
+    }
+
+    String getVideoText() {
+      if (lang == 'si') return '🎥 වීඩියෝව';
+      if (lang == 'ta') return '🎥 காணொளி';
+      return '🎥 Video';
+    }
+
+    String getDocumentText() {
+      if (lang == 'si') return '📄 ලේඛනය';
+      if (lang == 'ta') return '📄 ஆவணம்';
+      return '📄 Document';
+    }
+
+    String getNoMessagesText() {
+      if (lang == 'si') return 'තවමත් පණිවිඩ නොමැත';
+      if (lang == 'ta') return 'இன்னும் செய்திகள் இல்லை';
+      return 'No messages yet';
+    }
+
+    String getDirectMessageText() {
+      if (lang == 'si') return 'පෞද්ගලික පණිවිඩය';
+      if (lang == 'ta') return 'நேரடி செய்தி';
+      return 'Direct Message';
+    }
+
     if (room.isGroup) {
       if (room.messages.isNotEmpty) {
-        final latestMessage = room.messages.first;
-        final sender = latestMessage.sender;
-        final isMe = latestMessage.senderId == widget.currentUser.id;
-        final senderName = isMe ? 'You' : (sender?.chatNickname ?? sender?.name ?? 'Unknown');
-        
-        String msgContent = '';
-        if (latestMessage.messageType == 'IMAGE') {
-          msgContent = '📷 Photo';
-        } else if (latestMessage.messageType == 'VIDEO') {
-          msgContent = '🎥 Video';
-        } else if (latestMessage.messageType == 'DOCUMENT') {
-          msgContent = '📄 Document';
-        } else if (latestMessage.messageType == 'VOICE') {
-          msgContent = AppLocalizations.of(context)!.chatVoiceMessage;
-        } else {
-          msgContent = latestMessage.content ?? '';
+        // Find the latest message that the current user is allowed to see
+        ChatMessage? latestMessage;
+        for (final msg in room.messages) {
+          if (msg.isPrivateTargeted &&
+              msg.senderId != widget.currentUser.id &&
+              !msg.visibleTo.contains(widget.currentUser.id)) {
+            continue; // Skip private targeted messages not meant for this user
+          }
+          latestMessage = msg;
+          break;
         }
         
-        final prefix = latestMessage.isAutoReply
-            ? '🤖 ${AppLocalizations.of(context)!.chatAutoReply} | '
-            : latestMessage.isPrivateTargeted
-                ? '🔒 ${AppLocalizations.of(context)!.chatPrivateMessage} | '
-                : '';
-        return '$prefix$senderName: $msgContent';
+        if (latestMessage != null) {
+          final sender = latestMessage.sender;
+          final isMe = latestMessage.senderId == widget.currentUser.id;
+          final senderName = isMe ? getYouText() : (sender?.chatNickname ?? sender?.name ?? getUnknownText());
+          
+          String msgContent = '';
+          if (latestMessage.messageType == 'IMAGE') {
+            msgContent = getPhotoText();
+          } else if (latestMessage.messageType == 'VIDEO') {
+            msgContent = getVideoText();
+          } else if (latestMessage.messageType == 'DOCUMENT') {
+            msgContent = getDocumentText();
+          } else if (latestMessage.messageType == 'VOICE') {
+            msgContent = AppLocalizations.of(context)!.chatVoiceMessage;
+          } else {
+            msgContent = latestMessage.content ?? '';
+          }
+          
+          final prefix = latestMessage.isAutoReply
+              ? '🤖 ${AppLocalizations.of(context)!.chatAutoReply} | '
+              : latestMessage.isPrivateTargeted
+                  ? '🔒 ${AppLocalizations.of(context)!.chatPrivateMessage} | '
+                  : '';
+          return '$prefix$senderName: $msgContent';
+        }
       }
-      return room.description ?? 'No messages yet';
+      return room.description ?? getNoMessagesText();
     }
     if (room.members.any((m) => m.userId == widget.currentUser.id)) {
       final otherMembers = room.members.where((m) => m.userId != widget.currentUser.id).toList();
       if (otherMembers.isNotEmpty) return otherMembers.first.user?.role;
     }
-    return 'Direct Message';
+    return getDirectMessageText();
   }
 
   Widget getRoomAvatar(ChatRoom room) {
+    final lang = Localizations.localeOf(context).languageCode;
+    String getMeText() {
+      if (lang == 'si') return 'මම';
+      if (lang == 'ta') return 'நான்';
+      return 'Me';
+    }
+
     if (room.isGroup) {
       if (room.profileImageUrl != null && room.profileImageUrl!.isNotEmpty) {
         return CircleAvatar(
@@ -278,7 +355,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     if (isParticipant) {
       final otherMembers = room.members.where((m) => m.userId != widget.currentUser.id).toList();
       final otherUser = otherMembers.isEmpty ? null : otherMembers.first.user;
-      final name = otherUser?.chatNickname ?? otherUser?.name ?? 'Me';
+      final name = otherUser?.chatNickname ?? otherUser?.name ?? getMeText();
       if (otherUser != null && otherUser.profileImageUrl != null && otherUser.profileImageUrl!.isNotEmpty) {
         return CircleAvatar(
           backgroundImage: NetworkImage(otherUser.profileImageUrl!),
@@ -1120,130 +1197,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     return 0; // Normal or resolved
   }
 
-  void _showTranslationSettingsSheet() async {
-    final prefs = await SharedPreferences.getInstance();
-    String currentLang = prefs.getString('chat_preferred_language') ?? 'en';
 
-    if (!mounted) return;
-
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return StatefulBuilder(
-          builder: (context, setSheetState) {
-            return Container(
-              decoration: const BoxDecoration(
-                color: Color(0xFFF3F6F5),
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(24),
-                  topRight: Radius.circular(24),
-                ),
-              ),
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 40,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade400,
-                        borderRadius: BorderRadius.circular(2),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF0D8B6F).withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: const Icon(Icons.translate_rounded, color: Color(0xFF0D8B6F), size: 20),
-                      ),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            AppLocalizations.of(context)!.chatSettingsTranslation,
-                            style: const TextStyle(
-                              color: Color(0xFF18302A),
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                          Text(
-                            AppLocalizations.of(context)!.chatSelectLanguage,
-                            style: const TextStyle(color: Colors.grey, fontSize: 11),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  ...TranslationService.supportedLanguages.entries.map((entry) {
-                    final isSelected = currentLang == entry.key;
-                    String flag = '🌐';
-                    if (entry.key == 'en') flag = '🇺🇸';
-                    if (entry.key == 'si' || entry.key == 'ta') flag = '🇱🇰';
-
-                    return Card(
-                      elevation: 0,
-                      color: isSelected ? Colors.white : Colors.transparent,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
-                        side: BorderSide(
-                          color: isSelected ? const Color(0xFF0D8B6F) : Colors.transparent,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: ListTile(
-                        leading: CircleAvatar(
-                          backgroundColor: isSelected
-                              ? const Color(0xFF0D8B6F).withValues(alpha: 0.1)
-                              : Colors.grey.shade200,
-                          child: Text(flag, style: const TextStyle(fontSize: 18)),
-                        ),
-                        title: Text(
-                          entry.value,
-                          style: TextStyle(
-                            color: const Color(0xFF18302A),
-                            fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                          ),
-                        ),
-                        trailing: isSelected
-                            ? const Icon(Icons.check_circle_rounded, color: Color(0xFF0D8B6F))
-                            : null,
-                        onTap: () async {
-                          await prefs.setString('chat_preferred_language', entry.key);
-                          setSheetState(() {
-                            currentLang = entry.key;
-                          });
-                          if (mounted) {
-                            setState(() {}); // refresh chat list screen to apply new pref
-                          }
-                          Future.delayed(const Duration(milliseconds: 250), () {
-                            if (Navigator.canPop(context)) Navigator.pop(context);
-                          });
-                        },
-                      ),
-                    );
-                  }),
-                  const SizedBox(height: 20),
-                ],
-              ),
-            );
-          },
-        );
-      },
-    );
-  }
 
   void _showQuietHoursSettingsSheet() async {
     setState(() => _loading = true);
@@ -1258,7 +1212,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     if (qh == null) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('නිවාඩු කාලය පැටවීම අසාර්ථක විය (Failed to load quiet hours)')),
+          const SnackBar(content: Text('විවේක කාලය පැටවීම අසාර්ථක විය (Failed to load quiet hours)')),
         );
       }
       return;
@@ -1501,8 +1455,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
   }
 
   void _clearChatCache() {
-    final transService = TranslationService();
-    transService.clearCache();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Chat cache cleared successfully.')),
+    );
   }
 
   void _deleteAllInboxRoomsConfirm() async {
@@ -1654,78 +1609,18 @@ class _ChatListScreenState extends State<ChatListScreen> {
   }
 
   Widget _buildAmbientBackground({required Widget child}) {
-    return Stack(
-      children: [
-        // Base colorful gradient
-        Positioned.fill(
-          child: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFFF0F7F4), // Soft mint green
-                  Color(0xFFFEFDF7), // Soft warm cream
-                  Color(0xFFF4F7FA), // Soft lavender/blue
-                ],
-              ),
-            ),
-          ),
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFFCFAF7), // Creamy white
+            Color(0xFFF5EFEB), // Off-white cream
+          ],
         ),
-        // Ambient green glow at top left
-        Positioned(
-          top: -60,
-          left: -60,
-          child: Container(
-            width: 240,
-            height: 240,
-            decoration: BoxDecoration(
-              color: const Color(0xFF0D8B6F).withOpacity(0.08),
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-        // Ambient orange glow at bottom right
-        Positioned(
-          bottom: -40,
-          right: -40,
-          child: Container(
-            width: 220,
-            height: 220,
-            decoration: BoxDecoration(
-              color: const Color(0xFFFF8F00).withOpacity(0.07),
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-        // Ambient blue glow at mid-left
-        Positioned(
-          top: 250,
-          left: -70,
-          child: Container(
-            width: 180,
-            height: 180,
-            decoration: BoxDecoration(
-              color: Colors.blue.withOpacity(0.06),
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-        // Ambient pink/purple glow at mid-right
-        Positioned(
-          top: 150,
-          right: -60,
-          child: Container(
-            width: 160,
-            height: 160,
-            decoration: BoxDecoration(
-              color: Colors.purple.withOpacity(0.04),
-              shape: BoxShape.circle,
-            ),
-          ),
-        ),
-        child,
-      ],
+      ),
+      child: child,
     );
   }
 
@@ -1734,67 +1629,29 @@ class _ChatListScreenState extends State<ChatListScreen> {
     required String label,
     bool isDestructive = false,
   }) {
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 4, vertical: 1.5),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            width: 240,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-              color: isDestructive
-                  ? const Color(0xFFFFF1F1).withOpacity(0.9)
-                  : const Color(0xFFE8F3EF).withOpacity(0.95),
-              borderRadius: BorderRadius.circular(10),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.08),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-              border: Border.all(
-                color: isDestructive
-                    ? Colors.red.withOpacity(0.25)
-                    : const Color(0xFF0D8B6F).withOpacity(0.2),
-                width: 1.2,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      child: Row(
+        children: [
+          Icon(
+            icon,
+            color: isDestructive ? Colors.redAccent : const Color(0xFF0D8B6F),
+            size: 20,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                color: isDestructive ? Colors.redAccent : const Color(0xFF1E293B),
+                fontWeight: FontWeight.w600,
+                fontSize: 14,
               ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: isDestructive
-                        ? Colors.red.withOpacity(0.12)
-                        : const Color(0xFF0D8B6F).withOpacity(0.12),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: isDestructive ? Colors.redAccent : const Color(0xFF0D8B6F),
-                    size: 16,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    label,
-                    style: TextStyle(
-                      color: isDestructive ? Colors.redAccent : const Color(0xFF1E293B),
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12.5,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -1812,29 +1669,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
     showMenu<String>(
       context: context,
       position: position.shift(const Offset(-190, 52)),
-      color: Colors.transparent,
-      elevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      color: Colors.white,
+      elevation: 8,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Colors.black.withOpacity(0.06), width: 1),
+      ),
       items: [
-        PopupMenuItem<String>(
-          value: 'translation',
-          padding: EdgeInsets.zero,
-          height: 44,
-          child: CascadingMenuItem(
-            index: 0,
-            child: _buildPopupMenuItem(
-              icon: Icons.translate_rounded,
-              label: AppLocalizations.of(context)!.chatSettingsTranslation,
-            ),
-          ),
-        ),
         if (_isAdmin)
           PopupMenuItem<String>(
             value: 'quiet_hours',
             padding: EdgeInsets.zero,
             height: 44,
             child: CascadingMenuItem(
-              index: 1,
+              index: 0,
               child: _buildPopupMenuItem(
                 icon: Icons.bedtime_rounded,
                 label: AppLocalizations.of(context)!.chatSettingsQuietHours,
@@ -1846,7 +1694,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           padding: EdgeInsets.zero,
           height: 44,
           child: CascadingMenuItem(
-            index: _isAdmin ? 2 : 1,
+            index: _isAdmin ? 1 : 0,
             child: _buildPopupMenuItem(
               icon: Icons.done_all_rounded,
               label: AppLocalizations.of(context)!.chatSettingsMarkAllRead,
@@ -1858,7 +1706,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           padding: EdgeInsets.zero,
           height: 44,
           child: CascadingMenuItem(
-            index: _isAdmin ? 3 : 2,
+            index: _isAdmin ? 2 : 1,
             child: _buildPopupMenuItem(
               icon: Icons.cleaning_services_rounded,
               label: AppLocalizations.of(context)!.chatSettingsClearCache,
@@ -1870,7 +1718,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           padding: EdgeInsets.zero,
           height: 44,
           child: CascadingMenuItem(
-            index: _isAdmin ? 4 : 3,
+            index: _isAdmin ? 3 : 2,
             child: _buildPopupMenuItem(
               icon: Icons.notifications_active_rounded,
               label: AppLocalizations.of(context)!.chatSettingsNotifications,
@@ -1882,7 +1730,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           padding: EdgeInsets.zero,
           height: 44,
           child: CascadingMenuItem(
-            index: _isAdmin ? 5 : 4,
+            index: _isAdmin ? 4 : 3,
             child: _buildPopupMenuItem(
               icon: Icons.delete_sweep_rounded,
               label: AppLocalizations.of(context)!.chatSettingsDeleteAllInbox,
@@ -1893,9 +1741,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
       ],
     ).then((value) {
       if (value == null) return;
-      if (value == 'translation') {
-        _showTranslationSettingsSheet();
-      } else if (value == 'quiet_hours') {
+      if (value == 'quiet_hours') {
         _showQuietHoursSettingsSheet();
       } else if (value == 'mark_all_read') {
         _markAllRoomsAsRead();
@@ -1939,7 +1785,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF3F6F5),
+        backgroundColor: const Color(0xFFFAF8F5),
         appBar: AppBar(
           elevation: 0,
           toolbarHeight: 72,

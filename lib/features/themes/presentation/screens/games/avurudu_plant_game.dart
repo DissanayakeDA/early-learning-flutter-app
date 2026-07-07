@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -26,6 +27,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   int _currentStep =
       1; // 1: Select Pot, 2: Select Plant, 3: Select Tool, 4: Celebration
 
+  final List<GlobalKey> _cardKeys = List.generate(4, (_) => GlobalKey());
+
   Map<String, dynamic>? _selectedPot;
   Map<String, dynamic>? _selectedPlant;
   bool _showError = false;
@@ -33,18 +36,38 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   final AudioPlayer _audioPlayer = AudioPlayer();
   bool _isCompleted = false;
   bool _isTransitioning = false;
+  bool _isNarrating = false;
+  int _narrationToken = 0;
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
         return;
       }
       await _audioPlayer.play(AppAssets.audioSource(path));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -131,6 +154,73 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   late Animation<double> _growAnim;
   late Animation<double> _waterAnim;
 
+  void _triggerGuideForCurrentStep() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (!mounted) return;
+
+        GlobalKey? targetKey;
+        if (_currentStep == 1) {
+          targetKey = _cardKeys[0];
+        } else if (_currentStep == 2) {
+          targetKey = _cardKeys[0];
+        } else if (_currentStep == 3) {
+          final hoeIndex = _tools.indexWhere((t) => t['id'] == 'hoe');
+          if (hoeIndex != -1) {
+            targetKey = _cardKeys[hoeIndex];
+          }
+        }
+
+        if (targetKey != null) {
+          final RenderBox? box =
+              targetKey.currentContext?.findRenderObject() as RenderBox?;
+          if (box != null) {
+            final pos = box.localToGlobal(Offset.zero);
+            final size = box.size;
+            final center = pos + Offset(size.width / 2, size.height / 2);
+
+            final mediaQuery = MediaQuery.of(context);
+            final screenSize = mediaQuery.size;
+
+            final x = (center.dx / screenSize.width) * 2 - 1;
+            final y = (center.dy / screenSize.height) * 2 - 1;
+            final align = Alignment(x, y);
+
+            showAvuruduTeacherGuide(
+              context,
+              action: AvuruduGuideAction.drag,
+              start: align,
+              end: const Alignment(0.0, -0.15),
+              targets: [align, const Alignment(0.0, -0.15)],
+            );
+            return;
+          }
+        }
+
+        // Fallbacks
+        if (_currentStep == 1 || _currentStep == 2) {
+          const fallback = Alignment(-0.6, 0.66);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: fallback,
+            end: const Alignment(0.0, -0.15),
+            targets: const [fallback, Alignment(0.0, -0.15)],
+          );
+        } else if (_currentStep == 3) {
+          const fallback = Alignment(0.0, 0.66);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: fallback,
+            end: const Alignment(0.0, -0.15),
+            targets: const [fallback, Alignment(0.0, -0.15)],
+          );
+        }
+      });
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -138,6 +228,8 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     _plants.shuffle();
     _tools.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _triggerGuideForCurrentStep();
       _playAudio('audio/themes/avurudu_plant_prompt.mp3');
     });
 
@@ -203,6 +295,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           _currentStep = 2;
           _isTransitioning = false;
         });
+        _triggerGuideForCurrentStep();
       }
     });
   }
@@ -220,6 +313,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           _currentStep = 3;
           _isTransitioning = false;
         });
+        _triggerGuideForCurrentStep();
       }
     });
   }
@@ -245,22 +339,26 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
           });
 
           // Automatically transition to Stage 2 UI (Completion Screen)
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AvuruduCompletionScreen(
-                completedActivity: widget.activity,
-                module: widget.module,
-              ),
-            ),
-          );
+          Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
         }
       });
     } else {
       setState(() {
         _showError = true;
-        _errorMsg = ThemeLocalizer.translate(
-            'plant_err', '❌ ආයෙත් බලලා උදැල්ල තෝරමු!');
+        _errorMsg =
+            ThemeLocalizer.translate('plant_err', '❌ ආයෙත් බලලා උදැල්ල තෝරමු!');
       });
       _playAudio('audio/wrong.mp3');
       _shakeCtrl.forward(from: 0);
@@ -298,9 +396,9 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
-        actions: [
+         title: widget.activity.title,
+         themeColor: const Color(0xFFE85D04),
+         actions: [
           IconButton(
             onPressed: () {
               if (_currentStep == 1) {
@@ -312,6 +410,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
               } else if (_currentStep == 4) {
                 _playAudio('audio/themes/avurudu_plant_completed.mp3');
               }
+              _triggerGuideForCurrentStep();
             },
             icon: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
@@ -375,94 +474,101 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
                 ),
 
                 // ── Mascot Speech Bubble ─────────────────────────────
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _brainAnim.value), child: child),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
                     builder: (_, child) => Transform.translate(
-                        offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                        child: child),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 6),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.15),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.4),
-                              width: 1.5),
-                        ),
+                        offset: Offset(0, _brainAnim.value), child: child),
+                    child: AnimatedBuilder(
+                      animation: _shakeAnim,
+                      builder: (_, child) => Transform.translate(
+                          offset: Offset(_showError ? _shakeAnim.value : 0, 0),
+                          child: child),
+                      child: Padding(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 10),
-                        child: Row(children: [
-                          GestureDetector(
-                            onTap: () {
-                              if (_isTransitioning) return;
-                              if (_isCompleted || _currentStep == 4) {
-                                _playAudio('audio/themes/avurudu_plant_completed.mp3');
-                              } else if (_currentStep == 1) {
-                                _playAudio('audio/themes/avurudu_plant_prompt.mp3');
-                              } else if (_currentStep == 2) {
-                                _playAudio('audio/themes/avurudu_plant_choose_plant.mp3');
-                              } else if (_currentStep == 3) {
-                                _playAudio('audio/themes/avurudu_plant_choose_tool.mp3');
-                              }
-                            },
-                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40))),
+                            horizontal: 14, vertical: 6),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.15),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(
+                                color: Colors.white.withValues(alpha: 0.4),
+                                width: 1.5),
                           ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 12, vertical: 10),
-                              decoration: BoxDecoration(
-                                color: _showError
-                                    ? const Color(0xFFFFEBEE)
-                                    : (_currentStep == 4 || _isCompleted)
-                                        ? const Color(0xFFE8F5E9)
-                                        : Colors.white,
-                                borderRadius: const BorderRadius.only(
-                                  topLeft: Radius.circular(4),
-                                  topRight: Radius.circular(16),
-                                  bottomRight: Radius.circular(16),
-                                  bottomLeft: Radius.circular(16),
-                                ),
-                                border: Border.all(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 10),
+                          child: Row(children: [
+                            GestureDetector(
+                              onTap: () {
+                                if (_isTransitioning) return;
+                                if (_isCompleted || _currentStep == 4) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_completed.mp3');
+                                } else if (_currentStep == 1) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_prompt.mp3');
+                                } else if (_currentStep == 2) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_choose_plant.mp3');
+                                } else if (_currentStep == 3) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_plant_choose_tool.mp3');
+                                }
+                              },
+                              child: Image(
+                                  image: AppAssets.image(
+                                      'assets/images/items_and_objects/fairy_guide.png'),
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40))),
+                            ),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(
+                                    horizontal: 12, vertical: 10),
+                                decoration: BoxDecoration(
                                   color: _showError
-                                      ? Colors.red.shade200
+                                      ? const Color(0xFFFFEBEE)
                                       : (_currentStep == 4 || _isCompleted)
-                                          ? Colors.green.shade300
-                                          : Colors.green.shade200,
-                                  width: 1.5,
+                                          ? const Color(0xFFE8F5E9)
+                                          : Colors.white,
+                                  borderRadius: const BorderRadius.only(
+                                    topLeft: Radius.circular(4),
+                                    topRight: Radius.circular(16),
+                                    bottomRight: Radius.circular(16),
+                                    bottomLeft: Radius.circular(16),
+                                  ),
+                                  border: Border.all(
+                                    color: _showError
+                                        ? Colors.red.shade200
+                                        : (_currentStep == 4 || _isCompleted)
+                                            ? Colors.green.shade300
+                                            : Colors.green.shade200,
+                                    width: 1.5,
+                                  ),
                                 ),
-                              ),
-                              child: Text(
-_speechText,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: _showError
-                                      ? Colors.red[800]
-                                      : (_currentStep == 4 || _isCompleted)
-                                          ? Colors.green[800]
-                                          : const Color(0xFF1B5E20),
-                                  height: 1.4,
+                                child: Text(
+                                  _speechText,
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w700,
+                                    color: _showError
+                                        ? Colors.red[800]
+                                        : (_currentStep == 4 || _isCompleted)
+                                            ? Colors.green[800]
+                                            : const Color(0xFF1B5E20),
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
-                        ]),
+                          ]),
+                        ),
                       ),
                     ),
                   ),
-                ),
 
                 // ── Interaction Panel ─────────────────────────────────
                 Expanded(
@@ -490,34 +596,62 @@ _speechText,
               ],
             ),
           ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildCentralScene(Size size) {
-    return AnimatedBuilder(
-      animation: _glowAnim,
-      builder: (_, child) {
-        return Stack(
-          alignment: Alignment.center,
-          children: [
-            // Soft background glow
-            Container(
-              width: 170,
-              height: 170,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.greenAccent
-                        .withValues(alpha: 0.08 + _glowAnim.value * 0.12),
-                    blurRadius: 40 + _glowAnim.value * 20,
-                    spreadRadius: 6,
+    return DragTarget<Map<String, dynamic>>(
+      onWillAcceptWithDetails: (details) {
+        if (_isTransitioning || _isCompleted) return false;
+        final item = details.data;
+        if (_currentStep == 1) {
+          return _pots.any((p) => p['id'] == item['id']);
+        } else if (_currentStep == 2) {
+          return _plants.any((p) => p['id'] == item['id']);
+        } else if (_currentStep == 3) {
+          return _tools.any((t) => t['id'] == item['id']);
+        }
+        return false;
+      },
+      onAcceptWithDetails: (details) {
+        final item = details.data;
+        if (_currentStep == 1) {
+          _onPotSelected(item);
+        } else if (_currentStep == 2) {
+          _onPlantSelected(item);
+        } else if (_currentStep == 3) {
+          _onToolSelected(item);
+        }
+      },
+      builder: (context, candidateData, rejectedData) {
+        final isHovered = candidateData.isNotEmpty;
+        return AnimatedBuilder(
+          animation: _glowAnim,
+          builder: (_, child) {
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                // Soft background glow
+                Container(
+                  width: 170,
+                  height: 170,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.greenAccent
+                            .withValues(alpha: isHovered ? 0.25 : 0.08 + _glowAnim.value * 0.12),
+                        blurRadius: 40 + _glowAnim.value * 20,
+                        spreadRadius: isHovered ? 12 : 6,
+                      ),
+                    ],
                   ),
-                ],
-              ),
-            ),
+                ),
 
             if (_currentStep == 1) ...[
               // Silhouette of pot/plant
@@ -613,25 +747,31 @@ _speechText,
       },
     );
   }
+);
+}
 
   Widget _buildInteractionPanel(Size size) {
     if (_currentStep == 1) {
       return Column(
         children: [
-          Text(
-              ThemeLocalizer.translate(
-                  'plant_choose_pot', '🏺 මල් පෝච්චියක් තෝරන්න:'),
-              style: const TextStyle(
-                  color: Color(0xFF1B5E20),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          if (AvuruduTeacherGuideConfig.showActivityText) ...[
+            Text(
+                ThemeLocalizer.translate(
+                    'plant_choose_pot', '🏺 මල් පෝච්චියක් තෝරන්න:'),
+                style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+          ],
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _pots.map((pot) {
+              children: _pots.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final pot = entry.value;
                 return _buildSelectionCard(
-                    pot, () => _onPotSelected(pot), size);
+                    pot, () => _onPotSelected(pot), size, key: _cardKeys[idx]);
               }).toList(),
             ),
           ),
@@ -640,19 +780,24 @@ _speechText,
     } else if (_currentStep == 2) {
       return Column(
         children: [
-          Text(
-              ThemeLocalizer.translate('plant_choose_plant', '🌱 පැළයක් තෝරන්න:'),
-              style: const TextStyle(
-                  color: Color(0xFF1B5E20),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          if (AvuruduTeacherGuideConfig.showActivityText) ...[
+            Text(
+                ThemeLocalizer.translate(
+                    'plant_choose_plant', '🌱 පැළයක් තෝරන්න:'),
+                style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+          ],
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _plants.map((plant) {
+              children: _plants.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final plant = entry.value;
                 return _buildSelectionCard(
-                    plant, () => _onPlantSelected(plant), size);
+                    plant, () => _onPlantSelected(plant), size, key: _cardKeys[idx]);
               }).toList(),
             ),
           ),
@@ -661,20 +806,32 @@ _speechText,
     } else if (_currentStep == 3) {
       return Column(
         children: [
-          Text(
-              ThemeLocalizer.translate(
-                  'plant_choose_tool', '⛏️ වළ හාරන්න උදැල්ල තෝරන්න:'),
-              style: const TextStyle(
-                  color: Color(0xFF1B5E20),
-                  fontSize: 12,
-                  fontWeight: FontWeight.w800)),
-          const SizedBox(height: 8),
+          if (AvuruduTeacherGuideConfig.showActivityText) ...[
+            Text(
+                ThemeLocalizer.translate(
+                    'plant_choose_tool', '⛏️ වළ හාරන්න උදැල්ල තෝරන්න:'),
+                style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800)),
+            const SizedBox(height: 8),
+          ],
           Expanded(
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: _tools.map((tool) {
-                return _buildSelectionCard(
-                    tool, () => _onToolSelected(tool), size);
+              children: _tools.asMap().entries.map((entry) {
+                final idx = entry.key;
+                final tool = entry.value;
+                final bool isCorrect = tool['isCorrect'] as bool;
+                final bool isBlocked = _isNarrating && !isCorrect;
+                return IgnorePointer(
+                  ignoring: isBlocked,
+                  child: Opacity(
+                    opacity: isBlocked ? 0.35 : 1.0,
+                    child: _buildSelectionCard(
+                        tool, () => _onToolSelected(tool), size, key: _cardKeys[idx]),
+                  ),
+                );
               }).toList(),
             ),
           ),
@@ -683,23 +840,29 @@ _speechText,
     } else {
       // Step 4: Celebration proceed button
       if (!_isCompleted) {
-        return Center(
-          child: Text(
-            ThemeLocalizer.translate('plant_done_label', '🎉 පැළය සිටුවා අවසන්!'),
-            style: const TextStyle(
-              color: Color(0xFF1B5E20),
-              fontSize: 16,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        );
+        return AvuruduTeacherGuideConfig.showActivityText
+            ? Center(
+                child: Text(
+                  ThemeLocalizer.translate(
+                      'plant_done_label', '🎉 පැළය සිටුවා අවසන්!'),
+                  style: const TextStyle(
+                    color: Color(0xFF1B5E20),
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              )
+            : const SizedBox.shrink();
       }
       return Center(
         child: ScaleTransition(
           scale: _successAnim,
           child: SizedBox(
-            width: double.infinity,
-            child: ElevatedButton.icon(
+            width: AvuruduTeacherGuideConfig.showActivityText
+                ? double.infinity
+                : 72,
+            height: 56,
+            child: ElevatedButton(
               onPressed: () => Navigator.pushReplacement(
                 context,
                 MaterialPageRoute(
@@ -709,19 +872,23 @@ _speechText,
                   ),
                 ),
               ),
-              icon: const Icon(Icons.star_rounded, size: 22),
-              label: Text(
-                  ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.bold)),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.amber[500],
                 foregroundColor: const Color(0xFF1B5E20),
-                padding: const EdgeInsets.symmetric(vertical: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
                 elevation: 8,
                 shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20)),
               ),
+              child: AvuruduTeacherGuideConfig.showActivityText
+                  ? Text(
+                      ThemeLocalizer.translate(
+                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                      style: const TextStyle(
+                          fontSize: 15, fontWeight: FontWeight.bold),
+                    )
+                  : const Icon(Icons.arrow_forward_rounded, size: 28),
             ),
           ),
         ),
@@ -730,35 +897,58 @@ _speechText,
   }
 
   Widget _buildSelectionCard(
-      Map<String, dynamic> item, VoidCallback onTap, Size size) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: size.width * 0.21,
-        height: size.width * 0.21,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: Colors.green.shade200,
-            width: 2.5,
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.green.shade900.withValues(alpha: 0.08),
-              blurRadius: 10,
-              offset: const Offset(0, 5),
-            )
-          ],
+      Map<String, dynamic> item, VoidCallback onTap, Size size, {Key? key}) {
+    final cardContent = Container(
+      width: size.width * 0.21,
+      height: size.width * 0.21,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: Colors.green.shade200,
+          width: 2.5,
         ),
-        alignment: Alignment.center,
-        child: item.containsKey('image')
-            ? Image(image: AppAssets.image(item['image'] as String),
-                width: size.width * 0.14, fit: BoxFit.contain)
-            : Text(
-                item['emoji'] as String,
-                style: const TextStyle(fontSize: 48),
-              ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.green.shade900.withValues(alpha: 0.08),
+            blurRadius: 10,
+            offset: const Offset(0, 5),
+          )
+        ],
+      ),
+      alignment: Alignment.center,
+      child: item.containsKey('image')
+          ? Image(
+              image: AppAssets.image(item['image'] as String),
+              width: size.width * 0.14,
+              fit: BoxFit.contain)
+          : Text(
+              item['emoji'] as String,
+              style: const TextStyle(fontSize: 48),
+            ),
+    );
+
+    return Draggable<Map<String, dynamic>>(
+      data: item,
+      feedback: Material(
+        color: Colors.transparent,
+        child: Opacity(
+          opacity: 0.8,
+          child: SizedBox(
+            width: size.width * 0.21,
+            height: size.width * 0.21,
+            child: cardContent,
+          ),
+        ),
+      ),
+      childWhenDragging: Opacity(
+        opacity: 0.3,
+        child: cardContent,
+      ),
+      child: GestureDetector(
+        key: key,
+        onTap: onTap,
+        child: cardContent,
       ),
     );
   }

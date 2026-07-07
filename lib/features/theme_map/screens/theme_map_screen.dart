@@ -136,7 +136,7 @@ class _ThemeMapScreenState extends ConsumerState<ThemeMapScreen> {
                         itemBuilder: (context, index) {
                           final theme = themes[index];
                           final isLeft = index % 2 == 0;
-                          final bool isLocked = index >= _unlockedThemeCount;
+                          final bool isLocked = true;
 
                           return Column(
                             mainAxisSize: MainAxisSize.min,

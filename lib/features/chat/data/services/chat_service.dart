@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 
 import '../../../../core/config/api_config.dart';
@@ -259,7 +260,19 @@ class ChatService {
     final request = http.MultipartRequest('POST', uri)
       ..headers['Authorization'] = headers['Authorization'] ?? '';
 
-    request.files.add(await http.MultipartFile.fromPath('file', filepath, filename: filename));
+    final ext = filename.split('.').last.toLowerCase();
+    final mediaType = (ext == 'm4a' || ext == 'mp4')
+        ? MediaType('audio', 'x-m4a')
+        : (ext == 'mp3')
+            ? MediaType('audio', 'mpeg')
+            : MediaType('audio', ext);
+
+    request.files.add(await http.MultipartFile.fromPath(
+      'file',
+      filepath,
+      filename: filename,
+      contentType: mediaType,
+    ));
 
     final streamed = await _client.send(request);
     final response = await http.Response.fromStream(streamed);

@@ -48,31 +48,50 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
       if (mounted) {
         setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to load scheduled messages: $e')),
+          SnackBar(
+            content: Text(
+              '${Localizations.localeOf(context).languageCode == 'si' ? 'උපලේඛනගත පණිවිඩ පූරණය කිරීමට අපොහොසත් විය' : Localizations.localeOf(context).languageCode == 'ta' ? 'திட்டமிடப்பட்ட செய்திகளை ஏற்ற முடியவில்லை' : 'Failed to load scheduled messages'}: $e',
+            ),
+          ),
         );
       }
     }
   }
 
   Future<void> _deleteScheduledMessage(String id) async {
+    final lang = Localizations.localeOf(context).languageCode;
+    final titleText = lang == 'si' ? 'උපලේඛනය අවලංගු කරන්න' : lang == 'ta' ? 'அட்டவணையை ரத்துசெய்' : 'Cancel Schedule';
+    final contentText = lang == 'si'
+        ? 'මෙම උපලේඛනගත පණිවිඩය අවලංගු කර මකා දැමීමට ඔබට විශ්වාසද?'
+        : lang == 'ta'
+            ? 'இந்த திட்டமிடப்பட்ட செய்தியை ரத்து செய்து நீக்க வேண்டுமா?'
+            : 'Are you sure you want to cancel and delete this scheduled message?';
+    final noText = lang == 'si' ? 'නැත' : lang == 'ta' ? 'இல்லை' : 'No';
+    final yesText = lang == 'si' ? 'ඔව්, මකන්න' : lang == 'ta' ? 'ஆம், நீக்கு' : 'Yes, Delete';
+    final successText = lang == 'si'
+        ? 'උපලේඛනගත පණිවිඩය සාර්ථකව මකා දමන ලදී.'
+        : lang == 'ta'
+            ? 'திட்டமிடப்பட்ட செய்தி வெற்றிகரமாக நீக்கப்பட்டது.'
+            : 'Scheduled message deleted successfully.';
+
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         backgroundColor: widget.chatTheme.backgroundColor,
-        title: const Text('Cancel Schedule', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        content: const Text(
-          'Are you sure you want to cancel and delete this scheduled message?',
-          style: TextStyle(color: Colors.white70),
+        title: Text(titleText, style: TextStyle(color: widget.chatTheme.textColor, fontWeight: FontWeight.bold)),
+        content: Text(
+          contentText,
+          style: TextStyle(color: widget.chatTheme.textColor.withValues(alpha: 0.7)),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context, false),
-            child: const Text('No', style: TextStyle(color: Colors.white38)),
+            child: Text(noText, style: TextStyle(color: widget.chatTheme.textColor.withValues(alpha: 0.4))),
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(context, true),
             style: ElevatedButton.styleFrom(backgroundColor: Colors.redAccent),
-            child: const Text('Yes, Delete', style: TextStyle(color: Colors.white)),
+            child: Text(yesText, style: const TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -84,9 +103,9 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
       await widget.chatService.deleteScheduledMessage(id);
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Scheduled message deleted successfully.'),
-            backgroundColor: Color(0xFF0D8B6F),
+          SnackBar(
+            content: Text(successText),
+            backgroundColor: const Color(0xFF0D8B6F),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -128,6 +147,18 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isPlainWhite = widget.chatTheme.id == 'plain_white';
+    final barBgColor = isPlainWhite
+        ? Colors.white.withValues(alpha: 0.9)
+        : Colors.black.withValues(alpha: 0.35);
+    final barBorderColor = isPlainWhite
+        ? Colors.black.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.15);
+    final barTextColor = isPlainWhite ? Colors.black87 : Colors.white;
+    final barSubtextColor = isPlainWhite ? Colors.black54 : Colors.white38;
+    final barIconColor = isPlainWhite ? Colors.black87 : Colors.white70;
+    final fabTextColor = isPlainWhite ? Colors.black87 : Colors.white;
+
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: PreferredSize(
@@ -142,10 +173,10 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
                 child: Container(
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.35),
+                    color: barBgColor,
                     borderRadius: BorderRadius.circular(24),
                     border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.15),
+                      color: barBorderColor,
                       width: 1.0,
                     ),
                   ),
@@ -153,7 +184,7 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
                     children: [
                       const SizedBox(width: 4),
                       IconButton(
-                        icon: const Icon(Icons.arrow_back_ios_new_rounded, color: Colors.white70),
+                        icon: Icon(Icons.arrow_back_ios_new_rounded, color: barIconColor),
                         onPressed: () => Navigator.pop(context),
                       ),
                       const SizedBox(width: 4),
@@ -162,13 +193,13 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Scheduled Messages',
-                              style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 16),
+                              style: TextStyle(fontWeight: FontWeight.bold, color: barTextColor, fontSize: 16),
                             ),
                             Text(
                               widget.chatRoom.name,
-                              style: const TextStyle(color: Colors.white38, fontSize: 11),
+                              style: TextStyle(color: barSubtextColor, fontSize: 11),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ],
@@ -206,6 +237,9 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(30),
+          border: isPlainWhite
+              ? Border.all(color: Colors.black.withValues(alpha: 0.12), width: 1.0)
+              : null,
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.25),
@@ -219,10 +253,14 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           highlightElevation: 0,
-          icon: const Icon(Icons.schedule_rounded, color: Colors.white),
-          label: const Text(
-            'Schedule Message',
-            style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
+          icon: Icon(Icons.schedule_rounded, color: fabTextColor),
+          label: Text(
+            Localizations.localeOf(context).languageCode == 'si'
+                ? 'පණිවිඩය උපලේඛනගත කරන්න'
+                : Localizations.localeOf(context).languageCode == 'ta'
+                    ? 'செய்தியை திட்டமிடுங்கள்'
+                    : 'Schedule Message',
+            style: TextStyle(color: fabTextColor, fontWeight: FontWeight.bold),
           ),
         ),
       ),
@@ -230,6 +268,14 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
   }
 
   Widget _buildEmptyState() {
+    final lang = Localizations.localeOf(context).languageCode;
+    final emptyTitle = lang == 'si' ? 'උපලේඛනගත පණිවිඩ නොමැත' : lang == 'ta' ? 'திட்டமிடப்பட்ட செய்திகள் எதுவும் இல்லை' : 'No Scheduled Messages';
+    final emptySubtitle = lang == 'si'
+        ? 'අනාගතයේදී දෙමාපියන් වෙත ස්වයංක්‍රීයව යැවීම සඳහා යාවත්කාලීන කිරීම්, මතක් කිරීම් හෝ පණිවිඩ උපලේඛනගත කරන්න.'
+        : lang == 'ta'
+            ? 'எதிர்காலத்தில் பெற்றோருக்கு தானாகவே அனுப்பப்படும் வகையில் புதுப்பிப்புகள், நினைவூட்டல்கள் அல்லது செய்திகளை திட்டமிடுங்கள்.'
+            : 'Schedule updates, reminders, or messages to be sent to parents automatically in the future.';
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -237,24 +283,24 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.25),
+              color: widget.chatTheme.textColor.withValues(alpha: 0.08),
               shape: BoxShape.circle,
-              border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+              border: Border.all(color: widget.chatTheme.textColor.withValues(alpha: 0.1)),
             ),
             child: Icon(Icons.schedule_rounded, size: 64, color: widget.chatTheme.quoteAccentColor.withValues(alpha: 0.4)),
           ),
           const SizedBox(height: 20),
-          const Text(
-            'No Scheduled Messages',
-            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            emptyTitle,
+            style: TextStyle(color: widget.chatTheme.textColor, fontSize: 18, fontWeight: FontWeight.bold),
           ),
           const SizedBox(height: 8),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 40.0),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 40.0),
             child: Text(
-              'Schedule updates, reminders, or messages to be sent to parents automatically in the future.',
+              emptySubtitle,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.white38, fontSize: 13),
+              style: TextStyle(color: widget.chatTheme.textColor.withValues(alpha: 0.5), fontSize: 13),
             ),
           ),
         ],
@@ -263,6 +309,11 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
   }
 
   Widget _buildList() {
+    final lang = Localizations.localeOf(context).languageCode;
+    final sendsPrefix = lang == 'si' ? 'යවන්නේ: ' : lang == 'ta' ? 'அனுப்புகிறது: ' : 'Sends: ';
+    final createdPrefix = lang == 'si' ? 'සෑදුවේ: ' : lang == 'ta' ? 'உருவாக்கப்பட்டது: ' : 'Created: ';
+    final pendingText = lang == 'si' ? 'වූ පොරොත්තුව' : lang == 'ta' ? 'நிலுவையில் உள்ளது' : 'PENDING';
+
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
       itemCount: _scheduledMessages.length,
@@ -275,7 +326,7 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
           decoration: BoxDecoration(
             color: widget.chatTheme.receiverBubbleColor.withValues(alpha: 0.75),
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+            border: Border.all(color: widget.chatTheme.textColor.withValues(alpha: 0.1)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,7 +339,7 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
                       Icon(Icons.access_time_rounded, color: widget.chatTheme.quoteAccentColor, size: 16),
                       const SizedBox(width: 6),
                       Text(
-                        'Sends: ${_formatDateTime(msg.scheduledFor)}',
+                        '$sendsPrefix${_formatDateTime(msg.scheduledFor)}',
                         style: TextStyle(
                           color: widget.chatTheme.quoteAccentColor,
                           fontSize: 12,
@@ -308,15 +359,15 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
               const SizedBox(height: 10),
               Text(
                 msg.content ?? '',
-                style: const TextStyle(color: Colors.white, fontSize: 15),
+                style: TextStyle(color: widget.chatTheme.textColor, fontSize: 15),
               ),
               const SizedBox(height: 12),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Created: ${_formatDateTime(msg.createdAt)}',
-                    style: const TextStyle(color: Colors.white38, fontSize: 10),
+                    '$createdPrefix${_formatDateTime(msg.createdAt)}',
+                    style: TextStyle(color: widget.chatTheme.textColor.withValues(alpha: 0.5), fontSize: 10),
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -324,9 +375,9 @@ class _ScheduledMessagesScreenState extends State<ScheduledMessagesScreen> {
                       color: Colors.orange.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(6),
                     ),
-                    child: const Text(
-                      'PENDING',
-                      style: TextStyle(color: Colors.orangeAccent, fontSize: 9, fontWeight: FontWeight.bold),
+                    child: Text(
+                      pendingText,
+                      style: const TextStyle(color: Colors.orangeAccent, fontSize: 9, fontWeight: FontWeight.bold),
                     ),
                   ),
                 ],
@@ -463,8 +514,10 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
       }
     } catch (e) {
       if (mounted) {
+        final lang = Localizations.localeOf(context).languageCode;
+        final failText = lang == 'si' ? 'පණිවිඩය උපලේඛනගත කිරීමට අපොහොසත් විය' : lang == 'ta' ? 'செய்தியைத் திட்டமிட முடியவில்லை' : 'Failed to schedule message';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Failed to schedule message: $e')),
+          SnackBar(content: Text('$failText: $e')),
         );
       }
     }
@@ -473,6 +526,16 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final lang = Localizations.localeOf(context).languageCode;
+    final scheduleTitle = lang == 'si' ? 'පණිවිඩයක් උපලේඛනගත කරන්න' : lang == 'ta' ? 'ஒரு செய்தியை திட்டமிடுங்கள்' : 'Schedule a Message';
+    final hintText = lang == 'si'
+        ? 'පසුව යැවීමට පණිවිඩය ලියන්න...'
+        : lang == 'ta'
+            ? 'பிறகு அனுப்ப வேண்டிய செய்தியைத் தட்டச்சு செய்யவும்...'
+            : 'Type message to send later...';
+    final pickDateText = lang == 'si' ? 'දිනය තෝරන්න' : lang == 'ta' ? 'தேதியைத் தேர்ந்தெடுக்கவும்' : 'Pick Date';
+    final pickTimeText = lang == 'si' ? 'වේලාව තෝරන්න' : lang == 'ta' ? 'நேரத்தைத் தேர்ந்தெடுக்கவும்' : 'Pick Time';
+    final confirmScheduleText = lang == 'si' ? 'තහවුරු කර උපලේඛනගත කරන්න' : lang == 'ta' ? 'உறுதிசெய்து திட்டமிடுங்கள்' : 'Confirm & Schedule';
 
     return ClipRRect(
       borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
@@ -504,30 +567,32 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                   height: 4,
                   margin: const EdgeInsets.only(bottom: 20),
                   decoration: BoxDecoration(
-                    color: Colors.white24,
+                    color: widget.chatTheme.textColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
               ),
               Text(
-                'Schedule a Message',
-                style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                scheduleTitle,
+                style: TextStyle(color: widget.chatTheme.textColor, fontSize: 18, fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 16),
               Container(
                 decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.25),
+                  color: widget.chatTheme.textColor == Colors.black
+                      ? Colors.black.withValues(alpha: 0.05)
+                      : Colors.black.withValues(alpha: 0.25),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.white12),
+                  border: Border.all(color: widget.chatTheme.textColor.withValues(alpha: 0.15)),
                 ),
                 child: TextField(
                   controller: _controller,
-                  style: const TextStyle(color: Colors.white, fontSize: 15),
-                  decoration: const InputDecoration(
-                    hintText: 'Type message to send later...',
-                    hintStyle: TextStyle(color: Colors.white38, fontSize: 14),
+                  style: TextStyle(color: widget.chatTheme.textColor, fontSize: 15),
+                  decoration: InputDecoration(
+                    hintText: hintText,
+                    hintStyle: TextStyle(color: widget.chatTheme.textColor.withValues(alpha: 0.4), fontSize: 14),
                     border: InputBorder.none,
-                    contentPadding: EdgeInsets.all(16),
+                    contentPadding: const EdgeInsets.all(16),
                   ),
                   maxLines: 4,
                 ),
@@ -542,9 +607,9 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: widget.chatTheme.textColor.withValues(alpha: 0.04),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: widget.chatTheme.textColor.withValues(alpha: 0.1)),
                         ),
                         child: Row(
                           children: [
@@ -553,10 +618,12 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                             Expanded(
                               child: Text(
                                 _selectedDate == null
-                                    ? 'Pick Date'
+                                    ? pickDateText
                                     : "${_selectedDate!.year}-${_selectedDate!.month.toString().padLeft(2, '0')}-${_selectedDate!.day.toString().padLeft(2, '0')}",
                                 style: TextStyle(
-                                  color: _selectedDate == null ? Colors.white38 : Colors.white,
+                                  color: _selectedDate == null
+                                      ? widget.chatTheme.textColor.withValues(alpha: 0.4)
+                                      : widget.chatTheme.textColor,
                                   fontSize: 14,
                                 ),
                               ),
@@ -574,9 +641,9 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
                         decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.05),
+                          color: widget.chatTheme.textColor.withValues(alpha: 0.04),
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: Colors.white12),
+                          border: Border.all(color: widget.chatTheme.textColor.withValues(alpha: 0.1)),
                         ),
                         child: Row(
                           children: [
@@ -585,10 +652,12 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                             Expanded(
                               child: Text(
                                 _selectedTime == null
-                                    ? 'Pick Time'
+                                    ? pickTimeText
                                     : "${_selectedTime!.hour.toString().padLeft(2, '0')}:${_selectedTime!.minute.toString().padLeft(2, '0')}",
                                 style: TextStyle(
-                                  color: _selectedTime == null ? Colors.white38 : Colors.white,
+                                  color: _selectedTime == null
+                                      ? widget.chatTheme.textColor.withValues(alpha: 0.4)
+                                      : widget.chatTheme.textColor,
                                   fontSize: 14,
                                 ),
                               ),
@@ -610,12 +679,12 @@ class _ScheduleMessageSheetState extends State<_ScheduleMessageSheet> {
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                   elevation: 0,
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.schedule_rounded, size: 20),
-                    SizedBox(width: 8),
-                    Text('Confirm & Schedule', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    const Icon(Icons.schedule_rounded, size: 20),
+                    const SizedBox(width: 8),
+                    Text(confirmScheduleText, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   ],
                 ),
               ),

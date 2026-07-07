@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
@@ -50,6 +51,19 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
       _matched[key] = false;
     }
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(-0.45, -0.08),
+        end: const Alignment(0.45, 0.48),
+        targets: const [
+          Alignment(-0.45, -0.08),
+          Alignment(0.45, 0.48),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/christmas_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -104,7 +118,7 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              ChristmasInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
                 onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_shadow_prompt.mp3'),
                 child: Text(
 _speechText,
