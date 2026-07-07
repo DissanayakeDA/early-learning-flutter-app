@@ -40,8 +40,6 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     Colors.green,
   ];
 
-  String _wrongPartId = '';
-
   bool _isColoring = false;
   String _coloringPart = '';
   Color _coloringColor = Colors.white;
