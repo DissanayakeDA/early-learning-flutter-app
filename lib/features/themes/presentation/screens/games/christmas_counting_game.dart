@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
@@ -38,6 +39,19 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.45, -0.12),
+        end: const Alignment(0.45, 0.32),
+        targets: const [
+          Alignment(-0.45, -0.12),
+          Alignment(0.0, 0.10),
+          Alignment(0.45, 0.32),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/christmas_counting_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -146,7 +160,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
               ),
 
               // --- Instruction Card ---
-              ChristmasInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
                 onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_counting_prompt.mp3'),
                 child: Text(
 _speechText,

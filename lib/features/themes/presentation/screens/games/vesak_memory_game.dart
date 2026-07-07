@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'dart:math';
@@ -51,6 +52,19 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   void initState() {
     super.initState();
     _initCards();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.48, -0.18),
+        end: const Alignment(0.48, 0.38),
+        targets: const [
+          Alignment(-0.48, -0.18),
+          Alignment(0.0, 0.10),
+          Alignment(0.48, 0.38),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/vesak_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -154,7 +168,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
                 padding: const EdgeInsets.all(16.0),
                 child: Container(
                   padding:

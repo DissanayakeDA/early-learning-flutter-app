@@ -194,10 +194,6 @@ class ThemeSounds {
     // Avurudu
     'avurudu_prep_completed.mp3',
     'avurudu_prep_wrong_color.mp3',
-    'avurudu_prep_chairs_placed.mp3',
-    'avurudu_prep_left_chair_placed.mp3',
-    'avurudu_prep_arrange_start.mp3',
-    'avurudu_prep_vase_placed.mp3',
     'avurudu_prep_pots_start.mp3',
     'avurudu_prep_window_prompt.mp3',
     'avurudu_prep_door_painted.mp3',

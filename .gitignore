@@ -13,3 +13,6 @@ android/.gradle/
 key.properties
 **/*.keystore
 **/*.jks
+
+# Development credentials
+lib/core/config/dev_credentials.dart
