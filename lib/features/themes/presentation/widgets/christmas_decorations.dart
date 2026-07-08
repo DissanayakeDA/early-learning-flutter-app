@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../core/assets/app_assets.dart';
+import 'avurudu_teacher_guide_overlay.dart';
 
 // ═══════════════════════════════════════════════════════════
 //  SNOWFLAKE CLASS
@@ -350,6 +351,10 @@ class _ChristmasInstructionCardState extends State<ChristmasInstructionCard>
 
   @override
   Widget build(BuildContext context) {
+    if (!AvuruduTeacherGuideConfig.showLegacySpeechBubble) {
+      return const SizedBox.shrink();
+    }
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
       child: Container(

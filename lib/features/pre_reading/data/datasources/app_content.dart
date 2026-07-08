@@ -30,7 +30,7 @@ class AppContent {
     // Nature. These use the closest existing natural/sound images in assets/images.
     SoundItem(id: 'rain', labelSi: 'වැස්ස', imageAsset: ImgAssets.soundRainSound, audioAsset: AudioAssets.rain, category: 'nature'),
     SoundItem(id: 'thunder', labelSi: 'ගිගුරුම', imageAsset: ImgAssets.soundThunderSound, audioAsset: AudioAssets.thunder, category: 'nature'),
-    SoundItem(id: 'water', labelSi: 'වතුර බිංදු', imageAsset: ImgAssets.soundRainSound, audioAsset: AudioAssets.waterDrops, category: 'nature'),
+    SoundItem(id: 'water', labelSi: 'වතුර බිංදු', imageAsset: ImgAssets.soundWaterDropsSound, audioAsset: AudioAssets.waterDrops, category: 'nature'),
     SoundItem(id: 'wind', labelSi: 'සුළඟ', imageAsset: ImgAssets.soundWindSound, audioAsset: AudioAssets.wind, category: 'nature'),
     SoundItem(id: 'waves', labelSi: 'ජල රළ', imageAsset: ImgAssets.soundSeaSound, audioAsset: AudioAssets.seaWaves, category: 'nature'),
 
@@ -54,6 +54,12 @@ class AppContent {
   static List<SoundItem> get vehicleSounds => soundItems.where((e) => e.category == 'vehicles').toList();
   static List<SoundItem> get natureSounds => soundItems.where((e) => e.category == 'nature').toList();
   static List<SoundItem> get homeSounds => soundItems.where((e) => e.category == 'home').toList();
+  static List<SoundItem> get instrumentSounds => const [
+        SoundItem(id: 'clap', labelSi: 'අත් ගැසීම', imageAsset: ImgAssets.soundClapSound, audioAsset: AudioAssets.clap, category: 'rhythm'),
+        SoundItem(id: 'tap', labelSi: 'තට්ටු හඬ', imageAsset: ImgAssets.soundTableTapSound, audioAsset: AudioAssets.tap, category: 'rhythm'),
+        SoundItem(id: 'drum', labelSi: 'බෙර හඬ', imageAsset: ImgAssets.instrumentsDrum, audioAsset: AudioAssets.drum, category: 'rhythm'),
+        SoundItem(id: 'bell', labelSi: 'සීනු හඬ', imageAsset: ImgAssets.soundBellSound, audioAsset: AudioAssets.bell, category: 'rhythm'),
+      ];
   static List<SoundItem> get simpleSoundItems => [
         soundItems.firstWhere((e) => e.id == 'dog'),
         soundItems.firstWhere((e) => e.id == 'cat'),
@@ -120,10 +126,10 @@ class AppContent {
       titleSi: 'උදෑසන පුරුදු',
       cards: const [
         StoryCard(order: 1, captionSi: 'ළමයා උදේ නැගිට්ටා', imageAsset: ImgAssets.storiesStory0101),
-        StoryCard(order: 2, captionSi: 'ළමයා සූදානම් වුණා', imageAsset: ImgAssets.storiesStory0102),
-        StoryCard(order: 3, captionSi: 'ළමයා සතුටින් ඉගෙන ගත්තා', imageAsset: ImgAssets.storiesStory0103),
+        StoryCard(order: 2, captionSi: 'ළමයා දත් මැද්දා', imageAsset: ImgAssets.storiesStory0102),
+        StoryCard(order: 3, captionSi: 'ළමයා උදෑසන ආහාර කෑවා', imageAsset: ImgAssets.storiesStory0103),
       ],
-      narrationSi: 'මුලින් ළමයා උදේ නැගිට්ටා. ඊළඟට සූදානම් වුණා. අවසානයේ සතුටින් ඉගෙන ගත්තා.',
+      narrationSi: 'මුලින් ළමයා උදේ නැගිට්ටා. ඊළඟට දත් මැද්දා. අවසානයේ උදෑසන ආහාර කෑවා.',
       skills: ['daily routine vocabulary', 'beginning-middle-end', 'spoken narration'],
     ),
     StorySet(
@@ -152,37 +158,26 @@ class AppContent {
 
   static final modules = <LearningModule>[
     _module(
-      id: 'listen_sounds', number: 1, title: 'හඬ අහමු', meaning: 'Listen to Sounds',
-      purpose: 'දරුවා real-world හඬ අසා හඳුනා ගනිමින් attention, listening accuracy සහ sound memory වර්ධනය කරයි.',
+      id: 'listen_sounds', number: 1, title: 'හඬ අහලා රූපය', meaning: 'Listen and Match Pictures',
+      purpose: 'දරුවා හඬ අසා ඒ හඬට ගැළපෙන රූපය තෝරමින් listening, attention සහ sound-picture association වර්ධනය කරයි.',
       background: ImgAssets.backgroundFunction1Background, hero: ImgAssets.screensListenToSounds, icon: Icons.hearing_rounded, color: const Color(0xFFFF8A65),
-      skills: ['Environmental sound recognition', 'Focused listening', 'Auditory discrimination', 'Sound memory'],
-      prompts: ['මේ හඬ අහන්න.', 'හඬ අහලා තෝරමු.', 'ආයෙත් අහන්න ඕනද?'],
-      parent: 'ගෙදරදී බල්ලා, වැස්ස, දොර තට්ටුව හෝ පිටුව හැරවීම වගේ safe sounds අසා “මේ හඬ මොකක්ද?” කියලා අහන්න.',
+      skills: ['Environmental sound recognition', 'Sound-picture matching', 'Focused listening', 'Sound memory'],
+      prompts: ['හඬ අහලා රූපය තෝරමු.', 'හොඳට අහමු.', 'ගැළපෙන රූපය තට්ටු කරමු.'],
+      parent: 'ගෙදරදී safe sounds අසා ඒ හඬට ගැළපෙන වස්තුව pointing කරන්න.',
       activities: [
-        _act('sound_animal', 'සත්ව හඬ', 'බල්ලා, බළලා, ගවයා, කුරුල්ලා වගේ සත්ව හඬ අසා රූපය තෝරමු.', ActivityKind.listen, bothLevels, 'Environmental sound recognition'),
-        _act('sound_vehicle', 'වාහන හඬ', 'බස්, දුම්රිය, මෝටර් රථය වගේ වාහන හඬ අසා තෝරමු.', ActivityKind.listen, bothLevels, 'Environmental sound recognition'),
-        _act('sound_nature', 'ස්වභාවික හඬ', 'වැස්ස, ජල රළ, සුළඟ වගේ ස්වභාවික හඬ සන්සුන්ව අසා තෝරමු.', ActivityKind.listen, bothLevels, 'Focused listening'),
-        _act('sound_home', 'ගෙදර හඬ', 'දොර තට්ටුව, පිටුව, මේසය/බෝතලය තට්ටු කිරීම වගේ ගෙදර හඬ අසා තෝරමු.', ActivityKind.listen, bothLevels, 'Vocabulary through sound'),
-        _act('sound_replay', 'ආයෙත් අසා තෝරමු', 'ආයෙත් අසා නිවැරදි රූපය විශ්වාසයෙන් තෝරමු.', ActivityKind.listen, bothLevels, 'Sound memory'),
+        _act('sound_animal', 'සත්ව හඬ', 'සත්ව හඬ අසා රූපය තෝරමු.', ActivityKind.listen, bothLevels, 'Environmental sound recognition'),
+        _act('sound_vehicle', 'වාහන හඬ', 'වාහන හඬ අසා රූපය තෝරමු.', ActivityKind.listen, bothLevels, 'Environmental sound recognition'),
+        _act('sound_nature', 'ස්වභාවික හඬ', 'ස්වභාවික හඬ අසා රූපය තෝරමු.', ActivityKind.listen, bothLevels, 'Focused listening'),
+        _act('sound_home', 'ගෙදර හඬ', 'ගෙදර හඬ අසා රූපය තෝරමු.', ActivityKind.listen, bothLevels, 'Vocabulary through sound'),
+        // _act('sp_tap_picture', 'හඬට රූපය', 'හඬ අසා ගැළපෙන රූපය තට්ටු කරන්න.', ActivityKind.soundPicture, bothLevels, 'Sound-picture association'),
+        // _act('sp_bubble', 'හඬට රූපය', 'හඬ අසා ගැළපෙන රූපය තෝරමු.', ActivityKind.soundPicture, bothLevels, 'Auditory-visual association'),
+        // _act('sp_two_choice', 'රූප දෙක', 'හඬ අසා රූප දෙකෙන් හරි එක තෝරමු.', ActivityKind.soundPicture, nurseryOnly, 'Decision making'),
+        _act('sp_four_choice', 'රූප හතර', 'හඬ අසා රූප හතර අතරින් හරි එක තෝරමු.', ActivityKind.soundPicture, readinessOnly, 'Listening comprehension'),
+        _act('sp_hidden_sound', 'සැඟවුණු හඬ', 'හඬ කරන රූපය හොයමු.', ActivityKind.soundPicture, readinessOnly, 'Picture recognition'),
       ],
     ),
     _module(
-      id: 'sound_to_picture', number: 2, title: 'හඬට රූපය', meaning: 'Sound-to-Picture Matching',
-      purpose: 'හඬක් අසා ඒ හඬට ගැළපෙන රූපය tap/drag කරමින් sound-picture association වර්ධනය කරයි.',
-      background: ImgAssets.backgroundFunction2Background, hero: ImgAssets.screensSoundToPictureMatching, icon: Icons.image_search_rounded, color: const Color(0xFF64B5F6),
-      skills: ['Auditory-visual association', 'Sound recognition', 'Picture recognition', 'Listening comprehension'],
-      prompts: ['හඬට ගැළපෙන රූපය තෝරමු.', 'හොඳට අහලා බලන්න.', 'මේ හඬට ගැළපෙන රූපය කෝ?'],
-      parent: 'Parent plays a safe household sound and asks the child to point to the object that made the sound.',
-      activities: [
-        _act('sp_tap_picture', 'හඬට රූපය තෝරමු', 'හඬ අසා ගැළපෙන රූප කාඩ් එක තට්ටු කරන්න.', ActivityKind.soundPicture, bothLevels, 'Sound-picture association'),
-        _act('sp_bubble', 'හඬ බබල් ගළපමු', 'හඬ බබල් එක ගැළපෙන රූපයට ඇද දමන්න.', ActivityKind.soundPicture, bothLevels, 'Auditory-visual association'),
-        _act('sp_two_choice', 'තේරීම් දෙක', 'හඬ අසා රූප දෙකෙන් හරි එක තෝරමු.', ActivityKind.soundPicture, nurseryOnly, 'Decision making'),
-        _act('sp_four_choice', 'තේරීම් හතර', 'හඬ අසා රූප හතරක් අතරින් හරි එක තෝරමු.', ActivityKind.soundPicture, readinessOnly, 'Listening comprehension'),
-        _act('sp_hidden_sound', 'සැඟවුණු හඬ', 'දර්ශනයේ හඬ කරන වස්තුව සොයමු.', ActivityKind.soundPicture, readinessOnly, 'Picture recognition'),
-      ],
-    ),
-    _module(
-      id: 'rhythm_awareness', number: 3, title: 'තාලය හඳුනමු', meaning: 'Rhythm Awareness',
+      id: 'rhythm_awareness', number: 2, title: 'තාලය හඳුනමු', meaning: 'Rhythm Awareness',
       purpose: 'අත් ගසීම, තට්ටු කිරීම සහ කෙටි pattern මගින් phonological awareness සඳහා පදනම ගොඩනගයි.',
       background: ImgAssets.backgroundFunction3Background, hero: ImgAssets.screensRhythmAwareness, icon: Icons.music_note_rounded, color: const Color(0xFFFFB74D),
       skills: ['Rhythm awareness', 'Auditory memory', 'Listening sequence', 'Motor coordination'],
@@ -193,11 +188,11 @@ class AppContent {
         _act('rh_drum', 'බෙර තාලය', 'ලොකු pad දෙක/තුන තට්ටු කර බෙර pattern එක නැවත කරන්න.', ActivityKind.rhythm, bothLevels, 'Auditory memory'),
         _act('rh_slow_fast', 'මන්ද / වේග තාලය', 'මන්ද හෝ වේග තාලය අසා ගැළපෙන චලනය තෝරන්න.', ActivityKind.rhythm, readinessOnly, 'Pattern recognition'),
         _act('rh_rhyme', 'කවි තාලය', 'කෙටි සිංහල කවි පේළියකට අත් ගසමු.', ActivityKind.rhythm, bothLevels, 'Motor coordination'),
-        _act('rh_animal', 'සත්ව මිතුරාගේ තාලය', 'සත්ව මිතුරාගේ තාලය අනුගමනය කරන්න.', ActivityKind.rhythm, bothLevels, 'Listening sequence'),
+        // _act('rh_animal', 'සත්ව මිතුරාගේ තාලය', 'සත්ව මිතුරාගේ තාලය අනුගමනය කරන්න.', ActivityKind.rhythm, bothLevels, 'Listening sequence'),
       ],
     ),
     _module(
-      id: 'same_different', number: 4, title: 'එක වගේ හඬ', meaning: 'Same or Different Sounds',
+      id: 'same_different', number: 3, title: 'එක වගේ හඬ', meaning: 'Same or Different Sounds',
       purpose: 'හඬ දෙක සසඳා එක වගේද වෙනස්ද, ලොකුද මෘදුද කියා play-based ලෙස තීරණය කරයි.',
       background: ImgAssets.backgroundFunction4Background, hero: ImgAssets.screensSameOrDifferentSounds, icon: Icons.compare_arrows_rounded, color: const Color(0xFFBA68C8),
       skills: ['Auditory comparison', 'Same/different judgement', 'Listening accuracy', 'Loud/soft awareness'],
@@ -212,39 +207,38 @@ class AppContent {
       ],
     ),
     _module(
-      id: 'picture_story', number: 5, title: 'පින්තූර කතාව', meaning: 'Picture Story Builder',
+      id: 'picture_story', number: 4, title: 'පින්තූර කතාව', meaning: 'Picture Story Builder',
       purpose: 'පින්තූර කියවීම, story order, prediction සහ සිංහල කථනය වර්ධනය කරයි.',
       background: ImgAssets.backgroundFunction5Background, hero: ImgAssets.screensPictureStoryBuilder, icon: Icons.auto_stories_rounded, color: const Color(0xFF4DB6AC),
       skills: ['Picture reading', 'Story sequencing', 'Beginning-middle-end understanding', 'Expressive Sinhala speaking'],
       prompts: ['පින්තූර බලමු.', 'මුලින් වෙන්නේ මොකක්ද?', 'ඊළඟට වෙන්නේ මොකක්ද?', 'කතාව පිළිවෙලට දමමු.'],
       parent: 'ගෙදර photos වලින් මුලින්/ඊළඟට/අවසානයේ කියලා කතාවක් කියන්න.',
       activities: [
-        _act('ps_beginning', 'මුලින් ඇති පින්තූරය', 'කතාව පටන් ගන්න පින්තූරය තෝරන්න.', ActivityKind.pictureStory, bothLevels, 'Picture story sequencing'),
         _act('ps_story_01', 'උදෑසන කතාව', 'story_01 පින්තූර තුන ලොකුවට පිළිවෙලට දමන්න.', ActivityKind.pictureStory, bothLevels, 'Story sequence'),
         _act('ps_story_02', 'වැස්ස කතාව', 'story_02 පින්තූර තුන ලොකුවට පිළිවෙලට දමන්න.', ActivityKind.pictureStory, bothLevels, 'Story sequence'),
         _act('ps_story_03', 'මලක් වවමු', 'story_03 පින්තූර තුන ලොකුවට පිළිවෙලට දමන්න.', ActivityKind.pictureStory, bothLevels, 'Story sequence'),
         _act('ps_next', 'ඊළඟ පින්තූරය', 'ඊළඟට එන පින්තූරය තෝරන්න.', ActivityKind.pictureStory, readinessOnly, 'Prediction'),
-        _act('ps_tell', 'කතාව කියමු', 'දරුවාගේ හඬෙන් කෙටි කතාව record කරන්න.', ActivityKind.pictureStory, bothLevels, 'Voice narration'),
+        // _act('ps_tell', 'කතාව කියමු', 'දරුවාගේ හඬෙන් කෙටි කතාව record කරන්න.', ActivityKind.pictureStory, bothLevels, 'Voice narration'),
         _act('ps_memory', 'කතාව මතකය', 'මුලින් සහ අවසානයේ සිදු වූ දේ මතක තබා ගන්න.', ActivityKind.pictureStory, readinessOnly, 'Memory'),
       ],
     ),
     _module(
-      id: 'book_explore', number: 6, title: 'පොත බලමු', meaning: 'Book Exploration',
+      id: 'book_explore', number: 5, title: 'පොත බලමු', meaning: 'Book Exploration',
       purpose: 'cover, page turning, pictures, words සහ read-aloud හරහා print awareness ගොඩනගයි.',
       background: ImgAssets.backgroundFunction6Background, hero: ImgAssets.screensBookExploration, icon: Icons.menu_book_rounded, color: const Color(0xFFA1887F),
       skills: ['Book handling awareness', 'Cover-page recognition', 'Page turning direction', 'Print awareness'],
       prompts: ['පොත බලමු.', 'පිටුව හරවමු.', 'මෙතැන පින්තූරය තියෙනවා.', 'මෙතැන වචන තියෙනවා.'],
       parent: 'කෙටි පොතක් කියවා දරුවාට පිටු හැරවීමට හා පින්තූර pointing කිරීමට දෙන්න.',
       activities: [
-        _act('bk_cover', 'කවරය හොයමු', 'front cover එක තෝරන්න.', ActivityKind.bookExplore, bothLevels, 'Book awareness'),
-        _act('bk_turn', 'පිටුව හරවමු', 'tap/swipe මගින් පොතේ පිටුව හරවන්න.', ActivityKind.bookExplore, bothLevels, 'Page turning'),
+        _act('bk_cover', 'කවරය තෝරමු', 'front cover එක තෝරන්න.', ActivityKind.bookExplore, bothLevels, 'Book awareness'),
+        // _act('bk_turn', 'පිටුව හරවමු', 'tap/swipe මගින් පොතේ පිටුව හරවන්න.', ActivityKind.bookExplore, bothLevels, 'Page turning'),
         _act('bk_area', 'රූපයද? වචනයද?', 'picture area සහ word area තට්ටු කරන්න.', ActivityKind.bookExplore, readinessOnly, 'Picture-word awareness'),
         _act('bk_read', 'කතාව අහමු', 'කෙටි සිංහල story narration අසන්න.', ActivityKind.bookExplore, bothLevels, 'Listening comprehension'),
         _act('bk_choose', 'පොතක් තෝරමු', 'කුඩා bookshelf එකෙන් පොතක් තෝරන්න.', ActivityKind.bookExplore, bothLevels, 'Interest in stories'),
       ],
     ),
     _module(
-      id: 'visual_discrimination', number: 7, title: 'රූප හඳුනමු', meaning: 'Picture Recognition and Visual Discrimination',
+      id: 'visual_discrimination', number: 6, title: 'රූප හඳුනමු', meaning: 'Picture Recognition and Visual Discrimination',
       purpose: 'එක වගේ/වෙනස් රූප, sorting, memory, හැඩය සහ ලකුණ හඳුනාගැනීමෙන් letter-shape noticing සඳහා සූදානම ලබා දෙයි.',
       background: ImgAssets.backgroundFunction7Background, hero: ImgAssets.screensPictureRecognitionAndVisualDiscrimination, icon: Icons.visibility_rounded, color: const Color(0xFF81C784),
       skills: ['Visual discrimination', 'Picture recognition', 'Matching', 'Sorting', 'Attention to detail'],
@@ -262,7 +256,7 @@ class AppContent {
       ],
     ),
     _module(
-      id: 'letter_search', number: 8, title: 'අකුරු හොයමු', meaning: 'Sinhala Letter Search',
+      id: 'letter_search', number: 7, title: 'අකුරු හොයමු', meaning: 'Sinhala Letter Search',
       purpose: 'School Readiness දරුවන්ට selected Sinhala letters ක්‍රීඩාවෙන් හඳුනා ගැනීමට උපකාර කරයි.',
       background: ImgAssets.backgroundFunction8Background, hero: ImgAssets.screensSinhalaLetterSearch, icon: Icons.abc_rounded, color: const Color(0xFFFFD54F),
       skills: ['Letter shape awareness', 'Selected Sinhala letter recognition', 'Letter-sound connection', 'Visual discrimination'],
@@ -279,7 +273,7 @@ class AppContent {
       ],
     ),
     _module(
-      id: 'word_picture', number: 9, title: 'වචන ගළපමු', meaning: 'Word-Picture Matching',
+      id: 'word_picture', number: 8, title: 'වචන ගළපමු', meaning: 'Word-Picture Matching',
       purpose: 'Level 2 දරුවන් simple familiar Sinhala words රූප සමඟ සම්බන්ධ කර beginning reading readiness වර්ධනය කරයි.',
       background: ImgAssets.backgroundFunction10Background, hero: ImgAssets.screensWordPictureMatching, icon: Icons.label_rounded, color: const Color(0xFF9575CD),
       skills: ['Simple word recognition', 'Word-picture association', 'Print carries meaning', 'Theme vocabulary'],

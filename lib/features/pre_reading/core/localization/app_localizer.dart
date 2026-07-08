@@ -15,10 +15,7 @@ class L {
   }
 
   static String v(String text) {
-    if (isTamil) {
-      final englishKey = _siInverse[text] ?? text;
-      return _ta[englishKey] ?? _ta[text] ?? text;
-    }
+    if (isTamil) return _ta[text] ?? text;
     if (isEnglish) return _en[text] ?? _siInverse[text] ?? text;
     return _si[text] ?? text;
   }
@@ -248,6 +245,62 @@ class L {
     'Developing': 'Developing',
     'Achieved': 'Achieved',
     'Extending': 'Extending',
+
+    // Module + activity titles keyed by their Sinhala titleSi (what L.v looks
+    // up from app_content). Module 1's title and many activity titles aren't
+    // _si values, so _siInverse could not recover English and they leaked
+    // Sinhala. These close that gap. The three picture-story titles
+    // (උදෑසන කතාව / වැස්ස කතාව / මලක් වවමු) already have English above.
+    'හඬ අහලා රූපය': 'Listen and Match Pictures',
+    // Module 1 — listen_sounds
+    'සත්ව හඬ': 'Animal Sound',
+    'වාහන හඬ': 'Vehicle Sound',
+    'ස්වභාවික හඬ': 'Nature Sound',
+    'ගෙදර හඬ': 'Home Sound',
+    'රූප හතර': 'Four Pictures',
+    'සැඟවුණු හඬ': 'Hidden Sound',
+    // Module 2 — rhythm_awareness
+    'අත්-තට්ටු තාලය': 'Clap-Tap Rhythm',
+    'බෙර තාලය': 'Drum Rhythm',
+    'මන්ද / වේග තාලය': 'Slow / Fast Rhythm',
+    'කවි තාලය': 'Rhyme Rhythm',
+    // Module 3 — same_different
+    'එකම හඬ දෙක': 'Same Two Sounds',
+    'වෙනස් හඬ දෙක': 'Different Two Sounds',
+    'ලොකු / මෘදු හඬ': 'Loud / Soft Sound',
+    'පළමු / දෙවන හඬ': 'First / Second Sound',
+    'හඬ යුගල් මතකය': 'Sound Pair Memory',
+    // Module 4 — picture_story
+    'ඊළඟ පින්තූරය': 'Next Picture',
+    'කතාව මතකය': 'Story Memory',
+    // Module 5 — book_explore
+    'කවරය තෝරමු': 'Choose the Cover',
+    'රූපයද? වචනයද?': 'Picture or Word?',
+    'කතාව අහමු': 'Listen to the Story',
+    'පොතක් තෝරමු': 'Choose a Book',
+    // Module 6 — visual_discrimination
+    'එක වගේ පලතුර': 'Same Fruit',
+    'එක වගේ සත්වයා': 'Same Animal',
+    'වෙනස් රූපය': 'Different Picture',
+    'රූප වර්ග කරමු': 'Sort Pictures',
+    'ගෙදර වස්තු': 'Home Objects',
+    'රූප මතකය': 'Picture Memory',
+    'හැඩය හොයමු': 'Find the Shape',
+    'ලකුණ හොයමු': 'Find the Symbol',
+    // Module 7 — letter_search
+    'අකුර හොයමු': 'Find the Letter',
+    'අකුරු හඬ': 'Letter Sound',
+    'අකුරට රූපය': 'Letter to Picture',
+    'අකුරු සෙවණැල්ල': 'Letter Shadow',
+    'වෙනස් අකුර': 'Different Letter',
+    'රූපයට අකුර ඇද දමමු': 'Drag Letter to Picture',
+    'අකුරු මතකය': 'Letter Memory',
+    // Module 8 — word_picture
+    'වචනය රූපයට': 'Word to Picture',
+    'අසා තෝරමු': 'Listen and Choose',
+    'පොළේ වචන': 'Market Words',
+    'ගෙදර ලේබල්': 'Home Labels',
+    'සත්ව වචන මතකය': 'Animal Word Memory',
   };
 
   static const Map<String, String> _ta = {
@@ -567,5 +620,58 @@ class L {
     'දරුවාගේ නම meaningful print ලෙස හඳුනාගෙන self-concept සහ print carries meaning අවබෝධය වර්ධනය කරයි.': 'குழந்தையின் பெயரை அர்த்தமுள்ள print ஆக அறிந்து self-concept மற்றும் print carries meaning புரிதலை வளர்க்கிறது.',
     'අර්ථවත්, සරල Sinhala words රූප සමඟ සම්බන්ධ කර beginning reading readiness වර්ධනය කරයි.': 'அர்த்தமுள்ள எளிய Sinhala words படங்களுடன் பொருத்தி beginning reading readiness வளர்க்கிறது.',
 
+    // Module + activity titles keyed by their Sinhala titleSi (what L.v looks
+    // up from app_content). Activity titles were previously keyed only by their
+    // English names, so Tamil fell back to Sinhala on the module grid and the
+    // activity lists. These close that gap.
+    'හඬ අහලා රූපය': 'ஒலி கேட்டு படம்',
+    // Module 1 — listen_sounds
+    'සත්ව හඬ': 'விலங்கு ஒலி',
+    'වාහන හඬ': 'வாகன ஒலி',
+    'ස්වභාවික හඬ': 'இயற்கை ஒலி',
+    'ගෙදර හඬ': 'வீட்டு ஒலி',
+    'රූප හතර': 'நான்கு படங்கள்',
+    'සැඟවුණු හඬ': 'மறைந்த ஒலி',
+    // Module 2 — rhythm_awareness
+    'අත්-තට්ටු තාලය': 'கைத்தட்டு தாளம்',
+    'බෙර තාලය': 'முரசு தாளம்',
+    'මන්ද / වේග තාලය': 'மெது/வேக தாளம்',
+    'කවි තාලය': 'பாட்டு தாளம்',
+    // Module 3 — same_different
+    'එකම හඬ දෙක': 'ஒரே இரு ஒலி',
+    'වෙනස් හඬ දෙක': 'வேறு இரு ஒலி',
+    'ලොකු / මෘදු හඬ': 'சத்தம்/மென்மை ஒலி',
+    'පළමු / දෙවන හඬ': 'முதல்/இரண்டாம் ஒலி',
+    'හඬ යුගල් මතකය': 'ஒலி ஜோடி நினைவு',
+    // Module 4 — picture_story
+    'උදෑසන කතාව': 'காலை கதை',
+    'වැස්ස කතාව': 'மழை கதை',
+    'ඊළඟ පින්තූරය': 'அடுத்த படம்',
+    'කතාව මතකය': 'கதை நினைவு',
+    // Module 5 — book_explore
+    'රූපයද? වචනයද?': 'படமா? சொல்லா?',
+    'පොතක් තෝරමු': 'புத்தகம் தேர்வு',
+    // Module 6 — visual_discrimination
+    'එක වගේ පලතුර': 'ஒரே பழம்',
+    'එක වගේ සත්වයා': 'ஒரே விலங்கு',
+    'වෙනස් රූපය': 'வேறு படம்',
+    'රූප වර්ග කරමු': 'படங்களை பிரி',
+    'ගෙදර වස්තු': 'வீட்டு பொருட்கள்',
+    'රූප මතකය': 'பட நினைவு',
+    'හැඩය හොයමු': 'வடிவம் தேடு',
+    'ලකුණ හොයමු': 'குறி தேடு',
+    // Module 7 — letter_search
+    'අකුරු හඬ': 'எழுத்து ஒலி',
+    'අකුරට රූපය': 'எழுத்து படம்',
+    'අකුරු සෙවණැල්ල': 'எழுத்து நிழல்',
+    'වෙනස් අකුර': 'வேறு எழுத்து',
+    'රූපයට අකුර ඇද දමමු': 'படத்திற்கு எழுத்தை இழு',
+    'අකුරු මතකය': 'எழுத்து நினைவு',
+    // Module 8 — word_picture
+    'වචනය රූපයට': 'சொல்லை படத்திற்கு',
+    'අසා තෝරමු': 'கேட்டு தேர்வு',
+    'පොළේ වචන': 'சந்தை சொற்கள்',
+    'ගෙදර ලේබල්': 'வீட்டு பெயர்ப் பலகை',
+    'සත්ව වචන මතකය': 'விலங்கு சொல் நினைவு',
   };
 }

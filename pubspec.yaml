@@ -80,8 +80,14 @@ flutter:
     # which AppAssets serves from the bundle until they are uploaded to S3 and
     # deleted from assets/.
     - assets/
+    # pre_reading audio + popup videos are shipped in the bundle (files are on
+    # disk). AppAssets prefers the bundled copy over CloudFront for any asset
+    # declared here, so these load locally while pre_reading images stay on S3.
+    - assets/audio/
     - assets/audio/little_explorer/sinhala/
+    - assets/audio/themes/
     - assets/audio/chat/
+    - assets/audio/stories/
     - assets/data/
     - assets/fonts/
     - assets/icons/
@@ -108,7 +114,15 @@ flutter:
     - assets/images/math-func/audio-tamil/feelings/
     - assets/images/math-func/basic/
     - assets/images/background/
+    - assets/images/new/
+    # These two pre_reading images were never uploaded to S3 (CloudFront returns
+    # 403), so bundle the local copies. AppAssets prefers a bundled asset over
+    # CloudFront, so they load locally instead of failing to load from remote.
+    - assets/images/screens/book_cover_front.png
+    - assets/images/sound/water_drops_sound.png
     - assets/letters/
     - assets/lottie/
     - assets/placeholders/
+    - assets/videos/popups/sinhala/
     - assets/videos/stories/
+    - assets/videos/storybook/handwash_dirty_hands_storybook/

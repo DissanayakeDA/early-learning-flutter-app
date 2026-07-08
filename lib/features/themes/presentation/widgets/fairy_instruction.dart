@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/services/audio_playback_service.dart';
 import '../screens/fairy_guide.dart';
+import 'avurudu_teacher_guide_overlay.dart';
 
 class FairyInstruction extends ConsumerStatefulWidget {
   final String audioPath;
@@ -27,7 +28,7 @@ class FairyInstructionState extends ConsumerState<FairyInstruction> {
   @override
   void initState() {
     super.initState();
-    if (widget.autoPlay) {
+    if (AvuruduTeacherGuideConfig.showLegacySpeechBubble && widget.autoPlay) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         playInstruction();
       });
@@ -39,6 +40,7 @@ class FairyInstructionState extends ConsumerState<FairyInstruction> {
   }
 
   void playCustomAudio(String path) {
+    if (!AvuruduTeacherGuideConfig.showLegacySpeechBubble) return;
     if (_isPlaying) return;
     setState(() => _isPlaying = true);
     
@@ -72,6 +74,10 @@ class FairyInstructionState extends ConsumerState<FairyInstruction> {
 
   @override
   Widget build(BuildContext context) {
+    if (!AvuruduTeacherGuideConfig.showLegacySpeechBubble) {
+      return const SizedBox.shrink();
+    }
+
     return AnimatedSwitcher(
       duration: const Duration(milliseconds: 300),
       child: _isPlaying

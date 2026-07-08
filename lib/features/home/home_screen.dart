@@ -625,17 +625,18 @@ class _ActivityGrid extends StatelessWidget {
           onTap: onStories,
           imageAsset: 'assets/images/icons/home_page/Icon1.png',
         ),
-      if (ContentFlagService.isEnabled(ContentKeys.categoryLetters))
-        _ActivityTile(
-          emoji: '✏️',
-          title: l.tileLettersTitle,
-          subtitle: l.tileLettersSubtitle,
-          colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
-          phase: 0.5,
-          delayMs: 120,
-          onTap: onLetters,
-          imageAsset: 'assets/images/icons/home_page/Icon2.png',
-        ),
+      // Letter-writing card hidden for now.
+      // if (ContentFlagService.isEnabled(ContentKeys.categoryLetters))
+      //   _ActivityTile(
+      //     emoji: '✏️',
+      //     title: l.tileLettersTitle,
+      //     subtitle: l.tileLettersSubtitle,
+      //     colors: const [Color(0xFF4DABF7), Color(0xFF1565C0)],
+      //     phase: 0.5,
+      //     delayMs: 120,
+      //     onTap: onLetters,
+      //     imageAsset: 'assets/images/icons/home_page/Icon2.png',
+      //   ),
       if (ContentFlagService.isEnabled(ContentKeys.categoryNumeracy))
         _ActivityTile(
           emoji: '🔢',

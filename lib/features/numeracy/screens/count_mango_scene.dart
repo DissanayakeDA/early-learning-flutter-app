@@ -51,7 +51,6 @@ class _CountMangoSceneState extends State<CountMangoScene>
   String _subtitle = _kIntroSubtitle.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
-  bool _showNextArrow = false;
 
   late final CountAttempt _attempt;
   final List<bool> _tappedMangoes = List.generate(7, (_) => false);
@@ -59,6 +58,9 @@ class _CountMangoSceneState extends State<CountMangoScene>
   int _tapCount = 0;
 
   late final AnimationController _successCtrl;
+
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
 
   @override
   void initState() {
@@ -76,6 +78,21 @@ class _CountMangoSceneState extends State<CountMangoScene>
       duration: const Duration(milliseconds: 1000),
     );
 
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
+    _playIntroThenQuiz();
+  }
+
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _playIntroThenQuiz() {
     Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.countMangoQuiz();
     });
@@ -83,6 +100,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -123,10 +141,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
       });
       _successCtrl.forward();
       MathDub.countMangoEnd();
-      Future.delayed(const Duration(milliseconds: 2200), () {
-        if (!mounted) return;
-        setState(() => _showNextArrow = true);
-      });
+      _autoShowCompletion();
     } else {
       GameSounds.wrong();
       setState(() {
@@ -137,8 +152,18 @@ class _CountMangoSceneState extends State<CountMangoScene>
     }
   }
 
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -162,7 +187,8 @@ class _CountMangoSceneState extends State<CountMangoScene>
       }
       _tapCount = 0;
       _completed = false;
-      _showNextArrow = false;
+      _introVoiceEnded = false;
+      _voiceStarted = false;
       _attempt.attempts = 0;
       _attempt.tappedCount = 0;
       _attempt.wrongAnswers = 0;
@@ -171,10 +197,19 @@ class _CountMangoSceneState extends State<CountMangoScene>
       _mascotAsset = 'assets/images/math-func/bunny.png';
     });
     _successCtrl.reset();
+    _playIntroThenQuiz();
+  }
+
+  int get nextUnclickedIndex {
+    for (int idx = 0; idx < _correctCount; idx++) {
+      if (!_tappedMangoes[idx]) return idx;
+    }
+    return -1;
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg1.svg',
@@ -183,34 +218,37 @@ class _CountMangoSceneState extends State<CountMangoScene>
           fit: StackFit.expand,
           children: [
             SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: 4),
-                  MathHeaderBar(
-                    title: _kHeaderTitle.current,
-                    accentColor: _kThemeColor,
-                  ),
-                  const SizedBox(height: 8),
-                  Flexible(
-                    child: MascotGuide(
-                      text: _subtitle,
-                      imageAsset: _mascotAsset,
+              child: IgnorePointer(
+                ignoring: voiceActive,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 4),
+                    MathHeaderBar(
+                      title: _kHeaderTitle.current,
+                      accentColor: _kThemeColor,
+                      isDisabled: voiceActive,
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  Expanded(
-                    flex: 3,
-                    child: Center(
-                      child: _buildMangoTreeArea(),
+                    const SizedBox(height: 8),
+                    Flexible(
+                      child: MascotGuide(
+                        text: _subtitle,
+                        imageAsset: _mascotAsset,
+                      ),
                     ),
-                  ),
-                  const SizedBox(height: 24),
-                  _buildAnswerButtons(),
-                  const SizedBox(height: 24),
-                ],
+                    const SizedBox(height: 24),
+                    Expanded(
+                      flex: 3,
+                      child: Center(
+                        child: _buildMangoTreeArea(),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    _buildAnswerButtons(),
+                    const SizedBox(height: 24),
+                  ],
+                ),
               ),
             ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
           ],
         ),
       ),
@@ -218,12 +256,6 @@ class _CountMangoSceneState extends State<CountMangoScene>
   }
 
   Widget _buildMangoTreeArea() {
-    // 7 mangoes laid out in a Wrap inside a card that clips overflow
-    // (mathGlassCard uses ClipRRect) — on shorter/narrower real phone
-    // screens the Wrap's natural size (80px mangoes + spacing) can exceed
-    // the available height, silently clipping the last mango. Size the
-    // mango image from the actual available space via LayoutBuilder so
-    // all 7 always fit and stay visible.
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: mathGlassCard(
@@ -233,8 +265,6 @@ class _CountMangoSceneState extends State<CountMangoScene>
         onReplayVoice: () => MathDub.countMangoQuiz(),
         child: LayoutBuilder(
           builder: (context, constraints) {
-            // 4 mangoes per row at minimum (so 7 wrap into 2 rows of 4+3),
-            // sized to fit the narrower of width/height budgets.
             const perRow = 4;
             const spacing = 12.0;
             final widthBudget =
@@ -254,7 +284,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
                   bubbleCount: _countBubble[index],
                   hoverDelay: Duration(milliseconds: index * 180),
                   onTap: () => _onMangoTapped(index),
-                  showHint: index == 0 && _tapCount == 0,
+                  showHint: _introVoiceEnded && !MathDub.isQuizSpeaking.value && nextUnclickedIndex == index,
                 );
               }),
             );
@@ -265,37 +295,40 @@ class _CountMangoSceneState extends State<CountMangoScene>
   }
 
   Widget _buildAnswerButtons() {
+    final bool allClicked = _tappedMangoes.every((tapped) => tapped);
+    final bool enabled = allClicked && _introVoiceEnded && !MathDub.isQuizSpeaking.value;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: mathGlassCard(
-        borderColor: _kThemeColor,
+        borderColor: enabled ? _kThemeColor : Colors.grey,
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            _buildOption(5),
+            _buildOption(5, enabled),
             const SizedBox(width: 24),
-            _buildOption(7),
+            _buildOption(7, enabled),
             const SizedBox(width: 24),
-            _buildOption(9),
+            _buildOption(9, enabled),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildOption(int value) {
+  Widget _buildOption(int value, bool enabled) {
+    final bool isOptionEnabled = enabled && !_completed;
     return IgnorePointer(
-      ignoring: _completed,
+      ignoring: !isOptionEnabled,
       child: Opacity(
-        opacity: _completed && value != _correctCount ? 0.3 : 1.0,
+        opacity: (_completed && value != _correctCount) || !isOptionEnabled ? 0.3 : 1.0,
         child: GestureDetector(
           onTap: () => _onAnswerSelected(value),
           child: SizedBox(
             width: 64,
             height: 64,
             child: mathGlassOption(
-              accent: _kThemeColor,
+              accent: isOptionEnabled ? _kThemeColor : Colors.grey,
               padding: EdgeInsets.zero,
               child: Center(
                 child: Text(

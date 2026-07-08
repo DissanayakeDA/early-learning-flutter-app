@@ -1,6 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../../../../core/assets/app_assets.dart';
 import '../../../../core/localization/localized_text.dart';
 import '../../../../core/utils/english_tts.dart';
 
@@ -297,8 +298,8 @@ class SeedDiaryImage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
-      child: Image.asset(
-        assetPath,
+      child: Image(
+        image: AppAssets.image(assetPath),
         width: width,
         height: height,
         fit: fit,

@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
@@ -28,6 +29,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   final Set<String> _placedItems = {};
   bool _showError = false;
   String _errorMsg = '';
+  String _wrongTargetId = '';
 
   // 4 items to place: 3 stars, 1 moon
   final List<Map<String, dynamic>> _decorations = [
@@ -38,18 +40,27 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   ];
 
   late AnimationController _glowCtrl;
+  late AnimationController _lanternCtrl;
   late AnimationController _brainBounce;
   late AnimationController _successCtrl;
   late AnimationController _shakeCtrl;
 
   late Animation<double> _glowAnim;
+  late Animation<double> _lanternSwing;
   late Animation<double> _brainAnim;
   late Animation<double> _successAnim;
   late Animation<double> _shakeAnim;
 
+  late AnimationController _pulseCtrl;
+  late Animation<double> _pulseAnim;
+
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _showNextGuide();
+    });
     ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
 
     _glowCtrl = AnimationController(
@@ -60,12 +71,20 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       CurvedAnimation(parent: _glowCtrl, curve: Curves.easeInOut),
     );
 
-    _brainBounce = AnimationController(
+    _lanternCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1200),
+      duration: const Duration(milliseconds: 2200),
     )..repeat(reverse: true);
-    _brainAnim = Tween<double>(begin: 0, end: -7).animate(
-      CurvedAnimation(parent: _brainBounce, curve: Curves.easeInOut),
+    _lanternSwing = Tween<double>(begin: -0.08, end: 0.08).animate(
+      CurvedAnimation(parent: _lanternCtrl, curve: Curves.easeInOut),
+    );
+
+    _pulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1000),
+    )..repeat(reverse: true);
+    _pulseAnim = Tween<double>(begin: 0.7, end: 1.0).animate(
+      CurvedAnimation(parent: _pulseCtrl, curve: Curves.easeInOut),
     );
 
     _successCtrl = AnimationController(
@@ -91,13 +110,39 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   @override
   void dispose() {
     _glowCtrl.dispose();
-    _brainBounce.dispose();
+    _lanternCtrl.dispose();
+    _pulseCtrl.dispose();
     _successCtrl.dispose();
     _shakeCtrl.dispose();
     super.dispose();
   }
 
   bool get _isCompleted => _placedItems.length == 4;
+
+  void _showNextGuide() {
+    if (_isCompleted) return;
+
+    if (!_placedItems.contains('moon')) {
+      _showGuide(const Alignment(-0.6, 0.72), const Alignment(0.0, -0.4));
+    } else if (!_placedItems.contains('star1')) {
+      _showGuide(const Alignment(-0.2, 0.72), const Alignment(-0.55, -0.4));
+    } else if (!_placedItems.contains('star2')) {
+      _showGuide(const Alignment(0.2, 0.72), const Alignment(0.55, -0.4));
+    } else if (!_placedItems.contains('star3')) {
+      _showGuide(const Alignment(0.6, 0.72), const Alignment(0.0, -0.7));
+    }
+  }
+
+  void _showGuide(Alignment start, Alignment end) {
+    showAvuruduTeacherGuide(
+      context,
+      action: AvuruduGuideAction.drag,
+      start: start,
+      end: end,
+      duration: const Duration(milliseconds: 3200),
+      targets: const [],
+    );
+  }
 
   void _onItemDropped(String itemId, String targetId) {
     if (_isCompleted) return;
@@ -109,6 +154,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       setState(() {
         _placedItems.add(itemId);
         _showError = false;
+        _wrongTargetId = '';
       });
 
       if (_isCompleted) {
@@ -116,16 +162,25 @@ class _EidMosqueGameState extends State<EidMosqueGame>
         _successCtrl.forward();
       } else {
         ThemeSounds.play('audio/themes/eid_mosque_placed.mp3');
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) _showNextGuide();
+        });
       }
     } else {
       setState(() {
         _showError = true;
+        _wrongTargetId = targetId;
         _errorMsg = '❌ අයියෝ! "${item['label']}" එතනට ගැලපෙන්නේ නැහැ!';
       });
       ThemeSounds.playWrongVoice();
       _shakeCtrl.forward(from: 0);
       Future.delayed(const Duration(milliseconds: 2500), () {
-        if (mounted) setState(() => _showError = false);
+        if (mounted) {
+          setState(() {
+            _showError = false;
+            _wrongTargetId = '';
+          });
+        }
       });
     }
   }
@@ -140,6 +195,63 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     if (remaining == 4)
       return '🕌 අපි පල්ලිය ලස්සනට සරසමු! තරු සහ සඳ පල්ලිය උඩට ඇදලා දාන්න!';
     return '✨ නියමයි! තව සැරසිලි $remaining ක් තියෙනවා!';
+  }
+
+  Widget _buildLanternsRow() {
+    return SizedBox(
+      height: 64,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: List.generate(5, (i) {
+          final phase = i.isEven ? _lanternSwing.value : -_lanternSwing.value;
+          return AnimatedBuilder(
+            animation: _lanternSwing,
+            builder: (_, child) => Transform.rotate(
+              angle: phase,
+              alignment: Alignment.topCenter,
+              child: child,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 2,
+                  height: 16,
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.6),
+                ),
+                Container(
+                  padding: const EdgeInsets.all(4),
+                  decoration: BoxDecoration(
+                    color: [
+                      const Color(0xFFD32F2F),
+                      const Color(0xFFE65100),
+                      const Color(0xFF880E4F),
+                      const Color(0xFF1B5E20),
+                      const Color(0xFF0D47A1),
+                    ][i],
+                    borderRadius: BorderRadius.circular(6),
+                    boxShadow: [
+                      BoxShadow(
+                        color: [
+                          Colors.red,
+                          Colors.orange,
+                          Colors.pink,
+                          Colors.green,
+                          Colors.blue,
+                        ][i].withValues(alpha: 0.5),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                  ),
+                  child: const Text('🏮', style: TextStyle(fontSize: 20)),
+                ),
+              ],
+            ),
+          );
+        }),
+      ),
+    );
   }
 
   @override
@@ -162,9 +274,14 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    Color(0xFF1F1C2C),
-                    Color(0xFF928DAB),
+                    Color(0xFF2C194D), // Soft evening purple
+                    Color(0xFF5E2B66), // Pinkish purple
+                    Color(0xFF90426F), // Rose
+                    Color(0xFFC76466), // Peach
+                    Color(0xFFE99C6A), // Orange sunset
+                    Color(0xFFFFD185), // Golden horizon
                   ],
+                  stops: [0.0, 0.25, 0.45, 0.65, 0.85, 1.0],
                 ),
               ),
             ),
@@ -174,6 +291,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
           SafeArea(
             child: Column(
               children: [
+                _buildLanternsRow(),
                 Expanded(
                   flex: 4,
                   child: Padding(
@@ -223,95 +341,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                   ),
                 ),
 
-                // Brain Mascot Speech Bubble
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                    offset: Offset(0, _brainAnim.value),
-                    child: child,
-                  ),
-                  child: AnimatedBuilder(
-                    animation: _shakeAnim,
-                    builder: (_, child) => Transform.translate(
-                      offset: Offset(_showError ? _shakeAnim.value : 0, 0),
-                      child: child,
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 14, vertical: 4),
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.12),
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(
-                              color: Colors.white.withOpacity(0.3), width: 1.5),
-                        ),
-                        padding: const EdgeInsets.all(10),
-                        child: Row(
-                          children: [
-                            GestureDetector(
-                              onTap: () {
-                                if (_isCompleted) {
-                                  ThemeSounds.play('audio/themes/eid_mosque_completed.mp3');
-                                } else {
-                                  ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
-                                }
-                              },
-                              child: Image(image: AppAssets.image(
-                                'assets/images/items_and_objects/fairy_guide.png'),
-                                height: 58,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40)),
-                              ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 12, vertical: 10),
-                                decoration: BoxDecoration(
-                                  color: _showError
-                                      ? const Color(0xFFFFEBEE)
-                                      : _isCompleted
-                                          ? const Color(0xFFE8F5E9)
-                                          : Colors.white,
-                                  borderRadius: const BorderRadius.only(
-                                    topLeft: Radius.circular(4),
-                                    topRight: Radius.circular(16),
-                                    bottomRight: Radius.circular(16),
-                                    bottomLeft: Radius.circular(16),
-                                  ),
-                                  border: Border.all(
-                                    color: _showError
-                                        ? Colors.red.shade200
-                                        : _isCompleted
-                                            ? Colors.green.shade300
-                                            : Colors.amber.shade200,
-                                    width: 1.5,
-                                  ),
-                                ),
-                                child: Text(
-_speechText,
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    fontWeight: FontWeight.w700,
-                                    color: _showError
-                                        ? Colors.red[800]
-                                        : _isCompleted
-                                            ? Colors.green[800]
-                                            : const Color(0xFF1E3C72),
-                                    height: 1.4,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
+                const SizedBox(height: 16),
 
                 // Bottom Panel Tray (Draggable Items)
                 Padding(
@@ -339,15 +369,19 @@ _speechText,
                                   height: 52,
                                   child: ElevatedButton.icon(
                                     onPressed: () {
-                                      Navigator.pushReplacement(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => AvuruduCompletionScreen(
-                                            completedActivity: widget.activity,
-                                            module: widget.module,
-                                          ),
-                                        ),
-                                      );
+                                      Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
                                     },
                                     icon: const Icon(Icons.star_rounded, size: 24),
                                     label: const Text(
@@ -389,9 +423,9 @@ _speechText,
                                       color: Colors.amber.shade400, width: 2),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: Colors.black.withOpacity(0.1),
-                                      blurRadius: 4,
-                                      offset: const Offset(0, 2),
+                                      color: Colors.amber.withOpacity(0.4),
+                                      blurRadius: 8,
+                                      offset: const Offset(0, 4),
                                     )
                                   ],
                                 ),
@@ -446,34 +480,53 @@ _speechText,
         builder: (context, candidateData, rejectedData) {
           final isHovering = candidateData.isNotEmpty;
 
-          return Container(
-            decoration: BoxDecoration(
-              border: Border.all(
-                color: isMatched
-                    ? Colors.transparent
-                    : isHovering
-                        ? Colors.amberAccent
-                        : Colors.white.withOpacity(0.35),
-                width: 2,
-                style: BorderStyle.solid,
-              ),
-              shape: BoxShape.circle,
-              color: isHovering
-                  ? Colors.amber.withOpacity(0.15)
-                  : Colors.transparent,
-            ),
-            alignment: Alignment.center,
-            child: isMatched
-                ? Text(expectedEmoji,
-                    style: TextStyle(
-                        fontSize: width * 0.65, color: Colors.amberAccent))
-                : Text(
-                    expectedEmoji,
-                    style: TextStyle(
-                      fontSize: width * 0.55,
-                      color: Colors.white.withOpacity(0.15),
+          return AnimatedBuilder(
+            animation: _pulseAnim,
+            builder: (context, child) {
+              final double scale = (!isMatched && !isHovering) ? _pulseAnim.value : 1.0;
+              final bool isWrong = _wrongTargetId == targetId;
+              return Transform.scale(
+                scale: scale,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: isMatched
+                          ? Colors.transparent
+                          : isWrong
+                              ? Colors.red.shade400
+                              : isHovering
+                                  ? Colors.amberAccent
+                                  : Colors.white.withOpacity(0.6),
+                      width: isWrong ? 4.0 : 2.5,
+                      style: BorderStyle.solid,
                     ),
+                    shape: BoxShape.circle,
+                    color: isWrong
+                        ? Colors.red.withOpacity(0.3)
+                        : isHovering
+                            ? Colors.amber.withOpacity(0.3)
+                            : isMatched 
+                               ? Colors.transparent 
+                               : Colors.white.withOpacity(0.15),
                   ),
+                  alignment: Alignment.center,
+                  child: isMatched
+                      ? Text(expectedEmoji,
+                          style: TextStyle(
+                              fontSize: width * 0.7, color: Colors.amberAccent, shadows: [
+                                Shadow(blurRadius: 10, color: Colors.amber.shade200, offset: Offset.zero)
+                              ]))
+                      : Text(
+                          expectedEmoji,
+                          style: TextStyle(
+                            fontSize: width * 0.5,
+                            color: Colors.white.withOpacity(0.5),
+                          ),
+                        ),
+                ),
+              );
+            },
           );
         },
       ),
@@ -492,96 +545,123 @@ class MosqueDecoratePainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // Silhouette of Mosque Base
-    final mosquePaint = Paint()
-      ..color = const Color(0xFF0F1E24).withOpacity(0.9);
+    // A kid-friendly, colorful Mosque!
+    // Base colors
+    final wallPaint = Paint()..color = const Color(0xFFFAF9F6); // Warm creamy white
+    final domePaint = Paint()..color = const Color(0xFF48CAE4); // Soft pastel teal/blue
+    final goldPaint = Paint()..color = const Color(0xFFFFD166); // Cartoon gold
+    final shadowPaint = Paint()..color = Colors.black12;
 
+    // Ground curve
     final groundPath = Path()
-      ..moveTo(0, h * 0.9)
-      ..lineTo(w, h * 0.9)
+      ..moveTo(0, h * 0.95)
+      ..quadraticBezierTo(w * 0.5, h * 0.85, w, h * 0.95)
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(groundPath, mosquePaint);
+    canvas.drawPath(groundPath, Paint()..color = const Color(0xFFB5E48C)); // Cute grass/ground
 
-    // Left Minaret Column
-    canvas.drawRect(
-        Rect.fromLTWH(w * 0.12, h * 0.35, w * 0.08, h * 0.55), mosquePaint);
-    // Left Spire Top
-    final leftSpirePath = Path()
-      ..moveTo(w * 0.12, h * 0.35)
-      ..lineTo(w * 0.16, h * 0.28)
-      ..lineTo(w * 0.20, h * 0.35)
-      ..close();
-    canvas.drawPath(leftSpirePath, mosquePaint);
-
-    // Right Minaret Column
-    canvas.drawRect(
-        Rect.fromLTWH(w * 0.67, h * 0.35, w * 0.08, h * 0.55), mosquePaint);
-    // Right Spire Top
-    final rightSpirePath = Path()
-      ..moveTo(w * 0.67, h * 0.35)
-      ..lineTo(w * 0.71, h * 0.28)
-      ..lineTo(w * 0.75, h * 0.35)
-      ..close();
-    canvas.drawPath(rightSpirePath, mosquePaint);
-
-    // Main Mosque Wall
-    canvas.drawRect(
-        Rect.fromLTWH(w * 0.20, h * 0.55, w * 0.47, h * 0.35), mosquePaint);
-
-    // Main Dome
-    final domeRect = Rect.fromLTWH(w * 0.28, h * 0.30, w * 0.31, w * 0.31);
-    final domePath = Path()
-      ..moveTo(w * 0.28, h * 0.55)
-      ..arcTo(domeRect, math.pi, math.pi, false)
-      ..close();
-    canvas.drawPath(domePath, mosquePaint);
-
-    // Dome Spire
-    canvas.drawLine(
-      Offset(w * 0.435, h * 0.30),
-      Offset(w * 0.435, h * 0.24),
-      Paint()
-        ..color = const Color(0xFF0F1E24)
-        ..strokeWidth = 3,
-    );
-
-    // Draw window arches (they light up yellow/amber if isLit is true)
-    final windowPaint = Paint()
-      ..color = isLit ? Colors.amberAccent : const Color(0xFF1E333C)
-      ..style = PaintingStyle.fill;
-
-    final windowGlowPaint = Paint()
-      ..color = Colors.amberAccent.withOpacity(0.3)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-
-    void drawArchWindow(double x, double y, double ww, double wh) {
-      final archPath = Path()
-        ..moveTo(x, y + wh)
-        ..lineTo(x, y + wh * 0.4)
-        ..quadraticBezierTo(x + ww / 2, y, x + ww, y + wh * 0.4)
-        ..lineTo(x + ww, y + wh)
+    void drawPillarWithDome(double x, double y, double width, double height) {
+      // Pillar shadow
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(x + 2, y + 2, width, height), const Radius.circular(8)),
+        shadowPaint,
+      );
+      // Pillar
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(Rect.fromLTWH(x, y, width, height), const Radius.circular(8)),
+        wallPaint,
+      );
+      // Pillar Dome
+      final minaretDome = Path()
+        ..moveTo(x, y)
+        ..quadraticBezierTo(x + width / 2, y - width * 1.5, x + width, y)
         ..close();
-      if (isLit) {
-        canvas.drawPath(archPath, windowGlowPaint);
-      }
-      canvas.drawPath(archPath, windowPaint);
+      canvas.drawPath(minaretDome, domePaint);
+      
+      // Spire tip
+      canvas.drawLine(
+        Offset(x + width / 2, y - width * 1.3),
+        Offset(x + width / 2, y - width * 2),
+        goldPaint..strokeWidth = 3..strokeCap = StrokeCap.round,
+      );
     }
 
-    // Windows in Mosque Wall
-    drawArchWindow(w * 0.27, h * 0.64, w * 0.08, h * 0.16);
-    drawArchWindow(w * 0.40, h * 0.64, w * 0.08, h * 0.16);
-    drawArchWindow(w * 0.52, h * 0.64, w * 0.08, h * 0.16);
+    // Left Minaret
+    drawPillarWithDome(w * 0.12, h * 0.45, w * 0.08, h * 0.45);
+    // Right Minaret
+    drawPillarWithDome(w * 0.67, h * 0.45, w * 0.08, h * 0.45);
 
-    // Small stars inside sky when isLit
+    // Main Building Base
+    final mainWallRect = Rect.fromLTWH(w * 0.22, h * 0.55, w * 0.43, h * 0.35);
+    canvas.drawRRect(RRect.fromRectAndRadius(mainWallRect.translate(0, 4), const Radius.circular(16)), shadowPaint);
+    canvas.drawRRect(RRect.fromRectAndRadius(mainWallRect, const Radius.circular(16)), wallPaint);
+
+    // Decorative wall strip
+    canvas.drawRect(Rect.fromLTWH(w * 0.22, h * 0.6, w * 0.43, h * 0.03), domePaint);
+
+    // Main Central Dome (Cute rounded onion dome)
+    final domeCenter = Offset(w * 0.435, h * 0.55);
+    final domeWidth = w * 0.38;
+    
+    final domePath = Path()
+      ..moveTo(domeCenter.dx - domeWidth / 2, domeCenter.dy)
+      ..quadraticBezierTo(domeCenter.dx - domeWidth / 2, domeCenter.dy - h * 0.2, domeCenter.dx, domeCenter.dy - h * 0.25)
+      ..quadraticBezierTo(domeCenter.dx + domeWidth / 2, domeCenter.dy - h * 0.2, domeCenter.dx + domeWidth / 2, domeCenter.dy)
+      ..close();
+
+    // Dome shadow
+    canvas.save();
+    canvas.translate(0, 4);
+    canvas.drawPath(domePath, shadowPaint);
+    canvas.restore();
+    
+    canvas.drawPath(domePath, domePaint);
+    
+    // Golden Dome Base banding
+    canvas.drawRect(Rect.fromLTWH(domeCenter.dx - domeWidth / 2, domeCenter.dy - h * 0.03, domeWidth, h * 0.03), goldPaint);
+
+    // Main Dome Spire
+    canvas.drawLine(
+      Offset(domeCenter.dx, domeCenter.dy - h * 0.25),
+      Offset(domeCenter.dx, domeCenter.dy - h * 0.35),
+      goldPaint..strokeWidth = 4..strokeCap = StrokeCap.round,
+    );
+
+    // Light up windows if completed
+    final windowPaint = Paint()
+      ..color = isLit ? const Color(0xFFFFE066) : const Color(0xFFB0C4DE)
+      ..style = PaintingStyle.fill;
+    final windowShadow = Paint()
+      ..color = isLit ? const Color(0xFFFFD166).withOpacity(0.6 * glowScale) : Colors.transparent
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+
+    void drawCuteWindow(double x, double y, double width, double height) {
+      final windowPath = Path()
+        ..moveTo(x, y + height)
+        ..lineTo(x, y + height * 0.4)
+        ..quadraticBezierTo(x + width / 2, y - height * 0.2, x + width, y + height * 0.4)
+        ..lineTo(x + width, y + height)
+        ..close();
+        
+      if (isLit) canvas.drawPath(windowPath, windowShadow);
+      canvas.drawPath(windowPath, windowPaint);
+    }
+
+    drawCuteWindow(w * 0.27, h * 0.68, w * 0.08, h * 0.14);
+    // Main door
+    drawCuteWindow(w * 0.395, h * 0.68, w * 0.08, h * 0.18);
+    drawCuteWindow(w * 0.52, h * 0.68, w * 0.08, h * 0.14);
+
+    // Floating sky stars if isLit
     if (isLit) {
       final starsPaint = Paint()
-        ..color = Colors.amberAccent.withOpacity(glowScale);
-      canvas.drawCircle(Offset(w * 0.10, h * 0.12), 3, starsPaint);
-      canvas.drawCircle(Offset(w * 0.85, h * 0.08), 2.5, starsPaint);
-      canvas.drawCircle(Offset(w * 0.28, h * 0.06), 3.5, starsPaint);
-      canvas.drawCircle(Offset(w * 0.70, h * 0.14), 2, starsPaint);
+        ..color = Colors.white.withOpacity(0.8 * glowScale)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
+      canvas.drawCircle(Offset(w * 0.15, h * 0.15), 4, starsPaint);
+      canvas.drawCircle(Offset(w * 0.82, h * 0.12), 3, starsPaint);
+      canvas.drawCircle(Offset(w * 0.28, h * 0.08), 5, starsPaint);
+      canvas.drawCircle(Offset(w * 0.72, h * 0.2), 3, starsPaint);
     }
   }
 

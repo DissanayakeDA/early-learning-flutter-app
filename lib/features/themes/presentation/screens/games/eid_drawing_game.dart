@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
@@ -27,31 +28,22 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
-  Color _selectedColor = Colors.yellow;
-  bool _showError = false;
+  late AnimationController _pencilCtrl;
+  late Animation<double> _pencilAnim;
+
+  Color _selectedColor = Colors.orange;
+  String _wrongPartId = '';
 
   final List<Color> _colors = [
-    Colors.red,
-    Colors.pink,
     Colors.orange,
-    Colors.yellow,
-    Colors.green,
-    Colors.blue,
     Colors.purple,
-    Colors.brown,
-    Colors.white,
+    Colors.green,
   ];
 
-  final List<Color> _referencePool = [
-    Colors.red,
-    Colors.pink,
-    Colors.orange,
-    Colors.yellow,
-    Colors.green,
-    Colors.blue,
-    Colors.purple,
-    Colors.brown,
-  ];
+  bool _isColoring = false;
+  String _coloringPart = '';
+  Color _coloringColor = Colors.white;
+  bool _isGameCompleted = false;
 
   late Map<String, Color> _referenceColors;
   late Map<String, Color> _targetColors;
@@ -59,6 +51,14 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      // Auto-color the Top part as a tutorial instead of just guiding it right away
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (!mounted || widget.activity.isCompleted) return;
+        _onColorDropped('top', _referenceColors['top']!);
+      });
+    });
     ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -70,15 +70,23 @@ class _EidDrawingGameState extends State<EidDrawingGame>
       curve: Curves.elasticOut,
     );
 
+    _pencilCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _pencilAnim = Tween<double>(begin: -0.15, end: 0.15).animate(
+      CurvedAnimation(parent: _pencilCtrl, curve: Curves.easeInOutSine),
+    );
+
     _initColors();
   }
 
   void _initColors() {
-    final shuffled = List<Color>.from(_referencePool)..shuffle();
+    // Fixed colors instead of shuffled
     _referenceColors = {
-      'top': shuffled[0],
-      'middle': shuffled[1],
-      'bottom': shuffled[2],
+      'top': Colors.orange,
+      'middle': Colors.purple,
+      'bottom': Colors.green,
     };
 
     _targetColors = {
@@ -91,14 +99,37 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   @override
   void dispose() {
     _successCtrl.dispose();
+    _pencilCtrl.dispose();
     super.dispose();
   }
 
   String get _speechText => widget.activity.voicePrompt;
 
+  void _showNextGuide() {
+    if (_targetColors['top'] == Colors.white) {
+      _showGuide(const Alignment(-0.25, 0.68), const Alignment(0.0, -0.05));
+    } else if (_targetColors['middle'] == Colors.white) {
+      _showGuide(const Alignment(0.0, 0.68), const Alignment(0.0, 0.18));
+    } else if (_targetColors['bottom'] == Colors.white) {
+      _showGuide(const Alignment(0.25, 0.68), const Alignment(0.0, 0.40));
+    }
+  }
+
+  void _showGuide(Alignment startAlignment, Alignment endAlignment) {
+    showAvuruduTeacherGuide(
+      context,
+      action: AvuruduGuideAction.drag,
+      start: startAlignment,
+      end: endAlignment,
+      duration: const Duration(milliseconds: 3200),
+      targets: const [],
+    );
+  }
+
   void _completeGame() {
     ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
     widget.activity.isCompleted = true;
+    _isGameCompleted = true;
     _successCtrl.forward();
     setState(() {});
   }
@@ -106,30 +137,44 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   void _resetGame() {
     setState(() {
       _initColors();
-      _showError = false;
+      _wrongPartId = '';
     });
     ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
   }
 
   void _onColorDropped(String part, Color color) {
-    if (widget.activity.isCompleted) return;
+    if (_isGameCompleted) return;
 
     final correctColor = _referenceColors[part];
     if (correctColor == color) {
+      // Play pencil animation
       setState(() {
-        _targetColors[part] = color;
-        _showError = false;
+        _wrongPartId = '';
+        _isColoring = true;
+        _coloringPart = part;
+        _coloringColor = color;
       });
-      _checkCompletion();
+      _pencilCtrl.repeat(reverse: true);
+      ThemeSounds.play('audio/themes/eid_drawing_correct.mp3');
+
+      Future.delayed(const Duration(milliseconds: 800), () {
+        if (!mounted) return;
+        _pencilCtrl.stop();
+        setState(() {
+          _isColoring = false;
+          _targetColors[part] = color;
+        });
+        _checkCompletion();
+      });
     } else {
       setState(() {
-        _showError = true;
+        _wrongPartId = part;
       });
       ThemeSounds.play('audio/themes/eid_drawing_wrong.mp3');
-      Future.delayed(const Duration(seconds: 2), () {
-        if (mounted) {
+      Future.delayed(const Duration(milliseconds: 1500), () {
+        if (mounted && _wrongPartId == part) {
           setState(() {
-            _showError = false;
+            _wrongPartId = '';
           });
         }
       });
@@ -146,7 +191,10 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _targetColors['bottom'] == _referenceColors['bottom']) {
       _completeGame();
     } else {
-      ThemeSounds.play('audio/themes/eid_drawing_correct.mp3');
+      // Show guide for next part after a tiny delay
+      Future.delayed(const Duration(milliseconds: 300), () {
+        if (mounted) _showNextGuide();
+      });
     }
   }
 
@@ -162,7 +210,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
   @override
   Widget build(BuildContext context) {
-    final isCompleted = widget.activity.isCompleted;
+    final isCompleted = _isGameCompleted;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -176,63 +224,20 @@ class _EidDrawingGameState extends State<EidDrawingGame>
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFF0F2027), // Deep Dark Blue
-              Color(0xFF203A43), // Dark Teal
+              Color(0xFF0A0A2E), // Deep midnight
+              Color(0xFF1A0A4E), // Indigo night
+              Color(0xFF2D1B69), // Rich purple
+              Color(0xFF4A2080), // Violet
+              Color(0xFF7B3F20), // Warm dusk horizon
+              Color(0xFFB5601A), // Golden horizon
             ],
+            stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          if (widget.activity.isCompleted) {
-                            ThemeSounds.play('audio/themes/eid_drawing_completed.mp3');
-                          } else {
-                            ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
-                          }
-                        },
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_showError ? '❌ ආයෙත් බලලා ලස්සන පාට දාමු!' : _speechText,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: _showError ? Colors.red.shade800 : const Color(0xFF1F3A60),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              const SizedBox(height: 16),
 
               // --- Drawing Canvas Area (Interactive Cards) ---
               Expanded(
@@ -267,7 +272,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                           ScaleTransition(
                             scale: _successAnim,
                             child: const Center(
-                              child: Text('🎉', style: TextStyle(fontSize: 120)),
+                              child:
+                                  Text('🎉', style: TextStyle(fontSize: 120)),
                             ),
                           ),
                           AutoNavigateOverlay(
@@ -304,44 +310,42 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                   ),
                   child: Column(
                     children: [
-                      SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: _colors.map((color) {
-                            final isSelected = _selectedColor == color;
-                            return Draggable<Color>(
-                              key: ValueKey('drag_color_${color.toARGB32()}'),
-                              data: color,
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: _buildPaintBucketUI(color, scale: 1.25),
-                              ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: _buildPaintBucketUI(color),
-                              ),
-                              child: GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  setState(() {
-                                    _selectedColor = color;
-                                  });
-                                },
-                                child: _buildPaintBucketUI(color, isSelected: isSelected),
-                              ),
-                            );
-                          }).toList(),
-                        ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: _colors.map((color) {
+                          final isSelected = _selectedColor == color;
+                          return Draggable<Color>(
+                            key: ValueKey('drag_color_${color.toARGB32()}'),
+                            data: color,
+                            feedback: Material(
+                              color: Colors.transparent,
+                              child: _buildPaintBucketUI(color, scale: 1.25),
+                            ),
+                            childWhenDragging: Opacity(
+                              opacity: 0.3,
+                              child: _buildPaintBucketUI(color),
+                            ),
+                            child: GestureDetector(
+                              behavior: HitTestBehavior.opaque,
+                              onTap: () {
+                                setState(() {
+                                  _selectedColor = color;
+                                });
+                              },
+                              child: _buildPaintBucketUI(color,
+                                  isSelected: isSelected),
+                            ),
+                          );
+                        }).toList(),
                       ),
                       const SizedBox(height: 12),
-
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                         children: [
                           ElevatedButton.icon(
                             onPressed: _resetGame,
-                            icon: const Icon(Icons.delete_sweep_rounded, size: 20),
+                            icon: const Icon(Icons.delete_sweep_rounded,
+                                size: 20),
                             label: const Text('මකන්න',
                                 style: TextStyle(
                                     fontWeight: FontWeight.bold, fontSize: 14)),
@@ -378,14 +382,10 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                                 ),
                               ],
                             ),
-                            child: ElevatedButton.icon(
+                            child: ElevatedButton(
                               onPressed: isCompleted ? null : _onDonePressed,
-                              icon: const Icon(Icons.check_circle_rounded,
-                                  size: 22),
-                              label: const Text('ඉවරයි',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 16)),
+                              child: const Icon(Icons.check_circle_rounded,
+                                  size: 28),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Colors.transparent,
                                 foregroundColor: const Color(0xFF1D3557),
@@ -411,7 +411,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
     );
   }
 
-  Widget _buildPaintBucketUI(Color color, {bool isSelected = false, double scale = 1.0}) {
+  Widget _buildPaintBucketUI(Color color,
+      {bool isSelected = false, double scale = 1.0}) {
     return Transform.scale(
       scale: scale,
       child: AnimatedContainer(
@@ -448,7 +449,9 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
                 key: ValueKey('checkmark_icon_${color.toARGB32()}'),
                 child: Icon(
                   Icons.check_rounded,
-                  color: color == Colors.white ? Colors.grey.shade700 : Colors.white,
+                  color: color == Colors.white
+                      ? Colors.grey.shade700
+                      : Colors.white,
                   size: 24,
                   shadows: const [
                     Shadow(
@@ -476,12 +479,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Text(
-            '👀',
-            style: TextStyle(fontSize: 24),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 12),
           SizedBox(
             width: 100,
             height: 150,
@@ -555,15 +553,56 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
             height: 240 * 0.1,
           ),
 
-          // Top label
-          const Positioned(
-            top: 8,
-            child: Text(
-              '🎨',
-              style: TextStyle(fontSize: 24),
-              textAlign: TextAlign.center,
+          // Pencil Animation Overlay
+          if (_isColoring)
+            Positioned(
+              left: 180 *
+                  (_coloringPart == 'top'
+                      ? 0.35
+                      : _coloringPart == 'middle'
+                          ? 0.4
+                          : 0.35),
+              top: 240 *
+                  (_coloringPart == 'top'
+                      ? 0.12
+                      : _coloringPart == 'middle'
+                          ? 0.4
+                          : 0.72),
+              child: AnimatedBuilder(
+                animation: _pencilAnim,
+                builder: (context, child) {
+                  return Transform.translate(
+                    offset:
+                        Offset(_pencilAnim.value * 50, _pencilAnim.value * -20),
+                    child: Transform.rotate(
+                      angle: _pencilAnim.value,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Icon(
+                            Icons.edit_rounded,
+                            size: 64,
+                            color: _coloringColor,
+                            shadows: const [
+                              Shadow(
+                                  color: Colors.black26,
+                                  blurRadius: 4,
+                                  offset: Offset(2, 2)),
+                            ],
+                          ),
+                          // Add outline for contrast
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 64,
+                            color: Colors.white.withValues(alpha: 0.5),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -585,6 +624,8 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
         },
         builder: (context, candidateData, rejectedData) {
           final isHovering = candidateData.isNotEmpty;
+          final isWrong = _wrongPartId == part;
+
           return GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () {
@@ -593,10 +634,27 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               decoration: BoxDecoration(
-                color: isHovering ? Colors.black.withValues(alpha: 0.08) : Colors.transparent,
+                color: isWrong
+                    ? Colors.red.withValues(alpha: 0.25)
+                    : isHovering
+                        ? Colors.black.withValues(alpha: 0.08)
+                        : Colors.transparent,
                 borderRadius: BorderRadius.circular(12),
-                border: isHovering
-                    ? Border.all(color: Colors.orange.withValues(alpha: 0.5), width: 2.0)
+                border: isWrong
+                    ? Border.all(color: Colors.red, width: 3.0)
+                    : isHovering
+                        ? Border.all(
+                            color: Colors.orange.withValues(alpha: 0.5),
+                            width: 2.0)
+                        : null,
+                boxShadow: isWrong
+                    ? [
+                        BoxShadow(
+                          color: Colors.red.withValues(alpha: 0.4),
+                          blurRadius: 12,
+                          spreadRadius: 2,
+                        )
+                      ]
                     : null,
               ),
             ),
@@ -643,7 +701,8 @@ class CartoonLanternPainter extends CustomPainter {
       ..strokeCap = StrokeCap.round;
 
     // 1. Hanging Chain & Star Ornament at top
-    canvas.drawLine(Offset(width * 0.5, height * 0.04), Offset(width * 0.5, height * 0.16), goldStrokePaint);
+    canvas.drawLine(Offset(width * 0.5, height * 0.04),
+        Offset(width * 0.5, height * 0.16), goldStrokePaint);
     canvas.drawCircle(Offset(width * 0.5, height * 0.04), 4, goldPaint);
     canvas.drawCircle(Offset(width * 0.5, height * 0.08), 3, goldPaint);
     canvas.drawCircle(Offset(width * 0.5, height * 0.12), 3, goldPaint);
@@ -669,16 +728,20 @@ class CartoonLanternPainter extends CustomPainter {
     final topPaint = Paint()
       ..color = topColor
       ..style = PaintingStyle.fill;
-    
+
     final topPath = Path();
     topPath.moveTo(width * 0.35, height * 0.24); // Bottom left of cap
     topPath.lineTo(width * 0.65, height * 0.24); // Bottom right of cap
-    topPath.quadraticBezierTo(width * 0.65, height * 0.19, width * 0.56, height * 0.18);
-    topPath.quadraticBezierTo(width * 0.5, height * 0.15, width * 0.5, height * 0.14); // Peak
-    topPath.quadraticBezierTo(width * 0.5, height * 0.15, width * 0.44, height * 0.18);
-    topPath.quadraticBezierTo(width * 0.35, height * 0.19, width * 0.35, height * 0.24);
+    topPath.quadraticBezierTo(
+        width * 0.65, height * 0.19, width * 0.56, height * 0.18);
+    topPath.quadraticBezierTo(
+        width * 0.5, height * 0.15, width * 0.5, height * 0.14); // Peak
+    topPath.quadraticBezierTo(
+        width * 0.5, height * 0.15, width * 0.44, height * 0.18);
+    topPath.quadraticBezierTo(
+        width * 0.35, height * 0.19, width * 0.35, height * 0.24);
     topPath.close();
-    
+
     canvas.drawPath(topPath, topPaint);
     canvas.drawPath(topPath, borderPaint);
 
@@ -694,19 +757,25 @@ class CartoonLanternPainter extends CustomPainter {
     final middlePaint = Paint()
       ..color = middleColor
       ..style = PaintingStyle.fill;
-    
+
     final middlePath = Path();
     middlePath.moveTo(width * 0.37, height * 0.26); // Top-left of body
     middlePath.cubicTo(
-      width * 0.16, height * 0.38,
-      width * 0.16, height * 0.62,
-      width * 0.37, height * 0.74,
+      width * 0.16,
+      height * 0.38,
+      width * 0.16,
+      height * 0.62,
+      width * 0.37,
+      height * 0.74,
     );
     middlePath.lineTo(width * 0.63, height * 0.74); // Bottom-right of body
     middlePath.cubicTo(
-      width * 0.84, height * 0.62,
-      width * 0.84, height * 0.38,
-      width * 0.63, height * 0.26,
+      width * 0.84,
+      height * 0.62,
+      width * 0.84,
+      height * 0.38,
+      width * 0.63,
+      height * 0.26,
     );
     middlePath.close();
 
@@ -723,9 +792,12 @@ class CartoonLanternPainter extends CustomPainter {
     final leftPanePath = Path();
     leftPanePath.moveTo(width * 0.45, height * 0.26);
     leftPanePath.cubicTo(
-      width * 0.32, height * 0.38,
-      width * 0.32, height * 0.62,
-      width * 0.45, height * 0.74,
+      width * 0.32,
+      height * 0.38,
+      width * 0.32,
+      height * 0.62,
+      width * 0.45,
+      height * 0.74,
     );
     canvas.drawPath(leftPanePath, panePaint);
 
@@ -733,9 +805,12 @@ class CartoonLanternPainter extends CustomPainter {
     final rightPanePath = Path();
     rightPanePath.moveTo(width * 0.55, height * 0.26);
     rightPanePath.cubicTo(
-      width * 0.68, height * 0.38,
-      width * 0.68, height * 0.62,
-      width * 0.55, height * 0.74,
+      width * 0.68,
+      height * 0.38,
+      width * 0.68,
+      height * 0.62,
+      width * 0.55,
+      height * 0.74,
     );
     canvas.drawPath(rightPanePath, panePaint);
 
@@ -743,7 +818,7 @@ class CartoonLanternPainter extends CustomPainter {
     final starPaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.4)
       ..style = PaintingStyle.fill;
-    
+
     void drawTinyStar(Offset center, double size) {
       final path = Path();
       for (int i = 0; i < 5; i++) {
@@ -768,14 +843,18 @@ class CartoonLanternPainter extends CustomPainter {
     final bottomPaint = Paint()
       ..color = bottomColor
       ..style = PaintingStyle.fill;
-    
+
     final bottomPath = Path();
     bottomPath.moveTo(width * 0.37, height * 0.74);
     bottomPath.lineTo(width * 0.63, height * 0.74);
-    bottomPath.quadraticBezierTo(width * 0.63, height * 0.79, width * 0.56, height * 0.8);
-    bottomPath.quadraticBezierTo(width * 0.5, height * 0.82, width * 0.5, height * 0.83); // Bottom peak
-    bottomPath.quadraticBezierTo(width * 0.5, height * 0.82, width * 0.44, height * 0.8);
-    bottomPath.quadraticBezierTo(width * 0.37, height * 0.79, width * 0.37, height * 0.74);
+    bottomPath.quadraticBezierTo(
+        width * 0.63, height * 0.79, width * 0.56, height * 0.8);
+    bottomPath.quadraticBezierTo(
+        width * 0.5, height * 0.82, width * 0.5, height * 0.83); // Bottom peak
+    bottomPath.quadraticBezierTo(
+        width * 0.5, height * 0.82, width * 0.44, height * 0.8);
+    bottomPath.quadraticBezierTo(
+        width * 0.37, height * 0.79, width * 0.37, height * 0.74);
     bottomPath.close();
 
     canvas.drawPath(bottomPath, bottomPaint);
@@ -816,17 +895,20 @@ class CartoonLanternPainter extends CustomPainter {
 
     final pCenter = Path()
       ..moveTo(width * 0.5, height * 0.90)
-      ..quadraticBezierTo(width * 0.5, height * 0.94, width * 0.5, height * 0.97);
+      ..quadraticBezierTo(
+          width * 0.5, height * 0.94, width * 0.5, height * 0.97);
     drawTasselStrand(pCenter);
 
     final pLeft = Path()
       ..moveTo(width * 0.49, height * 0.90)
-      ..quadraticBezierTo(width * 0.45, height * 0.93, width * 0.44, height * 0.95);
+      ..quadraticBezierTo(
+          width * 0.45, height * 0.93, width * 0.44, height * 0.95);
     drawTasselStrand(pLeft);
 
     final pRight = Path()
       ..moveTo(width * 0.51, height * 0.90)
-      ..quadraticBezierTo(width * 0.55, height * 0.93, width * 0.56, height * 0.95);
+      ..quadraticBezierTo(
+          width * 0.55, height * 0.93, width * 0.56, height * 0.95);
     drawTasselStrand(pRight);
 
     // Highlight sheen
@@ -835,12 +917,15 @@ class CartoonLanternPainter extends CustomPainter {
         ..color = Colors.white.withValues(alpha: 0.25)
         ..style = PaintingStyle.fill;
 
-      canvas.drawCircle(Offset(width * 0.42, height * 0.20), width * 0.015, highlightPaint);
+      canvas.drawCircle(
+          Offset(width * 0.42, height * 0.20), width * 0.015, highlightPaint);
 
       final highlightPath = Path();
       highlightPath.moveTo(width * 0.35, height * 0.32);
-      highlightPath.quadraticBezierTo(width * 0.28, height * 0.5, width * 0.35, height * 0.68);
-      highlightPath.quadraticBezierTo(width * 0.38, height * 0.5, width * 0.35, height * 0.32);
+      highlightPath.quadraticBezierTo(
+          width * 0.28, height * 0.5, width * 0.35, height * 0.68);
+      highlightPath.quadraticBezierTo(
+          width * 0.38, height * 0.5, width * 0.35, height * 0.32);
       canvas.drawPath(highlightPath, highlightPaint);
     }
   }

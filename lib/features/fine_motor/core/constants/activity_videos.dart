@@ -57,6 +57,8 @@ class ActivityVideos {
     'FM_PEG_LETTER_004': '$_dir/peg_board_sinhala.mp4',
     'FM_PEG_PATTERN_005': '$_dir/peg_board_sinhala.mp4',
     'FM_PEG_COUNTING_006': '$_dir/peg_board_sinhala.mp4',
+    'FM_PEG_NURSERY_001': '$_dir/peg_board_sinhala.mp4',
+    'FM_PEG_SCHOOL_002': '$_dir/peg_board_sinhala.mp4',
     'FM_PUZZLE_2_001': '$_dir/FM_PUZZLE_2_001_sinhala.mp4',
     'FM_PUZZLE_4_002': '$_dir/FM_PUZZLE_4_002_sinhala.mp4',
     'FM_PUZZLE_6_003': '$_dir/FM_PUZZLE_6_003_sinhala.mp4',
@@ -118,6 +120,8 @@ class ActivityVideos {
     'FM_PEG_LETTER_004': '$_dir/peg_board_tamil.mp4',
     'FM_PEG_PATTERN_005': '$_dir/peg_board_tamil.mp4',
     'FM_PEG_COUNTING_006': '$_dir/peg_board_tamil.mp4',
+    'FM_PEG_NURSERY_001': '$_dir/peg_board_tamil.mp4',
+    'FM_PEG_SCHOOL_002': '$_dir/peg_board_tamil.mp4',
     'FM_PUZZLE_2_001': '$_dir/FM_PUZZLE_2_001_tamil.mp4',
     'FM_PUZZLE_4_002': '$_dir/FM_PUZZLE_4_002_tamil.mp4',
     'FM_PUZZLE_6_003': '$_dir/FM_PUZZLE_6_003_tamil.mp4',
@@ -179,6 +183,8 @@ class ActivityVideos {
     'FM_PEG_LETTER_004': '$_dir/peg_board_english.mp4',
     'FM_PEG_PATTERN_005': '$_dir/peg_board_english.mp4',
     'FM_PEG_COUNTING_006': '$_dir/peg_board_english.mp4',
+    'FM_PEG_NURSERY_001': '$_dir/peg_board_english.mp4',
+    'FM_PEG_SCHOOL_002': '$_dir/peg_board_english.mp4',
     'FM_PUZZLE_2_001': '$_dir/FM_PUZZLE_2_001_english.mp4',
     'FM_PUZZLE_4_002': '$_dir/FM_PUZZLE_4_002_english.mp4',
     'FM_PUZZLE_6_003': '$_dir/FM_PUZZLE_6_003_english.mp4',
@@ -211,3 +217,5 @@ class ActivityVideos {
     };
   }
 }
+
+

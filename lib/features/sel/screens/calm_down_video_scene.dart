@@ -82,10 +82,7 @@ class _CalmDownVideoSceneState extends State<CalmDownVideoScene>
     WidgetsBinding.instance.removeObserver(this);
     _controller?.removeListener(_videoListener);
     _controller?.dispose();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    SystemChrome.setPreferredOrientations(_landscape);
     super.dispose();
   }
 

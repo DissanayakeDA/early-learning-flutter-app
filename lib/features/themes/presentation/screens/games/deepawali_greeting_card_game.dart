@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -38,6 +39,21 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(0.0, 0.72),
+        end: const Alignment(0.0, -0.08),
+        targets: const [
+          Alignment(-0.42, 0.72),
+          Alignment(0.0, 0.72),
+          Alignment(0.42, 0.72),
+          Alignment(0.0, -0.08),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_greeting_card_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -92,7 +108,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_greeting_card_completed.mp3');

@@ -126,6 +126,8 @@ const story01 = StoryModel(
         'assets/audio/story_01/sinhala/q_01.mp3',
         ta: 'assets/audio/story_01/tamil/v__s1 q1.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_01_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText(
@@ -143,6 +145,8 @@ const story01 = StoryModel(
         'assets/audio/story_01/sinhala/q_02.mp3',
         ta: 'assets/audio/story_01/tamil/v__s1 q2.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_01_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText(
@@ -160,6 +164,8 @@ const story01 = StoryModel(
         'assets/audio/story_01/sinhala/q_03.mp3',
         ta: 'assets/audio/story_01/tamil/v__s1 q3.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_01_q_ans_03.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText(
@@ -177,6 +183,8 @@ const story01 = StoryModel(
         'assets/audio/story_01/sinhala/q_04.mp3',
         ta: 'assets/audio/story_01/tamil/v__s1 q4.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_01_q_ans_04.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText(
@@ -220,6 +228,7 @@ const story01 = StoryModel(
       ta: 'assets/audio/story_01/tamil/v__s1 parent_work.wav'),
   vocabularyVideoPath: 'assets/videos/story_01/vocabulary_sin.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_01/speak_after_me_sin.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_01_title.m4a.wav'),
 );
 
 // ─── Story 02 ─────────────────────────────────────────────────────────────────
@@ -388,6 +397,8 @@ const story02 = StoryModel(
         'assets/audio/story_02/sinhala/q_01_sin.mp3',
         ta: 'assets/audio/story_02/tamil/v__s2 q1.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_02_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText(
@@ -405,6 +416,8 @@ const story02 = StoryModel(
         'assets/audio/story_02/sinhala/q_02_sin.mp3',
         ta: 'assets/audio/story_02/tamil/v__s2 q2.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_02_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText(
@@ -422,6 +435,8 @@ const story02 = StoryModel(
         'assets/audio/story_02/sinhala/q_03_sin.mp3',
         ta: 'assets/audio/story_02/tamil/v__s2q3.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_02_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText(
@@ -465,6 +480,7 @@ const story02 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_02/tamil/v__s2 parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_02/vocabulary_sin.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_02/speak_after_me_sin.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_02_title.m4a.wav'),
 );
 
 // ─── Story 03 ─────────────────────────────────────────────────────────────────
@@ -601,6 +617,8 @@ const story03 = StoryModel(
         'assets/audio/story_03/sinhala/q_01_sin.mp3',
         ta: 'assets/audio/story_03/tamil/v__s3 q1.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_03_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText(
@@ -618,6 +636,8 @@ const story03 = StoryModel(
         'assets/audio/story_03/sinhala/q_02_sin.mp3',
         ta: 'assets/audio/story_03/tamil/v__s3 q2.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_03_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText(
@@ -635,6 +655,8 @@ const story03 = StoryModel(
         'assets/audio/story_03/sinhala/q_03_sin.mp3',
         ta: 'assets/audio/story_03/tamil/v__s3 q3.wav',
       ),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_03_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText(
@@ -678,6 +700,7 @@ const story03 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_03/tamil/v__s3 parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_03/vocabulary.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_03/speak_after_me.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_03_title.m4a.wav'),
 );
 
 // ─── Story 04 ─────────────────────────────────────────────────────────────────
@@ -793,6 +816,8 @@ const story04 = StoryModel(
       imagePath: 'assets/images/story_04/page_01.jpg',
       audioPath: LocalizedText('assets/audio/story_04/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_04/tamil/v__s4 q1.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_04_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('කවි රවිට උදව් කළේ කොහොමද?',
@@ -803,17 +828,20 @@ const story04 = StoryModel(
       imagePath: 'assets/images/story_04/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_04/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_04/tamil/v__s4 q2.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_04_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('දවස අන්තිමට රවි කොහොමද හිටියේ?',
           ta: 'நாள் முடிவில் ரவி எப்படி இருந்தான்?',
           en: 'How was Ravi at the end of the day?'),
       answer: LocalizedText('රවි සතුටු වුණා.',
-          ta: 'ரவி மகிழ்ச்சியடைந்தான்.',
-          en: 'Ravi was happy.'),
+          ta: 'ரவி மகிழ்ச்சியடைந்தான்.', en: 'Ravi was happy.'),
       imagePath: 'assets/images/story_04/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_04/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_04/tamil/v__s4 q3.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_04_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText('මම මිතුරාට උදව් කරනවා.',
@@ -851,6 +879,7 @@ const story04 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_04/tamil/v__s4_parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_04/vocabulary.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_04/speak_after_me.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_04_title.m4a.wav'),
 );
 
 // ─── Story 05 ─────────────────────────────────────────────────────────────────
@@ -948,11 +977,12 @@ const story05 = StoryModel(
           ta: 'மழைக்கு நாம் என்ன எடுப்போம்?',
           en: 'What do we take for the rain?'),
       answer: LocalizedText('කුඩයක් ගන්නවා.',
-          ta: 'குடை எடுப்போம்.',
-          en: 'We take an umbrella.'),
+          ta: 'குடை எடுப்போம்.', en: 'We take an umbrella.'),
       imagePath: 'assets/images/story_05/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_05/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_05/tamil/v__s5 q1.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_05_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('නෙතු ජනේලයෙන් දැක්කේ මොකක්ද?',
@@ -964,6 +994,8 @@ const story05 = StoryModel(
       imagePath: 'assets/images/story_05/page_02.jpg',
       audioPath: LocalizedText('assets/audio/story_05/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_05/tamil/v__s5 q2.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_05_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('නෙතු සතුටු වුණේ ඇයි?',
@@ -974,6 +1006,8 @@ const story05 = StoryModel(
       imagePath: 'assets/images/story_05/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_05/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_05/tamil/v__s5 q3.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_05_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText('වැස්සට මම කුඩයක් ගන්නවා.',
@@ -1012,6 +1046,7 @@ const story05 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_05/tamil/v__s5 parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_05/vocabulary.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_05/speak_after_me.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_05_title.m4a.wav'),
 );
 
 // ─── Story 06 ─────────────────────────────────────────────────────────────────
@@ -1098,17 +1133,20 @@ const story06 = StoryModel(
       imagePath: 'assets/images/story_06/page_02.jpg',
       audioPath: LocalizedText('assets/audio/story_06/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_06/tamil/v__s6 q1.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_06_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('සනු පාසලේදී මොකද කළේ?',
           ta: 'சனு பள்ளியில் என்ன செய்தான்?',
           en: 'What did Sanu do at school?'),
       answer: LocalizedText('සනු ගීයට අත් තට්ටු කළා.',
-          ta: 'சனு பாடலுக்கு கைதட்டினான்.',
-          en: 'Sanu clapped to the song.'),
+          ta: 'சனு பாடலுக்கு கைதட்டினான்.', en: 'Sanu clapped to the song.'),
       imagePath: 'assets/images/story_06/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_06/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_06/tamil/v__s6 q2.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_06_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('දවස අන්තිමට සනු මොකක්ද කිව්වේ?',
@@ -1120,6 +1158,8 @@ const story06 = StoryModel(
       imagePath: 'assets/images/story_06/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_06/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_06/tamil/v__s6 q3.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_06_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText('මට පාසලට එන්න කැමතියි.',
@@ -1157,6 +1197,7 @@ const story06 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_06/tamil/v__s6 parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_06/vocabulary.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_06/speak_after_me.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_06_title.m4a.wav'),
 );
 
 // ─── Story 07 ─────────────────────────────────────────────────────────────────
@@ -1249,21 +1290,23 @@ const story07 = StoryModel(
       question: LocalizedText('කුරුල්ලාට හමුවුණේ කවුද?',
           ta: 'குருவிக்கு யார் சந்தித்தது?', en: 'Who did the bird meet?'),
       answer: LocalizedText('කුරුල්ලාට හාවා හමු වුණා.',
-          ta: 'குருவிக்கு முயல் சந்தித்தது.',
-          en: 'The bird met the rabbit.'),
+          ta: 'குருவிக்கு முயல் சந்தித்தது.', en: 'The bird met the rabbit.'),
       imagePath: 'assets/images/story_07/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_07/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_07/tamil/v__s7 q1.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_07_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('කුරුල්ලා මොකක්ද කළේ?',
           ta: 'குருவி என்ன செய்தது?', en: 'What did the bird do?'),
       answer: LocalizedText('කුරුල්ලා ගීයක් ගැයුවා.',
-          ta: 'குருவி பாடல் பாடியது.',
-          en: 'The bird sang a song.'),
+          ta: 'குருவி பாடல் பாடியது.', en: 'The bird sang a song.'),
       imagePath: 'assets/images/story_07/page_05.jpg',
       audioPath: LocalizedText('assets/audio/story_07/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_07/tamil/v__s7 q2.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_07_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('හාවා සතුටින් කළේ මොකක්ද?',
@@ -1275,6 +1318,8 @@ const story07 = StoryModel(
       imagePath: 'assets/images/story_07/page_06.jpg',
       audioPath: LocalizedText('assets/audio/story_07/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_07/tamil/v__s7 q3.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_07_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText('ඔයා මගේ මිතුරා.',
@@ -1312,6 +1357,7 @@ const story07 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_07/tamil/v__s7 parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_07/vocabulary.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_07/speak_after_me.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_07_title.m4a.wav'),
 );
 
 // ─── Story 08 ─────────────────────────────────────────────────────────────────
@@ -1398,6 +1444,8 @@ const story08 = StoryModel(
       imagePath: 'assets/images/story_08/page_04.jpg',
       audioPath: LocalizedText('assets/audio/story_08/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_08/tamil/v__s8 q1.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_08_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('අම්මා මොකටද වතුර දැම්මේ?',
@@ -1408,6 +1456,8 @@ const story08 = StoryModel(
       imagePath: 'assets/images/story_08/page_05.jpg',
       audioPath: LocalizedText('assets/audio/story_08/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_08/tamil/v__s8 q2.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_08_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('වත්ත අන්තිමේ කොහොමද වුණේ?',
@@ -1419,6 +1469,8 @@ const story08 = StoryModel(
       imagePath: 'assets/images/story_08/page_06.jpg',
       audioPath: LocalizedText('assets/audio/story_08/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_08/tamil/v__s8 q3.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_08_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText('මම වත්ත පිරිසිදු කරනවා.',
@@ -1457,6 +1509,7 @@ const story08 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_08/tamil/v__s8 parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_08/vocabulary.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_08/speak_after_me.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_08_title.m4a.wav'),
 );
 
 // ─── Story 09 ─────────────────────────────────────────────────────────────────
@@ -1530,6 +1583,8 @@ const story09 = StoryModel(
       imagePath: 'assets/images/story_09/page_01.jpg',
       audioPath: LocalizedText('assets/audio/story_09/sinhala/q_01_sin.mp3',
           ta: 'assets/audio/story_09/tamil/v__s9 q1.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_09_q_ans_01.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('නෙතු රවිට මොකක්ද දුන්නේ?',
@@ -1540,6 +1595,8 @@ const story09 = StoryModel(
       imagePath: 'assets/images/story_09/page_03.jpg',
       audioPath: LocalizedText('assets/audio/story_09/sinhala/q_02_sin.mp3',
           ta: 'assets/audio/story_09/tamil/v__s9 q2.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_09_q_ans_02.m4a.wav'),
     ),
     StoryPictureQuestion(
       question: LocalizedText('අන්තිමට දෙන්නා මොකද කළේ?',
@@ -1551,6 +1608,8 @@ const story09 = StoryModel(
       imagePath: 'assets/images/story_09/page_05.jpg',
       audioPath: LocalizedText('assets/audio/story_09/sinhala/q_03_sin.mp3',
           ta: 'assets/audio/story_09/tamil/v__s9 q3.wav'),
+      answerAudioPath:
+          LocalizedText('assets/audio/stories/story_09_q_ans_03.m4a.wav'),
     ),
   ],
   speakAfterMe: LocalizedText('මම මගේ මිතුරා සමඟ බෙදාගන්නවා.',
@@ -1589,6 +1648,7 @@ const story09 = StoryModel(
       LocalizedText('', ta: 'assets/audio/story_09/tamil/v__s9 parent.wav'),
   vocabularyVideoPath: 'assets/videos/story_09/vocabulary.mp4',
   speakAfterMeVideoPath: 'assets/videos/story_09/speak_after_me.mp4',
+  titleAudioPath: LocalizedText('assets/audio/stories/story_09_title.m4a.wav'),
 );
 
 const allStories = [

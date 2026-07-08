@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -48,6 +49,19 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
       _matched[key] = false;
     }
 
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(-0.45, -0.08),
+        end: const Alignment(0.45, 0.48),
+        targets: const [
+          Alignment(-0.45, -0.08),
+          Alignment(0.45, 0.48),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -102,7 +116,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_shadow_completed.mp3');

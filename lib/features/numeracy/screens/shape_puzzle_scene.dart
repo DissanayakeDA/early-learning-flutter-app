@@ -51,6 +51,9 @@ class ShapePuzzleScene extends StatefulWidget {
 
 class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final Set<ShapeType> _matched = {};
   final GlobalKey _firstPieceKey = GlobalKey();
   final GlobalKey _firstOutlineKey = GlobalKey();
@@ -62,12 +65,13 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   late final Animation<double> _entranceFade;
 
   bool _completed = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_PUZZLE_001',
@@ -92,6 +96,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     super.dispose();
@@ -114,16 +119,13 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
-        Future.delayed(const Duration(milliseconds: 2200), () {
-          if (!mounted) return;
-          setState(() => _showNextArrow = true);
-        });
+        _autoShowCompletion();
       });
     }
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -135,11 +137,13 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _matched.clear();
       _completed = false;
-      _showNextArrow = false;
+      
       _attempt.shapesPlaced = 0;
       _attempt.wrongDrops = 0;
       _attempt.attempts = 0;
@@ -165,7 +169,29 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg2.svg',
@@ -173,15 +199,15 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: _portraitLayout(),
-            ),
+            )),
             if (_completed) _buildSuccessOverlay(),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            
             DragPathHint(
               fromKey: _firstPieceKey,
               toKey: _firstOutlineKey,
-              visible: _matched.isEmpty,
+              visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _matched.isEmpty,
             ),
           ],
         ),
@@ -207,7 +233,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SizedBox(height: 4),
-            MathHeaderBar(
+            MathHeaderBar(isDisabled: voiceActive, 
               title: _kHeaderTitle.current,
               accentColor: _kThemeColor,
             ),

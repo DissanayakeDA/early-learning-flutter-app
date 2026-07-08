@@ -6,7 +6,6 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
-import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
@@ -33,6 +32,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   String? _voicedAnswer;
   bool _isReplaying = false;
   bool _quizSpeaking = false;
+  bool _narrationActive = false;
 
   static const _landscape = [
     DeviceOrientation.landscapeLeft,
@@ -86,12 +86,18 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       if (!_isVideoCompleted) {
         controller.pause();
         setState(() => _isVideoCompleted = true);
-        if (!_isReplaying) _playQuizThenAns();
+        if (!_isReplaying) _runNarration();
         _isReplaying = false;
       }
     } else if (_isVideoCompleted) {
       setState(() => _isVideoCompleted = false);
     }
+  }
+
+  Future<void> _runNarration() async {
+    setState(() => _narrationActive = true);
+    await _playQuizThenAns();
+    if (mounted) setState(() => _narrationActive = false);
   }
 
   Future<void> _playQuizThenAns() async {
@@ -169,10 +175,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
     _controller?.dispose();
     _sparkleCtrl.dispose();
     SelDub.stopAll();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    SystemChrome.setPreferredOrientations(_landscape);
     super.dispose();
   }
 
@@ -187,13 +190,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
         _wrongFlash = false;
         _guideText = const LocalizedText('හරිම හොඳයි! සමාව ඉල්ලන එක නියමයි.', ta: 'மிகவும் நன்று! மன்னிப்பு கேட்பது அருமை.', en: 'Very good! Saying sorry is great.').current;
         _sparkleCtrl.forward(from: 0);
-        if (_isTamil) {
-          SelDub.tamilVeryGood();
-        } else if (_isEnglish) {
-          SelDub.englishSpeak('Very good!');
-        } else {
-          SelDub.playFile('sorry-end.wav');
-        }
+        _playEndVoiceThenFinish();
       } else {
         _wrongFlash = true;
         _guideText = const LocalizedText('තව වරක් බලමු. ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'மீண்டும் பாருங்கள். நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: "Let's look again. If you make a mistake, what would you do?").current;
@@ -206,7 +203,23 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
   }
 
   Future<void> _replayQuizVoice() async {
-    await _playQuizThenAns();
+    await _runNarration();
+  }
+
+  /// Plays the correct-answer end voice, then shows the completion popup
+  /// 3 seconds after it finishes — no manual "next" tap required.
+  Future<void> _playEndVoiceThenFinish() async {
+    if (_isTamil) {
+      await SelDub.tamilVeryGood();
+    } else if (_isEnglish) {
+      await SelDub.englishSpeakAndWait('Very good!');
+    } else {
+      await SelDub.playFileAndWait('sorry-end.wav');
+    }
+    if (!mounted) return;
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    _finish();
   }
 
   Future<void> _replay() async {
@@ -222,6 +235,7 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
       _wrongFlash = false;
       _voicedAnswer = null;
       _quizSpeaking = false;
+      _narrationActive = false;
       _guideText = const LocalizedText('ඔයා අතින් වැරැද්දක් උනොත් ඔයා මොකද කරන්නේ?', ta: 'நீ தவறு செய்துவிட்டால் நீ என்ன செய்வாய்?', en: 'If you make a mistake, what would you do?').current;
       _sparkleCtrl.reset();
     });
@@ -262,8 +276,8 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
             ),
             Positioned.fill(
               child: Center(
-                child: Padding(
-                  padding: EdgeInsets.only(right: _isTamil ? 0 : 72),
+                child: IgnorePointer(
+                  ignoring: _narrationActive,
                   child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
                     _buildAnswerCard(key: 'sorry', imageAsset: 'assets/images/math-func/block-sorry.png', label: const LocalizedText('සමාව ඉල්ලනවා', ta: 'மன்னிப்பு கேட்பேன்', en: "I'll say sorry").current, isCorrect: true),
                     _buildAnswerCard(key: 'laugh', imageAsset: 'assets/images/math-func/block-laugh.png', label: const LocalizedText('හිනා වෙනවා', ta: 'சிரிப்பேன்', en: "I'll laugh").current, isCorrect: false),
@@ -280,27 +294,16 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                 ),
               ),
             ),
-            // Quiz speaker and answer speaker stacked on the same right
-            // edge, vertically centered as a pair next to the answer
-            // cards — quiz speaker on top, answer speaker below it.
+            // Quiz speaker only — answers are silent, highlighted by a
+            // timed blink instead of narration. Hidden once answered
+            // correctly since there's nothing left to replay.
+            if (!_isCorrect)
             Positioned(
               right: 16,
               top: 0,
               bottom: 0,
               child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
-                    if (!_isTamil) ...[
-                      const SizedBox(height: 16),
-                      GestureDetector(
-                        onTap: () async { if (_isEnglish) { await _voiceAnswersEnglish(); } else { await _voiceAnswersSinhala(); } },
-                        child: Container(width: 56, height: 56, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple)),
-                      ),
-                    ],
-                  ],
-                ),
+                child: GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
               ),
             ),
           ],
@@ -311,9 +314,8 @@ class _SorryVideoSceneState extends State<SorryVideoScene>
                 GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),
                 const SizedBox(width: 12),
               ],
-              GestureDetector(onTap: _replay, child: Container(width: 68, height: 68, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.replay_rounded, color: Colors.orange, size: 34))),
-              const SizedBox(width: 16),
-              if (_isVideoCompleted && _isCorrect) SharedNextButton(size: 68, onPressed: _finish),
+              if (!_isCorrect)
+                GestureDetector(onTap: _narrationActive ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: _narrationActive ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: _narrationActive ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
             ]),
           ),
         ],

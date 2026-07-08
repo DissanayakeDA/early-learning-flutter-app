@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:flutter/services.dart';
@@ -25,22 +26,48 @@ class AvuruduEldersGame extends StatefulWidget {
 class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     with TickerProviderStateMixin {
   final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isNarrating = false;
+  int _narrationToken = 0;
+
+  final GlobalKey _colorButtonKey = GlobalKey();
+  final GlobalKey _draggableLeafKey = GlobalKey();
+  final GlobalKey _achchiKey = GlobalKey();
+  final GlobalKey _siyaKey = GlobalKey();
 
   Future<void> _playAudio(String path) async {
+    final token = ++_narrationToken;
+    if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
-    if (ThemeSounds.isEnglish) {
-      await ThemeSounds.play(path, text: _speechText);
-      return;
-    }
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play(path, text: _speechText);
+        _unlockNarration(token);
+        return;
+      }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
-      final actualPath = resolvedPath == 'audio/themes/avurudu_elders_wrong_grandma.mp3'
-          ? 'audio/wrong.mp3'
-          : resolvedPath;
+      final actualPath =
+          resolvedPath == 'audio/themes/avurudu_elders_wrong_grandma.mp3'
+              ? 'audio/wrong.mp3'
+              : resolvedPath;
       await _audioPlayer.play(AppAssets.audioSource(actualPath));
+      _unlockNarrationWhenComplete(token);
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
+      _unlockNarration(token);
     }
+  }
+
+  void _unlockNarration(int token) {
+    if (mounted && token == _narrationToken) {
+      setState(() => _isNarrating = false);
+    }
+  }
+
+  void _unlockNarrationWhenComplete(int token, {int fallbackSeconds = 10}) {
+    Future.any([
+      _audioPlayer.onPlayerComplete.first,
+      Future.delayed(Duration(seconds: fallbackSeconds)),
+    ]).then((_) => _unlockNarration(token));
   }
 
   Future<void> _waitForAudioOrTimeout({int fallbackSeconds = 8}) async {
@@ -65,17 +92,109 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
   // Step 2: Offering state
   bool _offeredToAchchi = false;
   bool _offeredToSiya = false;
+  String? _wrongGrandparentId;
 
   late AnimationController _brainCtrl;
   late AnimationController _successCtrl;
+  late AnimationController _shakeCtrl;
   late Animation<double> _brainAnim;
   late Animation<double> _successAnim;
+  late Animation<double> _shakeAnim;
+
+  void _triggerGuideHandForCurrentStep() {
+    if (!mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+
+      if (_currentStep == 1) {
+        // Step 1: tap color button
+        final RenderBox? buttonBox = _colorButtonKey.currentContext?.findRenderObject() as RenderBox?;
+        if (buttonBox != null && mounted) {
+          final pos = buttonBox.localToGlobal(Offset.zero);
+          final size = buttonBox.size;
+          final center = pos + Offset(size.width / 2, size.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startX = (center.dx / screenSize.width) * 2 - 1;
+          final startY = (center.dy / screenSize.height) * 2 - 1;
+          final align = Alignment(startX, startY);
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.tap,
+            start: align,
+            end: align,
+            targets: [align],
+          );
+        } else {
+          // Fallback
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.tap,
+            start: const Alignment(0, 0.62),
+            end: const Alignment(0, 0.62),
+            targets: const [Alignment(0, 0.62)],
+          );
+        }
+      } else if (_currentStep == 2) {
+        // Step 2: drag betel leaf to Achchi or Siya
+        final RenderBox? leafBox = _draggableLeafKey.currentContext?.findRenderObject() as RenderBox?;
+        final targetKey = !_offeredToAchchi ? _achchiKey : _siyaKey;
+        final RenderBox? targetBox = targetKey.currentContext?.findRenderObject() as RenderBox?;
+
+        if (leafBox != null && targetBox != null && mounted) {
+          final leafPos = leafBox.localToGlobal(Offset.zero);
+          final leafSize = leafBox.size;
+          final leafCenter = leafPos + Offset(leafSize.width / 2, leafSize.height / 2);
+
+          final targetPos = targetBox.localToGlobal(Offset.zero);
+          final targetSize = targetBox.size;
+          final targetCenter = targetPos + Offset(targetSize.width / 2, targetSize.height / 2);
+
+          final mediaQuery = MediaQuery.of(context);
+          final screenSize = mediaQuery.size;
+
+          final startAlign = Alignment(
+            (leafCenter.dx / screenSize.width) * 2 - 1,
+            (leafCenter.dy / screenSize.height) * 2 - 1,
+          );
+          final endAlign = Alignment(
+            (targetCenter.dx / screenSize.width) * 2 - 1,
+            (targetCenter.dy / screenSize.height) * 2 - 1,
+          );
+
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: startAlign,
+            end: endAlign,
+            targets: [startAlign, endAlign],
+          );
+        } else {
+          // Fallback
+          final endAlign = !_offeredToAchchi ? const Alignment(-0.5, 0.0) : const Alignment(0.5, 0.0);
+          showAvuruduTeacherGuide(
+            context,
+            action: AvuruduGuideAction.drag,
+            start: const Alignment(0.0, 0.62),
+            end: endAlign,
+            targets: [const Alignment(0.0, 0.62), endAlign],
+          );
+        }
+      }
+    });
+  }
 
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
+    SystemChrome.setPreferredOrientations(
+        [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _triggerGuideHandForCurrentStep();
       _playAudio('audio/themes/avurudu_elders_prompt.mp3');
     });
 
@@ -89,12 +208,23 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         vsync: this, duration: const Duration(milliseconds: 700));
     _successAnim =
         CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    _shakeCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 400),
+    );
+    _shakeAnim = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0, end: -10), weight: 1),
+      TweenSequenceItem(tween: Tween(begin: -10, end: 10), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: 10, end: 0), weight: 1),
+    ]).animate(CurvedAnimation(parent: _shakeCtrl, curve: Curves.easeInOut));
   }
 
   @override
   void dispose() {
     _brainCtrl.dispose();
     _successCtrl.dispose();
+    _shakeCtrl.dispose();
     _audioPlayer.dispose();
     SystemChrome.setPreferredOrientations(DeviceOrientation.values);
     super.dispose();
@@ -110,12 +240,15 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     });
 
     _successCtrl.forward(from: 0);
-    _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
-    _waitForAudioOrTimeout(fallbackSeconds: 10).then((_) {
+    
+    // Slight pause to show the colored leaf, then transition and play audio
+    Future.delayed(const Duration(milliseconds: 1500), () {
       if (mounted && _currentStep == 1) {
         setState(() {
           _currentStep = 2;
         });
+        _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
+        _triggerGuideHandForCurrentStep();
       }
     });
   }
@@ -130,9 +263,18 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       });
       _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
       _successCtrl.forward(from: 0);
+      _triggerGuideHandForCurrentStep();
     } else if (grandparent == 'siya') {
       if (!_offeredToAchchi) {
+        HapticFeedback.mediumImpact();
+        setState(() => _wrongGrandparentId = 'siya');
+        _shakeCtrl.forward(from: 0);
         _playAudio('audio/themes/avurudu_elders_wrong_grandma.mp3');
+        Future.delayed(const Duration(milliseconds: 800)).then((_) {
+          if (mounted && _wrongGrandparentId == 'siya') {
+            setState(() => _wrongGrandparentId = null);
+          }
+        });
         return;
       }
       if (_offeredToSiya) return;
@@ -150,15 +292,19 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           });
 
           // Automatically navigate to Completion Screen (Stage 3/Final UI)
-          Navigator.pushReplacement(
-            context,
-            MaterialPageRoute(
-              builder: (_) => AvuruduCompletionScreen(
-                completedActivity: widget.activity,
-                module: widget.module,
-              ),
-            ),
-          );
+          Future.delayed(const Duration(seconds: 4), () {
+              if (mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => AvuruduCompletionScreen(
+                      completedActivity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ),
+                );
+              }
+            });
         }
       });
     }
@@ -193,19 +339,22 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
         actions: [
-        IconButton(
-          onPressed: () => _playAudio('audio/themes/avurudu_elders_prompt.mp3'),
-          icon: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 300),
-            child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+          IconButton(
+            onPressed: () {
+              _triggerGuideHandForCurrentStep();
+              _playAudio('audio/themes/avurudu_elders_prompt.mp3');
+            },
+            icon: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            ),
+            tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.white.withValues(alpha: 0.2),
+              shape: const CircleBorder(),
+            ),
           ),
-          tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white.withValues(alpha: 0.2),
-            shape: const CircleBorder(),
-          ),
-        ),
-      ],
+        ],
       ),
       body: Stack(
         children: [
@@ -259,81 +408,88 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                 ),
 
                 // ── Brain Speech Bubble ───────────────────────────────
-                AnimatedBuilder(
-                  animation: _brainAnim,
-                  builder: (_, child) => Transform.translate(
-                      offset: Offset(0, _brainAnim.value), child: child),
-                  child: Padding(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                    child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.8),
-                        borderRadius: BorderRadius.circular(22),
-                        border: Border.all(
-                            color: Colors.brown.shade200, width: 1.5),
-                      ),
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  AnimatedBuilder(
+                    animation: _brainAnim,
+                    builder: (_, child) => Transform.translate(
+                        offset: Offset(0, _brainAnim.value), child: child),
+                    child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 10),
-                      child: Row(children: [
-                        GestureDetector(
-                            onTap: () {
-                              if (_isCompleted) {
-                                _playAudio('audio/themes/avurudu_elders_completed.mp3');
-                              } else if (_currentStep == 1) {
-                                _playAudio('audio/themes/avurudu_elders_prompt.mp3');
-                              } else {
-                                if (!_offeredToAchchi) {
-                                  _playAudio('audio/themes/avurudu_elders_give_grandma.mp3');
+                          horizontal: 14, vertical: 6),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.8),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(
+                              color: Colors.brown.shade200, width: 1.5),
+                        ),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 10),
+                        child: Row(children: [
+                          GestureDetector(
+                              onTap: () {
+                                if (_isCompleted) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_elders_completed.mp3');
+                                } else if (_currentStep == 1) {
+                                  _playAudio(
+                                      'audio/themes/avurudu_elders_prompt.mp3');
                                 } else {
-                                  _playAudio('audio/themes/avurudu_elders_grandma_given.mp3');
+                                  if (!_offeredToAchchi) {
+                                    _playAudio(
+                                        'audio/themes/avurudu_elders_give_grandma.mp3');
+                                  } else {
+                                    _playAudio(
+                                        'audio/themes/avurudu_elders_grandma_given.mp3');
+                                  }
                                 }
-                              }
-                            },
-                            child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                                height: 62,
-                                fit: BoxFit.contain,
-                                errorBuilder: (_, __, ___) => const Text('🧚',
-                                    style: TextStyle(fontSize: 40)))),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 12, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _isCompleted
-                                  ? const Color(0xFFE8F5E9)
-                                  : Colors.white,
-                              borderRadius: const BorderRadius.only(
-                                topLeft: Radius.circular(4),
-                                topRight: Radius.circular(16),
-                                bottomRight: Radius.circular(16),
-                                bottomLeft: Radius.circular(16),
-                              ),
-                              border: Border.all(
+                              },
+                              child: Image(
+                                  image: AppAssets.image(
+                                      'assets/images/items_and_objects/fairy_guide.png'),
+                                  height: 62,
+                                  fit: BoxFit.contain,
+                                  errorBuilder: (_, __, ___) => const Text('🧚',
+                                      style: TextStyle(fontSize: 40)))),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 10),
+                              decoration: BoxDecoration(
                                 color: _isCompleted
-                                    ? Colors.green.shade300
-                                    : Colors.brown.shade200,
-                                width: 1.5,
+                                    ? const Color(0xFFE8F5E9)
+                                    : Colors.white,
+                                borderRadius: const BorderRadius.only(
+                                  topLeft: Radius.circular(4),
+                                  topRight: Radius.circular(16),
+                                  bottomRight: Radius.circular(16),
+                                  bottomLeft: Radius.circular(16),
+                                ),
+                                border: Border.all(
+                                  color: _isCompleted
+                                      ? Colors.green.shade300
+                                      : Colors.brown.shade200,
+                                  width: 1.5,
+                                ),
                               ),
-                            ),
-                            child: Text(
-                              _speechText,
-                              style: TextStyle(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: _isCompleted
-                                    ? Colors.green[800]
-                                    : const Color(0xFF3E2723),
-                                height: 1.4,
+                              child: Text(
+                                _speechText,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  fontWeight: FontWeight.w700,
+                                  color: _isCompleted
+                                      ? Colors.green[800]
+                                      : const Color(0xFF3E2723),
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ),
-                        ),
-                      ]),
+                        ]),
+                      ),
                     ),
                   ),
-                ),
 
                 // ── Interaction Panel ─────────────────────────────────
                 Expanded(
@@ -356,6 +512,9 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                 ),
               ],
             ),
+          ),
+          Positioned.fill(
+            child: AvuruduNarrationLock(locked: _isNarrating),
           ),
         ],
       ),
@@ -445,6 +604,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     required bool isActive,
   }) {
     return DragTarget<String>(
+      key: id == 'achchi' ? _achchiKey : _siyaKey,
       onWillAcceptWithDetails: (details) => details.data == 'leaf',
       onAcceptWithDetails: (details) {
         if (details.data == 'leaf') {
@@ -453,115 +613,132 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
       },
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
+        final isWrong = _wrongGrandparentId == id ||
+            (isHovering && id == 'siya' && !_offeredToAchchi);
         return AnimatedScale(
           scale: isHovering ? 1.15 : 1.0,
           duration: const Duration(milliseconds: 200),
-          child: Column(
-            children: [
-              Stack(
-                alignment: Alignment.bottomCenter,
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: Colors.white.withValues(alpha: 0.8),
-                      border: Border.all(
-                        color: isHovering
-                            ? Colors.green
-                            : isActive
-                                ? Colors.amber.shade600
-                                : Colors.brown.shade300,
-                        width: isHovering || isActive ? 4 : 3,
+          child: AnimatedBuilder(
+            animation: _shakeAnim,
+            builder: (context, child) => Transform.translate(
+              offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+              child: child,
+            ),
+            child: Column(
+              children: [
+                Stack(
+                  alignment: Alignment.bottomCenter,
+                  clipBehavior: Clip.none,
+                  children: [
+                    if (isActive && !isOffered)
+                      const Positioned.fill(
+                        child: Center(child: AvuruduNextTargetHint(size: 130)),
                       ),
-                      boxShadow: [
-                        BoxShadow(
+                    Container(
+                      width: 120,
+                      height: 120,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: Colors.white.withValues(alpha: 0.8),
+                        border: Border.all(
                           color: isHovering
-                              ? Colors.green.withValues(alpha: 0.3)
-                              : Colors.black12,
-                          blurRadius: isHovering ? 12 : 4,
-                          offset: const Offset(0, 3),
+                              ? (isWrong ? Colors.redAccent : Colors.green)
+                              : isActive
+                                  ? Colors.amber.shade600
+                                  : isWrong
+                                      ? Colors.redAccent
+                                      : Colors.brown.shade300,
+                          width: isHovering || isActive || isWrong ? 4 : 3,
                         ),
-                      ],
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(60),
-                      child: Opacity(
-                        opacity: (isActive || isOffered) ? 1.0 : 0.6,
-                        child: Image(image: AppAssets.image(
-                          'assets/images/$asset'),
-                          fit: BoxFit.contain,
-                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: isHovering
+                                ? (isWrong
+                                    ? Colors.redAccent.withValues(alpha: 0.3)
+                                    : Colors.green.withValues(alpha: 0.3))
+                                : Colors.black12,
+                            blurRadius: isHovering ? 12 : 4,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
-                  if (isOffered)
-                    Positioned(
-                      bottom: -10,
-                      child: Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: Colors.green, width: 2),
-                          boxShadow: const [
-                            BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 3,
-                                offset: Offset(0, 2)),
-                          ],
-                        ),
-                        padding: const EdgeInsets.all(4),
-                        child: CustomPaint(
-                          painter: BetelLeafPainter(
-                            leafColor: const Color(0xFF2E7D32),
-                            veinColor: const Color(0xFFC5E1A5),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(60),
+                        child: Opacity(
+                          opacity: (isActive || isOffered) ? 1.0 : 0.6,
+                          child: Image(
+                            image: AppAssets.image('assets/images/$asset'),
+                            fit: BoxFit.contain,
                           ),
                         ),
                       ),
-                    )
-                  else if (isActive)
-                    Positioned(
-                      bottom: -12,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Colors.amber.shade600,
-                          borderRadius: BorderRadius.circular(10),
-                          boxShadow: const [
-                            BoxShadow(
-                                color: Colors.black12,
-                                blurRadius: 2,
-                                offset: Offset(0, 1)),
-                          ],
-                        ),
-                        child: Text(
-                          ThemeLocalizer.translate('elders_give', 'දෙන්න 👆'),
-                          style: const TextStyle(
-                            fontSize: 10,
-                            fontWeight: FontWeight.bold,
+                    ),
+                    if (isOffered)
+                      Positioned(
+                        bottom: -10,
+                        child: Container(
+                          width: 50,
+                          height: 50,
+                          decoration: BoxDecoration(
                             color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.green, width: 2),
+                            boxShadow: const [
+                              BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 3,
+                                  offset: Offset(0, 2)),
+                            ],
+                          ),
+                          padding: const EdgeInsets.all(4),
+                          child: CustomPaint(
+                            painter: BetelLeafPainter(
+                              leafColor: const Color(0xFF2E7D32),
+                              veinColor: const Color(0xFFC5E1A5),
+                            ),
+                          ),
+                        ),
+                      )
+                    else if (isActive)
+                      Positioned(
+                        bottom: -12,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 2),
+                          decoration: BoxDecoration(
+                            color: Colors.amber.shade600,
+                            borderRadius: BorderRadius.circular(10),
+                            boxShadow: const [
+                              BoxShadow(
+                                  color: Colors.black12,
+                                  blurRadius: 2,
+                                  offset: Offset(0, 1)),
+                            ],
+                          ),
+                          child: Text(
+                            ThemeLocalizer.translate('elders_give', 'දෙන්න 👆'),
+                            style: const TextStyle(
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text(
-                label,
-                style: TextStyle(
-                  color: const Color(0xFF3E2723),
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                  decoration: isOffered ? TextDecoration.lineThrough : null,
+                  ],
                 ),
-              ),
-            ],
+                const SizedBox(height: 12),
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: const Color(0xFF3E2723),
+                    fontWeight: FontWeight.w800,
+                    fontSize: 16,
+                    decoration: isOffered ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+              ],
+            ),
           ),
         );
       },
@@ -585,8 +762,8 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(55),
-            child: Image(image: AppAssets.image(
-              'assets/images/$asset'),
+            child: Image(
+              image: AppAssets.image('assets/images/$asset'),
               fit: BoxFit.contain,
             ),
           ),
@@ -617,6 +794,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
         GestureDetector(
           onTap: _colorLeaf,
           child: Container(
+            key: _colorButtonKey,
             width: 80,
             height: 80,
             decoration: BoxDecoration(
@@ -649,9 +827,13 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
                         module: widget.module)));
           },
           icon: const Icon(Icons.star_rounded, size: 22),
-          label: Text(
-              ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+          label: AvuruduTeacherGuideConfig.showActivityText
+              ? Text(
+                  ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
+                  style: const TextStyle(
+                      fontSize: 15, fontWeight: FontWeight.bold),
+                )
+              : const SizedBox.shrink(),
           style: ElevatedButton.styleFrom(
             backgroundColor: Colors.amber[500],
             foregroundColor: const Color(0xFF4A148C),
@@ -666,6 +848,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
     return Center(
       child: Draggable<String>(
+        key: _draggableLeafKey,
         data: 'leaf',
         feedback: Material(
           color: Colors.transparent,
