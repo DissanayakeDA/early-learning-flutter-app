@@ -209,7 +209,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundFlowers.add(id);
     });
     if (_foundFlowers.length == 1) {
-      _playTargetVoice('audio/themes/vesak_sorting_correct.mp3', 'flower$id');
+      _playTargetVoice('audio/themes/avurudu_koha_one_left.mp3', 'flower$id');
     }
     _checkCompletion();
   }
@@ -774,7 +774,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                         'audio/themes/avurudu_koha_found.mp3');
                                   } else if (_foundFlowers.length == 1) {
                                     _playAudio(
-                                        'audio/themes/vesak_sorting_correct.mp3');
+                                        'audio/themes/avurudu_koha_one_left.mp3');
                                   } else if (_foundKoha &&
                                       _foundFlowers.length == 2) {
                                     _playAudio(
