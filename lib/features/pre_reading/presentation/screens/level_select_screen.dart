@@ -1,11 +1,11 @@
 // import 'package:flutter/material.dart';
-// import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
-// import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
-// import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
-// import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
-// import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
-// import 'package:sinhala_pre_reading_app/presentation/screens/home_meadow_screen.dart';
-// import 'package:sinhala_pre_reading_app/presentation/screens/language_selection_screen.dart';
+// import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+// import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
+// import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
+// import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
+// import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
+// import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/home_meadow_screen.dart';
+// import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/language_selection_screen.dart';
 
 // class LevelSelectScreen extends StatefulWidget {
 //   const LevelSelectScreen({super.key});
@@ -162,13 +162,13 @@
 
 
 import 'package:flutter/material.dart';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
-import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
-import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
-import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
-import 'package:sinhala_pre_reading_app/presentation/screens/home_meadow_screen.dart';
-import 'package:sinhala_pre_reading_app/presentation/screens/language_selection_screen.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/home_meadow_screen.dart';
 
 class LevelSelectScreen extends StatefulWidget {
   const LevelSelectScreen({super.key});
@@ -183,21 +183,9 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
 
     if (!mounted) return;
 
-    Navigator.of(context).pushReplacement(
+    Navigator.of(context).push(
       MaterialPageRoute(
         builder: (_) => HomeMeadowScreen(level: level),
-      ),
-    );
-  }
-
-  Future<void> _backToLanguage() async {
-    await EvidenceService.instance.resetOnboarding();
-
-    if (!mounted) return;
-
-    Navigator.of(context).pushReplacement(
-      MaterialPageRoute(
-        builder: (_) => const LanguageSelectionScreen(),
       ),
     );
   }
@@ -243,7 +231,7 @@ class _LevelSelectScreenState extends State<LevelSelectScreen> {
             child: CircleIconButton(
               icon: Icons.arrow_back_rounded,
               color: AppColors.berry,
-              onTap: _backToLanguage,
+              onTap: () => Navigator.of(context).maybePop(),
               size: 52,
               tooltip: 'Back',
             ),
@@ -300,7 +288,7 @@ class _LevelCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Image.asset(image, width: 104, height: 104, fit: BoxFit.contain),
+            Image(image: AppAssets.image(image), width: 104, height: 104, fit: BoxFit.contain),
             const SizedBox(width: 16),
             Expanded(
               child: Text(

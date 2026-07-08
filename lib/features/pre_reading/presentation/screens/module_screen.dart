@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
-import 'package:sinhala_pre_reading_app/core/constants/activity_visuals.dart';
-import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
-import 'package:sinhala_pre_reading_app/core/audio/audio_service.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
-import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
-import 'package:sinhala_pre_reading_app/presentation/screens/activity_launcher.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/activity_visuals.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/audio/audio_service.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/activity_launcher.dart';
 
 class ModuleScreen extends StatelessWidget {
   const ModuleScreen({super.key, required this.module, required this.level});
@@ -120,7 +121,7 @@ class _ActivityCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: Column(
           children: [
-            Expanded(child: Container(width: double.infinity, color: accent.withOpacity(.16), child: Padding(padding: const EdgeInsets.all(10), child: Image.asset(activityImage, fit: BoxFit.contain)))),
+            Expanded(child: Container(width: double.infinity, color: accent.withOpacity(.16), child: Padding(padding: const EdgeInsets.all(10), child: Image(image: AppAssets.image(activityImage), fit: BoxFit.contain)))),
             Container(
               width: double.infinity,
               color: accent,

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
 
 class EvidenceService extends ChangeNotifier {
   EvidenceService._();

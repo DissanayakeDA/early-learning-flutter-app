@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
-import 'package:sinhala_pre_reading_app/data/repositories/evidence_service.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
-import 'package:sinhala_pre_reading_app/presentation/screens/age_level_screen.dart';
-import 'package:sinhala_pre_reading_app/presentation/widgets/common_widgets.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/data/repositories/evidence_service.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/age_level_screen.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/presentation/widgets/common_widgets.dart';
 
 class LanguageSelectionScreen extends StatelessWidget {
   const LanguageSelectionScreen({super.key});
@@ -112,8 +113,8 @@ class _LanguageCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Image.asset(
-              image,
+            Image(
+              image: AppAssets.image(image),
               width: 96,
               height: 96,
               fit: BoxFit.contain,

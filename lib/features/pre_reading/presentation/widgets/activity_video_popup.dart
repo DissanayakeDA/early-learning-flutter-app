@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import 'package:sinhala_pre_reading_app/core/constants/activity_videos.dart';
-import 'package:sinhala_pre_reading_app/core/localization/app_localizer.dart';
+import 'package:early_learning_flutter_app/core/assets/app_assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/activity_videos.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/localization/app_localizer.dart';
 
 /// Plays only the recorded instruction voice for the activity when it opens.
 ///
@@ -59,7 +60,7 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
       return;
     }
 
-    final controller = VideoPlayerController.asset(videoAsset);
+    final controller = AppAssets.videoController(videoAsset);
     _controller = controller;
     widget.onPlayingChanged?.call(true);
 
@@ -110,7 +111,7 @@ class ActivityInstructionAudio {
     final videoAsset = ActivityVideos.assetFor(activityId, L.language);
     if (videoAsset == null) return;
 
-    final controller = VideoPlayerController.asset(videoAsset);
+    final controller = AppAssets.videoController(videoAsset);
     try {
       await controller.initialize();
       await controller.setLooping(false);

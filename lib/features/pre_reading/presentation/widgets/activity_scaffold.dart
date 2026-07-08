@@ -1,1 +1,1 @@
-export 'package:sinhala_pre_reading_app/presentation/screens/activities/activity_pages.dart' show ActivityShell, ActivityEvidenceMixin;
+export 'package:early_learning_flutter_app/features/pre_reading/presentation/screens/activities/activity_pages.dart' show ActivityShell, ActivityEvidenceMixin;

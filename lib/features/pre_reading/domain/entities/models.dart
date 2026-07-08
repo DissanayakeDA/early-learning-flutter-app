@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/enums.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/enums.dart';
 
 class LearningModule {
   const LearningModule({

@@ -13,9 +13,10 @@ class AudioService {
   Future<void> playAsset(String assetPath, {Duration? maxDuration}) async {
     try {
       await _player.stop();
-      final sourcePath = assetPath.replaceFirst('assets/', '');
       final effectiveMaxDuration = maxDuration ?? (assetPath.endsWith('dog_bark.wav') ? const Duration(seconds: 4) : null);
-      await _playAndWait(AssetSource(sourcePath), maxDuration: effectiveMaxDuration);
+      // AppAssets picks the bundled copy when the clip ships in the app,
+      // otherwise streams (or plays the preloaded cache file) from CloudFront.
+      await _playAndWait(AppAssets.audioSource(assetPath), maxDuration: effectiveMaxDuration);
     } catch (error) {
       debugPrint('Audio fallback: $error');
       await SystemSound.play(SystemSoundType.click);

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:sinhala_pre_reading_app/domain/entities/app_models.dart';
-import 'package:sinhala_pre_reading_app/core/constants/assets.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/domain/entities/app_models.dart';
+import 'package:early_learning_flutter_app/features/pre_reading/core/constants/assets.dart';
 
 const bothLevels = {AgeLevel.nursery, AgeLevel.schoolReadiness};
 const nurseryOnly = {AgeLevel.nursery};
