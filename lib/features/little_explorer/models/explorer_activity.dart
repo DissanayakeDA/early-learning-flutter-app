@@ -27,11 +27,18 @@ class ExplorerActivity {
     this.siIntroAudio = const [],
     this.taIntroAudio = const [],
     this.iconAsset,
+    this.tileLabel,
     this.isCompleted = false,
   });
 
   final String id;
   final LocalizedText title;
+
+  /// Short 1-2 word caption shown on the zone's activity tile — the full
+  /// [title] is often a whole question/sentence, too much for a small child
+  /// to read at a glance. Falls back to [title] when an activity hasn't
+  /// been given a short one yet.
+  final LocalizedText? tileLabel;
   final LocalizedText description;
   final ExplorerActivityType type;
   final LocalizedText prompt;

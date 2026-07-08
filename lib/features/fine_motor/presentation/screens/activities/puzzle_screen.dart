@@ -6,10 +6,10 @@ import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/app_strings_si.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../../../core/assets/app_assets.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../activity_launcher.dart';
-import '../../../../../core/assets/app_assets.dart';
 
 /// Puzzle Corner
 /// Play Store-ready picture puzzle:
@@ -50,6 +50,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
   late final List<bool> _placed;
 
   static const double _boardBorderWidth = 5.0;
+  static const double _boardInnerPadding = 5.0;
 
   @override
   void initState() {
@@ -156,8 +157,12 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
             boardW = boardH * aspect;
           }
 
-          final innerBoardW = boardW - (_boardBorderWidth * 2);
-          final innerBoardH = boardH - (_boardBorderWidth * 2);
+          // The board Container insets its child by both the decoration
+          // border (auto) and the explicit inner Padding below, so the slot
+          // grid must subtract both to avoid overflowing the board.
+          const boardInset = (_boardBorderWidth + _boardInnerPadding) * 2;
+          final innerBoardW = boardW - boardInset;
+          final innerBoardH = boardH - boardInset;
 
           final pieceW = innerBoardW / _cols;
           final pieceH = innerBoardH / _rows;
@@ -254,14 +259,14 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
       ),
       clipBehavior: Clip.antiAlias,
       child: Padding(
-        padding: const EdgeInsets.all(_boardBorderWidth),
+        padding: const EdgeInsets.all(_boardInnerPadding),
         child: Stack(
           fit: StackFit.expand,
           children: [
             Opacity(
               opacity: 0.26,
-              child: Image(image: AppAssets.image(
-                _image),
+              child: Image(
+                image: AppAssets.image(_image),
                 fit: BoxFit.cover,
                 gaplessPlayback: true,
                 filterQuality: FilterQuality.high,
@@ -517,8 +522,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
     double h,
   ) {
     if (_pieceAssets.length == _pieces) {
-      return Image(image: AppAssets.image(
-        _pieceAssets[index]),
+      return Image(
+        image: AppAssets.image(_pieceAssets[index]),
         width: w,
         height: h,
         fit: BoxFit.cover,
@@ -551,8 +556,8 @@ class _PuzzleScreenState extends State<PuzzleScreen> with ActivityCompletion {
         child: SizedBox(
           width: w * _cols,
           height: h * _rows,
-          child: Image(image: AppAssets.image(
-            _image),
+          child: Image(
+            image: AppAssets.image(_image),
             fit: BoxFit.cover,
             gaplessPlayback: true,
             filterQuality: FilterQuality.high,

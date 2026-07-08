@@ -298,23 +298,30 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
     );
   }
 
-  Widget _buildHeader() => Positioned(
-        top: MediaQuery.of(context).padding.top + 6,
-        left: 0,
-        right: 0,
-        child: Container(
-          decoration: BoxDecoration(
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.06),
-                blurRadius: 8,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: MathHeaderBar(title: widget.title, points: widget.points),
+  Widget _buildHeader() {
+    final allCompleted = widget.levels.isNotEmpty && widget.levels.every((l) => l.completed);
+    return Positioned(
+      top: MediaQuery.of(context).padding.top + 6,
+      left: 0,
+      right: 0,
+      child: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-      );
+        child: MathHeaderBar(
+          title: widget.title,
+          points: widget.points,
+          blinkBack: allCompleted,
+        ),
+      ),
+    );
+  }
 }
 
 // ─── Road painter ────────────────────────────────────────────────────────────

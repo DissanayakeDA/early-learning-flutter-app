@@ -51,6 +51,9 @@ class BirdFeedingScene extends StatefulWidget {
 
 class _BirdFeedingSceneState extends State<BirdFeedingScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   static const int _count = 3;
 
   final List<bool> _birdFed = List.filled(_count, false);
@@ -64,12 +67,13 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
 
   bool _completed = false;
   bool _celebrating = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = BirdFeedingAttempt(
       activityId: 'NUM_FEED_BIRDS_001',
@@ -98,26 +102,32 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _celebrationCtrl.dispose();
     super.dispose();
   }
 
-  void _onNextPressed() {
+  void _onNextPressed() async {
     if (_celebrating) return;
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
-      setState(() {
-        _celebrating = false;
-        _showNextArrow = true;
-      });
+      if (mounted) setState(() => _celebrating = false);
     });
+
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -129,6 +139,8 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       for (var i = 0; i < _count; i++) {
@@ -137,7 +149,7 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
       }
       _completed = false;
       _celebrating = false;
-      _showNextArrow = false;
+      
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _subtitle = _kInstructionText.current;
@@ -185,7 +197,29 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg2.svg',
@@ -193,11 +227,11 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(
+                  MathHeaderBar(isDisabled: voiceActive, 
                     title: _kHeaderText.current,
                     accentColor: _kThemeColor,
                   ),
@@ -213,14 +247,14 @@ class _BirdFeedingSceneState extends State<BirdFeedingScene>
                   const SizedBox(height: 28),
                 ],
               ),
-            ),
+            )),
             if (_celebrating) _buildSuccessOverlay(),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            
             if (!_completed)
               DragPathHint(
                 fromKey: _firstSeedKey,
                 toKey: _firstBirdKey,
-                visible: _attempt.correctDrops == 0,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _attempt.correctDrops == 0,
               ),
           ],
         ),

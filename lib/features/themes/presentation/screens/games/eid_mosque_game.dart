@@ -59,18 +59,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.72),
-        end: const Alignment(0.0, -0.15),
-        targets: const [
-          Alignment(-0.42, 0.72),
-          Alignment(0.0, 0.72),
-          Alignment(0.42, 0.72),
-          Alignment(0.0, -0.15),
-        ],
-      );
+      _showNextGuide();
     });
     ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
 
@@ -130,6 +119,31 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 
   bool get _isCompleted => _placedItems.length == 4;
 
+  void _showNextGuide() {
+    if (_isCompleted) return;
+
+    if (!_placedItems.contains('moon')) {
+      _showGuide(const Alignment(-0.6, 0.72), const Alignment(0.0, -0.4));
+    } else if (!_placedItems.contains('star1')) {
+      _showGuide(const Alignment(-0.2, 0.72), const Alignment(-0.55, -0.4));
+    } else if (!_placedItems.contains('star2')) {
+      _showGuide(const Alignment(0.2, 0.72), const Alignment(0.55, -0.4));
+    } else if (!_placedItems.contains('star3')) {
+      _showGuide(const Alignment(0.6, 0.72), const Alignment(0.0, -0.7));
+    }
+  }
+
+  void _showGuide(Alignment start, Alignment end) {
+    showAvuruduTeacherGuide(
+      context,
+      action: AvuruduGuideAction.drag,
+      start: start,
+      end: end,
+      duration: const Duration(milliseconds: 3200),
+      targets: const [],
+    );
+  }
+
   void _onItemDropped(String itemId, String targetId) {
     if (_isCompleted) return;
 
@@ -148,6 +162,9 @@ class _EidMosqueGameState extends State<EidMosqueGame>
         _successCtrl.forward();
       } else {
         ThemeSounds.play('audio/themes/eid_mosque_placed.mp3');
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) _showNextGuide();
+        });
       }
     } else {
       setState(() {

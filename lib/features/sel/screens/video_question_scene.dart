@@ -6,7 +6,6 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
-import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
@@ -85,6 +84,11 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
   bool _isReplaying = false;
   bool _quizSpeaking = false;
 
+  /// True from the moment the quiz question starts narrating until the
+  /// per-answer voice-over sequence finishes — answer cards are locked
+  /// (not tappable) for the whole duration, same as the numeracy activities.
+  bool _narrationActive = false;
+
   static const _landscape = [
     DeviceOrientation.landscapeLeft,
     DeviceOrientation.landscapeRight,
@@ -137,11 +141,19 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         controller.pause();
         setState(() => _isVideoCompleted = true);
         if (!_isReplaying) {
-          _playQuizThenAns();
+          _runNarration();
         }
         _isReplaying = false;
       }
     }
+  }
+
+  /// Runs the quiz+answers narration with [_narrationActive] held true for
+  /// its full duration, so answer taps are locked out until it finishes.
+  Future<void> _runNarration() async {
+    setState(() => _narrationActive = true);
+    await _playQuizThenAns();
+    if (mounted) setState(() => _narrationActive = false);
   }
 
   Future<void> _playQuizThenAns() async {
@@ -244,7 +256,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         setState(() => _voicedAnswer = answer.key);
         await Future.delayed(Duration(milliseconds: widget.answerZoomMs));
         if (mounted) setState(() => _voicedAnswer = null);
-        await Future.delayed(const Duration(milliseconds: 200));
+        await Future.delayed(const Duration(milliseconds: 2000));
       }
     }
   }
@@ -256,10 +268,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     _controller?.dispose();
     _sparkleCtrl.dispose();
     SelDub.stopAll();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    SystemChrome.setPreferredOrientations(_landscape);
     super.dispose();
   }
 
@@ -274,13 +283,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
         _wrongFlash = false;
         _guideText = widget.correctFeedbackText;
         _sparkleCtrl.forward(from: 0);
-        if (_isEnglish) {
-          SelDub.englishSpeak(widget.correctFeedbackText);
-        } else if (_isTamil) {
-          SelDub.tamilVeryGood();
-        } else if (widget.endAudio != null) {
-          SelDub.playFile(widget.endAudio!);
-        }
+        _playEndVoiceThenFinish();
       } else {
         _wrongFlash = true;
         _guideText = widget.incorrectFeedbackText;
@@ -301,8 +304,24 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
     });
   }
 
+  /// Plays the correct-answer end voice, then shows the completion popup
+  /// 3 seconds after it finishes — no manual "next" tap required.
+  Future<void> _playEndVoiceThenFinish() async {
+    if (_isEnglish) {
+      await SelDub.englishSpeakAndWait(widget.correctFeedbackText);
+    } else if (_isTamil) {
+      await SelDub.tamilVeryGood();
+    } else if (widget.endAudio != null) {
+      await SelDub.playFileAndWait(widget.endAudio!);
+    }
+    if (!mounted) return;
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    _finish();
+  }
+
   Future<void> _replayQuizVoice() async {
-    await _playQuizThenAns();
+    await _runNarration();
   }
 
   Future<void> _replay() async {
@@ -318,6 +337,7 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
       _wrongFlash = false;
       _voicedAnswer = null;
       _quizSpeaking = false;
+      _narrationActive = false;
       _guideText = widget.questionText;
       _sparkleCtrl.reset();
     });
@@ -413,8 +433,8 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
             ),
             Positioned.fill(
               child: Center(
-                child: Padding(
-                  padding: EdgeInsets.only(right: _isTamil ? 0 : 72),
+                child: IgnorePointer(
+                  ignoring: _narrationActive,
                   child: Wrap(
                     alignment: WrapAlignment.center,
                     spacing: 24,
@@ -437,39 +457,31 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
                 ),
               ),
             ),
-            // Quiz speaker and answer speaker stacked on the same right
-            // edge, vertically centered as a pair next to the answer
-            // cards — quiz speaker on top, answer speaker below it.
-            Positioned(
-              right: 16,
-              top: 0,
-              bottom: 0,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    GestureDetector(
-                      onTap: _replayQuizVoice,
-                      child: SizedBox(
-                        width: 56,
-                        height: 56,
-                        child: _quizSpeaking
-                            ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain)
-                            : Container(
-                                margin: const EdgeInsets.all(4),
-                                decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
-                                child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 28),
-                              ),
-                      ),
+            // Quiz speaker only — answers are silent, highlighted by a
+            // timed blink instead of narration. Hidden once answered
+            // correctly since there's nothing left to replay.
+            if (!_isCorrect)
+              Positioned(
+                right: 16,
+                top: 0,
+                bottom: 0,
+                child: Center(
+                  child: GestureDetector(
+                    onTap: _replayQuizVoice,
+                    child: SizedBox(
+                      width: 56,
+                      height: 56,
+                      child: _quizSpeaking
+                          ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain)
+                          : Container(
+                              margin: const EdgeInsets.all(4),
+                              decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
+                              child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 28),
+                            ),
                     ),
-                    if (!_isTamil) ...[
-                      const SizedBox(height: 16),
-                      _buildAnswerSpeakerButton(),
-                    ],
-                  ],
+                  ),
                 ),
               ),
-            ),
           ],
 
           Positioned(
@@ -497,54 +509,29 @@ class _VideoQuestionSceneState extends State<VideoQuestionScene>
                   ),
                   const SizedBox(width: 12),
                 ],
-                GestureDetector(
-                  onTap: _replay,
-                  child: Container(
-                    width: 68,
-                    height: 68,
-                    decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: const Icon(Icons.replay_rounded, color: Colors.orange, size: 34),
+                if (!_isCorrect)
+                  GestureDetector(
+                    onTap: _narrationActive ? null : _replay,
+                    child: Container(
+                      width: 68,
+                      height: 68,
+                      decoration: BoxDecoration(
+                        color: _narrationActive
+                            ? Colors.white.withValues(alpha: 0.4)
+                            : Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(Icons.replay_rounded,
+                          color: _narrationActive
+                              ? Colors.orange.withValues(alpha: 0.4)
+                              : Colors.orange,
+                          size: 34),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                if (_isVideoCompleted && _isCorrect)
-                  SharedNextButton(size: 68, onPressed: _finish),
               ],
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _buildAnswerSpeakerButton() {
-    return GestureDetector(
-      onTap: () async {
-        if (_isEnglish) {
-          await _voiceAnswersEnglish();
-        } else if (_isTamil) {
-          for (final answer in widget.answers) {
-            if (!mounted || _isCorrect) break;
-            if (answer.audioTamil != null) {
-              setState(() => _voicedAnswer = answer.key);
-              await SelDub.playTamilFeelingAndWait(answer.audioTamil!);
-              await Future.delayed(const Duration(milliseconds: 300));
-              if (mounted) setState(() => _voicedAnswer = null);
-            }
-          }
-        } else {
-          await _voiceAnswersSinhala();
-        }
-      },
-      child: Container(
-        width: 56,
-        height: 56,
-        decoration: BoxDecoration(
-          color: Colors.white.withValues(alpha: 0.85),
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)],
-        ),
-        child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple),
       ),
     );
   }

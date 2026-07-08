@@ -6,6 +6,12 @@ class Assets {
 
   static const String _img = 'assets/images';
 
+  // My Drawing Book hint images
+  static const String drawSunHint = '$_img/FM_DRAW_SUN_001.png';
+  static const String drawTreeHint = '$_img/FM_DRAW_TREE_002.png';
+  static const String drawFaceHint = '$_img/FM_DRAW_FACE_003.png';
+  static const String drawHomeHint = '$_img/FM_DRAW_HOME_004.png';
+
   // Backgrounds / scenes
   static const String meadowOpen = '$_img/learning_meadow_open.png';
   static const String meadow1 = '$_img/learning_meadow_1.png';
