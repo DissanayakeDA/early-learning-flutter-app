@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -53,6 +54,19 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.48, 0.68),
+        end: const Alignment(0.0, -0.05),
+        targets: const [
+          Alignment(-0.48, 0.68),
+          Alignment(0.0, -0.05),
+          Alignment(0.0, 0.18),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -100,7 +114,7 @@ class _DeepawaliDrawingRangoliGameState
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (isCompleted) {
                     ThemeSounds.play('audio/themes/deepawali_drawing_rangoli_completed.mp3');

@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -36,6 +37,19 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.45, -0.08),
+        end: const Alignment(0.45, 0.28),
+        targets: const [
+          Alignment(-0.45, -0.08),
+          Alignment(0.0, 0.08),
+          Alignment(0.45, 0.28),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_counting_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -93,7 +107,7 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (_count == _targetCount) {
                     ThemeSounds.play('audio/themes/deepawali_counting_diya_completed.mp3');

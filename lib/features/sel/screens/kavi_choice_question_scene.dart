@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
-import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_dub.dart';
@@ -29,6 +28,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   late final AnimationController _sparkleCtrl;
   String? _voicedAnswer;
   bool _quizSpeaking = false;
+  bool _narrationActive = false;
   int _phase = 0;
 
   bool get _isTamil => AppLanguageScope.code == 'ta';
@@ -55,7 +55,14 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
     if (!mounted) return;
     setState(() => _phase = 3);
 
-    setState(() => _quizSpeaking = true);
+    await _runNarration();
+  }
+
+  Future<void> _runNarration() async {
+    setState(() {
+      _quizSpeaking = true;
+      _narrationActive = true;
+    });
     if (_isTamil) {
       await SelDub.playTamilFeelingAndWait('feelings/what_should_kavi_do.mp3');
       if (mounted) setState(() => _quizSpeaking = false);
@@ -73,6 +80,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
       await Future.delayed(const Duration(milliseconds: 600));
       await _voiceAnswersSinhala();
     }
+    if (mounted) setState(() => _narrationActive = false);
   }
 
   Future<void> _voiceAnswersEnglish() async {
@@ -130,13 +138,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
         _guideText = const LocalizedText('නියමයි! යාළුවන්ට සමගියෙන් සෙල්ලම් කරන්න පුළුවන්.', ta: 'அருமை! நண்பர்களுடன் ஒற்றுமையாக விளையாடலாம்.', en: 'Great! Friends can play together peacefully.').current;
         widget.attempt.recordChoiceAttempt('share', true);
         _sparkleCtrl.forward(from: 0);
-        if (_isEnglish) {
-          SelDub.englishSpeak('Great! Friends can play together peacefully.');
-        } else if (_isTamil) {
-          SelDub.tamilVeryGood();
-        } else {
-          SelDub.playFile('feelings-end.mp3');
-        }
+        _playEndVoiceThenAdvance();
       } else {
         _wrongFlash = true;
         _guideText = const LocalizedText('තව වරක් හිතමු. යාළුවාට කරුණාවෙන් උදව් කරමු.', ta: 'மீண்டும் யோசிப்போம். நண்பனுக்கு அன்பாக உதவுவோம்.', en: "Let's think again. Let's help our friend kindly.").current;
@@ -154,20 +156,23 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
   }
 
   Future<void> _replayQuizVoice() async {
-    setState(() => _quizSpeaking = true);
-    if (_isEnglish) { await SelDub.englishSpeakAndWait('What should Kavi do?'); }
-    else if (_isTamil) { await SelDub.playTamilFeelingAndWait('feelings/what_should_kavi_do.mp3'); }
-    else { await SelDub.playFileAndWait('feelings-quiz2.mp3'); }
-    if (mounted) setState(() => _quizSpeaking = false);
-    if (!mounted || _isCorrect) return;
-    await Future.delayed(const Duration(milliseconds: 400));
-    await _replayAnswerVoices();
+    await _runNarration();
   }
 
-  Future<void> _replayAnswerVoices() async {
-    if (_isEnglish) { await _voiceAnswersEnglish(); }
-    else if (_isTamil) { await _voiceAnswersTamil(); }
-    else { await _voiceAnswersSinhala(); }
+  /// Plays the correct-answer end voice, then auto-advances to the next
+  /// scene 3 seconds after it finishes — no manual "next" tap required.
+  Future<void> _playEndVoiceThenAdvance() async {
+    if (_isEnglish) {
+      await SelDub.englishSpeakAndWait('Great! Friends can play together peacefully.');
+    } else if (_isTamil) {
+      await SelDub.tamilVeryGood();
+    } else {
+      await SelDub.playFileAndWait('feelings-end.mp3');
+    }
+    if (!mounted) return;
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    _goToNext();
   }
 
   void _goToNext() {
@@ -203,7 +208,7 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
             const SizedBox(height: 16),
             Row(children: [
               const SizedBox(width: 16),
-              if (_phase == 3) GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 68, height: 68, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+              if (_phase == 3 && !_isCorrect) GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 68, height: 68, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
               AnimatedOpacity(opacity: _phase == 3 ? 1.0 : 0.0, duration: const Duration(milliseconds: 500), child: MascotGuide(text: _guideText, imageAsset: null)),
               const SizedBox(width: 16),
             ]),
@@ -224,23 +229,23 @@ class _KaviChoiceQuestionSceneState extends State<KaviChoiceQuestionScene> with 
                 duration: const Duration(milliseconds: 500),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 24.0),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    _buildAnswerCard(_hideCar.current, 'assets/images/math-func/answer1.svg', false),
-                    const SizedBox(width: 24),
-                    _buildAnswerCard(_playTogether.current, 'assets/images/math-func/answer2.svg', true),
-                    if (!_isTamil) ...[
+                  child: IgnorePointer(
+                    ignoring: _narrationActive,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      _buildAnswerCard(_hideCar.current, 'assets/images/math-func/answer1.svg', false),
                       const SizedBox(width: 24),
-                      _buildAnswerCard(_shoutAmali.current, 'assets/images/math-func/answer3.svg', false),
-                    ],
-                    const SizedBox(width: 12),
-                    if (!_isTamil) GestureDetector(onTap: _replayAnswerVoices, child: Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple))),
-                  ]),
+                      _buildAnswerCard(_playTogether.current, 'assets/images/math-func/answer2.svg', true),
+                      if (!_isTamil) ...[
+                        const SizedBox(width: 24),
+                        _buildAnswerCard(_shoutAmali.current, 'assets/images/math-func/answer3.svg', false),
+                      ],
+                    ]),
+                  ),
                 ),
               ),
             ),
           ]),
         ),
-        if (_isCorrect) Positioned(bottom: 24, right: 24, child: SharedNextButton(onPressed: _goToNext)),
       ]),
     );
   }

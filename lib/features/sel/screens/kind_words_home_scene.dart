@@ -5,6 +5,7 @@ import '../../../core/localization/localized_text.dart';
 import '../../auth/data/services/auth_service.dart';
 import '../data/services/sel_service.dart';
 import '../models/sel_summary.dart';
+import '../widgets/sel_points_card.dart';
 import 'video_question_scene.dart';
 import '../../../core/assets/app_assets.dart';
 
@@ -23,11 +24,24 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
   @override
   void initState() {
     super.initState();
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    _lockLandscape();
     _loadSummary();
+  }
+
+  void _lockLandscape() {
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+  }
+
+  @override
+  void dispose() {
+    SystemChrome.setPreferredOrientations(const [
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    super.dispose();
   }
 
   Future<void> _loadSummary() async {
@@ -88,10 +102,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
         ),
       ),
     );
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    _lockLandscape();
     _loadSummary();
   }
 
@@ -142,10 +153,7 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
         ),
       ),
     );
-    SystemChrome.setPreferredOrientations(const [
-      DeviceOrientation.portraitUp,
-      DeviceOrientation.portraitDown,
-    ]);
+    _lockLandscape();
     _loadSummary();
   }
 
@@ -278,60 +286,37 @@ class _KindWordsHomeSceneState extends State<KindWordsHomeScene> {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 42 + 4),
+                  const SizedBox(width: 12),
+                  SelPointsCard(summary: _summary),
                 ],
               ),
             ),
 
-            const SizedBox(height: 24),
+            const SizedBox(height: 8),
 
-            // ── Cards grid ──────────────────────────────────────────
+            // ── Centered activity cards ───────────────────────────────
             Expanded(
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    final tileWidth = (constraints.maxWidth - 16) / 2;
-                    final tileHeight = tileWidth / 0.85;
-                    final List<Widget> rows = [];
-                    for (int i = 0; i < cards.length; i += 2) {
-                      if (i + 1 < cards.length) {
-                        rows.add(Row(
-                          children: [
-                            SizedBox(
-                              width: tileWidth,
-                              height: tileHeight,
-                              child: _KindWordsCard(data: cards[i]),
-                            ),
-                            const SizedBox(width: 16),
-                            SizedBox(
-                              width: tileWidth,
-                              height: tileHeight,
-                              child: _KindWordsCard(data: cards[i + 1]),
-                            ),
-                          ],
-                        ));
-                      } else {
-                        rows.add(Center(
-                          child: SizedBox(
-                            width: tileWidth,
-                            height: tileHeight,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final tileSize =
+                      (constraints.maxHeight - 8).clamp(120.0, 220.0);
+
+                  return Center(
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (int i = 0; i < cards.length; i++) ...[
+                          if (i > 0) const SizedBox(width: 16),
+                          SizedBox(
+                            width: tileSize,
+                            height: tileSize,
                             child: _KindWordsCard(data: cards[i]),
                           ),
-                        ));
-                      }
-                      if (i + 2 < cards.length || i + 1 == cards.length) {
-                        rows.add(const SizedBox(height: 16));
-                      }
-                    }
-                    return Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: rows,
-                    );
-                  },
-                ),
-              ),
+                        ],
+                      ],
+                    ),
+                  );
+                },
               ),
             ),
           ],

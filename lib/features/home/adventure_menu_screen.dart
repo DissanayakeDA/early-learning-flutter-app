@@ -125,21 +125,21 @@ class AdventureMenuScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _MenuCard(
-                        title: worldTitle,
-                        subtitle: worldSubtitle,
-                        playNowText: playNowText,
-                        imagePath: 'assets/images/world_icon_1.png',
-                        colors: const [Color(0xFFFFAB91), Color(0xFFFF7043)], // Soft Coral
-                        onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
-                      ),
-                      const SizedBox(height: 32),
-                      _MenuCard(
                         title: festivalsTitle,
                         subtitle: festivalsSubtitle,
                         playNowText: playNowText,
                         imagePath: 'assets/images/world_icon_2.png',
                         colors: const [Color(0xFFCE93D8), Color(0xFFAB47BC)], // Soft Purple
                         onTap: () => _open(context, const ThemeListScreen(), landscape: true, routeName: '/themes'),
+                      ),
+                      const SizedBox(height: 32),
+                      _MenuCard(
+                        title: worldTitle,
+                        subtitle: worldSubtitle,
+                        playNowText: playNowText,
+                        imagePath: 'assets/images/world_icon_1.png',
+                        colors: const [Color(0xFFFFAB91), Color(0xFFFF7043)], // Soft Coral
+                        onTap: () => _open(context, const ThemeMapScreen(), landscape: false),
                       ),
                       const SizedBox(height: 64),
                     ],

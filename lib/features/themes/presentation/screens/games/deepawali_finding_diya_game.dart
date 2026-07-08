@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -47,6 +48,20 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        start: const Alignment(-0.50, -0.22),
+        end: const Alignment(0.55, 0.42),
+        targets: const [
+          Alignment(-0.50, -0.22),
+          Alignment(0.35, -0.02),
+          Alignment(-0.15, 0.35),
+          Alignment(0.55, 0.42),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_finding_diya_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -121,7 +136,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              DeepawaliInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) DeepawaliInstructionCard(
                 onPlayPrompt: () {
                   if (isCompleted) {
                     ThemeSounds.playCorrectVoice();

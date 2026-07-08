@@ -55,7 +55,6 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
   late final AnimationController _sparkleCtrl;
 
   bool _completed = false;
-  bool _showNextArrow = false;
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _showSparkle = false;
@@ -68,6 +67,9 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
 
   final List<String?> _slots = [null, null, null, null];
 
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   @override
   void initState() {
     super.initState();
@@ -78,10 +80,29 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
       concept: 'pattern_create',
     );
     _successCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 900));
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    );
     _sparkleCtrl = AnimationController(
-        vsync: this, duration: const Duration(milliseconds: 650));
+      vsync: this,
+      duration: const Duration(milliseconds: 650),
+    );
 
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
+    _playIntroThenQuiz();
+  }
+
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _playIntroThenQuiz() {
     Future.delayed(const Duration(milliseconds: 1000), () {
       if (mounted) MathDub.patternCreateQuiz();
     });
@@ -89,6 +110,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _sparkleCtrl.dispose();
     super.dispose();
@@ -158,10 +180,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
         Future.delayed(const Duration(milliseconds: 700), () {
           if (mounted) setState(() => _showSparkle = false);
         });
-        Future.delayed(const Duration(milliseconds: 2200), () {
-          if (!mounted) return;
-          setState(() => _showNextArrow = true);
-        });
+        _autoShowCompletion();
       } else {
         _mistakes++;
         GameSounds.wrong();
@@ -174,15 +193,25 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     } else {
       // Not full yet — each slot fill is a correct step
       MathDub.partialCorrect();
-    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
+      setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
       setState(() {
         _subtitle = _kPartialText.current;
       });
     }
   }
 
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -200,9 +229,10 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
         _slots[i] = null;
       }
       _completed = false;
-      _showNextArrow = false;
       _showSparkle = false;
       _mistakes = 0;
+      _introVoiceEnded = false;
+      _voiceStarted = false;
       _attempt.attempts = 0;
       _attempt.correctActions = 0;
       _attempt.wrongActions = 0;
@@ -213,10 +243,12 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
     });
     _successCtrl.reset();
     _sparkleCtrl.reset();
+    _playIntroThenQuiz();
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg5.svg',
@@ -225,68 +257,73 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
           fit: StackFit.expand,
           children: [
             SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: 4),
-                  MathHeaderBar(
-                      title: _kHeaderTitle.current, accentColor: _kThemeColor),
-                  const SizedBox(height: 8),
-                  MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                  const Spacer(flex: 2),
-
-                  // Slots Area
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: mathGlassCard(
-                      borderColor: _kThemeColor,
-                      padding: const EdgeInsets.symmetric(
-                          vertical: 20, horizontal: 12),
-                      onReplayVoice: () => MathDub.patternCreateQuiz(),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                        children: List.generate(
-                            4,
-                            (index) => Flexible(
-                                  child: _buildDropSlot(index,
-                                      key: index == 0 ? _firstSlotKey : null),
-                                )),
-                      ),
+              child: IgnorePointer(
+                ignoring: voiceActive,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 4),
+                    MathHeaderBar(
+                      title: _kHeaderTitle.current,
+                      accentColor: _kThemeColor,
+                      isDisabled: voiceActive,
                     ),
-                  ),
+                    const SizedBox(height: 8),
+                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                    const Spacer(flex: 2),
 
-                  const Spacer(flex: 1),
-
-                  // Draggable Options Area
-                  if (!_completed)
+                    // Slots Area
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: mathGlassCard(
                         borderColor: _kThemeColor,
                         padding: const EdgeInsets.symmetric(
-                            vertical: 16, horizontal: 12),
+                            vertical: 20, horizontal: 12),
+                        onReplayVoice: () => MathDub.patternCreateQuiz(),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: [
-                            Flexible(
-                              child: _buildDraggableSource(_mangoPath,
-                                  key: _firstSourceKey),
-                            ),
-                            Flexible(child: _buildDraggableSource(_bananaPath)),
-                          ],
+                          children: List.generate(
+                              4,
+                              (index) => Flexible(
+                                    child: _buildDropSlot(index,
+                                        key: index == 0 ? _firstSlotKey : null),
+                                  )),
                         ),
                       ),
                     ),
 
-                  const Spacer(flex: 2),
-                ],
+                    const Spacer(flex: 1),
+
+                    // Draggable Options Area
+                    if (!_completed)
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        child: mathGlassCard(
+                          borderColor: _kThemeColor,
+                          padding: const EdgeInsets.symmetric(
+                              vertical: 16, horizontal: 12),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: [
+                              Flexible(
+                                child: _buildDraggableSource(_mangoPath,
+                                    key: _firstSourceKey),
+                              ),
+                              Flexible(child: _buildDraggableSource(_bananaPath)),
+                            ],
+                          ),
+                        ),
+                      ),
+
+                    const Spacer(flex: 2),
+                  ],
+                ),
               ),
             ),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
             if (!_completed)
               DragPathHint(
                 fromKey: _firstSourceKey,
                 toKey: _firstSlotKey,
-                visible: _slots.every((slot) => slot == null),
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _slots.every((slot) => slot == null),
               ),
           ],
         ),
@@ -307,51 +344,58 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
           child: FittedBox(
             fit: BoxFit.scaleDown,
             child: Container(
-            width: 70,
-            height: 70,
-            decoration: BoxDecoration(
-              color: slotContent != null
-                  ? Colors.transparent
-                  : (isHovering ? Colors.orange[100] : Colors.grey[200]),
-              border: slotContent != null
-                  ? null
-                  : Border.all(
-                      color: isHovering ? Colors.orange : Colors.grey,
-                      width: 2,
-                      style: BorderStyle.solid),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: Stack(
-              alignment: Alignment.center,
-              clipBehavior: Clip.none,
-              children: [
-                if (slotContent != null)
-                  Image(image: AppAssets.image(slotContent),
-                      width: 60, height: 60, fit: BoxFit.contain)
-                else if (!isHovering)
-                  const Text('+',
-                      style: TextStyle(fontSize: 32, color: Colors.black38)),
-                if (_showSparkle && slotContent != null)
-                  AnimatedBuilder(
-                    animation: _sparkleCtrl,
-                    builder: (context, child) {
-                      return Positioned(
-                        top: -20 * (1 - _sparkleCtrl.value),
-                        child: Opacity(
-                          opacity: 1 - _sparkleCtrl.value,
-                          child: const Icon(Icons.star_rounded,
-                              color: Colors.amber, size: 40),
-                        ),
-                      );
-                    },
-                  ),
-              ],
-            ),
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                color: slotContent != null
+                    ? Colors.transparent
+                    : (isHovering ? Colors.orange[100] : Colors.grey[200]),
+                border: slotContent != null
+                    ? null
+                    : Border.all(
+                        color: isHovering ? Colors.orange : Colors.grey,
+                        width: 2,
+                        style: BorderStyle.solid),
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Stack(
+                alignment: Alignment.center,
+                clipBehavior: Clip.none,
+                children: [
+                  if (slotContent != null)
+                    Image(image: AppAssets.image(slotContent),
+                        width: 60, height: 60, fit: BoxFit.contain)
+                  else if (!isHovering)
+                    const Text('+',
+                        style: TextStyle(fontSize: 32, color: Colors.black38)),
+                  if (_showSparkle && slotContent != null)
+                    AnimatedBuilder(
+                      animation: _sparkleCtrl,
+                      builder: (context, child) {
+                        return Positioned(
+                          top: -20 * (1 - _sparkleCtrl.value),
+                          child: Opacity(
+                            opacity: 1 - _sparkleCtrl.value,
+                            child: const Icon(Icons.star_rounded,
+                                color: Colors.amber, size: 40),
+                          ),
+                        );
+                      },
+                    ),
+                ],
+              ),
             ),
           ),
         );
       },
-      onWillAcceptWithDetails: (details) => !_completed,
+      onWillAcceptWithDetails: (details) {
+        if (_completed) return false;
+        if (_slots[index] != null) return false;
+        for (int i = 0; i < index; i++) {
+          if (_slots[i] == null) return false;
+        }
+        return true;
+      },
       onAcceptWithDetails: (details) => _onAccept(index, details.data),
     );
   }

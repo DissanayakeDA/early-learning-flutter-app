@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
@@ -40,6 +41,21 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        action: AvuruduGuideAction.drag,
+        start: const Alignment(0.0, 0.72),
+        end: const Alignment(0.0, -0.08),
+        targets: const [
+          Alignment(-0.42, 0.72),
+          Alignment(0.0, 0.72),
+          Alignment(0.42, 0.72),
+          Alignment(0.0, -0.08),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -96,7 +112,7 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
           child: Column(
             children: [
               // --- Instruction Card ---
-              ChristmasInstructionCard(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
                 onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3'),
                 child: Text(
 _speechText,

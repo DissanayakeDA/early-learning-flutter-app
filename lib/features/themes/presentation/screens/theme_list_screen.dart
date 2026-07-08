@@ -131,6 +131,38 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
   void _onTapCancel() => _anim.forward();
 
   void _openTheme() {
+    final index = themesData.indexOf(widget.module);
+    final isLocked = index > 0 &&
+        widget.module.id != 'eid' &&
+        themesData[index - 1].progress < 1.0;
+
+    if (isLocked) {
+      final msg = tr(
+        context,
+        'කරුණාකර කලින් තේමාව සම්පූර්ණ කරන්න!',
+        ta: 'முந்தைய கருப்பொருளை முதலில் முடிக்கவும்!',
+        en: 'Please complete the previous theme first!',
+      );
+      ScaffoldMessenger.of(context).clearSnackBars();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            msg,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: Colors.white,
+            ),
+          ),
+          backgroundColor: Colors.redAccent,
+          duration: const Duration(seconds: 2),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        ),
+      );
+      return;
+    }
+
     Navigator.of(context).push(
       PageRouteBuilder(
         settings: const RouteSettings(name: '/map'),
@@ -176,6 +208,11 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
             ? widget.module.tamilDescription!
             : widget.module.description;
 
+    final index = themesData.indexOf(widget.module);
+    final isLocked = index > 0 &&
+        widget.module.id != 'eid' &&
+        themesData[index - 1].progress < 1.0;
+
     return GestureDetector(
       onTapDown: _onTapDown,
       onTapUp: _onTapUp,
@@ -189,7 +226,9 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
             borderRadius: BorderRadius.circular(40),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFFF48C06).withOpacity(0.18),
+                color: isLocked
+                    ? Colors.black.withOpacity(0.06)
+                    : const Color(0xFFF48C06).withOpacity(0.18),
                 blurRadius: 16,
                 spreadRadius: 1,
                 offset: const Offset(0, 8),
@@ -212,49 +251,79 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                   child: Stack(
                     fit: StackFit.expand,
                     children: [
-                      Image(image: AppAssets.image(
-                        widget.module.icon),
-                        fit: BoxFit.cover,
-                        errorBuilder: (context, error, stackTrace) {
-                          return Container(
-                            decoration: const BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFFFFBA08), Color(0xFFDC2F02)],
-                              ),
-                            ),
-                            child: const Center(
-                              child: Icon(Icons.festival_rounded,
-                                  size: 48, color: Colors.white),
-                            ),
-                          );
-                        },
-                      ),
-                      // Play Button overlay
-                      Center(
-                        child: ScaleTransition(
-                          scale: _pulseScale,
-                          child: Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.95),
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: const Color(0xFFDC2F02).withOpacity(0.4),
-                                  blurRadius: 16,
-                                  spreadRadius: 4,
+                      ColorFiltered(
+                        colorFilter: isLocked
+                            ? const ColorFilter.mode(Colors.grey, BlendMode.saturation)
+                            : const ColorFilter.mode(Colors.transparent, BlendMode.multiply),
+                        child: Opacity(
+                          opacity: isLocked ? 0.65 : 1.0,
+                          child: Image(
+                            image: AppAssets.image(widget.module.icon),
+                            fit: BoxFit.cover,
+                            errorBuilder: (context, error, stackTrace) {
+                              return Container(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                    colors: isLocked
+                                        ? [Colors.grey.shade400, Colors.grey.shade600]
+                                        : [const Color(0xFFFFBA08), const Color(0xFFDC2F02)],
+                                  ),
                                 ),
-                              ],
-                            ),
-                            child: const Icon(
-                              Icons.play_arrow_rounded,
-                              color: Color(0xFFDC2F02),
-                              size: 32,
-                            ),
+                                child: const Center(
+                                  child: Icon(Icons.festival_rounded,
+                                      size: 48, color: Colors.white),
+                                ),
+                              );
+                            },
                           ),
                         ),
+                      ),
+                      // Play / Lock Button overlay
+                      Center(
+                        child: isLocked
+                            ? Container(
+                                padding: const EdgeInsets.all(12),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.8),
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.1),
+                                      blurRadius: 8,
+                                      spreadRadius: 2,
+                                    ),
+                                  ],
+                                ),
+                                child: const Icon(
+                                  Icons.lock_rounded,
+                                  color: Colors.grey,
+                                  size: 32,
+                                ),
+                              )
+                            : ScaleTransition(
+                                scale: _pulseScale,
+                                child: Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.95),
+                                    shape: BoxShape.circle,
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: const Color(0xFFDC2F02).withOpacity(0.4),
+                                        blurRadius: 16,
+                                        spreadRadius: 4,
+                                      ),
+                                    ],
+                                  ),
+                                  child: const Icon(
+                                    Icons.play_arrow_rounded,
+                                    color: Color(0xFFDC2F02),
+                                    size: 32,
+                                  ),
+                                ),
+                              ),
                       ),
                     ],
                   ),
@@ -285,8 +354,8 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                         Text(
                           title,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
-                            color: Color(0xFF370617),
+                          style: TextStyle(
+                            color: isLocked ? Colors.grey : const Color(0xFF370617),
                             fontSize: 16,
                             fontWeight: FontWeight.w900,
                             height: 1.15,

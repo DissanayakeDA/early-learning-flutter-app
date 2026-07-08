@@ -180,6 +180,8 @@ class TracePad extends StatefulWidget {
   final double tolerance;
   final Color trailColor;
   final bool cutting; // scissors flavour for the Cutting module
+  final bool enableHintDemo; // Line Land / Shape Garden only
+  final Duration hintDemoDuration;
   final ValueChanged<double> onComplete;
 
   const TracePad({
@@ -189,248 +191,17 @@ class TracePad extends StatefulWidget {
     required this.onComplete,
     this.trailColor = AppColors.berry,
     this.cutting = false,
+    this.enableHintDemo = false,
+    this.hintDemoDuration = const Duration(milliseconds: 2800),
   });
 
   @override
   State<TracePad> createState() => _TracePadState();
 }
 
-// new 01
-
-// class _TracePadState extends State<TracePad> {
-//   final List<Offset> _trail = [];
-
-//   late List<bool> _covered;
-
-//   Size _size = Size.zero;
-
-//   bool _done = false;
-//   bool _started = false;
-
-//   int _currentIndex = 0;
-
-//   Offset? _lastPoint;
-//   double _inkLengthPx = 0;
-
-//   static const double _completeRatio = 0.96;
-//   static const double _minInkRatio = 0.50;
-//   static const int _lookAheadPoints = 4;
-
-//   @override
-//   void initState() {
-//     super.initState();
-//     _resetProgress();
-//   }
-
-//   @override
-//   void didUpdateWidget(covariant TracePad oldWidget) {
-//     super.didUpdateWidget(oldWidget);
-
-//     if (oldWidget.unitGuide != widget.unitGuide) {
-//       _resetProgress();
-//     }
-//   }
-
-//   void _resetProgress() {
-//     _trail.clear();
-//     _covered = List<bool>.filled(widget.unitGuide.length, false);
-//     _done = false;
-//     _started = false;
-//     _currentIndex = 0;
-//     _lastPoint = null;
-//     _inkLengthPx = 0;
-//   }
-
-//   List<Offset> get _guidePx {
-//     return widget.unitGuide
-//         .map(
-//           (u) => Offset(
-//             u.dx * _size.width,
-//             u.dy * _size.height,
-//           ),
-//         )
-//         .toList();
-//   }
-
-//   double get _coverageRatio {
-//     if (_covered.isEmpty) return 0;
-//     final coveredCount = _covered.where((c) => c).length;
-//     return coveredCount / _covered.length;
-//   }
-
-//   void _handleStart(Offset local) {
-//     if (_done || widget.unitGuide.isEmpty) return;
-
-//     final guide = _guidePx;
-//     if (guide.isEmpty) return;
-
-//     final startDistance = (guide.first - local).distance;
-
-//     // ළමයා green start point එක ලඟින් පටන් ගත්තොත් විතරක් progress start වෙනවා.
-//     if (startDistance > widget.tolerance * 1.8) {
-//       return;
-//     }
-
-//     _started = true;
-//     _lastPoint = local;
-//     _trail.add(local);
-
-//     _advanceProgress(local);
-
-//     setState(() {});
-//   }
-
-//   void _handleMove(Offset local) {
-//     if (_done || widget.unitGuide.isEmpty) return;
-
-//     if (!_started) {
-//       _handleStart(local);
-//       return;
-//     }
-
-//     final previous = _lastPoint;
-
-//     if (previous == null) {
-//       _lastPoint = local;
-//       return;
-//     }
-
-//     final dragDistance = (local - previous).distance;
-
-//     if (dragDistance < 1.0) return;
-
-//     _trail.add(local);
-//     _inkLengthPx += dragDistance;
-
-//     // Fast drag කරනකොට guide points miss නොවෙන්න අතරමැදි points sample කරනවා.
-//     final steps = math.max(
-//       1,
-//       (dragDistance / (widget.tolerance / 2)).ceil(),
-//     );
-
-//     for (var i = 0; i <= steps; i++) {
-//       final t = i / steps;
-//       final sample = Offset.lerp(previous, local, t)!;
-//       _advanceProgress(sample);
-//     }
-
-//     _lastPoint = local;
-
-//     final completedNow = _isCompleted();
-
-//     if (completedNow) {
-//       _done = true;
-//     }
-
-//     setState(() {});
-
-//     if (completedNow) {
-//       widget.onComplete(_coverageRatio.clamp(0.0, 1.0));
-//     }
-//   }
-
-//   void _handleEnd() {
-//     _started = false;
-//     _lastPoint = null;
-//   }
-
-//   void _advanceProgress(Offset local) {
-//     final guide = _guidePx;
-
-//     if (_currentIndex >= guide.length) return;
-
-//     var keepChecking = true;
-
-//     while (keepChecking && _currentIndex < guide.length) {
-//       keepChecking = false;
-
-//       final maxIndex = math.min(
-//         guide.length - 1,
-//         _currentIndex + _lookAheadPoints,
-//       );
-
-//       var hitIndex = -1;
-//       var bestDistance = double.infinity;
-
-//       for (var i = _currentIndex; i <= maxIndex; i++) {
-//         final distance = (guide[i] - local).distance;
-
-//         if (distance <= widget.tolerance && distance < bestDistance) {
-//           bestDistance = distance;
-//           hitIndex = i;
-//         }
-//       }
-
-//       if (hitIndex != -1) {
-//         for (var i = _currentIndex; i <= hitIndex; i++) {
-//           _covered[i] = true;
-//         }
-
-//         _currentIndex = hitIndex + 1;
-//         keepChecking = true;
-//       }
-//     }
-//   }
-
-//   bool _isCompleted() {
-//     final coverageOk = _coverageRatio >= _completeRatio;
-
-//     if (!coverageOk) return false;
-
-//     final guideLength = _guideLengthPx();
-
-//     if (guideLength <= 0) return false;
-
-//     final enoughDrawing = _inkLengthPx >= guideLength * _minInkRatio;
-
-//     return enoughDrawing;
-//   }
-
-//   double _guideLengthPx() {
-//     final guide = _guidePx;
-
-//     if (guide.length < 2) return 0;
-
-//     double length = 0;
-
-//     for (var i = 1; i < guide.length; i++) {
-//       length += (guide[i] - guide[i - 1]).distance;
-//     }
-
-//     return length;
-//   }
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return LayoutBuilder(
-//       builder: (context, c) {
-//         _size = Size(c.maxWidth, c.maxHeight);
-
-//         return GestureDetector(
-//           onPanStart: (d) => _handleStart(d.localPosition),
-//           onPanUpdate: (d) => _handleMove(d.localPosition),
-//           onPanEnd: (_) => _handleEnd(),
-//           onPanCancel: _handleEnd,
-//           child: CustomPaint(
-//             painter: _TracePainter(
-//               guide: _guidePx,
-//               covered: _covered,
-//               trail: _trail,
-//               trailColor: widget.trailColor,
-//               cutting: widget.cutting,
-//               tolerance: widget.tolerance,
-//             ),
-//             size: Size.infinite,
-//           ),
-//         );
-//       },
-//     );
-//   }
-// }
-
 // new 02
 
-class _TracePadState extends State<TracePad> {
+class _TracePadState extends State<TracePad> with SingleTickerProviderStateMixin {
   final List<Offset> _trail = [];
 
   late List<bool> _covered;
@@ -440,6 +211,9 @@ class _TracePadState extends State<TracePad> {
   bool _done = false;
   bool _started = false;
   bool _reachedEnd = false;
+  bool _demoFinished = true;
+
+  late final AnimationController _demoController;
 
   int _currentIndex = 0;
 
@@ -452,16 +226,55 @@ class _TracePadState extends State<TracePad> {
   @override
   void initState() {
     super.initState();
+    _demoController = AnimationController(
+      vsync: this,
+      duration: widget.hintDemoDuration,
+    )..addStatusListener((status) {
+        if (status == AnimationStatus.completed && mounted) {
+          setState(() {
+            _demoFinished = true;
+          });
+        }
+      });
     _resetProgress();
+    _startHintDemoIfNeeded();
   }
 
   @override
   void didUpdateWidget(covariant TracePad oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.unitGuide != widget.unitGuide) {
-      _resetProgress();
+    if (oldWidget.hintDemoDuration != widget.hintDemoDuration) {
+      _demoController.duration = widget.hintDemoDuration;
     }
+
+    if (oldWidget.unitGuide != widget.unitGuide ||
+        oldWidget.enableHintDemo != widget.enableHintDemo) {
+      _resetProgress();
+      _startHintDemoIfNeeded();
+    }
+  }
+
+  @override
+  void dispose() {
+    _demoController.dispose();
+    super.dispose();
+  }
+
+  void _startHintDemoIfNeeded() {
+    _demoController.stop();
+    _demoController.reset();
+
+    if (!widget.enableHintDemo) {
+      _demoFinished = true;
+      return;
+    }
+
+    _demoFinished = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !widget.enableHintDemo) return;
+      _demoController.forward(from: 0);
+    });
   }
 
   void _resetProgress() {
@@ -500,10 +313,10 @@ class _TracePadState extends State<TracePad> {
     final guide = _guidePx;
     if (guide.isEmpty) return;
 
-    final startDistance = (guide.first - local).distance;
-
-    // Start marker එක ලඟින් පටන් ගත්තොත් විතරක් trace start වෙනවා.
-    if (startDistance > widget.tolerance) {
+    // පළමු වතාවට green start marker එක ලඟින්ම පටන් ගන්නවා.
+    // නමුත් ළමයා මැදදී finger එක අතහැරලා නැවත touch කළොත්,
+    // දැනට නවත්තපු තැන / ඊළඟ guide point එක ලඟින් continue කරන්න ඉඩ දෙනවා.
+    if (!_canStartOrResumeFrom(local, guide)) {
       return;
     }
 
@@ -512,6 +325,7 @@ class _TracePadState extends State<TracePad> {
     _trail.add(local);
 
     _tryAdvanceOnePoint(local);
+    _markReachedEndIfNeeded(local, guide);
 
     setState(() {});
   }
@@ -553,14 +367,7 @@ class _TracePadState extends State<TracePad> {
     _lastPoint = local;
 
     final guide = _guidePx;
-
-    if (guide.isNotEmpty) {
-      final endDistance = (guide.last - local).distance;
-
-      if (_currentIndex >= guide.length && endDistance <= widget.tolerance) {
-        _reachedEnd = true;
-      }
-    }
+    _markReachedEndIfNeeded(local, guide);
 
     setState(() {});
   }
@@ -595,6 +402,38 @@ class _TracePadState extends State<TracePad> {
     if (distance <= widget.tolerance) {
       _covered[_currentIndex] = true;
       _currentIndex++;
+    }
+  }
+
+
+  bool _canStartOrResumeFrom(Offset local, List<Offset> guide) {
+    if (_currentIndex <= 0) {
+      return (guide.first - local).distance <= widget.tolerance;
+    }
+
+    // Resume කිරීමේදී child එක touch කරන තැන exact next point එකම වෙන්න ඕන නැහැ.
+    // කලින් covered point එක, current next point එක, හෝ ඒ අවට කුඩා window එකකින්
+    // ආරම්භ කරලා ඉතිරි path එක continue කරන්න පුළුවන්.
+    final from = math.max(0, _currentIndex - 3);
+    final to = math.min(guide.length - 1, _currentIndex + 3);
+    final resumeTolerance = widget.tolerance * 1.6;
+
+    for (var i = from; i <= to; i++) {
+      if ((guide[i] - local).distance <= resumeTolerance) {
+        return true;
+      }
+    }
+
+    return false;
+  }
+
+  void _markReachedEndIfNeeded(Offset local, List<Offset> guide) {
+    if (guide.isEmpty || _currentIndex < guide.length) return;
+
+    final endDistance = (guide.last - local).distance;
+
+    if (endDistance <= widget.tolerance * 1.2) {
+      _reachedEnd = true;
     }
   }
 
@@ -638,11 +477,13 @@ class _TracePadState extends State<TracePad> {
       builder: (context, c) {
         _size = Size(c.maxWidth, c.maxHeight);
 
+        final canDraw = !widget.enableHintDemo || _demoFinished;
+
         return GestureDetector(
-          onPanStart: (d) => _handleStart(d.localPosition),
-          onPanUpdate: (d) => _handleMove(d.localPosition),
-          onPanEnd: (_) => _handleEnd(),
-          onPanCancel: _handleEnd,
+          onPanStart: canDraw ? (d) => _handleStart(d.localPosition) : null,
+          onPanUpdate: canDraw ? (d) => _handleMove(d.localPosition) : null,
+          onPanEnd: canDraw ? (_) => _handleEnd() : null,
+          onPanCancel: canDraw ? _handleEnd : null,
           child: CustomPaint(
             painter: _TracePainter(
               guide: _guidePx,
@@ -651,6 +492,8 @@ class _TracePadState extends State<TracePad> {
               trailColor: widget.trailColor,
               cutting: widget.cutting,
               tolerance: widget.tolerance,
+              demoAnimation:
+                  widget.enableHintDemo && !_demoFinished ? _demoController : null,
             ),
             size: Size.infinite,
           ),
@@ -667,6 +510,7 @@ class _TracePainter extends CustomPainter {
   final Color trailColor;
   final bool cutting;
   final double tolerance;
+  final Animation<double>? demoAnimation;
 
   _TracePainter({
     required this.guide,
@@ -675,7 +519,8 @@ class _TracePainter extends CustomPainter {
     required this.trailColor,
     required this.cutting,
     required this.tolerance,
-  });
+    this.demoAnimation,
+  }) : super(repaint: demoAnimation);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -726,6 +571,8 @@ class _TracePainter extends CustomPainter {
     }
     if (seg != null) canvas.drawPath(seg, coveredPaint);
 
+    _paintHintDemo(canvas);
+
     // Start (green) and end (red) markers.
     canvas.drawCircle(guide.first, 16, Paint()..color = AppColors.achieved);
     canvas.drawCircle(guide.last, 16, Paint()..color = AppColors.berryDeep);
@@ -736,6 +583,99 @@ class _TracePainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     tp.paint(canvas, guide.first - Offset(tp.width / 2, tp.height / 2));
+  }
+
+
+  void _paintHintDemo(Canvas canvas) {
+    final animation = demoAnimation;
+
+    if (animation == null || guide.length < 2) return;
+
+    final progress = Curves.easeInOut.transform(
+      animation.value.clamp(0.0, 1.0).toDouble(),
+    );
+    final currentPoint = _pointAtProgress(progress);
+    final pulse = 0.5 + (0.5 * math.sin(animation.value * math.pi * 8));
+
+    final glowPaint = Paint()
+      ..color = AppColors.achieved.withOpacity(0.22)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(guide.first, 34 + (pulse * 10), glowPaint);
+    canvas.drawCircle(
+      currentPoint,
+      24 + (pulse * 7),
+      Paint()
+        ..color = trailColor.withOpacity(0.18)
+        ..style = PaintingStyle.fill,
+    );
+
+    final demoPath = _partialPath(progress);
+    canvas.drawPath(
+      demoPath,
+      Paint()
+        ..color = trailColor.withOpacity(0.95)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = tolerance * 0.56
+        ..strokeCap = StrokeCap.round
+        ..strokeJoin = StrokeJoin.round,
+    );
+
+    final shadow = Paint()
+      ..color = Colors.black.withOpacity(0.18)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5);
+    canvas.drawCircle(currentPoint + const Offset(0, 4), 24, shadow);
+
+    final finger = TextPainter(
+      text: TextSpan(
+        text: String.fromCharCode(Icons.touch_app.codePoint),
+        style: TextStyle(
+          color: Colors.white,
+          fontSize: 42,
+          fontFamily: Icons.touch_app.fontFamily,
+          package: Icons.touch_app.fontPackage,
+          shadows: const [
+            Shadow(
+              color: Colors.black26,
+              blurRadius: 6,
+              offset: Offset(1.5, 2.5),
+            ),
+          ],
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    finger.paint(
+      canvas,
+      currentPoint - Offset(finger.width * 0.52, finger.height * 0.45),
+    );
+  }
+
+  Offset _pointAtProgress(double progress) {
+    if (guide.length == 1) return guide.first;
+
+    final total = (guide.length - 1) * progress.clamp(0.0, 1.0).toDouble();
+    final index = total.floor().clamp(0, guide.length - 2).toInt();
+    final t = total - index;
+    return Offset.lerp(guide[index], guide[index + 1], t)!;
+  }
+
+  Path _partialPath(double progress) {
+    final path = Path()..moveTo(guide.first.dx, guide.first.dy);
+
+    if (guide.length == 1) return path;
+
+    final total = (guide.length - 1) * progress.clamp(0.0, 1.0).toDouble();
+    final lastWholeIndex = total.floor().clamp(0, guide.length - 2).toInt();
+
+    for (var i = 1; i <= lastWholeIndex; i++) {
+      path.lineTo(guide[i].dx, guide[i].dy);
+    }
+
+    final t = total - lastWholeIndex;
+    final end = Offset.lerp(guide[lastWholeIndex], guide[lastWholeIndex + 1], t)!;
+    path.lineTo(end.dx, end.dy);
+
+    return path;
   }
 
   @override

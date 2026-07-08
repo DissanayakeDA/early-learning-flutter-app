@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
-import '../../numeracy/widgets/shared_next_button.dart';
 import '../models/sel_attempt.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_dub.dart';
@@ -29,6 +28,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
   late final AnimationController _sparkleCtrl;
   String? _voicedAnswer;
   bool _quizSpeaking = false;
+  bool _narrationActive = false;
   int _phase = 0;
 
   bool get _isTamil => AppLanguageScope.code == 'ta';
@@ -61,7 +61,10 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
       _guideText = const LocalizedText('අමාලිට කොහොම දැනෙනවාද?', ta: 'அமாலிக்கு எப்படி உணர்கிறாள்?', en: 'How does Amali feel?').current;
     });
 
-    setState(() => _quizSpeaking = true);
+    setState(() {
+      _quizSpeaking = true;
+      _narrationActive = true;
+    });
     if (_isEnglish) {
       await SelDub.englishSpeakAndWait('How does Amali feel?');
     } else if (_isTamil) {
@@ -76,8 +79,12 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
     setState(() => _phase = 3);
 
     await Future.delayed(const Duration(milliseconds: 400));
-    if (!mounted || _isCorrect) return;
+    if (!mounted || _isCorrect) {
+      if (mounted) setState(() => _narrationActive = false);
+      return;
+    }
     await _voiceAnswers();
+    if (mounted) setState(() => _narrationActive = false);
   }
 
   Future<void> _voiceAnswers() async {
@@ -114,7 +121,10 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
   }
 
   Future<void> _replayQuizVoice() async {
-    setState(() => _quizSpeaking = true);
+    setState(() {
+      _quizSpeaking = true;
+      _narrationActive = true;
+    });
     if (_isEnglish) {
       await SelDub.englishSpeakAndWait('How does Amali feel?');
     } else if (_isTamil) {
@@ -123,9 +133,13 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
       await SelDub.playFileAndWait('feelings-quiz1.mp3');
     }
     if (mounted) setState(() => _quizSpeaking = false);
-    if (!mounted || _isCorrect) return;
+    if (!mounted || _isCorrect) {
+      if (mounted) setState(() => _narrationActive = false);
+      return;
+    }
     await Future.delayed(const Duration(milliseconds: 400));
     await _voiceAnswers();
+    if (mounted) setState(() => _narrationActive = false);
   }
 
   @override
@@ -146,13 +160,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
         _guideText = const LocalizedText('හරිම හොඳයි! අමාලිට දුකයි.', ta: 'மிகவும் நன்று! அமாலிக்கு வருத்தம்.', en: 'Very good! Amali is sad.').current;
         _attempt.recordEmotionAttempt('sad', true);
         _sparkleCtrl.forward(from: 0);
-        if (_isEnglish) {
-          SelDub.englishSpeak('Very good! Amali is sad.');
-        } else if (_isTamil) {
-          SelDub.tamilVeryGood();
-        } else {
-          SelDub.playFile('feelings-q1ans.mp3');
-        }
+        _playEndVoiceThenAdvance();
       } else {
         _wrongFlash = true;
         _guideText = const LocalizedText('තව වරක් බලමු. අමාලිගේ මුහුණ බලන්න.', ta: 'மீண்டும் பாருங்கள். அமாலியின் முகத்தைப் பாருங்கள்.', en: "Let's look again. Look at Amali's face.").current;
@@ -167,6 +175,22 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
         });
       }
     });
+  }
+
+  /// Plays the correct-answer end voice, then auto-advances to the next
+  /// scene 3 seconds after it finishes — no manual "next" tap required.
+  Future<void> _playEndVoiceThenAdvance() async {
+    if (_isEnglish) {
+      await SelDub.englishSpeakAndWait('Very good! Amali is sad.');
+    } else if (_isTamil) {
+      await SelDub.tamilVeryGood();
+    } else {
+      await SelDub.playFileAndWait('feelings-q1ans.mp3');
+    }
+    if (!mounted) return;
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    _goToNext();
   }
 
   void _goToNext() {
@@ -201,7 +225,7 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
             const SizedBox(height: 16),
             Row(children: [
               const SizedBox(width: 16),
-              if (_phase == 3) GestureDetector(
+              if (_phase == 3 && !_isCorrect) GestureDetector(
                 onTap: _replayQuizVoice,
                 child: SizedBox(width: 68, height: 68, child: _quizSpeaking
                     ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain)
@@ -231,26 +255,21 @@ class _ShareToyStorySceneState extends State<ShareToyStoryScene> with TickerProv
                 duration: const Duration(milliseconds: 500),
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 24.0),
-                  child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    _buildEmojiCard(_happy.current, '\u{1F604}', false),
-                    const SizedBox(width: 24),
-                    _buildEmojiCard(_sad.current, '\u{1F622}', true),
-                    const SizedBox(width: 24),
-                    _buildEmojiCard(_angry.current, '\u{1F620}', false),
-                    if (!_isTamil) ...[
-                      const SizedBox(width: 12),
-                      GestureDetector(
-                        onTap: _voiceAnswers,
-                        child: Container(width: 44, height: 44, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle, boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.2), blurRadius: 6)]), child: const Icon(Icons.volume_up_rounded, size: 24, color: Colors.deepPurple)),
-                      ),
-                    ],
-                  ]),
+                  child: IgnorePointer(
+                    ignoring: _narrationActive,
+                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                      _buildEmojiCard(_happy.current, '\u{1F604}', false),
+                      const SizedBox(width: 24),
+                      _buildEmojiCard(_sad.current, '\u{1F622}', true),
+                      const SizedBox(width: 24),
+                      _buildEmojiCard(_angry.current, '\u{1F620}', false),
+                    ]),
+                  ),
                 ),
               ),
             ),
           ]),
         ),
-        if (_isCorrect) Positioned(bottom: 24, right: 24, child: SharedNextButton(onPressed: _goToNext)),
       ]),
     );
   }

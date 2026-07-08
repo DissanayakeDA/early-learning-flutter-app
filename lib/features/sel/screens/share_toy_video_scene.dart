@@ -4,7 +4,6 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../numeracy/widgets/mascot_guide.dart';
-import '../../numeracy/widgets/shared_next_button.dart';
 import '../widgets/photo_answer_card.dart';
 import '../widgets/sel_completion.dart';
 import '../widgets/sel_dub.dart';
@@ -84,7 +83,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   void _togglePause() { final controller = _controller; if (controller == null) return; if (controller.value.isPlaying) { controller.pause(); } else { controller.play(); } setState(() {}); }
 
   @override
-  void dispose() { WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(const [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown]); super.dispose(); }
+  void dispose() { WidgetsBinding.instance.removeObserver(this); _controller?.removeListener(_videoListener); _controller?.dispose(); _sparkleCtrl.dispose(); SelDub.stopAll(); SystemChrome.setPreferredOrientations(_landscape); super.dispose(); }
 
   void _onAnswerSelected(String answer) {
     if (_isCorrect) return;
@@ -95,7 +94,7 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
         _isCorrect = true; _wrongFlash = false;
         _guideText = const LocalizedText('හරිම හොඳයි! මේක තමයි සතුටු මුහුණ.', ta: 'மிகவும் நன்று! இதுதான் மகிழ்ச்சியான முகம்.', en: 'Very good! This is the happy face.').current;
         _sparkleCtrl.forward(from: 0);
-        if (_isTamil) { SelDub.tamilVeryGood(); } else if (_isEnglish) { SelDub.englishSpeak('Very good!'); } else { SelDub.playFile('happy-face-ans.wav'); }
+        _playEndVoiceThenFinish();
       } else {
         _wrongFlash = true;
         _guideText = const LocalizedText('තව වරක් බලමු. සතුටු මුහුණ කොයිකද?', ta: 'மீண்டும் பாருங்கள். மகிழ்ச்சியான முகம் எது?', en: "Let's look again. Which is the happy face?").current;
@@ -106,6 +105,22 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
   }
 
   Future<void> _replayQuizVoice() async { setState(() => _quizSpeaking = true); if (_isEnglish) { await SelDub.englishSpeakAndWait('Which is the happy face? Choose.'); } else if (_isTamil) { await SelDub.playTamilFeelingAndWait('select happy face.mp3'); } else { await SelDub.playFileAndWait('happy-face.wav'); } if (mounted) setState(() => _quizSpeaking = false); }
+
+  /// Plays the correct-answer end voice, then shows the completion popup
+  /// 3 seconds after it finishes — no manual "next" tap required.
+  Future<void> _playEndVoiceThenFinish() async {
+    if (_isTamil) {
+      await SelDub.tamilVeryGood();
+    } else if (_isEnglish) {
+      await SelDub.englishSpeakAndWait('Very good!');
+    } else {
+      await SelDub.playFileAndWait('happy-face-ans.wav');
+    }
+    if (!mounted) return;
+    await Future.delayed(const Duration(seconds: 3));
+    if (!mounted) return;
+    _finish();
+  }
 
   Future<void> _replay() async {
     final controller = _controller;
@@ -138,8 +153,8 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
         Positioned.fill(child: Container(color: Colors.black.withValues(alpha: 0.85))),
         Positioned.fill(
           child: Center(
-            child: Padding(
-              padding: const EdgeInsets.only(right: 72),
+            child: IgnorePointer(
+              ignoring: _quizSpeaking,
               child: Wrap(alignment: WrapAlignment.center, spacing: 32, runSpacing: 24, children: [
                 _buildAnswerCard('happy', 'assets/images/math-func/happy.jpg', const LocalizedText('සතුටුයි', ta: 'மகிழ்ச்சி', en: 'Happy').current, true),
                 _buildAnswerCard('sad', 'assets/images/math-func/sad.jpg', const LocalizedText('දුකයි', ta: 'வருத்தம்', en: 'Sad').current, false),
@@ -151,15 +166,17 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
         ),
         // Quiz speaker (replays the question) — right edge, vertically
         // centered next to the answer cards (this scene has no separate
-        // answer speaker, so it sits alone in that column).
-        Positioned(
-          right: 16,
-          top: 0,
-          bottom: 0,
-          child: Center(
-            child: GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+        // answer speaker, so it sits alone in that column). Hidden once
+        // answered correctly since there's nothing left to replay.
+        if (!_isCorrect)
+          Positioned(
+            right: 16,
+            top: 0,
+            bottom: 0,
+            child: Center(
+              child: GestureDetector(onTap: _replayQuizVoice, child: SizedBox(width: 56, height: 56, child: _quizSpeaking ? AppAssets.lottie('assets/images/math-func/basic/speaking.json', fit: BoxFit.contain) : Container(margin: const EdgeInsets.all(4), decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.15), shape: BoxShape.circle), child: const Icon(Icons.volume_up_rounded, color: Colors.white, size: 22)))),
+            ),
           ),
-        ),
         SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -175,9 +192,8 @@ class _ShareToyVideoSceneState extends State<ShareToyVideoScene> with TickerProv
           GestureDetector(onTap: _togglePause, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.85), shape: BoxShape.circle), child: Icon(controller.value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded, color: Colors.deepPurple, size: 34))),
           const SizedBox(width: 12),
         ],
-        GestureDetector(onTap: _replay, child: Container(width: 68, height: 68, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: const Icon(Icons.replay_rounded, color: Colors.orange, size: 34))),
-        const SizedBox(width: 16),
-        if (_isVideoCompleted && _isCorrect) SharedNextButton(size: 68, onPressed: _finish),
+        if (!_isCorrect)
+          GestureDetector(onTap: _quizSpeaking ? null : _replay, child: Container(width: 68, height: 68, decoration: BoxDecoration(color: _quizSpeaking ? Colors.white.withValues(alpha: 0.4) : Colors.white, shape: BoxShape.circle), child: Icon(Icons.replay_rounded, color: _quizSpeaking ? Colors.orange.withValues(alpha: 0.4) : Colors.orange, size: 34))),
       ])),
     ]));
   }

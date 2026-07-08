@@ -84,6 +84,9 @@ class FruitVegetableSortScene extends StatefulWidget {
 
 class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
   final GlobalKey _firstItemKey = GlobalKey();
@@ -100,12 +103,13 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
 
   bool _completed = false;
   bool _celebrating = false;
-  bool _showNextArrow = false;
+  
   String _subtitle = _kInstructionText.current;
   String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
     _attempt = SortingAttempt(
       activityId: 'NUM_SORT_FRUIT_VEG_001',
@@ -145,27 +149,33 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     _celebrationCtrl.dispose();
     super.dispose();
   }
 
-  void _onNextPressed() {
+  void _onNextPressed() async {
     if (_celebrating) return;
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
     Future.delayed(const Duration(milliseconds: 2200), () {
-      if (!mounted) return;
-      setState(() {
-        _celebrating = false;
-        _showNextArrow = true;
-      });
+      if (mounted) setState(() => _celebrating = false);
     });
+
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
   }
 
   void _showCompletionPopup() {
-    setState(() => _showNextArrow = false);
+    
     CompletionPopup.show(
       context,
       onReplay: _onReplay,
@@ -177,6 +187,8 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   }
 
   void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
     Navigator.of(context).pop();
     setState(() {
       _sortedIds.clear();
@@ -185,7 +197,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
       _vegBasket.clear();
       _completed = false;
       _celebrating = false;
-      _showNextArrow = false;
+      
       _attempt.correctDrops = 0;
       _attempt.wrongDrops = 0;
       _subtitle = _kInstructionText.current;
@@ -240,16 +252,43 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
   void _onDragCanceled() {
     if (_completed) return;
     _attempt.wrongDrops++;
+  }
+
+  void _onWrongDrop(SortItem item) {
+    if (_completed) return;
+    _attempt.wrongDrops++;
     GameSounds.wrong();
     MathDub.wrongFruitSmall();
     setState(() {
       _subtitle = _kTryAgainText.current;
       _mascotAsset = 'assets/images/math-func/bunny-sad.png';
-      });
+    });
   }
 
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
       body: mathSceneBackground(
         asset: 'assets/images/math-func/bg4.svg',
@@ -257,7 +296,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
         child: Stack(
           fit: StackFit.expand,
           children: [
-            SafeArea(
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   // Proportional heights so portrait AND landscape both fit exactly
@@ -272,7 +311,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 4),
-                      MathHeaderBar(
+                      MathHeaderBar(isDisabled: voiceActive, 
                         title: _kHeaderText.current,
                         accentColor: _kThemeColor,
                       ),
@@ -289,15 +328,15 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                   );
                 },
               ),
-            ),
+            )),
             if (!_completed)
               DragPathHint(
                 fromKey: _firstItemKey,
                 toKey: _fruitBasketKey,
-                visible: _attempt.correctDrops == 0,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _attempt.correctDrops == 0,
               ),
             if (_celebrating) _buildSuccessOverlay(),
-            if (_showNextArrow) NextArrowButton(onTap: _showCompletionPopup),
+            
           ],
         ),
       ),
@@ -320,6 +359,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                 imageAsset: 'assets/images/math-func/fruit-basket.jpg',
                 droppedItems: _fruitBasket,
                 onCorrectDrop: _onCorrectDrop,
+                onWrongDrop: _onWrongDrop,
               ),
             ),
             const SizedBox(width: 10),
@@ -329,6 +369,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                 imageAsset: 'assets/images/math-func/veg-basket.jpg',
                 droppedItems: _vegBasket,
                 onCorrectDrop: _onCorrectDrop,
+                onWrongDrop: _onWrongDrop,
               ),
             ),
           ],
@@ -384,6 +425,7 @@ class _FruitVegetableSortSceneState extends State<FruitVegetableSortScene>
                                 item: item,
                                 size: imgSz,
                                 onDragCanceled: _onDragCanceled,
+                                onTap: () => MathDub.playItemVoice(item.id),
                               ),
                       ),
                     );
