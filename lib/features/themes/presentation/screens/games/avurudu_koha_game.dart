@@ -72,7 +72,18 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       await _audioPlayer.play(AppAssets.audioSource(resolvedPath));
-      _unlockNarrationWhenComplete(token);
+      
+      // HARD STOP for the long audio file that has a massive blank space at the end on S3
+      if (path.contains('avurudu_koha_one_left')) {
+        _unlockNarrationWhenComplete(token, fallbackSeconds: 6);
+        Future.delayed(const Duration(seconds: 6), () {
+          if (mounted && token == _narrationToken) {
+            _audioPlayer.stop();
+          }
+        });
+      } else {
+        _unlockNarrationWhenComplete(token);
+      }
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
       _unlockNarration(token);
