@@ -2,6 +2,7 @@ import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -33,7 +34,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
   Map<String, dynamic>? _selectedPlant;
   bool _showError = false;
   String _errorMsg = '';
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   bool _isCompleted = false;
   bool _isTransitioning = false;
   bool _isNarrating = false;

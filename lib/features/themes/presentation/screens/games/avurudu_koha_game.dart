@@ -6,6 +6,7 @@ import 'package:early_learning_flutter_app/core/localization/theme_localizer.dar
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -52,7 +53,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   bool get _hintKoha => _showNextHint && _visibleHintTarget == 'koha';
   bool get _hintFlower1 => _showNextHint && _visibleHintTarget == 'flower1';
   bool get _hintFlower2 => _showNextHint && _visibleHintTarget == 'flower2';
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   bool _isTransitioning = false;
 
   // True while the intro prompt narration is still playing; interactions

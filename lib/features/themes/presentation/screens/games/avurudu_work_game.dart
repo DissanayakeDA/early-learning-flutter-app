@@ -5,6 +5,7 @@ import 'package:early_learning_flutter_app/core/localization/theme_localizer.dar
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
@@ -34,7 +35,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
   final GlobalKey _moneyBagKey = GlobalKey();
   final GlobalKey _plateKey = GlobalKey();
 
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   bool _isCompleted = false;
   bool _isNarrating = false;
   int _narrationToken = 0;

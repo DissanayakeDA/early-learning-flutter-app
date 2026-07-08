@@ -5,6 +5,7 @@ import 'package:early_learning_flutter_app/core/localization/theme_localizer.dar
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -25,7 +26,7 @@ class AvuruduEldersGame extends StatefulWidget {
 
 class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     with TickerProviderStateMixin {
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   bool _isNarrating = false;
   int _narrationToken = 0;
 
