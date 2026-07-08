@@ -1,25 +1,25 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'math_dub.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../core/audio/media_focus.dart';
 
 /// Singleton background music player, started after login (see `AuthGate`)
 /// so it plays behind every signed-in screen in the app, not just the
 /// numeracy section it originated from, and stays silent on the auth screens.
 /// Plays `bg-song.mpeg` on loop at low volume so it sits behind voice-overs
-/// and game sound effects, and it automatically ducks its volume while a
-/// numeracy voice-over is speaking.
+/// and game sound effects, and it automatically **mutes** itself whenever
+/// another voice-over or video is playing anywhere in the app (tracked by
+/// [MediaFocus]), so narration and clips are never drowned out.
 ///
 /// The user can scale (or mute) the music with [setVolume]; the setting is
-/// saved and multiplied into both the normal and ducked levels, so ducking
-/// keeps working at any user volume.
+/// saved and multiplied into the playing level, so the user volume keeps
+/// working alongside the automatic muting.
 class MathBgMusic {
   MathBgMusic._();
 
   static const _volumePrefKey = 'bg_music_volume';
   static const double _baseVolume = 0.15;
-  static const double _duckedVolume = 0.02; // While a voice-over is speaking.
 
   static final AudioPlayer _player = AudioPlayer()
     ..setReleaseMode(ReleaseMode.loop);
@@ -39,7 +39,7 @@ class MathBgMusic {
       await _applyVolume();
       await _player.play(AppAssets.audioSource('images/math-func/audio/bg-song.mpeg'));
       _playing = true;
-      MathDub.isSpeaking.addListener(_onSpeakChanged);
+      MediaFocus.active.addListener(_onFocusChanged);
     } catch (_) {}
   }
 
@@ -47,7 +47,7 @@ class MathBgMusic {
   static Future<void> stop() async {
     if (!_playing) return;
     try {
-      MathDub.isSpeaking.removeListener(_onSpeakChanged);
+      MediaFocus.active.removeListener(_onFocusChanged);
       await _player.stop();
       _playing = false;
     } catch (_) {}
@@ -65,11 +65,13 @@ class MathBgMusic {
   }
 
   static Future<void> _applyVolume() {
-    final base = MathDub.isSpeaking.value ? _duckedVolume : _baseVolume;
+    // Mute entirely while any other voice-over or video is playing; otherwise
+    // play at the user-scaled background level.
+    final base = MediaFocus.active.value ? 0.0 : _baseVolume;
     return _player.setVolume(base * volume.value);
   }
 
-  static void _onSpeakChanged() {
+  static void _onFocusChanged() {
     _applyVolume();
   }
 }

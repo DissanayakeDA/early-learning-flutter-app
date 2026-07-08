@@ -16,7 +16,10 @@ import 'features/theme_map/screens/theme_map_screen.dart';
 
 import 'package:audioplayers/audioplayers.dart';
 import 'core/assets/app_assets.dart';
+import 'core/audio/media_focus.dart';
 import 'core/utils/tts_helper.dart';
+import 'features/numeracy/widgets/math_dub.dart';
+import 'features/sel/widgets/sel_dub.dart';
 
 final storageServiceProvider = Provider<StorageService>((ref) {
   return StorageService();
@@ -59,6 +62,13 @@ void main() async {
   // (ones added/updated locally after the S3 migration) from the app bundle
   // and everything else from CloudFront. Must run before any AppAssets call.
   await AppAssets.init();
+
+  // Bridge the numeracy and feelings voice-over engines into the media-focus
+  // tracker so the background music mutes while their prompts (audio clips or
+  // TTS) are speaking. Videos and the other narration players register
+  // themselves where they are created; TTS registers inside the TTS helpers.
+  MediaFocus.bindFlag(MathDub.isSpeaking, 'mathDub');
+  MediaFocus.bindFlag(SelDub.isSpeaking, 'selDub');
 
   // Load the saved UI language before the first frame so the app starts in the
   // user's chosen language (Sinhala by default) instead of flashing Sinhala

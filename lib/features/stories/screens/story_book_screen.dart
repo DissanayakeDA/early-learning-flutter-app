@@ -19,6 +19,7 @@ import '../../../core/services/learning_progress_service.dart';
 import '../../numeracy/widgets/math_bg_music.dart';
 import '../models/story_model.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../core/audio/media_focus.dart';
 
 /// Languages with translated record-instructions / question-intro / vocab
 /// videos available under assets/videos/stories/.
@@ -2472,6 +2473,8 @@ class _QuestionPageState extends State<_QuestionPage>
     _answerCompleteSub = _answerPlayer.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _answerAudioPlaying = false);
     });
+    // Mute the background music while the answer voice-over plays.
+    MediaFocus.bindAudioPlayer(_answerPlayer, tag: this);
   }
 
   @override

@@ -15,6 +15,7 @@ import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'animal_exploration_screen.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../core/audio/media_focus.dart';
 import '../../../core/widgets/drag_drop_teaching_demo.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
@@ -373,6 +374,10 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
     final path = widget.voiceOverPath;
     if (path == null) return;
     _voiceOverPlayer = AudioPlayer();
+    // Mute the background music while the explorer narration plays. Uses the
+    // player instance as the token (a fresh player is made per activity), and
+    // it's released automatically when this player is disposed.
+    MediaFocus.bindAudioPlayer(_voiceOverPlayer!);
     try {
       await _voiceOverPlayer!.setAudioContext(AudioContext(
         iOS: AudioContextIOS(

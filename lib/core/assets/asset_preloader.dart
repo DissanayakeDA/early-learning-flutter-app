@@ -73,6 +73,35 @@ class AssetPreloader {
   static File? cachedFile(String assetPath) =>
       _localFiles[_normalize(assetPath)];
 
+  /// Rebuilds the in-memory path→[File] index from files already on disk in
+  /// [AssetCache], **without touching the network**. For assets missing from
+  /// the cache nothing is added (they keep streaming on demand).
+  ///
+  /// The index is otherwise only populated by [preload] within the session
+  /// that downloaded the files, so after an app restart audio/video/SVG/Lottie
+  /// would fall back to CloudFront even though the bytes are cached on disk.
+  /// Call this on launch for a user who has already completed the one-time
+  /// whole-app download (see `AssetPreloadStore`) so those assets play locally
+  /// and keep working offline. Cheap and safe to run unawaited in the
+  /// background — assets accessed before their entry lands just stream once.
+  static Future<void> rehydrateFromCache(List<String> assetPaths) async {
+    final paths = assetPaths
+        .map(_normalize)
+        .toSet()
+        .where(AppAssets.isRemote)
+        .where((p) => !_localFiles.containsKey(p));
+    for (final path in paths) {
+      try {
+        final info = await AssetCache.manager.getFileFromCache(
+          AssetConfig.url(path),
+        );
+        if (info != null) _localFiles[path] = info.file;
+      } catch (_) {
+        // Ignore a single unreadable cache entry; the asset streams on demand.
+      }
+    }
+  }
+
   /// Fetches the preload manifest for [featureKey] — a JSON list of asset
   /// paths uploaded to `assets/preload/<featureKey>.json` on the CDN (see
   /// `tools/generate_preload_manifest.ps1`).
@@ -92,8 +121,9 @@ class AssetPreloader {
 
   /// Downloads every remote asset in [assetPaths] (bundled ones are skipped),
   /// up to [concurrency] files in parallel. Already-cached files complete
-  /// instantly. Each failed file is retried once before being reported in
-  /// [AssetPreloadResult.failedPaths].
+  /// instantly. Each file is retried a few times — with a per-attempt idle
+  /// timeout so a stalled connection can't hang the batch — before being
+  /// reported in [AssetPreloadResult.failedPaths].
   ///
   /// [onProgress] fires whenever the displayed percentage or completed file
   /// count changes. Return `true` from [isCancelled] (e.g. the loading screen
@@ -102,7 +132,7 @@ class AssetPreloader {
     List<String> assetPaths, {
     void Function(AssetPreloadProgress progress)? onProgress,
     bool Function()? isCancelled,
-    int concurrency = 4,
+    int concurrency = 6,
   }) async {
     final paths = assetPaths
         .map(_normalize)
@@ -181,14 +211,24 @@ class AssetPreloader {
     );
   }
 
+  /// Max time to wait for the *next* download chunk before treating the
+  /// connection as stalled. This is an idle timeout — it resets on every
+  /// progress event — so a slow-but-progressing download is never killed, only
+  /// a socket that has gone silent (the cause of the screen freezing near the
+  /// end on flaky mobile links). On timeout the attempt is abandoned and
+  /// retried; after the last retry the file is reported failed and the batch
+  /// moves on instead of hanging forever.
+  static const Duration _idleTimeout = Duration(seconds: 25);
+
   /// Downloads (or re-uses from cache) a single asset, reporting per-file
-  /// progress `0.0 – 1.0`. One silent retry on failure.
+  /// progress `0.0 – 1.0`. Retried a couple of times (with an idle timeout per
+  /// attempt) before giving up.
   static Future<bool> _fetch(
     String path,
     void Function(double progress) onFileProgress,
   ) async {
     final url = AssetConfig.url(path);
-    for (var attempt = 0; attempt < 2; attempt++) {
+    for (var attempt = 0; attempt < 3; attempt++) {
       try {
         final cached = await AssetCache.manager.getFileFromCache(url);
         if (cached != null) {
@@ -196,8 +236,10 @@ class AssetPreloader {
           onFileProgress(1);
           return true;
         }
-        await for (final response
-            in AssetCache.manager.getFileStream(url, withProgress: true)) {
+        final stream = AssetCache.manager
+            .getFileStream(url, withProgress: true)
+            .timeout(_idleTimeout);
+        await for (final response in stream) {
           if (response is DownloadProgress) {
             final totalSize = response.totalSize;
             if (totalSize != null && totalSize > 0) {

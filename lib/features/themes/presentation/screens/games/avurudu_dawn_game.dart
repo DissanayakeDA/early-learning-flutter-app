@@ -7,6 +7,7 @@ import 'dart:ui';
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -38,7 +39,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
   final Set<String> _droppedItems = {};
   bool _showError = false;
   String _errorMsg = '';
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   bool _isCompleted = false;
   bool _isTransitioning = false;
   bool _isNarrating = false;
