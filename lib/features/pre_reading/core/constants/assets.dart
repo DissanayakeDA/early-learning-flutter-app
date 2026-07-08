@@ -44,7 +44,13 @@ class ImgAssets {
   static const String fruitsMango = 'assets/images/fruits/mango.png';
   static const String fruitsOrange = 'assets/images/fruits/orange.png';
   static const String fruitsWatermelon = 'assets/images/fruits/watermelon.png';
+  static const String instrumentsDrum = 'assets/images/instruments/drum.png';
+  static const String instrumentsDrumSet = 'assets/images/instruments/drum_set.png';
+  static const String instrumentsFlute = 'assets/images/instruments/flute.png';
+  static const String instrumentsGuitar = 'assets/images/instruments/guitar.png';
+  static const String instrumentsRabana = 'assets/images/instruments/rabana.png';
   static const String screensBookExploration = 'assets/images/screens/book_exploration.png';
+  static const String screensBookCoverFront = 'assets/images/screens/book_cover_front.png';
   static const String screensListenToSounds = 'assets/images/screens/listen_to_sounds.png';
   static const String screensMyName = 'assets/images/screens/my_name.png';
   static const String screensPictureRecognitionAndVisualDiscrimination = 'assets/images/screens/picture_recognition_and_visual_discrimination.png';
@@ -67,6 +73,7 @@ class ImgAssets {
   static const String soundKnockTheDoorSound = 'assets/images/sound/knock_the_door_sound.png';
   static const String soundPageTurningSound = 'assets/images/sound/page_turning_sound.png';
   static const String soundRainSound = 'assets/images/sound/rain_sound.png';
+  static const String soundWaterDropsSound = 'assets/images/sound/water_drops_sound.png';
   static const String soundSeaSound = 'assets/images/sound/sea_sound.png';
   static const String soundTableTapSound = 'assets/images/sound/table_tap_sound.png';
   static const String soundTempleBellSound = 'assets/images/sound/temple_bell_sound.png';
@@ -160,6 +167,7 @@ class ImgAssets {
     'assets/images/fruits/orange.png',
     'assets/images/fruits/watermelon.png',
     'assets/images/screens/book_exploration.png',
+    'assets/images/screens/book_cover_front.png',
     'assets/images/screens/listen_to_sounds.png',
     'assets/images/screens/my_name.png',
     'assets/images/screens/picture_recognition_and_visual_discrimination.png',
@@ -182,6 +190,7 @@ class ImgAssets {
     'assets/images/sound/knock_the_door_sound.png',
     'assets/images/sound/page_turning_sound.png',
     'assets/images/sound/rain_sound.png',
+    'assets/images/sound/water_drops_sound.png',
     'assets/images/sound/sea_sound.png',
     'assets/images/sound/table_tap_sound.png',
     'assets/images/sound/temple_bell_sound.png',
