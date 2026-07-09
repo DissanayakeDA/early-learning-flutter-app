@@ -23,7 +23,8 @@ class _AutoNavigateOverlayState extends State<AutoNavigateOverlay> {
   @override
   void initState() {
     super.initState();
-    Future.delayed(const Duration(seconds: 2), () {
+    // Wait for the completion sound to finish (typically 3-5 seconds) before navigating
+    Future.delayed(const Duration(seconds: 6), () {
       if (mounted && !_navigated) {
         _navigated = true;
         Navigator.pushReplacement(
