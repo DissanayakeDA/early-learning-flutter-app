@@ -64,8 +64,8 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
       curve: const Interval(0.5, 1.0, curve: Curves.easeOut),
     );
 
-    // Auto-navigate to the next activity or finale screen after 12 seconds
-    Future.delayed(const Duration(seconds: 12), () {
+    // Auto-navigate to the next activity or finale screen after 8 seconds
+    Future.delayed(const Duration(seconds: 8), () {
       if (mounted) {
         _navigateNext();
       }
