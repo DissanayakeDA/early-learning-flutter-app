@@ -227,7 +227,6 @@ class _AvuruduTeacherGuideOverlayState extends State<AvuruduTeacherGuideOverlay>
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: 0.95),
         shape: BoxShape.circle,
-        border: Border.all(color: const Color(0xFFFFC107), width: 3.0),
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.18),
@@ -434,11 +433,7 @@ class _TargetBlink extends StatelessWidget {
           height: size,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Colors.white.withValues(alpha: 0.22),
-            border: Border.all(
-              color: const Color(0xFFFFC107),
-              width: 3,
-            ),
+            color: Colors.white.withValues(alpha: 0.12),
           ),
         ),
       ],
@@ -467,11 +462,7 @@ class AvuruduNextTargetHint extends StatelessWidget {
             height: size,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.white.withValues(alpha: 0.18),
-              border: Border.all(
-                color: const Color(0xFFFFC107),
-                width: 3,
-              ),
+              color: Colors.white.withValues(alpha: 0.12),
             ),
           ),
         ],
