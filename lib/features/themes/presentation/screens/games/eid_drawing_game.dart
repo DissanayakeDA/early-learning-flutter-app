@@ -53,8 +53,8 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // Auto-color the Top part as a tutorial instead of just guiding it right away
-      Future.delayed(const Duration(milliseconds: 1500), () {
+      // Auto-color the Top part as a tutorial - delayed enough for the prompt voice to finish first
+      Future.delayed(const Duration(milliseconds: 5000), () {
         if (!mounted || widget.activity.isCompleted) return;
         _onColorDropped('top', _referenceColors['top']!);
       });
