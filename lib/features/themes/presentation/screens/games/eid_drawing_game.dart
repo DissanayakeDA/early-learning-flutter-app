@@ -54,11 +54,8 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      // Auto-color the Top part as a tutorial - delayed enough for the prompt voice to finish first
-      Future.delayed(const Duration(milliseconds: 5000), () {
-        if (!mounted || widget.activity.isCompleted) return;
-        _onColorDropped('top', _referenceColors['top']!);
-      });
+      // Show the guide for the 1st step immediately on startup, while the voice prompt is playing
+      _showNextGuide();
     });
     ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
     Future.delayed(const Duration(seconds: 6), () {
@@ -113,20 +110,11 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   String get _speechText => widget.activity.voicePrompt;
 
   void _showNextGuide() {
-    // Paint buckets are in the bottom panel: orange(left)≈x=-0.45, purple≈x=0.0, green(right)≈x=+0.45
-    // Target lantern card is on the right side of screen (x≈0.35):
-    //   top section    ≈ y=-0.38
-    //   middle section ≈ y=-0.02
-    //   bottom section ≈ y=+0.22
+    // Show drag guide only for the 1st step (dragging Orange bucket to the Top section of the lantern)
+    // Paint buckets are in the bottom panel: orange(left)≈x=-0.45
+    // Target lantern card top section ≈ x=0.35, y=-0.38
     if (_targetColors['top'] == Colors.white) {
-      // Drag orange bucket → top of lantern
       _showGuide(const Alignment(-0.45, 0.82), const Alignment(0.35, -0.38));
-    } else if (_targetColors['middle'] == Colors.white) {
-      // Drag purple bucket → middle of lantern
-      _showGuide(const Alignment(0.0, 0.82), const Alignment(0.35, -0.02));
-    } else if (_targetColors['bottom'] == Colors.white) {
-      // Drag green bucket → bottom of lantern
-      _showGuide(const Alignment(0.45, 0.82), const Alignment(0.35, 0.22));
     }
   }
 
