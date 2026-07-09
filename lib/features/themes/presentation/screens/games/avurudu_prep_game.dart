@@ -5,6 +5,7 @@ import 'package:early_learning_flutter_app/core/localization/theme_localizer.dar
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
@@ -32,7 +33,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   int _stage =
       1; // 1: Cleaning, 3: Painting. Room arranging was removed from the flow.
   final Set<String> _cleanedItems = {};
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   // Highlights only the next uncleaned dust item with a persistent ring
   // (the old full-screen alignment-based intro guide didn't line up with
   // these items' actual pixel positions inside the play-area box).

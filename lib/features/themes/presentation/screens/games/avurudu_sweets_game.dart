@@ -2,6 +2,7 @@ import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
@@ -24,7 +25,7 @@ class AvuruduSweetsGame extends StatefulWidget {
 
 class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
     with TickerProviderStateMixin {
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   bool _isNarrating = false;
   int _narrationToken = 0;
 

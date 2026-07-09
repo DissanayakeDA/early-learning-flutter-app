@@ -6,6 +6,7 @@ import 'package:early_learning_flutter_app/core/localization/theme_localizer.dar
 import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -52,7 +53,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
   bool get _hintKoha => _showNextHint && _visibleHintTarget == 'koha';
   bool get _hintFlower1 => _showNextHint && _visibleHintTarget == 'flower1';
   bool get _hintFlower2 => _showNextHint && _visibleHintTarget == 'flower2';
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
   bool _isTransitioning = false;
 
   // True while the intro prompt narration is still playing; interactions
@@ -72,7 +73,18 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       }
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       await _audioPlayer.play(AppAssets.audioSource(resolvedPath));
-      _unlockNarrationWhenComplete(token);
+      
+      // HARD STOP for the long audio file that has a massive blank space at the end on S3
+      if (path.contains('avurudu_koha_one_left')) {
+        _unlockNarrationWhenComplete(token, fallbackSeconds: 6);
+        Future.delayed(const Duration(seconds: 6), () {
+          if (mounted && token == _narrationToken) {
+            _audioPlayer.stop();
+          }
+        });
+      } else {
+        _unlockNarrationWhenComplete(token);
+      }
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
       _unlockNarration(token);
@@ -209,7 +221,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
       _foundFlowers.add(id);
     });
     if (_foundFlowers.length == 1) {
-      _playTargetVoice('audio/themes/vesak_sorting_correct.mp3', 'flower$id');
+      _playTargetVoice('audio/themes/avurudu_koha_one_left.mp3', 'flower$id');
     }
     _checkCompletion();
   }
@@ -774,7 +786,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                                         'audio/themes/avurudu_koha_found.mp3');
                                   } else if (_foundFlowers.length == 1) {
                                     _playAudio(
-                                        'audio/themes/vesak_sorting_correct.mp3');
+                                        'audio/themes/avurudu_koha_one_left.mp3');
                                   } else if (_foundKoha &&
                                       _foundFlowers.length == 2) {
                                     _playAudio(

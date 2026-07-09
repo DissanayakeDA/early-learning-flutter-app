@@ -29,18 +29,18 @@ extension AgeLevelText on AgeLevel {
       };
 
   String get titleSi => switch (this) {
-        AgeLevel.nursery => 'මට්ටම 01 — වයස 3 සිට 4',
-        AgeLevel.schoolReadiness => 'මට්ටම 02 — වයස 4 සිට 5',
+        AgeLevel.nursery => 'මට්ටම 01 - Nursery',
+        AgeLevel.schoolReadiness => 'මට්ටම 02 - School Readiness',
       };
 
   String get titleEn => switch (this) {
-        AgeLevel.nursery => 'Level 01 — Age 3 to 4',
-        AgeLevel.schoolReadiness => 'Level 02 — Age 4 to 5',
+        AgeLevel.nursery => 'Level 01 - Nursery',
+        AgeLevel.schoolReadiness => 'Level 02 - School Readiness',
       };
 
   String get titleTa => switch (this) {
-        AgeLevel.nursery => 'நிலை 01 — வயது 3 முதல் 4',
-        AgeLevel.schoolReadiness => 'நிலை 02 — வயது 4 முதல் 5',
+        AgeLevel.nursery => 'நிலை 01 - Nursery',
+        AgeLevel.schoolReadiness => 'நிலை 02 - School Readiness',
       };
 
   String get subtitleSi => switch (this) {

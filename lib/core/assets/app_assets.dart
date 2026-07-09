@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:lottie/lottie.dart';
 import 'package:video_player/video_player.dart';
 
+import '../audio/media_focus.dart';
 import '../config/asset_config.dart';
 import 'asset_cache.dart';
 import 'asset_preloader.dart';
@@ -86,14 +87,22 @@ class AppAssets {
   /// URL, or the bundled asset. Use exactly like
   /// `VideoPlayerController.asset(path)`.
   static VideoPlayerController videoController(String assetPath) {
+    final VideoPlayerController controller;
     if (_remote(assetPath)) {
       final file = AssetPreloader.cachedFile(assetPath);
-      if (file != null) return VideoPlayerController.file(file);
-      return VideoPlayerController.networkUrl(
-        Uri.parse(AssetConfig.url(assetPath)),
-      );
+      controller = file != null
+          ? VideoPlayerController.file(file)
+          : VideoPlayerController.networkUrl(
+              Uri.parse(AssetConfig.url(assetPath)),
+            );
+    } else {
+      controller = VideoPlayerController.asset(assetPath);
     }
-    return VideoPlayerController.asset(assetPath);
+    // Mute the app-wide background music while this clip plays so the video's
+    // own audio isn't fighting the music (released when it pauses/finishes or
+    // the scene disposes the controller).
+    MediaFocus.bindVideoController(controller);
+    return controller;
   }
 
   /// SVG widget for use exactly like `SvgPicture.asset(path, ...)`.

@@ -1,10 +1,14 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../audio/media_focus.dart';
 
 class TtsHelper {
   static final FlutterTts _flutterTts = FlutterTts();
   static bool _isInitialized = false;
   static String _currentLanguage = "si-LK";
+
+  /// Token used to mute the background music while this engine is speaking.
+  static const Object _focusToken = 'ttsHelper';
 
   /// Tracks the start and end offsets of the currently spoken word.
   /// Used for karaoke-style text highlighting.
@@ -54,14 +58,16 @@ class TtsHelper {
     });
     
     _flutterTts.setCompletionHandler(() {
+      MediaFocus.release(_focusToken);
       currentWordRange.value = [0, 0];
       currentText = "";
       if (onComplete != null) {
         onComplete!();
       }
     });
-    
+
     _flutterTts.setCancelHandler(() {
+      MediaFocus.release(_focusToken);
       currentWordRange.value = [0, 0];
       currentText = "";
       if (onComplete != null) {
@@ -70,6 +76,7 @@ class TtsHelper {
     });
 
     _flutterTts.setErrorHandler((msg) {
+      MediaFocus.release(_focusToken);
       debugPrint("TTS Error: $msg");
       currentWordRange.value = [0, 0];
       currentText = "";
@@ -113,8 +120,10 @@ class TtsHelper {
       if (languageCode != null && languageCode != _currentLanguage) {
         await setLanguage(languageCode);
       }
+      MediaFocus.acquire(_focusToken);
       await _flutterTts.speak(text);
     } catch (e) {
+      MediaFocus.release(_focusToken);
       debugPrint("TTS Speak Error: $e");
     }
   }
@@ -127,6 +136,7 @@ class TtsHelper {
     }
     try {
       await _flutterFtsStop();
+      MediaFocus.release(_focusToken);
       currentWordRange.value = [0, 0];
       currentText = "";
     } catch (e) {
