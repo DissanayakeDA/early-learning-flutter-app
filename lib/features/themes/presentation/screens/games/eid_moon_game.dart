@@ -829,12 +829,33 @@ class CartoonCloudPainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.0;
 
-    final path = Path();
-    path.addOval(Rect.fromLTWH(w * 0.2, h * 0.2, w * 0.6, h * 0.6));
-    path.addOval(Rect.fromLTWH(w * 0.05, h * 0.35, w * 0.45, h * 0.45));
-    path.addOval(Rect.fromLTWH(w * 0.5, h * 0.35, w * 0.45, h * 0.45));
-    path.addOval(Rect.fromLTWH(w * 0.15, h * 0.1, w * 0.5, h * 0.5));
-    path.addOval(Rect.fromLTWH(w * 0.4, h * 0.15, w * 0.5, h * 0.5));
+    // Unify all ovals to form a clean outer outline of the cloud, preventing internal overlapping lines
+    Path path = Path();
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.2, h * 0.2, w * 0.6, h * 0.6)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.05, h * 0.35, w * 0.45, h * 0.45)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.5, h * 0.35, w * 0.45, h * 0.45)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.15, h * 0.1, w * 0.5, h * 0.5)),
+    );
+    path = Path.combine(
+      PathOperation.union,
+      path,
+      Path()..addOval(Rect.fromLTWH(w * 0.4, h * 0.15, w * 0.5, h * 0.5)),
+    );
 
     canvas.drawPath(path, cloudPaint);
     canvas.drawPath(path, borderPaint);
