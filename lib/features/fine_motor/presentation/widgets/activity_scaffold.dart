@@ -181,12 +181,6 @@ import 'blinking_button.dart';
 //   }
 // }
 
-
-
-
-
-
-
 /// Shared frame for every activity, styled like the supplied reference mockups
 /// (Sinhala title banner + panda at top, playful body, flower borders feel).
 /// Children get: a back button, a tap-to-repeat spoken prompt, and a gentle
@@ -259,9 +253,21 @@ class _ActivityScaffoldState extends State<ActivityScaffold> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: Image.asset(
-              Assets.uiBackground,
+            child: Image(
+              image: AppAssets.image(widget.backgroundAsset),
               fit: BoxFit.cover,
+              errorBuilder: (_, __, ___) => const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Color(0xFFFFF3D6),
+                      Color(0xFFE7F6D5),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
           SafeArea(
@@ -320,7 +326,8 @@ class _TitleBanner extends StatelessWidget {
           borderRadius: BorderRadius.circular(30),
           border: Border.all(color: Colors.white, width: 3),
           boxShadow: const [
-            BoxShadow(color: Colors.black26, blurRadius: 10, offset: Offset(0, 4)),
+            BoxShadow(
+                color: Colors.black26, blurRadius: 10, offset: Offset(0, 4)),
           ],
         ),
         child: Text(
@@ -343,7 +350,8 @@ class _CircleBtn extends StatelessWidget {
   final IconData icon;
   final Color color;
   final VoidCallback onTap;
-  const _CircleBtn({required this.icon, required this.color, required this.onTap});
+  const _CircleBtn(
+      {required this.icon, required this.color, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -365,6 +373,3 @@ class _CircleBtn extends StatelessWidget {
     );
   }
 }
-
-
-

@@ -621,8 +621,8 @@ class ActivityCatalog {
       activities: [
         Activity(
           id: 'FM_PEG_NURSERY_001',
-          titleSi: 'ඇණ සිදුරුවලට',
-          promptSi: 'පාට ඇණ නිවැරදි සිදුරුවලට දමමු.',
+          titleSi: 'පෙග් 4 සිදුරුවලට',
+          promptSi: 'පාට පෙග් නිවැරදි සිදුරුවලට දමමු.',
           kind: ActivityKind.pegBoard,
           primarySkill: FineMotorSkill.eyeHandCoordination,
           ageBand: AgeBand.nursery,
@@ -632,8 +632,8 @@ class ActivityCatalog {
         ),
         Activity(
           id: 'FM_PEG_NURSERY_002',
-          titleSi: 'ඇණ සිදුරුවලට',
-          promptSi: 'පාට ඇණ නිවැරදි සිදුරුවලට දමමු.',
+          titleSi: 'පෙග් 6 සිදුරුවලට',
+          promptSi: 'පාට පෙග් නිවැරදි සිදුරුවලට දමමු.',
           kind: ActivityKind.pegBoard,
           primarySkill: FineMotorSkill.eyeHandCoordination,
           ageBand: AgeBand.nursery,
@@ -643,8 +643,8 @@ class ActivityCatalog {
         ),
         Activity(
           id: 'FM_PEG_SCHOOL_003',
-          titleSi: 'ඇණ සිදුරුවලට',
-          promptSi: 'පාට ඇණ නිවැරදි සිදුරුවලට දමමු.',
+          titleSi: 'පෙග් 6 සිදුරුවලට',
+          promptSi: 'පාට පෙග් නිවැරදි සිදුරුවලට දමමු.',
           kind: ActivityKind.pegBoard,
           primarySkill: FineMotorSkill.eyeHandCoordination,
           ageBand: AgeBand.schoolReadiness,
@@ -654,8 +654,8 @@ class ActivityCatalog {
         ),
         Activity(
           id: 'FM_PEG_SCHOOL_004',
-          titleSi: 'ඇණ සිදුරුවලට',
-          promptSi: 'පාට ඇණ නිවැරදි සිදුරුවලට දමමු.',
+          titleSi: 'පෙග් 7 සිදුරුවලට',
+          promptSi: 'පාට පෙග් නිවැරදි සිදුරුවලට දමමු.',
           kind: ActivityKind.pegBoard,
           primarySkill: FineMotorSkill.eyeHandCoordination,
           ageBand: AgeBand.schoolReadiness,

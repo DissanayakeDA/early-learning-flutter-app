@@ -9,7 +9,6 @@ import '../../../core/audio/audio_service.dart';
 import '../../../core/constants/app_strings_si.dart';
 import '../../../core/constants/asset_paths.dart';
 import '../../../core/theme/app_colors.dart';
-import '../../../../../core/assets/app_assets.dart';
 import '../../../domain/entities/models.dart';
 import '../../widgets/activity_scaffold.dart';
 import '../../widgets/blinking_button.dart';
@@ -530,13 +529,6 @@ import '../activity_launcher.dart';
 //   }
 // }
 
-
-
-
-
-
-
-
 /// Digital Sand Tray (spec 4.5) — finger draws grooves in sand. Less formal
 /// than pencil-and-paper; encourages experimentation. Shake/clear to retry.
 class SandTrayScreen extends StatefulWidget {
@@ -591,7 +583,7 @@ class _SandTrayScreenState extends State<SandTrayScreen>
 
   Future<void> _initSandVibration() async {
     try {
-      _hasVibrator = await Vibration.hasVibrator() ?? false;
+      _hasVibrator = await Vibration.hasVibrator();
     } catch (_) {
       _hasVibrator = false;
     }
@@ -886,7 +878,8 @@ class _SandTrayScreenState extends State<SandTrayScreen>
                         onPanEnd: (_) => _handlePanEnd(),
                         onPanCancel: _handlePanEnd,
                         child: CustomPaint(
-                          painter: _SandPainter(strokes: _strokes, guide: _guide),
+                          painter:
+                              _SandPainter(strokes: _strokes, guide: _guide),
                           size: Size.infinite,
                         ),
                       ),
@@ -965,7 +958,7 @@ class _SandPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     // Sand base with subtle grain.
     canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.sand);
-    final grain = Paint()..color = AppColors.sandDark.withOpacity(0.18);
+    final grain = Paint()..color = AppColors.sandDark.withValues(alpha: 0.18);
     final rng = math.Random(7);
     for (var i = 0; i < 400; i++) {
       canvas.drawCircle(
@@ -977,7 +970,7 @@ class _SandPainter extends CustomPainter {
 
     // Optional faint guide for the child to trace over.
     final guidePaint = Paint()
-      ..color = AppColors.sandDark.withOpacity(0.5)
+      ..color = AppColors.sandDark.withValues(alpha: 0.5)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 10
       ..strokeCap = StrokeCap.round
@@ -1042,7 +1035,8 @@ class _SandPainter extends CustomPainter {
     for (final stroke in strokes) {
       if (stroke.length < 2) {
         if (stroke.isNotEmpty) {
-          canvas.drawCircle(stroke.first, 9, Paint()..color = AppColors.sandDark);
+          canvas.drawCircle(
+              stroke.first, 9, Paint()..color = AppColors.sandDark);
         }
         continue;
       }
@@ -1053,7 +1047,7 @@ class _SandPainter extends CustomPainter {
       canvas.drawPath(
         path,
         Paint()
-          ..color = Colors.white.withOpacity(0.6)
+          ..color = Colors.white.withValues(alpha: 0.6)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 22
           ..strokeCap = StrokeCap.round
@@ -1112,4 +1106,3 @@ class _ToolButton extends StatelessWidget {
     );
   }
 }
-
