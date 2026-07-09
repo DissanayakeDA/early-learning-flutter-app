@@ -33,6 +33,7 @@ class EidMoonGame extends StatefulWidget {
 
 class _EidMoonGameState extends State<EidMoonGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   bool _foundMoon = false;
   bool _showError = false;
   String _errorMsg = '';
@@ -81,7 +82,14 @@ class _EidMoonGameState extends State<EidMoonGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/eid_moon_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_moon_prompt.mp3').then((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -181,7 +189,9 @@ class _EidMoonGameState extends State<EidMoonGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(
+        ignoring: _isNarrating,
+        child: Stack(
         children: [
           // Starry dark evening background
           Positioned.fill(
@@ -464,6 +474,7 @@ class _EidMoonGameState extends State<EidMoonGame>
             ),
           ),
         ],
+      ),
       ),
     );
   }

@@ -26,6 +26,7 @@ class EidIftarGame extends StatefulWidget {
 
 class _EidIftarGameState extends State<EidIftarGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final Set<String> _droppedItems = {};
   bool _showError = false;
   String _errorMsg = '';
@@ -80,7 +81,14 @@ class _EidIftarGameState extends State<EidIftarGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3').then((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _stars = List.generate(60, (_) => _StarParticle(_rng));
 
@@ -308,7 +316,9 @@ class _EidIftarGameState extends State<EidIftarGame>
 
           // ── Main Content ──
           SafeArea(
-            child: Column(
+            child: IgnorePointer(
+              ignoring: _isNarrating,
+              child: Column(
               children: [
                 // Swinging Lanterns Header
                 _buildLanternsRow(),
@@ -365,6 +375,7 @@ class _EidIftarGameState extends State<EidIftarGame>
                 if (!_isCompleted) _buildGuideOverlay(),
               ],
             ),
+          ),
           ),
         ],
       ),

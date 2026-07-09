@@ -25,6 +25,7 @@ class EidDrawingGame extends StatefulWidget {
 
 class _EidDrawingGameState extends State<EidDrawingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -59,7 +60,14 @@ class _EidDrawingGameState extends State<EidDrawingGame>
         _onColorDropped('top', _referenceColors['top']!);
       });
     });
-    ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_drawing_prompt.mp3').then((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -243,7 +251,9 @@ class _EidDrawingGameState extends State<EidDrawingGame>
             stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
           ),
         ),
-        child: SafeArea(
+        child: IgnorePointer(
+          ignoring: _isNarrating,
+          child: SafeArea(
           child: Column(
             children: [
               const SizedBox(height: 16),
@@ -415,6 +425,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
               ),
             ],
           ),
+        ),
         ),
       ),
     );

@@ -25,6 +25,7 @@ class EidShadowGame extends StatefulWidget {
 
 class _EidShadowGameState extends State<EidShadowGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -50,7 +51,14 @@ class _EidShadowGameState extends State<EidShadowGame>
       _matched[key] = false;
     }
 
-    ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3').then((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -136,7 +144,9 @@ class _EidShadowGameState extends State<EidShadowGame>
             ],
           ),
         ),
-        child: SafeArea(
+        child: IgnorePointer(
+          ignoring: _isNarrating,
+          child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
@@ -311,6 +321,7 @@ _speechText,
                 ),
             ],
           ),
+        ),
         ),
       ),
     );

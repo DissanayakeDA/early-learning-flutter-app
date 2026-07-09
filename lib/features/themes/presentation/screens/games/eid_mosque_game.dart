@@ -32,6 +32,7 @@ class EidMosqueGame extends StatefulWidget {
 
 class _EidMosqueGameState extends State<EidMosqueGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final Set<String> _placedItems = {};
   bool _showError = false;
   String _errorMsg = '';
@@ -69,7 +70,14 @@ class _EidMosqueGameState extends State<EidMosqueGame>
       if (!mounted) return;
       _showNextGuide();
     });
-    ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_mosque_prompt.mp3').then((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _glowCtrl = AnimationController(
       vsync: this,
@@ -302,7 +310,9 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 
           // Play Area (Mosque Silhouette & Drop Targets)
           SafeArea(
-            child: Column(
+            child: IgnorePointer(
+              ignoring: _isNarrating,
+              child: Column(
               children: [
                 _buildLanternsRow(),
                 Expanded(
@@ -448,6 +458,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                 ),
               ],
             ),
+          ),
           ),
         ],
       ),

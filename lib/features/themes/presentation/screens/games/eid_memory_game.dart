@@ -39,6 +39,7 @@ class EidMemoryGame extends StatefulWidget {
 
 class _EidMemoryGameState extends State<EidMemoryGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -65,7 +66,14 @@ class _EidMemoryGameState extends State<EidMemoryGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/eid_memory_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_memory_prompt.mp3').then((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -203,7 +211,9 @@ class _EidMemoryGameState extends State<EidMemoryGame>
             stops: [0.0, 0.25, 0.45, 0.60, 0.80, 1.0],
           ),
         ),
-        child: SafeArea(
+        child: IgnorePointer(
+          ignoring: _isNarrating,
+          child: SafeArea(
           child: Column(
             children: [
               const SizedBox(height: 16),
@@ -272,6 +282,7 @@ class _EidMemoryGameState extends State<EidMemoryGame>
                 ),
             ],
           ),
+        ),
         ),
       ),
     );

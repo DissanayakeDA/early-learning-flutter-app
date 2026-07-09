@@ -25,6 +25,7 @@ class EidCharityGame extends StatefulWidget {
 
 class _EidCharityGameState extends State<EidCharityGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final Set<String> _droppedItems = {};
   bool _showError = false;
   String _errorMsg = '';
@@ -65,7 +66,14 @@ class _EidCharityGameState extends State<EidCharityGame>
         ],
       );
     });
-    ThemeSounds.play('audio/themes/eid_charity_prompt.mp3');
+    ThemeSounds.play('audio/themes/eid_charity_prompt.mp3').then((_) {
+      Future.delayed(const Duration(milliseconds: 500), () {
+        if (mounted) setState(() => _isNarrating = false);
+      });
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _brainBounce = AnimationController(
       vsync: this,
@@ -175,7 +183,9 @@ class _EidCharityGameState extends State<EidCharityGame>
           ),
 
           SafeArea(
-            child: Column(
+            child: IgnorePointer(
+              ignoring: _isNarrating,
+              child: Column(
               children: [
                 Expanded(
                   flex: 4,
@@ -319,6 +329,7 @@ class _EidCharityGameState extends State<EidCharityGame>
                 ),
               ],
             ),
+          ),
           ),
         ],
       ),
