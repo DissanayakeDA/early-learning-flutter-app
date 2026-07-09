@@ -136,14 +136,24 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   void _showNextGuide() {
     if (_isCompleted) return;
 
+    // Bottom panel items are around y=+0.82 (near screen bottom)
+    // Mosque drop targets:
+    //   skyCenter  ≈ y=-0.55  (top of mosque area)
+    //   dome       ≈ y=-0.20  (dome center)
+    //   spireLeft  ≈ x=-0.55, y=-0.18
+    //   spireRight ≈ x=+0.55, y=-0.18
     if (!_placedItems.contains('moon')) {
-      _showGuide(const Alignment(-0.6, 0.72), const Alignment(0.0, -0.4));
+      // moon is 1st item in bottom panel (leftmost)
+      _showGuide(const Alignment(-0.55, 0.85), const Alignment(0.0, -0.22));
     } else if (!_placedItems.contains('star1')) {
-      _showGuide(const Alignment(-0.2, 0.72), const Alignment(-0.55, -0.4));
+      // star1 is 2nd item
+      _showGuide(const Alignment(-0.18, 0.85), const Alignment(-0.55, -0.20));
     } else if (!_placedItems.contains('star2')) {
-      _showGuide(const Alignment(0.2, 0.72), const Alignment(0.55, -0.4));
+      // star2 is 3rd item
+      _showGuide(const Alignment(0.18, 0.85), const Alignment(0.55, -0.20));
     } else if (!_placedItems.contains('star3')) {
-      _showGuide(const Alignment(0.6, 0.72), const Alignment(0.0, -0.7));
+      // star3 is 4th item (rightmost)
+      _showGuide(const Alignment(0.55, 0.85), const Alignment(0.0, -0.52));
     }
   }
 
