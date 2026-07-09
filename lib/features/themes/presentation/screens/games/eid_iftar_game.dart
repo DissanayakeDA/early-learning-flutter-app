@@ -81,10 +81,9 @@ class _EidIftarGameState extends State<EidIftarGame>
   @override
   void initState() {
     super.initState();
-    ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3').then((_) {
-      Future.delayed(const Duration(milliseconds: 500), () {
-        if (mounted) setState(() => _isNarrating = false);
-      });
+    ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
     });
     Future.delayed(const Duration(seconds: 8), () {
       if (mounted && _isNarrating) setState(() => _isNarrating = false);
