@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
-import '../../../../core/assets/app_assets.dart';
+import '../../core/audio/audio_service.dart';
 import '../../core/constants/app_strings_si.dart';
 import '../../core/localization/app_localizer.dart';
 import '../../domain/entities/enums.dart';
@@ -198,10 +198,6 @@ import 'blinking_button.dart';
 //   }
 // }
 
-
-
-
-
 /// A friendly modal that plays a short "how to play" demo clip before a
 /// child starts an activity.
 ///
@@ -291,7 +287,8 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
     final duration = value.duration;
     if (!value.isInitialized || duration == Duration.zero) return;
 
-    final isAtEnd = value.position >= duration - const Duration(milliseconds: 200);
+    final isAtEnd =
+        value.position >= duration - const Duration(milliseconds: 200);
     if (isAtEnd) {
       controller.pause();
       AudioService.instance.stop();
@@ -320,9 +317,10 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
     }
 
     final controller = _controller;
-    final aspect = (_ready && controller != null && controller.value.aspectRatio > 0)
-        ? controller.value.aspectRatio
-        : 16 / 9;
+    final aspect =
+        (_ready && controller != null && controller.value.aspectRatio > 0)
+            ? controller.value.aspectRatio
+            : 16 / 9;
 
     return PopScope(
       canPop: _videoCompleted,
@@ -330,90 +328,93 @@ class _ActivityVideoPopupState extends State<ActivityVideoPopup> {
         backgroundColor: Colors.transparent,
         insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
         child: Container(
-        padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
-        decoration: BoxDecoration(
-          color: AppColors.cream,
-          borderRadius: BorderRadius.circular(28),
-          border: Border.all(color: Colors.white, width: 3),
-          boxShadow: const [
-            BoxShadow(color: Colors.black38, blurRadius: 20, offset: Offset(0, 8)),
-          ],
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [AppColors.grape, AppColors.berry]),
-                borderRadius: BorderRadius.circular(24),
-              ),
-              child: Text(
-                widget.titleSi.l10n,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
+          padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+          decoration: BoxDecoration(
+            color: AppColors.cream,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: const [
+              BoxShadow(
+                  color: Colors.black38, blurRadius: 20, offset: Offset(0, 8)),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                      colors: [AppColors.grape, AppColors.berry]),
+                  borderRadius: BorderRadius.circular(24),
+                ),
+                child: Text(
+                  widget.titleSi.l10n,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(18),
-              child: AspectRatio(
-                aspectRatio: aspect,
-                child: _ready && controller != null
-                    ? VideoPlayer(controller)
-                    : Container(
-                        color: Colors.black12,
-                        child: const Center(
-                          child: CircularProgressIndicator(color: AppColors.berry),
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            Visibility(
-              visible: _videoCompleted,
-              maintainSize: true,
-              maintainAnimation: true,
-              maintainState: true,
-              child: BlinkingButton(
-                child: Material(
-                  color: AppColors.achieved,
-                  borderRadius: BorderRadius.circular(24),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(24),
-                    onTap: _videoCompleted
-                        ? () => Navigator.of(context).maybePop()
-                        : null,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 12),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            Str.letsStart.l10n,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.w800,
-                            ),
+              const SizedBox(height: 12),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(18),
+                child: AspectRatio(
+                  aspectRatio: aspect,
+                  child: _ready && controller != null
+                      ? VideoPlayer(controller)
+                      : Container(
+                          color: Colors.black12,
+                          child: const Center(
+                            child: CircularProgressIndicator(
+                                color: AppColors.berry),
                           ),
-                        ],
+                        ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Visibility(
+                visible: _videoCompleted,
+                maintainSize: true,
+                maintainAnimation: true,
+                maintainState: true,
+                child: BlinkingButton(
+                  child: Material(
+                    color: AppColors.achieved,
+                    borderRadius: BorderRadius.circular(24),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(24),
+                      onTap: _videoCompleted
+                          ? () => Navigator.of(context).maybePop()
+                          : null,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 30, vertical: 12),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              Str.letsStart.l10n,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
-        ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
-
-

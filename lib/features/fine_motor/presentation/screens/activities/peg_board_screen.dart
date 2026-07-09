@@ -200,7 +200,7 @@ class _PegBoardScreenState extends State<PegBoardScreen>
       activity: widget.activity,
       backgroundAsset: Assets.meadow1,
       onHint: () => AudioService.instance.say(
-        'චූටි පැටියෝ, පාට ඇණය අල්ලලා ඒ පාටට ගැලපෙන සිදුරට දමමු.',
+        'චූටි පැටියෝ, පාට පෙග් එක අල්ලලා ඒ පාටට ගැලපෙන සිදුරට දමමු.',
       ),
       onIntroComplete: _startHintDemoAfterIntro,
       body: Stack(
