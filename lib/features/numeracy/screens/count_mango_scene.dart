@@ -226,7 +226,7 @@ class _CountMangoSceneState extends State<CountMangoScene>
                     MathHeaderBar(
                       title: _kHeaderTitle.current,
                       accentColor: _kThemeColor,
-                      isDisabled: voiceActive,
+                      isDisabled: voiceActive || _completed,
                     ),
                     const SizedBox(height: 8),
                     Flexible(
@@ -299,19 +299,29 @@ class _CountMangoSceneState extends State<CountMangoScene>
     final bool enabled = allClicked && _introVoiceEnded && !MathDub.isQuizSpeaking.value;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: mathGlassCard(
-        borderColor: enabled ? _kThemeColor : Colors.grey,
-        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            _buildOption(5, enabled),
-            const SizedBox(width: 24),
-            _buildOption(7, enabled),
-            const SizedBox(width: 24),
-            _buildOption(9, enabled),
-          ],
-        ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          mathGlassCard(
+            borderColor: enabled ? _kThemeColor : Colors.grey,
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                _buildOption(5, enabled),
+                const SizedBox(width: 24),
+                _buildOption(7, enabled),
+                const SizedBox(width: 24),
+                _buildOption(9, enabled),
+              ],
+            ),
+          ),
+          Positioned(
+            top: -36,
+            child: BlackTapHintArrow(visible: enabled),
+          ),
+        ],
       ),
     );
   }

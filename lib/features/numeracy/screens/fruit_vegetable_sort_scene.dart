@@ -311,7 +311,7 @@ Widget build(BuildContext context) {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 4),
-                      MathHeaderBar(isDisabled: voiceActive, 
+                      MathHeaderBar(isDisabled: voiceActive || _completed,
                         title: _kHeaderText.current,
                         accentColor: _kThemeColor,
                       ),

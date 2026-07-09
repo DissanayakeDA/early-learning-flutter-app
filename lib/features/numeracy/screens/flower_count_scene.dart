@@ -281,7 +281,7 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                     MathHeaderBar(
                       title: _kHeaderText.current,
                       accentColor: _kThemeColor,
-                      isDisabled: voiceActive,
+                      isDisabled: voiceActive || (_answered && _correct),
                     ),
                     const SizedBox(height: 8),
                     MascotGuide(
@@ -416,6 +416,10 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
                       ),
                     ))
                 .toList(),
+          ),
+          Positioned(
+            top: -36,
+            child: BlackTapHintArrow(visible: enabled),
           ),
         ],
       ),
