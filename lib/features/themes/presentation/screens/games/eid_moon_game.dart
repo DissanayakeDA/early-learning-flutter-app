@@ -267,6 +267,7 @@ class _EidMoonGameState extends State<EidMoonGame>
                   builder: (context, _) {
                     return Stack(
                       alignment: Alignment.center,
+                      clipBehavior: Clip.none,
                       children: [
                         // Glow backing
                         Container(
