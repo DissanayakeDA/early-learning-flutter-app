@@ -7,7 +7,7 @@ import '../widgets/game_sounds.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/next_arrow_button.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import 'pattern_fix_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';

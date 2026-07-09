@@ -6,6 +6,7 @@ import 'package:video_player/video_player.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/utils/english_tts.dart';
+import '../../../core/utils/tamil_tts.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../models/explorer_zone.dart';
@@ -77,16 +78,17 @@ class _ExplorerZoneDetailScreenState extends State<ExplorerZoneDetailScreen> {
   Future<void> _playZoneIntroAudio() async {
     final lang = AppLanguageScope.code;
     if (lang == 'ta') {
-      final paths = widget.zone.taIntroAudioPaths;
-      if (paths.isEmpty) return;
-      await _playAudioSequence(paths);
+      final text = widget.zone.title.ta;
+      if (text == null || text.isEmpty) return;
+      if (!mounted) return;
+      await TamilTts.speak(text);
       return;
     }
     if (lang == 'en') {
       final text = widget.zone.title.en;
       if (text == null || text.isEmpty) return;
       if (!mounted) return;
-      await EnglishTts.speak(text, rate: EnglishTts.slowRate);
+      await EnglishTts.speak(text);
       return;
     }
     if (lang != 'si') return;

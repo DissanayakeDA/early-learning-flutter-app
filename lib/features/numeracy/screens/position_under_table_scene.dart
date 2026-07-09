@@ -8,7 +8,7 @@ import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import 'position_between_leaves_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';

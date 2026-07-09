@@ -1,11 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:audioplayers/audioplayers.dart';
-import 'package:flutter_tts/flutter_tts.dart';
 import 'package:video_player/video_player.dart';
 
 import '../../../core/localization/localized_text.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../core/utils/english_tts.dart';
+import '../../../core/utils/tamil_tts.dart';
 
 String _toAssetSource(String path) {
   if (path.startsWith('assets/')) return path.substring(7);
@@ -36,7 +37,6 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
   VideoPlayerController? _videoController;
   final AudioPlayer _audioPlayer = AudioPlayer();
   final AudioPlayer _sfxPlayer = AudioPlayer();
-  final FlutterTts _tts = FlutterTts();
   late AnimationController _pulseController;
   late AnimationController _demoController;
   late Animation<double> _demoProgress;
@@ -78,23 +78,7 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
       }
     });
     _audioPlayer.setVolume(1.0);
-    _initTts();
     _initVideo();
-  }
-
-  Future<void> _initTts() async {
-    final lang = AppLanguageScope.code;
-    final ttsLang = switch (lang) {
-      'ta' => 'ta-IN',
-      'en' => 'en-US',
-      _ => 'si-LK',
-    };
-    try {
-      final available = await _tts.isLanguageAvailable(ttsLang);
-      await _tts.setLanguage(available ? ttsLang : lang);
-    } catch (_) {}
-    await _tts.setSpeechRate(lang == 'si' ? 0.42 : 0.35);
-    await _tts.setPitch(1.0);
   }
 
   Future<void> _initVideo() async {
@@ -111,31 +95,35 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     await _playIntroAudio();
   }
 
+  // These deliberately do NOT fall back to the (Sinhala) generic path when
+  // in Tamil/English mode — some animals (e.g. "Bee") have no dedicated
+  // ta/en recordings at all, and playing the Sinhala clip under a Tamil/
+  // English label would be worse than TTS. Callers speak [text] via TTS
+  // instead when this returns null in a non-Sinhala language.
   String? _resolveIntroPath() {
-    if (_isEnglish) return widget.data['introAudioPathEn'] as String? ?? widget.data['introAudioPath'] as String?;
-    if (_isTamil) return widget.data['introAudioPathTa'] as String? ?? widget.data['introAudioPath'] as String?;
+    if (_isEnglish) return widget.data['introAudioPathEn'] as String?;
+    if (_isTamil) return widget.data['introAudioPathTa'] as String?;
     return widget.data['introAudioPath'] as String?;
   }
 
   String? _resolveHotspotAudio(Map<String, dynamic> hotspot) {
-    if (_isEnglish) return hotspot['audioPathEn'] as String? ?? hotspot['audioPath'] as String?;
-    if (_isTamil) return hotspot['audioPathTa'] as String? ?? hotspot['audioPath'] as String?;
+    if (_isEnglish) return hotspot['audioPathEn'] as String?;
+    if (_isTamil) return hotspot['audioPathTa'] as String?;
     return hotspot['audioPath'] as String?;
   }
 
   String? _resolveCompletionPath() {
-    if (_isEnglish) return widget.data['completionAudioPathEn'] as String? ?? widget.data['completionAudioPath'] as String?;
-    if (_isTamil) return widget.data['completionAudioPathTa'] as String? ?? widget.data['completionAudioPath'] as String?;
+    if (_isEnglish) return widget.data['completionAudioPathEn'] as String?;
+    if (_isTamil) return widget.data['completionAudioPathTa'] as String?;
     return widget.data['completionAudioPath'] as String?;
   }
 
   Future<void> _speakTts(String text) async {
-    final completer = Completer<void>();
-    _tts.setCompletionHandler(() {
-      if (!completer.isCompleted) completer.complete();
-    });
-    await _tts.speak(text);
-    await completer.future;
+    if (_isTamil) {
+      await TamilTts.speakAndWait(text);
+    } else if (_isEnglish) {
+      await EnglishTts.speakAndWait(text);
+    }
   }
 
   Future<void> _playIntroAudio() async {
@@ -237,15 +225,23 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
 
     try {
       final singlePath = _resolveHotspotAudio(hotspot);
-      final audioPaths = hotspot['audioPaths'] as List?;
-
       if (singlePath != null) {
         await _playAudioFile(singlePath, trimEndMs: trimEndMs);
-      } else if (audioPaths != null && audioPaths.isNotEmpty) {
-        for (final path in audioPaths) {
-          if (!mounted) return;
-          await _playAudioFile(path as String);
+      } else if (!_isTamil && !_isEnglish) {
+        // Sinhala-only multi-clip warnings (e.g. the bee's stinger) — never
+        // play these under a Tamil/English label, TTS below handles that.
+        final audioPaths = hotspot['audioPaths'] as List?;
+        if (audioPaths != null && audioPaths.isNotEmpty) {
+          for (final path in audioPaths) {
+            if (!mounted) return;
+            await _playAudioFile(path as String);
+          }
         }
+      } else {
+        final label = hotspot['label'];
+        final text =
+            label is LocalizedText ? label.current : label?.toString();
+        if (text != null && text.isNotEmpty) await _speakTts(text);
       }
     } catch (_) {}
 
@@ -255,10 +251,16 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     if (_tappedHotspots.length == _hotspots.length) {
       _playSfx('audio/correct.mp3');
       final completionAudio = _resolveCompletionPath();
-      if (completionAudio != null) {
+      if (completionAudio != null || _isTamil || _isEnglish) {
         setState(() => _playingAudio = true);
         try {
-          await _playAudioFile(completionAudio);
+          if (completionAudio != null) {
+            await _playAudioFile(completionAudio);
+          } else {
+            await _speakTts(_isTamil
+                ? 'அருமை! நீ எல்லாம் கண்டுபிடித்தாய்!'
+                : 'Great! You found them all!');
+          }
         } catch (_) {}
         if (!mounted) return;
         setState(() => _playingAudio = false);
@@ -273,7 +275,8 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
     _videoController?.dispose();
     _audioPlayer.dispose();
     _sfxPlayer.dispose();
-    _tts.stop();
+    TamilTts.stop();
+    EnglishTts.stop();
     _pulseController.dispose();
     _demoController.dispose();
     super.dispose();
@@ -412,44 +415,6 @@ class AnimalExplorationActivityState extends State<AnimalExplorationActivity>
                 ),
               ),
             ),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 6,
-            runSpacing: 4,
-            children: _hotspots.map((h) {
-              final tapped = _tappedHotspots.contains(h['id']);
-              final labelObj = h['label'];
-              final label = labelObj is LocalizedText
-                  ? labelObj.of(context)
-                  : labelObj.toString();
-              return Chip(
-                avatar: Icon(
-                  tapped ? Icons.check_circle : Icons.circle_outlined,
-                  color: tapped ? Colors.green : Colors.grey,
-                  size: 18,
-                ),
-                label: Text(
-                  label,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: tapped
-                        ? Colors.green.shade800
-                        : Colors.grey.shade700,
-                  ),
-                ),
-                backgroundColor:
-                    tapped ? Colors.green.shade50 : Colors.grey.shade100,
-                side: BorderSide(
-                  color:
-                      tapped ? Colors.green.shade300 : Colors.grey.shade300,
-                ),
-              );
-            }).toList(),
           ),
         ),
       ],
