@@ -4,6 +4,7 @@ import '../widgets/game_background.dart';
 
 import '../widgets/level_card.dart';
 import 'position_under_table_scene.dart';
+import '../../../core/assets/app_assets.dart';
 
 class PositionDirectionLevelListScreen extends StatelessWidget {
   const PositionDirectionLevelListScreen({super.key});
@@ -18,7 +19,9 @@ class PositionDirectionLevelListScreen extends StatelessWidget {
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
-            shadows: [Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))],
+            shadows: [
+              Shadow(color: Colors.black26, blurRadius: 4, offset: Offset(0, 2))
+            ],
           ),
         ),
         backgroundColor: Colors.transparent,
@@ -33,11 +36,11 @@ class PositionDirectionLevelListScreen extends StatelessWidget {
         fit: StackFit.expand,
         children: [
           // Background Image
-          Image.asset(
-            'assets/images/math-func/picnic-background.svg', // Or .jpg
+          Image(image: AppAssets.image(
+            'assets/images/math-func/picnic-background.svg'), // Or .jpg
             fit: BoxFit.cover,
             errorBuilder: (_, __, ___) => GameAsset(
-            'assets/images/math-func/list-background.svg',
+              'assets/images/math-func/list-background.svg',
               fit: BoxFit.cover,
             ),
           ),
@@ -72,7 +75,8 @@ class PositionDirectionLevelListScreen extends StatelessWidget {
                         onStart: () {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              settings: const RouteSettings(name: '/level_list'),
+                              settings:
+                                  const RouteSettings(name: '/level_list'),
                               builder: (_) => const PositionUnderTableScene(),
                             ),
                           );
@@ -80,12 +84,12 @@ class PositionDirectionLevelListScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  
+
                   SizedBox(
                     height: 100,
                     child: CustomPaint(painter: _CurvedPathPainter()),
                   ),
-                  
+
                   // Level 2: Between Leaves
                   Align(
                     alignment: Alignment.centerRight,
@@ -119,24 +123,27 @@ class _CurvedPathPainter extends CustomPainter {
       ..strokeWidth = 10
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-      
+
     final path = Path();
     path.moveTo(size.width * 0.2, 0);
     path.cubicTo(
-      size.width * 0.2, size.height * 0.5,
-      size.width * 0.8, size.height * 0.5,
-      size.width * 0.8, size.height,
+      size.width * 0.2,
+      size.height * 0.5,
+      size.width * 0.8,
+      size.height * 0.5,
+      size.width * 0.8,
+      size.height,
     );
-    
+
     // Draw dashed path
     final dashPaint = Paint()
       ..color = Colors.cyanAccent
       ..strokeWidth = 6
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-      
+
     canvas.drawPath(path, paint);
-    
+
     const dashWidth = 10.0;
     const dashSpace = 15.0;
     double distance = 0.0;

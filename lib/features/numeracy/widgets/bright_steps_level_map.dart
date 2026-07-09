@@ -1,13 +1,18 @@
 import 'dart:math' as math;
 import 'dart:ui';
 import 'package:flutter/material.dart';
+import 'package:lottie/lottie.dart';
 import 'game_background.dart';
+import 'math_header_bar.dart';
+import 'math_loading_screen.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// One node on a [BrightStepsLevelMap] road.
 class BrightStepsNodeData {
   final int id;
   final String title;
   final String emoji;
+  final String? imageAsset;
   final Color color;
   final bool completed;
   final bool unlocked;
@@ -16,6 +21,7 @@ class BrightStepsNodeData {
     required this.id,
     required this.title,
     required this.emoji,
+    this.imageAsset,
     required this.color,
     required this.completed,
     required this.unlocked,
@@ -47,7 +53,7 @@ class BrightStepsLevelMap extends StatefulWidget {
 
   /// Points shown in the top-right corner badge.
   final int? points;
-  
+
   /// Optional background image asset.
   final String? backgroundImageAsset;
 
@@ -61,18 +67,61 @@ class BrightStepsLevelMap extends StatefulWidget {
 }
 
 class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
-  static const double _nodeR = 46.0;
-  static const double _levelHeight = 220.0;
+  static const double _nodeR = 62.0;
+  static const double _levelHeight = 240.0;
 
   bool _busy = false;
+  bool _showLoading = true;
 
-  double _canvasHeight() => widget.levels.length * _levelHeight + 300.0;
+  @override
+  void initState() {
+    super.initState();
+    // Briefly cover the map with the cute loading screen while the
+    // background image/SVG and layout settle, so the blue Scaffold
+    // background never shows through on its own.
+    Future.delayed(const Duration(milliseconds: 700), () {
+      if (mounted) setState(() => _showLoading = false);
+    });
+  }
+
+  int get _firstRowNodes => widget.levels.length % 2 == 1 ? 1 : 2;
+
+  double _canvasHeight() {
+    final remaining = math.max(0, widget.levels.length - _firstRowNodes);
+    final rows = widget.levels.isEmpty ? 0 : 1 + (remaining + 1) ~/ 2;
+    return rows * _levelHeight + 300.0;
+  }
 
   Offset _pos(int i, double width, double height) {
     final n = widget.levels.length;
-    final dx = width / 2 + math.sin(i * 1.3) * (width * 0.32);
-    final dy = height - 160 - (i * _levelHeight);
-    return Offset(dx, n == 0 ? height / 2 : dy);
+    if (n == 0) return Offset(width / 2, height / 2);
+
+    final leftX = width * 0.24;
+    final rightX = width * 0.76;
+
+    final row = (i < _firstRowNodes) ? 0 : 1 + (i - _firstRowNodes) ~/ 2;
+    final isRowLeftToRight = (row % 2 == 0);
+    final nodesInRow = (row == 0) ? _firstRowNodes : 2;
+    final indexInRow = (row == 0) ? i : (i - _firstRowNodes) % 2;
+
+    bool isLeft;
+    if (isRowLeftToRight) {
+      if (nodesInRow == 1) {
+        isLeft = false;
+      } else {
+        isLeft = (indexInRow == 0);
+      }
+    } else {
+      if (nodesInRow == 1) {
+        isLeft = true;
+      } else {
+        isLeft = (indexInRow == 1);
+      }
+    }
+
+    final dx = isLeft ? leftX : rightX;
+    final dy = height - 160 - (row * _levelHeight);
+    return Offset(dx, dy);
   }
 
   Future<void> _handleTap(int i) async {
@@ -82,27 +131,10 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
 
     setState(() => _busy = true);
     try {
-      final completed = await widget.onLevelTap(i);
-      if (!mounted) return;
-      if (completed && !lv.completed) _showCompletionSnack(lv);
+      await widget.onLevelTap(i);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
-  }
-
-  void _showCompletionSnack(BrightStepsNodeData lv) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '${lv.emoji}  ${lv.title} සම්පූර්ණයි!  ⭐',
-          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
-        ),
-        backgroundColor: lv.color,
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        duration: const Duration(seconds: 2),
-      ),
-    );
   }
 
   @override
@@ -131,8 +163,7 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
                     child: Stack(
                       clipBehavior: Clip.none,
                       children: [
-                        _buildRoad(width, height, positions),
-                        ..._buildDecorations(height),
+                        _buildRoad(width, height, positions, widget.levels),
                         ..._buildNodes(positions),
                       ],
                     ),
@@ -143,38 +174,40 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
           ),
           _buildHeader(),
           _buildChildBadge(),
-          _buildPointsBadge(),
+          AnimatedOpacity(
+            duration: const Duration(milliseconds: 350),
+            opacity: _showLoading ? 1.0 : 0.0,
+            curve: Curves.easeOut,
+            child: IgnorePointer(
+              ignoring: !_showLoading,
+              child: MathLoadingScreen(),
+            ),
+          ),
         ],
       ),
     );
   }
 
   Widget _buildBackground() => Positioned.fill(
-        child: widget.backgroundImageAsset != null 
-            ? GameAsset(
-                widget.backgroundImageAsset!,
-                fit: BoxFit.cover,
-              )
-            : Container(
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF5BA3D9),
-                      Color(0xFFA8D8EA),
-                      Color(0xFFD4EDDA),
-                      Color(0xFF7CB342),
-                    ],
-                    stops: [0.0, 0.32, 0.58, 1.0],
-                  ),
-                ),
-              ),
+        child: Image(image: AppAssets.image(
+          'assets/images/icons/home_page/background.jpeg'),
+          fit: BoxFit.cover,
+          width: double.infinity,
+          height: double.infinity,
+        ),
       );
 
-  Widget _buildRoad(double width, double height, List<Offset> positions) => CustomPaint(
+  Widget _buildRoad(double width, double height, List<Offset> positions,
+          List<BrightStepsNodeData> levels) =>
+      CustomPaint(
         size: Size(width, height),
-        painter: _RoadPainter(points: positions),
+        painter: _RoadPainter(
+          points: positions,
+          completedSegments: [
+            for (int i = 0; i < levels.length - 1; i++)
+              levels[i].completed,
+          ],
+        ),
       );
 
   List<Widget> _buildDecorations(double h) {
@@ -190,25 +223,63 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
       Positioned(bottom: h * 0.18, right: 7, child: const _TreeWidget()),
       Positioned(bottom: h * 0.36, left: 12, child: const _TreeWidget()),
       Positioned(bottom: h * 0.54, right: 10, child: const _TreeWidget()),
-      Positioned(top: h * 0.24, left: 24, child: const Text('🦋', style: TextStyle(fontSize: 26))),
-      Positioned(top: h * 0.46, right: 32, child: const Text('🦋', style: TextStyle(fontSize: 22))),
-      Positioned(top: h * 0.64, left: 28, child: const Text('🌸', style: TextStyle(fontSize: 24))),
-      Positioned(top: h * 0.84, right: 44, child: const Text('🌻', style: TextStyle(fontSize: 28))),
-      Positioned(top: h * 0.94, left: 18, child: const Text('🐝', style: TextStyle(fontSize: 22))),
+      Positioned(
+          top: h * 0.24,
+          left: 24,
+          child: const Text('🦋', style: TextStyle(fontSize: 26))),
+      Positioned(
+          top: h * 0.46,
+          right: 32,
+          child: const Text('🦋', style: TextStyle(fontSize: 22))),
+      Positioned(
+          top: h * 0.64,
+          left: 28,
+          child: const Text('🌸', style: TextStyle(fontSize: 24))),
+      Positioned(
+          top: h * 0.84,
+          right: 44,
+          child: const Text('🌻', style: TextStyle(fontSize: 28))),
+      Positioned(
+          top: h * 0.94,
+          left: 18,
+          child: const Text('🐝', style: TextStyle(fontSize: 22))),
     ];
   }
 
   List<Widget> _buildNodes(List<Offset> positions) {
     return List.generate(widget.levels.length, (i) {
       final p = positions[i];
+      final isLast = i == widget.levels.length - 1;
+
+      Widget nodeWidget = _LevelNodeWidget(
+        level: widget.levels[i],
+        radius: _nodeR,
+        onTap: () => _handleTap(i),
+      );
+
+      if (isLast) {
+        nodeWidget = Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            nodeWidget,
+            Positioned(
+              top: -65,
+              right: -35,
+              child: AppAssets.lottie(
+                'assets/images/math-func/basic/Flag Floating in Sky.json',
+                width: 100,
+                height: 100,
+              ),
+            ),
+          ],
+        );
+      }
+
       return Positioned(
         left: p.dx - _nodeR,
         top: p.dy - _nodeR,
-        child: _LevelNodeWidget(
-          level: widget.levels[i],
-          radius: _nodeR,
-          onTap: () => _handleTap(i),
-        ),
+        child: nodeWidget,
       );
     });
   }
@@ -227,83 +298,38 @@ class _BrightStepsLevelMapState extends State<BrightStepsLevelMap> {
     );
   }
 
-  Widget _buildPointsBadge() {
-    final points = widget.points;
-    if (points == null) return const SizedBox.shrink();
+  Widget _buildHeader() {
+    final allCompleted = widget.levels.isNotEmpty && widget.levels.every((l) => l.completed);
     return Positioned(
-      bottom: 24,
-      right: 14,
-      child: _CornerBadge(
-        icon: Icons.star_rounded,
-        iconColor: const Color(0xFFFFD700),
-        label: '$points',
+      top: MediaQuery.of(context).padding.top + 6,
+      left: 0,
+      right: 0,
+      child: Container(
+        decoration: BoxDecoration(
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.06),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: MathHeaderBar(
+          title: widget.title,
+          points: widget.points,
+          blinkBack: allCompleted,
+        ),
       ),
     );
   }
-
-  Widget _buildHeader() => Positioned(
-        top: MediaQuery.of(context).padding.top + 14,
-        left: 20,
-        right: 20,
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 10.0, sigmaY: 10.0),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.65),
-                borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.5), width: 1.5),
-                boxShadow: [
-                  BoxShadow(color: Colors.black.withValues(alpha: 0.1), blurRadius: 10, offset: const Offset(0, 4)),
-                ],
-              ),
-              child: Row(
-                children: [
-                  Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: () => Navigator.of(context).pop(),
-                      child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.8),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF37474F)),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      widget.title,
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.w900,
-                        color: Color(0xFFE53935),
-                        letterSpacing: 1.0,
-                        shadows: [
-                          Shadow(color: Colors.white, blurRadius: 4),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      );
 }
 
 // ─── Road painter ────────────────────────────────────────────────────────────
 
 class _RoadPainter extends CustomPainter {
   final List<Offset> points;
-  const _RoadPainter({required this.points});
+  final List<bool> completedSegments;
+  const _RoadPainter({required this.points, this.completedSegments = const []});
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -341,6 +367,30 @@ class _RoadPainter extends CustomPainter {
         ..strokeJoin = StrokeJoin.round,
     );
 
+    // Draw green fill on completed segments
+    if (completedSegments.isNotEmpty && points.length >= 2) {
+      final metric = path.computeMetrics().first;
+      final totalLen = metric.length;
+      final segCount = points.length - 1;
+
+      for (int i = 0; i < completedSegments.length && i < segCount; i++) {
+        if (!completedSegments[i]) continue;
+        final start = (i / segCount) * totalLen;
+        final end = ((i + 1) / segCount) * totalLen;
+        final segPath = metric.extractPath(start, end);
+
+        canvas.drawPath(
+          segPath,
+          Paint()
+            ..color = const Color(0xFF66BB6A)
+            ..strokeWidth = 30
+            ..style = PaintingStyle.stroke
+            ..strokeCap = StrokeCap.round
+            ..strokeJoin = StrokeJoin.round,
+        );
+      }
+    }
+
     final metric = path.computeMetrics().first;
     double dist = 0;
     const dashLen = 18.0, gapLen = 15.0;
@@ -377,7 +427,8 @@ class _RoadPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RoadPainter old) => old.points != points;
+  bool shouldRepaint(_RoadPainter old) =>
+      old.points != points || old.completedSegments != completedSegments;
 }
 
 // ─── Level node ──────────────────────────────────────────────────────────────
@@ -438,7 +489,7 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
     final lv = widget.level;
     final d = widget.radius * 2;
     final locked = !lv.unlocked;
-    final nodeColor = locked ? const Color(0xFFB0BEC5) : lv.color;
+    final nodeColor = locked ? const Color(0xFFBDBDBD) : lv.color;
 
     return ScaleTransition(
       scale: _scaleAnim,
@@ -447,7 +498,7 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
         onTap: widget.onTap,
         child: SizedBox(
           width: d,
-          height: d + 44,
+          height: d,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
@@ -459,7 +510,8 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                   shape: BoxShape.circle,
                   color: nodeColor,
                   border: Border.all(
-                    color: lv.completed ? const Color(0xFFFFD700) : Colors.white,
+                    color:
+                        lv.completed ? const Color(0xFFFFD700) : Colors.white,
                     width: lv.completed ? 5.5 : 4.5,
                   ),
                   boxShadow: [
@@ -470,7 +522,9 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                     ),
                   ],
                 ),
-                child: Center(child: _nodeContent(lv, locked)),
+                child: ClipOval(
+                  child: Center(child: _nodeContent(lv, locked)),
+                ),
               ),
               Positioned(
                 top: -9,
@@ -483,7 +537,10 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                     shape: BoxShape.circle,
                     border: Border.all(color: Colors.white, width: 2.5),
                     boxShadow: const [
-                      BoxShadow(color: Color(0x44000000), blurRadius: 5, offset: Offset(0, 2)),
+                      BoxShadow(
+                          color: Color(0x44000000),
+                          blurRadius: 5,
+                          offset: Offset(0, 2)),
                     ],
                   ),
                   child: Center(
@@ -498,32 +555,6 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
                   ),
                 ),
               ),
-              Positioned(
-                top: d + 6,
-                left: -20,
-                right: -20,
-                child: Center(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.88),
-                      borderRadius: BorderRadius.circular(10),
-                      boxShadow: const [
-                        BoxShadow(color: Color(0x22000000), blurRadius: 5),
-                      ],
-                    ),
-                    child: Text(
-                      lv.title,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF37474F),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         ),
@@ -533,39 +564,43 @@ class _LevelNodeWidgetState extends State<_LevelNodeWidget>
 
   Widget _nodeContent(BrightStepsNodeData lv, bool locked) {
     if (locked) {
-      return const Text('🔒', style: TextStyle(fontSize: 28));
+      return Padding(
+        padding: const EdgeInsets.all(14.0),
+        child: Image(image: AppAssets.image(
+          'assets/images/icons/activity/lock.png'),
+          fit: BoxFit.contain,
+        ),
+      );
     }
+
+    final Widget icon = lv.imageAsset != null
+        ? Padding(
+            padding: const EdgeInsets.all(10.0),
+            child: Image(image: AppAssets.image(lv.imageAsset!), fit: BoxFit.contain),
+          )
+        : Text(lv.emoji, style: const TextStyle(fontSize: 30));
+
     if (lv.completed) {
-      return Column(
-        mainAxisSize: MainAxisSize.min,
+      return Stack(
+        alignment: Alignment.center,
         children: [
-          Text(lv.emoji, style: const TextStyle(fontSize: 24)),
-          const Text('⭐', style: TextStyle(fontSize: 14)),
+          icon,
+          Positioned(
+            bottom: 4,
+            child: const Text('⭐', style: TextStyle(fontSize: 14)),
+          ),
         ],
       );
     }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Text(lv.emoji, style: const TextStyle(fontSize: 26)),
-        const Text(
-          'GO!',
-          style: TextStyle(
-            fontSize: 11,
-            fontWeight: FontWeight.w900,
-            color: Colors.white,
-            shadows: [Shadow(color: Color(0x55000000), blurRadius: 4)],
-          ),
-        ),
-      ],
-    );
+    return icon;
   }
 }
 
 // ─── Corner badge (child name / points) ─────────────────────────────────────
 
 class _CornerBadge extends StatelessWidget {
-  const _CornerBadge({required this.icon, required this.iconColor, required this.label});
+  const _CornerBadge(
+      {required this.icon, required this.iconColor, required this.label});
 
   final IconData icon;
   final Color iconColor;
@@ -579,7 +614,8 @@ class _CornerBadge extends StatelessWidget {
         color: Colors.white.withOpacity(0.92),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
-          BoxShadow(color: Color(0x30000000), blurRadius: 10, offset: Offset(0, 4)),
+          BoxShadow(
+              color: Color(0x30000000), blurRadius: 10, offset: Offset(0, 4)),
         ],
       ),
       child: Row(
@@ -619,7 +655,8 @@ class _CloudPainter extends CustomPainter {
   void paint(Canvas canvas, Size sz) {
     final p = Paint()..color = Colors.white.withOpacity(0.93);
     final w = sz.width, h = sz.height;
-    void circ(double x, double y, double r) => canvas.drawCircle(Offset(x, y), r, p);
+    void circ(double x, double y, double r) =>
+        canvas.drawCircle(Offset(x, y), r, p);
     circ(w * 0.50, h * 0.58, h * 0.40);
     circ(w * 0.22, h * 0.62, h * 0.32);
     circ(w * 0.72, h * 0.60, h * 0.30);
@@ -688,7 +725,10 @@ class _RainbowPainter extends CustomPainter {
     for (int i = 0; i < colors.length; i++) {
       final r = sz.height - i * (sz.height / colors.length) * 0.88;
       canvas.drawArc(
-        Rect.fromCenter(center: Offset(sz.width / 2, sz.height), width: r * 2, height: r * 2),
+        Rect.fromCenter(
+            center: Offset(sz.width / 2, sz.height),
+            width: r * 2,
+            height: r * 2),
         math.pi,
         math.pi,
         false,

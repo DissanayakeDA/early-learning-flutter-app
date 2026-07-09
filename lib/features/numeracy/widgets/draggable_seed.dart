@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'game_motion.dart';
+import '../../../core/assets/app_assets.dart';
 
 class DraggableSeed extends StatelessWidget {
   const DraggableSeed({
@@ -14,8 +15,8 @@ class DraggableSeed extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final seedImage = Image.asset(
-      'assets/images/math-func/seed.jpg',
+    final seedImage = Image(image: AppAssets.image(
+      'assets/images/math-func/seed.jpg'),
       width: 72,
       height: 72,
       fit: BoxFit.contain,
@@ -26,7 +27,13 @@ class DraggableSeed extends StatelessWidget {
       onDraggableCanceled: (_, __) => onDragFailed(),
       feedback: DragLiftFeedback(child: seedImage),
       childWhenDragging: Opacity(opacity: 0.28, child: seedImage),
-      child: HoverFloat(amplitude: 3, child: seedImage),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: HoverFloat(
+            amplitude: 6,
+            duration: const Duration(milliseconds: 1300),
+            child: seedImage),
+      ),
     );
   }
 }

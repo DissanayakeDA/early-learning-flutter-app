@@ -1,13 +1,18 @@
+import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'data/healthy_me_data.dart';
 import 'models/health_module.dart';
 import 'screens/module_detail_screen.dart';
-
+import '../../core/localization/tr.dart';
+import '../good_habits/screens/good_habits_library_screen.dart';
+import '../../core/assets/app_assets.dart';
 class HealthyMeQuestMapScreen extends StatefulWidget {
   const HealthyMeQuestMapScreen({super.key});
 
   @override
-  State<HealthyMeQuestMapScreen> createState() => _HealthyMeQuestMapScreenState();
+  State<HealthyMeQuestMapScreen> createState() =>
+      _HealthyMeQuestMapScreenState();
 }
 
 class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
@@ -19,16 +24,47 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
     _modules = healthyMeModules;
   }
 
-  void _onModuleTap(HealthModule module) {
-    if (module.isLocked) {
-      _showParentGate(module);
-    } else {
-      _navigateToModule(module);
-    }
+  bool _isModuleLocked(int index) {
+    if (index == 0) return false;
+    final previous = _modules[index - 1];
+    if (previous.activities.isEmpty) return false;
+    return previous.activities.any((a) => !a.isCompleted);
   }
 
-  void _navigateToModule(HealthModule module) {
-    Navigator.of(context).push(
+  bool _isActiveModule(int index) {
+    final module = _modules[index];
+    if (_isModuleLocked(index)) return false;
+    if (module.activities.isEmpty) return false;
+    return module.activities.any((a) => !a.isCompleted);
+  }
+
+  void _onModuleTap(int index) {
+    final module = _modules[index];
+    if (_isModuleLocked(index)) {
+      final msg = tr(
+        context,
+        'මෙය විවෘත කිරීමට කලින් කොටස සම්පූර්ණ කරන්න!',
+        ta: 'இதைத் திறக்க முந்தைய பகுதியை முடிக்கவும்!',
+        en: 'Finish the previous section first!',
+      );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(msg)),
+      );
+      return;
+    }
+    _navigateToModule(module);
+  }
+
+  void _navigateToModule(HealthModule module) async {
+    // Force landscape before showing the screen
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
+    if (!mounted) return;
+
+    await Navigator.of(context).push(
       MaterialPageRoute(
         builder: (context) => ModuleDetailScreen(
           module: module,
@@ -38,389 +74,620 @@ class _HealthyMeQuestMapScreenState extends State<HealthyMeQuestMapScreen> {
         ),
       ),
     );
+
+    // Restore portrait for this menu screen
+    await SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
   }
 
-  void _showParentGate(HealthModule module) {
-    // A simple math puzzle parents can solve but young kids can't.
-    const num1 = 12;
-    const num2 = 8;
-    const correctAnswer = num1 + num2;
-    final textController = TextEditingController();
-
-    showDialog(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-          title: const Text(
-            '🔒 මව්පියන් සඳහා පමණයි',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Text(
-                'මෙම කොටස විවෘත කිරීමට පහත ගණිත ගැටලුව විසඳන්න:',
-                style: TextStyle(fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 16),
-              const Text(
-                '$num1 + $num2 = ?',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF0D8B6F)),
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: textController,
-                keyboardType: TextInputType.number,
-                textAlign: TextAlign.center,
-                decoration: InputDecoration(
-                  hintText: 'පිළිතුර මෙතන ලියන්න',
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('අවලංගු කරන්න'),
-            ),
-            ElevatedButton(
-              onPressed: () {
-                final ans = int.tryParse(textController.text);
-                if (ans == correctAnswer) {
-                  Navigator.of(context).pop();
-                  // Unlock module
-                  setState(() {
-                    final index = _modules.indexWhere((m) => m.id == module.id);
-                    if (index != -1) {
-                      _modules[index] = HealthModule(
-                        id: module.id,
-                        title: module.title,
-                        sinhalaTitle: module.sinhalaTitle,
-                        icon: module.icon,
-                        description: module.description,
-                        activities: module.activities,
-                        isLocked: false,
-                      );
-                    }
-                  });
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('ශරීර ආරක්ෂාව කොටස සාර්ථකව විවෘත විය!')),
-                  );
-                  _navigateToModule(_modules.firstWhere((m) => m.id == module.id));
-                } else {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('වැරදි පිළිතුරකි! නැවත උත්සාහ කරන්න.')),
-                  );
-                }
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF0D8B6F),
-                foregroundColor: Colors.white,
-              ),
-              child: const Text('තහවුරු කරන්න'),
-            ),
-          ],
-        );
+  String _getModuleTitle(BuildContext context, HealthModule module) {
+    final langCode = Localizations.localeOf(context).languageCode;
+    final Map<String, Map<String, String>> localizations = {
+      'handwashing_hero': {
+        'si': 'අත් සේදීම',
+        'ta': 'கை கழுவுதல்',
+        'en': 'Handwashing Hero',
       },
-    );
+      'bright_smile': {
+        'si': 'දත් මදින්න',
+        'ta': 'பல் துலக்குதல்',
+        'en': 'Bright Smile',
+      },
+      'healthy_plate': {
+        'si': 'සෞඛ්‍ය ආහාර',
+        'ta': 'ஆரோக்கிய உணவு',
+        'en': 'Healthy Plate',
+      },
+      'good_manners': {
+        'si': 'හොඳ හැසිරීම්',
+        'ta': 'நற்பண்புகள்',
+        'en': 'Good Manners',
+      },
+      'safe_home': {
+        'si': 'ආරක්ෂිත ගෙදර',
+        'ta': 'பாதுகாப்பான இல்லம்',
+        'en': 'Safe Home',
+      },
+      'medicine_safety': {
+        'si': 'බෙහෙත් ආරක්ෂාව',
+        'ta': 'மருந்து பாதுகாப்பு',
+        'en': 'Medicine Safety',
+      },
+      'electricity_safety': {
+        'si': 'විදුලි ආරක්ෂාව',
+        'ta': 'மின்சார பாதுகாப்பு',
+        'en': 'Electricity Safety',
+      },
+      'trusted_adult': {
+        'si': 'විශ්වාසවන්තයින්',
+        'ta': 'நம்பகமான பெரியவர்கள்',
+        'en': 'Trusted Adult',
+      },
+      'body_safety': {
+        'si': 'ශරීර ආරක්ෂාව',
+        'ta': 'உடல் பாதுகாப்பு',
+        'en': 'Body Safety',
+      },
+      'mosquito_detective': {
+        'si': 'මදුරු මාරකයා',
+        'ta': 'கொசு ஒழிப்பு',
+        'en': 'Mosquito Detective',
+      },
+      'road_safety': {
+        'si': 'පාරේ ආරක්ෂාව',
+        'ta': 'சாலை பாதுகாப்பு',
+        'en': 'Road Safety',
+      },
+      'fire_safety': {
+        'si': 'ගින්නෙන් ආරක්ෂාව',
+        'ta': 'தீ பாதுகாப்பு',
+        'en': 'Fire Safety',
+      },
+      'active_body': {
+        'si': 'ක්‍රියාශීලී දිවිය',
+        'ta': 'சுறுசுறுப்பான உடல்',
+        'en': 'Active Body',
+      },
+      'good_sleep': {
+        'si': 'සුව නින්ද',
+        'ta': 'நல்ல தூக்கம்',
+        'en': 'Good Sleep',
+      },
+      'hydration_hero': {
+        'si': 'නීරෝගී පැන්',
+        'ta': 'ஆரோக்கியமான நீர் அருந்துதல்',
+        'en': 'Hydration Hero',
+      },
+      'animal_safety': {
+        'si': 'සත්ව ආරක්ෂාව',
+        'ta': 'விலங்கு பாதுகாப்பு',
+        'en': 'Animal Safety',
+      },
+      'eye_care': {
+        'si': 'නෙත් සුරකිමු',
+        'ta': 'கண் பாதுகாப்பு',
+        'en': 'Eye Care',
+      },
+      'nail_care': {
+        'si': 'පිරිසිදු නියපොතු',
+        'ta': 'நகப் பராமரிப்பு',
+        'en': 'Nail Care',
+      },
+      'ear_care': {
+        'si': 'කන් සුරකිමු',
+        'ta': 'காது பாதுகாப்பு',
+        'en': 'Ear Care',
+      },
+      'clean_surroundings': {
+        'si': 'පිරිසිදු වටපිටාව',
+        'ta': 'சுத்தமான சுற்றுப்புறம்',
+        'en': 'Clean Surroundings',
+      },
+      'sneeze_safe': {
+        'si': 'කිවිසුම් සහ කැස්ස',
+        'ta': 'தும்மல் மற்றும் இருமல் பாதுகாப்பு',
+        'en': 'Sneeze Safe',
+      },
+      'clean_belongings': {
+        'si': 'බඩුමුට්ටු පරිස්සම් කරමු',
+        'ta': 'பொருட்களைப் பாதுகாத்தல்',
+        'en': 'Clean Belongings',
+      },
+      'clean_room': {
+        'si': 'පිරිසිදු කාමරය',
+        'ta': 'சுத்தமான அறை',
+        'en': 'Clean Room',
+      },
+      'garbage_disposal': {
+        'si': 'කසළ බඳුනට දමමු',
+        'ta': 'குப்பைகளை அகற்றுதல்',
+        'en': 'Garbage Disposal',
+      },
+    };
+
+    final mapped = localizations[module.id];
+    if (mapped != null) {
+      return mapped[langCode] ?? mapped['si'] ?? module.sinhalaTitle;
+    }
+
+    if (langCode == 'en') return module.title;
+    return module.sinhalaTitle.isNotEmpty ? module.sinhalaTitle : module.title;
   }
+
 
   @override
   Widget build(BuildContext context) {
-    // Calculate overall progress
-    int totalActivities = 0;
-    int completedActivities = 0;
-    for (var m in _modules) {
-      totalActivities += m.activities.length;
-      completedActivities += m.activities.where((a) => a.isCompleted).length;
-    }
-    final overallProgress = totalActivities > 0 ? completedActivities / totalActivities : 0.0;
-
-    // Colorful child-friendly themes for each module
     final Map<String, _ModuleTheme> moduleThemes = {
-      'handwashing_hero': _ModuleTheme(bgColor: const Color(0xFFE3F2FD), accentColor: const Color(0xFF1E88E5)), // Blue/clean
-      'bright_smile': _ModuleTheme(bgColor: const Color(0xFFFFFDF0), accentColor: const Color(0xFFFFD54F)), // Softer yellow/shiny
-      'healthy_plate': _ModuleTheme(bgColor: const Color(0xFFE8F5E9), accentColor: const Color(0xFF43A047)), // Green/fresh
-      'good_manners': _ModuleTheme(bgColor: const Color(0xFFF3E5F5), accentColor: const Color(0xFF8E24AA)), // Purple/polite
-      'safe_home': _ModuleTheme(bgColor: const Color(0xFFFFF3E0), accentColor: const Color(0xFFFB8C00)), // Orange/warm
-      'medicine_safety': _ModuleTheme(bgColor: const Color(0xFFFFEBEE), accentColor: const Color(0xFFE53935)), // Red/safety
-      'electricity_safety': _ModuleTheme(bgColor: const Color(0xFFE0F7FA), accentColor: const Color(0xFF00ACC1)), // Cyan/electricity
-      'trusted_adult': _ModuleTheme(bgColor: const Color(0xFFE0F2F1), accentColor: const Color(0xFF00897B)), // Teal/trust
-      'body_safety': _ModuleTheme(bgColor: const Color(0xFFF3E5F5), accentColor: const Color(0xFF5E35B1)), // Indigo/body rights
-      'mosquito_detective': _ModuleTheme(bgColor: const Color(0xFFF1F8E9), accentColor: const Color(0xFF7CB342)), // Lime/detective
-      'road_safety': _ModuleTheme(bgColor: const Color(0xFFECEFF1), accentColor: const Color(0xFF607D8B)), // Slate grey/traffic
-      'fire_safety': _ModuleTheme(bgColor: const Color(0xFFFFF3E0), accentColor: const Color(0xFFE65100)), // Orange/fire warning
-      'active_body': _ModuleTheme(bgColor: const Color(0xFFF1F8E9), accentColor: const Color(0xFF558B2F)), // Green/run
-      'good_sleep': _ModuleTheme(bgColor: const Color(0xFFE8EAF6), accentColor: const Color(0xFF3F51B5)), // Deep indigo/sleep
-      'hydration_hero': _ModuleTheme(bgColor: const Color(0xFFE0F7FA), accentColor: const Color(0xFF00ACC1)), // Cyan/water
-      'animal_safety': _ModuleTheme(bgColor: const Color(0xFFEFEBE9), accentColor: const Color(0xFF6D4C41)), // Brown/animals
-      'eye_care': _ModuleTheme(bgColor: const Color(0xFFF9F0DA), accentColor: const Color(0xFFD48F1F)), // Gold/amber
-      'nail_care': _ModuleTheme(bgColor: const Color(0xFFFCE4EC), accentColor: const Color(0xFFD81B60)), // Pink/nails
-      'ear_care': _ModuleTheme(bgColor: const Color(0xFFFFFDF0), accentColor: const Color(0xFFFFD54F)), // Softer yellow/ears
-      'clean_surroundings': _ModuleTheme(bgColor: const Color(0xFFE8F5E9), accentColor: const Color(0xFF2E7D32)), // Green/cleanliness
+      'handwashing_hero': _ModuleTheme(
+          bgColor: const Color(0xFFE3F2FD),
+          accentColor: const Color(0xFF1E88E5)),
+      'bright_smile': _ModuleTheme(
+          bgColor: const Color(0xFFFFFDF0),
+          accentColor: const Color(0xFFFFD54F)),
+      'healthy_plate': _ModuleTheme(
+          bgColor: const Color(0xFFE8F5E9),
+          accentColor: const Color(0xFF43A047)),
+      'good_manners': _ModuleTheme(
+          bgColor: const Color(0xFFF3E5F5),
+          accentColor: const Color(0xFF8E24AA)),
+      'safe_home': _ModuleTheme(
+          bgColor: const Color(0xFFFFF3E0),
+          accentColor: const Color(0xFFFB8C00)),
+      'medicine_safety': _ModuleTheme(
+          bgColor: const Color(0xFFFFEBEE),
+          accentColor: const Color(0xFFE53935)),
+      'electricity_safety': _ModuleTheme(
+          bgColor: const Color(0xFFE0F7FA),
+          accentColor: const Color(0xFF00ACC1)),
+      'trusted_adult': _ModuleTheme(
+          bgColor: const Color(0xFFE0F2F1),
+          accentColor: const Color(0xFF00897B)),
+      'body_safety': _ModuleTheme(
+          bgColor: const Color(0xFFF3E5F5),
+          accentColor: const Color(0xFF5E35B1)),
+      'mosquito_detective': _ModuleTheme(
+          bgColor: const Color(0xFFF1F8E9),
+          accentColor: const Color(0xFF7CB342)),
+      'road_safety': _ModuleTheme(
+          bgColor: const Color(0xFFECEFF1),
+          accentColor: const Color(0xFF607D8B)),
+      'fire_safety': _ModuleTheme(
+          bgColor: const Color(0xFFFFF3E0),
+          accentColor: const Color(0xFFE65100)),
+      'active_body': _ModuleTheme(
+          bgColor: const Color(0xFFF1F8E9),
+          accentColor: const Color(0xFF558B2F)),
+      'good_sleep': _ModuleTheme(
+          bgColor: const Color(0xFFE8EAF6),
+          accentColor: const Color(0xFF3F51B5)),
+      'hydration_hero': _ModuleTheme(
+          bgColor: const Color(0xFFE0F7FA),
+          accentColor: const Color(0xFF00ACC1)),
+      'animal_safety': _ModuleTheme(
+          bgColor: const Color(0xFFEFEBE9),
+          accentColor: const Color(0xFF6D4C41)),
+      'eye_care': _ModuleTheme(
+          bgColor: const Color(0xFFF9F0DA),
+          accentColor: const Color(0xFFD48F1F)),
+      'nail_care': _ModuleTheme(
+          bgColor: const Color(0xFFFCE4EC),
+          accentColor: const Color(0xFFD81B60)),
+      'ear_care': _ModuleTheme(
+          bgColor: const Color(0xFFFFFDF0),
+          accentColor: const Color(0xFFFFD54F)),
+      'clean_surroundings': _ModuleTheme(
+          bgColor: const Color(0xFFE8F5E9),
+          accentColor: const Color(0xFF2E7D32)),
+      'sneeze_safe': _ModuleTheme(
+          bgColor: const Color(0xFFE0F7FA),
+          accentColor: const Color(0xFF00ACC1)),
+      'clean_belongings': _ModuleTheme(
+          bgColor: const Color(0xFFFFF3E0),
+          accentColor: const Color(0xFFFB8C00)),
+      'clean_room': _ModuleTheme(
+          bgColor: const Color(0xFFF3E5F5),
+          accentColor: const Color(0xFF8E24AA)),
+      'garbage_disposal': _ModuleTheme(
+          bgColor: const Color(0xFFFFEBEE),
+          accentColor: const Color(0xFFE53935)),
     };
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'සුවෙන් සිටිමු 🌟',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 22),
-        ),
-        backgroundColor: const Color(0xFF0D8B6F),
-        foregroundColor: Colors.white,
-        elevation: 0,
-      ),
-      backgroundColor: const Color(0xFFF7F4EA),
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-
-            // Progress Card Widget
-            final progressCard = Container(
-              padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: const Color(0xFFFFFDF3), // Softer warm cream background
-                borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: const Color(0xFFFFE082), width: 3.5), // Softer, lighter amber border
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFFFFE082).withValues(alpha: 0.2),
-                    blurRadius: 8,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('🐰', style: TextStyle(fontSize: 54)),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Text(
-                          'ආයුබෝවන් පැටියෝ! 🌟',
-                          style: TextStyle(
-                            fontSize: 19, 
-                            fontWeight: FontWeight.bold, 
-                            color: Color(0xFF795548), // Playful brown text
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        const Text(
-                          'අපි සෙල්ලම් කරමින් නීරෝගීව හා ආරක්ෂිතව ඉන්න හැටි ඉගෙන ගනිමුද?',
-                          style: TextStyle(
-                            fontSize: 13, 
-                            fontWeight: FontWeight.w600,
-                            color: Color(0xFF8D6E63), 
-                            height: 1.3,
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: LinearProgressIndicator(
-                            value: overallProgress,
-                            minHeight: 10,
-                            backgroundColor: Colors.white,
-                            valueColor: const AlwaysStoppedAnimation<Color>(Color(0xFF4CAF50)), // Bright green progress
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          'සම්පූර්ණ ප්‍රගතිය: $completedActivities/$totalActivities (${(overallProgress * 100).toInt()}%)',
-                          style: const TextStyle(
-                            fontSize: 12, 
-                            fontWeight: FontWeight.w900, 
-                            color: Color(0xFF2E7D32),
-                          ),
-                        ),
-                      ],
+      body: Stack(
+        children: [
+          // Background Gradient
+          Positioned.fill(
+            child: Image(image: AppAssets.image(
+              'assets/images/background/main_bg.jpg'),
+              fit: BoxFit.cover,
+            ),
+          ),
+          SafeArea(
+            child: Column(
+              children: [
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: CircleAvatar(
+                      backgroundColor: Colors.white.withValues(alpha: 0.5),
+                      child: const BackButton(),
                     ),
                   ),
-                ],
-              ),
-            );
-
-            // Grid View Builder
-            // Uses a fixed cell height (mainAxisExtent) instead of an aspect
-            // ratio. The card content has an (almost) fixed height, so deriving
-            // the cell height from the width/orientation caused the bottom
-            // overflow seen in portrait. A fixed extent keeps cards correct in
-            // both orientations.
-            Widget buildGridView(EdgeInsets padding, int crossAxisCount, double cellHeight) {
-              return GridView.builder(
-                padding: padding,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: crossAxisCount,
-                  crossAxisSpacing: 16,
-                  mainAxisSpacing: 16,
-                  mainAxisExtent: cellHeight,
                 ),
-                itemCount: _modules.length,
-                itemBuilder: (context, index) {
-                  final module = _modules[index];
-                  final theme = moduleThemes[module.id] ?? _ModuleTheme(bgColor: Colors.white, accentColor: const Color(0xFF0D8B6F));
+                const _GoodHabitsBanner(),
+                Expanded(
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                final isLandscape =
+                    MediaQuery.of(context).orientation == Orientation.landscape;
 
-                  return Card(
-                    color: theme.bgColor,
-                    elevation: 3,
-                    shadowColor: theme.accentColor.withValues(alpha: 0.3),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(28),
-                      side: BorderSide(
-                        color: theme.accentColor.withValues(alpha: 0.6), // Playful colored border
-                        width: 3.5, // Thick kids-app style border
-                      ),
+                // Grid View Builder (Responsive Dynamic columns count)
+                Widget buildGridView(
+                    EdgeInsets padding, int defaultCrossAxisCount, double cellHeight) {
+                  final width = MediaQuery.of(context).size.width;
+                  int crossAxisCount = defaultCrossAxisCount;
+                  if (width > 900) {
+                    crossAxisCount = isLandscape ? 4 : 3;
+                  } else if (width > 600) {
+                    crossAxisCount = isLandscape ? 3 : 2;
+                  }
+
+                  return GridView.builder(
+                    padding: padding,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: 16,
+                      mainAxisSpacing: 16,
+                      mainAxisExtent: cellHeight,
                     ),
-                    child: InkWell(
-                      onTap: () => _onModuleTap(module),
-                      borderRadius: BorderRadius.circular(28),
-                      child: Padding(
-                        padding: const EdgeInsets.all(12.0),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Stack(
-                              alignment: Alignment.center,
-                              children: [
-                                Text(
-                                  module.icon,
-                                  style: TextStyle(
-                                    fontSize: 48,
-                                    color: module.isLocked ? Colors.grey.withValues(alpha: 0.3) : null,
+                    itemCount: _modules.length,
+                    itemBuilder: (context, index) {
+                      final module = _modules[index];
+                      final locked = _isModuleLocked(index);
+                      final active = _isActiveModule(index);
+                      final theme = moduleThemes[module.id] ??
+                          _ModuleTheme(
+                              bgColor: Colors.white,
+                              accentColor: const Color(0xFF0D8B6F));
+
+                      final card = Card(
+                        color: theme.bgColor,
+                        elevation: 4,
+                        shadowColor: Colors.black.withValues(alpha: 0.18),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(28),
+                          side: const BorderSide(
+                            color: Colors.white,
+                            width: 4,
+                          ),
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(24),
+                          child: Stack(
+                            children: [
+                              InkWell(
+                                onTap: () => _onModuleTap(index),
+                                borderRadius: BorderRadius.circular(24),
+                                child: SizedBox.expand(
+                                  child: Image(image: AppAssets.image(
+                                    'assets/icons/healthy_me/${module.id}.png'),
+                                    fit: BoxFit.cover,
+                                    // Make it slightly transparent if locked
+                                    color: locked ? Colors.white.withValues(alpha: 0.3) : null,
+                                    colorBlendMode: locked ? BlendMode.modulate : null,
                                   ),
                                 ),
-                                if (module.isLocked)
-                                  const Positioned(
-                                    bottom: 0,
-                                    right: 0,
-                                    child: CircleAvatar(
-                                      radius: 15,
-                                      backgroundColor: Colors.red,
-                                      child: Icon(Icons.lock_rounded, size: 16, color: Colors.white),
+                              ),
+                              // 3D glass play badge (unlocked cards only)
+                              if (!locked)
+                                Positioned(
+                                  bottom: 10,
+                                  right: 10,
+                                  child: DecoratedBox(
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(alpha: 0.3),
+                                          blurRadius: 10,
+                                          offset: const Offset(0, 4),
+                                        ),
+                                      ],
+                                    ),
+                                    child: ClipOval(
+                                      child: BackdropFilter(
+                                        filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+                                        child: Container(
+                                          width: 34,
+                                          height: 34,
+                                          decoration: BoxDecoration(
+                                            shape: BoxShape.circle,
+                                            gradient: LinearGradient(
+                                              begin: Alignment.topLeft,
+                                              end: Alignment.bottomRight,
+                                              colors: [
+                                                Colors.white.withValues(alpha: 0.6),
+                                                Colors.white.withValues(alpha: 0.2),
+                                              ],
+                                            ),
+                                            border: Border.all(
+                                              color: Colors.white.withValues(alpha: 0.7),
+                                              width: 1.2,
+                                            ),
+                                          ),
+                                          child: Icon(
+                                            Icons.play_arrow_rounded,
+                                            color: theme.accentColor,
+                                            size: 22,
+                                          ),
+                                        ),
+                                      ),
                                     ),
                                   ),
-                              ],
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              module.sinhalaTitle,
-                              textAlign: TextAlign.center,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w900,
-                                color: theme.accentColor.darken(), // Slightly darker than accent
-                              ),
-                            ),
-                            const SizedBox(height: 8),
-                            if (!module.isLocked) ...[
-                              ClipRRect(
-                                borderRadius: BorderRadius.circular(5),
-                                child: LinearProgressIndicator(
-                                  value: module.progress,
-                                  minHeight: 8,
-                                  backgroundColor: Colors.white.withValues(alpha: 0.7),
-                                  valueColor: AlwaysStoppedAnimation<Color>(theme.accentColor),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${(module.progress * 100).toInt()}% සම්පූර්ණයි',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w900,
-                                  color: theme.accentColor.darken(0.15),
+                              // Frosted lock overlay
+                              if (locked)
+                                Positioned.fill(
+                                  child: GestureDetector(
+                                    onTap: () => _onModuleTap(index),
+                                    child: ClipRRect(
+                                      child: BackdropFilter(
+                                        filter: ImageFilter.blur(sigmaX: 3.5, sigmaY: 3.5),
+                                        child: Container(
+                                          color: Colors.black.withValues(alpha: 0.08),
+                                          alignment: Alignment.center,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(10),
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withValues(alpha: 0.9),
+                                              shape: BoxShape.circle,
+                                              boxShadow: [
+                                                BoxShadow(
+                                                  color: Colors.black.withValues(alpha: 0.15),
+                                                  blurRadius: 8,
+                                                )
+                                              ],
+                                            ),
+                                            child: const Icon(
+                                              Icons.lock_rounded,
+                                              color: Color(0xFFD32F2F),
+                                              size: 28,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            ] else
-                              const Text(
-                                'අගුළු හැරිය යුතුය',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: Colors.red,
-                                  fontWeight: FontWeight.w900,
-                                ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-                },
-              );
-            }
+                      );
 
-            if (isLandscape) {
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Left Column: Progress Card
-                  Container(
-                    width: 340,
-                    padding: const EdgeInsets.all(16),
-                    alignment: Alignment.center,
-                    child: SingleChildScrollView(
-                      child: progressCard,
-                    ),
-                  ),
-                  // Right Column: Grid
-                  Expanded(
-                    child: buildGridView(
-                      const EdgeInsets.only(right: 16, top: 16, bottom: 16),
-                      3,
-                      200,
-                    ),
-                  ),
-                ],
-              );
-            } else {
-              return Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.all(16),
-                    child: progressCard,
-                  ),
-                  Expanded(
-                    child: buildGridView(
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                      2,
-                      200,
-                    ),
-                  ),
-                ],
-              );
-            }
-          },
-        ),
+                      return active ? _PulsingHighlight(child: card) : card;
+                    },
+                  );
+                }
+
+                if (isLandscape) {
+                  return buildGridView(
+                    const EdgeInsets.all(16),
+                    3,
+                    200,
+                  );
+                } else {
+                  return buildGridView(
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    2,
+                    200,
+                  );
+                }
+              },
+            ),
+          ),
+        ],
+      ),
+    ),
+        ],
       ),
     );
   }
 }
 
-// Playful helpers to customize themes
 class _ModuleTheme {
   final Color bgColor;
   final Color accentColor;
   _ModuleTheme({required this.bgColor, required this.accentColor});
 }
 
-extension _ColorDarken on Color {
-  Color darken([double amount = 0.2]) {
-    assert(amount >= 0 && amount <= 1);
-    final hsv = HSVColor.fromColor(this);
-    final darkenedValue = (hsv.value - amount).clamp(0.0, 1.0);
-    return hsv.withValue(darkenedValue).toColor();
+class _PulsingHighlight extends StatefulWidget {
+  const _PulsingHighlight({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_PulsingHighlight> createState() => _PulsingHighlightState();
+}
+
+class _PulsingHighlightState extends State<_PulsingHighlight>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _scale;
+  late final Animation<double> _glow;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 900),
+    )..repeat(reverse: true);
+    _scale = Tween<double>(begin: 1.0, end: 1.05).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+    _glow = Tween<double>(begin: 0.25, end: 0.6).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Transform.scale(
+          scale: _scale.value,
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withValues(alpha: _glow.value),
+                  blurRadius: 18,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+            child: child,
+          ),
+        );
+      },
+      child: widget.child,
+    );
   }
 }
 
+
+// ── BubblePainter ───────────────────────────────────────────────────────────
+class BubblePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = const Color(0xFFB2DFDB).withValues(alpha: 0.2)
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(Offset(size.width * 0.1, size.height * 0.3), 35, paint);
+    canvas.drawCircle(Offset(size.width * 0.9, size.height * 0.2), 50, paint);
+    canvas.drawCircle(Offset(size.width * 0.8, size.height * 0.65), 25, paint);
+    canvas.drawCircle(Offset(size.width * 0.25, size.height * 0.8), 45, paint);
+    canvas.drawCircle(Offset(size.width * 0.05, size.height * 0.6), 18, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// --- Good habits banner -----------------------------------------------------
+
+class _GoodHabitsBanner extends StatelessWidget {
+  const _GoodHabitsBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      child: GestureDetector(
+        onTap: () {
+          Navigator.of(context).push(
+            PageRouteBuilder(
+              pageBuilder: (_, __, ___) => const GoodHabitsLibraryScreen(),
+              transitionsBuilder: (_, anim, __, child) {
+                return FadeTransition(
+                  opacity: anim,
+                  child: ScaleTransition(
+                    scale: Tween<double>(begin: 0.92, end: 1.0).animate(
+                      CurvedAnimation(parent: anim, curve: Curves.easeOutCubic),
+                    ),
+                    child: child,
+                  ),
+                );
+              },
+              transitionDuration: const Duration(milliseconds: 380),
+            ),
+          );
+        },
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFFFCC80), Color(0xFFFF8F00)],
+            ),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: Colors.white, width: 3),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFFFF8F00).withValues(alpha: 0.35),
+                blurRadius: 12,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: 44,
+                height: 44,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Center(
+                  child: Text('🌟', style: TextStyle(fontSize: 24)),
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      tr(context, 'හොඳ පුරුදු වීඩියෝ', ta: 'நல்ல பழக்க வீடியோ', en: 'Good habits videos'),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 15,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      tr(context, 'කුඩා වීඩියෝ බලලා හොඳ පුරුදු ඉගෙන ගමු', ta: 'சிறிய வீடியோக்களைப் பார்த்து நல்ல பழக்கங்களைக் கற்றுக்கொள்வோம்', en: 'Watch short videos and learn good habits'),
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                width: 34,
+                height: 34,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.arrow_forward_rounded,
+                  color: Color(0xFFFF8F00),
+                  size: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

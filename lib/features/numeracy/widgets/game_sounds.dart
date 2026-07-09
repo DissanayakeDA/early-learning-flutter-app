@@ -1,4 +1,5 @@
 import 'package:audioplayers/audioplayers.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Plays short sound effects for the numeracy mini-games.
 ///
@@ -10,12 +11,13 @@ class GameSounds {
   GameSounds._();
 
   static final AudioPlayer _player = AudioPlayer()
-    ..setReleaseMode(ReleaseMode.stop);
+    ..setReleaseMode(ReleaseMode.stop)
+    ..setVolume(0.5);
 
   static Future<void> _play(String fileName) async {
     try {
       await _player.stop();
-      await _player.play(AssetSource('audio/$fileName'));
+      await _player.play(AppAssets.audioSource('audio/$fileName'));
     } catch (_) {
       // Sound asset missing or platform audio unavailable — ignore.
     }

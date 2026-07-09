@@ -1,0 +1,354 @@
+[
+  {
+    "original": "animals/bat.png",
+    "asset": "assets/images/animals/bat.png"
+  },
+  {
+    "original": "animals/bird.png",
+    "asset": "assets/images/animals/bird.png"
+  },
+  {
+    "original": "animals/bunny.png",
+    "asset": "assets/images/animals/bunny.png"
+  },
+  {
+    "original": "animals/butterfly.png",
+    "asset": "assets/images/animals/butterfly.png"
+  },
+  {
+    "original": "animals/cat.png",
+    "asset": "assets/images/animals/cat.png"
+  },
+  {
+    "original": "animals/cow.png",
+    "asset": "assets/images/animals/cow.png"
+  },
+  {
+    "original": "animals/dog.png",
+    "asset": "assets/images/animals/dog.png"
+  },
+  {
+    "original": "animals/duck.png",
+    "asset": "assets/images/animals/duck.png"
+  },
+  {
+    "original": "animals/elephant.png",
+    "asset": "assets/images/animals/elephant.png"
+  },
+  {
+    "original": "animals/fish.png",
+    "asset": "assets/images/animals/fish.png"
+  },
+  {
+    "original": "animals/frog.png",
+    "asset": "assets/images/animals/frog.png"
+  },
+  {
+    "original": "animals/giraffe.png",
+    "asset": "assets/images/animals/giraffe.png"
+  },
+  {
+    "original": "animals/hedgehog.png",
+    "asset": "assets/images/animals/hedgehog.png"
+  },
+  {
+    "original": "animals/lion.png",
+    "asset": "assets/images/animals/lion.png"
+  },
+  {
+    "original": "animals/monkey.png",
+    "asset": "assets/images/animals/monkey.png"
+  },
+  {
+    "original": "animals/panda.png",
+    "asset": "assets/images/animals/panda.png"
+  },
+  {
+    "original": "animals/parrot.png",
+    "asset": "assets/images/animals/parrot.png"
+  },
+  {
+    "original": "animals/squirrel.png",
+    "asset": "assets/images/animals/squirrel.png"
+  },
+  {
+    "original": "animals/tiger.png",
+    "asset": "assets/images/animals/tiger.png"
+  },
+  {
+    "original": "background/function_10_background.png",
+    "asset": "assets/images/background/function_10_background.png"
+  },
+  {
+    "original": "background/function_1_background.png",
+    "asset": "assets/images/background/function_1_background.png"
+  },
+  {
+    "original": "background/function_2_background.png",
+    "asset": "assets/images/background/function_2_background.png"
+  },
+  {
+    "original": "background/function_3_background.png",
+    "asset": "assets/images/background/function_3_background.png"
+  },
+  {
+    "original": "background/function_4_background.png",
+    "asset": "assets/images/background/function_4_background.png"
+  },
+  {
+    "original": "background/function_5_background.png",
+    "asset": "assets/images/background/function_5_background.png"
+  },
+  {
+    "original": "background/function_6_background.png",
+    "asset": "assets/images/background/function_6_background.png"
+  },
+  {
+    "original": "background/function_7_background.png",
+    "asset": "assets/images/background/function_7_background.png"
+  },
+  {
+    "original": "background/function_8_background.png",
+    "asset": "assets/images/background/function_8_background.png"
+  },
+  {
+    "original": "background/function_9_background.png",
+    "asset": "assets/images/background/function_9_background.png"
+  },
+  {
+    "original": "family/brother.png",
+    "asset": "assets/images/family/brother.png"
+  },
+  {
+    "original": "family/father.png",
+    "asset": "assets/images/family/father.png"
+  },
+  {
+    "original": "family/grandfather.png",
+    "asset": "assets/images/family/grandfather.png"
+  },
+  {
+    "original": "family/grandmother.png",
+    "asset": "assets/images/family/grandmother.png"
+  },
+  {
+    "original": "family/mother.png",
+    "asset": "assets/images/family/mother.png"
+  },
+  {
+    "original": "family/sister.png",
+    "asset": "assets/images/family/sister.png"
+  },
+  {
+    "original": "family/younger_brother.png",
+    "asset": "assets/images/family/younger_brother.png"
+  },
+  {
+    "original": "family/younger_sister.png",
+    "asset": "assets/images/family/younger_sister.png"
+  },
+  {
+    "original": "fruits/apple.png",
+    "asset": "assets/images/fruits/apple.png"
+  },
+  {
+    "original": "fruits/avocado.png",
+    "asset": "assets/images/fruits/avocado.png"
+  },
+  {
+    "original": "fruits/banana.png",
+    "asset": "assets/images/fruits/banana.png"
+  },
+  {
+    "original": "fruits/mango.png",
+    "asset": "assets/images/fruits/mango.png"
+  },
+  {
+    "original": "fruits/orange.png",
+    "asset": "assets/images/fruits/orange.png"
+  },
+  {
+    "original": "fruits/watermelon.png",
+    "asset": "assets/images/fruits/watermelon.png"
+  },
+  {
+    "original": "screens/book_exploration.png",
+    "asset": "assets/images/screens/book_exploration.png"
+  },
+  {
+    "original": "screens/listen_to_sounds.png",
+    "asset": "assets/images/screens/listen_to_sounds.png"
+  },
+  {
+    "original": "screens/my_name.png",
+    "asset": "assets/images/screens/my_name.png"
+  },
+  {
+    "original": "screens/picture_recognition_and_visual_discrimination.png",
+    "asset": "assets/images/screens/picture_recognition_and_visual_discrimination.png"
+  },
+  {
+    "original": "screens/picture_story_builder.png",
+    "asset": "assets/images/screens/picture_story_builder.png"
+  },
+  {
+    "original": "screens/rhythm_awareness.png",
+    "asset": "assets/images/screens/rhythm_awareness.png"
+  },
+  {
+    "original": "screens/same_or_different_sounds.png",
+    "asset": "assets/images/screens/same_or_different_sounds.png"
+  },
+  {
+    "original": "screens/sinhala_letter_search.png",
+    "asset": "assets/images/screens/sinhala_letter_search.png"
+  },
+  {
+    "original": "screens/sound_to_picture_matching.png",
+    "asset": "assets/images/screens/sound_to_picture_matching.png"
+  },
+  {
+    "original": "screens/word_picture_matching.png",
+    "asset": "assets/images/screens/word_picture_matching.png"
+  },
+  {
+    "original": "sinhala_letters/letter_a_yanna.png",
+    "asset": "assets/images/sinhala_letters/letter_a_yanna.png"
+  },
+  {
+    "original": "sinhala_letters/letter_ga_yanna.png",
+    "asset": "assets/images/sinhala_letters/letter_ga_yanna.png"
+  },
+  {
+    "original": "sinhala_letters/letter_ma_yanna.png",
+    "asset": "assets/images/sinhala_letters/letter_ma_yanna.png"
+  },
+  {
+    "original": "sinhala_letters/letter_ra_yanna.png",
+    "asset": "assets/images/sinhala_letters/letter_ra_yanna.png"
+  },
+  {
+    "original": "sinhala_letters/letter_ta_yanna.png",
+    "asset": "assets/images/sinhala_letters/letter_ta_yanna.png"
+  },
+  {
+    "original": "sound/alarm_sound.png",
+    "asset": "assets/images/sound/alarm_sound.png"
+  },
+  {
+    "original": "sound/bell_sound.png",
+    "asset": "assets/images/sound/bell_sound.png"
+  },
+  {
+    "original": "sound/bottle_tap_sound.png",
+    "asset": "assets/images/sound/bottle_tap_sound.png"
+  },
+  {
+    "original": "sound/box_tap_sound.png",
+    "asset": "assets/images/sound/box_tap_sound.png"
+  },
+  {
+    "original": "sound/clap_sound.png",
+    "asset": "assets/images/sound/clap_sound.png"
+  },
+  {
+    "original": "sound/knock_the_door_sound.png",
+    "asset": "assets/images/sound/knock_the_door_sound.png"
+  },
+  {
+    "original": "sound/page_turning_sound.png",
+    "asset": "assets/images/sound/page_turning_sound.png"
+  },
+  {
+    "original": "sound/rain_sound.png",
+    "asset": "assets/images/sound/rain_sound.png"
+  },
+  {
+    "original": "sound/sea_sound.png",
+    "asset": "assets/images/sound/sea_sound.png"
+  },
+  {
+    "original": "sound/table_tap_sound.png",
+    "asset": "assets/images/sound/table_tap_sound.png"
+  },
+  {
+    "original": "sound/temple_bell_sound.png",
+    "asset": "assets/images/sound/temple_bell_sound.png"
+  },
+  {
+    "original": "sound/thunder_sound.png",
+    "asset": "assets/images/sound/thunder_sound.png"
+  },
+  {
+    "original": "sound/wind_sound.png",
+    "asset": "assets/images/sound/wind_sound.png"
+  },
+  {
+    "original": "stories/story_01/story_01_01.png",
+    "asset": "assets/images/stories/story_01/story_01_01.png"
+  },
+  {
+    "original": "stories/story_01/story_01_02.png",
+    "asset": "assets/images/stories/story_01/story_01_02.png"
+  },
+  {
+    "original": "stories/story_01/story_01_03.png",
+    "asset": "assets/images/stories/story_01/story_01_03.png"
+  },
+  {
+    "original": "stories/story_02/story_02_01.png",
+    "asset": "assets/images/stories/story_02/story_02_01.png"
+  },
+  {
+    "original": "stories/story_02/story_02_02.png",
+    "asset": "assets/images/stories/story_02/story_02_02.png"
+  },
+  {
+    "original": "stories/story_02/story_02_03.png",
+    "asset": "assets/images/stories/story_02/story_02_03.png"
+  },
+  {
+    "original": "stories/story_03/story_03_01.png",
+    "asset": "assets/images/stories/story_03/story_03_01.png"
+  },
+  {
+    "original": "stories/story_03/story_03_02.png",
+    "asset": "assets/images/stories/story_03/story_03_02.png"
+  },
+  {
+    "original": "stories/story_03/story_03_03.png",
+    "asset": "assets/images/stories/story_03/story_03_03.png"
+  },
+  {
+    "original": "vehicles/airplane.png",
+    "asset": "assets/images/vehicles/airplane.png"
+  },
+  {
+    "original": "vehicles/boat.png",
+    "asset": "assets/images/vehicles/boat.png"
+  },
+  {
+    "original": "vehicles/bus.png",
+    "asset": "assets/images/vehicles/bus.png"
+  },
+  {
+    "original": "vehicles/car.png",
+    "asset": "assets/images/vehicles/car.png"
+  },
+  {
+    "original": "vehicles/dozer.png",
+    "asset": "assets/images/vehicles/dozer.png"
+  },
+  {
+    "original": "vehicles/motorcycle.png",
+    "asset": "assets/images/vehicles/motorcycle.png"
+  },
+  {
+    "original": "vehicles/three_wheeler.png",
+    "asset": "assets/images/vehicles/three_wheeler.png"
+  },
+  {
+    "original": "vehicles/train.png",
+    "asset": "assets/images/vehicles/train.png"
+  }
+]

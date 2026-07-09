@@ -1,17 +1,53 @@
 import 'dart:math';
 import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../widgets/answer_button.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
+import '../widgets/math_theme.dart';
 import '../widgets/tap_count_bubble.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/next_arrow_button.dart';
+import '../../../core/assets/app_assets.dart';
+
+/// This activity's theme color — drives the header pill, content card
+/// border and background tint so each activity reads as a distinct color.
+const Color _kThemeColor = Color(0xFFF5A623);
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?',
+  ta: 'பூக்களை எண்ணுவோம். எத்தனை பூக்கள் இருக்கின்றன?',
+  en: "Let's count the flowers. How many flowers are there?",
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! මල් තුනයි!',
+  ta: 'மிகவும் நன்று! மூன்று பூக்கள்!',
+  en: 'Very good! Three flowers!',
+);
+const _kTryAgainText = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. මල් ගණන් කරමු!',
+  ta: 'மீண்டும் முயற்சிப்போம். பூக்களை எண்ணுவோம்!',
+  en: "Let's try again. Let's count the flowers!",
+);
+const _kHeaderText = LocalizedText(
+  '🌸 මල් ගණන් කරමු',
+  ta: '🌸 பூக்களை எண்ணுவோம்',
+  en: '🌸 Count Flowers',
+);
+
+String _countingProgressText(int count) => LocalizedText(
+      'හරි! $count ක් ගණන් කළා. දිගටම කරමු!',
+      ta: 'சரி! $count ஐ எண்ணினோம். தொடர்வோம்!',
+      en: 'Right! Counted $count. Keep going!',
+    ).current;
 
 class FlowerCountScene extends StatefulWidget {
   const FlowerCountScene({super.key});
@@ -33,7 +69,6 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   late final List<AnimationController> _bounceControllers;
   late final List<Animation<double>> _bounceAnims;
   late final AnimationController _successController;
-  late final Animation<double> _successAnim;
   late final AnimationController _celebrationCtrl;
 
   late final ActivityAttempt _attempt;
@@ -41,13 +76,15 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
   bool _answered = false;
   bool _correct = false;
   bool _celebrating = false;
-  String _subtitle = 'මල් ගණන් කරමු. මල් කීයක් තියෙනවාද?';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _subtitle = _kInstructionText.current;
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
+
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
 
     _attempt = ActivityAttempt(
       activityId: 'NUM_COUNT_FLOWER_001',
@@ -77,35 +114,98 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
       duration: const Duration(milliseconds: 900),
     );
 
-    _successAnim = CurvedAnimation(
-      parent: _successController,
-      curve: Curves.elasticOut,
-    );
-
     _celebrationCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
+
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
+    _playIntroThenQuiz();
+  }
+
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _playIntroThenQuiz() {
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.flowerQuiz();
+    });
   }
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     for (final c in _bounceControllers) {
       c.dispose();
     }
     _successController.dispose();
     _celebrationCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
-  void _onNextPressed() {
-    if (_celebrating) return;
-    setState(() => _celebrating = true);
-    _celebrationCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+  void _autoShowCompletion() async {
+    if (mounted) {
+      setState(() {
+        _celebrating = true;
+      });
+      _celebrationCtrl.forward(from: 0);
+    }
+    Future.delayed(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _celebrating = false);
     });
+
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+
+  void _showCompletionPopup() {
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      for (var i = 0; i < _flowerCount; i++) {
+        _isAwake[i] = false;
+        _showSparkle[i] = false;
+        _countBubble[i] = null;
+      }
+      _tapCount = 0;
+      _answered = false;
+      _correct = false;
+      _celebrating = false;
+      _introVoiceEnded = false;
+      _voiceStarted = false;
+      _attempt.attempts = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _subtitle = _kInstructionText.current;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successController.reset();
+    for (final c in _bounceControllers) {
+      c.reset();
+    }
+    _playIntroThenQuiz();
   }
 
   void _tapFlower(int index) {
@@ -113,11 +213,13 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
     if (_isAwake[index]) return; // already counted
     _tapCount++;
     GameSounds.tap();
+    MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     setState(() {
       _isAwake[index] = true;
       _showSparkle[index] = true;
       _countBubble[index] = _tapCount;
-      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
+      _subtitle = _countingProgressText(_tapCount);
     });
     _bounceControllers[index].forward(from: 0);
     Future.delayed(const Duration(milliseconds: 700), () {
@@ -134,128 +236,188 @@ class _FlowerCountSceneState extends State<FlowerCountScene>
 
     if (answer == _correctAnswer) {
       GameSounds.correct();
+      MathDub.flowerEnd();
       setState(() {
         _answered = true;
         _correct = true;
-        _subtitle = 'හරිම හොඳයි! මල් තුනයි!';
+        _subtitle = _kSuccessText.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successController.forward(from: 0);
+      _autoShowCompletion();
     } else {
       GameSounds.wrong();
+      MathDub.tryAgain();
       setState(() {
-        _subtitle = 'තව වරක් උත්සාහ කරමු. මල් ගණන් කරමු!';
+        _subtitle = _kTryAgainText.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
     }
   }
 
+  int get nextUnclickedIndex {
+    for (int idx = 0; idx < _flowerCount; idx++) {
+      if (!_isAwake[idx]) return idx;
+    }
+    return -1;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/flower-garden.svg',
-            fit: BoxFit.cover,
-          ),
-          Container(color: Colors.black.withOpacity(0.18)),
-          SafeArea(
-            child: Column(
-              children: [
-                const SizedBox(height: 16),
-                MascotGuide(
-                  text: _subtitle,
-                  imageAsset: _mascotAsset,
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg1.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: IgnorePointer(
+                ignoring: voiceActive,
+                child: Column(
+                  children: [
+                    const SizedBox(height: 4),
+                    MathHeaderBar(
+                      title: _kHeaderText.current,
+                      accentColor: _kThemeColor,
+                      isDisabled: voiceActive,
+                    ),
+                    const SizedBox(height: 8),
+                    MascotGuide(
+                      text: _subtitle,
+                      imageAsset: _mascotAsset,
+                      maxWidth: 620,
+                    ),
+                    const Spacer(),
+                    _buildFlowerRow(),
+                    const Spacer(),
+                    if (!(_answered && _correct)) _buildAnswerButtons(),
+                    const SizedBox(height: 28),
+                  ],
                 ),
-                const Spacer(),
-                _buildFlowerRow(),
-                const Spacer(),
-                if (!(_answered && _correct)) _buildAnswerButtons(),
-                const SizedBox(height: 28),
-              ],
-            ),
-          ),
-          if (_celebrating) _buildSuccessOverlay(),
-          if (_answered && _correct)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _onNextPressed),
               ),
             ),
-        ],
+            if (_celebrating) _buildSuccessOverlay(),
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildFlowerRow() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(_flowerCount, (i) {
-        return GestureDetector(
-          onTap: () => _tapFlower(i),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: AnimatedBuilder(
-              animation: _bounceAnims[i],
-              builder: (context, child) => Transform.scale(
-                scale: _bounceAnims[i].value,
-                child: child,
-              ),
-              child: Stack(
-                alignment: Alignment.topCenter,
-                clipBehavior: Clip.none,
-                children: [
-                  HoverFloat(
-                    delay: Duration(milliseconds: i * 220),
-                    amplitude: _isAwake[i] ? 0 : 5,
-                    child: AnimatedSwitcher(
-                      duration: const Duration(milliseconds: 200),
-                      child: Image.asset(
-                        _isAwake[i]
-                            ? 'assets/images/math-func/flower-awake.jpg'
-                            : 'assets/images/math-func/flower-sleep.png',
-                        key: ValueKey(_isAwake[i]),
-                        width: 96,
-                        height: 96,
-                        fit: BoxFit.contain,
-                      ),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 12),
+        onReplayVoice: () => MathDub.flowerQuiz(),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: List.generate(_flowerCount, (i) {
+            return Flexible(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child: GestureDetector(
+                  onTap: () => _tapFlower(i),
+                  child: AnimatedBuilder(
+                    animation: _bounceAnims[i],
+                    builder: (context, child) => Transform.scale(
+                      scale: _bounceAnims[i].value,
+                      child: child,
+                    ),
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      clipBehavior: Clip.none,
+                      children: [
+                        HoverFloat(
+                          delay: Duration(milliseconds: i * 220),
+                          duration: const Duration(milliseconds: 1200),
+                          amplitude: _isAwake[i] ? 0 : 8,
+                          child: Stack(
+                            children: [
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 200),
+                                child: Image(
+                                  image: AppAssets.image(_isAwake[i]
+                                      ? 'assets/images/math-func/flower-awake.jpg'
+                                      : 'assets/images/math-func/flower-sleep.png'),
+                                  key: ValueKey(_isAwake[i]),
+                                  width: 84,
+                                  height: 84,
+                                  fit: BoxFit.contain,
+                                ),
+                              ),
+                              if (_isAwake[i])
+                                Positioned(
+                                  right: 0,
+                                  bottom: 0,
+                                  child: Container(
+                                    padding: const EdgeInsets.all(2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.green,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: Colors.white, width: 2),
+                                    ),
+                                    child: const Icon(Icons.check, color: Colors.white, size: 20),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        if (_showSparkle[i])
+                          Positioned(top: 0, right: 6, child: _SparkleOverlay()),
+                        if (_countBubble[i] != null)
+                          Positioned(
+                            top: -34,
+                            child: TapCountBubble(
+                                key: ValueKey('bubble-$i-${_countBubble[i]}'),
+                                count: _countBubble[i]!),
+                          ),
+                        Positioned(
+                          top: -36,
+                          child: BlackTapHintArrow(
+                            visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && nextUnclickedIndex == i,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  if (i == 0 && _tapCount == 0)
-                    Positioned(
-                      top: -54,
-                      child: TapHintArrow(visible: _tapCount == 0),
-                    ),
-                  if (_showSparkle[i])
-                    Positioned(top: 0, right: 6, child: _SparkleOverlay()),
-                  if (_countBubble[i] != null)
-                    Positioned(
-                      top: -34,
-                      child: TapCountBubble(
-                          key: ValueKey('bubble-$i-${_countBubble[i]}'),
-                          count: _countBubble[i]!),
-                    ),
-                ],
+                ),
               ),
-            ),
-          ),
-        );
-      }),
+            );
+          }),
+        ),
+      ),
     );
   }
 
   Widget _buildAnswerButtons() {
+    final bool allClicked = _isAwake.every((awake) => awake);
+    final bool enabled = allClicked && _introVoiceEnded && !MathDub.isQuizSpeaking.value;
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 28),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        children: [1, 2, 3]
-            .map((n) => AnswerButton(number: n, onTap: () => _onAnswer(n)))
-            .toList(),
+      padding: const EdgeInsets.fromLTRB(28, 10, 28, 0),
+      child: Stack(
+        clipBehavior: Clip.none,
+        alignment: Alignment.center,
+        children: [
+          Container(
+            height: 110,
+            decoration: mathCardDecoration(borderColor: enabled ? _kThemeColor : Colors.grey),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [1, 2, 3]
+                .map((n) => Flexible(
+                      child: AnswerButton(
+                        number: n,
+                        onTap: () => _onAnswer(n),
+                        enabled: enabled,
+                      ),
+                    ))
+                .toList(),
+          ),
+        ],
       ),
     );
   }

@@ -1,7 +1,7 @@
 name: early_learning_flutter_app
 description: Sinhala-first early childhood learning platform mobile app.
 publish_to: "none"
-version: 0.1.0+1
+version: 0.1.0+4
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -12,21 +12,40 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   cupertino_icons: ^1.0.8
+  crypto: ^3.0.6
   flutter_tts: ^4.2.5
   path_drawing: ^1.0.1
-  vibration: ^2.0.0
+  vibration: 3.1.8
   flutter_svg: ^2.0.10
   http: ^1.2.2
-  shared_preferences: ^2.3.2
+  shared_preferences: ^2.5.5
   lottie: ^3.3.3
+  cached_network_image: ^3.4.1
+  # Direct dep (already transitive via cached_network_image): powers the
+  # feature asset preloader's shared disk cache (core/assets/asset_cache.dart).
+  flutter_cache_manager: ^3.4.1
   video_player: ^2.11.1
   isar: ^3.1.0+1
   isar_flutter_libs: ^3.1.0+1
   path_provider: ^2.1.5
   flutter_riverpod: 2.5.1
   archive: ^4.0.9
-  audioplayers: ^6.7.1
-  file_picker: ^11.0.2
+  audioplayers: 6.7.1
+  file_picker: 11.0.2
+  confetti: ^0.8.0
+  socket_io_client: ^3.1.6
+  image_picker: 1.2.2
+  # Merged BrightSteps modules: voice recording (pre_reading) + grapheme-aware
+  # string handling (Sinhala/Tamil text in both modules).
+  # Pinned to 6.2.x: record 7.x pulls record_android 2.x, which forces
+  # AGP 9.2.1 / Gradle 9 / Kotlin 2.3.20 in its own buildscript and breaks
+  # this app's AGP 8.11.1 / Gradle 8.14 toolchain. 6.2.1 uses record_android
+  # 1.5.x (AGP 8.12.3) and exposes the same API this app uses.
+  record: 6.2.1
+  characters: ^1.3.0
+  shared_preferences_android: 2.4.23
+  video_player_android: 2.9.5
+  image_picker_android: 0.8.13+16
 
 dev_dependencies:
   flutter_test:
@@ -34,27 +53,76 @@ dev_dependencies:
   flutter_lints: ^4.0.0
   build_runner: ^2.4.13
   isar_generator: ^3.1.0+1
+  flutter_launcher_icons: ^0.14.4
+
+flutter_launcher_icons:
+  image_path: "assets/images/smartbuds_icon_logo_without_wording.png"
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  web:
+    generate: true
+  windows:
+    generate: true
+  macos:
+    generate: true
 
 flutter:
   generate: true
   uses-material-design: true
   assets:
-    - assets/images/
-    - assets/images/background/
-    - assets/images/login-signup/
-    - assets/images/math-func/
-    - assets/images/story_01/
-    - assets/images/story_02/
-    - assets/images/story_03/
-    - assets/images/story_04/
-    - assets/images/story_05/
-    - assets/images/story_06/
-    - assets/icons/
+    # NOTE: most of images/, audio/, videos/ and title-audio/ were migrated to
+    # CloudFront and are loaded at runtime via AppAssets — those directories
+    # are not listed here (re-listing missing dirs causes "unable to find
+    # directory entry in pubspec.yaml" build errors). Only directories that
+    # still contain files on disk are declared: icons/fonts/etc that always
+    # shipped in the bundle, plus assets added or updated after the migration,
+    # which AppAssets serves from the bundle until they are uploaded to S3 and
+    # deleted from assets/.
+    - assets/
+    # pre_reading audio + popup videos are shipped in the bundle (files are on
+    # disk). AppAssets prefers the bundled copy over CloudFront for any asset
+    # declared here, so these load locally while pre_reading images stay on S3.
     - assets/audio/
-    - assets/audio/story_01/
-    - assets/audio/story_02/
-    - assets/lottie/
+    - assets/audio/little_explorer/sinhala/
+    - assets/audio/themes/
+    - assets/audio/chat/
+    - assets/audio/stories/
+    - assets/data/
     - assets/fonts/
+    - assets/icons/
+    - assets/icons/healthy_me/
+    - assets/icons/theme/Avurudu/
+    - assets/icons/theme/Christmas/
+    - assets/icons/theme/Eid/
+    - assets/icons/theme/Vesak/
+    - assets/images/little_explorer/climate/rainy_day_effects/
+    - assets/images/little_explorer/climate/weather_watcher/
+    - assets/images/little_explorer/community_helpers/
+    - assets/images/little_explorer/eco_hero/clean_habits/
+    - assets/images/little_explorer/eco_hero/mosquito/
+    - assets/images/little_explorer/floating_sinking/
+    - assets/images/little_explorer/light_shadow/day_night/
+    - assets/images/little_explorer/light_shadow/shadow_puppet/
+    - assets/images/little_explorer/man_made/
+    - assets/images/little_explorer/nature_detective/plant_needs/
+    - assets/images/little_explorer/nature_detective/wild_or_domestic/
+    - assets/images/little_explorer/plant/plant_lab/
+    - assets/images/little_explorer/steam/
+    - assets/images/math-func/
+    - assets/images/math-func/audio/
+    - assets/images/math-func/audio-tamil/feelings/
+    - assets/images/math-func/basic/
+    - assets/images/background/
+    - assets/images/new/
+    # These two pre_reading images were never uploaded to S3 (CloudFront returns
+    # 403), so bundle the local copies. AppAssets prefers a bundled asset over
+    # CloudFront, so they load locally instead of failing to load from remote.
+    - assets/images/screens/book_cover_front.png
+    - assets/images/sound/water_drops_sound.png
+    - assets/letters/
+    - assets/lottie/
     - assets/placeholders/
-    - assets/letters/sinhala_letters.json
-    - assets/videos/
+    - assets/videos/popups/sinhala/
+    - assets/videos/stories/
+    - assets/videos/storybook/handwash_dirty_hands_storybook/

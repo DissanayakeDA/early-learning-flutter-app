@@ -1,210 +1,264 @@
 import 'package:flutter/material.dart';
-import 'feedback_popup.dart';
 import 'dart:math';
+import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'feedback_popup.dart';
 import '../../../core/models/mission_model.dart';
 import '../screens/mission_screen.dart';
+import 'mission_instruction_card.dart';
+import 'theme_environment_wrapper.dart';
+import '../../../core/localization/language_controller.dart';
+import '../../../core/assets/app_assets.dart';
 
 class HiddenItem {
   final String id;
-  final IconData icon;
+  final String emoji;
   final String name;
   final Offset position;
   bool isFound;
 
   HiddenItem({
     required this.id,
-    required this.icon,
+    required this.emoji,
     required this.name,
     required this.position,
     this.isFound = false,
   });
 }
 
-class FindingMissionWidget extends StatefulWidget {
+class FindingMissionWidget extends ConsumerStatefulWidget {
   final MissionModel mission;
   final Function(double) onProgress;
+  final Function(String)? playFairyAudio;
 
-  const FindingMissionWidget({Key? key, required this.mission, required this.onProgress}) : super(key: key);
+  const FindingMissionWidget({
+    super.key,
+    required this.mission,
+    required this.onProgress,
+    this.playFairyAudio,
+  });
 
   @override
-  State<FindingMissionWidget> createState() => _FindingMissionWidgetState();
+  ConsumerState<FindingMissionWidget> createState() => _FindingMissionWidgetState();
 }
 
-class _FindingMissionWidgetState extends State<FindingMissionWidget> {
+class _FindingMissionWidgetState extends ConsumerState<FindingMissionWidget> {
   late List<HiddenItem> _items;
-  late String _backgroundImage;
-  late String _instruction;
+  final AudioPlayer _sfxPlayer = AudioPlayer();
+  late String _instructionText;
+  late String _audioPromptPath;
+
+  @override
+  void dispose() {
+    _sfxPlayer.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
-    if (widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET') {
-      _instruction = "හැංගිලා තියෙන දේවල් හොයමු.";
-      _backgroundImage = 'assets/images/finding_classroom.png';
+    Future.delayed(const Duration(milliseconds: 400), () {
+      if (mounted) _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath));
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final langCode = ref.watch(languageControllerProvider).languageCode;
+    _initThemeData(langCode);
+  }
+
+  void _initThemeData(String langCode) {
+    bool isEn = langCode == 'en';
+    bool isTa = langCode == 'ta';
+
+    if (widget.mission.themeId == 'THEME_SCHOOL') {
+      _instructionText = isEn
+          ? "Let's find the things hidden in the classroom 🏫"
+          : (isTa
+              ? "வகுப்பறையில் மறைந்திருக்கும் பொருட்களைக் கண்டுபிடிப்போம் 🏫"
+              : 'පන්ති කාමරේ හංගිලා ඇති දේ හොයමු 🏫');
       _items = [
-        HiddenItem(id: 'pen', icon: Icons.edit_rounded, name: 'පෑන', position: const Offset(0.3, 0.5)),
-        HiddenItem(id: 'bag', icon: Icons.backpack_rounded, name: 'බෑගය', position: const Offset(0.7, 0.8)),
-        HiddenItem(id: 'bottle', icon: Icons.local_drink_rounded, name: 'බෝතලය', position: const Offset(0.5, 0.7)),
-        HiddenItem(id: 'pencilcase', icon: Icons.cases_rounded, name: 'පෙට්ටිය', position: const Offset(0.2, 0.2)),
-        HiddenItem(id: 'globe', icon: Icons.public_rounded, name: 'ගෝලය', position: const Offset(0.6, 0.4)),
-        HiddenItem(id: 'lamp', icon: Icons.light_rounded, name: 'ලාම්පුව', position: const Offset(0.8, 0.6)),
-        HiddenItem(id: 'flowerpot', icon: Icons.local_florist_rounded, name: 'මල් පෝච්චිය', position: const Offset(0.1, 0.8)),
+        HiddenItem(id: 'pen', emoji: '✏️', name: 'පෑන', position: const Offset(0.2, 0.4)),
+        HiddenItem(id: 'bag', emoji: '🎒', name: 'බෑගය', position: const Offset(0.8, 0.7)),
+        HiddenItem(id: 'bottle', emoji: '🍼', name: 'බෝතලය', position: const Offset(0.5, 0.6)),
+        HiddenItem(id: 'pencilcase', emoji: '👝', name: 'පැන්සල් පෙට්ටිය', position: const Offset(0.25, 0.2)),
+        HiddenItem(id: 'globe', emoji: '🌍', name: 'ගෝලය', position: const Offset(0.7, 0.3)),
+        HiddenItem(id: 'lamp', emoji: '💡', name: 'ලාම්පුව', position: const Offset(0.8, 0.5)),
       ];
+      _audioPromptPath = 'audio/fairy_finding_mission.mp3';
     } else if (widget.mission.themeId == 'THEME_VILLAGE') {
-      _instruction = "ගමේ හැංගිලා තියෙන දේවල් හොයාගන්න.";
-      _backgroundImage = 'assets/images/village_finding_bg.png';
+      _instructionText = isEn
+          ? "Let's find the things hidden in the village 🌳"
+          : (isTa
+              ? "கிராமத்தில் மறைந்திருக்கும் பொருட்களைக் கண்டுபிடிப்போம் 🌳"
+              : 'ගමේ හංගිලා ඇති දේ හොයමු 🌳');
       _items = [
-        HiddenItem(id: 'boat', icon: Icons.sailing_rounded, name: 'බෝට්ටුව', position: const Offset(0.30, 0.78)),
-        HiddenItem(id: 'bridge', icon: Icons.horizontal_split_rounded, name: 'පාලම', position: const Offset(0.15, 0.72)),
-        HiddenItem(id: 'jackfruit', icon: Icons.eco_rounded, name: 'කොස්', position: const Offset(0.28, 0.85)),
-        HiddenItem(id: 'crane', icon: Icons.flutter_dash_rounded, name: 'කොකා', position: const Offset(0.72, 0.82)),
-        HiddenItem(id: 'duck', icon: Icons.pool_rounded, name: 'තාරාවා', position: const Offset(0.80, 0.40)),
-        HiddenItem(id: 'bucket', icon: Icons.delete_outline_rounded, name: 'බාල්දිය', position: const Offset(0.50, 0.70)),
+        HiddenItem(id: 'boat', emoji: '⛵', name: 'බෝට්ටුව', position: const Offset(0.85, 0.8)),
+        HiddenItem(id: 'bridge', emoji: '🌉', name: 'පාලම', position: const Offset(0.15, 0.7)),
+        HiddenItem(id: 'jackfruit', emoji: '🍈', name: 'කොස්', position: const Offset(0.3, 0.8)),
+        HiddenItem(id: 'crane', emoji: '🦢', name: 'කොකා', position: const Offset(0.7, 0.75)),
+        HiddenItem(id: 'duck', emoji: '🦆', name: 'තාරාවා', position: const Offset(0.75, 0.4)),
+        HiddenItem(id: 'bucket', emoji: '🪣', name: 'බාල්දිය', position: const Offset(0.4, 0.65)),
       ];
+      _audioPromptPath = 'audio/fairy_finding_mission.mp3';
+    } else if (widget.mission.themeId == 'THEME_MARKET') {
+      _instructionText = isEn
+          ? "Let's find the things hidden in the market 🏪"
+          : (isTa
+              ? "சந்தையில் மறைந்திருக்கும் பொருட்களைக் கண்டுபிடிப்போம் 🏪"
+              : 'කඩේ හංගිලා ඇති දේ හොයමු 🏪');
+      _items = [
+        HiddenItem(id: 'fish', emoji: '🐟', name: 'මාළු', position: const Offset(0.2, 0.75)),
+        HiddenItem(id: 'scale', emoji: '⚖️', name: 'තරාදිය', position: const Offset(0.5, 0.3)),
+        HiddenItem(id: 'money', emoji: '🪙', name: 'සල්ලි', position: const Offset(0.8, 0.5)),
+        HiddenItem(id: 'papaya', emoji: '🥭', name: 'පැපොල්', position: const Offset(0.85, 0.8)),
+        HiddenItem(id: 'greens', emoji: '🥬', name: 'පළා මිටිය', position: const Offset(0.4, 0.55)),
+      ];
+      _audioPromptPath = 'audio/fairy_finding_mission.mp3';
     } else {
-      _instruction = "හැංගිලා තියෙන දේවල් හොයමු.";
-      _backgroundImage = 'assets/images/cluttered_room_pink.png';
+      _instructionText = isEn
+          ? "Let's find the things hidden in the room 🏠"
+          : (isTa
+              ? "அறையில் மறைந்திருக்கும் பொருட்களைக் கண்டுபிடிப்போம் 🏠"
+              : 'කාමරේ හංගිලා ඇති දේ හොයමු 🏠');
       _items = [
-        HiddenItem(id: 'teddy', icon: Icons.smart_toy_rounded, name: 'ටෙඩි', position: const Offset(0.2, 0.8)),
-        HiddenItem(id: 'shoe', icon: Icons.snowshoeing_rounded, name: 'සපත්තුව', position: const Offset(0.7, 0.6)),
-        HiddenItem(id: 'ball', icon: Icons.sports_baseball_rounded, name: 'බෝලය', position: const Offset(0.4, 0.3)),
-        HiddenItem(id: 'shirt', icon: Icons.checkroom_rounded, name: 'කමිසය', position: const Offset(0.8, 0.2)),
-        HiddenItem(id: 'sock', icon: Icons.accessibility_new_rounded, name: 'මේස් එක', position: const Offset(0.5, 0.9)),
+        HiddenItem(id: 'rabbit', emoji: '🐇', name: 'හාවා', position: const Offset(0.75, 0.15)),
+        HiddenItem(id: 'car', emoji: '🚗', name: 'නිල් කාරය', position: const Offset(0.25, 0.7)),
+        HiddenItem(id: 'calendar', emoji: '🗓️', name: 'දින දර්ශනය', position: const Offset(0.15, 0.4)),
+        HiddenItem(id: 'books', emoji: '📚', name: 'පොත්', position: const Offset(0.75, 0.3)),
+        HiddenItem(id: 'pen', emoji: '✏️', name: 'පෑන', position: const Offset(0.5, 0.55)),
       ];
+      _audioPromptPath = 'audio/fairy_find_home_start.mp3';
     }
   }
 
   void _handleTap(int index) {
-    if (!_items[index].isFound) {
-      setState(() {
-        _items[index].isFound = true;
-      });
-      
-      int foundCount = _items.where((item) => item.isFound).length;
-      widget.onProgress(foundCount / _items.length);
+    if (_items[index].isFound) return;
 
-      if (foundCount >= _items.length) {
-        Future.delayed(const Duration(milliseconds: 1000), () {
-          if (!mounted) return;
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => FeedbackPopup(
-              isSuccess: true,
-              onAction: () {
-                final nextMission = MissionModel()
-                  ..missionId = 'M_DEMO_004'
-                  ..themeId = widget.mission.themeId
-                  ..activityType = 'drawing_game';
-                  
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (_) => MissionScreen(mission: nextMission)),
-                );
-              },
-            ),
-          );
-        });
+    _sfxPlayer.play(AppAssets.audioSource('audio/pop.mp3'));
+    setState(() {
+      _items[index].isFound = true;
+    });
+    
+    _completeFound(index);
+  }
+
+  void _completeFound(int index) {
+    int foundCount = _items.where((item) => item.isFound).length;
+    widget.onProgress(foundCount / _items.length);
+
+    if (foundCount >= _items.length) {
+      final isHome = widget.mission.themeId != 'THEME_SCHOOL' &&
+          widget.mission.themeId != 'THEME_VILLAGE' &&
+          widget.mission.themeId != 'THEME_MARKET';
+          
+      if (isHome) {
+        widget.playFairyAudio?.call('audio/fairy_find_home_end.mp3');
+      } else {
+        _sfxPlayer.play(AppAssets.audioSource('audio/correct.mp3'));
       }
+
+      Future.delayed(Duration(milliseconds: isHome ? 3000 : 1000), () {
+        if (!mounted) return;
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          barrierColor: Colors.white.withOpacity(0.4),
+          builder: (_) => FeedbackPopup(
+            isSuccess: true,
+            onAction: () {
+              final nextMission = MissionModel()
+                ..missionId = 'M_DEMO_005'
+                ..themeId = widget.mission.themeId
+                ..activityType = 'drawing_game';
+
+              Navigator.of(context).pushReplacement(
+                MaterialPageRoute(builder: (_) => MissionScreen(mission: nextMission)),
+              );
+            },
+          ),
+        );
+      });
+    }
+  }
+
+  // Soft Cute colors
+  Color get _bgColor {
+    switch (widget.mission.themeId) {
+      case 'THEME_SCHOOL': return const Color(0xFFE3F2FD);
+      case 'THEME_MARKET': return const Color(0xFFFFF3E0);
+      case 'THEME_VILLAGE': return const Color(0xFFE8F5E9);
+      default: return const Color(0xFFFFFDF7);
+    }
+  }
+
+  Color get _borderColor {
+    switch (widget.mission.themeId) {
+      case 'THEME_SCHOOL': return const Color(0xFF90CAF9);
+      case 'THEME_MARKET': return const Color(0xFFFFCC80);
+      case 'THEME_VILLAGE': return const Color(0xFFA5D6A7);
+      default: return const Color(0xFFFFE082);
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isSchool = widget.mission.themeId == 'THEME_SCHOOL' || widget.mission.themeId == 'THEME_MARKET';
-    final isVillage = widget.mission.themeId == 'THEME_VILLAGE';
-    return Container(
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage(_backgroundImage),
-          fit: BoxFit.cover,
-        ),
-      ),
+    return ThemeEnvironmentWrapper(
+      themeId: widget.mission.themeId,
       child: Stack(
         children: [
-          Positioned(
-            top: 20,
-            left: 24,
-            right: 24,
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-              decoration: BoxDecoration(
-                color: isVillage ? Colors.green.shade900.withOpacity(0.85) : (isSchool ? Colors.indigo.shade900.withOpacity(0.85) : Colors.white.withOpacity(0.95)),
-                borderRadius: BorderRadius.circular(30),
-                boxShadow: [
-                  BoxShadow(color: isVillage ? Colors.tealAccent.withOpacity(0.6) : (isSchool ? Colors.cyanAccent.withOpacity(0.6) : Colors.pinkAccent.withOpacity(0.6)), blurRadius: 20, offset: const Offset(0, 8))
-                ],
-                border: Border.all(color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : Colors.pinkAccent.shade100), width: 4),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(Icons.search_rounded, color: isVillage ? Colors.tealAccent : (isSchool ? Colors.cyanAccent : Colors.pinkAccent), size: 32),
-                  const SizedBox(width: 12),
-                  Flexible(
-                    child: Text(
-                      _instruction,
-                      style: TextStyle(
-                        fontSize: 22, 
-                        fontWeight: FontWeight.w900, 
-                        color: (isSchool || isVillage) ? Colors.white : Colors.pink,
-                      ),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          // Cute Solid Pastel Background
+          Positioned.fill(
+            child: Container(color: _bgColor),
           ),
           
+          // Subtle decorative floating shapes (clouds/stars)
+          Positioned(top: 50, left: 20, child: Text('☁️', style: TextStyle(fontSize: 60, color: Colors.white.withOpacity(0.5)))),
+          Positioned(bottom: 150, right: 30, child: Text('☁️', style: TextStyle(fontSize: 80, color: Colors.white.withOpacity(0.5)))),
+          Positioned(top: 200, right: 40, child: Text('✨', style: TextStyle(fontSize: 40, color: _borderColor))),
+          Positioned(bottom: 200, left: 40, child: Text('✨', style: TextStyle(fontSize: 30, color: _borderColor))),
+
+          // The hidden items
           LayoutBuilder(
             builder: (context, constraints) {
               return Stack(
                 children: _items.asMap().entries.map((entry) {
                   int index = entry.key;
                   HiddenItem item = entry.value;
+
                   return Positioned(
-                    left: item.position.dx * constraints.maxWidth - 25,
-                    top: item.position.dy * constraints.maxHeight - 25,
+                    left: item.position.dx * constraints.maxWidth - 40,
+                    top: item.position.dy * constraints.maxHeight - 40,
                     child: GestureDetector(
                       onTap: () => _handleTap(index),
-                      child: AnimatedOpacity(
-                        opacity: item.isFound ? 0.0 : 1.0,
-                        duration: const Duration(milliseconds: 500),
-                        child: AnimatedScale(
-                          scale: item.isFound ? 2.0 : 1.0,
-                          duration: const Duration(milliseconds: 500),
+                      child: AnimatedScale(
+                        scale: item.isFound ? 1.5 : 1.0,
+                        duration: const Duration(milliseconds: 400),
+                        curve: Curves.elasticOut,
+                        child: AnimatedOpacity(
+                          opacity: item.isFound ? 0.0 : 1.0,
+                          duration: const Duration(milliseconds: 400),
                           child: Container(
-                            padding: const EdgeInsets.all(12),
+                            width: 80,
+                            height: 80,
                             decoration: BoxDecoration(
-                              color: isSchool ? Colors.black.withOpacity(0.6) : Colors.white.withOpacity(0.9),
+                              color: Colors.white.withOpacity(0.8),
                               shape: BoxShape.circle,
+                              border: Border.all(color: _borderColor, width: 3),
                               boxShadow: [
                                 BoxShadow(
-                                  color: isSchool ? Colors.cyanAccent.withOpacity(0.8) : Colors.pinkAccent.withOpacity(0.8),
-                                  blurRadius: 15,
-                                  spreadRadius: 2,
-                                )
+                                  color: _borderColor.withOpacity(0.4),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 4),
+                                ),
                               ],
-                              border: Border.all(color: isSchool ? Colors.cyanAccent : Colors.pinkAccent, width: 2),
                             ),
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  item.icon,
-                                  color: isSchool ? Colors.cyanAccent : Colors.pink,
-                                  size: 30,
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  item.name,
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    fontWeight: FontWeight.bold,
-                                    color: isSchool ? Colors.white : Colors.pinkAccent,
-                                  ),
-                                ),
-                              ],
+                            alignment: Alignment.center,
+                            child: Text(
+                              item.emoji,
+                              style: const TextStyle(fontSize: 40),
                             ),
                           ),
                         ),
@@ -213,28 +267,47 @@ class _FindingMissionWidgetState extends State<FindingMissionWidget> {
                   );
                 }).toList(),
               );
-            }
+            },
           ),
-          
+
+          // Instruction card at top
           Positioned(
-            bottom: 20,
+            top: 0,
+            left: 0,
+            right: 0,
+            child: MissionInstructionCard(
+              themeId: widget.mission.themeId,
+              text: _instructionText,
+              onPlayAudio: () => _sfxPlayer.play(AppAssets.audioSource(_audioPromptPath)),
+            ),
+          ),
+
+          // Progress Counter
+          Positioned(
+            bottom: 30,
             left: 0,
             right: 0,
             child: Center(
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A237E).withOpacity(0.85),
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.cyanAccent.shade400, width: 2),
-                  boxShadow: [BoxShadow(color: Colors.cyanAccent.withOpacity(0.5), blurRadius: 10, spreadRadius: 2)],
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(color: _borderColor, width: 4),
+                  boxShadow: [
+                    BoxShadow(
+                      color: _borderColor.withOpacity(0.3),
+                      blurRadius: 12,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
                 ),
                 child: Text(
                   '${_items.where((i) => i.isFound).length} / ${_items.length}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 28,
                     fontWeight: FontWeight.bold,
-                    color: Colors.cyanAccent,
+                    color: _borderColor.withOpacity(0.8).withAlpha(255), // Darken slightly
                     letterSpacing: 2,
                   ),
                 ),

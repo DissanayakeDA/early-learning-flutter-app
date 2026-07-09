@@ -1,9 +1,32 @@
 import 'dart:math' as math;
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 
 import 'numeracy_level_list_screen.dart';
 import 'age_45_zone_list_screen.dart';
+import '../../../core/localization/localized_text.dart';
+import '../../auth/data/services/auth_service.dart';
+import '../data/services/math_service.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_loading_transition.dart';
+import '../widgets/math_theme.dart';
+import '../widgets/math_dub.dart';
+import '../../../core/utils/title_audio.dart';
+import '../../../core/assets/app_assets.dart';
+
+const _kHeaderTitle = LocalizedText('මට්ටම තෝරන්න', ta: 'நிலையைத் தேர்ந்தெடுங்கள்', en: 'Choose Your Level');
+const _kLevel1Title = LocalizedText('පළමු වටය', ta: 'நிலை 1', en: 'Level 1');
+const _kLevel2Title = LocalizedText('දෙවන වටය', ta: 'நிலை 2', en: 'Level 2');
+const _kLockedText = LocalizedText(
+  'පළමු වටය සම්පූර්ණ කර දෙවන වටය අගුළු හරින්න! 🔒',
+  ta: 'நிலை 1 முடித்து நிலை 2 திறக்கவும்! 🔒',
+  en: 'Complete Level 1 to unlock Level 2! 🔒',
+);
+const _kWelcomeText = LocalizedText(
+  'ආයුබෝවන්! අපි එකට ගණිත චාරිකාවක් යමුද? 🎉',
+  ta: 'வணக்கம்! நாம் ஒன்றாக கணித பயணம் செல்லலாமா? 🎉',
+  en: 'Hello! Shall we go on a math adventure together? 🎉',
+);
 
 class NumeracyAgeSelectionScreen extends StatefulWidget {
   const NumeracyAgeSelectionScreen({super.key});
@@ -17,10 +40,14 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     with TickerProviderStateMixin {
   late final AnimationController _entranceCtrl;
   late final AnimationController _floatCtrl;
+  final AudioPlayer _voicePlayer = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+
+  bool _level2Unlocked = false;
 
   @override
   void initState() {
     super.initState();
+    _playSelectAgeVoice();
     _entranceCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
@@ -29,43 +56,80 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       vsync: this,
       duration: const Duration(seconds: 3),
     )..repeat(reverse: true);
+    _checkLevel1Completion();
+  }
+
+  Future<void> _playSelectAgeVoice() async {
+    try {
+      await MathDub.welcomeMaths();
+    } catch (_) {}
+  }
+
+  Future<void> _checkLevel1Completion() async {
+    try {
+      final authService = AuthService();
+      final mathService = MathService();
+      final user = await authService.me();
+      final childId = await authService.activeChildId(user);
+      if (childId == null) return;
+      final progress = await mathService.fetchProgress(childId, track: 'age_3_4');
+      final allCompleted = progress.isNotEmpty &&
+          progress.every((p) => p.completed);
+      if (mounted) {
+        setState(() => _level2Unlocked = allCompleted);
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _entranceCtrl.dispose();
     _floatCtrl.dispose();
+    _voicePlayer.dispose();
+    MathDub.stop();
     super.dispose();
   }
 
-  void _navigateTo(Widget screen) {
+  void _navigateToLevel1() {
+    MathDub.stop();
+    TitleAudio.play('level1-title.mp3', enText: 'Level 1');
     Navigator.of(context).push(
-      MaterialPageRoute(builder: (_) => screen),
+      MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const NumeracyLevelListScreen())),
+    ).then((_) => _checkLevel1Completion());
+  }
+
+  void _navigateToLevel2() {
+    MathDub.stop();
+    if (!_level2Unlocked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_kLockedText.current),
+          backgroundColor: const Color(0xFFE65100),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        ),
+      );
+      return;
+    }
+    TitleAudio.play('level2-title.mp3', enText: 'Level 2');
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => MathLoadingTransition(child: const Age45ZoneListScreen())),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-
     return Scaffold(
       backgroundColor: const Color(0xFF8FD0F0),
       body: Stack(
         fit: StackFit.expand,
         children: [
-          // 1. Illustrated nature background (orientation-aware)
-          SvgPicture.asset(
-            isLandscape
-                ? 'assets/images/math-func/agesel-bg-lands.svg'
-                : 'assets/images/math-func/agesel-bg.svg',
+          Image(image: AppAssets.image(
+            'assets/images/icons/home_page/background.jpeg'),
             fit: BoxFit.cover,
-            alignment: Alignment.topCenter,
-            placeholderBuilder: (_) =>
-                const ColoredBox(color: Color(0xFF8FD0F0)),
+            width: double.infinity,
+            height: double.infinity,
           ),
-
-          // 2. Soft scrim so text stays readable over the artwork
           DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
@@ -80,96 +144,90 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               ),
             ),
           ),
-
-          // 3. Gentle floating decorations
-          ..._buildFloatingDecorations(),
-
-          // 4. Content
           SafeArea(
-            child: isLandscape
-                ? _buildLandscapeContent()
-                : _buildPortraitContent(),
+            child: _buildContent(),
           ),
         ],
       ),
     );
   }
 
-  // ── Layouts ─────────────────────────────────────────────────────────────
-
-  Widget _buildPortraitContent() {
+  Widget _buildContent() {
     return Column(
       children: [
-        const SizedBox(height: 14),
-        _buildHeader(),
+        const SizedBox(height: 8),
+        Container(
+          decoration: BoxDecoration(
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.06),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: MathHeaderBar(title: _kHeaderTitle.current),
+        ),
         const SizedBox(height: 18),
         Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Column(
-              children: [
-                Expanded(child: _animatedCard(first: true)),
-                const SizedBox(height: 18),
-                Expanded(child: _animatedCard(first: false)),
-              ],
-            ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // Budget the available height across both cards and the plane
+              // animation so everything fits without scrolling on short
+              // phone screens, instead of using fixed aspect ratios/heights
+              // that can add up to more than the viewport.
+              const cardGap = 18.0;
+              const planeGap = 8.0;
+              final availableHeight = constraints.maxHeight;
+              final planeHeight = (availableHeight * 0.16).clamp(70.0, 150.0);
+              final remainingForCards =
+                  availableHeight - cardGap - planeGap - planeHeight;
+              final cardHeight = (remainingForCards / 2).clamp(110.0, 260.0);
+
+              return SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 48),
+                physics: const BouncingScrollPhysics(),
+                child: Column(
+                  children: [
+                    SizedBox(height: cardHeight, child: _animatedCard(first: true)),
+                    const SizedBox(height: cardGap),
+                    SizedBox(height: cardHeight, child: _animatedCard(first: false)),
+                    const SizedBox(height: planeGap),
+                    SizedBox(
+                      height: planeHeight,
+                      child: AppAssets.lottie(
+                        'assets/images/math-func/basic/plane.json',
+                        fit: BoxFit.contain,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         ),
-        const SizedBox(height: 8),
-        _buildMascotWelcome(),
         const SizedBox(height: 16),
       ],
     );
   }
 
-  Widget _buildLandscapeContent() {
-    return Column(
-      children: [
-        const SizedBox(height: 10),
-        _buildHeader(),
-        const SizedBox(height: 12),
-        // Cards side by side so they get enough height in landscape
-        Expanded(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(child: _animatedCard(first: true)),
-                const SizedBox(width: 16),
-                Expanded(child: _animatedCard(first: false)),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        _buildMascotWelcome(compact: true),
-        const SizedBox(height: 12),
-      ],
-    );
-  }
-
-  // Slide+fade wrapped age card. [first] picks the 3-4 (slide from left)
-  // or 4-5 (slide from right) card.
   Widget _animatedCard({required bool first}) {
     final card = first
-        ? _buildAgeCard(
-            title: 'අවුරුදු 3-4',
-            subtitle: 'පුංචි ඉගෙනුම් ක්‍රීඩා',
-            emoji: '🧒',
+        ? _buildLevelCard(
+            title: _kLevel1Title.current,
             primary: const Color(0xFFFF9A3D),
             accent: const Color(0xFFFFC861),
-            decorEmojis: const ['🌸', '🦋', '🌈'],
-            onTap: () => _navigateTo(const NumeracyLevelListScreen()),
+            imageAsset: 'assets/images/icons/age_selection/Level1.png',
+            onTap: _navigateToLevel1,
+            locked: false,
           )
-        : _buildAgeCard(
-            title: 'අවුරුදු 4-5',
-            subtitle: 'තවත් අභියෝගාත්මක ක්‍රීඩා',
-            emoji: '🏆',
-            primary: const Color(0xFF7C6FE8),
-            accent: const Color(0xFF67B0EC),
-            decorEmojis: const ['⭐', '🚀', '🎯'],
-            onTap: () => _navigateTo(const Age45ZoneListScreen()),
+        : _buildLevelCard(
+            title: _kLevel2Title.current,
+            primary: const Color(0xFFD0C682),
+            accent: const Color(0xFFD0C682),
+            imageAsset: 'assets/images/icons/age_selection/Level2.png',
+            onTap: _navigateToLevel2,
+            locked: !_level2Unlocked,
           );
 
     return SlideTransition(
@@ -191,286 +249,91 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
     );
   }
 
-  // ── Header ──────────────────────────────────────────────────────────────
-
-  Widget _buildHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 18),
-      child: Row(
-        children: [
-          // Round back button
-          Material(
-            color: Colors.transparent,
-            child: InkWell(
-              customBorder: const CircleBorder(),
-              onTap: () => Navigator.of(context).pop(),
-              child: Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  gradient: const LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [Color(0xFF8BC34A), Color(0xFF689F38)],
-                  ),
-                  border: Border.all(color: Colors.white, width: 3),
-                  boxShadow: [
-                    BoxShadow(
-                      color: const Color(0xFF558B2F).withValues(alpha: 0.45),
-                      blurRadius: 8,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
-                ),
-                child: const Icon(Icons.arrow_back_rounded,
-                    color: Colors.white, size: 26),
-              ),
-            ),
-          ),
-          const SizedBox(width: 12),
-          // Green title banner
-          Expanded(
-            child: Container(
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [Color(0xFF9CCC65), Color(0xFF7CB342)],
-                ),
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(color: const Color(0xFFFFE082), width: 3),
-                boxShadow: [
-                  BoxShadow(
-                    color: const Color(0xFF558B2F).withValues(alpha: 0.4),
-                    blurRadius: 10,
-                    offset: const Offset(0, 5),
-                  ),
-                ],
-              ),
-              child: const FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 14),
-                  child: Text(
-                    '🌼  වයස තෝරන්න  🌼',
-                    style: TextStyle(
-                      fontSize: 22,
-                      fontWeight: FontWeight.w900,
-                      color: Colors.white,
-                      letterSpacing: 0.3,
-                      shadows: [
-                        Shadow(
-                            color: Color(0x55000000),
-                            blurRadius: 4,
-                            offset: Offset(0, 2)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  // ── Age card ───────────────────────────────────────────────────────────
-
-  Widget _buildAgeCard({
+  Widget _buildLevelCard({
     required String title,
-    required String subtitle,
-    required String emoji,
     required Color primary,
     required Color accent,
-    required List<String> decorEmojis,
+    required String imageAsset,
     required VoidCallback onTap,
+    required bool locked,
   }) {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        borderRadius: BorderRadius.circular(30),
+        borderRadius: BorderRadius.circular(28),
         onTap: onTap,
         child: Container(
           width: double.infinity,
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(30),
-            border: Border.all(color: accent, width: 3),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: locked
+                  ? [const Color(0xFF534F34), const Color(0xFF433F2A)]
+                  : [accent, primary],
+            ),
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(
+              color: Colors.white.withValues(alpha: 0.6),
+              width: 3,
+            ),
             boxShadow: [
               BoxShadow(
-                color: primary.withValues(alpha: 0.35),
+                color: (locked ? const Color(0xFF534F34) : primary).withValues(alpha: 0.4),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
             ],
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(27),
-            child: Stack(
-              children: [
-                // Soft colored corner wash
-                Positioned(
-                  right: -30,
-                  top: -30,
-                  child: Container(
-                    width: 120,
-                    height: 120,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: accent.withValues(alpha: 0.18),
-                    ),
-                  ),
-                ),
-
-                // Decorative floating emojis
-                ...decorEmojis.asMap().entries.map((entry) {
-                  final i = entry.key;
-                  final e = entry.value;
-                  return Positioned(
-                    right: 14 + (i * 34).toDouble(),
-                    top: 10 + (i * 16).toDouble(),
-                    child: AnimatedBuilder(
-                      animation: _floatCtrl,
-                      builder: (context, child) {
-                        final offset = math.sin(
-                                _floatCtrl.value * math.pi * 2 + i * 1.5) *
-                            6;
-                        return Transform.translate(
-                          offset: Offset(0, offset),
-                          child: child,
-                        );
-                      },
-                      child: Text(e,
-                          style: TextStyle(
-                              fontSize: 24 - (i * 3).toDouble(),
-                              color: primary.withValues(alpha: 0.5))),
-                    ),
-                  );
-                }),
-
-                // Main content (vertically centered so it sits nicely in
-                // both the short portrait cards and taller landscape cards)
-                Positioned.fill(
-                  child: Center(
-                    child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Row(
-                    children: [
-                      // Big emoji circle
-                      Container(
-                        width: 78,
-                        height: 78,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          gradient: LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [accent, primary],
+          child: Column(
+            children: [
+              Expanded(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(25),
+                  child: locked
+                      ? Container(
+                          color: const Color(0xFF534F34),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.all(28.0),
+                              child: Image(image: AppAssets.image(
+                                'assets/images/icons/activity/lock.png'),
+                                fit: BoxFit.contain,
+                              ),
+                            ),
                           ),
-                          border: Border.all(color: Colors.white, width: 3),
-                          boxShadow: [
-                            BoxShadow(
-                              color: primary.withValues(alpha: 0.4),
-                              blurRadius: 10,
-                              offset: const Offset(0, 4),
-                            ),
-                          ],
-                        ),
-                        child: Center(
-                            child: Text(emoji,
-                                style: const TextStyle(fontSize: 38))),
-                      ),
-                      const SizedBox(width: 18),
-                      // Text content
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              title,
-                              style: TextStyle(
-                                fontSize: 25,
-                                fontWeight: FontWeight.w900,
-                                color: primary,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                            const SizedBox(height: 4),
-                            Text(
-                              subtitle,
-                              style: const TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w700,
-                                color: Color(0xFF6D6D6D),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            // Go button
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 18, vertical: 9),
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                  colors: [accent, primary],
-                                ),
-                                borderRadius: BorderRadius.circular(22),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: primary.withValues(alpha: 0.4),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                              child: const Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    'ආරම්භ කරමු',
-                                    style: TextStyle(
-                                      fontSize: 13.5,
-                                      fontWeight: FontWeight.w800,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  SizedBox(width: 6),
-                                  Icon(Icons.arrow_forward_rounded,
-                                      size: 17, color: Colors.white),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                        )
+                      : Image(image: AppAssets.image(imageAsset),
+                          fit: BoxFit.cover,
+                          width: double.infinity,
+                          height: double.infinity),
+                ),
+              ),
+              Padding(
+                padding:
+                    const EdgeInsets.only(left: 10, right: 10, bottom: 14),
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    color: locked ? const Color(0xFFBDB99A) : Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  // ── Teddy mascot welcome ───────────────────────────────────────────────
-
-  Widget _buildMascotWelcome({bool compact = false}) {
+  Widget _buildMascotWelcome() {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 18),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // Bouncing teddy mascot
           AnimatedBuilder(
             animation: _floatCtrl,
             builder: (context, child) {
@@ -481,44 +344,49 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
               );
             },
             child: SizedBox(
-              width: compact ? 64 : 88,
-              height: compact ? 70 : 96,
-              child: Image.asset(
-                'assets/images/math-func/big-teddy.png',
+              width: 88,
+              height: 96,
+              child: Image(image: AppAssets.image(
+                'assets/images/math-func/bunny-smile.png'),
                 fit: BoxFit.contain,
-                errorBuilder: (_, __, ___) => Center(
-                    child: Text('🧸',
-                        style: TextStyle(fontSize: compact ? 40 : 56))),
+                errorBuilder: (_, __, ___) => const Center(
+                    child: Text('🧸', style: TextStyle(fontSize: 56))),
               ),
             ),
           ),
           const SizedBox(width: 10),
-          // Speech bubble
           Expanded(
             child: Container(
-              padding: EdgeInsets.symmetric(
-                  horizontal: 18, vertical: compact ? 10 : 14),
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
               decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: const Color(0xFFFFE082), width: 3),
-                boxShadow: [
+                color: kMathCream,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(22),
+                  topRight: Radius.circular(22),
+                  bottomRight: Radius.circular(22),
+                  bottomLeft: Radius.circular(4),
+                ),
+                border: Border.all(color: kMathPinkBorder, width: 3),
+                boxShadow: const [
                   BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.12),
+                    color: Color(0x33000000),
                     blurRadius: 10,
-                    offset: const Offset(0, 4),
+                    offset: Offset(0, 4),
                   ),
                 ],
               ),
               child: Text(
-                'ආයුබෝවන්! අපි එකට ගණිත චාරිකාවක් යමුද? 🎉',
-                maxLines: compact ? 1 : 2,
+                _level2Unlocked
+                    ? _kWelcomeText.current
+                    : _kLockedText.current,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: compact ? 13 : 14,
+                style: const TextStyle(
+                  fontSize: 14,
                   fontWeight: FontWeight.w800,
                   height: 1.35,
-                  color: const Color(0xFF4E342E),
+                  color: kMathBrownText,
                 ),
               ),
             ),
@@ -527,8 +395,6 @@ class _NumeracyAgeSelectionScreenState extends State<NumeracyAgeSelectionScreen>
       ),
     );
   }
-
-  // ── Floating decorations ───────────────────────────────────────────────
 
   List<Widget> _buildFloatingDecorations() {
     final decorations = <Widget>[];

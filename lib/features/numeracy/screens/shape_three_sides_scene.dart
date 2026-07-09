@@ -1,13 +1,44 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
+import '../widgets/next_arrow_button.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
+
+const Color _kThemeColor = Color(0xFF4DB6AC);
+
+const _kIntroSubtitle = LocalizedText(
+  'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.',
+  ta: 'வட்ட வடிவப் பொருட்கள் மூன்றைக் கண்டுபிடித்துத் தட்டுங்கள்.',
+  en: 'Find three round things and tap them.',
+);
+const _kSuccessSubtitle = LocalizedText(
+  'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා!',
+  ta: 'மிகவும் நன்று! மூன்று வட்ட வடிவங்களையும் கண்டுபிடித்தீர்கள்!',
+  en: 'Very good! You found all three round shapes!',
+);
+const _kPartialCorrectSubtitle = LocalizedText(
+  'සුපිරි! තවත් රවුම් හැඩයක් හොයමු.',
+  ta: 'அருமை! இன்னொரு வட்ட வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: 'Great! Find another round shape.',
+);
+const _kRetrySubtitle = LocalizedText(
+  'තව වරක් බලමු. රවුම් හැඩය හොයමු.',
+  ta: 'மீண்டும் பாருங்கள். வட்ட வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: "Let's look again. Find the round shape.",
+);
+const _kHeaderTitle = LocalizedText(
+  '⭕ රවුම් හැඩ',
+  ta: '⭕ வட்ட வடிவம்',
+  en: '⭕ Round Shapes',
+);
 
 class _SceneObject {
   final String asset;
@@ -24,14 +55,46 @@ class _SceneObject {
 }
 
 const List<_SceneObject> _objects = [
-  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.08, top: 0.10),
-  _SceneObject(asset: 'assets/images/math-func/flower.png', isTarget: false, left: 0.42, top: 0.04),
-  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.80, top: 0.14),
-  _SceneObject(asset: 'assets/images/math-func/triangle1.png', isTarget: false, left: 0.30, top: 0.36),
-  _SceneObject(asset: 'assets/images/math-func/square1.png', isTarget: false, left: 0.62, top: 0.40),
-  _SceneObject(asset: 'assets/images/math-func/round1.png', isTarget: true, left: 0.16, top: 0.62),
-  _SceneObject(asset: 'assets/images/math-func/leaf.jpg', isTarget: false, left: 0.48, top: 0.68),
-  _SceneObject(asset: 'assets/images/math-func/square1.png', isTarget: false, left: 0.78, top: 0.60),
+  _SceneObject(
+      asset: 'assets/images/math-func/round1.png',
+      isTarget: true,
+      left: 0.08,
+      top: 0.10),
+  _SceneObject(
+      asset: 'assets/images/math-func/flower.png',
+      isTarget: false,
+      left: 0.42,
+      top: 0.04),
+  _SceneObject(
+      asset: 'assets/images/math-func/round1.png',
+      isTarget: true,
+      left: 0.80,
+      top: 0.14),
+  _SceneObject(
+      asset: 'assets/images/math-func/triangle1.png',
+      isTarget: false,
+      left: 0.30,
+      top: 0.36),
+  _SceneObject(
+      asset: 'assets/images/math-func/square1.png',
+      isTarget: false,
+      left: 0.62,
+      top: 0.40),
+  _SceneObject(
+      asset: 'assets/images/math-func/round1.png',
+      isTarget: true,
+      left: 0.16,
+      top: 0.62),
+  _SceneObject(
+      asset: 'assets/images/math-func/leaf.jpg',
+      isTarget: false,
+      left: 0.48,
+      top: 0.68),
+  _SceneObject(
+      asset: 'assets/images/math-func/square1.png',
+      isTarget: false,
+      left: 0.78,
+      top: 0.60),
 ];
 
 class ShapeThreeSidesScene extends StatefulWidget {
@@ -43,19 +106,22 @@ class ShapeThreeSidesScene extends StatefulWidget {
 
 class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   late final ShapeThreeSidesAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
 
   final Set<int> _foundIndexes = {};
   bool _completed = false;
-  String _subtitle = 'රවුම් හැඩයේ දේවල් තුනක් හොයාගෙන තට්ටු කරන්න.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  
+  String _subtitle = _kIntroSubtitle.current;
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
-    BackgroundMusic.start();
     _attempt = ShapeThreeSidesAttempt(
       activityId: 'NUM_45_SHAPE_THREE_SIDES_001',
       ageBand: '4-5',
@@ -63,14 +129,18 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
       concept: 'shape_properties',
       correctAnswer: 'round',
     );
-    _successCtrl = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+    _successCtrl = AnimationController(
+        vsync: this, duration: const Duration(milliseconds: 900));
+
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.roundShapeQuiz();
+    });
   }
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -85,121 +155,172 @@ class _ShapeThreeSidesSceneState extends State<ShapeThreeSidesScene>
         _foundIndexes.add(index);
         if (_foundIndexes.length >= 3) {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ඔයා රවුම් හැඩ තුනම හොයාගත්තා!';
+          _subtitle = _kSuccessSubtitle.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         } else {
-          _subtitle = 'සුපිරි! තවත් රවුම් හැඩයක් හොයමු.';
+          _subtitle = _kPartialCorrectSubtitle.current;
         }
       });
-      if (_completed) _successCtrl.forward(from: 0);
+      if (_completed) {
+        _successCtrl.forward(from: 0);
+        MathDub.roundShapeEnd();
+        _autoShowCompletion();
+      } else {
+        MathDub.roundShapeCorrect();
+      }
     } else {
       _attempt.recordTap(false);
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් බලමු. රවුම් හැඩය හොයමු.';
+        _subtitle = _kRetrySubtitle.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
+      MathDub.roundShapeWrong();
     }
   }
 
+  void _showCompletionPopup() {
+    
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
+    Navigator.of(context).pop();
+    setState(() {
+      _foundIndexes.clear();
+      _completed = false;
+      
+      _attempt.attempts = 0;
+      _attempt.wrongTaps = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _attempt.completedAt = null;
+      _subtitle = _kIntroSubtitle.current;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+  }
+
   @override
-  Widget build(BuildContext context) {
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/shape-house.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => GameAsset(
-            'assets/images/math-func/shape-house.svg',
-              fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(color: Colors.lightBlue[100]),
-            ),
-          ),
-          Container(color: Colors.black.withOpacity(0.16)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                final double h = constraints.maxHeight;
-                final double mascotH = (h * 0.18).clamp(80.0, 130.0);
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg3.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final double h = constraints.maxHeight;
+                  final double mascotH = (h * 0.18).clamp(80.0, 130.0);
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 10),
-                    SizedBox(
-                      height: mascotH,
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'රවුම් හැඩ 3ක් හොයාගන්න!',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        shadows: const [Shadow(color: Colors.black54, blurRadius: 6)],
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(isDisabled: voiceActive, 
+                          title: _kHeaderTitle.current, accentColor: _kThemeColor),
+                      const SizedBox(height: 8),
+                      const SizedBox(height: 10),
+                      SizedBox(
+                        height: mascotH,
+                        child: MascotGuide(
+                            text: _subtitle, imageAsset: _mascotAsset),
                       ),
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, areaConstraints) {
-                          final double areaW = areaConstraints.maxWidth;
-                          final double areaH = areaConstraints.maxHeight;
-                          final double tileSize = (areaW * 0.16).clamp(64.0, 110.0);
+                      const SizedBox(height: 16),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: mathGlassCard(
+                            borderColor: _kThemeColor,
+                            radius: 32,
+                            padding: EdgeInsets.zero,
+                            onReplayVoice: () => MathDub.roundShapeQuiz(),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.black.withOpacity(0.55),
+                                borderRadius: BorderRadius.circular(32),
+                              ),
+                              child: LayoutBuilder(
+                                builder: (context, areaConstraints) {
+                                  final double areaW = areaConstraints.maxWidth;
+                                  final double areaH =
+                                      areaConstraints.maxHeight;
+                                  final double tileSize =
+                                      (areaW * 0.16).clamp(64.0, 110.0);
 
-                          return ClipRRect(
-                            borderRadius: BorderRadius.circular(32),
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
-                              child: Container(
-                                width: areaW,
-                                height: areaH,
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.18),
-                                  borderRadius: BorderRadius.circular(32),
-                                  border: Border.all(color: Colors.white.withOpacity(0.5), width: 2),
-                                ),
-                                child: Stack(
-                                  children: List.generate(_objects.length, (index) {
-                                    final obj = _objects[index];
-                                    return Positioned(
-                                      left: obj.left * (areaW - tileSize),
-                                      top: obj.top * (areaH - tileSize),
-                                      child: _SceneObjectTile(
-                                        asset: obj.asset,
-                                        found: _foundIndexes.contains(index),
-                                        size: tileSize,
-                                        onTap: () => _onObjectTapped(index),
-                                      ),
-                                    );
-                                  }),
-                                ),
+                                  return SizedBox(
+                                    width: areaW,
+                                    height: areaH,
+                                    child: Stack(
+                                      children: List.generate(_objects.length,
+                                          (index) {
+                                        final obj = _objects[index];
+                                        return Positioned(
+                                          left: obj.left * (areaW - tileSize),
+                                          top: obj.top * (areaH - tileSize),
+                                          child: _SceneObjectTile(
+                                            asset: obj.asset,
+                                            found:
+                                                _foundIndexes.contains(index),
+                                            size: tileSize,
+                                            onTap: () => _onObjectTapped(index),
+                                            showHint: index == 0 &&
+                                                _foundIndexes.isEmpty,
+                                          ),
+                                        );
+                                      }),
+                                    ),
+                                  );
+                                },
                               ),
                             ),
-                          );
-                        },
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 16),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: () => Navigator.of(context).pop(true)),
+                      const SizedBox(height: 16),
+                    ],
+                  );
+                },
               ),
-            ),
-          if (_completed) _buildSuccessOverlay(),
-        ],
+            )),
+            if (_completed) _buildSuccessOverlay(),
+            
+          ],
+        ),
       ),
     );
   }
@@ -233,12 +354,14 @@ class _SceneObjectTile extends StatelessWidget {
     required this.found,
     required this.size,
     required this.onTap,
+    this.showHint = false,
   });
 
   final String asset;
   final bool found;
   final double size;
   final VoidCallback onTap;
+  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
@@ -253,10 +376,27 @@ class _SceneObjectTile extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             boxShadow: found
-                ? [BoxShadow(color: Colors.amber.withOpacity(0.7), blurRadius: 18, spreadRadius: 4)]
+                ? [
+                    BoxShadow(
+                        color: Colors.amber.withOpacity(0.7),
+                        blurRadius: 18,
+                        spreadRadius: 4)
+                  ]
                 : const [],
           ),
-          child: Image.asset(asset, width: size, height: size, fit: BoxFit.contain),
+          child: Stack(
+            clipBehavior: Clip.none,
+            alignment: Alignment.topCenter,
+            children: [
+              Image(image: AppAssets.image(asset),
+                  width: size, height: size, fit: BoxFit.contain),
+              if (showHint)
+                Positioned(
+                  top: -36,
+                  child: BlackTapHintArrow(visible: showHint),
+                ),
+            ],
+          ),
         ),
       ),
     );

@@ -6,20 +6,39 @@ import 'package:flutter/material.dart';
 
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
-import '../auth/presentation/widgets/auth_background.dart';
-import '../auth/presentation/widgets/auth_card.dart';
-import '../auth/presentation/widgets/kid_button.dart';
 
-/// Lets a teacher upload the enrolment spreadsheet for their institute and view
-/// the resulting roster. The roster is what verifies a parent's student ID when
-/// they register a child under this institute.
+/// Shows the enrolment roster for an institute. The institute admin can upload
+/// the spreadsheet that defines it; teachers open it [readOnly] to view the
+/// roster (it verifies a parent's student ID when they register a child here).
+///
+/// Shares the same commercial dashboard language as the teacher dashboard: a
+/// gradient header, soft info card, and bordered surface cards/tiles.
 class TeacherRosterScreen extends StatefulWidget {
-  const TeacherRosterScreen({super.key, this.authService});
+  const TeacherRosterScreen({
+    super.key,
+    this.authService,
+    this.readOnly = false,
+  });
 
   final AuthService? authService;
 
+  /// When true, the upload/template actions are hidden and only the roster is
+  /// shown — used for teachers, who may view but not change the roster.
+  final bool readOnly;
+
   @override
   State<TeacherRosterScreen> createState() => _TeacherRosterScreenState();
+}
+
+// ── Design tokens (shared look with the teacher dashboard) ───────────────────
+class _T {
+  static const primary = Color(0xFF0D8B6F);
+  static const primaryDark = Color(0xFF0A6E58);
+  static const bg = Color(0xFFF3F6F5);
+  static const surface = Colors.white;
+  static const ink = Color(0xFF18302A);
+  static const inkSoft = Color(0xFF6B7C77);
+  static const line = Color(0xFFE6ECEA);
 }
 
 class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
@@ -125,93 +144,94 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(SnackBar(
         content: Text(message),
-        backgroundColor:
-            error ? const Color(0xFFE57373) : const Color(0xFF0D8B6F),
+        backgroundColor: error ? const Color(0xFFE57373) : _T.primary,
         behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: AuthBackground(
-        child: AuthCard(
-          maxWidth: 560,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const CircleAvatar(
-                radius: 30,
-                backgroundColor: Color(0xFFD8F5EC),
-                child: Text('📋', style: TextStyle(fontSize: 30)),
-              ),
-              const SizedBox(height: 12),
-              const Text(
-                'සිසු ලැයිස්තුව',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFF0D8B6F),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                'Student roster',
-                style: TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                  color: Colors.black.withValues(alpha: 0.5),
-                ),
-              ),
-              const SizedBox(height: 16),
-              _HelpCard(),
+      backgroundColor: _T.bg,
+      appBar: AppBar(
+        backgroundColor: _T.surface,
+        foregroundColor: _T.ink,
+        elevation: 0,
+        scrolledUnderElevation: 1,
+        surfaceTintColor: _T.surface,
+        title: const Text(
+          'Student roster',
+          style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
+        ),
+        actions: [
+          IconButton(
+            tooltip: 'Refresh',
+            onPressed: _uploading ? null : _load,
+            icon: const Icon(Icons.refresh_rounded),
+          ),
+          const SizedBox(width: 4),
+        ],
+      ),
+      body: RefreshIndicator(
+        color: _T.primary,
+        onRefresh: _load,
+        child: ListView(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+          children: [
+            const _Header(),
+            const SizedBox(height: 18),
+            _HelpCard(readOnly: widget.readOnly),
+            if (!widget.readOnly) ...[
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: _uploading ? null : _downloadTemplate,
-                icon: const Icon(Icons.download_rounded,
-                    color: Color(0xFF0D8B6F)),
+                icon: const Icon(Icons.download_rounded, color: _T.primary),
                 label: const Text(
                   'Download template  •  අච්චුව බාගන්න',
                   style: TextStyle(
-                    color: Color(0xFF0D8B6F),
+                    color: _T.primary,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size.fromHeight(48),
-                  side: const BorderSide(color: Color(0xFF0D8B6F), width: 2),
+                  minimumSize: const Size.fromHeight(50),
+                  side: const BorderSide(color: _T.primary, width: 1.6),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
               ),
               const SizedBox(height: 12),
-              KidButton(
-                label: 'Upload spreadsheet  •  උඩුගත කරන්න',
-                icon: Icons.upload_file_rounded,
-                loading: _uploading,
-                onPressed: _pickAndUpload,
-              ),
-              const SizedBox(height: 18),
-              _buildRoster(),
-              const SizedBox(height: 14),
-              TextButton.icon(
-                onPressed:
-                    _uploading ? null : () => Navigator.of(context).pop(),
-                icon: const Icon(Icons.arrow_back_rounded,
-                    color: Color(0xFF0D8B6F)),
-                label: const Text(
-                  'Back',
-                  style: TextStyle(
-                    color: Color(0xFF0D8B6F),
-                    fontWeight: FontWeight.w700,
+              FilledButton.icon(
+                onPressed: _uploading ? null : _pickAndUpload,
+                icon: _uploading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation(Colors.white),
+                        ),
+                      )
+                    : const Icon(Icons.upload_file_rounded),
+                label: const Text('Upload spreadsheet  •  උඩුගත කරන්න'),
+                style: FilledButton.styleFrom(
+                  backgroundColor: _T.primary,
+                  minimumSize: const Size.fromHeight(52),
+                  textStyle: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
                   ),
                 ),
               ),
             ],
-          ),
+            const SizedBox(height: 22),
+            _buildRoster(),
+          ],
         ),
       ),
     );
@@ -219,60 +239,161 @@ class _TeacherRosterScreenState extends State<TeacherRosterScreen> {
 
   Widget _buildRoster() {
     if (_error != null) {
-      return Column(
-        children: [
-          Text(_error!, textAlign: TextAlign.center),
-          const SizedBox(height: 10),
-          TextButton(onPressed: _load, child: const Text('Retry')),
-        ],
+      return _SurfaceCard(
+        child: Column(
+          children: [
+            const Icon(Icons.error_outline_rounded,
+                color: Color(0xFFE57373), size: 40),
+            const SizedBox(height: 10),
+            Text(_error!, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: _load,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry  •  නැවත'),
+              style: FilledButton.styleFrom(
+                backgroundColor: _T.primary,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+              ),
+            ),
+          ],
+        ),
       );
     }
     final students = _students;
     if (students == null) {
       return const Padding(
-        padding: EdgeInsets.all(20),
-        child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation(Color(0xFF0D8B6F)),
+        padding: EdgeInsets.all(28),
+        child: Center(
+          child: CircularProgressIndicator(
+            valueColor: AlwaysStoppedAnimation(_T.primary),
+          ),
         ),
       );
     }
     if (students.isEmpty) {
-      return Text(
-        'No students yet. Upload a spreadsheet to get started.',
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Colors.black.withValues(alpha: 0.55)),
+      return _SurfaceCard(
+        child: Column(
+          children: [
+            Icon(Icons.badge_rounded,
+                size: 48, color: _T.inkSoft.withValues(alpha: 0.4)),
+            const SizedBox(height: 12),
+            Text(
+              widget.readOnly
+                  ? 'No students on the roster yet.\nYour institute admin uploads it.'
+                  : 'No students yet.\nUpload a spreadsheet to get started.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: _T.inkSoft, fontSize: 13.5),
+            ),
+          ],
+        ),
       );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: const EdgeInsets.only(left: 4, bottom: 8),
-          child: Text(
-            '${students.length} students on the roster',
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w700,
-              color: Colors.black.withValues(alpha: 0.55),
-            ),
+          padding: const EdgeInsets.only(left: 4, bottom: 10),
+          child: Row(
+            children: [
+              const Text(
+                'On the roster',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w800,
+                  color: _T.ink,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                '${students.length} සිසුන්',
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600,
+                  color: _T.inkSoft,
+                ),
+              ),
+            ],
           ),
         ),
-        // Cap the height so a large class scrolls within the card.
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 280),
-          child: ListView.separated(
-            shrinkWrap: true,
-            itemCount: students.length,
-            separatorBuilder: (_, __) => const SizedBox(height: 8),
-            itemBuilder: (_, i) => _StudentTile(student: students[i]),
-          ),
-        ),
+        for (final student in students) ...[
+          _StudentTile(student: student),
+          const SizedBox(height: 10),
+        ],
       ],
     );
   }
 }
 
+// ── Gradient header banner ───────────────────────────────────────────────────
+class _Header extends StatelessWidget {
+  const _Header();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [_T.primary, _T.primaryDark],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: [
+          BoxShadow(
+            color: _T.primary.withValues(alpha: 0.28),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 28,
+            backgroundColor: Colors.white.withValues(alpha: 0.2),
+            child: const Text('📋', style: TextStyle(fontSize: 28)),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'සිසු ලැයිස්තුව',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'Student roster',
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: 0.85),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Soft amber info card ─────────────────────────────────────────────────────
 class _HelpCard extends StatelessWidget {
+  const _HelpCard({this.readOnly = false});
+
+  final bool readOnly;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -281,19 +402,19 @@ class _HelpCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: const Color(0xFFFFF3D6),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFFFE0A3), width: 2),
+        border: Border.all(color: const Color(0xFFFFE0A3), width: 1.6),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.info_outline_rounded,
+              const Icon(Icons.info_outline_rounded,
                   color: Color(0xFFB36A00), size: 20),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
-                'Spreadsheet columns',
-                style: TextStyle(
+                readOnly ? 'About this roster' : 'Spreadsheet columns',
+                style: const TextStyle(
                   fontWeight: FontWeight.w800,
                   color: Color(0xFFB36A00),
                 ),
@@ -302,10 +423,15 @@ class _HelpCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           Text(
-            'student name, student ID, parent name, parent phone number, email.\n'
-            'Tip: download the template below, fill it in, then upload it. '
-            'Re-uploading replaces the whole roster. Parents verify their child '
-            'with the student ID you assign here.',
+            readOnly
+                ? 'This roster is uploaded by your institute admin. Parents '
+                    'verify their child with the student ID shown beside each '
+                    'name.'
+                : 'student name, student ID, parent name, parent phone number, '
+                    'email.\n'
+                    'Tip: download the template below, fill it in, then upload '
+                    'it. Re-uploading replaces the whole roster. Parents verify '
+                    'their child with the student ID you assign here.',
             style: TextStyle(
               fontSize: 12.5,
               height: 1.4,
@@ -318,6 +444,7 @@ class _HelpCard extends StatelessWidget {
   }
 }
 
+// ── Roster student tile ──────────────────────────────────────────────────────
 class _StudentTile extends StatelessWidget {
   const _StudentTile({required this.student});
 
@@ -326,33 +453,50 @@ class _StudentTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4FBF8),
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFD9F2EA), width: 2),
+        color: _T.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _T.line),
       ),
       child: Row(
         children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFFDDF3EC),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(Icons.person_rounded, color: _T.primary, size: 22),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   student.name,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    color: _T.ink,
+                    fontSize: 14.5,
+                  ),
                 ),
-                if (student.parentName != null)
+                if (student.parentName != null) ...[
+                  const SizedBox(height: 2),
                   Text(
                     student.parentName!,
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.black.withValues(alpha: 0.55),
-                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontSize: 12, color: _T.inkSoft),
                   ),
+                ],
               ],
             ),
           ),
+          const SizedBox(width: 10),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
@@ -364,11 +508,33 @@ class _StudentTile extends StatelessWidget {
               style: const TextStyle(
                 fontWeight: FontWeight.w800,
                 color: Color(0xFF0D5C49),
+                fontSize: 12.5,
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+// ── Plain bordered surface card ──────────────────────────────────────────────
+class _SurfaceCard extends StatelessWidget {
+  const _SurfaceCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+      decoration: BoxDecoration(
+        color: _T.surface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: _T.line),
+      ),
+      child: child,
     );
   }
 }

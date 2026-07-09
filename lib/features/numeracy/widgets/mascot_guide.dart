@@ -1,21 +1,33 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
+
+import 'math_dub.dart';
+import '../../../core/assets/app_assets.dart';
 
 class MascotGuide extends StatefulWidget {
   const MascotGuide({
     required this.text,
     this.imageAsset,
+    this.onSoundTap,
+    this.maxWidth = 380,
     super.key,
   });
 
   final String text;
   final String? imageAsset;
 
+  /// When provided, the child can tap the mascot to replay the instruction as audio.
+  final VoidCallback? onSoundTap;
+
+  /// Maximum width of the mascot + speech bubble row. Increase this to let
+  /// longer instructions fit on a single line.
+  final double maxWidth;
+
   @override
   State<MascotGuide> createState() => _MascotGuideState();
 }
 
-class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStateMixin {
+class _MascotGuideState extends State<MascotGuide>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _floatController;
   late final Animation<double> _floatAnim;
 
@@ -39,77 +51,60 @@ class _MascotGuideState extends State<MascotGuide> with SingleTickerProviderStat
 
   @override
   Widget build(BuildContext context) {
-    return Align(
-      alignment: Alignment.topLeft,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
-        child: Padding(
-          padding: const EdgeInsets.only(left: 16),
-          child: AnimatedBuilder(
-            animation: _floatAnim,
-            builder: (context, child) => Transform.translate(
-              offset: Offset(0, _floatAnim.value),
-              child: child,
+    // Only the image is rendered, centered, and tappable for voice
+    Widget mascot = widget.imageAsset != null
+        ? AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (child, animation) => FadeTransition(opacity: animation, child: child),
+            child: Image(
+              image: AppAssets.image(widget.imageAsset!),
+              key: ValueKey(widget.imageAsset),
+              width: 160,
+              height: 160,
+              fit: BoxFit.contain,
             ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.imageAsset != null) ...[
-                  Image.asset(
-                    widget.imageAsset!,
-                    width: 84,
-                    height: 84,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(4),
-                      topRight: Radius.circular(18),
-                      bottomRight: Radius.circular(18),
-                      bottomLeft: Radius.circular(18),
-                    ),
-                    child: BackdropFilter(
-                      filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.4),
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(4),
-                            topRight: Radius.circular(18),
-                            bottomRight: Radius.circular(18),
-                            bottomLeft: Radius.circular(18),
-                          ),
-                          border: Border.all(color: Colors.white.withOpacity(0.6), width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Text(
-                          widget.text,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: Color(0xFF2D5016),
-                            height: 1.35,
-                          ),
+          )
+        : const SizedBox.shrink();
+
+    if (widget.onSoundTap != null) {
+      mascot = GestureDetector(
+        onTap: widget.onSoundTap,
+        child: mascot,
+      );
+    }
+
+    return Align(
+      alignment: Alignment.topCenter,
+      child: AnimatedBuilder(
+        animation: _floatAnim,
+        builder: (context, child) => Transform.translate(
+          offset: Offset(0, _floatAnim.value),
+          child: child,
+        ),
+        child: widget.imageAsset != null
+            ? ValueListenableBuilder<bool>(
+                valueListenable: MathDub.isSpeaking,
+                builder: (context, isSpeaking, _) {
+                  if (!isSpeaking) return mascot;
+                  return Stack(
+                    clipBehavior: Clip.none,
+                    alignment: Alignment.topRight,
+                    children: [
+                      mascot,
+                      Positioned(
+                        right: -24,
+                        top: -12,
+                        child: AppAssets.lottie(
+                          'assets/images/math-func/basic/voice.json',
+                          width: 48,
+                          height: 48,
                         ),
                       ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+                    ],
+                  );
+                },
+              )
+            : mascot,
       ),
     );
   }

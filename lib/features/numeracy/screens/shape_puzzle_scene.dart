@@ -1,16 +1,46 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 
-
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/shape_types.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_shape_piece.dart';
 import '../widgets/game_sounds.dart';
 import '../widgets/mascot_guide.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/shape_drop_outline.dart';
-import '../widgets/shared_next_button.dart';
-import 'shape_house_level_list_screen.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_dub.dart';
+import '../widgets/math_theme.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
+
+const Color _kThemeColor = Color(0xFFF5A623);
+
+const _kInstructionText = LocalizedText(
+  'හැඩ හරි තැනට ගැළෙමු.',
+  ta: 'வடிவங்களை சரியான இடத்தில் பொருத்துவோம்.',
+  en: "Let's match shapes in the right place.",
+);
+const _kCorrectText = LocalizedText(
+  'හොඳයි! දිගටම ගැළෙමු!',
+  ta: 'நன்று! தொடர்ந்து பொருத்துவோம்!',
+  en: 'Good! Keep matching!',
+);
+const _kCompletedText = LocalizedText(
+  'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා.',
+  ta: 'மிகவும் நன்று! நான்கு வடிவங்களையும் சரியான இடத்தில் பொருத்தினீர்கள்.',
+  en: 'Very good! All four shapes matched correctly.',
+);
+const _kWrongText = LocalizedText(
+  'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.',
+  ta: 'மீண்டும் முயற்சிப்போம். அதே வடிவத்தைக் கண்டுபிடிப்போம்.',
+  en: "Let's try again. Find the same shape.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🧩 හැඩ ගැලපෙමු',
+  ta: '🧩 வடிவங்களைப் பொருத்துவோம்',
+  en: '🧩 Match Shapes',
+);
 
 class ShapePuzzleScene extends StatefulWidget {
   const ShapePuzzleScene({super.key});
@@ -21,23 +51,28 @@ class ShapePuzzleScene extends StatefulWidget {
 
 class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final Set<ShapeType> _matched = {};
+  final GlobalKey _firstPieceKey = GlobalKey();
+  final GlobalKey _firstOutlineKey = GlobalKey();
 
   late final ShapeAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
 
   bool _completed = false;
-  String _subtitle = 'හැඩ හරි තැනට ගැළෙමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  
+  String _subtitle = _kInstructionText.current;
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
-    BackgroundMusic.start();
     _attempt = ShapeAttempt(
       activityId: 'NUM_SHAPE_PUZZLE_001',
       ageBand: '3-4',
@@ -45,8 +80,6 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
     _entranceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 480));
     _entranceSlide =
@@ -56,15 +89,16 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     _entranceFade = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _entranceCtrl, curve: Curves.easeIn),
     );
-    Future.delayed(const Duration(milliseconds: 200),
-        () { if (mounted) _entranceCtrl.forward(); });
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _entranceCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -73,7 +107,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     GameSounds.correct();
     setState(() {
       _matched.add(type);
-      _subtitle = 'හොඳයි! දිගටම ගැළෙමු!';
+      _subtitle = _kCorrectText.current;
     });
     if (_matched.length == ShapeType.values.length) {
       _attempt.recordCompletion();
@@ -81,12 +115,47 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
         if (!mounted) return;
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! හැඩ හතරම හරි තැනට ගැලපුවා.';
+          _subtitle = _kCompletedText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        _autoShowCompletion();
       });
     }
+  }
+
+  void _showCompletionPopup() {
+    
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
+    Navigator.of(context).pop();
+    setState(() {
+      _matched.clear();
+      _completed = false;
+      
+      _attempt.shapesPlaced = 0;
+      _attempt.wrongDrops = 0;
+      _attempt.attempts = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _subtitle = _kInstructionText.current;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
   }
 
   void _onWrongDrop() {
@@ -94,35 +163,54 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
     _attempt.wrongDrops++;
     GameSounds.wrong();
     setState(() {
-      _subtitle = 'තව වරක් උත්සාහ කරමු. එකම හැඩය හොයාගමු.';
-    });
+      _subtitle = _kWrongText.current;
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFF3E0), Color(0xFFE1F5FE)],
-              ),
-            ),
-          ),
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
 
-          SafeArea(
-            child: OrientationBuilder(
-              builder: (ctx, orientation) => orientation == Orientation.portrait
-                  ? _portraitLayout()
-                  : _landscapeLayout(),
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
+    return Scaffold(
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg2.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
+              child: _portraitLayout(),
+            )),
+            if (_completed) _buildSuccessOverlay(),
+            
+            DragPathHint(
+              fromKey: _firstPieceKey,
+              toKey: _firstOutlineKey,
+              visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _matched.isEmpty,
             ),
-          ),
-          if (_completed) _buildSuccessOverlay(),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -144,53 +232,40 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            const SizedBox(height: 4),
+            MathHeaderBar(isDisabled: voiceActive, 
+              title: _kHeaderTitle.current,
+              accentColor: _kThemeColor,
+            ),
+            const SizedBox(height: 8),
             const SizedBox(height: vPad),
             MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
             const SizedBox(height: gap),
             Expanded(
-              child: Center(child: _buildOutlinesGrid(clampedCell)),
-            ),
-            const SizedBox(height: gap),
-            SizedBox(height: piecesH, child: _buildPiecesRow()),
-            const SizedBox(height: vPad),
-          ],
-        );
-      },
-    );
-  }
-
-  // ── Landscape ───────────────────────────────────────────────────────────────
-
-  Widget _landscapeLayout() {
-    return LayoutBuilder(
-      builder: (ctx, constraints) {
-        final double h = constraints.maxHeight;
-        final double w = constraints.maxWidth;
-        final double cellSize = ((h - 28) / 2).clamp(50.0, 130.0);
-        final double gridW = cellSize * 2 + 16;
-        final double rightW = w - gridW - 24;
-
-        return Padding(
-          padding: const EdgeInsets.all(8),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              _buildOutlinesGrid(cellSize),
-              const SizedBox(width: 16),
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Flexible(
-                      child: MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    ),
-                    const SizedBox(height: 10),
-                    _buildPiecesRow(wrap: true),
-                  ],
+              child: Center(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  child: mathGlassCard(
+                    borderColor: _kThemeColor,
+                    padding: const EdgeInsets.symmetric(
+                        vertical: 20, horizontal: 12),
+                    onReplayVoice: () => MathDub.sortByShapeQuiz(),
+                    child: _buildOutlinesGrid(clampedCell),
+                  ),
                 ),
               ),
-            ],
-          ),
+            ),
+            const SizedBox(height: gap),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: mathGlassCard(
+                borderColor: _kThemeColor,
+                padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+                child: SizedBox(height: piecesH, child: _buildPiecesRow()),
+              ),
+            ),
+            const SizedBox(height: vPad),
+          ],
         );
       },
     );
@@ -205,6 +280,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           mainAxisSize: MainAxisSize.min,
           children: [
             ShapeDropOutline(
+              key: _firstOutlineKey,
               shapeType: types[0],
               isMatched: _matched.contains(types[0]),
               onAccept: () => _onShapeMatched(types[0]),
@@ -243,7 +319,9 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   }
 
   Widget _buildPiecesRow({bool wrap = false}) {
-    final pieces = ShapeType.values.map((t) {
+    final values = ShapeType.values;
+    final pieces = List<Widget>.generate(values.length, (i) {
+      final t = values[i];
       return ClipRect(
         child: SlideTransition(
           position: _entranceSlide,
@@ -252,7 +330,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
               child: DraggableShapePiece(
-                key: ValueKey(t),
+                key: i == 0 ? _firstPieceKey : ValueKey(t),
                 type: t,
                 isPlaced: _matched.contains(t),
                 onDragCanceled: _onWrongDrop,
@@ -261,7 +339,7 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
           ),
         ),
       );
-    }).toList();
+    });
 
     if (wrap) {
       return Wrap(
@@ -281,41 +359,27 @@ class _ShapePuzzleSceneState extends State<ShapePuzzleScene>
   // ── Success overlay ─────────────────────────────────────────────────────────
 
   Widget _buildSuccessOverlay() {
-    return Stack(
-      children: [
-        IgnorePointer(
-          child: AnimatedBuilder(
-            animation: _successCtrl,
-            builder: (_, __) {
-              final t = _successCtrl.value;
-              final opacity =
-                  (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
-              return Opacity(
-                opacity: opacity,
-                child: const Stack(children: [
-                  _Star(top: 0.10, left: 0.06, emoji: '⭐'),
-                  _Star(top: 0.08, left: 0.76, emoji: '🌟'),
-                  _Star(top: 0.18, left: 0.46, emoji: '✨'),
-                  _Star(top: 0.28, left: 0.14, emoji: '⭐'),
-                  _Star(top: 0.24, left: 0.68, emoji: '🌟'),
-                  _Star(top: 0.38, left: 0.56, emoji: '✨'),
-                  _Star(top: 0.44, left: 0.30, emoji: '⭐'),
-                ]),
-              );
-            },
-          ),
-        ),
-        Positioned(
-          bottom: 24,
-          right: 24,
-          child: ScaleTransition(
-            scale: _successAnim,
-            child: SharedNextButton(
-              onPressed: () => Navigator.of(context).pop(true),
-            ),
-          ),
-        ),
-      ],
+    return IgnorePointer(
+      child: AnimatedBuilder(
+        animation: _successCtrl,
+        builder: (_, __) {
+          final t = _successCtrl.value;
+          final opacity =
+              (t < 0.55 ? t / 0.55 : (1 - t) / 0.45).clamp(0.0, 1.0);
+          return Opacity(
+            opacity: opacity,
+            child: const Stack(children: [
+              _Star(top: 0.10, left: 0.06, emoji: '⭐'),
+              _Star(top: 0.08, left: 0.76, emoji: '🌟'),
+              _Star(top: 0.18, left: 0.46, emoji: '✨'),
+              _Star(top: 0.28, left: 0.14, emoji: '⭐'),
+              _Star(top: 0.24, left: 0.68, emoji: '🌟'),
+              _Star(top: 0.38, left: 0.56, emoji: '✨'),
+              _Star(top: 0.44, left: 0.30, emoji: '⭐'),
+            ]),
+          );
+        },
+      ),
     );
   }
 }

@@ -6,3 +6,13 @@ build/
 ios/Flutter/ephemeral/
 ios/Pods/
 android/.gradle/
+
+
+# Remember to never publicly share your keystore.
+# See https://flutter.dev/to/reference-keystore
+key.properties
+**/*.keystore
+**/*.jks
+
+# Development credentials
+lib/core/config/dev_credentials.dart

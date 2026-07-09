@@ -1,16 +1,42 @@
-import 'dart:math';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
-import '../widgets/wooden_button.dart';
 import '../widgets/tap_count_bubble.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
+import '../widgets/next_arrow_button.dart';
 import 'match_number_basket_scene.dart';
+import '../widgets/math_header_bar.dart';
+import '../widgets/math_theme.dart';
+import '../../../core/assets/app_assets.dart';
+
+const Color _kThemeColor = Color(0xFFEF7B45);
+
+const _kIntroSubtitle = LocalizedText(
+  'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?',
+  ta: 'மாம்பழங்களை எண்ணுவோம். எத்தனை மாம்பழங்கள் இருக்கின்றன?',
+  en: "Let's count the mangoes. How many mangoes are there?",
+);
+const _kSuccessSubtitle = LocalizedText(
+  'හරිම හොඳයි! අඹ හතයි.',
+  ta: 'மிகவும் நன்று! ஏழு மாம்பழங்கள்.',
+  en: 'Very good! Seven mangoes.',
+);
+const _kRetrySubtitle = LocalizedText(
+  'තව වරක් ගණන් කරමු.',
+  ta: 'மீண்டும் எண்ணுவோம்.',
+  en: "Let's count again.",
+);
+const _kHeaderTitle = LocalizedText(
+  '🥭 අඹ ගණන් කරමු',
+  ta: '🥭 மாம்பழங்களை எண்ணுவோம்',
+  en: '🥭 Count Mangoes',
+);
 
 class CountMangoScene extends StatefulWidget {
   const CountMangoScene({super.key});
@@ -19,10 +45,11 @@ class CountMangoScene extends StatefulWidget {
   State<CountMangoScene> createState() => _CountMangoSceneState();
 }
 
-class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderStateMixin {
+class _CountMangoSceneState extends State<CountMangoScene>
+    with TickerProviderStateMixin {
   final int _correctCount = 7;
-  String _subtitle = 'අඹ ගණන් කරමු. අඹ කීයක් තියෙනවාද?';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  String _subtitle = _kIntroSubtitle.current;
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
   bool _completed = false;
 
   late final CountAttempt _attempt;
@@ -31,12 +58,13 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
   int _tapCount = 0;
 
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
+
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
 
   @override
   void initState() {
     super.initState();
-    BackgroundMusic.start();
     _attempt = CountAttempt(
       activityId: 'NUM_45_COUNT_MANGO_001',
       ageBand: '4-5',
@@ -49,13 +77,31 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
       vsync: this,
       duration: const Duration(milliseconds: 1000),
     );
-    _successAnim = CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
+    _playIntroThenQuiz();
+  }
+
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
+
+  void _playIntroThenQuiz() {
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.countMangoQuiz();
+    });
   }
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -67,8 +113,14 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
     setState(() {
       _tappedMangoes[index] = true;
       _countBubble[index] = _tapCount;
-      _subtitle = 'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!';
+      _subtitle = LocalizedText(
+        'හරි! $_tapCount ක් ගණන් කළා. දිගටම කරමු!',
+        ta: 'சரி! $_tapCount ஐ எண்ணினோம். தொடர்வோம்!',
+        en: 'Right! Counted $_tapCount. Keep going!',
+      ).current;
     });
+    MathDub.partialCorrect();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
     _attempt.recordTap();
     Future.delayed(const Duration(milliseconds: 950), () {
       if (mounted) setState(() => _countBubble[index] = null);
@@ -77,43 +129,106 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
 
   void _onAnswerSelected(int answer) {
     if (_completed) return;
-    
+
     _attempt.recordAnswer(answer);
 
     if (answer == _correctCount) {
       GameSounds.correct();
       setState(() {
         _completed = true;
-        _subtitle = 'හරිම හොඳයි! අඹ හතයි.';
+        _subtitle = _kSuccessSubtitle.current;
         _mascotAsset = 'assets/images/math-func/bunny-smile.png';
       });
       _successCtrl.forward();
+      MathDub.countMangoEnd();
+      _autoShowCompletion();
     } else {
       GameSounds.wrong();
       setState(() {
-        _subtitle = 'තව වරක් ගණන් කරමු.';
+        _subtitle = _kRetrySubtitle.current;
+        _mascotAsset = 'assets/images/math-func/bunny-sad.png';
       });
+      MathDub.countMangoWrong();
     }
+  }
+
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+
+  void _showCompletionPopup() {
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () async {
+        Navigator.of(context).pop();
+        final result = await Navigator.of(context).push<bool>(
+          MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
+        );
+        if (!context.mounted) return;
+        Navigator.of(context).pop(result);
+      },
+    );
+  }
+
+  void _onReplay() {
+    Navigator.of(context).pop();
+    setState(() {
+      for (var i = 0; i < _correctCount; i++) {
+        _tappedMangoes[i] = false;
+        _countBubble[i] = null;
+      }
+      _tapCount = 0;
+      _completed = false;
+      _introVoiceEnded = false;
+      _voiceStarted = false;
+      _attempt.attempts = 0;
+      _attempt.tappedCount = 0;
+      _attempt.wrongAnswers = 0;
+      _attempt.status = AttemptStatus.emerging;
+      _subtitle = _kIntroSubtitle.current;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _playIntroThenQuiz();
+  }
+
+  int get nextUnclickedIndex {
+    for (int idx = 0; idx < _correctCount; idx++) {
+      if (!_tappedMangoes[idx]) return idx;
+    }
+    return -1;
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
     return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          GameAsset(
-            'assets/images/math-func/bird-garden.svg',
-            fit: BoxFit.cover,
-            errorBuilder: (_, __, ___) => Container(color: Colors.lightGreen[100]),
-          ),
-          Container(color: Colors.black.withOpacity(0.1)),
-          SafeArea(
-            child: OrientationBuilder(
-              builder: (context, orientation) {
-                return Column(
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg1.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SafeArea(
+              child: IgnorePointer(
+                ignoring: voiceActive,
+                child: Column(
                   children: [
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 4),
+                    MathHeaderBar(
+                      title: _kHeaderTitle.current,
+                      accentColor: _kThemeColor,
+                      isDisabled: voiceActive,
+                    ),
+                    const SizedBox(height: 8),
                     Flexible(
                       child: MascotGuide(
                         text: _subtitle,
@@ -131,107 +246,128 @@ class _CountMangoSceneState extends State<CountMangoScene> with TickerProviderSt
                     _buildAnswerButtons(),
                     const SizedBox(height: 24),
                   ],
-                );
-              },
-            ),
-          ),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(
-                  onPressed: () async {
-                    final result = await Navigator.of(context).push<bool>(
-                      MaterialPageRoute(builder: (_) => const MatchNumberBasketScene()),
-                    );
-                    if (!context.mounted) return;
-                    Navigator.of(context).pop(result);
-                  },
                 ),
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildMangoTreeArea() {
-    // We position 7 mangoes semi-randomly but bounded
-    // A simple grid or Wrap can also work. Wrap looks organic enough if styled well.
-    return Container(
-      padding: const EdgeInsets.all(24),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.4),
-        borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: Colors.white, width: 3),
-      ),
-      child: Wrap(
-        alignment: WrapAlignment.center,
-        spacing: 16,
-        runSpacing: 24,
-        children: List.generate(_correctCount, (index) {
-          return _InteractiveMango(
-            isTapped: _tappedMangoes[index],
-            bubbleCount: _countBubble[index],
-            hoverDelay: Duration(milliseconds: index * 180),
-            onTap: () => _onMangoTapped(index),
-          );
-        }),
-      ),
-    );
-  }
-
-  Widget _buildAnswerButtons() {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        _buildOption(5),
-        const SizedBox(width: 24),
-        _buildOption(7),
-        const SizedBox(width: 24),
-        _buildOption(9),
-      ],
-    );
-  }
-
-  Widget _buildOption(int value) {
-    return IgnorePointer(
-      ignoring: _completed,
-      child: Opacity(
-        opacity: _completed && value != _correctCount ? 0.3 : 1.0,
-        child: WoodenButton(
-          text: value.toString(),
-          width: 80,
-          fontSize: 36,
-          onTap: () => _onAnswerSelected(value),
+          ],
         ),
       ),
     );
   }
 
+  Widget _buildMangoTreeArea() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        radius: 32,
+        padding: const EdgeInsets.all(16),
+        onReplayVoice: () => MathDub.countMangoQuiz(),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            const perRow = 4;
+            const spacing = 12.0;
+            final widthBudget =
+                (constraints.maxWidth - spacing * (perRow - 1)) / perRow;
+            final heightBudget = (constraints.maxHeight - spacing) / 2;
+            final mangoSize =
+                widthBudget.clamp(40.0, heightBudget.clamp(40.0, 80.0));
 
+            return Wrap(
+              alignment: WrapAlignment.center,
+              spacing: spacing,
+              runSpacing: spacing,
+              children: List.generate(_correctCount, (index) {
+                return _InteractiveMango(
+                  size: mangoSize,
+                  isTapped: _tappedMangoes[index],
+                  bubbleCount: _countBubble[index],
+                  hoverDelay: Duration(milliseconds: index * 180),
+                  onTap: () => _onMangoTapped(index),
+                  showHint: _introVoiceEnded && !MathDub.isQuizSpeaking.value && nextUnclickedIndex == index,
+                );
+              }),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAnswerButtons() {
+    final bool allClicked = _tappedMangoes.every((tapped) => tapped);
+    final bool enabled = allClicked && _introVoiceEnded && !MathDub.isQuizSpeaking.value;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: mathGlassCard(
+        borderColor: enabled ? _kThemeColor : Colors.grey,
+        padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 12),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            _buildOption(5, enabled),
+            const SizedBox(width: 24),
+            _buildOption(7, enabled),
+            const SizedBox(width: 24),
+            _buildOption(9, enabled),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOption(int value, bool enabled) {
+    final bool isOptionEnabled = enabled && !_completed;
+    return IgnorePointer(
+      ignoring: !isOptionEnabled,
+      child: Opacity(
+        opacity: (_completed && value != _correctCount) || !isOptionEnabled ? 0.3 : 1.0,
+        child: GestureDetector(
+          onTap: () => _onAnswerSelected(value),
+          child: SizedBox(
+            width: 64,
+            height: 64,
+            child: mathGlassOption(
+              accent: isOptionEnabled ? _kThemeColor : Colors.grey,
+              padding: EdgeInsets.zero,
+              child: Center(
+                child: Text(
+                  value.toString(),
+                  style: const TextStyle(
+                      fontSize: 32, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _InteractiveMango extends StatefulWidget {
+  final double size;
   final bool isTapped;
   final int? bubbleCount;
   final Duration hoverDelay;
   final VoidCallback onTap;
+  final bool showHint;
 
   const _InteractiveMango({
+    required this.size,
     required this.isTapped,
     required this.onTap,
     this.bubbleCount,
     this.hoverDelay = Duration.zero,
+    this.showHint = false,
   });
 
   @override
   State<_InteractiveMango> createState() => _InteractiveMangoState();
 }
 
-class _InteractiveMangoState extends State<_InteractiveMango> with SingleTickerProviderStateMixin {
+class _InteractiveMangoState extends State<_InteractiveMango>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _bounceCtrl;
   late final Animation<double> _bounceAnim;
 
@@ -282,11 +418,29 @@ class _InteractiveMangoState extends State<_InteractiveMango> with SingleTickerP
             HoverFloat(
               delay: widget.hoverDelay,
               amplitude: widget.isTapped ? 0 : 4,
-              child: Image.asset(
-                'assets/images/math-func/mango.png',
-                width: 80,
-                height: 80,
-                fit: BoxFit.contain,
+              child: Stack(
+                children: [
+                  Image(
+                    image: AppAssets.image('assets/images/math-func/mango.png'),
+                    width: widget.size,
+                    height: widget.size,
+                    fit: BoxFit.contain,
+                  ),
+                  if (widget.isTapped)
+                    Positioned(
+                      right: 0,
+                      bottom: 0,
+                      child: Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: Colors.white, width: 2),
+                        ),
+                        child: const Icon(Icons.check, color: Colors.white, size: 20),
+                      ),
+                    ),
+                ],
               ),
             ),
             if (widget.bubbleCount != null)
@@ -296,6 +450,11 @@ class _InteractiveMangoState extends State<_InteractiveMango> with SingleTickerP
                   key: ValueKey('mango-bubble-${widget.bubbleCount}'),
                   count: widget.bubbleCount!,
                 ),
+              ),
+            if (widget.showHint)
+              Positioned(
+                top: -36,
+                child: BlackTapHintArrow(visible: widget.showHint),
               ),
           ],
         ),

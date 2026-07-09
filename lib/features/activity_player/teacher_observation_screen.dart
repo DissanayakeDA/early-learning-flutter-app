@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/tr.dart';
 
 class TeacherObservationScreen extends StatelessWidget {
   const TeacherObservationScreen({super.key});
@@ -6,12 +7,12 @@ class TeacherObservationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('ගුරු නිරීක්ෂණය')),
-      body: const Center(
+      appBar: AppBar(title: Text(tr(context, 'ගුරු නිරීක්ෂණය', ta: 'ஆசிரியர் அவதானிப்பு', en: 'Teacher Observation'))),
+      body: Center(
         child: Padding(
-          padding: EdgeInsets.all(24),
+          padding: const EdgeInsets.all(24),
           child: Text(
-            'Teacher observation screen placeholder.',
+            tr(context, 'ගුරු නිරීක්ෂණ තිරය.', ta: 'ஆசிரியர் அவதானிப்புத் திரை.', en: 'Teacher observation screen placeholder.'),
             textAlign: TextAlign.center,
           ),
         ),

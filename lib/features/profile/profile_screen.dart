@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../core/localization/tr.dart';
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
-import 'add_child_screen.dart';
+import 'parent_dashboard_screen.dart';
+import 'package:image_picker/image_picker.dart';
+import '../chat/data/services/chat_service.dart';
 
 /// The parent's account hub: their details plus the child profiles on the
 /// account. Parents can switch which child is active (tap a card), add another
@@ -52,7 +55,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       if (!mounted) return;
       setState(() => _activeChildId = child.id);
       HapticFeedback.selectionClick();
-      _toast('දැන් සෙල්ලම් කරන්නේ: ${_displayName(child)}');
+      _toast(tr(context, 'දැන් සෙල්ලම් කරන්නේ: {name}', ta: 'இப்போது விளையாடுவது: {name}', en: 'Now playing: {name}').replaceAll('{name}', _displayName(child)));
     } on AuthException catch (e) {
       _toast(e.message, error: true);
     } finally {
@@ -60,56 +63,36 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
-  Future<void> _addChild() async {
-    if (_busy) return;
-    final child = await Navigator.of(context).push<ChildProfile>(
+  void _openDashboard() {
+    Navigator.of(context).push(
       MaterialPageRoute(
-        fullscreenDialog: true,
-        builder: (_) => AddChildScreen(authService: _authService),
+        builder: (_) => ParentDashboardScreen(authService: _authService),
       ),
     );
-    if (child == null || !mounted) return;
-    _toast('${_displayName(child)} එක් කරන ලදී');
-    await _load();
   }
 
-  Future<void> _confirmDelete(ChildProfile child) async {
-    if (_busy) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('දරුවා ඉවත් කරන්නද?'),
-        content: Text(
-          '${_displayName(child)} සහ ඔහුගේ/ඇයගේ ප්‍රගතිය මකා දැමේ. '
-          '(This removes the child and their progress.)',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
-            child: const Text('Cancel'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            style: TextButton.styleFrom(foregroundColor: const Color(0xFFD7263D)),
-            child: const Text('ඉවත් කරන්න'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true) return;
+  Future<void> _changeProfilePicture() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery, imageQuality: 70);
+    if (picked == null) return;
 
     setState(() => _busy = true);
     try {
-      await _authService.deleteChild(child.id);
+      final bytes = await picked.readAsBytes();
+      final url = await ChatService().uploadMedia(
+        bytes: bytes,
+        filename: picked.name,
+      );
+      final updatedUser = await _authService.updateProfileImage(url);
       if (!mounted) return;
-      _toast('${_displayName(child)} ඉවත් කරන ලදී');
-      await _load();
-    } on AuthException catch (e) {
-      _toast(e.message, error: true);
-    } finally {
+      setState(() {
+        _user = updatedUser;
+        _busy = false;
+      });
+      _toast('පැතිකඩ පින්තූරය යාවත්කාලීන කරන ලදී!');
+    } catch (e) {
       if (mounted) setState(() => _busy = false);
+      _toast('පින්තූරය උඩුගත කිරීම අසාර්ථකයි: $e', error: true);
     }
   }
 
@@ -146,9 +129,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         foregroundColor: const Color(0xFF0D5C49),
-        title: const Text(
-          'ගිණුම',
-          style: TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
+        title: Text(
+          tr(context, 'ගිණුම', ta: 'கணக்கு', en: 'Account'),
+          style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22),
         ),
       ),
       body: SafeArea(
@@ -160,24 +143,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
               )
             : user == null
-                ? const _Message(
+                ? _Message(
                     emoji: '🔒',
                     text:
-                        'තොරතුරු පූරණය කළ නොහැක.\n(Could not load your profile.)',
+                        tr(context, 'තොරතුරු පූරණය කළ නොහැක.', ta: 'தகவலை ஏற்ற முடியவில்லை.', en: 'Could not load your profile.'),
                   )
                 : Stack(
                     children: [
                       ListView(
                         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                         children: [
-                          _ParentCard(user: user),
+                          _ParentCard(
+                             user: user,
+                             onTap: _openDashboard,
+                             onProfilePicTap: _changeProfilePicture,
+                           ),
                           const SizedBox(height: 24),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              const _SectionTitle('දරුවන් (Children)'),
+                              _SectionTitle(tr(context, 'දරුවන්', ta: 'குழந்தைகள்', en: 'Children')),
                               Text(
-                                'ගිණුම මාරු කිරීමට තට්ටු කරන්න',
+                                tr(context, 'ගිණුම මාරු කිරීමට තට්ටු කරන්න', ta: 'கணக்கை மாற்ற தட்டவும்', en: 'Tap to switch account'),
                                 style: TextStyle(
                                   color: const Color(0xFF1A6B57)
                                       .withValues(alpha: 0.75),
@@ -193,14 +180,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               child: child,
                               active: child.id == _activeChildId,
                               onTap: () => _switchTo(child),
-                              onDelete: children.length > 1
-                                  ? () => _confirmDelete(child)
-                                  : null,
                             ),
                             const SizedBox(height: 12),
                           ],
-                          const SizedBox(height: 8),
-                          _AddChildButton(onTap: _addChild),
                         ],
                       ),
                       if (_busy)
@@ -225,85 +207,149 @@ class _ProfileScreenState extends State<ProfileScreen> {
 // ─── Parent card ───────────────────────────────────────────────────────────────
 
 class _ParentCard extends StatelessWidget {
-  const _ParentCard({required this.user});
+  const _ParentCard({required this.user, this.onTap, this.onProfilePicTap});
 
   final AuthUser user;
 
+  /// Opens the parent dashboard. The card is tappable when provided.
+  final VoidCallback? onTap;
+
+  /// Triggered when the user taps their profile picture.
+  final VoidCallback? onProfilePicTap;
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF12B886), Color(0xFF0D8B6F)],
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF0D8B6F).withValues(alpha: 0.4),
-            blurRadius: 18,
-            offset: const Offset(0, 10),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF12B886), Color(0xFF0D8B6F)],
           ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 64,
-            height: 64,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.22),
-              shape: BoxShape.circle,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF0D8B6F).withValues(alpha: 0.4),
+              blurRadius: 18,
+              offset: const Offset(0, 10),
             ),
-            child: Text(
-              _initial(user.name),
-              style: const TextStyle(
-                color: Colors.white,
-                fontSize: 28,
-                fontWeight: FontWeight.w900,
+          ],
+        ),
+        child: Row(
+          children: [
+            GestureDetector(
+              onTap: onProfilePicTap,
+              child: Stack(
+                children: [
+                  Container(
+                    width: 64,
+                    height: 64,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.22),
+                      shape: BoxShape.circle,
+                    ),
+                    child: user.profileImageUrl != null && user.profileImageUrl!.isNotEmpty
+                        ? ClipRRect(
+                            borderRadius: BorderRadius.circular(32),
+                            child: Image.network(
+                              user.profileImageUrl!,
+                              fit: BoxFit.cover,
+                              width: 64,
+                              height: 64,
+                            ),
+                          )
+                        : Text(
+                            _initial(user.name),
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      padding: const EdgeInsets.all(4),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.camera_alt_rounded,
+                        size: 12,
+                        color: Color(0xFF0D8B6F),
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  user.name,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 22,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  user.email,
-                  style: TextStyle(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-                if (user.phone != null && user.phone!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
                   Text(
-                    user.phone!,
+                    user.name,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    user.email,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.9),
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
+                  if (user.phone != null && user.phone!.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      user.phone!,
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                  if (onTap != null) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          tr(context, 'උපකරණ පුවරුව', ta: 'கட்டுப்பாட்டு பலகை', en: 'Dashboard'),
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.95),
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(width: 2),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 18,
+                          color: Colors.white.withValues(alpha: 0.95),
+                        ),
+                      ],
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -321,22 +367,20 @@ class _ChildCard extends StatelessWidget {
     required this.child,
     required this.active,
     required this.onTap,
-    this.onDelete,
   });
 
   final ChildProfile child;
   final bool active;
   final VoidCallback onTap;
-  final VoidCallback? onDelete;
 
-  String _genderLabel(String gender) =>
-      gender == 'FEMALE' ? 'ගැහැණු' : 'පිරිමි';
+  String _genderLabel(BuildContext context, String gender) =>
+      gender == 'FEMALE' ? tr(context, 'ගැහැණු', ta: 'பெண்', en: 'Girl') : tr(context, 'පිරිමි', ta: 'ஆண்', en: 'Boy');
 
   @override
   Widget build(BuildContext context) {
     final subtitle = <String>[
-      _genderLabel(child.gender),
-      if (child.age != null) '${child.age} අවුරුදු',
+      _genderLabel(context, child.gender),
+      if (child.age != null) tr(context, '${child.age} අවුරුදු', ta: '${child.age} வயது', en: '${child.age} years'),
       child.gradeLevel,
     ].join(' · ');
 
@@ -392,15 +436,7 @@ class _ChildCard extends StatelessWidget {
                 ],
               ),
             ),
-            if (active)
-              const _ActiveBadge()
-            else if (onDelete != null)
-              IconButton(
-                icon: const Icon(Icons.delete_outline_rounded,
-                    color: Color(0xFFB0BEC5)),
-                onPressed: onDelete,
-                tooltip: 'Remove',
-              ),
+            if (active) _ActiveBadge(),
           ],
         ),
       ),
@@ -419,61 +455,20 @@ class _ActiveBadge extends StatelessWidget {
         color: const Color(0xFF12B886),
         borderRadius: BorderRadius.circular(14),
       ),
-      child: const Row(
+      child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.check_circle_rounded, color: Colors.white, size: 16),
-          SizedBox(width: 4),
+          const Icon(Icons.check_circle_rounded, color: Colors.white, size: 16),
+          const SizedBox(width: 4),
           Text(
-            'සක්‍රීයයි',
-            style: TextStyle(
+            tr(context, 'සක්‍රීයයි', ta: 'செயலில்', en: 'Active'),
+            style: const TextStyle(
               color: Colors.white,
               fontSize: 12,
               fontWeight: FontWeight.w800,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-// ─── Add child button ──────────────────────────────────────────────────────────
-
-class _AddChildButton extends StatelessWidget {
-  const _AddChildButton({required this.onTap});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 16),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(22),
-          border: Border.all(
-            color: const Color(0xFF12B886).withValues(alpha: 0.5),
-            width: 2,
-          ),
-        ),
-        child: const Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.person_add_alt_1_rounded, color: Color(0xFF0D8B6F)),
-            SizedBox(width: 10),
-            Text(
-              'තවත් දරුවෙක් එක් කරන්න',
-              style: TextStyle(
-                color: Color(0xFF0D5C49),
-                fontSize: 16,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

@@ -1,15 +1,47 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import '../widgets/game_background.dart';
 
+import '../../../core/localization/localized_text.dart';
 import '../models/activity_attempt.dart';
 import '../models/size_item.dart';
-import '../widgets/background_music.dart';
+import '../widgets/completion_popup.dart';
 import '../widgets/draggable_size_item.dart';
 import '../widgets/game_sounds.dart';
+import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
-import '../widgets/shared_next_button.dart';
+import '../widgets/math_theme.dart';
+import '../widgets/next_arrow_button.dart';
 import '../widgets/size_sorting_basket.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
+import '../widgets/math_header_bar.dart';
+
+const Color _kThemeColor = Color(0xFFE8A735);
+
+// ── Localized strings ─────────────────────────────────────────────────────
+const _kInstructionText = LocalizedText(
+  'ලොකු බෙයා, ලොකු පොල් ගෙඩිය ලොකු කූඩයටත්, පොඩි ලෙමන් ගෙඩිය පොඩි බෝලය පොඩි කූඩයටත් දාමු.',
+  ta: 'பெரிய கரடி, பெரிய தேங்காயை பெரிய கூடையிலும், சிறிய எலுமிச்சை, சிறிய பந்தை சிறிய கூடையிலும் வையுங்கள்.',
+  en: 'Put big bear and big coconut in the big basket, small lemon and small ball in the small basket.',
+);
+const _kGoodContinueText = LocalizedText(
+  'හොඳයි! දිගටම කරමු.',
+  ta: 'நன்று! தொடர்வோம்.',
+  en: 'Good! Keep going.',
+);
+const _kSuccessText = LocalizedText(
+  'හරිම හොඳයි! ලොකු සහ කුඩා දේවල් හරි ලෙස වෙන් කළා.',
+  ta: 'மிகவும் நன்று! பெரிய சிறிய பொருட்களை சரியாகப் பிரித்தீர்கள்.',
+  en: 'Very good! You sorted big and small things correctly.',
+);
+const _kTryAgainText = LocalizedText(
+  'තව වරක් බලමු. මේක ලොකුද කුඩාද?',
+  ta: 'மீண்டும் பாருங்கள். இது பெரியதா சிறியதா?',
+  en: "Let's look again. Is this big or small?",
+);
+const _kHeaderText = LocalizedText(
+  '📏 ලොකු - කුඩා',
+  ta: '📏 பெரியது - சிறியது',
+  en: '📏 Big - Small',
+);
 
 const List<SizeItem> _allItems = [
   SizeItem(
@@ -43,14 +75,18 @@ class BigSmallSortScene extends StatefulWidget {
 
 class _BigSmallSortSceneState extends State<BigSmallSortScene>
     with TickerProviderStateMixin {
+  bool _introVoiceEnded = false;
+  bool _voiceStarted = false;
+
   final Set<String> _sortedIds = {};
   final Set<String> _removingIds = {};
+  final GlobalKey _firstItemKey = GlobalKey();
+  final GlobalKey _bigBasketKey = GlobalKey();
   final List<SizeItem> _bigBasket = [];
   final List<SizeItem> _smallBasket = [];
 
   late final SortingAttempt _attempt;
   late final AnimationController _successCtrl;
-  late final Animation<double> _successAnim;
   late final AnimationController _entranceCtrl;
   late final Animation<Offset> _entranceSlide;
   late final Animation<double> _entranceFade;
@@ -58,13 +94,14 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
 
   bool _completed = false;
   bool _celebrating = false;
-  String _subtitle = 'ලොකු දේවල් ලොකු කූඩයට, කුඩා දේවල් කුඩා කූඩයට දාමු.';
-  String _mascotAsset = 'assets/images/math-func/bunny.jpg';
+  
+  String _subtitle = _kInstructionText.current;
+  String _mascotAsset = 'assets/images/math-func/bunny.png';
 
   @override
   void initState() {
+    MathDub.isQuizSpeaking.addListener(_onVoiceStateChanged);
     super.initState();
-    BackgroundMusic.start();
     _attempt = SortingAttempt(
       activityId: 'NUM_BIG_SMALL_001',
       ageBand: '3-4',
@@ -73,8 +110,6 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     );
     _successCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 900));
-    _successAnim =
-        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
 
     _entranceCtrl = AnimationController(
         vsync: this, duration: const Duration(milliseconds: 450));
@@ -92,23 +127,76 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     Future.delayed(const Duration(milliseconds: 200), () {
       if (mounted) _entranceCtrl.forward();
     });
+    _playIntroThenQuiz();
   }
 
-  void _onNextPressed() {
+  void _playIntroThenQuiz() {
+    Future.delayed(const Duration(milliseconds: 1000), () {
+      if (mounted) MathDub.bigSmallQuiz();
+    });
+  }
+
+  void _onNextPressed() async {
     if (_celebrating) return;
     setState(() => _celebrating = true);
     _celebrationCtrl.forward(from: 0);
-    Future.delayed(const Duration(milliseconds: 950), () {
-      if (mounted) Navigator.of(context).pop(true);
+    Future.delayed(const Duration(milliseconds: 2200), () {
+      if (mounted) setState(() => _celebrating = false);
     });
+
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+
+  void _showCompletionPopup() {
+    
+    CompletionPopup.show(
+      context,
+      onReplay: _onReplay,
+      onNext: () {
+        Navigator.of(context).pop();
+        Navigator.of(context).pop(true);
+      },
+    );
+  }
+
+  void _onReplay() {
+      _introVoiceEnded = false;
+      _voiceStarted = false;
+    Navigator.of(context).pop();
+    setState(() {
+      _sortedIds.clear();
+      _removingIds.clear();
+      _bigBasket.clear();
+      _smallBasket.clear();
+      _completed = false;
+      _celebrating = false;
+      
+      _attempt.correctDrops = 0;
+      _attempt.wrongDrops = 0;
+      _subtitle = _kInstructionText.current;
+      _mascotAsset = 'assets/images/math-func/bunny.png';
+    });
+    _successCtrl.reset();
+    _entranceCtrl.value = 0;
+    Future.delayed(const Duration(milliseconds: 200), () {
+      if (mounted) _entranceCtrl.forward();
+    });
+    _playIntroThenQuiz();
   }
 
   @override
   void dispose() {
+    MathDub.isQuizSpeaking.removeListener(_onVoiceStateChanged);
     _successCtrl.dispose();
     _entranceCtrl.dispose();
     _celebrationCtrl.dispose();
-    BackgroundMusic.stop();
     super.dispose();
   }
 
@@ -116,6 +204,12 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     if (_sortedIds.contains(item.id) || _removingIds.contains(item.id)) return;
     _attempt.correctDrops++;
     GameSounds.correct();
+    if (_attempt.correctDrops == _allItems.length) {
+      MathDub.bigSmallEnd();
+    } else {
+      MathDub.goodContinue();
+    setState(() { _mascotAsset = 'assets/images/math-func/bunny-clap.png'; });
+    }
     if (item.category == SizeCategory.big) {
       _bigBasket.add(item);
     } else {
@@ -123,7 +217,7 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     }
     setState(() {
       _removingIds.add(item.id);
-      _subtitle = 'හොඳයි! දිගටම කරමු.';
+      _subtitle = _kGoodContinueText.current;
     });
     Future.delayed(const Duration(milliseconds: 320), () {
       if (!mounted) return;
@@ -135,10 +229,11 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
         _attempt.recordCompletion();
         setState(() {
           _completed = true;
-          _subtitle = 'හරිම හොඳයි! ලොකු සහ කුඩා දේවල් හරි ලෙස වෙන් කළා.';
+          _subtitle = _kSuccessText.current;
           _mascotAsset = 'assets/images/math-func/bunny-smile.png';
         });
         _successCtrl.forward(from: 0);
+        _onNextPressed();
       }
     });
   }
@@ -147,143 +242,201 @@ class _BigSmallSortSceneState extends State<BigSmallSortScene>
     if (_completed) return;
     _attempt.wrongDrops++;
     GameSounds.wrong();
+    MathDub.wrongBigSmall();
     setState(() {
-      _subtitle = 'තව වරක් බලමු. මේක ලොකුද කුඩාද?';
-    });
+      _subtitle = _kTryAgainText.current;
+      _mascotAsset = 'assets/images/math-func/bunny-sad.png';
+      });
   }
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // Use big-small.jpg as background
-          GameAsset(
-            'assets/images/math-func/big-small.svg',
-            fit: BoxFit.cover,
-          ),
-          Container(color: const Color(0xFF673AB7).withOpacity(0.12)),
-          SafeArea(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                // Proportional heights so portrait AND landscape both fit exactly
-                final double h = constraints.maxHeight;
-                final double itemsH = (h * 0.28).clamp(100.0, 160.0);
-                const double topPad = 10;
-                const double gap1 = 8;
-                const double gap2 = 8;
-                const double botPad = 8;
+  
+  void _onVoiceStateChanged() {
+    if (!mounted) return;
+    if (MathDub.isQuizSpeaking.value) {
+      _voiceStarted = true;
+    } else if (_voiceStarted) {
+      _introVoiceEnded = true;
+    }
+    setState(() {});
+  }
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    SizedBox(height: topPad),
-                    MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
-                    SizedBox(height: gap1),
-                    Expanded(child: _buildBasketRow(120)), // 120 is just a fallback height parameter, the basket row itself uses layoutbuilder inside anyway or expands
-                    SizedBox(height: gap2),
-                    if (!_completed)
-                      SizedBox(height: itemsH, child: _buildItemsArea()),
-                    SizedBox(height: botPad),
-                  ],
-                );
-              },
-            ),
-          ),
-          if (_celebrating) _buildSuccessOverlay(),
-          if (_completed)
-            Positioned(
-              bottom: 24,
-              right: 24,
-              child: ScaleTransition(
-                scale: _successAnim,
-                child: SharedNextButton(onPressed: _onNextPressed),
+  void _autoShowCompletion() async {
+    await Future.delayed(const Duration(milliseconds: 150));
+    while (MathDub.isSpeaking.value) {
+      await Future.delayed(const Duration(milliseconds: 100));
+    }
+    await Future.delayed(const Duration(seconds: 3));
+    if (mounted) {
+      _showCompletionPopup();
+    }
+  }
+Widget build(BuildContext context) {
+    final bool voiceActive = !_introVoiceEnded || MathDub.isQuizSpeaking.value;
+    return Scaffold(
+      body: mathSceneBackground(
+        asset: 'assets/images/math-func/bg5.svg',
+        tint: _kThemeColor,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            IgnorePointer(ignoring: voiceActive, child: SafeArea(
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  // Proportional heights so portrait AND landscape both fit exactly
+                  final double h = constraints.maxHeight;
+                  final double basketAreaH = (h * 0.44).clamp(210.0, 270.0);
+                  final double itemsH = (h * 0.24).clamp(100.0, 150.0);
+                  const double gap1 = 6;
+                  const double botPad = 8;
+
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SizedBox(height: 4),
+                      MathHeaderBar(isDisabled: voiceActive, 
+                        title: _kHeaderText.current,
+                        accentColor: _kThemeColor,
+                      ),
+                      const SizedBox(height: 6),
+                      MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
+                      SizedBox(height: gap1),
+                      SizedBox(
+                          height: basketAreaH,
+                          child: _buildBasketRow(basketAreaH)),
+                      if (!_completed) const Spacer(),
+                      if (!_completed)
+                        SizedBox(height: itemsH, child: _buildItemsArea())
+                      else
+                        const Spacer(),
+                      SizedBox(height: botPad),
+                    ],
+                  );
+                },
               ),
-            ),
-        ],
+            )),
+            if (!_completed)
+              DragPathHint(
+                fromKey: _firstItemKey,
+                toKey: _bigBasketKey,
+                visible: _introVoiceEnded && !MathDub.isQuizSpeaking.value && _attempt.correctDrops == 0,
+              ),
+            if (_celebrating) _buildSuccessOverlay(),
+            
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildBasketRow(double basketAreaH) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Row(
-        // Bottom-align: baskets sit on the same "ground"
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Expanded(
-            child: SizeSortingBasket(
-              category: SizeCategory.big,
-              droppedItems: _bigBasket,
-              onCorrectDrop: _onCorrectDrop,
-              maxHeight: basketAreaH - 8,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+        onReplayVoice: () => MathDub.bigSmallQuiz(),
+        child: Row(
+          // Bottom-align: baskets sit on the same "ground"
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: SizeSortingBasket(
+                key: _bigBasketKey,
+                category: SizeCategory.big,
+                droppedItems: _bigBasket,
+                onCorrectDrop: _onCorrectDrop,
+                maxHeight: basketAreaH - 30,
+              ),
             ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: SizeSortingBasket(
-              category: SizeCategory.small,
-              droppedItems: _smallBasket,
-              onCorrectDrop: _onCorrectDrop,
-              maxHeight: basketAreaH - 8,
+            const SizedBox(width: 14),
+            Expanded(
+              child: SizeSortingBasket(
+                category: SizeCategory.small,
+                droppedItems: _smallBasket,
+                onCorrectDrop: _onCorrectDrop,
+                maxHeight: basketAreaH - 30,
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildItemsArea() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: mathGlassCard(
+        borderColor: _kThemeColor,
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 8),
+        child: _buildItemsContent(),
+      ),
+    );
+  }
+
+  Widget _buildItemsContent() {
     return LayoutBuilder(
       builder: (ctx, constraints) {
-        final double slotH = constraints.maxHeight;
-        // Item images scale with available slot height; big items stay larger than small
-        final double bigSz = (slotH * 0.78).clamp(52.0, 96.0);
-        final double smallSz = (slotH * 0.62).clamp(40.0, 70.0);
+        final double rowH = constraints.maxHeight / 2;
+        // Item images scale with available row height; big items stay larger than small
+        final double bigSz = (rowH * 0.78).clamp(48.0, 88.0);
+        final double smallSz = (rowH * 0.62).clamp(34.0, 60.0);
+
+        final bigItems =
+            _allItems.where((i) => i.category == SizeCategory.big).toList();
+        final smallItems =
+            _allItems.where((i) => i.category == SizeCategory.small).toList();
+
+        Widget buildRow(List<SizeItem> items, double sz, double rowHeight) {
+          return SizedBox(
+            height: rowHeight,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: items.map((item) {
+                final isSorted = _sortedIds.contains(item.id);
+                final isRemoving = _removingIds.contains(item.id);
+                final isFirst = item.id == _allItems.first.id;
+                return SizedBox(
+                  width: sz + 8,
+                  height: rowHeight,
+                  child: Center(
+                    child: AnimatedOpacity(
+                      duration: const Duration(milliseconds: 260),
+                      opacity: (isSorted || isRemoving) ? 0.0 : 1.0,
+                      child: AnimatedScale(
+                        duration: const Duration(milliseconds: 260),
+                        scale: (isSorted || isRemoving) ? 0.2 : 1.0,
+                        curve: Curves.easeIn,
+                        child: isSorted
+                            ? const SizedBox.shrink()
+                            : DraggableSizeItem(
+                                key: isFirst ? _firstItemKey : ValueKey(item.id),
+                                item: item,
+                                size: sz,
+                                onDragCanceled: _onDragCanceled,
+                              ),
+                      ),
+                    ),
+                  ),
+                );
+              }).toList(),
+            ),
+          );
+        }
 
         return ClipRect(
           child: SlideTransition(
             position: _entranceSlide,
             child: FadeTransition(
               opacity: _entranceFade,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: _allItems.map((item) {
-                    final isSorted = _sortedIds.contains(item.id);
-                    final isRemoving = _removingIds.contains(item.id);
-                    final double sz =
-                        item.category == SizeCategory.big ? bigSz : smallSz;
-                    // Fixed-width slot per item to prevent layout shift
-                    return SizedBox(
-                      width: bigSz + 8,
-                      height: slotH,
-                      child: Center(
-                        child: AnimatedOpacity(
-                          duration: const Duration(milliseconds: 260),
-                          opacity: (isSorted || isRemoving) ? 0.0 : 1.0,
-                          child: AnimatedScale(
-                            duration: const Duration(milliseconds: 260),
-                            scale: (isSorted || isRemoving) ? 0.2 : 1.0,
-                            curve: Curves.easeIn,
-                            child: isSorted
-                                ? const SizedBox.shrink()
-                                : DraggableSizeItem(
-                                    key: ValueKey(item.id),
-                                    item: item,
-                                    size: sz,
-                                    onDragCanceled: _onDragCanceled,
-                                  ),
-                          ),
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  buildRow(bigItems, bigSz, rowH),
+                  buildRow(smallItems, smallSz, rowH),
+                ],
               ),
             ),
           ),

@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
+import '../../../core/assets/app_assets.dart';
 
 /// Renders an asset that may be raster (.png/.jpg) or vector (.svg),
 /// picking the right widget automatically. Falls back to [fallback]
@@ -33,7 +33,8 @@ class GameAsset extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: fallbackColors ?? const [Color(0xFFB39DDB), Color(0xFF80DEEA)],
+            colors:
+                fallbackColors ?? const [Color(0xFFB39DDB), Color(0xFF80DEEA)],
           ),
         ),
       );
@@ -41,7 +42,7 @@ class GameAsset extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (_isSvg) {
-      return SvgPicture.asset(
+      return AppAssets.svg(
         path,
         fit: fit,
         width: width,
@@ -49,8 +50,8 @@ class GameAsset extends StatelessWidget {
         placeholderBuilder: (_) => _fallback(),
       );
     }
-    return Image.asset(
-      path,
+    return Image(image: AppAssets.image(
+      path),
       fit: fit,
       width: width,
       height: height,

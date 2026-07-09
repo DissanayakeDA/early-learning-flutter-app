@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 
 class CompletionCelebration extends StatefulWidget {
   final VoidCallback onNext;
-  final String message;
+  final String? message;
 
   const CompletionCelebration({
     required this.onNext,
-    this.message = 'නියමයි! ඔයා ජයග්‍රහණය කළා! 🌟',
+    this.message,
     super.key,
   });
 
@@ -15,7 +15,8 @@ class CompletionCelebration extends StatefulWidget {
   State<CompletionCelebration> createState() => _CompletionCelebrationState();
 }
 
-class _CompletionCelebrationState extends State<CompletionCelebration> with SingleTickerProviderStateMixin {
+class _CompletionCelebrationState extends State<CompletionCelebration>
+    with SingleTickerProviderStateMixin {
   late AnimationController _controller;
   late Animation<double> _scaleAnimation;
   final List<_Particle> _particles = [];
@@ -93,7 +94,8 @@ class _CompletionCelebrationState extends State<CompletionCelebration> with Sing
                     ),
                   ),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32.0, vertical: 40.0),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 32.0, vertical: 40.0),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -103,7 +105,12 @@ class _CompletionCelebrationState extends State<CompletionCelebration> with Sing
                         ),
                         const SizedBox(height: 16),
                         Text(
-                          widget.message,
+                          widget.message ??
+                              (Localizations.localeOf(context).languageCode == 'ta'
+                                  ? 'அருமை! நீங்கள் வெற்றி பெற்றீர்கள்! 🌟'
+                                  : Localizations.localeOf(context).languageCode == 'en'
+                                      ? 'Great! You won! 🌟'
+                                      : 'නියමයි! ඔයා ජයග්‍රහණය කළා! 🌟'),
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 22,
@@ -119,18 +126,24 @@ class _CompletionCelebrationState extends State<CompletionCelebration> with Sing
                             backgroundColor: const Color(0xFF0D8B6F),
                             foregroundColor: Colors.white,
                             elevation: 4,
-                            padding: const EdgeInsets.symmetric(horizontal: 36, vertical: 18),
-                            textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 36, vertical: 18),
+                            textStyle: const TextStyle(
+                                fontSize: 18, fontWeight: FontWeight.bold),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              Text('ඉදිරියට යමු'),
-                              SizedBox(width: 8),
-                              Icon(Icons.arrow_forward_rounded, size: 22),
+                              Text(Localizations.localeOf(context).languageCode == 'ta'
+                                  ? 'முன்னேறுவோம்'
+                                  : Localizations.localeOf(context).languageCode == 'en'
+                                      ? 'Let\'s Go'
+                                      : 'ඉදිරියට යමු'),
+                              const SizedBox(width: 8),
+                              const Icon(Icons.arrow_forward_rounded, size: 22),
                             ],
                           ),
                         ),

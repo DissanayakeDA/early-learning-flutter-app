@@ -1,9 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../../core/assets/asset_preload_store.dart';
+import '../../../../core/assets/asset_preloader.dart';
+import '../../../../core/widgets/initial_asset_download_screen.dart';
+import '../../../../features/numeracy/widgets/math_bg_music.dart';
 import '../../../admin/admin_dashboard_screen.dart';
 import '../../../home/home_screen.dart';
+import '../../../institute_admin/institute_admin_dashboard_screen.dart';
 import '../../../teacher/teacher_dashboard_screen.dart';
+import '../../../onboarding/language_select_screen.dart';
+import '../../../onboarding/onboarding_screen.dart';
 import '../../data/models/auth_models.dart';
 import '../../data/services/auth_service.dart';
 import 'login_screen.dart';
@@ -31,6 +40,11 @@ class _AuthGateState extends State<AuthGate> {
   bool _checking = true;
   AuthUser? _user;
 
+  /// For a parent, whether this device has finished the one-time whole-app
+  /// asset download. `false` routes to [InitialAssetDownloadScreen] before the
+  /// home screen. Always `true` for staff accounts (they skip the gate).
+  bool _assetsReady = true;
+
   @override
   void initState() {
     super.initState();
@@ -55,20 +69,35 @@ class _AuthGateState extends State<AuthGate> {
     if (!mounted) return;
 
     if (user != null) {
-      // Already signed in → straight into the portrait home screen.
-      _setOrientation(portrait: true);
-      setState(() {
-        _user = user;
-        _checking = false;
-      });
+      // Already signed in → into the app (home, or the asset download gate the
+      // first time on this device), with the app-wide background music running.
+      await _enterAsUser(user);
       return;
     }
 
     setState(() => _checking = false);
+
+    // First launch: pick a language, then walk a new parent through the intro
+    // before the login form. Both are skipped once onboarding is done.
+    if (!await OnboardingScreen.hasSeen()) {
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const LanguageSelectScreen()),
+      );
+      if (!mounted) return;
+      await Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+      );
+      if (!mounted) return;
+    }
+
     await _showLogin();
   }
 
   Future<void> _showLogin() async {
+    // No music on the auth screens; this also silences it after a logout,
+    // since logging out lands on a fresh AuthGate that ends up here.
+    unawaited(MathBgMusic.stop());
     final result = await Navigator.of(context).push<AuthResult>(
       MaterialPageRoute(
         fullscreenDialog: true,
@@ -76,10 +105,45 @@ class _AuthGateState extends State<AuthGate> {
       ),
     );
     if (result != null && mounted) {
-      // Entering the app — the home screen is portrait too.
-      _setOrientation(portrait: true);
-      setState(() => _user = result.user);
+      // Entering the app — the home screen is portrait too. Login succeeded,
+      // so kick off the app-wide background music.
+      await _enterAsUser(result.user);
     }
+  }
+
+  /// Common entry once a user is authenticated: portrait + music, then for a
+  /// parent decide whether the one-time whole-app asset download still needs to
+  /// run on this device (and otherwise re-index the cache so offline works).
+  Future<void> _enterAsUser(AuthUser user) async {
+    _setOrientation(portrait: true);
+    unawaited(MathBgMusic.start());
+
+    var assetsReady = true;
+    if (_isParent(user)) {
+      assetsReady = await AssetPreloadStore.isDone();
+      if (assetsReady) {
+        // Returning user who already downloaded everything: re-point AppAssets
+        // at the on-disk cache in the background so media plays locally/offline.
+        unawaited(_rehydrateAssetIndex());
+      }
+    }
+    if (!mounted) return;
+    setState(() {
+      _user = user;
+      _assetsReady = assetsReady;
+      _checking = false;
+    });
+  }
+
+  /// Non-staff accounts land in the kids' app and get the asset download gate.
+  bool _isParent(AuthUser user) =>
+      user.role != 'SUPER_ADMIN' &&
+      user.role != 'INSTITUTE_ADMIN' &&
+      user.role != 'TEACHER';
+
+  Future<void> _rehydrateAssetIndex() async {
+    final paths = await AssetPreloadStore.readSavedManifest();
+    if (paths != null) await AssetPreloader.rehydrateFromCache(paths);
   }
 
   @override
@@ -106,9 +170,19 @@ class _AuthGateState extends State<AuthGate> {
     switch (_user!.role) {
       case 'SUPER_ADMIN':
         return const AdminDashboardScreen();
+      case 'INSTITUTE_ADMIN':
+        return const InstituteAdminDashboardScreen();
       case 'TEACHER':
         return const TeacherDashboardScreen();
       default:
+        // First time on this device: download the whole app's assets with an
+        // animated percentage before the home screen (register → download →
+        // home). Once done it's remembered, so returning users skip straight in.
+        if (!_assetsReady) {
+          return InitialAssetDownloadScreen(
+            onDone: () => setState(() => _assetsReady = true),
+          );
+        }
         return const HomeScreen();
     }
   }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/localization/tr.dart';
 
 import '../auth/data/models/auth_models.dart';
 import '../auth/data/services/auth_service.dart';
@@ -50,19 +51,18 @@ class _AddChildScreenState extends State<AddChildScreen> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     if (_gender == null) {
-      _showError(
-          'දරුවාගේ ස්ත්‍රී/පුරුෂ භාවය තෝරන්න (Please select the child\'s gender)');
+      _showError(tr(context, 'දරුවාගේ ස්ත්‍රී/පුරුෂ භාවය තෝරන්න', ta: 'குழந்தையின் பாலினத்தைத் தேர்ந்தெடுக்கவும்', en: 'Please select the child\'s gender'));
       return;
     }
 
     setState(() => _loading = true);
     try {
-      final ageText = _age.text.trim();
+      // Age is required and already validated by the form above.
       final child = await _authService.addChild(
         name: _name.text,
         nickname: _nickname.text,
         gender: _gender!,
-        age: ageText.isEmpty ? null : int.tryParse(ageText),
+        age: int.parse(_age.text.trim()),
         gradeLevel: 'NURSERY',
         instituteId: _instituteId,
         studentId: _instituteId == null ? null : _studentId.text,
@@ -105,8 +105,8 @@ class _AddChildScreenState extends State<AddChildScreen> {
               children: [
                 const BouncingMascot(emoji: '🧒', size: 64),
                 const SizedBox(height: 14),
-                const Text(
-                  'තවත් දරුවෙක්',
+                Text(
+                  tr(context, 'තවත් දරුවෙක්', ta: 'மற்றொரு குழந்தை', en: 'Another Child'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 23,
@@ -116,7 +116,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Add another little learner',
+                  tr(context, 'තවත් පුංචි දරුවෙක් එක් කරමු', ta: 'மற்றொரு சிறிய கற்பவரைச் சேர்க்கவும்', en: 'Add another little learner'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -127,17 +127,17 @@ class _AddChildScreenState extends State<AddChildScreen> {
                 const SizedBox(height: 22),
                 KidTextField(
                   controller: _name,
-                  label: "Child's name",
+                  label: tr(context, 'දරුවාගේ නම', ta: 'குழந்தையின் பெயர்', en: 'Child\'s name'),
                   icon: Icons.child_care_rounded,
                   textInputAction: TextInputAction.next,
                   validator: (v) => (v == null || v.trim().isEmpty)
-                      ? 'දරුවාගේ නම ඇතුළත් කරන්න'
+                      ? tr(context, 'දරුවාගේ නම ඇතුළත් කරන්න', ta: 'குழந்தையின் பெயரை உள்ளிடவும்', en: 'Please enter child\'s name')
                       : null,
                 ),
                 const SizedBox(height: 14),
                 KidTextField(
                   controller: _nickname,
-                  label: 'Nickname (optional)',
+                  label: tr(context, 'පටබැඳි නම (අත්‍යවශ්‍ය නොවේ)', ta: 'செல்லப்பெயர் (விருப்பத்திற்குரியது)', en: 'Nickname (optional)'),
                   icon: Icons.emoji_emotions_rounded,
                   textInputAction: TextInputAction.next,
                 ),
@@ -149,17 +149,17 @@ class _AddChildScreenState extends State<AddChildScreen> {
                 const SizedBox(height: 14),
                 KidTextField(
                   controller: _age,
-                  label: 'Age (optional)',
+                  label: tr(context, 'වයස', ta: 'வயது', en: 'Age'),
                   icon: Icons.cake_rounded,
                   keyboardType: TextInputType.number,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
                   validator: (v) {
                     final t = v?.trim() ?? '';
-                    if (t.isEmpty) return null;
+                    if (t.isEmpty) return tr(context, 'දරුවාගේ වයස ඇතුළත් කරන්න', ta: 'குழந்தையின் வயதை உள்ளிடவும்', en: 'Please enter child\'s age');
                     final age = int.tryParse(t);
                     if (age == null || age < 0 || age > 18) {
-                      return 'වයස 0–18 අතර විය යුතුය';
+                      return tr(context, 'වයස 0–18 අතර විය යුතුය', ta: 'வயது 0-18 க்குள் இருக்க வேண்டும்', en: 'Age must be between 0 and 18');
                     }
                     return null;
                   },
@@ -168,7 +168,7 @@ class _AddChildScreenState extends State<AddChildScreen> {
                 InstitutePicker(
                   authService: _authService,
                   selectedId: _instituteId,
-                  label: 'Institute  •  ආයතනය',
+                  label: tr(context, 'ආයතනය', ta: 'நிறுவனம்', en: 'Institute'),
                   onChanged: (id) => setState(() => _instituteId = id),
                 ),
                 // Shown only when an institute is chosen: the parent must enter
@@ -178,18 +178,18 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   const SizedBox(height: 14),
                   KidTextField(
                     controller: _studentId,
-                    label: 'Student ID  •  සිසු අංකය',
+                    label: tr(context, 'සිසු අංකය', ta: 'மாணவர் எண்', en: 'Student ID'),
                     icon: Icons.badge_rounded,
                     textInputAction: TextInputAction.done,
                     onFieldSubmitted: (_) => _submit(),
                     validator: (v) => (v == null || v.trim().isEmpty)
-                        ? 'ආයතනය ලබා දුන් සිසු අංකය ඇතුළත් කරන්න'
+                        ? tr(context, 'ආයතනය ලබා දුන් සිසු අංකය ඇතුළත් කරන්න', ta: 'நிறுவனம் வழங்கிய மாணவர் ஐடியை உள்ளிடவும்', en: 'Please enter student ID issued by institute')
                         : null,
                   ),
                 ],
                 const SizedBox(height: 26),
                 KidButton(
-                  label: 'දරුවා එක් කරන්න  •  Add',
+                  label: tr(context, 'දරුවා එක් කරන්න', ta: 'குழந்தையைச் சேர்', en: 'Add child'),
                   icon: Icons.person_add_alt_1_rounded,
                   loading: _loading,
                   onPressed: _submit,
@@ -200,8 +200,8 @@ class _AddChildScreenState extends State<AddChildScreen> {
                       _loading ? null : () => Navigator.of(context).pop(),
                   icon: const Icon(Icons.arrow_back_rounded,
                       color: Color(0xFF0D8B6F)),
-                  label: const Text(
-                    'Cancel',
+                  label: Text(
+                    tr(context, 'අවලංගු කරන්න', ta: 'ரத்துசெய்', en: 'Cancel'),
                     style: TextStyle(
                       color: Color(0xFF0D8B6F),
                       fontWeight: FontWeight.w700,
@@ -233,7 +233,7 @@ class _GenderSelector extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.only(left: 4, bottom: 8),
           child: Text(
-            'Gender / ස්ත්‍රී–පුරුෂ භාවය',
+            tr(context, 'ස්ත්‍රී-පුරුෂ භාවය', ta: 'பாலினம்', en: 'Gender'),
             style: TextStyle(
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -246,7 +246,7 @@ class _GenderSelector extends StatelessWidget {
             Expanded(
               child: _GenderOption(
                 emoji: '👦',
-                label: 'Boy  •  පිරිමි',
+                label: tr(context, 'පිරිමි ළමයා', ta: 'சிறுவன்', en: 'Boy'),
                 selected: value == 'MALE',
                 onTap: () => onChanged('MALE'),
               ),
@@ -255,7 +255,7 @@ class _GenderSelector extends StatelessWidget {
             Expanded(
               child: _GenderOption(
                 emoji: '👧',
-                label: 'Girl  •  ගැහැණු',
+                label: tr(context, 'ගැහැණු ළමයා', ta: 'சிறுமி', en: 'Girl'),
                 selected: value == 'FEMALE',
                 onTap: () => onChanged('FEMALE'),
               ),

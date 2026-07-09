@@ -13,6 +13,11 @@ class Institute {
       name: json['name'] as String,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+      };
 }
 
 class ChildProfile {
@@ -48,6 +53,17 @@ class ChildProfile {
       instituteId: json['instituteId'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        if (nickname != null) 'nickname': nickname,
+        'gender': gender,
+        if (age != null) 'age': age,
+        'gradeLevel': gradeLevel,
+        'preferredLanguage': preferredLanguage,
+        if (instituteId != null) 'instituteId': instituteId,
+      };
 }
 
 /// One row of a teacher's uploaded enrolment roster (GET /students).
@@ -90,6 +106,7 @@ class Teacher {
     required this.maxChildren,
     this.instituteId,
     this.instituteName,
+    this.profileImageUrl,
   });
 
   final String id;
@@ -99,6 +116,7 @@ class Teacher {
   final int maxChildren;
   final String? instituteId;
   final String? instituteName;
+  final String? profileImageUrl;
 
   factory Teacher.fromJson(Map<String, dynamic> json) {
     final institute = json['institute'] as Map<String, dynamic>?;
@@ -110,6 +128,7 @@ class Teacher {
       maxChildren: (json['maxChildren'] as num?)?.toInt() ?? 0,
       instituteId: json['instituteId'] as String?,
       instituteName: institute?['name'] as String?,
+      profileImageUrl: json['profileImageUrl'] as String?,
     );
   }
 }
@@ -121,6 +140,8 @@ class AuthUser {
     required this.email,
     this.phone,
     required this.role,
+    this.chatNickname,
+    this.profileImageUrl,
     this.children = const [],
     this.maxChildren,
     this.instituteId,
@@ -132,6 +153,8 @@ class AuthUser {
   final String email;
   final String? phone;
   final String role;
+  final String? chatNickname;
+  final String? profileImageUrl;
   final List<ChildProfile> children;
 
   // Teacher-only fields (null for parents/super admins).
@@ -141,6 +164,7 @@ class AuthUser {
 
   bool get isParent => role == 'PARENT';
   bool get isTeacher => role == 'TEACHER';
+  bool get isInstituteAdmin => role == 'INSTITUTE_ADMIN';
   bool get isSuperAdmin => role == 'SUPER_ADMIN';
 
   factory AuthUser.fromJson(Map<String, dynamic> json) {
@@ -149,9 +173,11 @@ class AuthUser {
     return AuthUser(
       id: json['id'] as String,
       name: json['name'] as String,
-      email: json['email'] as String,
+      email: json['email'] as String? ?? '',
       phone: json['phone'] as String?,
       role: json['role'] as String? ?? 'PARENT',
+      chatNickname: json['chatNickname'] as String?,
+      profileImageUrl: json['profileImageUrl'] as String?,
       children: rawChildren
           .map((c) => ChildProfile.fromJson(c as Map<String, dynamic>))
           .toList(),
@@ -160,6 +186,20 @@ class AuthUser {
       instituteName: institute?['name'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'email': email,
+        if (phone != null) 'phone': phone,
+        'role': role,
+        if (chatNickname != null) 'chatNickname': chatNickname,
+        if (profileImageUrl != null) 'profileImageUrl': profileImageUrl,
+        'children': children.map((c) => c.toJson()).toList(),
+        if (maxChildren != null) 'maxChildren': maxChildren,
+        if (instituteId != null) 'instituteId': instituteId,
+        if (instituteName != null) 'institute': {'name': instituteName},
+      };
 }
 
 class AuthResult {
@@ -182,6 +222,23 @@ class AuthResult {
   }
 }
 
+/// Returned by `register-parent`: the account was created in Cognito and a
+/// verification code was emailed, but there is no session yet. The client
+/// collects the code and calls `confirm` to finish signing in.
+class PendingConfirmation {
+  const PendingConfirmation({required this.email, required this.message});
+
+  final String email;
+  final String message;
+
+  factory PendingConfirmation.fromJson(Map<String, dynamic> json) {
+    return PendingConfirmation(
+      email: json['email'] as String? ?? '',
+      message: json['message'] as String? ?? 'Verification code sent',
+    );
+  }
+}
+
 /// Thrown when the API responds with an error. [message] is already
 /// human-friendly and safe to surface to the user.
 class AuthException implements Exception {
@@ -190,4 +247,14 @@ class AuthException implements Exception {
 
   @override
   String toString() => message;
+}
+
+/// Thrown by [login] when the credentials are valid but the email has not been
+/// verified. The UI should route the user to the confirm-code screen. Carries
+/// the [email] so that screen can prefill it and resend the code.
+class EmailNotConfirmedException extends AuthException {
+  const EmailNotConfirmedException(this.email, [String? message])
+      : super(message ?? 'Email address has not been verified');
+
+  final String email;
 }

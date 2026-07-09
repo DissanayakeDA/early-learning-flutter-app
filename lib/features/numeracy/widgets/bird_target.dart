@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'game_motion.dart';
+import '../../../core/assets/app_assets.dart';
 
 class BirdTarget extends StatefulWidget {
   const BirdTarget({
@@ -90,12 +91,16 @@ class _BirdTargetState extends State<BirdTarget>
                   padding: const EdgeInsets.all(10),
                   child: HoverFloat(
                     delay: Duration(milliseconds: widget.birdIndex * 200),
-                    amplitude: widget.isFed ? 0 : 4,
-                    child: Image.asset(
-                      'assets/images/math-func/bird.jpg',
-                      width: 80,
-                      height: 80,
-                      fit: BoxFit.contain,
+                    duration: const Duration(milliseconds: 1200),
+                    amplitude: widget.isFed ? 0 : 8,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Image(
+                        image: AppAssets.image('assets/images/math-func/bird.jpg'),
+                        width: 80,
+                        height: 80,
+                        fit: BoxFit.contain,
+                      ),
                     ),
                   ),
                 ),
@@ -104,8 +109,8 @@ class _BirdTargetState extends State<BirdTarget>
                 Positioned(
                   bottom: -6,
                   right: -6,
-                  child: Image.asset(
-                    'assets/images/math-func/seed.jpg',
+                  child: Image(image: AppAssets.image(
+                    'assets/images/math-func/seed.jpg'),
                     width: 26,
                     height: 26,
                     fit: BoxFit.contain,

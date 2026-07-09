@@ -1,3 +1,5 @@
+import '../../../core/localization/localized_text.dart';
+
 class StoryModel {
   const StoryModel({
     required this.id,
@@ -10,18 +12,33 @@ class StoryModel {
     required this.speakAfterMe,
     required this.sceneDescriptions,
     required this.parentActivity,
+    this.vocabularyAudioPath,
+    this.speakAfterMeAudioPath,
+    this.parentActivityAudioPath,
+    this.vocabularyVideoPath,
+    this.speakAfterMeVideoPath,
+    this.titleAudioPath,
   });
 
   final String id;
-  final String title;
-  final String theme;
+  final LocalizedText title;
+  final LocalizedText theme;
   final String? coverImagePath;
   final List<StoryScriptPage> scriptPages;
   final List<StoryVocabWord> vocabulary;
   final List<StoryPictureQuestion> questions;
-  final String speakAfterMe;
-  final List<String> sceneDescriptions;
-  final String parentActivity;
+  final LocalizedText speakAfterMe;
+  final List<LocalizedText> sceneDescriptions;
+  final LocalizedText parentActivity;
+  final LocalizedText? vocabularyAudioPath;
+  final LocalizedText? speakAfterMeAudioPath;
+  final LocalizedText? parentActivityAudioPath;
+  final String? vocabularyVideoPath;
+  final String? speakAfterMeVideoPath;
+
+  /// Narrated title read-aloud, played automatically when the cover/title
+  /// page opens (see `story_XX_title.m4a.wav` under `assets/audio/stories/`).
+  final LocalizedText? titleAudioPath;
 }
 
 class StoryScriptPage {
@@ -31,9 +48,9 @@ class StoryScriptPage {
     this.audioPath,
   });
 
-  final String text;
+  final LocalizedText text;
   final String? imagePath;
-  final String? audioPath;
+  final LocalizedText? audioPath;
 }
 
 class StoryVocabWord {
@@ -43,7 +60,7 @@ class StoryVocabWord {
     this.meaning,
   });
 
-  final String word;
+  final LocalizedText word;
   final String? imagePath;
   final String? meaning;
 }
@@ -51,9 +68,18 @@ class StoryVocabWord {
 class StoryPictureQuestion {
   const StoryPictureQuestion({
     required this.question,
+    this.answer,
     this.imagePath,
+    this.audioPath,
+    this.answerAudioPath,
   });
 
-  final String question;
+  final LocalizedText question;
+  final LocalizedText? answer;
   final String? imagePath;
+  final LocalizedText? audioPath;
+
+  /// Narrated answer, played when the child taps the "පිළිතුර" (Answer)
+  /// button (see `story_XX_q_ans_YY.m4a.wav` under `assets/audio/stories/`).
+  final LocalizedText? answerAudioPath;
 }

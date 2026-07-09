@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:vibration/vibration.dart';
 
+import '../../../../core/services/learning_progress_service.dart';
 import '../../data/models/sinhala_letter_model.dart';
 import '../painters/letter_tracing_painter.dart';
 import '../utils/letter_tracing_geometry.dart';
@@ -43,6 +44,10 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
   // Vibration bookkeeping.
   bool _isVibrating = false;
   bool _hasVibrator = false;
+
+  /// When the child opened this letter — used to report time spent to the
+  /// parent progress dashboard on completion.
+  final DateTime _startedAt = DateTime.now();
 
   @override
   void initState() {
@@ -89,8 +94,7 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
     // Configure and start the demo once we know the real board size.
     // A gentler pace (longer per board length) makes the stroke easy for a
     // young child to follow.
-    final durationMs =
-        (geometry.totalLength * 11).clamp(3000, 8000).toInt();
+    final durationMs = (geometry.totalLength * 11).clamp(3000, 8000).toInt();
     _demoController.duration = Duration(milliseconds: durationMs);
     if (!geometry.isEmpty && _phase == _TracePhase.demo) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -238,6 +242,15 @@ class _LetterTracingScreenState extends State<LetterTracingScreen>
       } catch (_) {}
     }
     setState(() => _phase = _TracePhase.success);
+    // Letter tracing is pre-writing fine-motor work — sync to the teacher
+    // dashboard (Physical Development & Fine Motor).
+    recordLearningCompletion(
+      source: 'letter_practice',
+      gameActivityId: 'letter_tracing',
+      domainId: LearningDomains.physicalFineMotor,
+      title: 'අකුරු තීරණය',
+      durationSeconds: DateTime.now().difference(_startedAt).inSeconds,
+    );
   }
 
   // ── UI ────────────────────────────────────────────────────────────────────
