@@ -1,5 +1,6 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
+import '../audio/media_focus.dart';
 import '../localization/localized_text.dart';
 import '../localization/theme_localizer.dart';
 import 'tts_helper.dart';
@@ -10,8 +11,15 @@ class ThemeSounds {
 
   static bool get isEnglish => AppLanguageScope.code == 'en';
 
-  static final AudioPlayer _player = AudioPlayer()
-    ..setReleaseMode(ReleaseMode.stop);
+  static final AudioPlayer _player = _makePlayer();
+
+  static AudioPlayer _makePlayer() {
+    final player = AudioPlayer()..setReleaseMode(ReleaseMode.stop);
+    // Theme activity voice prompts (and their correct/wrong feedback) play
+    // through this player — mute the background music while they sound.
+    MediaFocus.bindAudioPlayer(player, tag: 'themeSounds');
+    return player;
+  }
 
   static const Set<String> _tamilThemeSounds = {
     // Christmas

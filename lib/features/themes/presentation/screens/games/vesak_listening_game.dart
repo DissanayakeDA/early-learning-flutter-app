@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import '../../widgets/vesak_magical_background.dart';
 
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
@@ -42,7 +43,7 @@ class VesakListeningGame extends StatefulWidget {
 class _VesakListeningGameState extends State<VesakListeningGame>
     with TickerProviderStateMixin {
   bool _isNarrating = true;
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
     try {

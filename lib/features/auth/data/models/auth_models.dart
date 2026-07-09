@@ -13,6 +13,11 @@ class Institute {
       name: json['name'] as String,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+      };
 }
 
 class ChildProfile {
@@ -48,6 +53,17 @@ class ChildProfile {
       instituteId: json['instituteId'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        if (nickname != null) 'nickname': nickname,
+        'gender': gender,
+        if (age != null) 'age': age,
+        'gradeLevel': gradeLevel,
+        'preferredLanguage': preferredLanguage,
+        if (instituteId != null) 'instituteId': instituteId,
+      };
 }
 
 /// One row of a teacher's uploaded enrolment roster (GET /students).
@@ -170,6 +186,20 @@ class AuthUser {
       instituteName: institute?['name'] as String?,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'name': name,
+        'email': email,
+        if (phone != null) 'phone': phone,
+        'role': role,
+        if (chatNickname != null) 'chatNickname': chatNickname,
+        if (profileImageUrl != null) 'profileImageUrl': profileImageUrl,
+        'children': children.map((c) => c.toJson()).toList(),
+        if (maxChildren != null) 'maxChildren': maxChildren,
+        if (instituteId != null) 'instituteId': instituteId,
+        if (instituteName != null) 'institute': {'name': instituteName},
+      };
 }
 
 class AuthResult {

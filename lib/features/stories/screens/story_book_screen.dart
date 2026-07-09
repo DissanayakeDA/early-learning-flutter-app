@@ -16,9 +16,11 @@ import '../../../core/services/audio_playback_service.dart';
 import '../../../core/utils/english_tts.dart';
 import '../../../core/utils/tamil_tts.dart';
 import '../../../core/services/learning_progress_service.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import '../../numeracy/widgets/math_bg_music.dart';
 import '../models/story_model.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../../core/audio/media_focus.dart';
 
 /// Languages with translated record-instructions / question-intro / vocab
 /// videos available under assets/videos/stories/.
@@ -180,12 +182,13 @@ class _StoryBookScreenState extends State<StoryBookScreen>
 
   @override
   void dispose() {
-    // The rest of the app (library list, home, etc.) is portrait-only —
-    // restore that lock now that the child is leaving the free-rotation
-    // reading view.
-    SystemChrome.setPreferredOrientations(
-      [DeviceOrientation.portraitUp, DeviceOrientation.portraitDown],
-    );
+    // Deliberately NOT restoring portrait here: closing a story pops back to
+    // the Story Library, which is landscape-only too (Home flips to
+    // landscape before opening it and only flips back to portrait once the
+    // library itself is closed). Forcing portrait on this dispose used to
+    // yank the library into a cramped portrait layout for a moment — visible
+    // as a "RenderFlex overflowed" pixel glitch on its title bar — before
+    // nothing ever put it back into landscape.
     _audioTimer?.cancel();
     _audioCompleteSub?.cancel();
     _audioService.dispose();
@@ -1163,7 +1166,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
   // Story pages: full-width illustration with subtitle bar at the bottom
   Widget _buildStorySpread(_BookPage page) {
     final sp = widget.story.scriptPages[page.index];
-    final totalStoryPages = widget.story.scriptPages.length;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return ColoredBox(
@@ -1219,88 +1221,60 @@ class _StoryBookScreenState extends State<StoryBookScreen>
                   ),
                   const SizedBox(height: 10),
 
-                  // Controls row
-                  Row(
-                    children: [
-                      // Audio button
-                      GestureDetector(
-                        onTap: _startAudio,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: _audioPlaying
-                                ? const Color(0xFFFF8F00)
-                                : const Color(0xFF0D8B6F),
-                            borderRadius: BorderRadius.circular(24),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                _audioPlaying
-                                    ? Icons.pause_rounded
-                                    : Icons.volume_up_rounded,
-                                color: Colors.white,
-                                size: 18,
-                              ),
-                              const SizedBox(width: 6),
-                              Text(
-                                _audioPlaying
-                                    ? tr(context, 'නතර කරන්න', ta: 'நிறுத்து', en: 'Stop')
-                                    : tr(context, 'සවන් දෙමු', ta: 'கேளுங்கள்', en: 'Listen'),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 13,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-
-                      const Spacer(),
-
-                      // Listened confirmation
-                      if (_audioFinished)
-                        Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            const Icon(Icons.check_circle_rounded,
-                                color: Color(0xFF81C784), size: 20),
-                            const SizedBox(width: 5),
-                            Text(
-                              tr(context, 'ඉදිරියට යන්න!', ta: 'அடுத்தது!', en: 'Go forward!'),
-                              style: const TextStyle(
-                                color: Color(0xFF81C784),
-                                fontSize: 13,
-                                fontWeight: FontWeight.w700,
-                              ),
+                  // Controls row — audio button docked to the right corner.
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.topCenter,
+                      children: [
+                        GestureDetector(
+                          onTap: _startAudio,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 8),
+                            decoration: BoxDecoration(
+                              color: _audioPlaying
+                                  ? const Color(0xFFFF8F00)
+                                  : const Color(0xFF0D8B6F),
+                              borderRadius: BorderRadius.circular(24),
                             ),
-                          ],
-                        ),
-
-                      const SizedBox(width: 12),
-
-                      // Page counter
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Text(
-                          '${tr(context, 'පිටුව', ta: 'பக்கம்', en: 'Page')} ${page.index + 1} / $totalStoryPages',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  _audioPlaying
+                                      ? Icons.pause_rounded
+                                      : Icons.volume_up_rounded,
+                                  color: Colors.white,
+                                  size: 18,
+                                ),
+                                const SizedBox(width: 6),
+                                Text(
+                                  _audioPlaying
+                                      ? tr(context, 'නතර කරන්න', ta: 'நிறுத்து', en: 'Stop')
+                                      : tr(context, 'සවන් දෙමු', ta: 'கேளுங்கள்', en: 'Listen'),
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                        // Bounces above the button until the child taps it
+                        // for the first time on this page.
+                        Positioned(
+                          top: -30,
+                          child: TapHintArrow(
+                            visible: !_audioPlaying && !_audioFinished,
+                            color: const Color(0xFF0D8B6F),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ],
               ),
@@ -1348,7 +1322,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         return _ImagePage(
           imagePath: q.imagePath,
           pageNumber: null,
-          label: '${tr(context, 'ප්‍රශ්නය', ta: 'கேள்வி', en: 'Question')} ${page.index + 1}',
         );
       case _PageType.speakAfterMe:
         // Rendered as a full spread by _buildBookSpread.
@@ -1371,8 +1344,6 @@ class _StoryBookScreenState extends State<StoryBookScreen>
         final sp = widget.story.scriptPages[page.index];
         return _StoryTextPage(
           text: sp.text.of(context),
-          pageNumber: page.index + 1,
-          totalPages: widget.story.scriptPages.length,
           audioPlaying: _audioPlaying,
           audioFinished: _audioFinished,
           onPlay: _startAudio,
@@ -1658,10 +1629,9 @@ class _BgCircle extends StatelessWidget {
 }
 
 class _ImagePage extends StatelessWidget {
-  const _ImagePage({this.imagePath, this.pageNumber, this.label});
+  const _ImagePage({this.imagePath, this.pageNumber});
   final String? imagePath;
   final int? pageNumber;
-  final String? label;
 
   @override
   Widget build(BuildContext context) {
@@ -1677,7 +1647,7 @@ class _ImagePage extends StatelessWidget {
             )
           else
             _placeholder(),
-          if (pageNumber != null || label != null)
+          if (pageNumber != null)
             Positioned(
               top: 12,
               left: 12,
@@ -1689,7 +1659,7 @@ class _ImagePage extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
-                  label ?? '${tr(context, 'පිටුව', ta: 'பக்கம்', en: 'Page')} $pageNumber',
+                  '${tr(context, 'පිටුව', ta: 'பக்கம்', en: 'Page')} $pageNumber',
                   style: const TextStyle(
                       color: Colors.white,
                       fontSize: 12,
@@ -1715,16 +1685,12 @@ class _ImagePage extends StatelessWidget {
 class _StoryTextPage extends StatelessWidget {
   const _StoryTextPage({
     required this.text,
-    required this.pageNumber,
-    required this.totalPages,
     required this.audioPlaying,
     required this.audioFinished,
     required this.onPlay,
   });
 
   final String text;
-  final int pageNumber;
-  final int totalPages;
   final bool audioPlaying;
   final bool audioFinished;
   final VoidCallback onPlay;
@@ -1737,15 +1703,6 @@ class _StoryTextPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${tr(context, 'පිටුව', ta: 'பக்கம்', en: 'Page')} $pageNumber / $totalPages',
-            style: TextStyle(
-              color: Colors.grey[500],
-              fontSize: 12,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 20),
           Expanded(
             child: Center(
               child: Text(
@@ -1760,65 +1717,60 @@ class _StoryTextPage extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              GestureDetector(
-                onTap: onPlay,
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(
-                    color: audioPlaying
-                        ? const Color(0xFFFF8F00)
-                        : const Color(0xFF0D8B6F),
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        audioPlaying
-                            ? Icons.pause_rounded
-                            : Icons.volume_up_rounded,
-                        color: Colors.white,
-                        size: 20,
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        audioPlaying
-                            ? tr(context, 'නතර කරන්න', ta: 'நிறுத்து', en: 'Stop')
-                            : tr(context, 'සවන් දෙමු', ta: 'கேளுங்கள்', en: 'Listen'),
-                        style: const TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 13),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(width: 12),
-              if (audioFinished)
-                Row(
-                  children: [
-                    const Icon(Icons.check_circle_rounded,
-                        color: Color(0xFF43A047), size: 20),
-                    const SizedBox(width: 4),
-                    Text(
-                      tr(context, 'ඉදිරියට යන්නත් දැන් පුළුවන්!', ta: 'இப்போது அடுத்ததற்குச் செல்லலாம்!', en: 'You can go forward now!'),
-                      style: TextStyle(
-                          color: Colors.grey[600],
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600),
+          Align(
+            alignment: Alignment.centerRight,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [
+                GestureDetector(
+                  onTap: onPlay,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 10),
+                    decoration: BoxDecoration(
+                      color: audioPlaying
+                          ? const Color(0xFFFF8F00)
+                          : const Color(0xFF0D8B6F),
+                      borderRadius: BorderRadius.circular(24),
                     ),
-                  ],
-                )
-              else if (!audioPlaying)
-                Text(
-                  tr(context, 'ඇසීම් කිරීමෙන් ඉදිරියට යන්න', ta: 'கேட்டு முன்னேறுங்கள்', en: 'Listen to go forward'),
-                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          audioPlaying
+                              ? Icons.pause_rounded
+                              : Icons.volume_up_rounded,
+                          color: Colors.white,
+                          size: 20,
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          audioPlaying
+                              ? tr(context, 'නතර කරන්න',
+                                  ta: 'நிறுத்து', en: 'Stop')
+                              : tr(context, 'සවන් දෙමු',
+                                  ta: 'கேளுங்கள்', en: 'Listen'),
+                          style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 13),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-            ],
+                // Bounces above the button until the child taps it for the
+                // first time on this page.
+                Positioned(
+                  top: -30,
+                  child: TapHintArrow(
+                    visible: !audioPlaying && !audioFinished,
+                    color: const Color(0xFF0D8B6F),
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -2472,6 +2424,8 @@ class _QuestionPageState extends State<_QuestionPage>
     _answerCompleteSub = _answerPlayer.onPlayerComplete.listen((_) {
       if (mounted) setState(() => _answerAudioPlaying = false);
     });
+    // Mute the background music while the answer voice-over plays.
+    MediaFocus.bindAudioPlayer(_answerPlayer, tag: this);
   }
 
   @override
@@ -2503,18 +2457,23 @@ class _QuestionPageState extends State<_QuestionPage>
   Widget build(BuildContext context) {
     return Container(
       color: const Color(0xFFFFF3E0),
-      padding: const EdgeInsets.all(28),
+      // Extra right inset (vs. the other three sides) keeps wrapped question
+      // text clear of the right-edge page-turn tap zone/button that floats
+      // over every page — that 54px button can sit as far left as
+      // screenWidth-83, so 90 comfortably clears it.
+      padding: const EdgeInsets.fromLTRB(28, 28, 90, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── Header row: page counter + listen/replay button ──────
           Row(
             children: [
-              Text(
-                '${tr(context, 'ප්‍රශ්නය', ta: 'கேள்வி', en: 'Question')} ${widget.questionNumber} / ${widget.total}',
-                style: TextStyle(color: Colors.grey[500], fontSize: 12),
+              Expanded(
+                child: Text(
+                  '${tr(context, 'ප්‍රශ්නය', ta: 'கேள்வி', en: 'Question')} ${widget.questionNumber} / ${widget.total}',
+                  style: TextStyle(color: Colors.grey[500], fontSize: 12),
+                ),
               ),
-              const Spacer(),
               // Listen / Replay toggle — always visible so the child can
               // re-hear the question at any time, even after the answer
               // is shown.
@@ -3420,34 +3379,43 @@ class _StoryVideoSpreadState extends State<_StoryVideoSpread> {
           ),
 
           // Replay control — bottom-right corner, clear of the right-edge
-          // page-advance tap zone so it doesn't also turn the page.
+          // page-advance tap zone so it doesn't also turn the page. Always
+          // visible once the player is ready (also keeps that corner
+          // covered while the clip is still playing); disabled/dimmed
+          // until it ends.
           ValueListenableBuilder<VideoPlayerValue>(
             valueListenable: _controller,
             builder: (context, value, child) {
               if (!value.isInitialized) return const SizedBox.shrink();
+              final ended =
+                  value.duration > Duration.zero && value.position >= value.duration;
               return Positioned(
-                bottom: 20,
-                right: 78,
+                bottom: 36,
+                right: 68,
                 child: GestureDetector(
-                  onTap: _replay,
-                  child: Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
-                          blurRadius: 10,
-                          offset: const Offset(0, 3),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.replay_rounded,
-                      color: widget.color,
-                      size: 26,
+                  onTap: ended ? _replay : null,
+                  child: AnimatedOpacity(
+                    opacity: ended ? 1.0 : 0.35,
+                    duration: const Duration(milliseconds: 200),
+                    child: Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.25),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.replay_rounded,
+                        color: widget.color,
+                        size: 26,
+                      ),
                     ),
                   ),
                 ),
@@ -3544,34 +3512,50 @@ class _SharedVideoPageState extends State<_SharedVideoPage> {
             ),
 
           // Replay control — bottom-right corner, clear of the right-edge
-          // page-advance tap zone so it doesn't also turn the page.
+          // page-advance tap zone so it doesn't also turn the page. Always
+          // visible once the player is ready (also keeps that corner
+          // covered while the clip is still playing); disabled/dimmed
+          // until it ends. Wrapped in its own ValueListenableBuilder since
+          // this widget's build() doesn't otherwise rebuild as playback
+          // position changes.
           if (ready)
-            Positioned(
-              bottom: 20,
-              right: 78,
-              child: GestureDetector(
-                onTap: _replay,
-                child: Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
+            ValueListenableBuilder<VideoPlayerValue>(
+              valueListenable: _controller,
+              builder: (context, value, child) {
+                final ended = value.duration > Duration.zero &&
+                    value.position >= value.duration;
+                return Positioned(
+                  bottom: 36,
+                  right: 68,
+                  child: GestureDetector(
+                    onTap: ended ? _replay : null,
+                    child: AnimatedOpacity(
+                      opacity: ended ? 1.0 : 0.35,
+                      duration: const Duration(milliseconds: 200),
+                      child: Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.25),
+                              blurRadius: 10,
+                              offset: const Offset(0, 3),
+                            ),
+                          ],
+                        ),
+                        child: const Icon(
+                          Icons.replay_rounded,
+                          color: Color(0xFF0D8B6F),
+                          size: 26,
+                        ),
                       ),
-                    ],
+                    ),
                   ),
-                  child: const Icon(
-                    Icons.replay_rounded,
-                    color: Color(0xFF0D8B6F),
-                    size: 26,
-                  ),
-                ),
-              ),
+                );
+              },
             ),
         ],
       ),

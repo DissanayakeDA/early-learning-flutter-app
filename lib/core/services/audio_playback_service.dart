@@ -1,12 +1,19 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../assets/app_assets.dart';
+import '../audio/media_focus.dart';
 
 final audioPlaybackProvider = Provider<AudioPlaybackService>((ref) {
   return AudioPlaybackService();
 });
 
 class AudioPlaybackService {
+  AudioPlaybackService() {
+    // Mute the background music while this service plays voice-over / narration
+    // (e.g. story-page narration).
+    MediaFocus.bindAudioPlayer(_player, tag: this);
+  }
+
   final AudioPlayer _player = AudioPlayer();
 
   Stream<void> get onPlayerComplete => _player.onPlayerComplete;

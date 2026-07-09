@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import '../audio/media_focus.dart';
 
 /// Child-friendly English text-to-speech for math and feelings activities.
 /// Auto-selects the best available female voice with a playful, cartoon-like
@@ -23,6 +24,9 @@ class EnglishTts {
   static FlutterTts? _tts;
   static bool _ready = false;
   static Completer<void>? _initCompleter;
+
+  /// Token used to mute the background music while this engine is speaking.
+  static const Object _focusToken = 'englishTts';
 
   /// Returns a working [FlutterTts], creating a fresh instance if needed.
   static Future<FlutterTts> _engine() async {
@@ -84,6 +88,25 @@ class EnglishTts {
     // awaitSpeakCompletion is controlled per-call in _speakInternal.
 
     await _pickBestVoice(tts);
+
+    // Persistent handlers: release the background-music hold and settle any
+    // pending "speak and wait" completer whenever speech ends, is cancelled,
+    // or errors — for both the fire-and-forget and awaited speak paths.
+    tts.setCompletionHandler(() {
+      MediaFocus.release(_focusToken);
+      _speaking?.complete();
+      _speaking = null;
+    });
+    tts.setCancelHandler(() {
+      MediaFocus.release(_focusToken);
+      _speaking?.complete();
+      _speaking = null;
+    });
+    tts.setErrorHandler((_) {
+      MediaFocus.release(_focusToken);
+      _speaking?.complete();
+      _speaking = null;
+    });
 
     _ready = true;
     debugPrint('EnglishTts: engine initialised (bound=$bound)');
@@ -205,23 +228,19 @@ class EnglishTts {
 
         if (wait) {
           _speaking = Completer<void>();
-          tts.setCompletionHandler(() {
-            _speaking?.complete();
-            _speaking = null;
-          });
-          tts.setCancelHandler(() {
-            _speaking?.complete();
-            _speaking = null;
-          });
-          tts.setErrorHandler((_) {
-            _speaking?.complete();
-            _speaking = null;
-          });
         }
 
+        // Mute the background music while this utterance plays; the persistent
+        // completion/cancel/error handlers (set in _doInit) release it.
+        MediaFocus.acquire(_focusToken);
         final result = await tts.speak(text);
         if (result == 1) {
-          if (wait) await _speaking?.future;
+          // If the platform completion callback never fires (rare engine
+          // quirk), don't let a caller waiting on this hang forever.
+          if (wait) {
+            await _speaking?.future.timeout(const Duration(seconds: 20),
+                onTimeout: () {});
+          }
           return;
         }
 
@@ -240,11 +259,15 @@ class EnglishTts {
         await Future.delayed(Duration(milliseconds: 300 * (attempt + 1)));
       }
     }
+    // Every attempt failed and no completion handler will fire, so release the
+    // music hold we took above.
+    MediaFocus.release(_focusToken);
     debugPrint('EnglishTts: speech failed after retries for "$text"');
   }
 
   /// Stop any current speech.
   static Future<void> stop() async {
+    MediaFocus.release(_focusToken);
     try {
       await _tts?.stop();
     } catch (_) {}

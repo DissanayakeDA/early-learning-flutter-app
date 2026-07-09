@@ -117,6 +117,7 @@ flutter:
     - assets/images/math-func/basic/
     - assets/images/background/
     - assets/images/new/
+    - assets/images/new/tamil/
     # These two pre_reading images were never uploaded to S3 (CloudFront returns
     # 403), so bundle the local copies. AppAssets prefers a bundled asset over
     # CloudFront, so they load locally instead of failing to load from remote.

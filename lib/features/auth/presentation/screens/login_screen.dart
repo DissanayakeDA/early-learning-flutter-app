@@ -1,7 +1,5 @@
-import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter/material.dart';
 import '../../../../core/localization/tr.dart';
-import '../../../../core/config/dev_credentials.dart';
 
 import '../../data/models/auth_models.dart';
 import '../../data/services/auth_service.dart';
@@ -74,14 +72,6 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
-  /// Debug-only convenience: fills the real test account's credentials and
-  /// submits through the normal backend login flow (not the demo bypass).
-  void _quickFill() {
-    _emailController.text = devEmail;
-    _passwordController.text = devPassword;
-    _submit();
-  }
-
   Future<void> _goToForgotPassword() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(
@@ -133,7 +123,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const BouncingMascot(emoji: '🐰'),
                 const SizedBox(height: 16),
                 Text(
-                  tr(context, 'සාදරයෙන් පිළිගනිමු!', ta: 'வரவேற்கிறோம்!', en: 'Welcome!'),
+                  tr(context, 'සාදරයෙන් පිළිගනිමු!',
+                      ta: 'வரவேற்கிறோம்!', en: 'Welcome!'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
                     fontSize: 24,
@@ -143,7 +134,9 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  tr(context, 'නැවතත් සාදරයෙන් පිළිගනිමු!', ta: 'மீண்டும் வரவேற்கிறோம்!', en: 'Welcome back — let\'s keep learning!'),
+                  tr(context, 'නැවතත් සාදරයෙන් පිළිගනිමු!',
+                      ta: 'மீண்டும் வரவேற்கிறோம்!',
+                      en: 'Welcome back — let\'s keep learning!'),
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 14,
@@ -154,7 +147,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 26),
                 KidTextField(
                   controller: _emailController,
-                  label: tr(context, 'ඊමේල් ලිපිනය', ta: 'மின்னஞ்சல் முகவரி', en: 'Email'),
+                  label: tr(context, 'ඊමේල් ලිපිනය',
+                      ta: 'மின்னஞ்சல் முகவரி', en: 'Email'),
                   hint: 'amma@example.com',
                   icon: Icons.email_rounded,
                   keyboardType: TextInputType.emailAddress,
@@ -164,13 +158,17 @@ class _LoginScreenState extends State<LoginScreen> {
                 const SizedBox(height: 16),
                 KidTextField(
                   controller: _passwordController,
-                  label: tr(context, 'මුරපදය', ta: 'கடவுச்சொல்', en: 'Password'),
+                  label:
+                      tr(context, 'මුරපදය', ta: 'கடவுச்சொல்', en: 'Password'),
                   icon: Icons.lock_rounded,
                   obscureText: _obscure,
                   textInputAction: TextInputAction.done,
                   onFieldSubmitted: (_) => _submit(),
-                  validator: (v) =>
-                      (v == null || v.isEmpty) ? tr(context, 'මුරපදය ඇතුළත් කරන්න', ta: 'கடவுச்சொல்லை உள்ளிடவும்', en: 'Please enter password') : null,
+                  validator: (v) => (v == null || v.isEmpty)
+                      ? tr(context, 'මුරපදය ඇතුළත් කරන්න',
+                          ta: 'கடவுச்சொல்லை உள்ளிடவும்',
+                          en: 'Please enter password')
+                      : null,
                   suffix: IconButton(
                     icon: Icon(
                       _obscure
@@ -186,7 +184,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   child: TextButton(
                     onPressed: _loading ? null : _goToForgotPassword,
                     child: Text(
-                      tr(context, 'මුරපදය අමතකද?', ta: 'கடவுச்சொல் மறந்துவிட்டதா?', en: 'Forgot password?'),
+                      tr(context, 'මුරපදය අමතකද?',
+                          ta: 'கடவுச்சொல் மறந்துவிட்டதா?',
+                          en: 'Forgot password?'),
                       style: const TextStyle(
                         color: Color(0xFF0D8B6F),
                         fontWeight: FontWeight.w700,
@@ -196,28 +196,19 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
                 const SizedBox(height: 12),
                 KidButton(
-                  label: tr(context, 'ඇතුල් වන්න', ta: 'உள்நுழைக', en: 'Log in'),
+                  label:
+                      tr(context, 'ඇතුල් වන්න', ta: 'உள்நுழைக', en: 'Log in'),
                   icon: Icons.login_rounded,
                   loading: _loading,
                   onPressed: _submit,
                 ),
-                if (kDebugMode) ...[
-                  const SizedBox(height: 10),
-                  TextButton.icon(
-                    onPressed: _loading ? null : _quickFill,
-                    icon: const Icon(Icons.bolt_rounded, size: 18),
-                    label: const Text('Quick Fill (Debug)'),
-                    style: TextButton.styleFrom(
-                      foregroundColor: Colors.black.withValues(alpha: 0.45),
-                    ),
-                  ),
-                ],
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      tr(context, 'නව ගිණුමක්?', ta: 'புதிய கணக்கா?', en: 'New here?'),
+                      tr(context, 'නව ගිණුමක්?',
+                          ta: 'புதிய கணக்கா?', en: 'New here?'),
                       style: TextStyle(
                         color: Colors.black.withValues(alpha: 0.6),
                         fontWeight: FontWeight.w600,
@@ -226,7 +217,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     TextButton(
                       onPressed: _loading ? null : _goToRegister,
                       child: Text(
-                        tr(context, 'ගිණුමක් සාදන්න', ta: 'கணக்கை உருவாக்கு', en: 'Create an account'),
+                        tr(context, 'ගිණුමක් සාදන්න',
+                            ta: 'கணக்கை உருவாக்கு', en: 'Create an account'),
                         style: const TextStyle(
                           color: Color(0xFFFF8F00),
                           fontWeight: FontWeight.w800,
@@ -245,9 +237,17 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _validateEmail(String? value) {
     final v = value?.trim() ?? '';
-    if (v.isEmpty) return tr(context, 'ඊමේල් ලිපිනය ඇතුළත් කරන්න', ta: 'மின்னஞ்சல் முகவரியை உள்ளிடவும்', en: 'Please enter email address');
+    if (v.isEmpty) {
+      return tr(context, 'ඊමේල් ලිපිනය ඇතුළත් කරන්න',
+          ta: 'மின்னஞ்சல் முகவரியை உள்ளிடவும்',
+          en: 'Please enter email address');
+    }
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
-    if (!emailRegex.hasMatch(v)) return tr(context, 'වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න', ta: 'செல்லுபடியாகும் மின்னஞ்சலை உள்ளிடவும்', en: 'Please enter a valid email address');
+    if (!emailRegex.hasMatch(v)) {
+      return tr(context, 'වලංගු ඊමේල් ලිපිනයක් ඇතුළත් කරන්න',
+          ta: 'செல்லுபடியாகும் மின்னஞ்சலை உள்ளிடவும்',
+          en: 'Please enter a valid email address');
+    }
     return null;
   }
 }

@@ -13,7 +13,7 @@ import 'shape_hunt_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFF7E57C2);
 
@@ -233,7 +233,7 @@ Widget build(BuildContext context) {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       const SizedBox(height: 4),
-                      MathHeaderBar(isDisabled: voiceActive, 
+                      MathHeaderBar(isDisabled: voiceActive || _completed,
                         title: _kHeaderTitle.current,
                         accentColor: _kThemeColor,
                       ),

@@ -2,10 +2,14 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import '../../../../core/assets/app_assets.dart';
+import '../../../../core/audio/media_focus.dart';
 import 'dart:async';
 
 class AudioService {
-  AudioService._();
+  AudioService._() {
+    // Mute the background music while these pre-reading prompts play.
+    MediaFocus.bindAudioPlayer(_player, tag: 'preReadingAudio');
+  }
   static final AudioService instance = AudioService._();
 
   final AudioPlayer _player = AudioPlayer();

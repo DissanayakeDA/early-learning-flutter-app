@@ -55,7 +55,7 @@ class _SeedDiaryInstructionScreenState
 
   void _playStep(int index) {
     final step = _steps[index];
-    SeedDiaryAudio.speak(enText: step.en);
+    SeedDiaryAudio.speak(taText: step.ta, enText: step.en);
   }
 
   @override

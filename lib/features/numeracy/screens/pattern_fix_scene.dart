@@ -8,7 +8,7 @@ import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import 'pattern_create_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -200,7 +200,7 @@ Widget build(BuildContext context) {
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(isDisabled: voiceActive, 
+                  MathHeaderBar(isDisabled: voiceActive || _completed,
                       title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),

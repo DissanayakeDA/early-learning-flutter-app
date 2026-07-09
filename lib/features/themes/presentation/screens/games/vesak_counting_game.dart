@@ -8,6 +8,7 @@ import '../../widgets/vesak_magical_background.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
+import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../models/theme_activity.dart';
@@ -32,7 +33,7 @@ class VesakCountingGame extends StatefulWidget {
 class _VesakCountingGameState extends State<VesakCountingGame>
     with TickerProviderStateMixin {
   bool _isNarrating = true;
-  final AudioPlayer _audioPlayer = AudioPlayer();
+  final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
     try {
