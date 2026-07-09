@@ -240,10 +240,15 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
-      _runCountingSequence();
-      _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
+      // Play the intro voice prompt first
+      await _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
+      // Wait for it to finish playing (or fallback timeout of 5 seconds) before starting count
+      await _waitForAudioOrTimeout(fallbackSeconds: 5);
+      if (mounted) {
+        _runCountingSequence();
+      }
     });
 
     _brainCtrl = AnimationController(
