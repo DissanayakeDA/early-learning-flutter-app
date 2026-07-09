@@ -349,6 +349,14 @@ class _EidDrawingGameState extends State<EidDrawingGame>
                                 setState(() {
                                   _selectedColor = color;
                                 });
+                                // Automatically color the corresponding part when selected (similar to house coloring game)
+                                if (color == Colors.orange && _targetColors['top'] == Colors.white) {
+                                  _onColorDropped('top', Colors.orange);
+                                } else if (color == Colors.purple && _targetColors['middle'] == Colors.white) {
+                                  _onColorDropped('middle', Colors.purple);
+                                } else if (color == Colors.green && _targetColors['bottom'] == Colors.white) {
+                                  _onColorDropped('bottom', Colors.green);
+                                }
                               },
                               child: _buildPaintBucketUI(color,
                                   isSelected: isSelected),
