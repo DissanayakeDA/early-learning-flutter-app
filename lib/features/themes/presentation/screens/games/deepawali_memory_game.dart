@@ -39,6 +39,7 @@ class DeepawaliMemoryGame extends StatefulWidget {
 
 class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -51,6 +52,9 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _initCards();
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -165,7 +169,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -267,7 +271,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

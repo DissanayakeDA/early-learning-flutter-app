@@ -25,6 +25,7 @@ class VesakDrawingGame extends StatefulWidget {
 
 class _VesakDrawingGameState extends State<VesakDrawingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -61,6 +62,9 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
@@ -187,7 +191,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -413,7 +417,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
           ),
         ),
         ],
-      ),
+      )),
     );
   }
 

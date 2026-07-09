@@ -45,6 +45,7 @@ class VesakFindingGame extends StatefulWidget {
 
 class _VesakFindingGameState extends State<VesakFindingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   Future<void> _playAudio(String path) async {
@@ -65,6 +66,9 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       
@@ -161,7 +165,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -366,7 +370,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
           ),
         ),
       ],
-      ),
+      )),
     );
   }
 }

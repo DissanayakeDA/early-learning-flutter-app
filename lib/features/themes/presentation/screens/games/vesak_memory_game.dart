@@ -44,6 +44,7 @@ class VesakMemoryGame extends StatefulWidget {
 
 class _VesakMemoryGameState extends State<VesakMemoryGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -57,6 +58,9 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _initCards();
     // Removed static guide; now dynamically initiated by _runTutorial.
     ThemeSounds.play('audio/themes/vesak_memory_prompt.mp3');
@@ -190,7 +194,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -293,7 +297,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
           ),
         ),
       ],
-      ),
+      )),
     );
   }
 }

@@ -41,6 +41,7 @@ class VesakListeningGame extends StatefulWidget {
 
 class _VesakListeningGameState extends State<VesakListeningGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   Future<void> _playAudio(String path) async {
@@ -83,6 +84,9 @@ class _VesakListeningGameState extends State<VesakListeningGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Dynamically point to the correct option for the first question
@@ -201,7 +205,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -377,7 +381,7 @@ class _VesakListeningGameState extends State<VesakListeningGame>
           ),
         ),
       ],
-      ),
+      )),
     );
   }
 }

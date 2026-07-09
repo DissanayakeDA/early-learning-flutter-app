@@ -29,6 +29,7 @@ class VesakSharingGame extends StatefulWidget {
 
 class _VesakSharingGameState extends State<VesakSharingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -44,6 +45,9 @@ class _VesakSharingGameState extends State<VesakSharingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     // Removed hardcoded teacher guide in initState
     ThemeSounds.play('audio/themes/vesak_sharing_prompt.mp3');
 
@@ -127,7 +131,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -301,7 +305,7 @@ class _VesakSharingGameState extends State<VesakSharingGame>
           ),
         ),
       ],
-      ),
+      )),
     );
   }
 }

@@ -42,6 +42,7 @@ class DeepawaliFindingDiyaGame extends StatefulWidget {
 
 class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -51,6 +52,9 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -145,7 +149,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -332,7 +336,7 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

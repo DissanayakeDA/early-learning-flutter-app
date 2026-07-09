@@ -41,6 +41,7 @@ class VesakPatternGame extends StatefulWidget {
 
 class _VesakPatternGameState extends State<VesakPatternGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -70,6 +71,9 @@ class _VesakPatternGameState extends State<VesakPatternGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       int correctIndex = _questions[0].options.indexOf(_questions[0].correctAnswer);
@@ -157,7 +161,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -347,7 +351,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
           ),
         ),
       ],
-      ),
+      )),
     );
   }
 }

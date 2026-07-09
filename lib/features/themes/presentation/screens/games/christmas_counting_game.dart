@@ -29,6 +29,7 @@ class ChristmasCountingGame extends StatefulWidget {
 
 class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final int targetCount = 6;
   final Set<int> _countedGifts = {};
 
@@ -42,6 +43,9 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -136,7 +140,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
         title: widget.activity.title,
         themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
-      body: ChristmasBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -273,7 +277,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

@@ -28,6 +28,7 @@ class ChristmasSortingGame extends StatefulWidget {
 
 class _ChristmasSortingGameState extends State<ChristmasSortingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -49,6 +50,9 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
@@ -193,7 +197,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
         title: widget.activity.title,
         themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
-      body: ChristmasBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -300,7 +304,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

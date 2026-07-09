@@ -27,6 +27,7 @@ class ChristmasSharingGame extends StatefulWidget {
 
 class _ChristmasSharingGameState extends State<ChristmasSharingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -41,6 +42,9 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     
     ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3');
 
@@ -124,7 +128,7 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: ChristmasBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -292,7 +296,7 @@ _speechText,
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

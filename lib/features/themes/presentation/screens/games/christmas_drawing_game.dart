@@ -36,6 +36,7 @@ class ChristmasDrawingGame extends StatefulWidget {
 
 class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -58,6 +59,9 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -118,7 +122,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
         title: widget.activity.title,
         themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
-      body: ChristmasBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -421,7 +425,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

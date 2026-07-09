@@ -31,6 +31,7 @@ class VesakCountingGame extends StatefulWidget {
 
 class _VesakCountingGameState extends State<VesakCountingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   Future<void> _playAudio(String path) async {
@@ -60,6 +61,9 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       // Calculate screen space alignments dynamically based on lantern positions
@@ -167,7 +171,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
         title: "", // Removed text for textless UI
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -439,7 +443,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
             ),
           ),
         ],
-      ),
+      )),
     );
   }
 }

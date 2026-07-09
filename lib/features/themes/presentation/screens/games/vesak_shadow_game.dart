@@ -28,6 +28,7 @@ class VesakShadowGame extends StatefulWidget {
 
 class _VesakShadowGameState extends State<VesakShadowGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -47,6 +48,9 @@ class _VesakShadowGameState extends State<VesakShadowGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _shuffledDraggables = _items.keys.toList()..shuffle();
     _shuffledTargets = _items.keys.toList()..shuffle();
 
@@ -129,7 +133,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -280,7 +284,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
           ),
         ),
       ],
-      ),
+      )),
     );
   }
 }

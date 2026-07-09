@@ -27,6 +27,7 @@ class DeepawaliShadowGame extends StatefulWidget {
 
 class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -45,6 +46,9 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _shuffledDraggables = _items.keys.toList()..shuffle();
     _shuffledTargets = _items.keys.toList()..shuffle();
 
@@ -137,7 +141,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -334,7 +338,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

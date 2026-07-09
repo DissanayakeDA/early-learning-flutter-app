@@ -26,6 +26,7 @@ class VesakSortingGame extends StatefulWidget {
 
 class _VesakSortingGameState extends State<VesakSortingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final AudioPlayer _audioPlayer = AudioPlayer();
 
   Future<void> _playAudio(String path) async {
@@ -69,6 +70,9 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _itemsToPlace.shuffle();
     
     _playAudio('audio/themes/vesak_sorting_prompt.mp3');
@@ -160,7 +164,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -395,7 +399,7 @@ _speechText,
           ),
         ),
         ],
-      ),
+      )),
     );
   }
 

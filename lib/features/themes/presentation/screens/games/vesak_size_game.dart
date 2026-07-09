@@ -27,6 +27,7 @@ class VesakSizeGame extends StatefulWidget {
 
 class _VesakSizeGameState extends State<VesakSizeGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -43,6 +44,9 @@ class _VesakSizeGameState extends State<VesakSizeGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _itemsToPlace = List.from(_sizes)..shuffle();
     // Handled by dynamic pointer logic in build
     ThemeSounds.play('audio/themes/vesak_size_prompt.mp3');
@@ -161,7 +165,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
         title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Stack(
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
         children: [
           const Positioned.fill(
             child: VesakMagicalBackground(),
@@ -285,7 +289,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
           ),
         ),
       ],
-      ),
+      )),
     );
   }
 }

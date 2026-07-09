@@ -29,6 +29,7 @@ class DeepawaliRangoliColorGame extends StatefulWidget {
 
 class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -46,6 +47,9 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _colors.shuffle(); // Shuffle the options
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
@@ -120,7 +124,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -209,7 +213,7 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }

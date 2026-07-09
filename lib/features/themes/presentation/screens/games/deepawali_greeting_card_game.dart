@@ -28,6 +28,7 @@ class DeepawaliGreetingCardGame extends StatefulWidget {
 
 class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -42,6 +43,9 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
@@ -117,7 +121,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -279,7 +283,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }
