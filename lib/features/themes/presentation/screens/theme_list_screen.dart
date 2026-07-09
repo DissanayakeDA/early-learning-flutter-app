@@ -114,25 +114,9 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
     value: 1.0,
   );
 
-  late final AnimationController _pulseAnim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat(reverse: true);
-
-  late final AnimationController _rotateCtrl = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 6),
-  )..repeat();
-
-  late final Animation<double> _pulseScale = Tween<double>(begin: 0.96, end: 1.08).animate(
-    CurvedAnimation(parent: _pulseAnim, curve: Curves.easeInOut),
-  );
-
   @override
   void dispose() {
     _anim.dispose();
-    _pulseAnim.dispose();
-    _rotateCtrl.dispose();
     super.dispose();
   }
 
@@ -333,80 +317,38 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
                                   ),
                                 ),
                               ),
-                              // Center lock overlay with animated sparkles
+                              // Center static clean lock overlay
                               if (isLocked)
                                 Center(
-                                  child: ScaleTransition(
-                                    scale: _pulseScale,
-                                    child: Stack(
-                                      clipBehavior: Clip.none,
-                                      alignment: Alignment.center,
-                                      children: [
-                                        // Rotating sparkles & stars
-                                        RotationTransition(
-                                          turns: _rotateCtrl,
-                                          child: const SizedBox(
-                                            width: 100,
-                                            height: 100,
-                                            child: Stack(
-                                              children: [
-                                                Positioned(
-                                                  top: 0,
-                                                  right: 8,
-                                                  child: Text('✨', style: TextStyle(fontSize: 22)),
-                                                ),
-                                                Positioned(
-                                                  bottom: 0,
-                                                  left: 4,
-                                                  child: Text('⭐', style: TextStyle(fontSize: 18, color: Colors.amber)),
-                                                ),
-                                                Positioned(
-                                                  top: 36,
-                                                  left: -6,
-                                                  child: Text('✨', style: TextStyle(fontSize: 16)),
-                                                ),
-                                                Positioned(
-                                                  bottom: 24,
-                                                  right: -6,
-                                                  child: Text('⭐', style: TextStyle(fontSize: 15, color: Colors.amber)),
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                        // Cute gold padlock container
-                                        Container(
-                                          width: 66,
-                                          height: 66,
-                                          decoration: BoxDecoration(
-                                            gradient: const LinearGradient(
-                                              begin: Alignment.topCenter,
-                                              end: Alignment.bottomCenter,
-                                              colors: [
-                                                Color(0xFFFFF9C4), // Soft cream-yellow
-                                                Color(0xFFFFD54F), // Gold yellow
-                                              ],
-                                            ),
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: Colors.white,
-                                              width: 3.5,
-                                            ),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: const Color(0xFFFF8F00).withValues(alpha: 0.3),
-                                                blurRadius: 8,
-                                                offset: const Offset(0, 4),
-                                              ),
-                                            ],
-                                          ),
-                                          child: const Icon(
-                                            Icons.lock_rounded,
-                                            color: Color(0xFFFF8F00),
-                                            size: 28,
-                                          ),
+                                  child: Container(
+                                    width: 66,
+                                    height: 66,
+                                    decoration: BoxDecoration(
+                                      gradient: const LinearGradient(
+                                        begin: Alignment.topCenter,
+                                        end: Alignment.bottomCenter,
+                                        colors: [
+                                          Color(0xFFFFF9C4), // Soft cream-yellow
+                                          Color(0xFFFFD54F), // Gold yellow
+                                        ],
+                                      ),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: Colors.white,
+                                        width: 3.5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: const Color(0xFFFF8F00).withValues(alpha: 0.3),
+                                          blurRadius: 8,
+                                          offset: const Offset(0, 4),
                                         ),
                                       ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.lock_rounded,
+                                      color: Color(0xFFFF8F00),
+                                      size: 28,
                                     ),
                                   ),
                                 ),
