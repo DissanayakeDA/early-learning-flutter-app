@@ -8,6 +8,7 @@ import 'package:video_player/video_player.dart';
 import '../../../core/localization/localized_text.dart';
 import '../../../core/services/learning_progress_service.dart';
 import '../../../core/utils/english_tts.dart';
+import '../../../core/utils/tamil_tts.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_activity.dart';
 import '../widgets/explorer_background.dart';
@@ -17,6 +18,7 @@ import 'animal_exploration_screen.dart';
 import '../../../core/assets/app_assets.dart';
 import '../../../core/audio/media_focus.dart';
 import '../../../core/widgets/drag_drop_teaching_demo.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 
 enum _ActivityPhase { videoIntro, videoQuiz, mainActivity }
 
@@ -44,6 +46,11 @@ class _ExplorerActivityPlayerScreenState
   bool _completed = false;
   int _videoIndex = 0;
   bool _introAudioPlayed = false;
+
+  /// True while the main-activity intro narration (title + prompt) is still
+  /// playing. The activity's interactive content is pointer-locked until
+  /// this clears, so impatient taps can't skip past the instructions.
+  bool _activityLocked = true;
 
   /// When the child opened this activity — used to report time spent to the
   /// parent progress dashboard on completion.
@@ -92,28 +99,39 @@ class _ExplorerActivityPlayerScreenState
     if (_introAudioPlayed) return;
     _introAudioPlayed = true;
     final lang = AppLanguageScope.code;
-    if (lang == 'en') {
-      final sentences = [widget.activity.title.en, widget.activity.prompt.en]
-          .whereType<String>()
-          .where((s) => s.isNotEmpty)
-          .toList();
-      if (sentences.isEmpty) return;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _ExplorerAudio.speakEnglishSequence(sentences);
-      });
-      return;
+
+    Future<void> playIntro() async {
+      if (lang == 'si') {
+        final paths = widget.activity.siIntroAudio;
+        if (paths.isNotEmpty) {
+          await _ExplorerAudio.playSequence(paths);
+        }
+        return;
+      }
+      // Tamil/English: TTS only — no recorded voice-over fallback.
+      final sentences = lang == 'ta'
+          ? [widget.activity.title.ta, widget.activity.prompt.ta]
+          : [widget.activity.title.en, widget.activity.prompt.en];
+      final texts =
+          sentences.whereType<String>().where((s) => s.isNotEmpty).toList();
+      if (texts.isEmpty) return;
+      if (lang == 'ta') {
+        for (final text in texts) {
+          await TamilTts.speakAndWait(text);
+        }
+      } else {
+        await _ExplorerAudio.speakEnglishSequence(texts);
+      }
     }
-    List<String> paths;
-    if (lang == 'ta') {
-      paths = widget.activity.taIntroAudio;
-    } else if (lang == 'si') {
-      paths = widget.activity.siIntroAudio;
-    } else {
-      return;
-    }
-    if (paths.isEmpty) return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _ExplorerAudio.playSequence(paths);
+
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      // A missing/broken audio asset must never leave the activity locked
+      // forever — cap how long we'll wait for the intro narration.
+      try {
+        await playIntro().timeout(const Duration(seconds: 20));
+      } catch (_) {}
+      if (mounted) setState(() => _activityLocked = false);
     });
   }
 
@@ -141,6 +159,7 @@ class _ExplorerActivityPlayerScreenState
 
   void _onQuizDone() {
     setState(() => _phase = _ActivityPhase.mainActivity);
+    _scheduleIntroAudio();
   }
 
   @override
@@ -156,10 +175,18 @@ class _ExplorerActivityPlayerScreenState
       final voiceOver = (voiceOvers != null && _videoIndex < voiceOvers.length)
           ? voiceOvers[_videoIndex]
           : null;
+      final narrations = (langCode == 'ta' || langCode == 'en')
+          ? widget.activity.videoNarrationScripts[langCode]
+          : null;
+      final narrationText =
+          (narrations != null && _videoIndex < narrations.length)
+              ? narrations[_videoIndex]
+              : null;
       return _VideoIntroScreen(
         key: ValueKey(_videoIndex),
         videoPath: videos[_videoIndex],
         voiceOverPath: voiceOver,
+        narrationText: narrationText,
         title: widget.activity.title.of(context),
         color: widget.color,
         stepIndex: _videoIndex,
@@ -196,7 +223,22 @@ class _ExplorerActivityPlayerScreenState
                     stars: totalExplorerStars,
                     onBack: () => Navigator.of(context).pop(),
                   ),
-                  Expanded(child: _activityBody(resolved)),
+                  Expanded(
+                    child: Stack(
+                      children: [
+                        AbsorbPointer(
+                          absorbing: _activityLocked,
+                          child: _activityBody(resolved),
+                        ),
+                        if (_activityLocked)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              child: _ListeningLock(color: widget.color),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                   if (!isLandscape &&
                       widget.activity.type !=
                           ExplorerActivityType.observationJournal)
@@ -227,8 +269,8 @@ class _ExplorerActivityPlayerScreenState
           data: data,
           color: widget.color,
           onCompleted: _showCompleted,
-          titleEnglish: widget.activity.title.en,
-          promptEnglish: widget.activity.prompt.en,
+          titleText: widget.activity.title.current,
+          promptText: widget.activity.prompt.current,
           activityId: widget.activity.id,
         );
       case ExplorerActivityType.observationJournal:
@@ -273,11 +315,8 @@ class _ExplorerActivityPlayerScreenState
       _ExplorerAudio.playItemAudio(
         'assets/audio/little_explorer/sinhala/ui_strings/well_done.mp3',
       );
-    } else if (lang == 'ta') {
-      _ExplorerAudio.playItemAudio(null,
-          taAudioPath: 'assets/audio/little_explorer/tamil/08.wav');
-    } else if (lang == 'en') {
-      _ExplorerAudio.speakEnglish(_Ui.evidenceBody.en);
+    } else {
+      _ExplorerAudio.speak(lang == 'ta' ? _Ui.evidenceBody.ta : _Ui.evidenceBody.en);
     }
   }
 
@@ -327,11 +366,18 @@ class _VideoIntroScreen extends StatefulWidget {
     required this.stepCount,
     required this.onFinished,
     this.voiceOverPath,
+    this.narrationText,
     super.key,
   });
 
   final String videoPath;
   final String? voiceOverPath;
+
+  /// Tamil/English text to read aloud with TTS instead of [voiceOverPath],
+  /// used when the video's baked-in (Sinhala) audio is muted and no
+  /// recorded narration exists in the active language. Takes priority over
+  /// [voiceOverPath] when present.
+  final String? narrationText;
   final String title;
   final Color color;
 
@@ -365,9 +411,24 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
       if (mounted) {
         setState(() {});
         _controller.play();
-        _playVoiceOver();
+        if (widget.narrationText != null) {
+          _playNarration();
+        } else {
+          _playVoiceOver();
+        }
       }
     });
+  }
+
+  Future<void> _playNarration() async {
+    final text = widget.narrationText;
+    if (text == null || text.isEmpty) return;
+    switch (AppLanguageScope.code) {
+      case 'ta':
+        await TamilTts.speak(text);
+      case 'en':
+        await EnglishTts.speak(text);
+    }
   }
 
   Future<void> _playVoiceOver() async {
@@ -411,13 +472,45 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
     _controller.dispose();
     _voiceOverPlayer?.stop();
     _voiceOverPlayer?.dispose();
+    if (widget.narrationText != null) {
+      TamilTts.stop();
+      EnglishTts.stop();
+    }
     super.dispose();
+  }
+
+  Future<void> _replay() async {
+    if (widget.narrationText != null) {
+      switch (AppLanguageScope.code) {
+        case 'ta':
+          TamilTts.stop();
+        case 'en':
+          EnglishTts.stop();
+      }
+    }
+    _voiceOverPlayer?.stop();
+    setState(() => _videoEnded = false);
+    await _controller.seekTo(Duration.zero);
+    await _controller.play();
+    if (widget.narrationText != null) {
+      _playNarration();
+    } else {
+      _playVoiceOver();
+    }
   }
 
   void _togglePlay() {
     if (_controller.value.isPlaying) {
       _controller.pause();
       _voiceOverPlayer?.pause();
+      if (widget.narrationText != null) {
+        switch (AppLanguageScope.code) {
+          case 'ta':
+            TamilTts.stop();
+          case 'en':
+            EnglishTts.stop();
+        }
+      }
     } else {
       _controller.play();
       _voiceOverPlayer?.resume();
@@ -566,31 +659,61 @@ class _VideoIntroScreenState extends State<_VideoIntroScreen> {
               ),
             ),
 
-          // Circular next button — bottom left (covers Gemini overlay)
-          Positioned(
-            bottom: 2,
-            right: 52,
-            child: SafeArea(
+          // Once the video (and its narration) finishes, a big "next" button
+          // appears front-and-centre — an easy target for small fingers,
+          // and much harder to miss than a small corner button.
+          if (_videoEnded)
+            Center(
               child: GestureDetector(
                 onTap: widget.onFinished,
                 child: Container(
-                  width: 56,
-                  height: 56,
+                  width: 84,
+                  height: 84,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.25),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
+                        color: Colors.black.withValues(alpha: 0.35),
+                        blurRadius: 20,
+                        offset: const Offset(0, 6),
                       ),
                     ],
                   ),
                   child: Icon(
                     Icons.arrow_forward_rounded,
                     color: widget.color,
-                    size: 28,
+                    size: 44,
+                  ),
+                ),
+              ),
+            ),
+
+          // Replay button — bottom-right. Always present (not just after the
+          // video ends) so it permanently covers the Gemini overlay icon
+          // that sits in that corner; disabled/dimmed until the video ends,
+          // then becomes tappable.
+          Positioned(
+            bottom: 2,
+            right: 52,
+            child: SafeArea(
+              child: GestureDetector(
+                onTap: _videoEnded ? _replay : null,
+                child: AnimatedOpacity(
+                  opacity: _videoEnded ? 1.0 : 0.35,
+                  duration: const Duration(milliseconds: 200),
+                  child: Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.replay_rounded,
+                      color: Colors.white,
+                      size: 26,
+                    ),
                   ),
                 ),
               ),
@@ -628,11 +751,25 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   _OptionShowcase? _showcase;
   int? _showcaseIndex;
 
+  /// True while the current question's audio is still playing — answer
+  /// options are locked until it clears so kids hear the question before
+  /// they can tap an answer.
+  bool _locked = true;
+
+  /// Set once the child taps any answer for the first time — after that we
+  /// stop drawing the bouncing tap hint over the option cards since they've
+  /// already learned the mechanic.
+  bool _hasInteracted = false;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) => _playQuestionAudio());
-    _startShowcase();
+    // Sinhala uses one recorded clip that narrates all options together, so
+    // the highlight just cycles on a timer; Tamil/English narrate each
+    // option individually and drive the highlight themselves (see
+    // _playQuestionAudio) so it stays in sync with what's being spoken.
+    if (AppLanguageScope.code == 'si') _startShowcase();
   }
 
   @override
@@ -655,22 +792,48 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
   }
 
   Future<void> _playQuestionAudio() async {
-    if (AppLanguageScope.code == 'en') {
-      final q = widget.questions[_index];
-      final question = q['question'] as String?;
-      if (question != null && question.isNotEmpty) {
-        await EnglishTts.speak(question);
+    final lang = AppLanguageScope.code;
+    if (lang == 'si') {
+      if (_index < widget.audioPaths.length) {
+        await _ExplorerAudio.playSequence(widget.audioPaths[_index]);
       }
+      if (mounted) setState(() => _locked = false);
       return;
     }
-    if (_index >= widget.audioPaths.length) return;
-    await _ExplorerAudio.playSequence(widget.audioPaths[_index]);
+
+    // Tamil/English: speak the question, then read each answer option aloud
+    // in turn, highlighting the one currently being spoken so the child
+    // knows which voice belongs to which picture.
+    final q = widget.questions[_index];
+    final question = q['question'] as String?;
+    if (question != null && question.isNotEmpty) {
+      if (lang == 'ta') {
+        await TamilTts.speakAndWait(question);
+      } else {
+        await EnglishTts.speakAndWait(question);
+      }
+    }
+    if (!mounted) return;
+    final options =
+        List<Map<String, dynamic>>.from(q['options'] as List? ?? const []);
+    for (var i = 0; i < options.length; i++) {
+      if (!mounted) return;
+      setState(() => _showcaseIndex = i);
+      await _ExplorerAudio.speak(options[i]['label'] as String?,
+          waitForComplete: true);
+    }
+    if (!mounted) return;
+    setState(() {
+      _showcaseIndex = null;
+      _locked = false;
+    });
   }
 
   void _onChoice(bool correct) async {
     if (_advancing) return;
     _showcase?.cancel();
     setState(() {
+      _hasInteracted = true;
       _correct = correct;
       _showcaseIndex = null;
     });
@@ -683,9 +846,10 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
           _index++;
           _correct = null;
           _advancing = false;
+          _locked = true;
         });
         _playQuestionAudio();
-        _startShowcase();
+        if (AppLanguageScope.code == 'si') _startShowcase();
       } else {
         await _ExplorerAudio.playTaskDone();
         if (mounted) widget.onDone();
@@ -729,6 +893,9 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
           builder: (context, constraints) {
             final compact = isLandscape || constraints.maxHeight < 390;
             final wasAnswered = _correct != null;
+            // Only teach the "tap an answer" mechanic once per quiz session —
+            // once the child has chosen an option, stop drawing the hint.
+            final showAnswerHint = !wasAnswered && !_locked && !_hasInteracted;
             final answerCards = options.asMap().entries.map((entry) {
               final opt = entry.value;
               final isCorrect = opt['correct'] as bool;
@@ -742,7 +909,9 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                   color: widget.color,
                   isCorrectAnswer: isCorrect,
                   answeredCorrectly: _correct,
-                  onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                  showHint: showAnswerHint,
+                  onTap:
+                      (wasAnswered || _locked) ? null : () => _onChoice(isCorrect),
                 ),
               );
             }).toList();
@@ -760,7 +929,9 @@ class _VideoQuizScreenState extends State<_VideoQuizScreen> {
                   color: widget.color,
                   isCorrectAnswer: isCorrect,
                   answeredCorrectly: _correct,
-                  onTap: wasAnswered ? null : () => _onChoice(isCorrect),
+                  showHint: showAnswerHint,
+                  onTap:
+                      (wasAnswered || _locked) ? null : () => _onChoice(isCorrect),
                 ),
               );
             }).toList();
@@ -902,6 +1073,7 @@ class _QuizAnswerCard extends StatelessWidget {
     required this.answeredCorrectly,
     required this.onTap,
     this.imageAsset,
+    this.showHint = false,
   });
 
   final String emoji;
@@ -911,6 +1083,7 @@ class _QuizAnswerCard extends StatelessWidget {
   final bool isCorrectAnswer;
   final bool? answeredCorrectly;
   final VoidCallback? onTap;
+  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
@@ -924,7 +1097,11 @@ class _QuizAnswerCard extends StatelessWidget {
             ? Colors.orange.shade400
             : color.withValues(alpha: 0.18);
 
-    return GestureDetector(
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.topCenter,
+      children: [
+        GestureDetector(
       onTap: onTap,
       child: AnimatedScale(
         duration: const Duration(milliseconds: 180),
@@ -1018,6 +1195,13 @@ class _QuizAnswerCard extends StatelessWidget {
           ),
         ),
       ),
+        ),
+        if (!answered)
+          Positioned(
+            top: -30,
+            child: BlackTapHintArrow(visible: showHint),
+          ),
+      ],
     );
   }
 }
@@ -1031,6 +1215,7 @@ class _QuizCompactAnswerButton extends StatelessWidget {
     required this.answeredCorrectly,
     required this.onTap,
     this.imageAsset,
+    this.showHint = false,
   });
 
   final String emoji;
@@ -1040,6 +1225,7 @@ class _QuizCompactAnswerButton extends StatelessWidget {
   final bool isCorrectAnswer;
   final bool? answeredCorrectly;
   final VoidCallback? onTap;
+  final bool showHint;
 
   @override
   Widget build(BuildContext context) {
@@ -1052,6 +1238,15 @@ class _QuizCompactAnswerButton extends StatelessWidget {
       onTap: onTap,
       child: Row(
         children: [
+          if (showHint && !answered)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: SizedBox(
+                width: 30,
+                height: 30,
+                child: FittedBox(child: TapHintArrow(color: color)),
+              ),
+            ),
           if (imageAsset != null)
             ClipRRect(
               borderRadius: BorderRadius.circular(10),
@@ -1174,6 +1369,67 @@ class _QuizProgressTrail extends StatelessWidget {
               : null,
         );
       }),
+    );
+  }
+}
+
+/// Dims the activity behind it and shows a gently pulsing speaker icon while
+/// [ExplorerActivityPlayerScreen] is playing the intro narration — a visual
+/// cue that the screen isn't frozen, it's just waiting for the child to
+/// finish listening before letting them touch anything.
+class _ListeningLock extends StatefulWidget {
+  const _ListeningLock({required this.color});
+
+  final Color color;
+
+  @override
+  State<_ListeningLock> createState() => _ListeningLockState();
+}
+
+class _ListeningLockState extends State<_ListeningLock>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 700),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white.withValues(alpha: 0.5),
+      alignment: Alignment.topCenter,
+      padding: const EdgeInsets.only(top: 16),
+      child: ScaleTransition(
+        scale: Tween(begin: 0.85, end: 1.15).animate(
+          CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+        ),
+        child: Container(
+          width: 52,
+          height: 52,
+          decoration: BoxDecoration(
+            color: widget.color,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.2),
+                blurRadius: 10,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: const Icon(
+            Icons.volume_up_rounded,
+            color: Colors.white,
+            size: 28,
+          ),
+        ),
+      ),
     );
   }
 }
@@ -1482,23 +1738,15 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
     // which of the two questions/four buttons to answer and ended up tapping
     // everything), so this is the only question audio we auto-play.
     final lang = AppLanguageScope.code;
-    if (lang == 'en') {
-      final question = widget.data['resultQuestion'] as String?;
-      if (question != null && question.isNotEmpty) {
-        Future.delayed(const Duration(milliseconds: 3500), () {
-          if (mounted) _ExplorerAudio.speakEnglish(question);
-        });
-      }
-      return;
-    }
-    final audioPath = lang == 'ta'
-        ? widget.data['resultQuestionTaAudio'] as String?
-        : widget.data['resultQuestionSiAudio'] as String?;
-    if (audioPath != null && (lang == 'si' || lang == 'ta')) {
+    final question = widget.data['resultQuestion'] as String?;
+    final questionSiAudio = widget.data['resultQuestionSiAudio'] as String?;
+    if ((lang == 'si' && questionSiAudio != null) ||
+        ((lang == 'ta' || lang == 'en') &&
+            question != null &&
+            question.isNotEmpty)) {
       Future.delayed(const Duration(milliseconds: 3500), () {
         if (mounted) {
-          _ExplorerAudio.playItemAudio(lang == 'si' ? audioPath : null,
-              taAudioPath: lang == 'ta' ? audioPath : null);
+          _ExplorerAudio.speak(question, siAudioPath: questionSiAudio);
         }
       });
     }
@@ -1510,12 +1758,8 @@ class _PredictionExperimentState extends State<_PredictionExperiment> {
       return;
     }
     _lastPlayedIndex = index;
-    if (AppLanguageScope.code == 'en') {
-      _ExplorerAudio.speakEnglish(objects[index]['name'] as String?);
-      return;
-    }
-    _ExplorerAudio.playItemAudio(objects[index]['siAudioPath'] as String?,
-        taAudioPath: objects[index]['taAudioPath'] as String?);
+    _ExplorerAudio.speak(objects[index]['name'] as String?,
+        siAudioPath: objects[index]['siAudioPath'] as String?);
   }
 
   Future<void> _onObservedSelected(String value) async {
@@ -1821,8 +2065,8 @@ class _SortingActivity extends StatefulWidget {
     required this.color,
     required this.onCompleted,
     required this.activityId,
-    this.titleEnglish,
-    this.promptEnglish,
+    this.titleText,
+    this.promptText,
   });
 
   final Map<String, dynamic> data;
@@ -1830,11 +2074,12 @@ class _SortingActivity extends StatefulWidget {
   final VoidCallback onCompleted;
   final String activityId;
 
-  /// English narration equivalent of the si/ta title+category intro audio
-  /// (`titleSiAudio`/`categorySiAudio`), sourced from the activity's own
-  /// [LocalizedText] title/prompt.
-  final String? titleEnglish;
-  final String? promptEnglish;
+  /// Tamil/English TTS narration equivalent of the si title+category intro
+  /// audio (`titleSiAudio`/`categorySiAudio`), sourced from the activity's
+  /// own [LocalizedText] title/prompt, already resolved to the active
+  /// language.
+  final String? titleText;
+  final String? promptText;
 
   @override
   State<_SortingActivity> createState() => _SortingActivityState();
@@ -1875,37 +2120,28 @@ class _SortingActivityState extends State<_SortingActivity> {
 
     final lang = AppLanguageScope.code;
 
-    if (lang == 'en') {
-      final sentences = [widget.titleEnglish, widget.promptEnglish]
-          .whereType<String>()
-          .where((s) => s.isNotEmpty)
-          .toList();
-      if (sentences.isNotEmpty) {
-        await _ExplorerAudio.speakEnglishSequence(sentences);
+    if (lang == 'si') {
+      final titlePath = widget.data['titleSiAudio'] as String?;
+      if (titlePath != null) {
+        await _ExplorerAudio.playItemAudio(titlePath, waitForComplete: true);
+        if (!mounted) return;
+        await Future.delayed(const Duration(milliseconds: 300));
+        if (!mounted) return;
+      }
+      final categoryPath = widget.data['categorySiAudio'] as String?;
+      if (categoryPath != null) {
+        await _ExplorerAudio.playItemAudio(categoryPath, waitForComplete: true);
         if (!mounted) return;
         await Future.delayed(const Duration(milliseconds: 300));
         if (!mounted) return;
       }
     } else {
-      final titlePath = lang == 'ta'
-          ? widget.data['titleTaAudio'] as String?
-          : widget.data['titleSiAudio'] as String?;
-      if (titlePath != null && (lang == 'si' || lang == 'ta')) {
-        await _ExplorerAudio.playItemAudio(lang == 'si' ? titlePath : null,
-            taAudioPath: lang == 'ta' ? titlePath : null,
-            waitForComplete: true);
-        if (!mounted) return;
-        await Future.delayed(const Duration(milliseconds: 300));
-        if (!mounted) return;
-      }
-
-      final categoryPath = lang == 'ta'
-          ? widget.data['categoryTaAudio'] as String?
-          : widget.data['categorySiAudio'] as String?;
-      if (categoryPath != null && (lang == 'si' || lang == 'ta')) {
-        await _ExplorerAudio.playItemAudio(lang == 'si' ? categoryPath : null,
-            taAudioPath: lang == 'ta' ? categoryPath : null,
-            waitForComplete: true);
+      final sentences = [widget.titleText, widget.promptText]
+          .whereType<String>()
+          .where((s) => s.isNotEmpty)
+          .toList();
+      for (final sentence in sentences) {
+        await _ExplorerAudio.speak(sentence, waitForComplete: true);
         if (!mounted) return;
         await Future.delayed(const Duration(milliseconds: 300));
         if (!mounted) return;
@@ -1930,13 +2166,8 @@ class _SortingActivityState extends State<_SortingActivity> {
         .firstWhere((i) => !_sorted.contains(i), orElse: () => -1);
     if (firstIndex >= 0) {
       _lastPlayedIndex = firstIndex;
-      if (lang == 'en') {
-        _ExplorerAudio.speakEnglish(_items[firstIndex]['name'] as String?);
-      } else {
-        _ExplorerAudio.playItemAudio(
-            _items[firstIndex]['siAudioPath'] as String?,
-            taAudioPath: _items[firstIndex]['taAudioPath'] as String?);
-      }
+      _ExplorerAudio.speak(_items[firstIndex]['name'] as String?,
+          siAudioPath: _items[firstIndex]['siAudioPath'] as String?);
     }
   }
 
@@ -1945,12 +2176,8 @@ class _SortingActivityState extends State<_SortingActivity> {
       return;
     }
     _lastPlayedIndex = index;
-    if (AppLanguageScope.code == 'en') {
-      _ExplorerAudio.speakEnglish(_items[index]['name'] as String?);
-      return;
-    }
-    _ExplorerAudio.playItemAudio(_items[index]['siAudioPath'] as String?,
-        taAudioPath: _items[index]['taAudioPath'] as String?);
+    _ExplorerAudio.speak(_items[index]['name'] as String?,
+        siAudioPath: _items[index]['siAudioPath'] as String?);
   }
 
   @override
@@ -2092,20 +2319,18 @@ class _SortingActivityState extends State<_SortingActivity> {
 
     void replayCurrent() {
       if (current != null) {
-        if (AppLanguageScope.code == 'en') {
-          _ExplorerAudio.speakEnglish(current['name'] as String?);
-          return;
-        }
-        _ExplorerAudio.playItemAudio(current['siAudioPath'] as String?,
-            taAudioPath: current['taAudioPath'] as String?);
+        _ExplorerAudio.speak(current['name'] as String?,
+            siAudioPath: current['siAudioPath'] as String?);
       }
     }
 
     final draggableChild = KeyedSubtree(
       key: _dragItemKey,
       child: current == null
-          ? Text(_Ui.allSorted.of(context),
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900))
+          // Sorting just finished — the completion popup is about to appear
+          // (triggered by widget.onCompleted() once the correct-beep/
+          // task-done audio finishes), so there's nothing to show here.
+          ? const SizedBox.shrink()
           : Draggable<Map<String, dynamic>>(
               data: {...current, '_index': currentIndex},
               feedback: Material(
@@ -2238,18 +2463,8 @@ class _ObservationJournalState extends State<_ObservationJournal> {
     if (!mounted) return;
     await Future.delayed(const Duration(milliseconds: 600));
     if (!mounted) return;
-    final lang = AppLanguageScope.code;
-    if (lang == 'en') {
-      _ExplorerAudio.speakEnglish(widget.data['question'] as String?);
-      return;
-    }
-    final audioPath = lang == 'ta'
-        ? widget.data['questionTaAudio'] as String?
-        : widget.data['questionSiAudio'] as String?;
-    if (audioPath != null && (lang == 'si' || lang == 'ta')) {
-      _ExplorerAudio.playItemAudio(lang == 'si' ? audioPath : null,
-          taAudioPath: lang == 'ta' ? audioPath : null);
-    }
+    _ExplorerAudio.speak(widget.data['question'] as String?,
+        siAudioPath: widget.data['questionSiAudio'] as String?);
   }
 
   Future<void> _onSaveTapped() async {
@@ -2320,14 +2535,10 @@ class _ObservationJournalState extends State<_ObservationJournal> {
 
     final lang = AppLanguageScope.code;
     final refSi = widget.data['reflectionSiAudio'] as String?;
-    final refTa = widget.data['reflectionTaAudio'] as String?;
     if (lang == 'si' && refSi != null) {
       await _ExplorerAudio.playItemAudio(refSi, waitForComplete: true);
-    } else if (lang == 'ta' && refTa != null) {
-      await _ExplorerAudio.playItemAudio(null,
-          taAudioPath: refTa, waitForComplete: true);
-    } else if (lang == 'en' && reflection.isNotEmpty) {
-      await EnglishTts.speakAndWait(reflection);
+    } else if ((lang == 'ta' || lang == 'en') && reflection.isNotEmpty) {
+      await _ExplorerAudio.speak(reflection, waitForComplete: true);
     } else {
       await Future.delayed(const Duration(seconds: 2));
     }
@@ -2349,16 +2560,8 @@ class _ObservationJournalState extends State<_ObservationJournal> {
     final crossCount = isLandscape ? options.length : 2;
 
     void playQuestion() {
-      final lang = AppLanguageScope.code;
-      if (lang == 'en') {
-        _ExplorerAudio.speakEnglish(widget.data['question'] as String?);
-        return;
-      }
-      _ExplorerAudio.playItemAudio(
-        lang == 'si' ? widget.data['questionSiAudio'] as String? : null,
-        taAudioPath:
-            lang == 'ta' ? widget.data['questionTaAudio'] as String? : null,
-      );
+      _ExplorerAudio.speak(widget.data['question'] as String?,
+          siAudioPath: widget.data['questionSiAudio'] as String?);
     }
 
     return Padding(
@@ -2508,12 +2711,8 @@ class _CommunityMatchState extends State<_CommunityMatch> {
       return;
     }
     _lastPlayedHelper = index;
-    if (AppLanguageScope.code == 'en') {
-      _ExplorerAudio.speakEnglish(pairs[index]['helper'] as String?);
-      return;
-    }
-    _ExplorerAudio.playItemAudio(pairs[index]['helperSiAudio'] as String?,
-        taAudioPath: pairs[index]['helperTaAudio'] as String?);
+    _ExplorerAudio.speak(pairs[index]['helper'] as String?,
+        siAudioPath: pairs[index]['helperSiAudio'] as String?);
   }
 
   @override
@@ -2558,13 +2757,8 @@ class _CommunityMatchState extends State<_CommunityMatch> {
               selected: _selected == candidate['place'],
               color: widget.color,
               onTap: () {
-                if (AppLanguageScope.code == 'en') {
-                  _ExplorerAudio.speakEnglish(candidate['place'] as String?);
-                } else {
-                  _ExplorerAudio.playItemAudio(
-                      candidate['placeSiAudio'] as String?,
-                      taAudioPath: candidate['placeTaAudio'] as String?);
-                }
+                _ExplorerAudio.speak(candidate['place'] as String?,
+                    siAudioPath: candidate['placeSiAudio'] as String?);
                 _showcase?.cancel();
                 setState(() {
                   _selected = candidate['place'];
@@ -2691,7 +2885,6 @@ class _SteamChallengeState extends State<_SteamChallenge> {
             : (step['text'] as dynamic).current) as String,
         imageAsset: step['imageAsset'] as String?,
         siAudioPath: step['siAudioPath'] as String?,
-        taAudioPath: step['taAudioPath'] as String?,
       ));
     }
     final share = widget.data['share'];
@@ -2704,7 +2897,6 @@ class _SteamChallengeState extends State<_SteamChallenge> {
           : share) as String,
       imageAsset: share is Map ? share['imageAsset'] as String? : null,
       siAudioPath: share is Map ? share['siAudioPath'] as String? : null,
-      taAudioPath: share is Map ? share['taAudioPath'] as String? : null,
     ));
     return pages;
   }
@@ -2715,42 +2907,37 @@ class _SteamChallengeState extends State<_SteamChallenge> {
       _playMaterialsSequence(page);
       return;
     }
-    if (AppLanguageScope.code == 'en') {
-      _ExplorerAudio.speakEnglish(page.text);
-      return;
-    }
-    _ExplorerAudio.playItemAudio(page.siAudioPath,
-        taAudioPath: page.taAudioPath);
+    _ExplorerAudio.speak(page.text, siAudioPath: page.siAudioPath);
   }
 
   Future<void> _playMaterialsSequence(_SteamPage page) async {
     final lang = AppLanguageScope.code;
-    if (lang == 'en') {
-      final sentences = <String>[_Ui.materialsTitle.en ?? 'Materials needed'];
+    if (lang == 'ta' || lang == 'en') {
+      final heading = lang == 'ta'
+          ? (_Ui.materialsTitle.ta ?? 'தேவையானவை')
+          : (_Ui.materialsTitle.en ?? 'Materials needed');
+      final sentences = <String>[heading];
       for (final item in page.items ?? <Map<String, dynamic>>[]) {
         final text = item['text'];
         if (text is String && text.isNotEmpty) sentences.add(text);
       }
-      await _ExplorerAudio.speakEnglishSequence(sentences);
+      if (lang == 'ta') {
+        for (final sentence in sentences) {
+          await TamilTts.speakAndWait(sentence);
+        }
+      } else {
+        await _ExplorerAudio.speakEnglishSequence(sentences);
+      }
       return;
     }
-    final audioKey = lang == 'ta' ? 'taAudioPath' : 'siAudioPath';
     final paths = <String>[];
-    if (lang == 'si') {
-      final title = widget.data['titleSiAudio'] as String?;
-      final prompt = widget.data['promptSiAudio'] as String?;
-      if (title != null) paths.add(title);
-      if (prompt != null) paths.add(prompt);
-      paths
-          .add('assets/audio/little_explorer/sinhala/ui_strings/materials.mp3');
-    } else if (lang == 'ta') {
-      final title = widget.data['titleTaAudio'] as String?;
-      final prompt = widget.data['promptTaAudio'] as String?;
-      if (title != null) paths.add(title);
-      if (prompt != null) paths.add(prompt);
-    }
+    final title = widget.data['titleSiAudio'] as String?;
+    final prompt = widget.data['promptSiAudio'] as String?;
+    if (title != null) paths.add(title);
+    if (prompt != null) paths.add(prompt);
+    paths.add('assets/audio/little_explorer/sinhala/ui_strings/materials.mp3');
     for (final item in page.items ?? <Map<String, dynamic>>[]) {
-      final p = item[audioKey] as String?;
+      final p = item['siAudioPath'] as String?;
       if (p != null) paths.add(p);
     }
     if (paths.isNotEmpty) _ExplorerAudio.playSequence(paths);
@@ -2773,12 +2960,10 @@ class _SteamChallengeState extends State<_SteamChallenge> {
   Future<void> _complete() async {
     final lang = AppLanguageScope.code;
     final siCompletion = widget.data['completionSiAudio'] as String?;
-    final taCompletion = widget.data['completionTaAudio'] as String?;
     if (lang == 'si' && siCompletion != null) {
       await _ExplorerAudio.playItemAudio(siCompletion, waitForComplete: true);
-    } else if (lang == 'ta' && taCompletion != null) {
-      await _ExplorerAudio.playItemAudio(null,
-          taAudioPath: taCompletion, waitForComplete: true);
+    } else if (lang == 'ta') {
+      await TamilTts.speakAndWait(_Ui.challengeDone.ta ?? 'சவால் முடிந்தது');
     } else if (lang == 'en') {
       await EnglishTts.speakAndWait(
           _Ui.challengeDone.en ?? 'Challenge complete');
@@ -2890,7 +3075,6 @@ class _SteamChallengeState extends State<_SteamChallenge> {
 
   Widget _buildMaterialsPage(_SteamPage page) {
     final items = page.items!;
-    final lang = AppLanguageScope.code;
     return ListView(
       children: [
         Container(
@@ -2926,15 +3110,8 @@ class _SteamChallengeState extends State<_SteamChallenge> {
                 final image = item['imageAsset'] as String?;
                 return GestureDetector(
                   onTap: () {
-                    if (lang == 'en') {
-                      _ExplorerAudio.speakEnglish(text);
-                      return;
-                    }
-                    _ExplorerAudio.playItemAudio(
-                      lang == 'si' ? item['siAudioPath'] as String? : null,
-                      taAudioPath:
-                          lang == 'ta' ? item['taAudioPath'] as String? : null,
-                    );
+                    _ExplorerAudio.speak(text,
+                        siAudioPath: item['siAudioPath'] as String?);
                   },
                   child: Container(
                     margin: const EdgeInsets.only(bottom: 12),
@@ -3112,7 +3289,6 @@ class _SteamPage {
     this.text,
     this.imageAsset,
     this.siAudioPath,
-    this.taAudioPath,
   });
 
   final String type;
@@ -3124,7 +3300,6 @@ class _SteamPage {
   final String? text;
   final String? imageAsset;
   final String? siAudioPath;
-  final String? taAudioPath;
 }
 
 class _EcoMission extends StatefulWidget {
@@ -3161,23 +3336,15 @@ class _EcoMissionState extends State<_EcoMission> {
       )..play();
     }
     final lang = AppLanguageScope.code;
-    if (lang == 'en') {
-      final mission = widget.data['mission'] as String?;
-      if (mission != null && mission.isNotEmpty) {
-        Future.delayed(const Duration(milliseconds: 3500), () {
-          if (mounted) _ExplorerAudio.speakEnglish(mission);
-        });
-      }
-      return;
-    }
-    final audioPath = lang == 'ta'
-        ? widget.data['missionTaAudio'] as String?
-        : widget.data['missionSiAudio'] as String?;
-    if (audioPath != null && (lang == 'si' || lang == 'ta')) {
+    final mission = widget.data['mission'] as String?;
+    final missionSiAudio = widget.data['missionSiAudio'] as String?;
+    if ((lang == 'si' && missionSiAudio != null) ||
+        ((lang == 'ta' || lang == 'en') &&
+            mission != null &&
+            mission.isNotEmpty)) {
       Future.delayed(const Duration(milliseconds: 3500), () {
         if (mounted) {
-          _ExplorerAudio.playItemAudio(lang == 'si' ? audioPath : null,
-              taAudioPath: lang == 'ta' ? audioPath : null);
+          _ExplorerAudio.speak(mission, siAudioPath: missionSiAudio);
         }
       });
     }
@@ -3191,18 +3358,8 @@ class _EcoMissionState extends State<_EcoMission> {
 
   void _goToPromise() {
     setState(() => _showPromise = true);
-    final lang = AppLanguageScope.code;
-    if (lang == 'en') {
-      _ExplorerAudio.speakEnglish(widget.data['promise'] as String?);
-      return;
-    }
-    final siAudio = widget.data['promiseSiAudio'] as String?;
-    final taAudio = widget.data['promiseTaAudio'] as String?;
-    if (lang == 'si' && siAudio != null) {
-      _ExplorerAudio.playItemAudio(siAudio);
-    } else if (lang == 'ta' && taAudio != null) {
-      _ExplorerAudio.playItemAudio(null, taAudioPath: taAudio);
-    }
+    _ExplorerAudio.speak(widget.data['promise'] as String?,
+        siAudioPath: widget.data['promiseSiAudio'] as String?);
   }
 
   @override
@@ -3254,13 +3411,8 @@ class _EcoMissionState extends State<_EcoMission> {
                         _ExplorerAudio.playWrongSound();
                         return;
                       }
-                      if (AppLanguageScope.code == 'en') {
-                        _ExplorerAudio.speakEnglish(choice['label'] as String?);
-                      } else {
-                        _ExplorerAudio.playItemAudio(
-                            choice['siAudioPath'] as String?,
-                            taAudioPath: choice['taAudioPath'] as String?);
-                      }
+                      _ExplorerAudio.speak(choice['label'] as String?,
+                          siAudioPath: choice['siAudioPath'] as String?);
                       _showcase?.cancel();
                       setState(() {
                         _showcaseIndex = null;
@@ -3996,8 +4148,6 @@ class _Ui {
       ta: 'சான்றுகளை சேமி', en: 'Save evidence');
   static const nextExperiment = LocalizedText('ඊළඟ පරීක්ෂණය',
       ta: 'அடுத்த பரிசோதனை', en: 'Next experiment');
-  static const allSorted = LocalizedText('සියල්ල වර්ග කර අවසන්! 🌟',
-      ta: 'எல்லாம் வகைப்படுத்தப்பட்டது! 🌟', en: 'All sorted! 🌟');
   static const saveObservation = LocalizedText('නිරීක්ෂණය සුරකින්න',
       ta: 'அவதானிப்பை சேமி', en: 'Save observation');
   static const save = LocalizedText('සුරකින්න', ta: 'சேமி', en: 'Save');
@@ -4125,22 +4275,12 @@ class _ShowcasePop extends StatelessWidget {
 class _ExplorerAudio {
   static final _player = AudioPlayer();
 
-  static const _taBase = 'assets/audio/little_explorer/tamil';
-
-  /// Speak [text] via on-device English TTS. Fire and forget — mirrors the
-  /// "start playing, don't block the UI" behaviour of the si/ta audio calls.
-  /// Uses [EnglishTts.slowRate] so 3-5 year olds have time to follow along.
-  static void speakEnglish(String? text) {
-    if (text == null || text.isEmpty) return;
-    EnglishTts.speak(text, rate: EnglishTts.slowRate);
-  }
-
   /// Speak a sequence of English sentences one after another, awaiting each
   /// one so they don't overlap — mirrors [playSequence] for si/ta.
   static Future<void> speakEnglishSequence(List<String> texts) async {
     for (final text in texts) {
       if (text.isEmpty) continue;
-      await EnglishTts.speakAndWait(text, rate: EnglishTts.slowRate);
+      await EnglishTts.speakAndWait(text);
     }
   }
 
@@ -4152,21 +4292,48 @@ class _ExplorerAudio {
     if (c != null && !c.isCompleted) await c.future;
   }
 
-  static Future<void> playItemAudio(String? siAudioPath,
-      {String? taAudioPath, bool waitForComplete = false}) async {
-    _sequenceCancelled = true;
+  /// Narrates [text] via TTS for Tamil/English, or plays [siAudioPath] for
+  /// Sinhala — the single entry point for item names, labels, questions,
+  /// instructions, etc. [text] should already be resolved for the active
+  /// locale (e.g. via `resolveLocalizedData`, which every activity's `data`
+  /// map has already been through by the time these widgets see it), so the
+  /// same expression used to read the label/name also gives the right TTS
+  /// text with no extra per-language field needed.
+  static Future<void> speak(String? text,
+      {String? siAudioPath, bool waitForComplete = false}) async {
     final lang = AppLanguageScope.code;
-    String? rel;
-    if (lang == 'ta' && taAudioPath != null) {
-      rel = taAudioPath.startsWith('assets/')
-          ? taAudioPath.replaceFirst('assets/', '')
-          : taAudioPath;
-    } else if (siAudioPath != null && lang == 'si') {
-      rel = siAudioPath.startsWith('assets/')
-          ? siAudioPath.replaceFirst('assets/', '')
-          : siAudioPath;
+    if (lang == 'en') {
+      if (text == null || text.isEmpty) return;
+      _sequenceCancelled = true;
+      if (waitForComplete) {
+        await EnglishTts.speakAndWait(text);
+      } else {
+        EnglishTts.speak(text);
+      }
+      return;
     }
-    if (rel == null) return;
+    if (lang == 'ta') {
+      if (text == null || text.isEmpty) return;
+      _sequenceCancelled = true;
+      if (waitForComplete) {
+        await TamilTts.speakAndWait(text);
+      } else {
+        await TamilTts.speak(text);
+      }
+      return;
+    }
+    await playItemAudio(siAudioPath, waitForComplete: waitForComplete);
+  }
+
+  /// Plays a recorded Sinhala clip — the only language that still uses
+  /// recorded voice-overs here; Tamil/English go through [speak] instead.
+  static Future<void> playItemAudio(String? siAudioPath,
+      {bool waitForComplete = false}) async {
+    _sequenceCancelled = true;
+    if (AppLanguageScope.code != 'si' || siAudioPath == null) return;
+    final rel = siAudioPath.startsWith('assets/')
+        ? siAudioPath.replaceFirst('assets/', '')
+        : siAudioPath;
     try {
       await _player.stop();
       await _player.play(AppAssets.audioSource(rel));
@@ -4188,7 +4355,7 @@ class _ExplorerAudio {
         waitForComplete: true,
       );
     } else if (lang == 'ta') {
-      await _play('$_taBase/02.wav', waitForComplete: true);
+      await TamilTts.speakAndWait('மீண்டும் யோசி!');
     } else {
       await _play('audio/wrong.mp3', waitForComplete: true);
     }
@@ -4206,7 +4373,7 @@ class _ExplorerAudio {
         waitForComplete: true,
       );
     } else if (lang == 'ta') {
-      await _play('$_taBase/01.wav', waitForComplete: true);
+      await TamilTts.speakAndWait('அருமை! சரியாகச் செய்தாய்!');
     } else {
       await _play('audio/correct.mp3', waitForComplete: true);
     }
@@ -4229,10 +4396,16 @@ class _ExplorerAudio {
   }
 
   static Future<void> _awaitPlayback() async {
-    await Future.any([
-      _player.onPlayerComplete.first,
-      _player.onPlayerStateChanged.firstWhere((s) => s == PlayerState.stopped),
-    ]);
+    try {
+      // A missing/unreachable asset can leave both streams silent forever
+      // (no error event fires) — cap the wait so callers relying on this to
+      // gate the UI (e.g. unlocking an activity) can never hang.
+      await Future.any([
+        _player.onPlayerComplete.first,
+        _player.onPlayerStateChanged
+            .firstWhere((s) => s == PlayerState.stopped),
+      ]).timeout(const Duration(seconds: 15));
+    } catch (_) {}
   }
 
   static Future<void> _play(

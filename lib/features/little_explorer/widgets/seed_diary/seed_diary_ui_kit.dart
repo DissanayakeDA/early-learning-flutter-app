@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/assets/app_assets.dart';
 import '../../../../core/localization/localized_text.dart';
 import '../../../../core/utils/english_tts.dart';
+import '../../../../core/utils/tamil_tts.dart';
 
 /// Small shared building blocks for the "My Seed Diary" screens
 /// (`screens/seed_diary/*`, `widgets/seed_diary/*`). Kept intentionally
@@ -11,9 +12,9 @@ import '../../../../core/utils/english_tts.dart';
 /// `explorer_activity_player_screen.dart` since those are file-private and
 /// this feature spans several new files.
 
-/// Plays a single si/ta audio asset for the active language, or speaks
-/// English via on-device TTS — the minimal subset the seed-diary screens need
-/// (no beep/sequence machinery, unlike the full activity player).
+/// Plays a recorded Sinhala audio asset, or speaks Tamil/English via
+/// on-device TTS — the minimal subset the seed-diary screens need (no
+/// beep/sequence machinery, unlike the full activity player).
 class SeedDiaryAudio {
   SeedDiaryAudio._();
 
@@ -21,7 +22,7 @@ class SeedDiaryAudio {
 
   static Future<void> speak({
     String? siAudioPath,
-    String? taAudioPath,
+    String? taText,
     String? enText,
     bool waitForComplete = false,
   }) async {
@@ -29,18 +30,27 @@ class SeedDiaryAudio {
     if (lang == 'en') {
       if (enText == null || enText.isEmpty) return;
       if (waitForComplete) {
-        await EnglishTts.speakAndWait(enText, rate: EnglishTts.slowRate);
+        await EnglishTts.speakAndWait(enText);
       } else {
-        EnglishTts.speak(enText, rate: EnglishTts.slowRate);
+        EnglishTts.speak(enText);
       }
       return;
     }
-    final path = lang == 'ta' ? taAudioPath : siAudioPath;
-    if (path == null) return;
+    if (lang == 'ta') {
+      if (taText == null || taText.isEmpty) return;
+      if (waitForComplete) {
+        await TamilTts.speakAndWait(taText);
+      } else {
+        await TamilTts.speak(taText);
+      }
+      return;
+    }
+    if (siAudioPath == null) return;
     try {
       await _player.stop();
-      final relative =
-          path.startsWith('assets/') ? path.replaceFirst('assets/', '') : path;
+      final relative = siAudioPath.startsWith('assets/')
+          ? siAudioPath.replaceFirst('assets/', '')
+          : siAudioPath;
       await _player.play(AssetSource(relative));
       if (waitForComplete) {
         await Future.any([
@@ -52,11 +62,12 @@ class SeedDiaryAudio {
     } catch (_) {}
   }
 
-  /// Plays si/ta asset paths back-to-back (or speaks English sentences in
-  /// turn) — used to auto-narrate a screen's intro line(s) once on load.
+  /// Plays Sinhala asset paths back-to-back (or speaks Tamil/English
+  /// sentences in turn via TTS) — used to auto-narrate a screen's intro
+  /// line(s) once on load.
   static Future<void> speakSequence({
     List<String> siAudioPaths = const [],
-    List<String> taAudioPaths = const [],
+    List<String> taTexts = const [],
     List<String> enTexts = const [],
   }) async {
     final lang = AppLanguageScope.code;
@@ -66,13 +77,14 @@ class SeedDiaryAudio {
       }
       return;
     }
-    final paths = lang == 'ta' ? taAudioPaths : siAudioPaths;
-    for (final path in paths) {
-      await speak(
-        siAudioPath: lang == 'si' ? path : null,
-        taAudioPath: lang == 'ta' ? path : null,
-        waitForComplete: true,
-      );
+    if (lang == 'ta') {
+      for (final text in taTexts) {
+        await speak(taText: text, waitForComplete: true);
+      }
+      return;
+    }
+    for (final path in siAudioPaths) {
+      await speak(siAudioPath: path, waitForComplete: true);
     }
   }
 }
