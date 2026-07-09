@@ -200,7 +200,7 @@ Widget build(BuildContext context) {
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(isDisabled: voiceActive, 
+                  MathHeaderBar(isDisabled: voiceActive || _completed,
                       title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),

@@ -265,7 +265,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                     MathHeaderBar(
                       title: _kHeaderTitle.current,
                       accentColor: _kThemeColor,
-                      isDisabled: voiceActive,
+                      isDisabled: voiceActive || _completed,
                     ),
                     const SizedBox(height: 8),
                     MascotGuide(text: _subtitle, imageAsset: _mascotAsset),
