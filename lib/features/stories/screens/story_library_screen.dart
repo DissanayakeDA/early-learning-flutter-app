@@ -101,40 +101,52 @@ class _GalleryHeader extends StatelessWidget {
             // Title pill
             Expanded(
               child: Center(
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 11),
-                  decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [Color(0xFF7E57C2), Color(0xFF5C6BC0)],
+                // Scales the whole pill down instead of overflowing when the
+                // available width is tight (e.g. this screen briefly renders
+                // at portrait width right after leaving a landscape-locked
+                // story before the header's own layout has a chance to
+                // adapt) — without this, the emoji + title + sparkle Row
+                // could overflow the pill by a few pixels on narrow screens.
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 22, vertical: 11),
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Color(0xFF7E57C2), Color(0xFF5C6BC0)],
+                      ),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: Colors.white, width: 2.5),
+                      boxShadow: [
+                        BoxShadow(
+                          color:
+                              const Color(0xFF5C6BC0).withValues(alpha: 0.40),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: Colors.white, width: 2.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF5C6BC0).withValues(alpha: 0.40),
-                        blurRadius: 14,
-                        offset: const Offset(0, 5),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text('📖', style: TextStyle(fontSize: 20)),
-                      const SizedBox(width: 10),
-                      Text(
-                        tr(context, 'කතා පොත', ta: 'கதை புத்தகம்', en: 'Story book'),
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.w900,
-                              color: Colors.white,
-                            ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Text('✨', style: TextStyle(fontSize: 16)),
-                    ],
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Text('📖', style: TextStyle(fontSize: 20)),
+                        const SizedBox(width: 10),
+                        Text(
+                          tr(context, 'කතා පොත',
+                              ta: 'கதை புத்தகம்', en: 'Story book'),
+                          style:
+                              Theme.of(context).textTheme.titleLarge?.copyWith(
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                  ),
+                        ),
+                        const SizedBox(width: 6),
+                        const Text('✨', style: TextStyle(fontSize: 16)),
+                      ],
+                    ),
                   ),
                 ),
               ),

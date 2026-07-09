@@ -194,7 +194,7 @@ class _SeedDiaryPredictionScreenState
                           onTap: () => setState(() => _selectedKey = key),
                           onReplayAudio: () => SeedDiaryAudio.speak(
                             siAudioPath: option['siAudioPath'] as String?,
-                            taAudioPath: option['taAudioPath'] as String?,
+                            taText: (option['label'] as LocalizedText).ta,
                             enText: (option['label'] as LocalizedText).en,
                           ),
                         ),

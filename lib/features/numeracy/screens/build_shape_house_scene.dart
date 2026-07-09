@@ -11,7 +11,7 @@ import '../widgets/mascot_guide.dart';
 import '../widgets/math_theme.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/next_arrow_button.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFAB7EC6);
 

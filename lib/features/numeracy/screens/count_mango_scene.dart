@@ -7,7 +7,7 @@ import '../widgets/game_sounds.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/tap_count_bubble.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
 import 'match_number_basket_scene.dart';

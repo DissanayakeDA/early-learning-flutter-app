@@ -11,7 +11,7 @@ import 'shape_house_level_list_screen.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_dub.dart';
 import '../widgets/math_theme.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 
 const Color _kThemeColor = Color(0xFFEF7B45);
 

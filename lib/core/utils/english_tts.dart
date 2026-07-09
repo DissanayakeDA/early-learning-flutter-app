@@ -235,7 +235,12 @@ class EnglishTts {
         MediaFocus.acquire(_focusToken);
         final result = await tts.speak(text);
         if (result == 1) {
-          if (wait) await _speaking?.future;
+          // If the platform completion callback never fires (rare engine
+          // quirk), don't let a caller waiting on this hang forever.
+          if (wait) {
+            await _speaking?.future.timeout(const Duration(seconds: 20),
+                onTimeout: () {});
+          }
           return;
         }
 

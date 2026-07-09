@@ -131,8 +131,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     ]);
   }
 
-  void _setLandscape() {
-    SystemChrome.setPreferredOrientations(const [
+  Future<void> _setLandscape() {
+    return SystemChrome.setPreferredOrientations(const [
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
@@ -141,7 +141,16 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Opens [screen]. Stories are designed for landscape, so we flip there and
   /// back; everything returns to portrait once we're home again.
   Future<void> _open(Widget screen, {required bool landscape, String? routeName}) async {
-    if (landscape) _setLandscape();
+    if (landscape) {
+      // Wait for the platform to actually finish rotating before pushing the
+      // new route. Without this pause the page transition starts while the
+      // surface is still mid-rotation, so the first frame or two paints the
+      // old portrait content stretched into the new landscape framebuffer —
+      // a garbled flash across the destination screen's title bar.
+      await _setLandscape();
+      await Future.delayed(const Duration(milliseconds: 250));
+      if (!mounted) return;
+    }
     await Navigator.of(context).push(
       PageRouteBuilder(
         settings: routeName != null ? RouteSettings(name: routeName) : null,

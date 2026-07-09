@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../core/localization/localized_text.dart';
+import '../../../core/utils/english_tts.dart';
+import '../../../core/utils/tamil_tts.dart';
 import '../data/little_explorer_data.dart';
 import '../models/explorer_zone.dart';
 import '../widgets/explorer_background.dart';
@@ -11,6 +13,12 @@ import '../widgets/explorer_stars_badge.dart';
 import '../widgets/explorer_title_bar.dart';
 import 'explorer_zone_detail_screen.dart';
 import '../../../core/assets/app_assets.dart';
+
+const _kMapTitle = LocalizedText(
+  'පුංචි ගවේෂකයා',
+  ta: 'சிறிய ஆய்வாளர்',
+  en: 'Little Explorer',
+);
 
 class LittleExplorerMapScreen extends StatefulWidget {
   const LittleExplorerMapScreen({super.key});
@@ -34,6 +42,19 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _announceTitle());
+  }
+
+  Future<void> _announceTitle() async {
+    if (!mounted) return;
+    switch (AppLanguageScope.code) {
+      case 'ta':
+        final text = _kMapTitle.ta;
+        if (text != null && text.isNotEmpty) await TamilTts.speak(text);
+      case 'en':
+        final text = _kMapTitle.en;
+        if (text != null && text.isNotEmpty) await EnglishTts.speak(text);
+    }
   }
 
   @override
@@ -53,11 +74,7 @@ class _LittleExplorerMapScreenState extends State<LittleExplorerMapScreen>
         centerTitle: true,
         leading: const ExplorerBackButton(color: Color(0xFF1B7F5A)),
         title: ExplorerTitlePill(
-          text: const LocalizedText(
-            'පුංචි ගවේෂකයා',
-            ta: 'சிறிய ஆய்வாளர்',
-            en: 'Little Explorer',
-          ).of(context),
+          text: _kMapTitle.of(context),
           color: const Color(0xFF1B7F5A),
           decoration: '🍃',
         ),
