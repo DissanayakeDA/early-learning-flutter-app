@@ -1,7 +1,7 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import '../../widgets/vesak_magical_background.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -65,6 +65,7 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.crayon,
         start: const Alignment(-0.48, 0.68),
         end: const Alignment(0.0, -0.05),
         targets: const [
@@ -182,21 +183,15 @@ class _VesakDrawingGameState extends State<VesakDrawingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1D3557), // Deep Vesak Blue
-              Color(0xFF3A2A72), // Night Purple
-            ],
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
+          SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
@@ -416,6 +411,7 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
             ],
           ),
         ),
+        ],
       ),
     );
   }

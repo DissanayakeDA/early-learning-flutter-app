@@ -54,6 +54,7 @@ class _EidCharityGameState extends State<EidCharityGame>
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
         start: const Alignment(0.0, 0.72),
         end: const Alignment(0.0, -0.12),
         targets: const [

@@ -137,6 +137,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
     showAvuruduTeacherGuide(
       context,
       action: AvuruduGuideAction.drag,
+      guideType: TeacherGuideType.hand,
       start: start,
       end: end,
       duration: const Duration(milliseconds: 3200),

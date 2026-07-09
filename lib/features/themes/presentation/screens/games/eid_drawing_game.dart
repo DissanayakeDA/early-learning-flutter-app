@@ -119,6 +119,7 @@ class _EidDrawingGameState extends State<EidDrawingGame>
     showAvuruduTeacherGuide(
       context,
       action: AvuruduGuideAction.drag,
+      guideType: TeacherGuideType.crayon,
       start: startAlignment,
       end: endAlignment,
       duration: const Duration(milliseconds: 3200),

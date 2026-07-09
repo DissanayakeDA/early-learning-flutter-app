@@ -219,6 +219,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: startAlign,
             end: endAlign,
             targets: [startAlign, endAlign],
@@ -230,6 +231,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: fallbackStart,
             end: fallbackEnd,
             targets: const [fallbackStart, fallbackEnd],

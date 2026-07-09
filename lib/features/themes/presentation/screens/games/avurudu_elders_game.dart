@@ -124,6 +124,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.tap,
+            guideType: TeacherGuideType.crayon,
             start: align,
             end: align,
             targets: [align],
@@ -133,6 +134,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.tap,
+            guideType: TeacherGuideType.crayon,
             start: const Alignment(0, 0.62),
             end: const Alignment(0, 0.62),
             targets: const [Alignment(0, 0.62)],
@@ -168,6 +170,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: startAlign,
             end: endAlign,
             targets: [startAlign, endAlign],
@@ -178,6 +181,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: const Alignment(0.0, 0.62),
             end: endAlign,
             targets: [const Alignment(0.0, 0.62), endAlign],

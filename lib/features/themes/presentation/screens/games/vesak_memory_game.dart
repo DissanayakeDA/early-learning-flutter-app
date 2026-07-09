@@ -1,6 +1,8 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'dart:math';
 import '../../../../../core/utils/theme_sounds.dart';
@@ -14,11 +16,13 @@ class MemoryCard {
   final String emoji;
   bool isFlipped;
   bool isMatched;
+  bool isError;
 
   MemoryCard({
     required this.emoji,
     this.isFlipped = false,
     this.isMatched = false,
+    this.isError = false,
   });
 }
 
@@ -52,19 +56,7 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
   void initState() {
     super.initState();
     _initCards();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        start: const Alignment(-0.48, -0.18),
-        end: const Alignment(0.48, 0.38),
-        targets: const [
-          Alignment(-0.48, -0.18),
-          Alignment(0.0, 0.10),
-          Alignment(0.48, 0.38),
-        ],
-      );
-    });
+    // Removed static guide; now dynamically initiated by _runTutorial.
     ThemeSounds.play('audio/themes/vesak_memory_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -81,6 +73,43 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
     final List<String> deck = [..._emojis, ..._emojis];
     deck.shuffle();
     _cards = deck.map((e) => MemoryCard(emoji: e)).toList();
+    _runTutorial();
+  }
+
+  void _runTutorial() async {
+     await Future.delayed(const Duration(milliseconds: 1500));
+     if (!mounted) return;
+     
+     final index1 = _cards.indexWhere((c) => c.emoji == _emojis[0]);
+     final index2 = _cards.lastIndexWhere((c) => c.emoji == _emojis[0]);
+     
+     Offset getAlignment(int idx) {
+        int r = idx ~/ 3;
+        int c = idx % 3;
+        double ax = (c - 1) * 0.6;
+        double ay = (r - 1.5) * 0.45;
+        return Offset(ax, ay);
+     }
+     final p1 = getAlignment(index1);
+     final p2 = getAlignment(index2);
+     
+     showAvuruduTeacherGuide(
+       context,
+       start: Alignment(p1.dx, p1.dy),
+       end: Alignment(p2.dx, p2.dy),
+       action: AvuruduGuideAction.tap,
+       targets: [
+         Alignment(p1.dx, p1.dy),
+         Alignment(p2.dx, p2.dy),
+       ]
+     );
+     
+     await Future.delayed(const Duration(milliseconds: 1000));
+     if(!mounted) return;
+     _onCardTap(index1);
+     await Future.delayed(const Duration(milliseconds: 1200));
+     if(!mounted) return;
+     _onCardTap(index2);
   }
 
   @override
@@ -130,9 +159,15 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
       } else {
         // No match
         ThemeSounds.playWrongVoice();
-        await Future.delayed(const Duration(seconds: 1));
+        setState(() {
+          _cards[firstIndex].isError = true;
+          _cards[index].isError = true;
+        });
+        await Future.delayed(const Duration(milliseconds: 1500));
         if (mounted) {
           setState(() {
+            _cards[firstIndex].isError = false;
+            _cards[index].isError = false;
             _cards[firstIndex].isFlipped = false;
             _cards[index].isFlipped = false;
             _firstSelectedIndex = null;
@@ -150,66 +185,18 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1D3557), // Dark Blue
-              Color(0xFF457B9D), // Light Blue
-            ],
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
+          SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_memory_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              // --- Instruction Card Removed ---
 
               Expanded(
                   child: Center(
@@ -241,7 +228,7 @@ _speechText,
                                 color: card.isMatched
                                     ? Colors.transparent
                                     : (card.isFlipped
-                                        ? Colors.white
+                                        ? (card.isError ? Colors.redAccent.shade100 : Colors.white)
                                         : const Color(0xFFFFB703)),
                                 borderRadius: BorderRadius.circular(16),
                                 border: card.isMatched
@@ -284,6 +271,7 @@ _speechText,
             ],
           ),
         ),
+      ],
       ),
     );
   }

@@ -1,6 +1,10 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/cupertino.dart';
 
 enum AvuruduGuideAction { tap, drag }
+
+enum TeacherGuideType { pointer, crayon, wand, magnifyingGlass, ear, hand }
 
 class AvuruduTeacherGuideConfig {
   static bool showLegacySpeechBubble = false;
@@ -32,6 +36,7 @@ class _AvuruduNarrationLockState extends State<AvuruduNarrationLock>
     _pulseCtrl.dispose();
     super.dispose();
   }
+
 
   // Note: this widget does not position itself — wrap call sites with
   // `Positioned.fill(child: AvuruduNarrationLock(...))` inside the game's Stack.
@@ -85,6 +90,7 @@ class _AvuruduNarrationLockState extends State<AvuruduNarrationLock>
 void showAvuruduTeacherGuide(
   BuildContext context, {
   AvuruduGuideAction action = AvuruduGuideAction.tap,
+  TeacherGuideType guideType = TeacherGuideType.pointer,
   Alignment start = const Alignment(0.0, 0.15),
   Alignment end = const Alignment(0.0, 0.15),
   List<Alignment> targets = const [],
@@ -99,6 +105,7 @@ void showAvuruduTeacherGuide(
   entry = OverlayEntry(
     builder: (_) => AvuruduTeacherGuideOverlay(
       action: action,
+      guideType: guideType,
       start: start,
       end: end,
       targets: targets,
@@ -116,6 +123,7 @@ void showAvuruduTeacherGuide(
 
 class AvuruduTeacherGuideOverlay extends StatefulWidget {
   final AvuruduGuideAction action;
+  final TeacherGuideType guideType;
   final Alignment start;
   final Alignment end;
   final List<Alignment> targets;
@@ -126,6 +134,7 @@ class AvuruduTeacherGuideOverlay extends StatefulWidget {
   const AvuruduTeacherGuideOverlay({
     super.key,
     this.action = AvuruduGuideAction.tap,
+    this.guideType = TeacherGuideType.pointer,
     this.start = const Alignment(0.0, 0.15),
     this.end = const Alignment(0.0, 0.15),
     this.targets = const [],
@@ -187,6 +196,50 @@ class _AvuruduTeacherGuideOverlayState extends State<AvuruduTeacherGuideOverlay>
     super.dispose();
   }
 
+  Widget _buildGuideIcon() {
+    Widget inner;
+    switch (widget.guideType) {
+      case TeacherGuideType.crayon:
+        inner = const Text('🖍️', style: TextStyle(fontSize: 38));
+        break;
+      case TeacherGuideType.wand:
+        inner = const Text('🪄', style: TextStyle(fontSize: 38));
+        break;
+      case TeacherGuideType.magnifyingGlass:
+        inner = const Text('🔍', style: TextStyle(fontSize: 38));
+        break;
+      case TeacherGuideType.ear:
+        inner = const Text('🎵', style: TextStyle(fontSize: 38));
+        break;
+      case TeacherGuideType.hand:
+        inner = const Text('✋', style: TextStyle(fontSize: 38));
+        break;
+      case TeacherGuideType.pointer:
+        inner = const Icon(
+          CupertinoIcons.hand_point_right_fill,
+          color: Color(0xFFFFB703),
+          size: 38,
+        );
+    }
+    return Container(
+      width: 68,
+      height: 68,
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.95),
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFFFC107), width: 3.0),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.18),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Center(child: inner),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_visible && _entryCtrl.isDismissed) {
@@ -202,91 +255,94 @@ class _AvuruduTeacherGuideOverlayState extends State<AvuruduTeacherGuideOverlay>
           onPanStart: (_) => _hide(),
           child: Container(
             color: Colors.black.withValues(alpha: 0.10),
-            child: Stack(
-              children: [
-                for (final target in _targetAlignments)
-                  Align(
-                    alignment: target,
-                    child: _TargetBlink(action: widget.action),
-                  ),
-                AnimatedBuilder(
-                  animation: _motionCtrl,
-                  builder: (context, child) {
-                    return Align(
-                      alignment: _position.value,
-                      child: Transform.scale(
-                        scale: widget.action == AvuruduGuideAction.tap
-                            ? _scale.value
-                            : 1.0,
-                        child: child,
-                      ),
-                    );
-                  },
-                  child: Stack(
-                    alignment: Alignment.center,
-                    clipBehavior: Clip.none,
-                    children: [
-                      if (widget.action == AvuruduGuideAction.tap)
-                        const _TapPulse(),
-                      if (widget.demoEmoji != null)
-                        Positioned(
-                          top: -54,
-                          child: Transform.rotate(
-                            angle: widget.action == AvuruduGuideAction.drag
-                                ? -0.35
-                                : 0,
-                            child: Text(
-                              widget.demoEmoji!,
-                              style: const TextStyle(
-                                fontSize: 48,
-                                shadows: [
-                                  Shadow(
-                                    color: Colors.black26,
-                                    blurRadius: 8,
-                                    offset: Offset(0, 4),
-                                  ),
-                                ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final w = constraints.maxWidth;
+                final h = constraints.maxHeight;
+
+                // Convert Alignment to screen offsets for the path painter
+                final startOffset = Offset(
+                  (widget.start.x + 1) / 2 * w,
+                  (widget.start.y + 1) / 2 * h,
+                );
+                final endOffset = Offset(
+                  (widget.end.x + 1) / 2 * w,
+                  (widget.end.y + 1) / 2 * h,
+                );
+
+                return Stack(
+                  children: [
+                    // Finger Gym-style path painter for drag guides
+                    if (widget.action == AvuruduGuideAction.drag)
+                      AnimatedBuilder(
+                        animation: _motionCtrl,
+                        builder: (context, _) {
+                          final progress = Curves.easeInOutCubic
+                              .transform(_motionCtrl.value.clamp(0.0, 1.0));
+                          return Positioned.fill(
+                            child: CustomPaint(
+                              painter: _GuidePathPainter(
+                                start: startOffset,
+                                end: endOffset,
+                                progress: progress,
                               ),
                             ),
-                          ),
-                        ),
-                      if (widget.action == AvuruduGuideAction.drag)
-                        const Positioned(
-                          top: -84,
-                          child: Icon(
-                            Icons.keyboard_double_arrow_up_rounded,
-                            size: 52,
-                            color: Colors.white,
-                          ),
-                        ),
-                      Container(
-                        width: 74,
-                        height: 74,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: Colors.white.withValues(alpha: 0.92),
-                          border: Border.all(
-                            color: const Color(0xFFFFC107),
-                            width: 4,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.18),
-                              blurRadius: 18,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.touch_app_rounded,
-                          color: Color(0xFFE65100),
-                          size: 42,
-                        ),
+                          );
+                        },
                       ),
-                    ],
-                  ),
-                ),
-              ],
+                    for (final target in _targetAlignments)
+                      Align(
+                        alignment: target,
+                        child: _TargetBlink(action: widget.action),
+                      ),
+                    AnimatedBuilder(
+                      animation: _motionCtrl,
+                      builder: (context, child) {
+                        return Align(
+                          alignment: _position.value,
+                          child: Transform.scale(
+                            scale: widget.action == AvuruduGuideAction.tap
+                                ? _scale.value
+                                : 1.0,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          if (widget.action == AvuruduGuideAction.tap)
+                            const _TapPulse(),
+                          if (widget.demoEmoji != null)
+                            Positioned(
+                              top: -54,
+                              child: Transform.rotate(
+                                angle: widget.action == AvuruduGuideAction.drag
+                                    ? -0.35
+                                    : 0,
+                                child: Text(
+                                  widget.demoEmoji!,
+                                  style: const TextStyle(
+                                    fontSize: 48,
+                                    shadows: [
+                                      Shadow(
+                                        color: Colors.black26,
+                                        blurRadius: 8,
+                                        offset: Offset(0, 4),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          _buildGuideIcon(),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ),
         ),
@@ -303,7 +359,73 @@ class _AvuruduTeacherGuideOverlayState extends State<AvuruduTeacherGuideOverlay>
   }
 }
 
+class _GuidePathPainter extends CustomPainter {
+  final Offset start;
+  final Offset end;
+  final double progress;
+
+  const _GuidePathPainter({
+    required this.start,
+    required this.end,
+    required this.progress,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final finger = Offset.lerp(start, end, progress)!;
+    final pulse = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
+
+    // Glow circles at the start and end
+    final startGlowPaint = Paint()
+      ..color = const Color(0xFFFFC107).withValues(alpha: 0.25)
+      ..style = PaintingStyle.fill;
+    final endGlowPaint = Paint()
+      ..color = const Color(0xFFFFC107).withValues(alpha: 0.42)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(start, 34 + (pulse * 8), startGlowPaint);
+    canvas.drawCircle(end, 38 + (pulse * 10), endGlowPaint);
+
+    // Thick outer amber path line
+    final amberPaint = Paint()
+      ..color = const Color(0xFFFFC107).withValues(alpha: 0.92)
+      ..strokeWidth = 8
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(start, finger, amberPaint);
+
+    // Thin inner white path line
+    final whitePaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.88)
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..style = PaintingStyle.stroke;
+    canvas.drawLine(start, finger, whitePaint);
+
+    // Arrowhead at finger position
+    if (progress > 0.08) {
+      final angle = (end - start).direction;
+      const arrowLen = 14.0;
+      final p1 = finger + Offset(math.cos(angle + math.pi - 0.45), math.sin(angle + math.pi - 0.45)) * arrowLen;
+      final p2 = finger + Offset(math.cos(angle + math.pi + 0.45), math.sin(angle + math.pi + 0.45)) * arrowLen;
+      final arrowPaint = Paint()
+        ..color = const Color(0xFFFFC107).withValues(alpha: 0.95)
+        ..style = PaintingStyle.fill;
+      final arrowPath = Path()
+        ..moveTo(finger.dx, finger.dy)
+        ..lineTo(p1.dx, p1.dy)
+        ..lineTo(p2.dx, p2.dy)
+        ..close();
+      canvas.drawPath(arrowPath, arrowPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _GuidePathPainter old) =>
+      old.progress != progress || old.start != start || old.end != end;
+}
+
 class _TargetBlink extends StatelessWidget {
+
   final AvuruduGuideAction action;
 
   const _TargetBlink({required this.action});

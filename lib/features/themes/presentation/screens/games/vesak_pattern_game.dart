@@ -1,6 +1,8 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
@@ -42,6 +44,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
   late Animation<double> _successAnim;
 
   int _currentQuestionIndex = 0;
+  String? _wrongAnswer;
   String? _selectedAnswer;
 
   final List<PatternQuestion> _questions = [
@@ -67,15 +70,19 @@ class _VesakPatternGameState extends State<VesakPatternGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      int correctIndex = _questions[0].options.indexOf(_questions[0].correctAnswer);
+      Alignment correctAlignment = const Alignment(0.0, 0.66);
+      if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.66);
+      if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.66);
+
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(0.0, 0.18),
-        end: const Alignment(0.42, 0.66),
-        targets: const [
-          Alignment(0.0, 0.18),
-          Alignment(-0.42, 0.66),
-          Alignment(0.0, 0.66),
-          Alignment(0.42, 0.66),
+        guideType: TeacherGuideType.wand,
+        start: correctAlignment, // Pointer starts from correct tile
+        end: const Alignment(0.0, 0.18), // Moves to empty box
+        targets: [
+          correctAlignment,
+          const Alignment(0.0, 0.18),
         ],
       );
     });
@@ -145,66 +152,18 @@ class _VesakPatternGameState extends State<VesakPatternGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1D3557), // Dark blue night
-              Color(0xFF457B9D), // Light blue night
-            ],
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
+          SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_pattern_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              // --- Instruction Card Removed ---
 
               // --- Progress Stars ---
               Padding(
@@ -374,6 +333,7 @@ _speechText,
             ],
           ),
         ),
+      ],
       ),
     );
   }

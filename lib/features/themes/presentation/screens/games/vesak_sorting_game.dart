@@ -1,7 +1,7 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import '../../widgets/vesak_magical_background.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
@@ -74,6 +74,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
         start: const Alignment(0.0, 0.70),
         end: const Alignment(0.0, -0.18),
         targets: const [
@@ -134,22 +135,15 @@ class _VesakSortingGameState extends State<VesakSortingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0F172A), // Very dark blue
-              Color(0xFF1E3A8A), // Deep blue
-              Color(0xFF3B82F6), // Brighter blue
-            ],
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
+          SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
@@ -378,6 +372,7 @@ _speechText,
             ],
           ),
         ),
+        ],
       ),
     );
   }

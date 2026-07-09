@@ -134,6 +134,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
     final index = themesData.indexOf(widget.module);
     final isLocked = index > 0 &&
         widget.module.id != 'eid' &&
+        widget.module.id != 'THEME_VESAK' &&
         themesData[index - 1].progress < 1.0;
 
     if (isLocked) {
@@ -211,6 +212,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
     final index = themesData.indexOf(widget.module);
     final isLocked = index > 0 &&
         widget.module.id != 'eid' &&
+        widget.module.id != 'THEME_VESAK' &&
         themesData[index - 1].progress < 1.0;
 
     return GestureDetector(

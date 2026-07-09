@@ -56,6 +56,7 @@ class _EidMemoryGameState extends State<EidMemoryGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
+        guideType: TeacherGuideType.hand,
         start: const Alignment(-0.6, -0.6),
         end: const Alignment(0.0, -0.6),
         targets: const [

@@ -108,6 +108,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
+        guideType: TeacherGuideType.hand,
         start: const Alignment(-0.42, 0.62),
         end: const Alignment(0.42, 0.62),
         targets: const [
@@ -223,6 +224,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
               showAvuruduTeacherGuide(
                 context,
                 action: AvuruduGuideAction.drag,
+                guideType: TeacherGuideType.wand,
                 start: startAlign,
                 end: endAlign,
                 targets: [startAlign, endAlign],
@@ -234,6 +236,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
               showAvuruduTeacherGuide(
                 context,
                 action: AvuruduGuideAction.drag,
+                guideType: TeacherGuideType.wand,
                 start: fallbackStart,
                 end: fallbackEnd,
                 targets: const [fallbackStart, fallbackEnd],

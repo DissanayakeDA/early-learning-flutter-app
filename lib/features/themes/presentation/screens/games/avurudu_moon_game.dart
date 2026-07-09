@@ -152,6 +152,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         
         showAvuruduTeacherGuide(
           context,
+          guideType: TeacherGuideType.magnifyingGlass,
           start: align,
           end: align,
           targets: [align],
@@ -160,6 +161,7 @@ class _AvuruduMoonGameState extends State<AvuruduMoonGame>
         const fallbackAlign = Alignment(0.55, 0.65);
         showAvuruduTeacherGuide(
           context,
+          guideType: TeacherGuideType.magnifyingGlass,
           start: fallbackAlign,
           end: fallbackAlign,
           targets: const [fallbackAlign],

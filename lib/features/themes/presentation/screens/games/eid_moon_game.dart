@@ -62,6 +62,7 @@ class _EidMoonGameState extends State<EidMoonGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
+        guideType: TeacherGuideType.magnifyingGlass,
         start: const Alignment(0.05, -0.55),
         targets: const [
           Alignment(0.05, -0.55),

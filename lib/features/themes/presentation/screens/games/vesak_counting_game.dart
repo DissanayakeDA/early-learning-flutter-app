@@ -1,6 +1,8 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:audioplayers/audioplayers.dart';
@@ -57,15 +59,24 @@ class _VesakCountingGameState extends State<VesakCountingGame>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      // Calculate screen space alignments dynamically based on lantern positions
+      final size = MediaQuery.of(context).size;
+      _initPositions(size); // ensure initialized
+      
+      List<Alignment> alignments = [];
+      for(var pos in _lanternPositions) {
+          double cx = pos.dx + 40;
+          double cy = pos.dy + 60;
+          double ax = (cx - (size.width/2)) / (size.width/2);
+          double ay = (cy - (size.height/2)) / (size.height/2);
+          alignments.add(Alignment(ax, ay));
+      }
+
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.48, -0.10),
-        end: const Alignment(0.48, 0.22),
-        targets: const [
-          Alignment(-0.48, -0.10),
-          Alignment(0.0, 0.05),
-          Alignment(0.48, 0.22),
-        ],
+        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
+        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
+        targets: alignments,
       );
     });
     _playAudio('audio/themes/vesak_counting_prompt.mp3');
@@ -150,19 +161,15 @@ class _VesakCountingGameState extends State<VesakCountingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Removed text for textless UI
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: BoxDecoration(
-          image: DecorationImage(
-            image: AppAssets.image('assets/images/home_games/living_room_bg_new.png'),
-            fit: BoxFit.cover,
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: Container(
-          color: Colors.black.withValues(alpha: 0.55), // Translucent dark overlay for cozy night room interior
-          child: SafeArea(
+          SafeArea(
             child: Column(
               children: [
                 // --- Top Progress Bar ---
@@ -185,68 +192,12 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                           );
                         }),
                       ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withValues(alpha: 0.3),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: Text(
-                          'කූඩු: ${_countedLanterns.length} / $targetCount',
-                          style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 18,
-                              fontWeight: FontWeight.bold),
-                        ),
-                      ),
+                      const SizedBox.shrink(),
                     ],
                   ),
                 ),
 
-                // --- Instruction Card ---
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF8E7),
-                      borderRadius: BorderRadius.circular(20),
-                      border:
-                          Border.all(color: const Color(0xFFFFD166), width: 3),
-                      boxShadow: const [
-                        BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 4)),
-                      ],
-                    ),
-                    child: Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => _playAudio('audio/themes/vesak_counting_prompt.mp3'),
-                          child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                              height: 65,
-                              fit: BoxFit.contain,
-                              errorBuilder: (_, __, ___) => const Text('🧚',
-                                  style: TextStyle(fontSize: 42))),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Text(
-_speechText,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF2B2D42),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+                // --- Instruction Card Removed ---
 
                 // --- Game Area ---
                 Expanded(
@@ -425,19 +376,13 @@ _speechText,
                       : Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            ElevatedButton.icon(
+                            IconButton(
                               onPressed: () => _playAudio('audio/themes/vesak_counting_prompt.mp3'),
-                              icon: const Icon(Icons.volume_up_rounded),
-                              label: const Text('නැවත අහන්න',
-                                  style: TextStyle(fontWeight: FontWeight.bold)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor:
-                                    Colors.white.withValues(alpha: 0.9),
-                                foregroundColor: const Color(0xFF1D3557),
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 24, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(16)),
+                              icon: const Icon(Icons.replay_rounded, size: 40,),
+                              color: Colors.white,
+                              style: IconButton.styleFrom(
+                                backgroundColor: Colors.black45,
+                                padding: const EdgeInsets.all(12),
                               ),
                             ),
                           ],
@@ -446,7 +391,7 @@ _speechText,
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }

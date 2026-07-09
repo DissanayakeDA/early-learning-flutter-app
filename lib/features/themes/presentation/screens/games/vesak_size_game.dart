@@ -1,6 +1,8 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
@@ -42,23 +44,7 @@ class _VesakSizeGameState extends State<VesakSizeGame>
   void initState() {
     super.initState();
     _itemsToPlace = List.from(_sizes)..shuffle();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.12),
-        targets: const [
-          Alignment(-0.45, 0.70),
-          Alignment(0.0, 0.70),
-          Alignment(0.45, 0.70),
-          Alignment(-0.45, -0.12),
-          Alignment(0.0, -0.12),
-          Alignment(0.45, -0.12),
-        ],
-      );
-    });
+    // Handled by dynamic pointer logic in build
     ThemeSounds.play('audio/themes/vesak_size_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -134,6 +120,37 @@ class _VesakSizeGameState extends State<VesakSizeGame>
     );
   }
 
+  Widget _buildGuideOverlay() {
+    if (_placedItems.every((item) => item != null)) return const SizedBox.shrink();
+    
+    double targetSize = 0;
+    int targetIndex = 0;
+    for (int i=0; i<3; i++) {
+       if (_placedItems[i] == null) {
+          targetSize = _sizes[i];
+          targetIndex = i;
+          break;
+       }
+    }
+    
+    final fromIndex = _itemsToPlace.indexOf(targetSize);
+    final startX = (fromIndex - (_itemsToPlace.length - 1)/2.0) * 0.6; 
+    final endX = (targetIndex - 1.0) * 0.45;
+    
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(targetSize),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(startX, 0.70),
+        end: Alignment(endX, -0.22),
+        targets: [
+          Alignment(startX, 0.70),
+          Alignment(endX, -0.22),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _placedItems.every((item) => item != null);
@@ -141,66 +158,21 @@ class _VesakSizeGameState extends State<VesakSizeGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1D3557), // Dark blue
-              Color(0xFF457B9D), // Light blue
-            ],
+      body: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
+          SafeArea(
+          child: Stack(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_size_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Positioned.fill(
+                child: Column(
+                  children: [
+              // --- Instruction Card Removed ---
 
               // --- Drop Zones ---
               Expanded(
@@ -283,9 +255,14 @@ _speechText,
                         ),
                 ),
               ),
+                  ],
+                ),
+              ),
+              _buildGuideOverlay(),
             ],
           ),
         ),
+      ],
       ),
     );
   }

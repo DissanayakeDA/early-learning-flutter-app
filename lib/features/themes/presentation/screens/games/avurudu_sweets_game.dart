@@ -61,6 +61,22 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
     }
   }
 
+  /// Plays the wrong-answer sound immediately, bypassing the narration lock.
+  /// This ensures the wrong sound always plays regardless of counting state.
+  Future<void> _playWrongSound() async {
+    try {
+      if (ThemeSounds.isEnglish) {
+        await ThemeSounds.play('audio/themes/avurudu_sweets_wrong.mp3', text: _speechText);
+        return;
+      }
+      final player = AudioPlayer();
+      await player.play(AppAssets.audioSource('audio/wrong.mp3'));
+      player.onPlayerComplete.first.then((_) => player.dispose()).catchError((_) => player.dispose());
+    } catch (e) {
+      debugPrint("Error playing wrong sound: $e");
+    }
+  }
+
   void _unlockNarration(int token) {
     if (mounted && token == _narrationToken) {
       setState(() => _isNarrating = false);
@@ -158,6 +174,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.tap,
+            guideType: TeacherGuideType.hand,
             start: align,
             end: align,
             targets: [align],
@@ -191,6 +208,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         showAvuruduTeacherGuide(
           context,
           action: AvuruduGuideAction.tap,
+          guideType: TeacherGuideType.hand,
           start: align,
           end: align,
           targets: [align],
@@ -205,6 +223,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         final fallbackAlign = fallbackAlignMap[correctCount] ?? Alignment.center;
         showAvuruduTeacherGuide(
           context,
+          guideType: TeacherGuideType.hand,
           start: fallbackAlign,
           end: fallbackAlign,
           targets: [fallbackAlign],
@@ -319,7 +338,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         _selectedWrongAnswer = option;
       });
       _shakeCtrl.forward(from: 0);
-      _playAudio('audio/themes/avurudu_sweets_wrong.mp3');
+      _playWrongSound();
       Future.delayed(const Duration(milliseconds: 1500), () {
         if (mounted) {
           setState(() {
