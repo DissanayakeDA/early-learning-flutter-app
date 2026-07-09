@@ -820,34 +820,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
   Widget _buildOfferingTools() {
     if (_isCompleted) {
-      return Center(
-        child: ElevatedButton.icon(
-          onPressed: () {
-            Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                        completedActivity: widget.activity,
-                        module: widget.module)));
-          },
-          icon: const Icon(Icons.star_rounded, size: 22),
-          label: AvuruduTeacherGuideConfig.showActivityText
-              ? Text(
-                  ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.bold),
-                )
-              : const SizedBox.shrink(),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.amber[500],
-            foregroundColor: const Color(0xFF4A148C),
-            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 30),
-            elevation: 8,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          ),
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     return Center(

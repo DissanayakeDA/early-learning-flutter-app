@@ -6,11 +6,6 @@ import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import '../avurudu_node_painters.dart';
 import 'avurudu_game_resolver.dart';
-import 'avurudu_grand_finale_screen.dart';
-import 'eid_grand_finale_screen.dart';
-import 'vesak_grand_finale_screen.dart';
-import 'christmas_grand_finale_screen.dart';
-import 'deepawali_grand_finale_screen.dart';
 import '../../../../../core/assets/app_assets.dart';
 
 class AvuruduCompletionScreen extends StatefulWidget {
@@ -336,12 +331,12 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
         border: Border.all(color: Colors.amber.shade200, width: 3),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: Colors.black.withValues(alpha: 0.08),
             blurRadius: 15,
             offset: const Offset(0, 8),
           ),
           BoxShadow(
-            color: Colors.orange.withOpacity(0.05),
+            color: Colors.orange.withValues(alpha: 0.05),
             blurRadius: 25,
             spreadRadius: 1,
           ),
@@ -380,7 +375,7 @@ class _AvuruduCompletionScreenState extends State<AvuruduCompletionScreen>
                         padding: const EdgeInsets.symmetric(
                             horizontal: 14, vertical: 4),
                         decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.55),
+                          color: Colors.black.withValues(alpha: 0.55),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: Text(
@@ -529,7 +524,7 @@ class _CuteNextButtonState extends State<CuteNextButton>
                     borderRadius: BorderRadius.circular(32),
                     boxShadow: [
                       BoxShadow(
-                        color: widget.color.withOpacity(0.35 * (1.0 - _animCtrl.value)),
+                        color: widget.color.withValues(alpha: 0.35 * (1.0 - _animCtrl.value)),
                         blurRadius: 15 + 12 * _animCtrl.value,
                         spreadRadius: 2 + 5 * _animCtrl.value,
                       ),
@@ -555,6 +550,7 @@ class _CuteNextButtonState extends State<CuteNextButton>
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
+              mainAxisSize: MainAxisSize.min,
               children: [
                 if (widget.prefixEmoji != null) ...[
                   Text(
@@ -566,11 +562,16 @@ class _CuteNextButtonState extends State<CuteNextButton>
                   Icon(widget.icon, size: 24),
                   const SizedBox(width: 10),
                 ],
-                Text(
-                  widget.label,
-                  style: const TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w900,
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      widget.label,
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
                   ),
                 ),
               ],

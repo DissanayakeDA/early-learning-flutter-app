@@ -62,6 +62,11 @@ class ThemeLocalizer {
       'prep_dirt': 'Dirt 🍂',
       'prep_speech_clean_done': '🧹 Great! The hall is all swept!',
       'prep_speech_clean': '🧹 Let\'s sweep up the toffee wrappers, tissues, and cobwebs!',
+      'prep_speech_room_step1': 'Let\'s arrange the room! Put the chairs on both sides of the table!',
+      'prep_speech_room_step2': 'Now let\'s put the other chair next to the table!',
+      'prep_speech_room_step3': 'Now let\'s put the flower vase on the table!',
+      'prep_speech_room_step4': 'Let\'s put the flowers in the vase to make it beautiful!',
+      'prep_speech_room_done': 'Great! Room arranging is all done!',
       'prep_speech_paint_roof': '🎨 Let\'s paint the roof. Look at the Erabadu flowers near the roof and pick the red color for the roof!',
       'prep_speech_paint_walls': '🎨 Now let\'s paint the walls. Pick the yellow color for the walls!',
       'prep_speech_paint_door': '🎨 Now let\'s paint the door. Pick the orange color for the door!',
@@ -303,6 +308,11 @@ class ThemeLocalizer {
       'prep_dirt': 'குப்பை 🍂',
       'prep_speech_clean_done': '🧹 அருமை! மண்டபம் முழுவதும் பெருக்கிவிட்டது!',
       'prep_speech_clean': '🧹 டோஃபி காகிதங்கள், டிஷ்யூ, சிலந்தி வலைகளைப் பெருக்குவோம்!',
+      'prep_speech_room_step1': '🪑 அறையை அலங்கரிப்போம்! மேசையின் இரு பக்கங்களிலும் நாற்காலிகளை வைப்போம்!',
+      'prep_speech_room_step2': '🪑 இப்போது மறு நாற்காலியை மேசையருகில் வைப்போம்!',
+      'prep_speech_room_step3': '🏺 இப்போது மேசையில் பூ ஜாடியை வைப்போம்!',
+      'prep_speech_room_step4': '🌺 ஜாடியை அழகாக்க பூக்களை வைப்போம்!',
+      'prep_speech_room_done': '🎉 அருமை! அறை அலங்காரம் முடிந்தது!',
       'prep_speech_paint_roof': '🎨 கூரையை வர்ணம் தீட்டுவோம். கூரைக்கு அருகில் உள்ள எරபது பூக்களைப் பார்த்து கூரைக்கு சிவப்பு நிறத்தைத் தேர்ந்தெடுங்கள்!',
       'prep_speech_paint_walls': '🎨 இப்போது சுவர்களை வர்ணம் தீட்டுவோம். சுவர்களுக்கு மஞ்சள் நிறத்தைத் தேர்ந்தெடுங்கள்!',
       'prep_speech_paint_door': '🎨 இப்போது கதவை வர்ணம் தீட்டுவோம். கதவுக்கு ஆரஞ்சு நிறத்தைத் தேர்ந்தெடுங்கள்!',
@@ -529,6 +539,16 @@ class ThemeLocalizer {
         return translate('prep_speech_paint_window', '🎨 අවසාන වශයෙන් ජනේලය පාට කරමු. ජනේලයට කොළ පාට තෝරාගන්න!');
       case 'avurudu_prep_completed.mp3':
         return translate('prep_completed', 'හරිම ලස්සනයි! පිරිසිදු කිරීම් සහ පෝච්චි පාට කිරීම් ඔක්කොම ඉවරයි!');
+      case 'avurudu_prep_arrange_start.mp3':
+        return translate('prep_speech_room_step1', '🪑 කාමරය සකස් කරමු! මේසයේ දෙපැත්තටම පුටු දොඩ්ඩ!');
+      case 'avurudu_prep_left_chair_placed.mp3':
+        return translate('prep_speech_room_step2', '🪑 දැන් අනිත් පුටුව මේසය ළඟට දාමු!');
+      case 'avurudu_prep_chairs_placed.mp3':
+        return translate('prep_speech_room_step3', '🏺 දැන් මේසය උඩ මල් ජාරය තියමු!');
+      case 'avurudu_prep_vase_placed.mp3':
+        return translate('prep_speech_room_step4', '🌺 ජාරය ලස්සන කරන්න මල් දාමු!');
+      case 'avurudu_prep_paint_start.mp3':
+        return translate('prep_speech_room_done', '🎉 නියමයි! කාමරය සකස් කරලා ඉවරයි!');
       case 'avurudu_moon_prompt.mp3':
         return translate('moon_prompt', 'අහසේ තියෙන අලුත් හඳයි තරුයි වලාකුළුයි හොයාගන්න!');
       case 'avurudu_moon_completed.mp3':

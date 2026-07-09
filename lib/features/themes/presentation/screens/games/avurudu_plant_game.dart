@@ -855,43 +855,7 @@ class _AvuruduPlantGameState extends State<AvuruduPlantGame>
             : const SizedBox.shrink();
       }
       return Center(
-        child: ScaleTransition(
-          scale: _successAnim,
-          child: SizedBox(
-            width: AvuruduTeacherGuideConfig.showActivityText
-                ? double.infinity
-                : 72,
-            height: 56,
-            child: ElevatedButton(
-              onPressed: () => Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => AvuruduCompletionScreen(
-                    completedActivity: widget.activity,
-                    module: widget.module,
-                  ),
-                ),
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.amber[500],
-                foregroundColor: const Color(0xFF1B5E20),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-                elevation: 8,
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20)),
-              ),
-              child: AvuruduTeacherGuideConfig.showActivityText
-                  ? Text(
-                      ThemeLocalizer.translate(
-                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                      style: const TextStyle(
-                          fontSize: 15, fontWeight: FontWeight.bold),
-                    )
-                  : const Icon(Icons.arrow_forward_rounded, size: 28),
-            ),
-          ),
-        ),
+        child: const SizedBox.shrink(),
       );
     }
   }

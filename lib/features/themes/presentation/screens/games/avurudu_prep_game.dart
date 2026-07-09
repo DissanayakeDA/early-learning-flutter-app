@@ -29,8 +29,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     with TickerProviderStateMixin {
   static const Color _darkOrangePaint = Color(0xFFE06D00);
 
-  int _stage =
-      1; // 1: Cleaning, 3: Painting. Room arranging was removed from the flow.
+  int _stage = 1; // 1: Cleaning, 2: Room Arranging, 3: Painting
   final Set<String> _cleanedItems = {};
   final AudioPlayer _audioPlayer = AudioPlayer();
   // Highlights only the next uncleaned dust item with a persistent ring
@@ -47,11 +46,21 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
-      if (ThemeSounds.isEnglish) {
+
+      final filename = path.split('/').last;
+      final Set<String> physicalThemeSounds = {
+        'avurudu_prep_door_painted.mp3',
+        'avurudu_prep_roof_painted.mp3',
+      };
+      
+      final bool isPhysical = physicalThemeSounds.contains(filename);
+
+      if (!isPhysical || ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
         return;
       }
+
       final resolvedPath = ThemeSounds.getLocalizedPath(path);
       final actualPath =
           resolvedPath == 'audio/themes/avurudu_prep_wrong_color.mp3'
@@ -97,7 +106,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
   // game cannot interrupt the current voice clip.
   bool _isNarrating = true;
 
-  Future<void> _playLockedAudio(String path, {int fallbackSeconds = 10}) async {
+  Future<void> _playLockedAudio(String path) async {
     await _playAudio(path);
   }
 
@@ -105,15 +114,24 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
     await _playLockedAudio('audio/themes/avurudu_prep_prompt.mp4');
   }
 
-  
-  
-  
-  
-  
-  
-  
+  // ── Stage 2: Room Arranging State ───────────────────────────────
+  bool _leftChairPlaced = false;
+  bool _rightChairPlaced = false;
+  bool _vasePlaced = false;
+  bool _flowersPlaced = false;
 
-  // Stage 2: House Painting State
+  String? _selectedRoomItemId;
+  String? _wrongRoomTargetId;
+
+  int get _roomStep {
+    if (!_leftChairPlaced) return 1;
+    if (!_rightChairPlaced) return 2;
+    if (!_vasePlaced) return 3;
+    if (!_flowersPlaced) return 4;
+    return 5;
+  }
+
+  // ── Stage 3: House Painting State ───────────────────────────────
   Color _roofColor = Colors.grey.shade400;
   Color _wallsColor = Colors.grey.shade300;
   Color _doorColor = Colors.grey.shade400;
@@ -308,9 +326,52 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       _cleanedItems.add(id);
     });
     if (_cleanedItems.length == _dustItems.length) {
-      Future.delayed(const Duration(milliseconds: 2500)).then((_) {
+      Future.delayed(const Duration(milliseconds: 1800)).then((_) {
         if (mounted && _stage == 1) {
           _audioPlayer.stop();
+          setState(() {
+            _stage = 2;
+          });
+          _playAudio('audio/themes/avurudu_prep_arrange_start.mp3');
+          Future.delayed(const Duration(seconds: 1), () {
+            if (mounted && _stage == 2) {
+              showAvuruduTeacherGuide(
+                context,
+                action: AvuruduGuideAction.drag,
+                guideType: TeacherGuideType.hand,
+                start: const Alignment(0.0, 1.0),
+                end: const Alignment(-0.55, 0.35),
+              );
+            }
+          });
+        }
+      });
+    } else {
+      // Items cleaned one by one — no feedback sound needed
+    }
+  }
+
+  void _onRoomItemPlaced(String itemId, String targetId) {
+    if (_isNarrating) return;
+    final bool isCorrect = (itemId == 'left_chair' && targetId == 'target_left_chair') ||
+        (itemId == 'right_chair' && targetId == 'target_right_chair') ||
+        (itemId == 'vase' && targetId == 'target_vase') ||
+        (itemId == 'flowers' && targetId == 'target_flowers');
+    if (!isCorrect) {
+      _showWrongRoomTarget(targetId);
+      return;
+    }
+    setState(() {
+      _selectedRoomItemId = null;
+      if (itemId == 'left_chair') _leftChairPlaced = true;
+      if (itemId == 'right_chair') _rightChairPlaced = true;
+      if (itemId == 'vase') _vasePlaced = true;
+      if (itemId == 'flowers') _flowersPlaced = true;
+    });
+    if (_leftChairPlaced && _rightChairPlaced && _vasePlaced && _flowersPlaced) {
+      _playAudio('audio/themes/avurudu_prep_paint_start.mp3');
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted && _stage == 2) {
           setState(() {
             _stage = 3;
             _paintStep = 1;
@@ -320,8 +381,88 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         }
       });
     } else {
-      // Removed TTS speak to avoid robotic voice
+      final nextAudios = {
+        2: 'audio/themes/avurudu_prep_left_chair_placed.mp3',
+        3: 'audio/themes/avurudu_prep_chairs_placed.mp3',
+        4: 'audio/themes/avurudu_prep_vase_placed.mp3',
+      };
+      final nextAudio = nextAudios[_roomStep];
+      if (nextAudio != null) {
+        _playAudio(nextAudio);
+        Future.delayed(const Duration(seconds: 2), () {
+          if (mounted && _stage == 2 && !(_leftChairPlaced && _rightChairPlaced && _vasePlaced && _flowersPlaced)) {
+            Alignment start = const Alignment(0.0, 1.0);
+            Alignment end = const Alignment(-0.55, 0.35);
+            if (_roomStep == 2) {
+              start = const Alignment(0.5, 1.0);
+              end = const Alignment(0.55, 0.35);
+            } else if (_roomStep == 3) {
+              start = const Alignment(-0.3, 1.0);
+              end = const Alignment(0.0, 0.15);
+            } else if (_roomStep == 4) {
+              start = const Alignment(0.3, 1.0);
+              end = const Alignment(0.0, -0.05);
+            }
+            showAvuruduTeacherGuide(
+              context,
+              action: AvuruduGuideAction.drag,
+              guideType: TeacherGuideType.hand,
+              start: start,
+              end: end,
+            );
+          }
+        });
+      }
     }
+  }
+
+  void _showWrongRoomTarget(String targetId) {
+    HapticFeedback.mediumImpact();
+    setState(() => _wrongRoomTargetId = targetId);
+    _shakeCtrl.forward(from: 0);
+    _playAudio('audio/themes/avurudu_prep_wrong_color.mp3');
+    Future.delayed(const Duration(milliseconds: 900), () {
+      if (mounted) setState(() => _wrongRoomTargetId = null);
+    });
+  }
+
+  Widget _buildDraggableRoomItem(String id, String emoji, bool isPlaced, int stepRequired) {
+    if (isPlaced) return const SizedBox.shrink();
+    final bool isActive = _roomStep == stepRequired;
+    return GestureDetector(
+      onTap: () => setState(() {
+        _selectedRoomItemId = isActive ? (_selectedRoomItemId == id ? null : id) : null;
+      }),
+      child: Draggable<String>(
+        data: id,
+        feedback: Material(
+          color: Colors.transparent,
+          child: Text(emoji, style: const TextStyle(fontSize: 56)),
+        ),
+        childWhenDragging: Opacity(
+          opacity: 0.3,
+          child: Text(emoji, style: const TextStyle(fontSize: 44)),
+        ),
+        child: AnimatedScale(
+          scale: isActive ? 1.1 : 0.8,
+          duration: const Duration(milliseconds: 200),
+          child: Opacity(
+            opacity: isActive ? 1.0 : 0.4,
+            child: Stack(
+              alignment: Alignment.topCenter,
+              clipBehavior: Clip.none,
+              children: [
+                if (isActive) const AvuruduNextTargetHint(),
+                MouseRegion(
+                  cursor: SystemMouseCursors.grab,
+                  child: Text(emoji, style: const TextStyle(fontSize: 44)),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   void _startBrushAnimation(
@@ -404,6 +545,24 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
       }
       return ThemeLocalizer.translate(
           'prep_speech_clean', '🧹 ටොෆී කොළ, ටිෂූ කඩදාසි, මකුළු දැල් අතුගාමු!');
+    } else if (_stage == 2) {
+      switch (_roomStep) {
+        case 1:
+          return ThemeLocalizer.translate('prep_speech_room_step1',
+              '🪑 කාමරය සකස් කරමු! මේසයේ දෙපැත්තටම පුටු දොඩ්ඩ!');
+        case 2:
+          return ThemeLocalizer.translate('prep_speech_room_step2',
+              '🪑 දැන් අනිත් පුටුව මේසය ළඟට දාමු!');
+        case 3:
+          return ThemeLocalizer.translate('prep_speech_room_step3',
+              '🏺 දැන් මේසය උඩ මල් ජාරය තියමු!');
+        case 4:
+          return ThemeLocalizer.translate('prep_speech_room_step4',
+              '🌺 ජාරය ලස්සන කරන්න මල් දාමු!');
+        default:
+          return ThemeLocalizer.translate('prep_speech_room_done',
+              '🎉 නියමයි! කාමරය සකස් කරලා ඉවරයි!');
+      }
     } else {
       if (_paintStep == 1) {
         return ThemeLocalizer.translate('prep_speech_paint_roof',
@@ -431,6 +590,11 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
         _wallsPainted &&
         _doorPainted &&
         _windowPainted;
+    final bool isStage2Done = _stage == 2 &&
+        _leftChairPlaced &&
+        _rightChairPlaced &&
+        _vasePlaced &&
+        _flowersPlaced;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -483,7 +647,9 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                       decoration: BoxDecoration(
                         color: _stage == 1
                             ? Colors.transparent
-                            : Colors.white.withValues(alpha: 0.7),
+                            : _stage == 2
+                                ? const Color(0xFFFFFDE7).withValues(alpha: 0.8)
+                                : Colors.white.withValues(alpha: 0.7),
                         borderRadius: BorderRadius.circular(24),
                         border: Border.all(
                           color: Colors.orange.shade200,
@@ -619,6 +785,246 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                               );
                             }),
 
+                          ] else if (_stage == 2) ...[
+                            // ── Room Interior Background ────────────────────
+                            Positioned.fill(
+                              child: ClipRRect(
+                                borderRadius: const BorderRadius.all(Radius.circular(24)),
+                                child: CustomPaint(
+                                  painter: RoomInteriorPainter(showSofa: false),
+                                ),
+                              ),
+                            ),
+                            // ── Dining Table in the center ──────────────────
+                            Positioned(
+                              left: 40,
+                              right: 40,
+                              top: 160,
+                              height: 110,
+                              child: CustomPaint(painter: DiningTablePainter()),
+                            ),
+                            // ── Left Chair Drop Target ──────────────────────
+                            Positioned(
+                              left: 12,
+                              top: 180,
+                              child: DragTarget<String>(
+                                onWillAcceptWithDetails: (d) => d.data == 'left_chair' && !_leftChairPlaced,
+                                onAcceptWithDetails: (d) => _onRoomItemPlaced(d.data, 'target_left_chair'),
+                                builder: (ctx, candidate, rejected) {
+                                  final isWrong = _wrongRoomTargetId == 'target_left_chair';
+                                  final isHover = candidate.isNotEmpty;
+                                  return AnimatedBuilder(
+                                    animation: _shakeAnim,
+                                    builder: (_, __) => Transform.translate(
+                                      offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+                                      child: AnimatedContainer(
+                                        duration: const Duration(milliseconds: 200),
+                                        width: 56,
+                                        height: 60,
+                                        decoration: BoxDecoration(
+                                          color: _leftChairPlaced
+                                              ? Colors.transparent
+                                              : isHover
+                                                  ? Colors.green.withValues(alpha: 0.18)
+                                                  : isWrong
+                                                      ? Colors.red.withValues(alpha: 0.18)
+                                                      : Colors.brown.withValues(alpha: 0.08),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: _leftChairPlaced
+                                                ? Colors.transparent
+                                                : isWrong
+                                                    ? Colors.redAccent
+                                                    : Colors.brown.withValues(alpha: 0.4),
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: _leftChairPlaced
+                                            ? const Center(child: Text('🪑', style: TextStyle(fontSize: 40)))
+                                            : Center(
+                                                child: Text(
+                                                  '🪑',
+                                                  style: TextStyle(
+                                                    fontSize: 28,
+                                                    color: Colors.brown.withValues(alpha: 0.25),
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            // ── Right Chair Drop Target ─────────────────────
+                            Positioned(
+                              right: 12,
+                              top: 180,
+                              child: DragTarget<String>(
+                                onWillAcceptWithDetails: (d) => d.data == 'right_chair' && !_rightChairPlaced,
+                                onAcceptWithDetails: (d) => _onRoomItemPlaced(d.data, 'target_right_chair'),
+                                builder: (ctx, candidate, rejected) {
+                                  final isWrong = _wrongRoomTargetId == 'target_right_chair';
+                                  final isHover = candidate.isNotEmpty;
+                                  return AnimatedBuilder(
+                                    animation: _shakeAnim,
+                                    builder: (_, __) => Transform.translate(
+                                      offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+                                      child: AnimatedContainer(
+                                        duration: const Duration(milliseconds: 200),
+                                        width: 56,
+                                        height: 60,
+                                        decoration: BoxDecoration(
+                                          color: _rightChairPlaced
+                                              ? Colors.transparent
+                                              : isHover
+                                                  ? Colors.green.withValues(alpha: 0.18)
+                                                  : isWrong
+                                                      ? Colors.red.withValues(alpha: 0.18)
+                                                      : Colors.brown.withValues(alpha: 0.08),
+                                          borderRadius: BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: _rightChairPlaced
+                                                ? Colors.transparent
+                                                : isWrong
+                                                    ? Colors.redAccent
+                                                    : Colors.brown.withValues(alpha: 0.4),
+                                            width: 2,
+                                          ),
+                                        ),
+                                        child: _rightChairPlaced
+                                            ? const Center(child: Text('🪑', style: TextStyle(fontSize: 40)))
+                                            : Center(
+                                                child: Text(
+                                                  '🪑',
+                                                  style: TextStyle(
+                                                    fontSize: 28,
+                                                    color: Colors.brown.withValues(alpha: 0.25),
+                                                  ),
+                                                ),
+                                              ),
+                                      ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            // ── Vase Drop Target (on table) ─────────────────
+                            Positioned(
+                              left: 0,
+                              right: 0,
+                              top: 132,
+                              child: Center(
+                                child: DragTarget<String>(
+                                  onWillAcceptWithDetails: (d) => d.data == 'vase' && !_vasePlaced,
+                                  onAcceptWithDetails: (d) => _onRoomItemPlaced(d.data, 'target_vase'),
+                                  builder: (ctx, candidate, rejected) {
+                                    final isWrong = _wrongRoomTargetId == 'target_vase';
+                                    final isHover = candidate.isNotEmpty;
+                                    return AnimatedBuilder(
+                                      animation: _shakeAnim,
+                                      builder: (_, __) => Transform.translate(
+                                        offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+                                        child: AnimatedContainer(
+                                          duration: const Duration(milliseconds: 200),
+                                          width: 52,
+                                          height: 50,
+                                          decoration: BoxDecoration(
+                                            color: isHover
+                                                ? Colors.green.withValues(alpha: 0.18)
+                                                : isWrong
+                                                    ? Colors.red.withValues(alpha: 0.18)
+                                                    : Colors.transparent,
+                                            borderRadius: BorderRadius.circular(12),
+                                            border: Border.all(
+                                              color: _vasePlaced
+                                                  ? Colors.transparent
+                                                  : isWrong
+                                                      ? Colors.redAccent
+                                                      : Colors.brown.withValues(alpha: 0.25),
+                                              width: 2,
+                                            ),
+                                          ),
+                                          child: _vasePlaced
+                                              ? const Center(child: Text('🏺', style: TextStyle(fontSize: 36)))
+                                              : Center(
+                                                  child: Text(
+                                                    '🏺',
+                                                    style: TextStyle(
+                                                      fontSize: 22,
+                                                      color: Colors.brown.withValues(alpha: 0.2),
+                                                    ),
+                                                  ),
+                                                ),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ),
+                            ),
+                            // ── Flowers Drop Target (into vase) ────────────
+                            if (_vasePlaced)
+                              Positioned(
+                                left: 0,
+                                right: 0,
+                                top: 98,
+                                child: Center(
+                                  child: DragTarget<String>(
+                                    onWillAcceptWithDetails: (d) => d.data == 'flowers' && !_flowersPlaced,
+                                    onAcceptWithDetails: (d) => _onRoomItemPlaced(d.data, 'target_flowers'),
+                                    builder: (ctx, candidate, rejected) {
+                                      final isWrong = _wrongRoomTargetId == 'target_flowers';
+                                      final isHover = candidate.isNotEmpty;
+                                      return AnimatedBuilder(
+                                        animation: _shakeAnim,
+                                        builder: (_, __) => Transform.translate(
+                                          offset: Offset(isWrong ? _shakeAnim.value : 0, 0),
+                                          child: AnimatedContainer(
+                                            duration: const Duration(milliseconds: 200),
+                                            width: 52,
+                                            height: 40,
+                                            decoration: BoxDecoration(
+                                              color: isHover
+                                                  ? Colors.green.withValues(alpha: 0.18)
+                                                  : isWrong
+                                                      ? Colors.red.withValues(alpha: 0.18)
+                                                      : Colors.transparent,
+                                              borderRadius: BorderRadius.circular(10),
+                                              border: Border.all(
+                                                color: _flowersPlaced
+                                                    ? Colors.transparent
+                                                    : isWrong
+                                                        ? Colors.redAccent
+                                                        : Colors.pink.withValues(alpha: 0.3),
+                                                width: 2,
+                                              ),
+                                            ),
+                                            child: _flowersPlaced
+                                                ? const Center(child: Text('🌺', style: TextStyle(fontSize: 30)))
+                                                : Center(
+                                                    child: Text(
+                                                      '🌸',
+                                                      style: TextStyle(
+                                                        fontSize: 20,
+                                                        color: Colors.pink.withValues(alpha: 0.25),
+                                                      ),
+                                                    ),
+                                                  ),
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ),
+                              ),
+                            // Done badge
+                            if (isStage2Done)
+                              const Positioned(
+                                top: 16,
+                                right: 16,
+                                child: Text('🎉', style: TextStyle(fontSize: 42)),
+                              ),
                           ] else if (_stage == 3) ...[
                             // Paint House Backdrop
                             const Positioned(
@@ -843,6 +1249,16 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                           onTap: () {
                             if (_stage == 1) {
                               _playPrompt();
+                            } else if (_stage == 2) {
+                              final audios = {
+                                1: 'audio/themes/avurudu_prep_room_step1.mp3',
+                                2: 'audio/themes/avurudu_prep_room_step2.mp3',
+                                3: 'audio/themes/avurudu_prep_room_step3.mp3',
+                                4: 'audio/themes/avurudu_prep_room_step4.mp3',
+                                5: 'audio/themes/avurudu_prep_room_done.mp3',
+                              };
+                              final a = audios[_roomStep];
+                              if (a != null) _playAudio(a);
                             } else if (_stage == 3) {
                               if (_paintStep == 1) {
                                 _playAudio(
@@ -936,44 +1352,7 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                     alignment: Alignment.center,
                     padding: const EdgeInsets.all(12),
                     child: isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: () => Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AvuruduCompletionScreen(
-                                      completedActivity: widget.activity,
-                                      module: widget.module,
-                                    ),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label:
-                                    AvuruduTeacherGuideConfig.showActivityText
-                                        ? Text(
-                                            ThemeLocalizer.translate(
-                                                'great_next',
-                                                'නියමයි! ඊළඟට යමු 🎉'),
-                                            style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold),
-                                          )
-                                        : const SizedBox.shrink(),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber[500],
-                                  foregroundColor: const Color(0xFFE65100),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 14),
-                                  elevation: 6,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20)),
-                                ),
-                              ),
-                            ),
-                          )
+                        ? const SizedBox.shrink()
                         : _stage == 1
                             ? const Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
@@ -998,7 +1377,17 @@ class _AvuruduPrepGameState extends State<AvuruduPrepGame>
                                   ),
                                 ],
                               )
-                            : Row(
+                            : _stage == 2
+                                ? Row(
+                                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                                    children: [
+                                      _buildDraggableRoomItem('left_chair', '🪑', _leftChairPlaced, 1),
+                                      _buildDraggableRoomItem('right_chair', '🪑', _rightChairPlaced, 2),
+                                      _buildDraggableRoomItem('vase', '🏺', _vasePlaced, 3),
+                                      _buildDraggableRoomItem('flowers', '🌺', _flowersPlaced, 4),
+                                    ],
+                                  )
+                                : Row(
                                     mainAxisAlignment:
                                         MainAxisAlignment.spaceEvenly,
                                     children: _paintColors.map((item) {

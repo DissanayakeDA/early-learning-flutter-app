@@ -676,44 +676,7 @@ class _AvuruduDawnGameState extends State<AvuruduDawnGame>
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                     child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: SizedBox(
-                              width: double.infinity,
-                              child: ElevatedButton.icon(
-                                onPressed: () => Navigator.pushReplacement(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => AvuruduCompletionScreen(
-                                      completedActivity: widget.activity,
-                                      module: widget.module,
-                                    ),
-                                  ),
-                                ),
-                                icon: const Icon(Icons.star_rounded, size: 24),
-                                label:
-                                    AvuruduTeacherGuideConfig.showActivityText
-                                        ? Text(
-                                            ThemeLocalizer.translate(
-                                                'great_next',
-                                                'නියමයි! ඊළඟට යමු 🎉'),
-                                            style: const TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.bold),
-                                          )
-                                        : const SizedBox.shrink(),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.amber[500],
-                                  foregroundColor: const Color(0xFFE65100),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 14),
-                                  elevation: 6,
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(20)),
-                                ),
-                              ),
-                            ),
-                          )
+                        ? const SizedBox.shrink()
                         : FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Row(

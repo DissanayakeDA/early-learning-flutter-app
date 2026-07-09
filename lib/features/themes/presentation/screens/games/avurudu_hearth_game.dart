@@ -789,43 +789,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
                   child: _isCompleted
-                      ? ScaleTransition(
-                          scale: _successAnim,
-                          child: SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton.icon(
-                              onPressed: () => Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => AvuruduCompletionScreen(
-                                    completedActivity: widget.activity,
-                                    module: widget.module,
-                                  ),
-                                ),
-                              ),
-                              icon: const Icon(Icons.star_rounded, size: 24),
-                              label: AvuruduTeacherGuideConfig.showActivityText
-                                  ? Text(
-                                      ThemeLocalizer.translate(
-                                          'great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                                      style: const TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.bold,
-                                      ),
-                                    )
-                                  : const SizedBox.shrink(),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.amber[500],
-                                foregroundColor: const Color(0xFF5D1010),
-                                padding:
-                                    const EdgeInsets.symmetric(vertical: 14),
-                                elevation: 6,
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(20)),
-                              ),
-                            ),
-                          ),
-                        )
+                      ? const SizedBox(height: 52)
                       : const SizedBox(height: 52), // Placeholder spacer
                 ),
               ],

@@ -543,48 +543,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                     ),
                     padding: const EdgeInsets.all(12),
                     child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: Center(
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () => Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
-                                    ),
-                                  ),
-                                  icon:
-                                      const Icon(Icons.star_rounded, size: 22),
-                                  label:
-                                      AvuruduTeacherGuideConfig.showActivityText
-                                          ? Text(
-                                              ThemeLocalizer.translate(
-                                                  'great_next',
-                                                  'නියමයි! ඊළඟට යමු 🎉'),
-                                              style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.bold),
-                                            )
-                                          : const SizedBox.shrink(),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.amber[500],
-                                    foregroundColor: const Color(0xFF4A148C),
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 13),
-                                    elevation: 8,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(20)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
+                        ? const SizedBox.shrink()
                         : _stage == 2
                             ? Row(
                                 mainAxisAlignment:

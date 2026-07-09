@@ -201,6 +201,10 @@ class ThemeSounds {
     'avurudu_prep_walls_painted.mp3',
     'avurudu_prep_paint_start.mp3',
     'avurudu_prep_cleaning_done.mp3',
+    'avurudu_prep_arrange_start.mp3',
+    'avurudu_prep_left_chair_placed.mp3',
+    'avurudu_prep_chairs_placed.mp3',
+    'avurudu_prep_vase_placed.mp3',
     'avurudu_koha_completed.mp3',
     'avurudu_koha_flowers_found.mp3',
     'avurudu_koha_one_left.mp3',
@@ -232,10 +236,20 @@ class ThemeSounds {
       await _player.stop();
       await TtsHelper.stop();
 
-      if (isEnglish) {
+      final isThemeSound = path.startsWith('audio/themes/');
+      final filename = isThemeSound ? path.split('/').last : '';
+      final bool isPhysical = _tamilThemeSounds.contains(filename);
+      final bool useTts = isThemeSound && !isPhysical;
+
+      if (useTts || isEnglish) {
         final speakText = text ?? ThemeLocalizer.getSpeechTextForPath(path);
         if (speakText != null && speakText.isNotEmpty) {
-          await TtsHelper.speak(speakText, languageCode: 'en-US');
+          final String ttsLang = AppLanguageScope.code == 'ta'
+              ? 'ta-IN'
+              : AppLanguageScope.code == 'en'
+                  ? 'en-US'
+                  : 'si-LK';
+          await TtsHelper.speak(speakText, languageCode: ttsLang);
           return;
         }
       }

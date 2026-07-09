@@ -1,6 +1,7 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
@@ -153,9 +154,12 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
           _countedIndex = i;
         });
 
-        // Play click / pop sound
+        // Trigger tactile haptics click feedback
+        HapticFeedback.selectionClick();
+
+        // Play cute pop sound
         await _audioPlayer.stop();
-        await _audioPlayer.play(AppAssets.audioSource('audio/wrong.mp3')); // click sound
+        await _audioPlayer.play(AppAssets.audioSource('audio/pop.wav'));
 
         // Move guide finger to point to this sweet
         final RenderBox? box = _sweetKeys[i].currentContext?.findRenderObject() as RenderBox?;
@@ -292,6 +296,7 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
         _selectedWrongAnswer = -1;
       });
 
+      HapticFeedback.mediumImpact();
       _successCtrl.forward(from: 0);
 
       if (_currentRound < _rounds.length - 1) {
@@ -403,9 +408,9 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                 _playAudio('audio/themes/avurudu_sweets_prompt.mp3');
               }
             },
-            icon: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
-              child: const Icon(Icons.replay_rounded, key: ValueKey('replay')),
+            icon: const AnimatedSwitcher(
+              duration: Duration(milliseconds: 300),
+              child: Icon(Icons.replay_rounded, key: ValueKey('replay')),
             ),
             tooltip: ThemeLocalizer.translate('replay', 'නැවත අහන්න'),
             style: IconButton.styleFrom(
@@ -417,9 +422,9 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       ),
       body: Stack(
         children: [
-          Positioned.fill(
-            child: const CustomPaint(
-              painter: const AvuruduGardenPainter(
+          const Positioned.fill(
+            child: CustomPaint(
+              painter: AvuruduGardenPainter(
                   skyTopColor: Color(0xFFF8BBD0),
                   skyMidColor: Color(0xFFFFF59D),
                   skyBotColor: Color(0xFFFFFFFF)),
@@ -536,86 +541,105 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                                         final isCounted = _countedIndex >= idx;
                                         final isActive = _countedIndex == idx;
 
-                                        return AnimatedBuilder(
-                                          key: _sweetKeys[idx],
-                                          animation: _bounceAnim,
-                                          builder: (context, child) {
-                                            return Transform.rotate(
-                                              angle: idx * 0.2 +
-                                                  (_bounceAnim.value * 0.05),
-                                              child: Transform.scale(
-                                                scale: isActive ? 1.15 : 1.0,
+                                        return AnimatedScale(
+                                          scale: isActive ? 1.25 : isCounted ? 1.12 : 1.0,
+                                          duration: const Duration(milliseconds: 500),
+                                          curve: Curves.elasticOut,
+                                          child: AnimatedBuilder(
+                                            key: _sweetKeys[idx],
+                                            animation: _bounceAnim,
+                                            builder: (context, child) {
+                                              return Transform.rotate(
+                                                angle: idx * 0.2 +
+                                                    (_bounceAnim.value * 0.05),
                                                 child: child,
-                                              ),
-                                            );
-                                          },
-                                          child: Container(
-                                            decoration: BoxDecoration(
-                                              shape: BoxShape.circle,
-                                              border: Border.all(
-                                                color: isActive
-                                                    ? Colors.amber.shade600
-                                                    : isCounted
-                                                        ? Colors.green.shade400
-                                                        : Colors.transparent,
-                                                width: 4.0,
-                                              ),
-                                              boxShadow: isActive
-                                                  ? [
-                                                      BoxShadow(
-                                                        color: Colors.amber.shade400
-                                                            .withValues(alpha: 0.8),
-                                                        blurRadius: 15,
-                                                        spreadRadius: 4,
-                                                      )
-                                                    ]
-                                                  : isCounted
-                                                      ? [
-                                                          BoxShadow(
-                                                            color: Colors.green.shade300
-                                                                .withValues(alpha: 0.5),
-                                                            blurRadius: 10,
-                                                          )
-                                                        ]
-                                                      : [],
-                                            ),
-                                            child: Stack(
-                                              clipBehavior: Clip.none,
-                                              children: [
-                                                Image(
-                                                  image: AppAssets.image(imagePath),
-                                                  width: 75,
-                                                  height: 75,
-                                                  fit: BoxFit.contain,
+                                              );
+                                            },
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                shape: BoxShape.circle,
+                                                border: Border.all(
+                                                  color: isActive
+                                                      ? Colors.amber.shade600
+                                                      : isCounted
+                                                          ? Colors.green.shade400
+                                                          : Colors.transparent,
+                                                  width: 4.0,
                                                 ),
-                                                if (isCounted)
+                                                boxShadow: isActive
+                                                    ? [
+                                                        BoxShadow(
+                                                          color: Colors.amber.shade400
+                                                              .withValues(alpha: 0.8),
+                                                          blurRadius: 15,
+                                                          spreadRadius: 4,
+                                                        )
+                                                      ]
+                                                    : isCounted
+                                                        ? [
+                                                            BoxShadow(
+                                                              color: Colors.green.shade300
+                                                                  .withValues(alpha: 0.5),
+                                                              blurRadius: 10,
+                                                            )
+                                                          ]
+                                                        : [],
+                                              ),
+                                              child: Stack(
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  Image(
+                                                    image: AppAssets.image(imagePath),
+                                                    width: 75,
+                                                    height: 75,
+                                                    fit: BoxFit.contain,
+                                                  ),
+                                                  AnimatedPositioned(
+                                                    duration: const Duration(milliseconds: 400),
+                                                    curve: Curves.elasticOut,
+                                                    top: isCounted ? 0 : 20,
+                                                    bottom: isCounted ? 0 : 20,
+                                                    left: isCounted ? 0 : 20,
+                                                    right: isCounted ? 0 : 20,
+                                                    child: AnimatedOpacity(
+                                                      duration: const Duration(milliseconds: 250),
+                                                      opacity: isCounted ? 1.0 : 0.0,
+                                                      child: const _CuteSmilingFace(),
+                                                    ),
+                                                  ),
                                                   Positioned(
                                                     right: -6,
                                                     top: -6,
-                                                    child: Container(
-                                                      padding: const EdgeInsets.all(6),
-                                                      decoration: BoxDecoration(
-                                                        color: isActive
-                                                            ? Colors.amber.shade700
-                                                            : Colors.green.shade600,
-                                                        shape: BoxShape.circle,
-                                                        border: Border.all(
-                                                          color: Colors.white,
-                                                          width: 1.5,
+                                                    child: AnimatedScale(
+                                                      scale: isCounted ? 1.0 : 0.0,
+                                                      duration: const Duration(milliseconds: 600),
+                                                      curve: Curves.elasticOut,
+                                                      child: Container(
+                                                        padding: const EdgeInsets.all(6),
+                                                        decoration: BoxDecoration(
+                                                          color: isActive
+                                                              ? Colors.amber.shade700
+                                                              : Colors.green.shade600,
+                                                          shape: BoxShape.circle,
+                                                          border: Border.all(
+                                                            color: Colors.white,
+                                                            width: 1.5,
+                                                          ),
                                                         ),
-                                                      ),
-                                                      child: Text(
-                                                        '${idx + 1}',
-                                                        style: const TextStyle(
-                                                          color: Colors.white,
-                                                          fontSize: 12,
-                                                          fontWeight: FontWeight.bold,
-                                                          height: 1.0,
+                                                        child: Text(
+                                                          '${idx + 1}',
+                                                          style: const TextStyle(
+                                                            color: Colors.white,
+                                                            fontSize: 12,
+                                                            fontWeight: FontWeight.bold,
+                                                            height: 1.0,
+                                                          ),
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
                                           ),
                                         );
@@ -727,45 +751,12 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
                     child: _isCompleted
                         ? ScaleTransition(
                             scale: _successAnim,
-                            child: Padding(
+                            child: const Padding(
                               padding:
-                                  const EdgeInsets.symmetric(horizontal: 32),
+                                  EdgeInsets.symmetric(horizontal: 32),
                               child: SizedBox(
                                 width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () => Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
-                                    ),
-                                  ),
-                                  icon:
-                                      const Icon(Icons.star_rounded, size: 24),
-                                  label:
-                                      AvuruduTeacherGuideConfig.showActivityText
-                                          ? Text(
-                                              ThemeLocalizer.translate(
-                                                  'great_next',
-                                                  'නියමයි! ඊළඟට යමු 🎉'),
-                                              style: const TextStyle(
-                                                  fontSize: 16,
-                                                  fontWeight: FontWeight.bold),
-                                            )
-                                          : const SizedBox.shrink(),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.amber[500],
-                                    foregroundColor: const Color(0xFF880E4F),
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 14),
-                                    elevation: 8,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(20)),
-                                  ),
-                                ),
+                                child: SizedBox.shrink(),
                               ),
                             ),
                           )
@@ -831,4 +822,94 @@ class _AvuruduSweetsGameState extends State<AvuruduSweetsGame>
       ),
     );
   }
+}
+
+class _CuteSmilingFace extends StatelessWidget {
+  const _CuteSmilingFace();
+
+  @override
+  Widget build(BuildContext context) {
+    return CustomPaint(
+      painter: _CuteFacePainter(),
+    );
+  }
+}
+
+class _CuteFacePainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..style = PaintingStyle.fill;
+
+    // 1. Draw rosy cheeks (blush)
+    paint.color = Colors.pink.shade300.withValues(alpha: 0.6);
+    // Left cheek
+    canvas.drawCircle(Offset(size.width * 0.22, size.height * 0.55), 7.0, paint);
+    // Right cheek
+    canvas.drawCircle(Offset(size.width * 0.78, size.height * 0.55), 7.0, paint);
+
+    // 2. Draw cute curved happy eyes (^ ^)
+    final eyePaint = Paint()
+      ..color = const Color(0xFF4E342E) // Dark brown
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+
+    // Left eye path
+    final leftEyePath = Path()
+      ..moveTo(size.width * 0.22, size.height * 0.44)
+      ..quadraticBezierTo(
+        size.width * 0.30,
+        size.height * 0.33,
+        size.width * 0.38,
+        size.height * 0.44,
+      );
+    canvas.drawPath(leftEyePath, eyePaint);
+
+    // Right eye path
+    final rightEyePath = Path()
+      ..moveTo(size.width * 0.62, size.height * 0.44)
+      ..quadraticBezierTo(
+        size.width * 0.70,
+        size.height * 0.33,
+        size.width * 0.78,
+        size.height * 0.44,
+      );
+    canvas.drawPath(rightEyePath, eyePaint);
+
+    // 3. Draw a happy cute open mouth
+    final mouthPaint = Paint()
+      ..color = const Color(0xFFD81B60) // Rose/pink
+      ..style = PaintingStyle.fill;
+
+    final mouthPath = Path()
+      ..moveTo(size.width * 0.42, size.height * 0.58)
+      ..quadraticBezierTo(
+        size.width * 0.50,
+        size.height * 0.76,
+        size.width * 0.58,
+        size.height * 0.58,
+      )
+      ..close();
+    canvas.drawPath(mouthPath, mouthPaint);
+
+    // Dark line for the mouth border
+    final mouthBorderPaint = Paint()
+      ..color = const Color(0xFF4E342E)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+
+    final mouthBorderPath = Path()
+      ..moveTo(size.width * 0.42, size.height * 0.58)
+      ..quadraticBezierTo(
+        size.width * 0.50,
+        size.height * 0.76,
+        size.width * 0.58,
+        size.height * 0.58,
+      );
+    canvas.drawPath(mouthBorderPath, mouthBorderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
