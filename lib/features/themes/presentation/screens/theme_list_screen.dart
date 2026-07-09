@@ -104,11 +104,7 @@ class _ThemeCard extends ConsumerStatefulWidget {
 
 class _ThemeCardState extends ConsumerState<_ThemeCard>
     with TickerProviderStateMixin {
-  static const Set<String> _alwaysUnlockedThemeIds = {
-    'THEME_VESAK',
-    'THEME_CHRISTMAS',
-    'THEME_DEEPAWALI',
-  };
+  static const Set<String> _alwaysUnlockedThemeIds = {};
 
   late final AnimationController _anim = AnimationController(
     vsync: this,
