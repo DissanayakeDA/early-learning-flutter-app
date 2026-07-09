@@ -152,6 +152,9 @@ class MathDub {
   }
 
   static Future<void> playItemVoice(String id) {
+    if (_isEnglish) return _tts(_kEnglishItemNames[id] ?? id);
+    if (_isTamil) return _playFullPath('images/new/tamil/${_kTamilItemAudio[id] ?? '$id-tamil'}.mp3');
+
     String filename;
     switch (id) {
       case 'banana':
@@ -168,6 +171,26 @@ class MathDub {
     }
     return playNewVoice(filename);
   }
+
+  static const Map<String, String> _kEnglishItemNames = {
+    'apple': 'Apple',
+    'banana': 'Banana',
+    'mango': 'Mango',
+    'carrot': 'Carrot',
+    'eggplant': 'Eggplant',
+    'leafy': 'Cabbage',
+    'pumpkin': 'Pumpkin',
+  };
+
+  static const Map<String, String> _kTamilItemAudio = {
+    'apple': 'apple-tamil',
+    'banana': 'banana-tamil',
+    'mango': 'mango-tamil',
+    'carrot': 'carrot-tamil',
+    'eggplant': 'eggplant-tamil',
+    'leafy': 'cabbage-tamil',
+    'pumpkin': 'pumpkin-tamil',
+  };
 
   static Future<void> stop() async {
     try { await _player.stop(); } catch (_) {}
@@ -245,8 +268,8 @@ class MathDub {
   static Future<void> fruitVegQuiz() {
     isQuizSpeaking.value = true;
     resetIntermediate();
-    return _isEnglish ? _tts('Sort the fruits and vegetables into the right baskets!')
-      : _isTamil ? _playTamil('sort-fruit-veg.mp3')
+    return _isEnglish ? _tts('Sort the fruits into the red basket and the vegetables into the green basket!')
+      : _isTamil ? _playFullPath('images/new/tamil/fruit-veg-sort-tamil.mp3')
       : _playFullPath('images/new/new_fruitsort.mp3');
   }
 
@@ -446,6 +469,12 @@ class MathDub {
     }
   }
 
+  /// Halfway encouragement, played once a sorting activity hits exactly 3
+  /// correct drops (used by sort-by-color and sort-by-shape).
+  static Future<void> halfwayEncouragement() =>
+      _isEnglish ? _tts("Great! Halfway there, keep going!")
+      : _isTamil ? _playTamil('good-continue.mp3') : _play('play-half.wav');
+
   static Future<void> sortByColorQuiz() {
     isQuizSpeaking.value = true;
     resetIntermediate();
@@ -513,6 +542,14 @@ class MathDub {
       _isEnglish ? _tts('Very good! You found all three round shapes!')
       : _isTamil ? _playTamil('very-good.mp3') : _play('very-good-end.wav');
 
+  /// Generic "very good!" success voice — same Sinhala/Tamil clip as
+  /// [roundShapeEnd], but with a language-neutral English line for
+  /// activities where "round shapes" wouldn't make sense (e.g. the cat
+  /// position game).
+  static Future<void> genericVeryGood() =>
+      _isEnglish ? _tts('Very good!')
+      : _isTamil ? _playTamil('very-good.mp3') : _play('very-good-end.wav');
+
   static Future<void> roundShapeWrong() =>
       _isEnglish ? _tts("Let's look again. Find the round shape.")
       : _isTamil ? _playTamil('try-again.mp3') : _playSkip('dub/dub_62.wav');
@@ -531,6 +568,30 @@ class MathDub {
   static Future<void> positionUnderWrong() =>
       _isEnglish ? _tts("Let's try again. Under means below the table.")
       : _isTamil ? _playTamil('try-again.mp3') : _play('dub/dub_89.wav');
+
+  static Future<void> catOnTableQuiz() {
+    isQuizSpeaking.value = true;
+    resetIntermediate();
+    return _isEnglish ? _tts('Put the cat on the table.')
+      : _isTamil ? _playFullPath('images/new/tamil/cat-on-tamil.mp3')
+      : playNewVoice('cat_up.mp4');
+  }
+
+  static Future<void> catRightQuiz() {
+    isQuizSpeaking.value = true;
+    resetIntermediate();
+    return _isEnglish ? _tts('Put the cat to the right side of the table.')
+      : _isTamil ? _playFullPath('images/new/tamil/cat-right.mp3')
+      : playNewVoice('cat_right.mp4');
+  }
+
+  static Future<void> catLeftQuiz() {
+    isQuizSpeaking.value = true;
+    resetIntermediate();
+    return _isEnglish ? _tts('Put the cat to the left side of the table.')
+      : _isTamil ? _playFullPath('images/new/tamil/cat-left.mp3')
+      : playNewVoice('cat_left.mp4');
+  }
 
   /// Plays dub_68 (intro) then dub_69 (quiz) for the "between leaves" activity.
   static Future<void> positionBetweenIntroThenQuiz() async {

@@ -8,7 +8,7 @@ import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 import '../../../core/assets/app_assets.dart';
@@ -193,7 +193,7 @@ Widget build(BuildContext context) {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(isDisabled: voiceActive, 
+                  MathHeaderBar(isDisabled: voiceActive || _completed,
                     title: _kHeaderTitle.current,
                     accentColor: _kThemeColor,
                   ),

@@ -15,6 +15,7 @@ class AuthService {
   final http.Client _client;
 
   static const _tokenKey = 'auth.accessToken';
+  static const _userKey = 'auth.user';
 
   /// Prefs key holding the id of the child the app is currently acting for.
   /// Exposed so other features (e.g. screen-time) can read the active child
@@ -68,6 +69,25 @@ class AuthService {
     await prefs.setString(_tokenKey, token);
   }
 
+  Future<AuthUser?> _readSavedUser() async {
+    final prefs = await _getPrefs();
+    final raw = prefs.getString(_userKey);
+    if (raw == null) return null;
+    try {
+      return AuthUser.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+    } catch (_) {
+      await prefs.remove(_userKey);
+      return null;
+    }
+  }
+
+  Future<void> _saveUser(AuthUser user) async {
+    final prefs = await _getPrefs();
+    await prefs.setString(_userKey, jsonEncode(user.toJson()));
+    _cachedUser = user;
+    _cacheTime = DateTime.now();
+  }
+
   Future<String?> readActiveChildId() async {
     final prefs = await _getPrefs();
     return prefs.getString(_activeChildKey);
@@ -93,6 +113,7 @@ class AuthService {
     clearCache();
     final prefs = await _getPrefs();
     await prefs.remove(_tokenKey);
+    await prefs.remove(_userKey);
     await prefs.remove(_activeChildKey);
   }
 
@@ -104,7 +125,7 @@ class AuthService {
   static const _demoToken = 'demo-offline-token-12345';
 
   static AuthResult _demoAuthResult() {
-    return AuthResult(
+    return const AuthResult(
       message: 'Demo login successful',
       accessToken: _demoToken,
       user: AuthUser(
@@ -136,6 +157,7 @@ class AuthService {
     if (email.trim() == _demoEmail && password == _demoPassword) {
       final result = _demoAuthResult();
       await _saveToken(result.accessToken);
+      await _saveUser(result.user);
       await _cacheAccountEmail(result.user.email);
       return result;
     }
@@ -150,6 +172,7 @@ class AuthService {
     }
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _saveUser(result.user);
     await _cacheAccountEmail(result.user.email);
     await _seedActiveChild(result.user);
     return result;
@@ -202,13 +225,16 @@ class AuthService {
         'gradeLevel': gradeLevel,
         if (instituteId != null) 'instituteId': instituteId,
         // Only sent when linking an institute — proves the child is enrolled.
-        if (instituteId != null && studentId != null && studentId.trim().isNotEmpty)
+        if (instituteId != null &&
+            studentId != null &&
+            studentId.trim().isNotEmpty)
           'studentId': studentId.trim(),
       },
     };
     final json = await _post('/auth/register-parent', body);
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _saveUser(result.user);
     await _cacheAccountEmail(result.user.email);
     await _seedActiveChild(result.user);
     return result;
@@ -226,6 +252,7 @@ class AuthService {
     );
     final result = AuthResult.fromJson(json);
     await _saveToken(result.accessToken);
+    await _saveUser(result.user);
     await _cacheAccountEmail(result.user.email);
     await _seedActiveChild(result.user);
     return result;
@@ -306,12 +333,18 @@ class AuthService {
 
       if (response.statusCode == 200) {
         final json = jsonDecode(response.body) as Map<String, dynamic>;
-        _cachedUser = AuthUser.fromJson(json['user'] as Map<String, dynamic>);
-        _cacheTime = DateTime.now();
+        await _saveUser(
+            AuthUser.fromJson(json['user'] as Map<String, dynamic>));
         return _cachedUser;
       }
     } catch (_) {}
-    return null;
+
+    final saved = await _readSavedUser();
+    if (saved != null) {
+      _cachedUser = saved;
+      _cacheTime = DateTime.now();
+    }
+    return saved;
   }
 
   // ── Children (multi-child management) ────────────────────────────────────
@@ -365,7 +398,9 @@ class AuthService {
       if (age != null) 'age': age,
       'gradeLevel': gradeLevel,
       if (instituteId != null) 'instituteId': instituteId,
-      if (instituteId != null && studentId != null && studentId.trim().isNotEmpty)
+      if (instituteId != null &&
+          studentId != null &&
+          studentId.trim().isNotEmpty)
         'studentId': studentId.trim(),
     };
     final json = await _send('POST', '/children', body: body);
@@ -519,10 +554,10 @@ class AuthService {
   }
 
   Future<AuthUser> updateProfileImage(String profileImageUrl) async {
-    final json = await _send('POST', '/chat/profile-image', body: {'profileImageUrl': profileImageUrl});
-    final updated = AuthUser.fromJson(json as Map<String, dynamic>);
-    _cachedUser = updated;
-    _cacheTime = DateTime.now();
+    final json = await _send('POST', '/chat/profile-image',
+        body: {'profileImageUrl': profileImageUrl});
+    final updated = AuthUser.fromJson(json);
+    await _saveUser(updated);
     return updated;
   }
 

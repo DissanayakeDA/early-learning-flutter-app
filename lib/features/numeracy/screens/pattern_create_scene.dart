@@ -8,7 +8,7 @@ import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
 import '../../../core/assets/app_assets.dart';
@@ -265,7 +265,7 @@ class _PatternCreateSceneState extends State<PatternCreateScene>
                     MathHeaderBar(
                       title: _kHeaderTitle.current,
                       accentColor: _kThemeColor,
-                      isDisabled: voiceActive,
+                      isDisabled: voiceActive || _completed,
                     ),
                     const SizedBox(height: 8),
                     MascotGuide(text: _subtitle, imageAsset: _mascotAsset),

@@ -49,7 +49,10 @@ class _SeedDiaryIntroScreenState extends State<SeedDiaryIntroScreen> {
     final activity = widget.activity;
     await SeedDiaryAudio.speakSequence(
       siAudioPaths: activity.siIntroAudio,
-      taAudioPaths: activity.taIntroAudio,
+      taTexts: [activity.title.ta, activity.description.ta, activity.prompt.ta]
+          .whereType<String>()
+          .where((s) => s.isNotEmpty)
+          .toList(),
       enTexts: [activity.title.en, activity.description.en, activity.prompt.en]
           .whereType<String>()
           .where((s) => s.isNotEmpty)
@@ -130,72 +133,18 @@ class _IntroContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+    return Center(
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           SeedDiaryImage(
             assetPath: activity.iconAsset ??
                 'assets/images/little_explorer/plant/seed.jpg',
-            width: 150,
-            height: 150,
-            borderRadius: 32,
+            width: 280,
+            height: 280,
+            borderRadius: 48,
           ),
-          const SizedBox(height: 18),
-          Text(
-            activity.title.of(context),
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              color: Color(0xFF33433C),
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(
-            activity.description.of(context),
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: Colors.grey.shade700,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 14),
-          const SeedDiaryAdultBadge(),
-          const SizedBox(height: 18),
-          SeedDiaryCard(
-            color: color,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    activity.prompt.of(context),
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w800,
-                      color: Color(0xFF33433C),
-                      height: 1.4,
-                    ),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                SeedDiaryAudioButton(
-                  color: color,
-                  onTap: () => SeedDiaryAudio.speakSequence(
-                    siAudioPaths: activity.siIntroAudio,
-                    taAudioPaths: activity.taIntroAudio,
-                    enTexts: [activity.prompt.en]
-                        .whereType<String>()
-                        .where((s) => s.isNotEmpty)
-                        .toList(),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 26),
+          const SizedBox(height: 32),
           SeedDiaryPrimaryButton(
             color: color,
             label: _letsPlantLabel(context),

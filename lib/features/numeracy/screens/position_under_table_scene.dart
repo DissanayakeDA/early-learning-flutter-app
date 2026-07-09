@@ -8,7 +8,7 @@ import '../widgets/math_dub.dart';
 import '../widgets/mascot_guide.dart';
 import '../widgets/game_motion.dart';
 import '../widgets/next_arrow_button.dart';
-import '../widgets/tap_hint_arrow.dart';
+import '../../../core/widgets/tap_hint_arrow.dart';
 import 'position_between_leaves_scene.dart';
 import '../widgets/math_header_bar.dart';
 import '../widgets/math_theme.dart';
@@ -124,13 +124,13 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
           MathDub.positionUnderQuiz();
           break;
         case 1:
-          MathDub.playNewVoice('cat_up.mp4');
+          MathDub.catOnTableQuiz();
           break;
         case 2:
-          MathDub.playNewVoice('cat_right.mp4');
+          MathDub.catRightQuiz();
           break;
         case 3:
-          MathDub.playNewVoice('cat_left.mp4');
+          MathDub.catLeftQuiz();
           break;
       }
     });
@@ -147,13 +147,13 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
         MathDub.positionUnderQuiz();
         break;
       case 1:
-        MathDub.playNewVoice('cat_up.mp4');
+        MathDub.catOnTableQuiz();
         break;
       case 2:
-        MathDub.playNewVoice('cat_right.mp4');
+        MathDub.catRightQuiz();
         break;
       case 3:
-        MathDub.playNewVoice('cat_left.mp4');
+        MathDub.catLeftQuiz();
         break;
     }
   }
@@ -175,7 +175,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
     });
     _sparkleCtrl.forward(from: 0);
     _successCtrl.forward(from: 0);
-    MathDub.roundShapeEnd();
+    MathDub.genericVeryGood();
 
     Future.delayed(const Duration(milliseconds: 700), () {
       if (mounted) setState(() => _showSparkle = false);
@@ -290,7 +290,7 @@ class _PositionUnderTableSceneState extends State<PositionUnderTableScene>
               child: Column(
                 children: [
                   const SizedBox(height: 4),
-                  MathHeaderBar(isDisabled: voiceActive, 
+                  MathHeaderBar(isDisabled: voiceActive || _completed,
                       title: _kHeaderTitle.current, accentColor: _kThemeColor),
                   const SizedBox(height: 8),
                   MascotGuide(text: _subtitle, imageAsset: _mascotAsset),

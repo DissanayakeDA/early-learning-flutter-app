@@ -70,10 +70,17 @@ final List<ExplorerZone> littleExplorerZones = [
             _siAudio(
                 'nature_detective/natural_vs_manmade/natural_vs_manmade_options.mp3'),
           ],
+        },
+        videoNarrationScripts: {
           'ta': [
-            'assets/audio/little_explorer/n1_intro.wav',
-            'assets/audio/little_explorer/n2_teaching.wav',
-            'assets/audio/little_explorer/n3_activity.wav',
+            'வணக்கம் குட்டி ஆராய்ச்சியாளர்களே! இன்று நாம் வளரும் பொருட்களையும் வளராத பொருட்களையும் தேடிப் பார்ப்போம்.',
+            'மரம் வளரும். நாய் வளரும். வண்ணத்துப்பூச்சியும் ஒரு உயிருள்ள விலங்கு. கல் வளராது. நாற்காலி வளராது.',
+            'இப்போது சரியான பக்கத்தில் போடுவோம். வளரும் பொருட்களை பச்சை பக்கத்தில் போடுவோம். வளராத பொருட்களை கல் பக்கத்தில் போடுவோம்.',
+          ],
+          'en': [
+            'Hello little explorers! Today we will find things that grow and things that do not grow.',
+            'A tree grows. A dog grows. A butterfly is also a living animal. A stone does not grow. A chair does not grow.',
+            'Now let\'s put them on the correct side. Put things that grow on the green side. Put things that do not grow on the stone side.',
           ],
         },
         siIntroAudio: [
@@ -274,10 +281,17 @@ final List<ExplorerZone> littleExplorerZones = [
                 'nature_detective/plant_needs/plant_needs_instruction.mp3'),
             _siAudio('nature_detective/plant_needs/plant_needs_options.mp3'),
           ],
+        },
+        videoNarrationScripts: {
           'ta': [
-            'assets/audio/little_explorer/p1_intro.wav',
-            'assets/audio/little_explorer/p2_step.wav',
-            'assets/audio/little_explorer/p3_result.wav',
+            'இன்று நாம் ஒரு குட்டி விதை நடுவோம். இந்த விதை ஒரு குட்டி செடியாகுமா என்று பார்ப்போம்.',
+            'விதைக்கு மண் வேண்டும். விதைக்கு தண்ணீர் வேண்டும். விதைக்கு சூரிய ஒளியும் வேண்டும். நாம் அன்பாக கவனிப்போம்.',
+            'பாருங்கள்! ஒரு குட்டி செடி வந்துவிட்டது. நாம் தண்ணீர் கொடுத்தால் செடி வளரும்.',
+          ],
+          'en': [
+            'Today we will plant a little seed. Let\'s see if this seed becomes a little plant.',
+            'The seed needs soil. The seed needs water. The seed also needs sunlight. Let\'s care for it with love.',
+            'Look! A little plant has come. When we give water, the plant grows.',
           ],
         },
         siIntroAudio: [
@@ -467,6 +481,17 @@ final List<ExplorerZone> littleExplorerZones = [
           'si': [
             _siAudio(
                 'nature_detective/wild_or_domestic/wild_or_domestic_title.mp3'),
+          ],
+        },
+        // No dedicated per-video script for this activity — narrate with the
+        // title + prompt as a generic fallback (same text spoken as this
+        // activity's own intro narration).
+        videoNarrationScripts: {
+          'ta': [
+            'விலங்குகளைப் பார்ப்போம். அவை காட்டு விலங்குகளா? வீட்டு விலங்குகளா?',
+          ],
+          'en': [
+            'Let\'s look at the animals. Are they wild or domestic?',
           ],
         },
         siIntroAudio: [
@@ -846,10 +871,17 @@ final List<ExplorerZone> littleExplorerZones = [
             _siAudio('today_weather_prompt.mp3'),
             _siAudio('today_weather_question.mp3'),
           ],
+        },
+        videoNarrationScripts: {
           'ta': [
-            'assets/audio/little_explorer/w1_intro.wav',
-            'assets/audio/little_explorer/w2_teaching.wav',
-            'assets/audio/little_explorer/w3_question.wav',
+            'நாம் ஜன்னல் வழியாக வானத்தைப் பார்ப்போம். இன்று வானம் எப்படி?',
+            'சூரியன் தெரிந்தால் வெயில். மேகம் தெரிந்தால் மேகம். மழை பெய்தால் மழை. மரங்கள் அசைந்தால் காற்று.',
+            'நீ இன்று பார்க்கும் வானிலையைத் தேர்ந்தெடு. வெயிலா? மேகமா? மழையா? காற்றா?',
+          ],
+          'en': [
+            'Let\'s look at the sky through the window. How is the sky today?',
+            'If we see the sun, it is sunny. If we see clouds, it is cloudy. If rain is falling, it is rainy. If trees are moving, it is windy.',
+            'Choose the weather you see today. Is it sunny? Is it cloudy? Is it rainy? Is it windy?',
           ],
         },
         siIntroAudio: [
@@ -920,6 +952,14 @@ final List<ExplorerZone> littleExplorerZones = [
         voiceOverPaths: {
           'si': [
             _siAudio('rainy_day_effects_.mp3'),
+          ],
+        },
+        videoNarrationScripts: {
+          'ta': [
+            'மழை பெய்தால் சுற்றுப்புறத்தில் என்ன மாற்றங்கள்?',
+          ],
+          'en': [
+            'What changes in the environment when it rains?',
           ],
         },
         siIntroAudio: [
@@ -1200,10 +1240,17 @@ final List<ExplorerZone> littleExplorerZones = [
             _siAudio('float_or_sink_what_is_the_output.mp3'),
             _siAudio('float_or_sink_q1_ac01.mp3'),
           ],
+        },
+        videoNarrationScripts: {
           'ta': [
-            'assets/audio/little_explorer/we1_intro.wav',
-            'assets/audio/little_explorer/we2_prediction.wav',
-            'assets/audio/little_explorer/we3_test.wav',
+            'இன்று நாம் நீர் ஆராய்ச்சியாளர்கள் ஆகுவோம். இந்த பொருட்கள் மிதக்குமா? மூழ்குமா?',
+            'முதலில் யோசிப்போம். இலை தண்ணீரில் மிதக்குமா? மூழ்குமா?',
+            'இலை மிதந்தது. கல் மூழ்கியது. காகிதப் படகு மிதந்தது. வாவ்! நாம் பரிசோதித்தோம்.',
+          ],
+          'en': [
+            'Today we will be water explorers. Will these things float? Will they sink?',
+            'First, let\'s think. Will the leaf float in water? Will it sink?',
+            'The leaf floated. The stone sank. The paper boat floated. Wow! We tested it.',
           ],
         },
         siIntroAudio: [
@@ -1373,6 +1420,14 @@ final List<ExplorerZone> littleExplorerZones = [
         voiceOverPaths: {
           'si': [
             _siAudio('day_night_sort_title.mp3'),
+          ],
+        },
+        videoNarrationScripts: {
+          'ta': [
+            'சூரியன் பகலில். நிலாவும் நட்சத்திரங்களும் இரவில். சரியான இடத்தில் வைப்போம்.',
+          ],
+          'en': [
+            'Sun during the day. Moon and stars at night. Let\'s sort them right!',
           ],
         },
         siIntroAudio: [
@@ -1553,10 +1608,17 @@ final List<ExplorerZone> littleExplorerZones = [
             _siAudio('shadow_puppet_step_1.mp3'),
             _siAudio('shadow_puppet_step_3.mp3'),
           ],
+        },
+        videoNarrationScripts: {
           'ta': [
-            'assets/audio/little_explorer/sl1_intro.wav',
-            'assets/audio/little_explorer/sl2_step.wav',
-            'assets/audio/little_explorer/sl3_fun.wav',
+            'இன்று நாம் ஒளியும் நிழலும் பார்ப்போம். ஒளியின் முன் கையை வைப்போம்.',
+            'டார்ச் ஒளியை சுவரில் போடுவோம். இப்போது கையை ஒளியின் முன் கொண்டு செல்வோம். பாருங்கள்! நிழல் உருவானது.',
+            'நாம் ஒரு நிழல் பொம்மை செய்தோம். இது ஒரு குட்டி முயல் போல இருக்கிறது!',
+          ],
+          'en': [
+            'Today we will look at light and shadow. Let\'s put our hand in front of the light.',
+            'Let\'s shine the torch on the wall. Now let\'s move our hand in front of the light. Look! A shadow is made.',
+            'We made a shadow puppet. It looks like a little rabbit!',
           ],
         },
         siIntroAudio: [
@@ -1685,14 +1747,22 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/natural_or_made/car.mp4',
           'assets/videos/explorer/natural_or_made/makes_sorting.mp4',
         ],
-        voiceOverPaths: {
+        videoNarrationScripts: {
           'ta': [
-            _taAudio('162'),
-            _taAudio('167'),
-            _taAudio('168'),
-            _taAudio('171'),
-            _taAudio('170'),
-            _taAudio('164'),
+            'நாம் பார்ப்போம். இந்த பொருட்கள் இயற்கையிலிருந்து கிடைக்கும் பொருட்களா? அல்லது நாம் செய்த பொருட்களா?',
+            'மரம் இயற்கையிலிருந்து கிடைக்கும் ஒன்று.',
+            'ஆறு இயற்கையிலிருந்து கிடைக்கும் ஒன்று.',
+            'வீடு நாம் செய்த ஒன்று.',
+            'கார் நாம் செய்த ஒன்று.',
+            'இப்போது சரியான இடத்தில் போடுவோம். இயற்கையிலிருந்து கிடைக்கும் பொருட்களை பச்சை பக்கத்தில் போடுவோம். நாம் செய்த பொருட்களை நீல பக்கத்தில் போடுவோம்.',
+          ],
+          'en': [
+            'Let\'s look. Are these things from nature? Or are they things we make?',
+            'A tree is from nature.',
+            'A river is from nature.',
+            'A house is something we make.',
+            'A car is something we make.',
+            'Now let\'s put them in the correct place. Put things from nature on the green side. Put things we make on the blue side.',
           ],
         },
         siIntroAudio: [
@@ -1825,14 +1895,22 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/community_helpers/bus_driver.mp4',
           'assets/videos/explorer/community_helpers/helpers_question.mp4',
         ],
-        voiceOverPaths: {
+        videoNarrationScripts: {
           'ta': [
-            _taAudio('175'),
-            _taAudio('183'),
-            _taAudio('185'),
-            _taAudio('187'),
-            _taAudio('189'),
-            _taAudio('176'),
+            'எங்கள் ஊரில் நமக்கு உதவும் மக்கள் யார்? இன்று நாம் அவர்களை அறிந்துகொள்வோம்.',
+            'நாம் நோய்வாய்ப்பட்டால் மருத்துவர் உதவுவார்.',
+            'ஆசிரியர் நமக்கு கற்றுத் தருவார்.',
+            'விவசாயி உணவு வளர்ப்பார்.',
+            'பேருந்து ஓட்டுநர் நம்மை பயணம் செய்ய உதவுவார்.',
+            'டெடி நோய்வாய்ப்பட்டான். டெடிக்கு உதவி பெற யாரிடம் போக வேண்டும்? மருத்துவரிடம்!',
+          ],
+          'en': [
+            'Who are the people in our village who help us? Today we will learn about them.',
+            'The doctor helps us when we are sick.',
+            'The teacher teaches us.',
+            'The farmer grows food.',
+            'The bus driver helps us travel.',
+            'Teddy is sick. Who should Teddy go to for help? To the doctor!',
           ],
         },
         siIntroAudio: [
@@ -2009,11 +2087,16 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/mosquito_detective/mosquito_teach.mp4',
           'assets/videos/explorer/mosquito_detective/mosquito_misson.mp4',
         ],
-        voiceOverPaths: {
+        videoNarrationScripts: {
           'ta': [
-            _taAudio('193'),
-            _taAudio('194'),
-            _taAudio('195'),
+            'இன்று நாம் சுற்றுச்சூழல் வீரர்கள் ஆகுவோம். கொசுக்கள் வளரும் இடங்களைத் தேடுவோம்.',
+            'நின்று இருக்கும் தண்ணீரில் கொசுக்கள் வளரலாம். ஒரு பெரியவருடன் சேர்ந்து அந்த தண்ணீரை அகற்றுவோம்.',
+            'தேங்காய் ஓட்டில் தண்ணீர் இருக்கிறதா? மலர் தொட்டியில் தண்ணீர் நின்றிருக்கிறதா? தேடி சுத்தம் செய்வோம்.',
+          ],
+          'en': [
+            'Today we will be eco heroes. Let\'s find places where mosquitoes can grow.',
+            'Mosquitoes can grow in water that stays still. With an adult, let\'s remove that water.',
+            'Is there water in the coconut shell? Is water staying in the flower pot? Let\'s find it and clean it.',
           ],
         },
         siIntroAudio: [
@@ -2170,9 +2253,12 @@ final List<ExplorerZone> littleExplorerZones = [
         evidenceTypes: ['eco_action', 'parent_confirmation', 'observation'],
         requiresAdult: true,
         videoPaths: ['assets/videos/cleaning_scene.mp4'],
-        voiceOverPaths: {
+        videoNarrationScripts: {
           'ta': [
-            _taAudio('207'),
+            'நல்ல சுத்தப் பழக்கங்கள் என்ன? கெட்ட பழக்கங்கள் என்ன?',
+          ],
+          'en': [
+            'What are good hygiene habits? What are bad habits?',
           ],
         },
         siIntroAudio: [
@@ -2349,12 +2435,18 @@ final List<ExplorerZone> littleExplorerZones = [
           'assets/videos/explorer/build_bridge/bridge_blocks.mp4',
           'assets/videos/explorer/build_bridge/bridge_sticks.mp4',
         ],
-        voiceOverPaths: {
+        videoNarrationScripts: {
           'ta': [
-            _taAudio('223'),
-            _taAudio('231'),
-            _taAudio('235'),
-            _taAudio('236'),
+            'அய்யோ! டெடி ஆற்றைக் கடக்க முடியவில்லை. நாம் டெடிக்கு ஒரு பாலம் கட்டலாமா?',
+            'நமக்கு பிளாக்குகள் வேண்டும். ஐஸ்கிரீம் குச்சிகள் வேண்டும். ஒரு குட்டி பொம்மை வேண்டும்.',
+            'முதலில் பாலத்தின் இரு பக்கங்களையும் செய்வோம். இரண்டு பிளாக்குகளை நன்றாக வைப்போம்.',
+            'இப்போது ஐஸ்கிரீம் குச்சிகளை மேலே வைப்போம். மெதுவாக வைப்போம். நன்றாக வைப்போம். சமமாக வைப்போம்.',
+          ],
+          'en': [
+            'Oh no! Teddy cannot cross the river. Shall we build a bridge for Teddy?',
+            'We need blocks. We need ice-cream sticks. We need a small toy.',
+            'First, let\'s make the two sides of the bridge. Let\'s place two blocks nicely.',
+            'Now let\'s put the ice-cream sticks on top. Put them slowly. Put them nicely. Put them evenly.',
           ],
         },
         siIntroAudio: [

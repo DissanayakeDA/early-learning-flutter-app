@@ -24,6 +24,7 @@ class ExplorerActivity {
     required this.data,
     this.videoPaths = const [],
     this.voiceOverPaths = const {},
+    this.videoNarrationScripts = const {},
     this.siIntroAudio = const [],
     this.taIntroAudio = const [],
     this.iconAsset,
@@ -51,6 +52,14 @@ class ExplorerActivity {
   final List<String> videoPaths;
 
   final Map<String, List<String>> voiceOverPaths;
+
+  /// Text-to-speech narration for each entry in [videoPaths], keyed by
+  /// language code ('ta' or 'en'). The baked-in video audio is Sinhala-only,
+  /// so when the app language is Tamil or English the video is muted and
+  /// this text is read aloud with [TamilTts]/[EnglishTts] instead of the
+  /// (Sinhala) recorded track. Falls back to [voiceOverPaths] when a
+  /// language/index isn't covered here.
+  final Map<String, List<String>> videoNarrationScripts;
 
   final List<String> siIntroAudio;
   final List<String> taIntroAudio;
