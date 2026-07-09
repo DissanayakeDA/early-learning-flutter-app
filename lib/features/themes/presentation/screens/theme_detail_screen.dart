@@ -1,4 +1,3 @@
-import 'dart:ui' show ImageFilter;
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../../core/localization/language_controller.dart';
@@ -7,9 +6,9 @@ import '../../models/theme_activity.dart';
 import 'theme_story_screen.dart';
 import 'theme_game_screen.dart';
 import 'games/avurudu_game_resolver.dart';
-import 'fairy_guide.dart';
 import '../widgets/theme_header_bar.dart';
 import '../../../../core/assets/app_assets.dart';
+import '../widgets/reusable_theme_widgets.dart';
 
 class ThemeDetailScreen extends ConsumerStatefulWidget {
   final ThemeModule module;
@@ -85,11 +84,6 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
   @override
   Widget build(BuildContext context) {
     final colors = _getThemeColors();
-    int completedCount =
-        widget.module.activities.where((a) => a.isCompleted).length;
-    double progress = widget.module.activities.isEmpty
-        ? 0
-        : completedCount / widget.module.activities.length;
     final firstIncompleteIndex =
         widget.module.activities.indexWhere((a) => !a.isCompleted);
 
@@ -124,7 +118,7 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
           ),
           // Dark overlay for readability
           Positioned.fill(
-            child: Container(color: Colors.black.withOpacity(0.15)),
+            child: Container(color: Colors.black.withValues(alpha: 0.15)),
           ),
 
           // Center the map constraints on wide screens (responsiveness)
@@ -171,34 +165,53 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                       decoration: BoxDecoration(
                                         gradient: RadialGradient(
                                           colors: [
-                                            colors.progressCardBg
-                                                .withOpacity(0.98),
-                                            colors.progressCardBg
-                                                .withOpacity(0.90),
+                                            Colors.white,
+                                            colors.progressCardBg.withValues(alpha: 0.85),
                                           ],
                                         ),
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: colors.progressCardBorder,
-                                          width: 3.5,
+                                          width: 4.5,
                                         ),
                                         boxShadow: [
+                                          // Tactile shadow
                                           BoxShadow(
-                                            color: colors.progressVal
-                                                .withOpacity(0.45),
-                                            blurRadius: 12,
-                                            spreadRadius: 2,
-                                            offset: const Offset(0, 4),
+                                            color: themeDeepen(colors.progressCardBorder),
+                                            blurRadius: 0,
+                                            offset: const Offset(0, 5),
                                           ),
-                                          const BoxShadow(
-                                            color: Colors.black26,
-                                            blurRadius: 6,
-                                            offset: Offset(0, 3),
+                                          // Ambient shadow
+                                          BoxShadow(
+                                            color: colors.progressVal.withValues(alpha: 0.35),
+                                            blurRadius: 14,
+                                            spreadRadius: 2,
+                                            offset: const Offset(0, 9),
                                           ),
                                         ],
                                       ),
                                       child: Stack(
                                         children: [
+                                          // Glossy top glass shine on circular node
+                                          Positioned(
+                                            top: 4,
+                                            left: 14,
+                                            right: 14,
+                                            height: 36,
+                                            child: Container(
+                                              decoration: BoxDecoration(
+                                                borderRadius: const BorderRadius.vertical(top: Radius.elliptical(50, 20)),
+                                                gradient: LinearGradient(
+                                                  begin: Alignment.topCenter,
+                                                  end: Alignment.bottomCenter,
+                                                  colors: [
+                                                    Colors.white.withValues(alpha: 0.65),
+                                                    Colors.white.withValues(alpha: 0.0),
+                                                  ],
+                                                ),
+                                              ),
+                                            ),
+                                          ),
                                           Positioned.fill(
                                             child: ClipOval(
                                               child: Stack(
@@ -209,52 +222,34 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                                       shape: BoxShape.circle,
                                                       gradient: RadialGradient(
                                                         colors: [
-                                                          colors
-                                                              .progressCardBorder
-                                                              .withOpacity(
-                                                                  0.15),
+                                                          colors.progressCardBorder.withValues(alpha: 0.15),
                                                           Colors.transparent,
                                                         ],
                                                       ),
                                                     ),
                                                   ),
-                                                  _getImagePathForActivity(
-                                                              activity.id)
-                                                          .isNotEmpty
+                                                  _getImagePathForActivity(activity.id).isNotEmpty
                                                       ? Image(
-                                                          image:
-                                                              AppAssets.image(
-                                                            _getImagePathForActivity(
-                                                                activity.id),
-                                                          ),
+                                                          image: AppAssets.image(_getImagePathForActivity(activity.id)),
                                                           fit: BoxFit.contain,
                                                           width: 140,
                                                           height: 140,
-                                                          errorBuilder: (context,
-                                                                  error,
-                                                                  stackTrace) =>
-                                                              Center(
+                                                          errorBuilder: (context, error, stackTrace) => Center(
                                                             child: Text(
-                                                              _getEmojiForActivity(
-                                                                  activity.id),
-                                                              style:
-                                                                  const TextStyle(
+                                                              _getEmojiForActivity(activity.id),
+                                                              style: const TextStyle(
                                                                 fontSize: 60,
-                                                                fontFamily:
-                                                                    'Roboto',
+                                                                fontFamily: 'Roboto',
                                                               ),
                                                             ),
                                                           ),
                                                         )
                                                       : Center(
                                                           child: Text(
-                                                            _getEmojiForActivity(
-                                                                activity.id),
-                                                            style:
-                                                                const TextStyle(
+                                                            _getEmojiForActivity(activity.id),
+                                                            style: const TextStyle(
                                                               fontSize: 60,
-                                                              fontFamily:
-                                                                  'Roboto',
+                                                              fontFamily: 'Roboto',
                                                             ),
                                                           ),
                                                         ),
@@ -323,36 +318,12 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                        horizontal: 10, vertical: 5),
-                                    decoration: BoxDecoration(
-                                      color: colors.progressCardBg
-                                          .withOpacity(0.95),
-                                      borderRadius: BorderRadius.circular(12),
-                                      border: Border.all(
-                                        color: colors.progressCardBorder
-                                            .withOpacity(0.5),
-                                        width: 1.5,
-                                      ),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                          color: Colors.black12,
-                                          blurRadius: 4,
-                                          offset: Offset(0, 2),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Text(
-                                      activity.title,
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        fontWeight: FontWeight.bold,
-                                        color: colors.progressText,
-                                      ),
-                                      textAlign: TextAlign.center,
-                                    ),
+                                  const SizedBox(height: 10),
+                                  ThemeHeaderPill(
+                                    text: activity.title,
+                                    accentColor: colors.progressCardBorder,
+                                    fontSize: 12,
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                                   ),
                                 ],
                               ),
@@ -660,7 +631,7 @@ class PathPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Colors.white.withOpacity(0.85)
+      ..color = Colors.white.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 6.5
       ..strokeCap = StrokeCap.round;
@@ -809,7 +780,7 @@ class _PulsingNodeWrapperState extends State<PulsingNodeWrapper>
       builder: (context, child) {
         final scale = widget.isPulsing ? _glowScale.value : 1.0;
         final shadowOpacity = widget.isPulsing
-            ? widget.glowColor.withOpacity(0.35 * (1.15 - scale) / 0.15)
+            ? widget.glowColor.withValues(alpha: 0.35 * (1.15 - scale) / 0.15)
             : Colors.transparent;
         final blur = widget.isPulsing ? 18 * scale : 0.0;
         final spread = widget.isPulsing ? 8 * (scale - 1.0) * 10 : 0.0;
@@ -849,6 +820,7 @@ class _LanguageCard extends StatefulWidget {
   final Color titleColor;
   final List<Color> gradientColors;
   final Color borderColor;
+  // compact is used internally; kept as field with default so no constructor param needed
   final bool compact;
 
   const _LanguageCard({
@@ -858,6 +830,7 @@ class _LanguageCard extends StatefulWidget {
     required this.titleColor,
     required this.gradientColors,
     required this.borderColor,
+    // ignore: unused_element_parameter
     this.compact = false,
   });
 
@@ -949,11 +922,3 @@ class _LanguageCardState extends State<_LanguageCard>
   }
 }
 
-extension _ColorDarken on Color {
-  Color darken([double amount = 0.2]) {
-    assert(amount >= 0 && amount <= 1);
-    final hsv = HSVColor.fromColor(this);
-    final darkenedValue = (hsv.value - amount).clamp(0.0, 1.0);
-    return hsv.withValue(darkenedValue).toColor();
-  }
-}

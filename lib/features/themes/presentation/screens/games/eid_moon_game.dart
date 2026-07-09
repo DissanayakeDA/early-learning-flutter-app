@@ -2,6 +2,7 @@ import 'dart:math';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -9,6 +10,12 @@ import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import '../../../../../core/assets/app_assets.dart';
+
+// Eid Color Palette
+const _kGold   = Color(0xFFFFB703); // Crescent Gold
+const _kGreen  = Color(0xFF2F9E44); // Mosque Green
+const _kPurple = Color(0xFF4361EE); // Night Purple
+const _kCream  = Color(0xFFFFFBF0); // Cream fill
 
 class EidMoonGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -30,6 +37,7 @@ class _EidMoonGameState extends State<EidMoonGame>
   bool _showError = false;
   String _errorMsg = '';
   String _wrongDistractorId = '';
+  bool _moonPressed = false;
 
   late AnimationController _glowCtrl;
   late AnimationController _shakeCtrl;
@@ -58,6 +66,10 @@ class _EidMoonGameState extends State<EidMoonGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
@@ -109,6 +121,12 @@ class _EidMoonGameState extends State<EidMoonGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _glowCtrl.dispose();
     _shakeCtrl.dispose();
     _brainBounce.dispose();
@@ -230,44 +248,53 @@ class _EidMoonGameState extends State<EidMoonGame>
             );
           }),
 
-          // The Crescent Moon Target
+          // The Crescent Moon Target – 3D card style with AnimatedScale
           Positioned(
             left: size.width * _moonPos['x'] - 50,
             top: size.height * _moonPos['y'] - 50,
             child: GestureDetector(
-              onTap: _onMoonTap,
-              child: AnimatedBuilder(
-                animation: _glowAnim,
-                builder: (context, _) {
-                  return Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Glow backing
-                      Container(
-                        width: 90 * _glowAnim.value,
-                        height: 90 * _glowAnim.value,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.amberAccent
-                                  .withOpacity(_foundMoon ? 0.7 : 0.35),
-                              blurRadius: _foundMoon ? 45 : 25,
-                              spreadRadius: _foundMoon ? 15 : 5,
-                            )
-                          ],
+              onTapDown: (_) => setState(() => _moonPressed = true),
+              onTapUp: (_) {
+                setState(() => _moonPressed = false);
+                _onMoonTap();
+              },
+              onTapCancel: () => setState(() => _moonPressed = false),
+              child: AnimatedScale(
+                scale: _moonPressed ? 0.93 : 1.0,
+                duration: const Duration(milliseconds: 120),
+                child: AnimatedBuilder(
+                  animation: _glowAnim,
+                  builder: (context, _) {
+                    return Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Glow backing
+                        Container(
+                          width: 90 * _glowAnim.value,
+                          height: 90 * _glowAnim.value,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.amberAccent
+                                    .withValues(alpha: _foundMoon ? 0.7 : 0.35),
+                                blurRadius: _foundMoon ? 45 : 25,
+                                spreadRadius: _foundMoon ? 15 : 5,
+                              )
+                            ],
+                          ),
                         ),
-                      ),
-                      SizedBox(
-                        width: _foundMoon ? 110 : 90,
-                        height: _foundMoon ? 110 : 90,
-                        child: CustomPaint(
-                          painter: CuteMoonPainter(isFound: _foundMoon),
+                        SizedBox(
+                          width: _foundMoon ? 110 : 90,
+                          height: _foundMoon ? 110 : 90,
+                          child: CustomPaint(
+                            painter: CuteMoonPainter(isFound: _foundMoon),
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -297,10 +324,10 @@ class _EidMoonGameState extends State<EidMoonGame>
                             horizontal: 14, vertical: 6),
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.12),
+                            color: Colors.white.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(
-                                color: Colors.white.withOpacity(0.3),
+                                color: Colors.white.withValues(alpha: 0.3),
                                 width: 1.5),
                           ),
                           padding: const EdgeInsets.symmetric(
@@ -394,39 +421,24 @@ class _EidMoonGameState extends State<EidMoonGame>
                                 scale: _successAnim,
                                 child: SizedBox(
                                   width: double.infinity,
-                                  height: 56,
-                                  child: ElevatedButton.icon(
+                                  child: _Next3DButton(
                                     onPressed: () {
                                       Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
+                                        if (mounted) {
+                                          Navigator.pushReplacement(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) =>
+                                                  AvuruduCompletionScreen(
+                                                completedActivity:
+                                                    widget.activity,
+                                                module: widget.module,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      });
                                     },
-                                    icon: const Icon(Icons.star_rounded,
-                                        size: 24),
-                                    label: const Text(
-                                      'නියමයි! ඊළඟට යමු 🎉',
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.amber.shade500,
-                                      foregroundColor: const Color(0xFF1E3C72),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      elevation: 6,
-                                    ),
                                   ),
                                 ),
                               ),
@@ -436,13 +448,24 @@ class _EidMoonGameState extends State<EidMoonGame>
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.08),
-                              borderRadius: BorderRadius.circular(16),
+                              color: _kPurple.withValues(alpha: 0.18),
+                              borderRadius: BorderRadius.circular(28),
+                              border: Border.all(
+                                color: _kGold,
+                                width: 5,
+                              ),
+                              boxShadow: const [
+                                BoxShadow(
+                                  color: Colors.black26,
+                                  blurRadius: 0,
+                                  offset: Offset(0, 5),
+                                ),
+                              ],
                             ),
                             child: const Text(
                               '🔍 අහස පිරික්සා අඩ හඳ සොයමු!',
                               style: TextStyle(
-                                  color: Colors.white70,
+                                  color: Colors.white,
                                   fontSize: 13,
                                   fontWeight: FontWeight.bold),
                             ),
@@ -453,6 +476,66 @@ class _EidMoonGameState extends State<EidMoonGame>
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Reusable 3D next-step button with Eid palette and press animation.
+class _Next3DButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const _Next3DButton({required this.onPressed});
+
+  @override
+  State<_Next3DButton> createState() => _Next3DButtonState();
+}
+
+class _Next3DButtonState extends State<_Next3DButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onPressed();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          height: 56,
+          decoration: BoxDecoration(
+            color: _kGold,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: _kGreen, width: 4),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 0,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.star_rounded, size: 24, color: Color(0xFF1E3C72)),
+              SizedBox(width: 8),
+              Text(
+                'නියමයි! ඊළඟට යමු 🎉',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E3C72),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -575,48 +658,13 @@ class RamadanWelcomePainter extends CustomPainter {
     canvas.save();
     canvas.translate(center.dx, center.dy);
 
-    final path = Path();
-    for (int i = 0; i < 5; i++) {
-      final double r = (i % 1 == 0) ? size : size * 0.4;
-      final double angle = (i * 4 * 3.14159) / 5 - (3.14159 / 2);
-      final double x = r *
-          1.5 *
-          0.3 *
-          ((i % 2 == 0) ? 2.5 : 1) *
-          1.2 *
-          3.14159 /
-          3.14159; // Using standard star algo
-
-      // Better standard star draw
-    }
-
-    // Real standard star algo
+    // Standard star algorithm
     final starPath = Path();
     for (int i = 0; i < 10; i++) {
       final double r = (i.isEven) ? size : size * 0.45;
-      final double angle = i * 3.14159 / 5 - 3.14159 / 2;
-      final x = r *
-          1.05 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          cos(angle);
-      final y = r *
-          1.05 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          3.14159 /
-          3.14159 *
-          1 *
-          0.95 *
-          sin(angle);
+      final double angle = i * pi / 5 - pi / 2;
+      final x = r * cos(angle);
+      final y = r * sin(angle);
       if (i == 0) {
         starPath.moveTo(x, y);
       } else {
@@ -630,7 +678,7 @@ class RamadanWelcomePainter extends CustomPainter {
 
     // Kawaii face
     final facePaint = Paint()
-      ..color = const Color(0xFF8B4513) // Dark brown for soft face
+      ..color = const Color(0xFF8B4513)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.5
       ..strokeCap = StrokeCap.round;

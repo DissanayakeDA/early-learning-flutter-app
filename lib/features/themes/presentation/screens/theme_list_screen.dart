@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 
 import '../../data/themes_data.dart';
@@ -10,6 +11,7 @@ import '../../../missions/screens/mission_screen.dart';
 import '../widgets/theme_header_bar.dart';
 import '../../../../core/localization/tr.dart';
 import '../../../../core/assets/app_assets.dart';
+import '../widgets/reusable_theme_widgets.dart';
 
 class ThemeListScreen extends StatelessWidget {
   const ThemeListScreen({super.key});
@@ -102,6 +104,12 @@ class _ThemeCard extends ConsumerStatefulWidget {
 
 class _ThemeCardState extends ConsumerState<_ThemeCard>
     with TickerProviderStateMixin {
+  static const Set<String> _alwaysUnlockedThemeIds = {
+    'THEME_VESAK',
+    'THEME_CHRISTMAS',
+    'THEME_DEEPAWALI',
+  };
+
   late final AnimationController _anim = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 150),
@@ -110,25 +118,9 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
     value: 1.0,
   );
 
-  late final AnimationController _pulseAnim = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1200),
-  )..repeat(reverse: true);
-
-  late final AnimationController _rotateCtrl = AnimationController(
-    vsync: this,
-    duration: const Duration(seconds: 6),
-  )..repeat();
-
-  late final Animation<double> _pulseScale = Tween<double>(begin: 0.96, end: 1.08).animate(
-    CurvedAnimation(parent: _pulseAnim, curve: Curves.easeInOut),
-  );
-
   @override
   void dispose() {
     _anim.dispose();
-    _pulseAnim.dispose();
-    _rotateCtrl.dispose();
     super.dispose();
   }
 
@@ -139,8 +131,8 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
   void _openTheme() {
     final index = themesData.indexOf(widget.module);
     final isLocked = index > 0 &&
+        !_alwaysUnlockedThemeIds.contains(widget.module.id) &&
         widget.module.id != 'eid' &&
-        widget.module.id != 'THEME_VESAK' &&
         themesData[index - 1].progress < 1.0;
 
     if (isLocked) {
@@ -212,8 +204,8 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
 
     final index = themesData.indexOf(widget.module);
     final isLocked = index > 0 &&
-        widget.module.id != 'eid' &&
-        widget.module.id != 'THEME_VESAK' &&
+      !_alwaysUnlockedThemeIds.contains(widget.module.id) &&
+      widget.module.id != 'eid' &&
         themesData[index - 1].progress < 1.0;
 
     // Premium colorful borders matching the Math/Numeracy card system
@@ -225,7 +217,7 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
       'THEME_DEEPAWALI': const Color(0xFFFFB703), // Sunny Gold
     };
     final activeColor = themeColors[widget.module.id] ?? const Color(0xFFE85D04);
-    final borderColor = isLocked ? const Color(0xFFC3C7DB) : activeColor;
+
 
     return GestureDetector(
       onTapDown: _onTapDown,
@@ -234,248 +226,212 @@ class _ThemeCardState extends ConsumerState<_ThemeCard>
       onTap: _openTheme,
       child: ScaleTransition(
         scale: _anim,
-        child: Container(
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(38),
-            boxShadow: [
-              // Thick solid 3D raised border shadow
-              BoxShadow(
-                color: borderColor.withValues(alpha: isLocked ? 0.35 : 0.55),
-                blurRadius: 0,
-                offset: const Offset(0, 5),
-              ),
-              const BoxShadow(
-                color: Color(0x22000000),
-                blurRadius: 10,
-                offset: Offset(0, 7),
-              ),
-            ],
-            border: Border.all(
-              color: borderColor,
-              width: 5.0,
-            ),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Cover Image (Top half)
-              Expanded(
-                flex: 11,
-                child: ClipRRect(
-                  borderRadius:
-                      const BorderRadius.vertical(top: Radius.circular(32)),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      ColorFiltered(
-                        colorFilter: isLocked
-                            ? const ColorFilter.mode(Colors.grey, BlendMode.saturation)
-                            : const ColorFilter.mode(Colors.transparent, BlendMode.multiply),
-                        child: Opacity(
-                          opacity: isLocked ? 0.70 : 1.0,
-                          child: Image(
-                            image: AppAssets.image(widget.module.icon),
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) {
-                              return Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.topLeft,
-                                    end: Alignment.bottomRight,
-                                    colors: isLocked
-                                        ? [Colors.grey.shade400, Colors.grey.shade600]
-                                        : [const Color(0xFFFFBA08), const Color(0xFFDC2F02)],
-                                  ),
-                                ),
-                                child: const Center(
-                                  child: Icon(Icons.festival_rounded,
-                                      size: 48, color: Colors.white),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(38),
+          child: BackdropFilter(
+            filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+            child: Stack(
+              children: [
+                // Card container with glass fill + dual shadow + border
+                Container(
+                  decoration: BoxDecoration(
+                    color: isLocked
+                        ? Colors.white.withValues(alpha: 0.18)
+                        : Colors.white.withValues(alpha: 0.26),
+                    borderRadius: BorderRadius.circular(38),
+                    boxShadow: [
+                      // Accent slab shadow (3D raise)
+                      BoxShadow(
+                        color: isLocked
+                            ? const Color(0xFFC3C7DB)
+                            : themeDeepen(activeColor),
+                        blurRadius: 0,
+                        offset: const Offset(0, 5),
                       ),
-                      // Play / Lock Button overlay
-                      Center(
-                        child: isLocked
-                            ? ScaleTransition(
-                                scale: _pulseScale,
-                                child: Stack(
-                                  clipBehavior: Clip.none,
-                                  alignment: Alignment.center,
-                                  children: [
-                                    // Rotating Sparkles & Stars
-                                    RotationTransition(
-                                      turns: _rotateCtrl,
-                                      child: const SizedBox(
-                                        width: 100,
-                                        height: 100,
-                                        child: Stack(
-                                          children: [
-                                            Positioned(
-                                              top: 0,
-                                              right: 8,
-                                              child: Text('✨', style: TextStyle(fontSize: 22)),
-                                            ),
-                                            Positioned(
-                                              bottom: 0,
-                                              left: 4,
-                                              child: Text('⭐', style: TextStyle(fontSize: 18, color: Colors.amber)),
-                                            ),
-                                            Positioned(
-                                              top: 36,
-                                              left: -6,
-                                              child: Text('✨', style: TextStyle(fontSize: 16)),
-                                            ),
-                                            Positioned(
-                                              bottom: 24,
-                                              right: -6,
-                                              child: Text('⭐', style: TextStyle(fontSize: 15, color: Colors.amber)),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ),
-                                    // Cute Gold Padlock Container
-                                    Container(
-                                      width: 66,
-                                      height: 66,
-                                      decoration: BoxDecoration(
-                                        gradient: const LinearGradient(
-                                          begin: Alignment.topCenter,
-                                          end: Alignment.bottomCenter,
-                                          colors: [
-                                            Color(0xFFFFF9C4), // Soft cream-yellow
-                                            Color(0xFFFFD54F), // Gold yellow
-                                          ],
-                                        ),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: Colors.white,
-                                          width: 3.5,
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: const Color(0xFFFF8F00).withValues(alpha: 0.3),
-                                            blurRadius: 8,
-                                            offset: const Offset(0, 4),
+                      // Ambient glow
+                      BoxShadow(
+                        color: (isLocked
+                                ? const Color(0xFFC3C7DB)
+                                : activeColor)
+                            .withValues(alpha: isLocked ? 0.20 : 0.35),
+                        blurRadius: 14,
+                        offset: const Offset(0, 9),
+                      ),
+                    ],
+                    border: Border.all(
+                      color: isLocked
+                          ? const Color(0xFFC3C7DB)
+                          : activeColor,
+                      width: 5.0,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Cover Image (Top half)
+                      Expanded(
+                        flex: 11,
+                        child: ClipRRect(
+                          borderRadius: const BorderRadius.vertical(
+                              top: Radius.circular(32)),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              // Theme image — greyscale + dim when locked
+                              ColorFiltered(
+                                colorFilter: isLocked
+                                    ? const ColorFilter.mode(
+                                        Colors.grey, BlendMode.saturation)
+                                    : const ColorFilter.mode(
+                                        Colors.transparent,
+                                        BlendMode.multiply),
+                                child: Opacity(
+                                  opacity: isLocked ? 0.55 : 1.0,
+                                  child: Image(
+                                    image: AppAssets.image(widget.module.icon),
+                                    fit: BoxFit.cover,
+                                    errorBuilder:
+                                        (context, error, stackTrace) {
+                                      return Container(
+                                        decoration: BoxDecoration(
+                                          gradient: LinearGradient(
+                                            begin: Alignment.topLeft,
+                                            end: Alignment.bottomRight,
+                                            colors: isLocked
+                                                ? [
+                                                    Colors.grey.shade300,
+                                                    Colors.grey.shade500
+                                                  ]
+                                                : [
+                                                    const Color(0xFFFFBA08),
+                                                    const Color(0xFFDC2F02)
+                                                  ],
                                           ),
-                                        ],
-                                      ),
-                                      child: const Icon(
-                                        Icons.lock_rounded,
-                                        color: Color(0xFFFF8F00),
-                                        size: 28,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : ScaleTransition(
-                                scale: _pulseScale,
-                                child: Container(
-                                  padding: const EdgeInsets.all(12),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.95),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: const Color(0xFFDC2F02).withValues(alpha: 0.4),
-                                        blurRadius: 16,
-                                        spreadRadius: 4,
-                                      ),
-                                    ],
-                                  ),
-                                  child: const Icon(
-                                    Icons.play_arrow_rounded,
-                                    color: Color(0xFFDC2F02),
-                                    size: 32,
+                                        ),
+                                        child: Center(
+                                          child: Icon(
+                                            Icons.festival_rounded,
+                                            size: 48,
+                                            color: Colors.white.withValues(
+                                                alpha: isLocked ? 0.5 : 1.0),
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
                                 ),
                               ),
+                              // Lock badge — top-right corner
+                              if (isLocked)
+                                Positioned(
+                                  top: 10,
+                                  right: 10,
+                                  child: Container(
+                                    width: 38,
+                                    height: 38,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFFFFD54F),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                          color: Colors.white, width: 2.5),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Colors.black26,
+                                          blurRadius: 4,
+                                          offset: Offset(0, 2),
+                                        )
+                                      ],
+                                    ),
+                                    child: const Icon(
+                                      Icons.lock_rounded,
+                                      color: Color(0xFFFF8F00),
+                                      size: 20,
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      // Title pill label (bottom)
+                      Expanded(
+                        flex: 9,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: isLocked
+                                  ? [
+                                      Colors.white.withValues(alpha: 0.80),
+                                      Colors.white.withValues(alpha: 0.60),
+                                    ]
+                                  : [
+                                      Colors.white.withValues(alpha: 0.88),
+                                      Colors.white.withValues(alpha: 0.70),
+                                    ],
+                            ),
+                            borderRadius: const BorderRadius.vertical(
+                                bottom: Radius.circular(32)),
+                          ),
+                          child: Center(
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 10, vertical: 6),
+                              child: isLocked
+                                  ? Text(
+                                      title,
+                                      textAlign: TextAlign.center,
+                                      style: const TextStyle(
+                                        color: Color(0xFF8A8F9E),
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w900,
+                                        height: 1.15,
+                                      ),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    )
+                                  : ThemeHeaderPill(
+                                      text: title,
+                                      accentColor: activeColor,
+                                      fontSize: 13,
+                                      padding: const EdgeInsets.symmetric(
+                                          horizontal: 12, vertical: 5),
+                                    ),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
-              ),
-              // Text Content (Bottom half)
-              Expanded(
-                flex: 9,
-                child: Container(
-                  decoration: const BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [
-                        Colors.white,
-                        Color(0xFFFFFBF7),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.vertical(
-                        bottom: Radius.circular(32)),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 12.0, vertical: 8.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          title,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: isLocked ? const Color(0xFF8A8F9E) : const Color(0xFF370617),
-                            fontSize: 15,
-                            fontWeight: FontWeight.w900,
-                            height: 1.15,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+                // Glossy top highlight strip over whole card
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: 0,
+                  height: 18,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius:
+                          const BorderRadius.vertical(top: Radius.circular(38)),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.50),
+                          Colors.white.withValues(alpha: 0.0),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
-}
-
-// ─── SparklesPainter ───────────────────────────────────────────────────────────
-
-class SparklesPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = const Color(0xFFFFBA08).withValues(alpha: 0.18)
-      ..style = PaintingStyle.fill;
-
-    void drawStar(double cx, double cy, double radius) {
-      final path = Path();
-      path.moveTo(cx, cy - radius);
-      path.quadraticBezierTo(cx, cy, cx + radius, cy);
-      path.quadraticBezierTo(cx, cy, cx, cy + radius);
-      path.quadraticBezierTo(cx, cy, cx - radius, cy);
-      path.quadraticBezierTo(cx, cy, cx, cy - radius);
-      path.close();
-      canvas.drawPath(path, paint);
-    }
-
-    drawStar(size.width * 0.15, size.height * 0.2, 12);
-    drawStar(size.width * 0.85, size.height * 0.15, 16);
-    drawStar(size.width * 0.75, size.height * 0.45, 10);
-    drawStar(size.width * 0.25, size.height * 0.75, 14);
-    drawStar(size.width * 0.08, size.height * 0.55, 8);
-    drawStar(size.width * 0.90, size.height * 0.82, 12);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 

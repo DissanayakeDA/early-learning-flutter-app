@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -42,11 +45,16 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
         start: const Alignment(0.0, 0.72),
         end: const Alignment(0.0, -0.05),
         targets: const [
@@ -71,6 +79,12 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -118,7 +132,7 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -132,52 +146,60 @@ _speechText,
                 flex: 4,
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: DragTarget<String>(
-                    key: _targetKey,
-                    onWillAcceptWithDetails: (details) => !isCompleted,
-                    onAcceptWithDetails: (details) {
-                      final RenderBox? targetBox = _targetKey.currentContext?.findRenderObject() as RenderBox?;
-                      if (targetBox != null) {
-                        final localPos = targetBox.globalToLocal(details.offset);
-                        // Center the emoji (roughly subtracting 25px)
-                        _onAcceptDecoration(details.data, Offset(localPos.dx - 25, localPos.dy - 25));
-                      }
-                    },
-                    builder: (context, candidateData, rejectedData) {
-                      return Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          // Base Diya Emoji (huge)
-                          Container(
-                            decoration: BoxDecoration(
-                              color: candidateData.isNotEmpty
-                                  ? Colors.white24
-                                  : Colors.transparent,
-                              shape: BoxShape.circle,
+                  child: _ThreeDContainer(
+                    backgroundColor: Colors.white.withValues(alpha: 0.05),
+                    borderColor: const Color(0xFFFFB703),
+                    shadowColor: const Color(0xFFE85D04),
+                    borderRadius: 24,
+                    borderWidth: 5.0,
+                    shadowOffset: 5.0,
+                    child: DragTarget<String>(
+                      key: _targetKey,
+                      onWillAcceptWithDetails: (details) => !isCompleted,
+                      onAcceptWithDetails: (details) {
+                        final RenderBox? targetBox = _targetKey.currentContext?.findRenderObject() as RenderBox?;
+                        if (targetBox != null) {
+                          final localPos = targetBox.globalToLocal(details.offset);
+                          // Center the emoji (roughly subtracting 25px)
+                          _onAcceptDecoration(details.data, Offset(localPos.dx - 25, localPos.dy - 25));
+                        }
+                      },
+                      builder: (context, candidateData, rejectedData) {
+                        return Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            // Base Diya Emoji (huge)
+                            Container(
+                              decoration: BoxDecoration(
+                                color: candidateData.isNotEmpty
+                                    ? Colors.white24
+                                    : Colors.transparent,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Text('🪔',
+                                  style: TextStyle(fontSize: 250, fontFamily: 'Roboto')),
                             ),
-                            child: const Text('🪔',
-                                style: TextStyle(fontSize: 250, fontFamily: 'Roboto')),
-                          ),
 
-                          // Placed Decorations
-                          ..._placedItems.map((item) {
-                            return Positioned(
-                              left: item.position.dx,
-                              top: item.position.dy,
-                              child: Text(item.emoji,
-                                  style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
-                            );
-                          }),
+                            // Placed Decorations
+                            ..._placedItems.map((item) {
+                              return Positioned(
+                                left: item.position.dx,
+                                top: item.position.dy,
+                                child: Text(item.emoji,
+                                    style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
+                              );
+                            }),
 
-                          // Success Overlay
-                          if (isCompleted)
-                            AutoNavigateOverlay(
-                              activity: widget.activity,
-                              module: widget.module,
-                            ),
-                        ],
-                      );
-                    },
+                            // Success Overlay
+                            if (isCompleted)
+                              AutoNavigateOverlay(
+                                activity: widget.activity,
+                                module: widget.module,
+                              ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ),
               ),
@@ -185,24 +207,14 @@ _speechText,
               // --- Draggable Decorations Area ---
               Expanded(
                 flex: 2,
-                child: Container(
-                  width: double.infinity,
+                child: _ThreeDContainer(
+                  backgroundColor: Colors.white,
+                  borderColor: const Color(0xFFFFB703),
+                  shadowColor: const Color(0xFF7209B7),
+                  borderRadius: 28,
+                  borderWidth: 5.0,
+                  shadowOffset: 5.0,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
-                      width: 3.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
-                        blurRadius: 12,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
                   child: Center(
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
@@ -231,14 +243,14 @@ _speechText,
                                   color: Colors.white,
                                   shape: BoxShape.circle,
                                   border: Border.all(
-                                    color: const Color(0xFFFFB703).withValues(alpha: 0.4),
-                                    width: 1.5,
+                                    color: const Color(0xFFFFB703),
+                                    width: 4.0,
                                   ),
                                   boxShadow: const [
                                     BoxShadow(
-                                        color: Colors.black12,
-                                        blurRadius: 6,
-                                        offset: Offset(0, 3))
+                                        color: Color(0xFFE85D04),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 0)
                                   ],
                                 ),
                                 child: Center(
@@ -257,6 +269,56 @@ _speechText,
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
       ),
     );
   }

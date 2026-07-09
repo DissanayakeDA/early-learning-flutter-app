@@ -2,13 +2,19 @@ import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../../../../core/utils/theme_sounds.dart';
-import '../../../../../core/assets/app_assets.dart';
+
+// Eid Color Palette
+const _kGold   = Color(0xFFFFB703); // Crescent Gold
+const _kGreen  = Color(0xFF2F9E44); // Mosque Green
+const _kPurple = Color(0xFF4361EE); // Night Purple
+const _kCream  = Color(0xFFFFFBF0); // Cream fill
 
 class EidMosqueGame extends StatefulWidget {
   final ThemeActivity activity;
@@ -41,13 +47,11 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 
   late AnimationController _glowCtrl;
   late AnimationController _lanternCtrl;
-  late AnimationController _brainBounce;
   late AnimationController _successCtrl;
   late AnimationController _shakeCtrl;
 
   late Animation<double> _glowAnim;
   late Animation<double> _lanternSwing;
-  late Animation<double> _brainAnim;
   late Animation<double> _successAnim;
   late Animation<double> _shakeAnim;
 
@@ -57,6 +61,10 @@ class _EidMosqueGameState extends State<EidMosqueGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       _showNextGuide();
@@ -109,6 +117,12 @@ class _EidMosqueGameState extends State<EidMosqueGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _glowCtrl.dispose();
     _lanternCtrl.dispose();
     _pulseCtrl.dispose();
@@ -184,18 +198,6 @@ class _EidMosqueGameState extends State<EidMosqueGame>
         }
       });
     }
-  }
-
-  String get _speechText {
-    if (_isCompleted) {
-      return '🎉 වාව්! නියමයි! පල්ලිය ලස්සනට සැරසුවා! දැන් පල්ලිය ලස්සනට ආලෝකමත් වෙලා තියෙනවා!';
-    }
-    if (_showError) return _errorMsg;
-
-    final remaining = 4 - _placedItems.length;
-    if (remaining == 4)
-      return '🕌 අපි පල්ලිය ලස්සනට සරසමු! තරු සහ සඳ පල්ලිය උඩට ඇදලා දාන්න!';
-    return '✨ නියමයි! තව සැරසිලි $remaining ක් තියෙනවා!';
   }
 
   Widget _buildLanternsRow() {
@@ -299,10 +301,19 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                     padding: const EdgeInsets.all(16.0),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(24),
-                        border:
-                            Border.all(color: Colors.white.withOpacity(0.15)),
+                        color: _kPurple.withValues(alpha: 0.12),
+                        borderRadius: BorderRadius.circular(28),
+                        border: Border.all(
+                          color: _kGold,
+                          width: 5,
+                        ),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black38,
+                            blurRadius: 0,
+                            offset: Offset(0, 5),
+                          ),
+                        ],
                       ),
                       child: Stack(
                         children: [
@@ -350,10 +361,19 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                   child: Container(
                     height: size.height * 0.16,
                     decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.12),
-                      borderRadius: BorderRadius.circular(20),
+                      color: _kCream,
+                      borderRadius: BorderRadius.circular(28),
                       border: Border.all(
-                          color: Colors.white.withOpacity(0.2), width: 1.5),
+                        color: _kGold,
+                        width: 5,
+                      ),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black38,
+                          blurRadius: 0,
+                          offset: Offset(0, 5),
+                        ),
+                      ],
                     ),
                     alignment: Alignment.center,
                     padding:
@@ -367,38 +387,22 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                                 scale: _successAnim,
                                 child: SizedBox(
                                   width: double.infinity,
-                                  height: 52,
-                                  child: ElevatedButton.icon(
+                                  child: _Next3DButton(
                                     onPressed: () {
                                       Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
+                                        if (mounted) {
+                                          Navigator.pushReplacement(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (_) => AvuruduCompletionScreen(
+                                                completedActivity: widget.activity,
+                                                module: widget.module,
+                                              ),
+                                            ),
+                                          );
+                                        }
+                                      });
                                     },
-                                    icon: const Icon(Icons.star_rounded, size: 24),
-                                    label: const Text(
-                                      'නියමයි! ඊළඟට යමු 🎉',
-                                      style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.bold),
-                                    ),
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.amber.shade500,
-                                      foregroundColor: const Color(0xFF1E3C72),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                      ),
-                                      elevation: 6,
-                                    ),
                                   ),
                                 ),
                               ),
@@ -414,25 +418,8 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                                 return const SizedBox(width: 60);
                               }
 
-                              final Widget itemCard = Container(
-                                width: 60,
-                                height: 60,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                      color: Colors.amber.shade400, width: 2),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.amber.withOpacity(0.4),
-                                      blurRadius: 8,
-                                      offset: const Offset(0, 4),
-                                    )
-                                  ],
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(item['emoji'] as String,
-                                    style: const TextStyle(fontSize: 32)),
+                              final Widget itemCard = _DraggableItemCard(
+                                emoji: item['emoji'] as String,
                               );
 
                               return Draggable<String>(
@@ -498,18 +485,18 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                               ? Colors.red.shade400
                               : isHovering
                                   ? Colors.amberAccent
-                                  : Colors.white.withOpacity(0.6),
+                                  : Colors.white.withValues(alpha: 0.6),
                       width: isWrong ? 4.0 : 2.5,
                       style: BorderStyle.solid,
                     ),
                     shape: BoxShape.circle,
                     color: isWrong
-                        ? Colors.red.withOpacity(0.3)
+                        ? Colors.red.withValues(alpha: 0.3)
                         : isHovering
-                            ? Colors.amber.withOpacity(0.3)
-                            : isMatched 
-                               ? Colors.transparent 
-                               : Colors.white.withOpacity(0.15),
+                            ? Colors.amber.withValues(alpha: 0.3)
+                            : isMatched
+                               ? Colors.transparent
+                               : Colors.white.withValues(alpha: 0.15),
                   ),
                   alignment: Alignment.center,
                   child: isMatched
@@ -522,7 +509,7 @@ class _EidMosqueGameState extends State<EidMosqueGame>
                           expectedEmoji,
                           style: TextStyle(
                             fontSize: width * 0.5,
-                            color: Colors.white.withOpacity(0.5),
+                            color: Colors.white.withValues(alpha: 0.5),
                           ),
                         ),
                 ),
@@ -530,6 +517,94 @@ class _EidMosqueGameState extends State<EidMosqueGame>
             },
           );
         },
+      ),
+    );
+  }
+}
+
+/// 3D draggable item card for mosque game
+class _DraggableItemCard extends StatelessWidget {
+  final String emoji;
+  const _DraggableItemCard({required this.emoji});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 64,
+      height: 64,
+      decoration: BoxDecoration(
+        color: _kCream,
+        shape: BoxShape.circle,
+        border: Border.all(color: _kGold, width: 4),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black38,
+            blurRadius: 0,
+            offset: Offset(0, 4),
+          )
+        ],
+      ),
+      alignment: Alignment.center,
+      child: Text(emoji, style: const TextStyle(fontSize: 32)),
+    );
+  }
+}
+
+/// Reusable 3D next-step button with Eid palette and press animation.
+class _Next3DButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const _Next3DButton({required this.onPressed});
+
+  @override
+  State<_Next3DButton> createState() => _Next3DButtonState();
+}
+
+class _Next3DButtonState extends State<_Next3DButton> {
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) {
+        setState(() => _pressed = false);
+        widget.onPressed();
+      },
+      onTapCancel: () => setState(() => _pressed = false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.93 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        child: Container(
+          height: 56,
+          decoration: BoxDecoration(
+            color: _kGold,
+            borderRadius: BorderRadius.circular(28),
+            border: Border.all(color: _kGreen, width: 4),
+            boxShadow: const [
+              BoxShadow(
+                color: Colors.black38,
+                blurRadius: 0,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          alignment: Alignment.center,
+          child: const Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.star_rounded, size: 24, color: Color(0xFF1E3C72)),
+              SizedBox(width: 8),
+              Text(
+                'නියමයි! ඊළඟට යමු 🎉',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF1E3C72),
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -579,7 +654,7 @@ class MosqueDecoratePainter extends CustomPainter {
         ..quadraticBezierTo(x + width / 2, y - width * 1.5, x + width, y)
         ..close();
       canvas.drawPath(minaretDome, domePaint);
-      
+
       // Spire tip
       canvas.drawLine(
         Offset(x + width / 2, y - width * 1.3),
@@ -604,7 +679,7 @@ class MosqueDecoratePainter extends CustomPainter {
     // Main Central Dome (Cute rounded onion dome)
     final domeCenter = Offset(w * 0.435, h * 0.55);
     final domeWidth = w * 0.38;
-    
+
     final domePath = Path()
       ..moveTo(domeCenter.dx - domeWidth / 2, domeCenter.dy)
       ..quadraticBezierTo(domeCenter.dx - domeWidth / 2, domeCenter.dy - h * 0.2, domeCenter.dx, domeCenter.dy - h * 0.25)
@@ -616,9 +691,9 @@ class MosqueDecoratePainter extends CustomPainter {
     canvas.translate(0, 4);
     canvas.drawPath(domePath, shadowPaint);
     canvas.restore();
-    
+
     canvas.drawPath(domePath, domePaint);
-    
+
     // Golden Dome Base banding
     canvas.drawRect(Rect.fromLTWH(domeCenter.dx - domeWidth / 2, domeCenter.dy - h * 0.03, domeWidth, h * 0.03), goldPaint);
 
@@ -634,7 +709,7 @@ class MosqueDecoratePainter extends CustomPainter {
       ..color = isLit ? const Color(0xFFFFE066) : const Color(0xFFB0C4DE)
       ..style = PaintingStyle.fill;
     final windowShadow = Paint()
-      ..color = isLit ? const Color(0xFFFFD166).withOpacity(0.6 * glowScale) : Colors.transparent
+      ..color = isLit ? const Color(0xFFFFD166).withValues(alpha: 0.6 * glowScale) : Colors.transparent
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
 
     void drawCuteWindow(double x, double y, double width, double height) {
@@ -644,7 +719,7 @@ class MosqueDecoratePainter extends CustomPainter {
         ..quadraticBezierTo(x + width / 2, y - height * 0.2, x + width, y + height * 0.4)
         ..lineTo(x + width, y + height)
         ..close();
-        
+
       if (isLit) canvas.drawPath(windowPath, windowShadow);
       canvas.drawPath(windowPath, windowPaint);
     }
@@ -657,7 +732,7 @@ class MosqueDecoratePainter extends CustomPainter {
     // Floating sky stars if isLit
     if (isLit) {
       final starsPaint = Paint()
-        ..color = Colors.white.withOpacity(0.8 * glowScale)
+        ..color = Colors.white.withValues(alpha: 0.8 * glowScale)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
       canvas.drawCircle(Offset(w * 0.15, h * 0.15), 4, starsPaint);
       canvas.drawCircle(Offset(w * 0.82, h * 0.12), 3, starsPaint);

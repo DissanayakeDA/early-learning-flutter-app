@@ -169,19 +169,24 @@ class _VesakShadowGameState extends State<VesakShadowGame>
                                   child: Text(item,
                                       style: const TextStyle(fontSize: 70)),
                                 ),
-                                child: Container(
-                                  width: 80,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 8,
-                                          offset: Offset(0, 4))
-                                    ],
-                                  ),
+                                  child: Container(
+                                    width: 80,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: const Color(0xFF2EC4B6),
+                                        width: 4,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0xFF1B8278),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 0,
+                                        ),
+                                      ],
+                                    ),
                                   child: Center(
                                     child: Text(item,
                                         style: const TextStyle(fontSize: 50)),
@@ -215,19 +220,25 @@ class _VesakShadowGameState extends State<VesakShadowGame>
                                           ? Colors.white
                                           : Colors.black.withValues(alpha: 0.4),
                                       borderRadius: BorderRadius.circular(16),
-                                      border: candidateData.isNotEmpty
-                                          ? Border.all(
-                                              color: const Color(0xFFFFB703),
-                                              width: 4)
-                                          : null,
-                                      boxShadow: isMatched
-                                          ? [
-                                              const BoxShadow(
-                                                  color: Colors.yellow,
-                                                  blurRadius: 10,
-                                                  spreadRadius: 2)
-                                            ]
-                                          : null,
+                                      border: Border.all(
+                                        color: isMatched
+                                            ? const Color(0xFFFFB703)
+                                            : (candidateData.isNotEmpty
+                                                ? const Color(0xFF2EC4B6)
+                                                : Colors.white24),
+                                        width: 5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: isMatched
+                                              ? const Color(0xFFD49702)
+                                              : (candidateData.isNotEmpty
+                                                  ? const Color(0xFF1B8278)
+                                                  : Colors.black38),
+                                          offset: const Offset(0, 5),
+                                          blurRadius: 0,
+                                        ),
+                                      ],
                                     ),
                                     child: Center(
                                       child: isMatched

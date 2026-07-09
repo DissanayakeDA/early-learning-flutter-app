@@ -1,3 +1,5 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
@@ -173,10 +175,21 @@ class _VesakFindingGameState extends State<VesakFindingGame>
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703),
+                      width: 5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFD49702),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -294,33 +307,39 @@ class _VesakFindingGameState extends State<VesakFindingGame>
                         scale: _successAnim,
                         child: SizedBox(
                           width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () {
+                          child: _Vesak3DButton(
+                            onTap: () {
                               Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
+                                if (mounted) {
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => AvuruduCompletionScreen(
+                                        completedActivity: widget.activity,
+                                        module: widget.module,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              });
                             },
-                            icon: const Icon(Icons.star_rounded, size: 24),
-                            label: const Text('ඊළඟට',
-                                style: TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFFD166),
-                              foregroundColor: const Color(0xFF1E1B4B),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20)),
-                              elevation: 8,
+                            backgroundColor: const Color(0xFFFFB703),
+                            borderColor: const Color(0xFF2EC4B6),
+                            shadowColor: const Color(0xFF1B8278),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.star_rounded, size: 24, color: Color(0xFF1E1B4B)),
+                                  SizedBox(width: 8),
+                                  Text('ඊළඟට',
+                                      style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF1E1B4B))),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -350,3 +369,33 @@ class _VesakFindingGameState extends State<VesakFindingGame>
     );
   }
 }
+
+class _Vesak3DButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+
+  const _Vesak3DButton({
+    required this.child,
+    required this.onTap,
+    this.backgroundColor = const Color(0xFFFFB703),
+    this.borderColor = const Color(0xFF2EC4B6),
+    this.shadowColor = const Color(0xFF1B8278),
+    this.borderRadius = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlossyThemeOptionCard(
+      accentColor: borderColor,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: child,
+    );
+  }
+}
+
+

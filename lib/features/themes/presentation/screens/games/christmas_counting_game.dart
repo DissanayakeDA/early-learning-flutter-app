@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
@@ -27,22 +30,28 @@ class ChristmasCountingGame extends StatefulWidget {
 class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     with TickerProviderStateMixin {
   final int targetCount = 6;
-  Set<int> _countedGifts = {};
+  final Set<int> _countedGifts = {};
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
   // To store random positions for gifts
-  List<Offset> _giftPositions = [];
+  final List<Offset> _giftPositions = [];
   bool _positionsInitialized = false;
 
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
+        guideType: TeacherGuideType.pointer,
         start: const Alignment(-0.45, -0.12),
         end: const Alignment(0.45, 0.32),
         targets: const [
@@ -66,6 +75,12 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -117,7 +132,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
       body: ChristmasBackground(
         child: SafeArea(
@@ -129,28 +144,30 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Row(
-                      children: List.generate(targetCount, (index) {
-                        bool filled = index < _countedGifts.length;
-                        return Icon(
-                          filled ? Icons.star_rounded : Icons.star_outline_rounded,
-                          color: filled ? const Color(0xFFFFD166) : Colors.white38,
-                          size: 34,
-                        );
-                      }),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.35),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: Colors.white24, width: 1.5),
+                    Display3DContainer(
+                      borderAccent: const Color(0xFF2F9E44), // Forest Green
+                      backgroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Row(
+                        children: List.generate(targetCount, (index) {
+                          bool filled = index < _countedGifts.length;
+                          return Icon(
+                            filled ? Icons.star_rounded : Icons.star_outline_rounded,
+                            color: filled ? const Color(0xFFFFD166) : Colors.grey.shade300,
+                            size: 34,
+                          );
+                        }),
                       ),
+                    ),
+                    Display3DContainer(
+                      borderAccent: const Color(0xFFE53935), // Berry Red
+                      backgroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
                       child: Text(
                         '🎁 ${_countedGifts.length} / $targetCount',
                         style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 18,
+                          color: Color(0xFFE53935), // Berry Red
+                          fontSize: 20,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -163,7 +180,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
               if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
                 onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_counting_prompt.mp3'),
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -189,53 +206,27 @@ _speechText,
                           return Positioned(
                             left: pos.dx * (size.width - 100),
                             top: pos.dy * (size.height * 0.5),
-                            child: GestureDetector(
+                            child: Pressable3DCard(
                               onTap: () => _tapGift(index),
-                              child: AnimatedScale(
-                                scale: isCounted ? 1.25 : 1.0,
-                                duration: const Duration(milliseconds: 400),
-                                curve: Curves.elasticOut,
+                              borderAccent: isCounted ? const Color(0xFF2F9E44) : const Color(0xFFE53935), // Green when counted, Red when not
+                              borderRadius: 40, // Round circle shape
+                              width: 80,
+                              height: 80,
+                              backgroundColor: isCounted ? const Color(0xFFE8F5E9) : Colors.white,
+                              scale: isCounted ? 1.25 : 1.0,
+                              child: Center(
                                 child: Stack(
                                   alignment: Alignment.center,
                                   clipBehavior: Clip.none,
                                   children: [
-                                    // Premium frosted glass ornament card around gift
-                                    AnimatedContainer(
-                                      duration: const Duration(milliseconds: 300),
-                                      width: 80,
-                                      height: 80,
-                                      decoration: BoxDecoration(
-                                        color: isCounted
-                                            ? Colors.white.withValues(alpha: 0.12)
-                                            : Colors.white.withValues(alpha: 0.2),
-                                        shape: BoxShape.circle,
-                                        border: Border.all(
-                                          color: isCounted
-                                              ? const Color(0xFFFFD166).withValues(alpha: 0.4)
-                                              : Colors.white.withValues(alpha: 0.4),
-                                          width: 3.5,
-                                        ),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: isCounted
-                                                ? Colors.transparent
-                                                : const Color(0xFFFFD166).withValues(alpha: 0.2),
-                                            blurRadius: 12,
-                                            spreadRadius: 1,
-                                          )
-                                        ],
-                                      ),
-                                      child: Center(
-                                        child: Opacity(
-                                          opacity: isCounted ? 0.4 : 1.0,
-                                          child: const Text('🎁', style: TextStyle(fontSize: 46)),
-                                        ),
-                                      ),
+                                    Opacity(
+                                      opacity: isCounted ? 0.4 : 1.0,
+                                      child: const Text('🎁', style: TextStyle(fontSize: 46)),
                                     ),
                                     if (isCounted)
                                       Positioned(
-                                        top: -6,
-                                        right: -6,
+                                        top: -12,
+                                        right: -12,
                                         child: Container(
                                           padding: const EdgeInsets.all(7),
                                           decoration: BoxDecoration(
@@ -265,9 +256,12 @@ _speechText,
 
                         // Success Overlay
                         if (isCompleted)
-                          AutoNavigateOverlay(
-                            activity: widget.activity,
-                            module: widget.module,
+                          ScaleTransition(
+                            scale: _successAnim,
+                            child: AutoNavigateOverlay(
+                              activity: widget.activity,
+                              module: widget.module,
+                            ),
                           ),
                       ],
                     ),
@@ -281,3 +275,77 @@ _speechText,
     );
   }
 }
+
+class Display3DContainer extends StatelessWidget {
+  final Widget child;
+  final Color borderAccent;
+  final double? width;
+  final double? height;
+  final double borderRadius;
+  final Color backgroundColor;
+  final EdgeInsetsGeometry? padding;
+
+  const Display3DContainer({
+    super.key,
+    required this.child,
+    required this.borderAccent,
+    this.width,
+    this.height,
+    this.borderRadius = 28,
+    this.backgroundColor = Colors.white,
+    this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeCard(
+        accentColor: borderAccent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        child: child,
+      ),
+    );
+  }
+}
+
+class Pressable3DCard extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color borderAccent;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final Color backgroundColor;
+  final double scale;
+
+  const Pressable3DCard({
+    super.key,
+    required this.child,
+    required this.onTap,
+    required this.borderAccent,
+    this.width = 80,
+    this.height = 80,
+    this.borderRadius = 20,
+    this.backgroundColor = Colors.white,
+    this.scale = 1.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeOptionCard(
+        accentColor: borderAccent,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+

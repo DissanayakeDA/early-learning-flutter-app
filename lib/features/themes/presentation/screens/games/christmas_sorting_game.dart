@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
@@ -35,8 +38,8 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
     '🎁': 'Bottom',
   };
 
-  List<String> _itemsToPlace = ['⭐', '🔔', '🍬', '🎁'];
-  Map<String, String?> _placedItems = {
+  final List<String> _itemsToPlace = ['⭐', '🔔', '🍬', '🎁'];
+  final Map<String, String?> _placedItems = {
     'Top': null,
     'Left': null,
     'Right': null,
@@ -46,12 +49,18 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
     _itemsToPlace.shuffle();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
         start: const Alignment(0.0, 0.70),
         end: const Alignment(0.0, -0.18),
         targets: const [
@@ -75,6 +84,12 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -113,6 +128,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
         final placed = _placedItems[targetName];
+        final accentColor = isHovering ? const Color(0xFF2EC4B6) : const Color(0xFF4361EE); // Snowy Teal vs Snowy Blue
 
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -120,29 +136,29 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
           height: 80,
           decoration: BoxDecoration(
             color: isHovering
-                ? Colors.white.withValues(alpha: 0.4)
-                : Colors.white.withValues(alpha: 0.12),
+                ? Colors.white.withOpacity(0.3)
+                : Colors.white.withOpacity(0.15),
             shape: BoxShape.circle,
             border: Border.all(
-              color: isHovering ? const Color(0xFFFFD166) : Colors.white54,
-              width: isHovering ? 4 : 2.5,
+              color: accentColor,
+              width: isHovering ? 5.0 : 3.0,
             ),
-            boxShadow: isHovering
-                ? [
-                    BoxShadow(
-                      color: const Color(0xFFFFD166).withValues(alpha: 0.5),
-                      blurRadius: 12,
-                      spreadRadius: 2,
-                    )
-                  ]
-                : [],
+            boxShadow: [
+              BoxShadow(
+                color: accentColor.withOpacity(0.3),
+                offset: const Offset(0, 3),
+                blurRadius: 0,
+              )
+            ],
           ),
           child: Center(
             child: placed != null
                 ? Text(placed, style: const TextStyle(fontSize: 44))
-                : Icon(Icons.add_circle_outline_rounded,
-                    color: isHovering ? const Color(0xFFFFD166) : Colors.white38,
-                    size: 30),
+                : Icon(
+                    Icons.add_circle_outline_rounded,
+                    color: accentColor,
+                    size: 32,
+                  ),
           ),
         );
       },
@@ -157,7 +173,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
       body: ChristmasBackground(
         child: SafeArea(
@@ -167,7 +183,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
               if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
                 onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_sorting_prompt.mp3'),
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -217,68 +233,47 @@ _speechText,
                 child: Container(
                   width: double.infinity,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
-                          activity: widget.activity, module: widget.module)
-                      : Center(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: _itemsToPlace.map((item) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 12.0),
-                                  child: Draggable<String>(
-                                    data: item,
-                                    feedback: Material(
-                                      color: Colors.transparent,
-                                      child: Text(item,
-                                          style: const TextStyle(fontSize: 75)),
-                                    ),
-                                    childWhenDragging: Opacity(
-                                      opacity: 0.3,
-                                      child: Text(item,
-                                          style: const TextStyle(fontSize: 55)),
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: const Color(0xFFFFD166).withValues(alpha: 0.6),
-                                          width: 2,
-                                        ),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 6,
-                                              offset: Offset(0, 3))
-                                        ],
+                          activity: widget.activity,
+                          module: widget.module,
+                        )
+                      : Display3DContainer(
+                          borderAccent: const Color(0xFF2F9E44), // Forest Green
+                          backgroundColor: Colors.white.withOpacity(0.9),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Center(
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: _itemsToPlace.map((item) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 12.0),
+                                    child: Draggable<String>(
+                                      data: item,
+                                      feedback: Material(
+                                        color: Colors.transparent,
+                                        child: Text(item, style: const TextStyle(fontSize: 75)),
                                       ),
-                                      child: Text(item,
-                                          style: const TextStyle(fontSize: 48)),
+                                      childWhenDragging: Opacity(
+                                        opacity: 0.3,
+                                        child: Text(item, style: const TextStyle(fontSize: 55)),
+                                      ),
+                                      child: Option3DCard(
+                                        borderAccent: const Color(0xFFE53935), // Berry Red
+                                        borderRadius: 20,
+                                        width: 80,
+                                        height: 80,
+                                        child: Center(
+                                          child: Text(item, style: const TextStyle(fontSize: 48)),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                );
-                              }).toList(),
+                                  );
+                                }).toList(),
+                              ),
                             ),
                           ),
                         ),
@@ -287,6 +282,74 @@ _speechText,
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class Display3DContainer extends StatelessWidget {
+  final Widget child;
+  final Color borderAccent;
+  final double? width;
+  final double? height;
+  final double borderRadius;
+  final Color backgroundColor;
+  final EdgeInsetsGeometry? padding;
+
+  const Display3DContainer({
+    super.key,
+    required this.child,
+    required this.borderAccent,
+    this.width,
+    this.height,
+    this.borderRadius = 28,
+    this.backgroundColor = Colors.white,
+    this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeCard(
+        accentColor: borderAccent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        child: child,
+      ),
+    );
+  }
+}
+
+class Option3DCard extends StatelessWidget {
+  final Widget child;
+  final Color borderAccent;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final Color backgroundColor;
+
+  const Option3DCard({
+    super.key,
+    required this.child,
+    required this.borderAccent,
+    this.width = 80,
+    this.height = 80,
+    this.borderRadius = 20,
+    this.backgroundColor = Colors.white,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeCard(
+        accentColor: borderAccent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        padding: EdgeInsets.zero,
+        child: child,
       ),
     );
   }

@@ -223,7 +223,14 @@ class _VesakSharingGameState extends State<VesakSharingGame>
                     color: const Color(0xFFFFF8F0),
                     borderRadius: BorderRadius.circular(24),
                     border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
+                        Border.all(color: const Color(0xFFFFB703), width: 5),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFD49702),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -263,11 +270,16 @@ class _VesakSharingGameState extends State<VesakSharingGame>
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: const Color(0xFF2EC4B6),
+                                          width: 4,
+                                        ),
                                         boxShadow: const [
                                           BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
+                                            color: Color(0xFF1B8278),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 0,
+                                          ),
                                         ],
                                       ),
                                       child: Text(item['emoji'],

@@ -1,3 +1,5 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
@@ -168,22 +170,41 @@ class _VesakPatternGameState extends State<VesakPatternGame>
               // --- Progress Stars ---
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(_questions.length, (index) {
-                    bool passed = index < _currentQuestionIndex;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Icon(
-                        passed
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        color:
-                            passed ? const Color(0xFFFFB703) : Colors.white54,
-                        size: 40,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFF2EC4B6),
+                      width: 5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFF1B8278),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
                       ),
-                    );
-                  }),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(_questions.length, (index) {
+                      bool passed = index < _currentQuestionIndex;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Icon(
+                          passed
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color:
+                              passed ? const Color(0xFFFFB703) : Colors.white54,
+                          size: 40,
+                        ),
+                      );
+                    }),
+                  ),
                 ),
               ),
 
@@ -208,9 +229,9 @@ class _VesakPatternGameState extends State<VesakPatternGame>
                                 color: const Color(0xFFFFB703), width: 5),
                             boxShadow: const [
                               BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 10,
-                                  offset: Offset(0, 5))
+                                  color: Color(0xFFD49702),
+                                  offset: Offset(0, 5),
+                                  blurRadius: 0)
                             ],
                           ),
                           child: Wrap(
@@ -245,18 +266,19 @@ class _VesakPatternGameState extends State<VesakPatternGame>
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: _selectedAnswer != null
-                                        ? const Color(0xFF8338EC)
+                                        ? const Color(0xFF2EC4B6)
                                         : Colors.grey.shade400,
-                                    width: 3,
+                                    width: 4,
                                   ),
-                                  boxShadow: _selectedAnswer != null
-                                      ? const [
-                                          BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
-                                        ]
-                                      : null,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: _selectedAnswer != null
+                                          ? const Color(0xFF1B8278)
+                                          : Colors.black12,
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 0,
+                                    ),
+                                  ],
                                 ),
                                 child: Center(
                                   child: _selectedAnswer != null
@@ -284,7 +306,14 @@ class _VesakPatternGameState extends State<VesakPatternGame>
                     color: const Color(0xFFFFF8F0),
                     borderRadius: BorderRadius.circular(24),
                     border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                        Border.all(color: const Color(0xFFFFB703), width: 5),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFD49702),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -298,30 +327,14 @@ class _VesakPatternGameState extends State<VesakPatternGame>
                               children: _questions[_currentQuestionIndex]
                                   .options
                                   .map((option) {
-                                return GestureDetector(
+                                return _Vesak3DButton(
                                   onTap: () => _checkAnswer(option),
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 10),
-                                    width: 90,
-                                    height: 90,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                          color: const Color(0xFFFFB703),
-                                          width: 2),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                            color: Colors.black12,
-                                            blurRadius: 4,
-                                            offset: Offset(0, 2))
-                                      ],
-                                    ),
-                                    child: Center(
-                                      child: Text(option,
-                                          style: const TextStyle(fontSize: 60)),
-                                    ),
+                                  backgroundColor: Colors.white,
+                                  borderColor: const Color(0xFF2EC4B6),
+                                  shadowColor: const Color(0xFF1B8278),
+                                  child: Center(
+                                    child: Text(option,
+                                        style: const TextStyle(fontSize: 60)),
                                   ),
                                 );
                               }).toList(),
@@ -338,3 +351,33 @@ class _VesakPatternGameState extends State<VesakPatternGame>
     );
   }
 }
+
+class _Vesak3DButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+
+  const _Vesak3DButton({
+    required this.child,
+    required this.onTap,
+    this.backgroundColor = const Color(0xFFFFB703),
+    this.borderColor = const Color(0xFF2EC4B6),
+    this.shadowColor = const Color(0xFF1B8278),
+    this.borderRadius = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlossyThemeOptionCard(
+      accentColor: borderColor,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: child,
+    );
+  }
+}
+
+

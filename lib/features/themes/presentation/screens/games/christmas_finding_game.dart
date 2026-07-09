@@ -1,12 +1,14 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
-import 'dart:math';
 import '../../widgets/auto_navigate_overlay.dart';
 import '../../widgets/christmas_decorations.dart';
 
@@ -49,10 +51,16 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
   @override
   void initState() {
     super.initState();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
+        guideType: TeacherGuideType.magnifyingGlass,
         start: const Alignment(-0.50, -0.22),
         end: const Alignment(0.55, 0.42),
         targets: const [
@@ -79,7 +87,7 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
     if (_positionsInitialized) return;
     _positionsInitialized = true;
 
-    // Hardcode some decent scattered positions so they don't overlap too much
+    // Hardcode scattered positions
     _items = [
       HiddenItem(emoji: '🎁', name: 'තෑග්ග', position: const Offset(0.2, 0.45)),
       HiddenItem(emoji: '⭐', name: 'තරුව', position: const Offset(0.78, 0.22)),
@@ -90,6 +98,12 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -129,7 +143,7 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
       body: ChristmasBackground(
         child: SafeArea(
@@ -139,7 +153,7 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
               if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
                 onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_finding_prompt.mp3'),
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -151,19 +165,10 @@ _speechText,
               // --- Progress indicator / Target items ---
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
-                child: Container(
+                child: Display3DContainer(
+                  borderAccent: const Color(0xFF2F9E44), // Forest Green
+                  backgroundColor: Colors.white.withOpacity(0.9),
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: Colors.white.withValues(alpha: 0.25), width: 1.5),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.1),
-                        blurRadius: 8,
-                      )
-                    ],
-                  ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: _items.map((item) {
@@ -173,10 +178,10 @@ _speechText,
                         child: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: item.isFound ? Colors.white.withValues(alpha: 0.2) : Colors.transparent,
+                            color: item.isFound ? const Color(0xFFE8F5E9) : Colors.transparent,
                             shape: BoxShape.circle,
                             border: Border.all(
-                              color: item.isFound ? const Color(0xFFFFD166) : Colors.transparent,
+                              color: item.isFound ? const Color(0xFF2F9E44) : Colors.transparent,
                               width: 2,
                             ),
                           ),
@@ -198,14 +203,14 @@ _speechText,
                         Positioned.fill(
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.06),
+                              color: Colors.white.withOpacity(0.06),
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: Colors.white.withValues(alpha: 0.15), width: 2),
+                              border: Border.all(color: Colors.white.withOpacity(0.15), width: 2),
                             ),
                           ),
                         ),
 
-                        // Draw decorative background elements (furniture / room items)
+                        // Draw decorative background elements
                         Positioned(
                           left: -10,
                           bottom: 20,
@@ -234,37 +239,18 @@ _speechText,
                         // Hidden Items
                         ..._items.map((item) {
                           return Positioned(
-                            left: item.position.dx * (size.width - 100), // padding
-                            top: item.position.dy * (size.height * 0.5), // safe bounds
-                            child: GestureDetector(
+                            left: item.position.dx * (size.width - 100),
+                            top: item.position.dy * (size.height * 0.5),
+                            child: Pressable3DCard(
                               onTap: () => _onItemTap(item),
-                              child: AnimatedOpacity(
-                                duration: const Duration(milliseconds: 400),
-                                opacity: item.isFound ? 1.0 : 0.65, // slightly blended when hidden
-                                child: AnimatedScale(
-                                  scale: item.isFound ? 1.3 : 1.0,
-                                  duration: const Duration(milliseconds: 500),
-                                  curve: Curves.elasticOut,
-                                  child: Container(
-                                    padding: const EdgeInsets.all(10),
-                                    decoration: item.isFound
-                                        ? BoxDecoration(
-                                            color: const Color(0xFFFFFDF9).withValues(alpha: 0.95),
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                                color: const Color(0xFFFFD166),
-                                                width: 3.5),
-                                            boxShadow: [
-                                              BoxShadow(
-                                                  color: const Color(0xFFFFD166).withValues(alpha: 0.6),
-                                                  blurRadius: 16,
-                                                  spreadRadius: 2)
-                                            ],
-                                          )
-                                        : null,
-                                    child: Text(item.emoji, style: const TextStyle(fontSize: 48)),
-                                  ),
-                                ),
+                              borderAccent: item.isFound ? const Color(0xFF2F9E44) : Colors.transparent, // green border when found
+                              borderRadius: 40,
+                              width: 80,
+                              height: 80,
+                              backgroundColor: item.isFound ? const Color(0xFFE8F5E9) : Colors.transparent,
+                              scale: item.isFound ? 1.3 : 1.0,
+                              child: Center(
+                                child: Text(item.emoji, style: const TextStyle(fontSize: 48)),
                               ),
                             ),
                           );
@@ -272,9 +258,12 @@ _speechText,
 
                         // Success Overlay
                         if (isCompleted)
-                          AutoNavigateOverlay(
-                            activity: widget.activity,
-                            module: widget.module,
+                          ScaleTransition(
+                            scale: _successAnim,
+                            child: AutoNavigateOverlay(
+                              activity: widget.activity,
+                              module: widget.module,
+                            ),
                           ),
                       ],
                     ),
@@ -288,3 +277,77 @@ _speechText,
     );
   }
 }
+
+class Display3DContainer extends StatelessWidget {
+  final Widget child;
+  final Color borderAccent;
+  final double? width;
+  final double? height;
+  final double borderRadius;
+  final Color backgroundColor;
+  final EdgeInsetsGeometry? padding;
+
+  const Display3DContainer({
+    super.key,
+    required this.child,
+    required this.borderAccent,
+    this.width,
+    this.height,
+    this.borderRadius = 28,
+    this.backgroundColor = Colors.white,
+    this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeCard(
+        accentColor: borderAccent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        child: child,
+      ),
+    );
+  }
+}
+
+class Pressable3DCard extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color borderAccent;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final Color backgroundColor;
+  final double scale;
+
+  const Pressable3DCard({
+    super.key,
+    required this.child,
+    required this.onTap,
+    required this.borderAccent,
+    this.width = 80,
+    this.height = 80,
+    this.borderRadius = 20,
+    this.backgroundColor = Colors.white,
+    this.scale = 1.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeOptionCard(
+        accentColor: borderAccent,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: Center(child: child),
+      ),
+    );
+  }
+}
+
+

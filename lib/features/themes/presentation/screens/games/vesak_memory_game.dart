@@ -1,3 +1,5 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
@@ -202,48 +204,67 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                   child: Center(
                     child: Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                      child: GridView.builder(
-                        shrinkWrap: true,
-                        physics: const NeverScrollableScrollPhysics(),
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 16,
-                          crossAxisSpacing: 16,
-                          childAspectRatio: 1.0,
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF8F0),
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(
+                            color: const Color(0xFFFFB703),
+                            width: 5,
+                          ),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Color(0xFFD49702),
+                              offset: Offset(0, 5),
+                              blurRadius: 0,
+                            ),
+                          ],
                         ),
-                        itemCount: _cards.length,
-                        itemBuilder: (context, index) {
-                          final card = _cards[index];
-                          return GestureDetector(
-                            onTap: () => _onCardTap(index),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.easeInOutBack,
-                              transform: Matrix4.identity()
-                                ..setEntry(3, 2, 0.001)
-                                ..rotateY(card.isFlipped ? pi : 0),
-                              transformAlignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: card.isMatched
-                                    ? Colors.transparent
-                                    : (card.isFlipped
-                                        ? (card.isError ? Colors.redAccent.shade100 : Colors.white)
-                                        : const Color(0xFFFFB703)),
-                                borderRadius: BorderRadius.circular(16),
-                                border: card.isMatched
-                                    ? Border.all(
-                                        color: Colors.white54, width: 2)
-                                    : Border.all(color: Colors.white, width: 3),
-                                boxShadow: card.isMatched
-                                    ? []
-                                    : const [
-                                        BoxShadow(
-                                            color: Colors.black26,
-                                            blurRadius: 4,
-                                            offset: Offset(0, 4))
-                                      ],
-                              ),
+                        child: GridView.builder(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 16,
+                            crossAxisSpacing: 16,
+                            childAspectRatio: 1.0,
+                          ),
+                          itemCount: _cards.length,
+                          itemBuilder: (context, index) {
+                            final card = _cards[index];
+                            final transform = Matrix4.identity()
+                              ..setEntry(3, 2, 0.001)
+                              ..rotateY(card.isFlipped ? pi : 0);
+
+                            Color bg;
+                            Color borderCol;
+                            Color shadowCol;
+
+                            if (card.isFlipped) {
+                              if (card.isError) {
+                                bg = const Color(0xFFFFECEF);
+                                borderCol = const Color(0xFFF72585);
+                                shadowCol = const Color(0xFFC01F62);
+                              } else {
+                                bg = Colors.white;
+                                borderCol = const Color(0xFF2EC4B6);
+                                shadowCol = const Color(0xFF1B8278);
+                              }
+                            } else {
+                              bg = const Color(0xFFFFB703);
+                              borderCol = const Color(0xFF2EC4B6);
+                              shadowCol = const Color(0xFF1B8278);
+                            }
+
+                            return _Vesak3DCard(
+                              onTap: () => _onCardTap(index),
+                              backgroundColor: bg,
+                              borderColor: borderCol,
+                              shadowColor: shadowCol,
+                              isMatched: card.isMatched,
+                              transform: transform,
                               child: Center(
                                 child: Transform(
                                   alignment: Alignment.center,
@@ -256,9 +277,9 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
                                           size: 40, color: Colors.white),
                                 ),
                               ),
-                            ),
-                          );
-                        },
+                            );
+                          },
+                        ),
                       ),
                     ),
                   ),
@@ -276,3 +297,54 @@ class _VesakMemoryGameState extends State<VesakMemoryGame>
     );
   }
 }
+
+class _Vesak3DCard extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final bool isMatched;
+  final Matrix4 transform;
+  final double borderRadius;
+
+  const _Vesak3DCard({
+    required this.child,
+    required this.onTap,
+    required this.backgroundColor,
+    required this.borderColor,
+    required this.shadowColor,
+    required this.isMatched,
+    required this.transform,
+    this.borderRadius = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    if (isMatched) {
+      return Container(
+        transform: transform,
+        transformAlignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: Border.all(color: Colors.white54, width: 2),
+        ),
+        child: child,
+      );
+    }
+
+    return Transform(
+      transform: transform,
+      alignment: Alignment.center,
+      child: GlossyThemeOptionCard(
+        accentColor: borderColor,
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(borderRadius),
+        child: child,
+      ),
+    );
+  }
+}
+
+
