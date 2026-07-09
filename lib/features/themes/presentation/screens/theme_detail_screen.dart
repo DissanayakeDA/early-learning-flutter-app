@@ -539,11 +539,30 @@ class _ThemeDetailScreenState extends ConsumerState<ThemeDetailScreen> {
       case 'christmas_memory':
         return 'assets/icons/theme/Christmas/christmas_memory.png';
 
+      // Deepawali
+      case 'deepawali_counting_diya':
+      case 'deepawali_finding_diya':
+      case 'deepawali_decorate_diya':
+      case 'deepawali_pattern':
+      case 'deepawali_shadow':
+      case 'deepawali_memory':
+      case 'deepawali_size':
+        return 'assets/icons/theme/Deepawali/deepawali_diya.png';
+      case 'deepawali_rangoli_color':
+      case 'deepawali_drawing_rangoli':
+        return 'assets/icons/theme/Deepawali/deepawali_rangoli.png';
+      case 'deepawali_sweet_tray':
+        return 'assets/icons/theme/Deepawali/deepawali_sweet_tray.png';
+      case 'deepawali_finding_star':
+        return 'assets/icons/theme/Deepawali/deepawali_stars.png';
+      case 'deepawali_sharing':
+      case 'deepawali_greeting_card':
+        return 'assets/icons/theme/Deepawali/deepawali_greeting_card.png';
+
       default:
         return '';
     }
   }
-
   void _navigateToGame(BuildContext context, ThemeActivity baseActivity) {
     final currentLanguage = ref.read(languageControllerProvider);
     final appLang = AppLanguage.fromCode(currentLanguage.languageCode);

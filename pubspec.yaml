@@ -86,6 +86,7 @@ flutter:
     - assets/audio/
     - assets/audio/little_explorer/sinhala/
     - assets/audio/themes/
+    - assets/audio/themes/tamil/
     - assets/audio/chat/
     - assets/audio/stories/
     - assets/data/
@@ -94,6 +95,7 @@ flutter:
     - assets/icons/healthy_me/
     - assets/icons/theme/Avurudu/
     - assets/icons/theme/Christmas/
+    - assets/icons/theme/Deepawali/
     - assets/icons/theme/Eid/
     - assets/icons/theme/Vesak/
     - assets/images/little_explorer/climate/rainy_day_effects/

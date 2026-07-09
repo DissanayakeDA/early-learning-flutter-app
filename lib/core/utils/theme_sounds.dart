@@ -238,10 +238,13 @@ class ThemeSounds {
 
       final isThemeSound = path.startsWith('audio/themes/');
       final filename = isThemeSound ? path.split('/').last : '';
-      final bool isPhysical = _tamilThemeSounds.contains(filename);
+      final bool isPhysical = _tamilThemeSounds.contains(filename) ||
+          _tamilThemeSounds.contains(filename.replaceAll('.mp4', '.mp3')) ||
+          filename == 'avurudu_prep_prompt.mp4';
       final bool useTts = isThemeSound && !isPhysical;
+      final bool isSinhala = AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta';
 
-      if (useTts || isEnglish) {
+      if ((useTts || isEnglish) && !isSinhala) {
         final speakText = text ?? ThemeLocalizer.getSpeechTextForPath(path);
         if (speakText != null && speakText.isNotEmpty) {
           final String ttsLang = AppLanguageScope.code == 'ta'
@@ -264,6 +267,7 @@ class ThemeSounds {
   static Future<void> stop() async {
     try {
       await _player.stop();
+      await TtsHelper.stop();
     } catch (_) {}
   }
 
@@ -280,16 +284,26 @@ class ThemeSounds {
       );
 
   /// Plays the Sinhala "wrong/error" voice clip: "අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!"
-  static Future<void> playWrongVoice() => play(
-        'audio/themes/avurudu_work_wrong.mp3',
-        text: ThemeLocalizer.translate(
-            'wrong_voice', 'අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!'),
-      );
+  static Future<void> playWrongVoice() {
+    if (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta') {
+      return playWrongBuzz();
+    }
+    return play(
+      'audio/themes/avurudu_work_wrong.mp3',
+      text: ThemeLocalizer.translate(
+          'wrong_voice', 'අයියෝ! ඒකට ගැලපෙන්නේ නැහැ. නැවත උත්සාහ කරන්න!'),
+    );
+  }
 
   /// Plays the Sinhala "wrong sky/finding" voice clip: "අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු."
-  static Future<void> playWrongSkyVoice() => play(
-        'audio/themes/avurudu_moon_wrong.mp3',
-        text: ThemeLocalizer.translate(
-            'wrong_sky_voice', 'අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු.'),
-      );
+  static Future<void> playWrongSkyVoice() {
+    if (AppLanguageScope.code != 'en' && AppLanguageScope.code != 'ta') {
+      return playWrongBuzz();
+    }
+    return play(
+      'audio/themes/avurudu_moon_wrong.mp3',
+      text: ThemeLocalizer.translate(
+          'wrong_sky_voice', 'අයියෝ! ඒක අහසේ නැහැ. නැවත උත්සාහ කරමු.'),
+    );
+  }
 }

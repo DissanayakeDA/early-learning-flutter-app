@@ -52,8 +52,8 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
   void initState() {
     super.initState();
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -101,8 +101,8 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     _successCtrl.dispose();
     super.dispose();

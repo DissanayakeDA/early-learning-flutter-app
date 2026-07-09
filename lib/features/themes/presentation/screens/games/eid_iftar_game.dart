@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
@@ -191,7 +192,40 @@ class _EidIftarGameState extends State<EidIftarGame>
     return '✨ නියමයි! තව කෑම වර්ග $remaining ක් මේසය මත තියන්න!';
   }
 
-  @override
+    Widget _buildGuideOverlay() {
+    if (_isCompleted) return const SizedBox.shrink();
+
+    String? nextId;
+    int fromIndex = -1;
+    for (int i = 0; i < _iftarFoods.length; i++) {
+      final id = _iftarFoods[i]['id'] as String;
+      if (!_droppedItems.contains(id)) {
+        nextId = id;
+        fromIndex = i;
+        break;
+      }
+    }
+
+    if (nextId == null || fromIndex == -1) return const SizedBox.shrink();
+
+    // Spaced horizontally: dates at index 0, water at index 1, fruits at index 2
+    final startX = (fromIndex - 1.0) * 0.6;
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(nextId),
+        action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
+        start: Alignment(startX, 0.72),
+        end: const Alignment(0.0, -0.10),
+        targets: [
+          Alignment(startX, 0.72),
+          const Alignment(0.0, -0.10),
+        ],
+      ),
+    );
+  }
+
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
 
@@ -323,10 +357,12 @@ class _EidIftarGameState extends State<EidIftarGame>
                 ),
 
                 // Fairy Guide Speech Bubble
-                _buildSpeechBubble(),
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  _buildSpeechBubble(),
 
                 // Draggable Tray Panel
                 _buildDraggableTray(size),
+                if (!_isCompleted) _buildGuideOverlay(),
               ],
             ),
           ),
@@ -610,8 +646,10 @@ _speechText,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(item['emoji'] as String,
-                            style: const TextStyle(fontSize: 34)),
+                        item['id'] == 'dates'
+                            ? const CuteDatesPlateGraphic(size: 38)
+                            : Text(item['emoji'] as String,
+                                style: const TextStyle(fontSize: 34)),
                         const SizedBox(height: 2),
                         Text(
                           item['label'] as String,
@@ -832,7 +870,9 @@ _speechText,
           child: child,
         ),
       ),
-      child: Text(emoji, style: TextStyle(fontSize: size)),
+      child: emoji == '🌴'
+          ? CuteDatesPlateGraphic(size: size)
+          : Text(emoji, style: TextStyle(fontSize: size)),
     );
   }
 
@@ -842,7 +882,9 @@ _speechText,
       animation: anim,
       builder: (_, child) =>
           Transform.scale(scale: anim.value, child: child),
-      child: Text(emoji, style: TextStyle(fontSize: size)),
+      child: emoji == '🌴'
+          ? CuteDatesPlateGraphic(size: size)
+          : Text(emoji, style: TextStyle(fontSize: size)),
     );
   }
 }
@@ -935,4 +977,85 @@ class _IslamicPatternPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+
+// 🌴 Cute Custom Dates Plate Graphic Widget
+class CuteDatesPlateGraphic extends StatelessWidget {
+  final double size;
+
+  const CuteDatesPlateGraphic({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9F9), // Clean white plate
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFD5D8DC), width: size * 0.05),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 3,
+            offset: Offset(0, 1.5),
+          ),
+        ],
+      ),
+      child: Center(
+        child: Container(
+          width: size * 0.75,
+          height: size * 0.75,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Date 1
+              Positioned(
+                top: size * 0.22,
+                left: size * 0.12,
+                child: _buildDateFruit(size * 0.38, size * 0.22),
+              ),
+              // Date 2
+              Positioned(
+                top: size * 0.12,
+                right: size * 0.12,
+                child: Transform.rotate(
+                  angle: 0.5,
+                  child: _buildDateFruit(size * 0.38, size * 0.22),
+                ),
+              ),
+              // Date 3
+              Positioned(
+                bottom: size * 0.12,
+                left: size * 0.22,
+                child: Transform.rotate(
+                  angle: -0.4,
+                  child: _buildDateFruit(size * 0.38, size * 0.22),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateFruit(double w, double h) {
+    return Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: const Color(0xFF4E2C17), // Deep dark brown date color
+        borderRadius: BorderRadius.circular(h * 0.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 1,
+            offset: Offset(0, 0.8),
+          ),
+        ],
+      ),
+    );
+  }
 }

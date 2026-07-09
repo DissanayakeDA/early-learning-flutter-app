@@ -31,6 +31,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -69,21 +70,7 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   void initState() {
     super.initState();
     _itemsToPlace.shuffle();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.18),
-        targets: const [
-          Alignment(0.0, 0.70),
-          Alignment(-0.45, -0.18),
-          Alignment(0.45, -0.18),
-        ],
-      );
-    });
+    
     _playAudio('audio/themes/vesak_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -126,6 +113,41 @@ class _VesakSortingGameState extends State<VesakSortingGame>
     } else {
       _playAudio('audio/themes/vesak_sorting_wrong.mp3');
     }
+  }
+
+    Widget _buildGuideOverlay() {
+    if (_itemsToPlace.isEmpty) return const SizedBox.shrink();
+
+    final nextItem = _itemsToPlace.first;
+    final correctTarget = _targetMap[nextItem];
+    
+    final targetKeys = _placedItems.keys.toList();
+    final targetIndex = targetKeys.indexOf(correctTarget!);
+
+    Alignment endAlign = const Alignment(0.0, -0.18);
+    if (targetIndex == 0) {
+      endAlign = const Alignment(-0.45, -0.36);
+    } else if (targetIndex == 1) {
+      endAlign = const Alignment(0.45, -0.36);
+    } else if (targetIndex == 2) {
+      endAlign = const Alignment(-0.45, 0.08);
+    } else if (targetIndex == 3) {
+      endAlign = const Alignment(0.45, 0.08);
+    }
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(nextItem),
+        action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(0.0, 0.70),
+        end: endAlign,
+        targets: [
+          const Alignment(0.0, 0.70),
+          endAlign,
+        ],
+      ),
+    );
   }
 
   @override

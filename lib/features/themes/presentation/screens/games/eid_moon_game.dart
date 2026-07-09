@@ -67,17 +67,17 @@ class _EidMoonGameState extends State<EidMoonGame>
   void initState() {
     super.initState();
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.magnifyingGlass,
-        start: const Alignment(0.05, -0.55),
+        start: const Alignment(0.04, -0.56),
         targets: const [
-          Alignment(0.05, -0.55),
+          Alignment(0.04, -0.56),
         ],
       );
     });
@@ -124,8 +124,8 @@ class _EidMoonGameState extends State<EidMoonGame>
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     _glowCtrl.dispose();
     _shakeCtrl.dispose();
@@ -291,6 +291,18 @@ class _EidMoonGameState extends State<EidMoonGame>
                             painter: CuteMoonPainter(isFound: _foundMoon),
                           ),
                         ),
+                        if (!_foundMoon)
+                          Positioned(
+                            right: -15,
+                            bottom: -15,
+                            child: SizedBox(
+                              width: 80,
+                              height: 60,
+                              child: CustomPaint(
+                                painter: CartoonCloudPainter(),
+                              ),
+                            ),
+                          ),
                       ],
                     );
                   },
@@ -444,32 +456,7 @@ class _EidMoonGameState extends State<EidMoonGame>
                               ),
                             ],
                           )
-                        : Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 16, vertical: 10),
-                            decoration: BoxDecoration(
-                              color: _kPurple.withValues(alpha: 0.18),
-                              borderRadius: BorderRadius.circular(28),
-                              border: Border.all(
-                                color: _kGold,
-                                width: 5,
-                              ),
-                              boxShadow: const [
-                                BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 0,
-                                  offset: Offset(0, 5),
-                                ),
-                              ],
-                            ),
-                            child: const Text(
-                              '🔍 අහස පිරික්සා අඩ හඳ සොයමු!',
-                              style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.bold),
-                            ),
-                          ),
+                        : const SizedBox.shrink(),
                   ),
                 ),
               ],
@@ -813,4 +800,62 @@ class CuteMoonPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CuteMoonPainter oldDelegate) =>
       oldDelegate.isFound != isFound;
+}
+
+class CartoonCloudPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    final cloudPaint = Paint()
+      ..color = Colors.white.withValues(alpha: 0.9)
+      ..style = PaintingStyle.fill;
+
+    final borderPaint = Paint()
+      ..color = const Color(0xFF2B2D42)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0;
+
+    final path = Path();
+    path.addOval(Rect.fromLTWH(w * 0.2, h * 0.2, w * 0.6, h * 0.6));
+    path.addOval(Rect.fromLTWH(w * 0.05, h * 0.35, w * 0.45, h * 0.45));
+    path.addOval(Rect.fromLTWH(w * 0.5, h * 0.35, w * 0.45, h * 0.45));
+    path.addOval(Rect.fromLTWH(w * 0.15, h * 0.1, w * 0.5, h * 0.5));
+    path.addOval(Rect.fromLTWH(w * 0.4, h * 0.15, w * 0.5, h * 0.5));
+
+    canvas.drawPath(path, cloudPaint);
+    canvas.drawPath(path, borderPaint);
+
+    final facePaint = Paint()
+      ..color = const Color(0xFF5D4037)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.8
+      ..strokeCap = StrokeCap.round;
+
+    final blushPaint = Paint()
+      ..color = Colors.pinkAccent.withValues(alpha: 0.4)
+      ..style = PaintingStyle.fill;
+
+    canvas.drawCircle(Offset(w * 0.35, h * 0.55), w * 0.05, blushPaint);
+    canvas.drawCircle(Offset(w * 0.65, h * 0.55), w * 0.05, blushPaint);
+
+    final leftEye = Path();
+    leftEye.moveTo(w * 0.32, h * 0.48);
+    leftEye.quadraticBezierTo(w * 0.36, h * 0.45, w * 0.4, h * 0.48);
+    canvas.drawPath(leftEye, facePaint);
+
+    final rightEye = Path();
+    rightEye.moveTo(w * 0.6, h * 0.48);
+    rightEye.quadraticBezierTo(w * 0.64, h * 0.45, w * 0.68, h * 0.48);
+    canvas.drawPath(rightEye, facePaint);
+
+    final smile = Path();
+    smile.moveTo(w * 0.46, h * 0.54);
+    smile.quadraticBezierTo(w * 0.5, h * 0.58, w * 0.54, h * 0.54);
+    canvas.drawPath(smile, facePaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CartoonCloudPainter oldDelegate) => false;
 }

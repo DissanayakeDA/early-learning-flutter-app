@@ -44,6 +44,7 @@ class _AvuruduWorkGameState extends State<AvuruduWorkGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);

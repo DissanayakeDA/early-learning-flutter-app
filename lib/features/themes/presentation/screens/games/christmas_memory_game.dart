@@ -53,8 +53,8 @@ class _ChristmasMemoryGameState extends State<ChristmasMemoryGame>
   void initState() {
     super.initState();
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
 
     _initCards();
@@ -95,8 +95,8 @@ class _ChristmasMemoryGameState extends State<ChristmasMemoryGame>
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     _successCtrl.dispose();
     super.dispose();

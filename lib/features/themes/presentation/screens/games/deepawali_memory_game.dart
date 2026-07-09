@@ -53,8 +53,8 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
     super.initState();
     _initCards();
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -91,8 +91,8 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   @override
   void dispose() {
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);

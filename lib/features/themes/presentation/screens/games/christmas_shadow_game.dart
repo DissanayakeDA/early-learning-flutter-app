@@ -58,20 +58,7 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
       _matched[key] = false;
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(-0.45, -0.08),
-        end: const Alignment(0.45, 0.48),
-        targets: const [
-          Alignment(-0.45, -0.08),
-          Alignment(0.45, 0.48),
-        ],
-      );
-    });
+    
     ThemeSounds.play('audio/themes/christmas_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -115,6 +102,31 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
     } else {
       ThemeSounds.playCorrectVoice();
     }
+  }
+
+    Widget _buildGuideOverlay() {
+    if (_matched.values.every((m) => m)) return const SizedBox.shrink();
+
+    final unmatchedItem = _shuffledDraggables.firstWhere((item) => !_matched[item]!);
+    final fromIndex = _shuffledDraggables.indexOf(unmatchedItem);
+    final toIndex = _shuffledTargets.indexOf(unmatchedItem);
+
+    // spaceEvenly distributes 5 items into 6 gaps: 1/6, 2/6, 3/6, 4/6, 5/6
+    final startY = ((fromIndex + 1) / 6.0) * 2.0 - 1.0;
+    final endY = ((toIndex + 1) / 6.0) * 2.0 - 1.0;
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(unmatchedItem),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(-0.5, startY),
+        end: Alignment(0.5, endY),
+        targets: [
+          Alignment(-0.5, startY),
+          Alignment(0.5, endY),
+        ],
+      ),
+    );
   }
 
   @override
@@ -239,6 +251,7 @@ class _ChristmasShadowGameState extends State<ChristmasShadowGame>
                   ),
                 ),
               ),
+              if (!isCompleted) _buildGuideOverlay(),
               if (isCompleted)
                 ScaleTransition(
                   scale: _successAnim,

@@ -55,21 +55,7 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
     ]);
 
     _itemsToPlace.shuffle();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.18),
-        targets: const [
-          Alignment(0.0, 0.70),
-          Alignment(-0.45, -0.18),
-          Alignment(0.45, -0.18),
-        ],
-      );
-    });
+    
     ThemeSounds.play('audio/themes/christmas_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -162,6 +148,38 @@ class _ChristmasSortingGameState extends State<ChristmasSortingGame>
           ),
         );
       },
+    );
+  }
+
+    Widget _buildGuideOverlay() {
+    if (_itemsToPlace.isEmpty) return const SizedBox.shrink();
+
+    final nextItem = _itemsToPlace.first;
+    final correctTarget = _targetMap[nextItem];
+
+    Alignment endAlign = const Alignment(0.0, -0.18);
+    if (correctTarget == 'Top') {
+      endAlign = const Alignment(0.0, -0.45);
+    } else if (correctTarget == 'Left') {
+      endAlign = const Alignment(-0.45, -0.15);
+    } else if (correctTarget == 'Right') {
+      endAlign = const Alignment(0.45, -0.15);
+    } else if (correctTarget == 'Bottom') {
+      endAlign = const Alignment(0.0, 0.15);
+    }
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(nextItem),
+        action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(0.0, 0.70),
+        end: endAlign,
+        targets: [
+          const Alignment(0.0, 0.70),
+          endAlign,
+        ],
+      ),
     );
   }
 

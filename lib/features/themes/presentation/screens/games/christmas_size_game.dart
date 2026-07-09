@@ -49,24 +49,7 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
     ]);
 
     _itemsToPlace = List.from(_sizes)..shuffle();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.12),
-        targets: const [
-          Alignment(-0.45, 0.70),
-          Alignment(0.0, 0.70),
-          Alignment(0.45, 0.70),
-          Alignment(-0.45, -0.12),
-          Alignment(0.0, -0.12),
-          Alignment(0.45, -0.12),
-        ],
-      );
-    });
+    
     ThemeSounds.play('audio/themes/christmas_size_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -160,6 +143,39 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
                 ),
         );
       },
+    );
+  }
+
+    Widget _buildGuideOverlay() {
+    if (_placedItems.every((item) => item != null)) return const SizedBox.shrink();
+    
+    double targetSize = 0;
+    int targetIndex = -1;
+    for (int i=0; i<3; i++) {
+       if (_placedItems[i] == null) {
+          targetSize = _sizes[i];
+          targetIndex = i;
+          break;
+       }
+    }
+    
+    if (targetIndex == -1) return const SizedBox.shrink();
+    
+    final fromIndex = _itemsToPlace.indexOf(targetSize);
+    final startX = (fromIndex - (_itemsToPlace.length - 1)/2.0) * 0.6; 
+    final endX = (targetIndex - 1.0) * 0.45;
+    
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(targetSize),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(startX, 0.70),
+        end: Alignment(endX, -0.12),
+        targets: [
+          Alignment(startX, 0.70),
+          Alignment(endX, -0.12),
+        ],
+      ),
     );
   }
 

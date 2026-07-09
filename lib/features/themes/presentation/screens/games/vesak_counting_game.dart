@@ -36,6 +36,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
     if (ThemeSounds.isEnglish) {
       await ThemeSounds.play(path);
       return;
@@ -253,85 +254,112 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                             },
                           ),
 
-                          // Hanging Threads
-                          ...List.generate(_lanternPositions.length, (index) {
-                            final pos = _lanternPositions[index];
-                            return Positioned(
-                              left: pos.dx + 40, // Center of the 80px lantern
-                              top: 0,
-                              child: Container(
-                                width: 2,
-                                height: pos.dy + 12, // Extends to top point of lantern
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.35),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(alpha: 0.25),
-                                      blurRadius: 1,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            );
-                          }),
-
-                          // Vesak Lanterns
+                          // Swaying Threads and Lanterns
                           ...List.generate(_lanternPositions.length, (index) {
                             final pos = _lanternPositions[index];
                             final isCounted = _countedLanterns.contains(index);
 
                             return Positioned(
                               left: pos.dx,
-                              top: pos.dy,
-                              child: GestureDetector(
-                                onTap: () => _tapLantern(index),
-                                child: AnimatedScale(
-                                  scale: isCounted ? 1.15 : 1.0,
-                                  duration: const Duration(milliseconds: 300),
-                                  curve: Curves.elasticOut,
-                                  child: Stack(
-                                    alignment: Alignment.center,
-                                    clipBehavior: Clip.none,
-                                    children: [
-                                      VesakLantern(isLit: isCounted, index: index),
-                                      if (isCounted)
+                              top: 0,
+                              width: 80,
+                              height: pos.dy + 125,
+                              child: AnimatedBuilder(
+                                animation: _sparkleCtrl,
+                                builder: (context, child) {
+                                  // Gentle physics-like pendulum sway
+                                  final sway = 0.04 * sin(_sparkleCtrl.value * 2 * pi + index * 1.6);
+                                  // Breathing lantern glow pulse
+                                  final pulseValue = 1.0 + 0.15 * sin(_sparkleCtrl.value * 2 * pi + index * 2.0);
+
+                                  return Transform.rotate(
+                                    angle: sway,
+                                    origin: const Offset(40, 0), // Sway around the top hook (ceiling)
+                                    child: Stack(
+                                      clipBehavior: Clip.none,
+                                      children: [
+                                        // ── Hanging Thread ──
                                         Positioned(
-                                          top: -15,
-                                          child: TweenAnimationBuilder<double>(
-                                            tween: Tween(begin: 0.0, end: 1.0),
-                                            duration:
-                                                const Duration(milliseconds: 500),
-                                            curve: Curves.easeOutBack,
-                                            builder: (context, value, child) {
-                                              return Transform.translate(
-                                                offset: Offset(0, -10 * value),
-                                                child: Opacity(
-                                                  opacity: value.clamp(0.0, 1.0), // Clamped to fix crash
-                                                  child: child,
+                                          left: 39,
+                                          top: 0,
+                                          width: 2,
+                                          height: pos.dy + 12,
+                                          child: Container(
+                                            decoration: BoxDecoration(
+                                              color: Colors.white.withValues(alpha: 0.35),
+                                              boxShadow: const [
+                                                BoxShadow(
+                                                  color: Colors.black26,
+                                                  blurRadius: 1,
                                                 ),
-                                              );
-                                            },
-                                            child: Container(
-                                              padding: const EdgeInsets.all(8),
-                                              decoration: const BoxDecoration(
-                                                color: Color(0xFFF77F00),
-                                                shape: BoxShape.circle,
-                                              ),
-                                              child: Text(
-                                                '${_countedLanterns.toList().indexOf(index) + 1}',
-                                                textAlign: TextAlign.center,
-                                                style: const TextStyle(
-                                                  color: Colors.white,
-                                                  fontWeight: FontWeight.bold,
-                                                  fontSize: 16,
-                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                        // ── Lantern ──
+                                        Positioned(
+                                          left: 0,
+                                          top: pos.dy,
+                                          width: 80,
+                                          height: 120,
+                                          child: GestureDetector(
+                                            onTap: () => _tapLantern(index),
+                                            child: AnimatedScale(
+                                              scale: isCounted ? 1.15 : 1.0,
+                                              duration: const Duration(milliseconds: 300),
+                                              curve: Curves.elasticOut,
+                                              child: Stack(
+                                                alignment: Alignment.center,
+                                                clipBehavior: Clip.none,
+                                                children: [
+                                                  VesakLantern(
+                                                    isLit: isCounted,
+                                                    index: index,
+                                                    glowPulse: pulseValue,
+                                                  ),
+                                                  if (isCounted)
+                                                    Positioned(
+                                                      top: -15,
+                                                      child: TweenAnimationBuilder<double>(
+                                                        tween: Tween(begin: 0.0, end: 1.0),
+                                                        duration: const Duration(milliseconds: 500),
+                                                        curve: Curves.easeOutBack,
+                                                        builder: (context, value, child) {
+                                                          return Transform.translate(
+                                                            offset: Offset(0, -10 * value),
+                                                            child: Opacity(
+                                                              opacity: value.clamp(0.0, 1.0),
+                                                              child: child,
+                                                            ),
+                                                          );
+                                                        },
+                                                        child: Container(
+                                                          padding: const EdgeInsets.all(8),
+                                                          decoration: const BoxDecoration(
+                                                            color: Color(0xFFF77F00),
+                                                            shape: BoxShape.circle,
+                                                          ),
+                                                          child: Text(
+                                                            '${_countedLanterns.toList().indexOf(index) + 1}',
+                                                            textAlign: TextAlign.center,
+                                                            style: const TextStyle(
+                                                              color: Colors.white,
+                                                              fontWeight: FontWeight.bold,
+                                                              fontSize: 16,
+                                                            ),
+                                                          ),
+                                                        ),
+                                                      ),
+                                                    ),
+                                                ],
                                               ),
                                             ),
                                           ),
                                         ),
-                                    ],
-                                  ),
-                                ),
+                                      ],
+                                    ),
+                                  );
+                                },
                               ),
                             );
                           }),
@@ -420,11 +448,13 @@ class _VesakCountingGameState extends State<VesakCountingGame>
 class VesakLantern extends StatelessWidget {
   final bool isLit;
   final int index;
+  final double glowPulse;
 
   const VesakLantern({
     super.key,
     required this.isLit,
     required this.index,
+    this.glowPulse = 1.0,
   });
 
   @override
@@ -443,6 +473,7 @@ class VesakLantern extends StatelessWidget {
           primaryColor: primaryColor,
           secondaryColor: secondaryColor,
           frillColor: frillColor,
+          glowPulse: glowPulse,
         ),
       ),
     );
@@ -471,12 +502,14 @@ class VesakLanternPainter extends CustomPainter {
   final Color primaryColor;
   final Color secondaryColor;
   final Color frillColor;
+  final double glowPulse;
 
   VesakLanternPainter({
     required this.isLit,
     required this.primaryColor,
     required this.secondaryColor,
     required this.frillColor,
+    required this.glowPulse,
   });
 
   @override
@@ -487,18 +520,32 @@ class VesakLanternPainter extends CustomPainter {
     // Center of the main diamond body
     final Offset center = Offset(w / 2, 40);
 
-    // 1. Glow effect behind the lantern if lit
+    // 1. Glow effect behind the lantern if lit (pulsing breathing effect)
     if (isLit) {
+      final double radius = 48.0 * glowPulse;
+      final double opacity = (0.75 * (2.0 - glowPulse)).clamp(0.2, 0.9);
       final glowPaint = Paint()
         ..shader = RadialGradient(
           colors: [
-            Colors.yellow.withValues(alpha: 0.7),
-            Colors.yellow.withValues(alpha: 0.2),
+            Colors.yellow.withValues(alpha: opacity),
+            Colors.yellow.withValues(alpha: opacity * 0.3),
             Colors.transparent,
           ],
-        ).createShader(Rect.fromCircle(center: center, radius: 45))
+        ).createShader(Rect.fromCircle(center: center, radius: radius))
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
-      canvas.drawCircle(center, 40, glowPaint);
+      canvas.drawCircle(center, radius * 0.9, glowPaint);
+
+      // Core flame highlight inside to simulate a candle/light source
+      final flamePaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white,
+            Colors.yellowAccent.withValues(alpha: 0.9),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: 9))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+      canvas.drawCircle(center, 9, flamePaint);
     }
 
     final borderPaint = Paint()
@@ -594,7 +641,8 @@ class VesakLanternPainter extends CustomPainter {
     return oldDelegate.isLit != isLit ||
         oldDelegate.primaryColor != primaryColor ||
         oldDelegate.secondaryColor != secondaryColor ||
-        oldDelegate.frillColor != frillColor;
+        oldDelegate.frillColor != frillColor ||
+        oldDelegate.glowPulse != glowPulse;
   }
 }
 

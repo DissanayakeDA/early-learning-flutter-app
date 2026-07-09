@@ -107,11 +107,11 @@ class _EidDrawingGameState extends State<EidDrawingGame>
 
   void _showNextGuide() {
     if (_targetColors['top'] == Colors.white) {
-      _showGuide(const Alignment(-0.25, 0.68), const Alignment(0.0, -0.05));
+      _showGuide(const Alignment(-0.25, 0.68), const Alignment(0.45, -0.20));
     } else if (_targetColors['middle'] == Colors.white) {
-      _showGuide(const Alignment(0.0, 0.68), const Alignment(0.0, 0.18));
+      _showGuide(const Alignment(0.0, 0.68), const Alignment(0.45, 0.05));
     } else if (_targetColors['bottom'] == Colors.white) {
-      _showGuide(const Alignment(0.25, 0.68), const Alignment(0.0, 0.40));
+      _showGuide(const Alignment(0.25, 0.68), const Alignment(0.45, 0.30));
     }
   }
 
@@ -692,25 +692,25 @@ class CartoonLanternPainter extends CustomPainter {
     final goldStrokePaint = Paint()
       ..color = const Color(0xFFFFD166)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.5
+      ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round;
 
     final borderPaint = Paint()
       ..color = const Color(0xFF2B2D42) // Premium dark slate border
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5
+      ..strokeWidth = 4.0
       ..strokeCap = StrokeCap.round;
 
     // 1. Hanging Chain & Star Ornament at top
     canvas.drawLine(Offset(width * 0.5, height * 0.04),
         Offset(width * 0.5, height * 0.16), goldStrokePaint);
-    canvas.drawCircle(Offset(width * 0.5, height * 0.04), 4, goldPaint);
-    canvas.drawCircle(Offset(width * 0.5, height * 0.08), 3, goldPaint);
-    canvas.drawCircle(Offset(width * 0.5, height * 0.12), 3, goldPaint);
+    canvas.drawCircle(Offset(width * 0.5, height * 0.04), 4.5, goldPaint);
+    canvas.drawCircle(Offset(width * 0.5, height * 0.08), 3.5, goldPaint);
+    canvas.drawCircle(Offset(width * 0.5, height * 0.12), 3.5, goldPaint);
 
     // Star hanging at top
     final starPath = Path();
-    const double starSize = 7.0;
+    const double starSize = 8.0;
     final Offset starCenter = Offset(width * 0.5, height * 0.06);
     for (int i = 0; i < 5; i++) {
       final double angle = (i * 4 * pi) / 5 - (pi / 2);
@@ -724,10 +724,18 @@ class CartoonLanternPainter extends CustomPainter {
     }
     starPath.close();
     canvas.drawPath(starPath, goldPaint);
+    canvas.drawPath(starPath, borderPaint);
 
-    // 2. Top Cap (Mosque Dome Style)
+    // 2. Top Cap (Mosque Dome Style with Gradients)
     final topPaint = Paint()
-      ..color = topColor
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          topColor.withValues(alpha: 0.8),
+          topColor,
+        ],
+      ).createShader(Rect.fromLTRB(width * 0.35, height * 0.14, width * 0.65, height * 0.24))
       ..style = PaintingStyle.fill;
 
     final topPath = Path();
@@ -749,31 +757,39 @@ class CartoonLanternPainter extends CustomPainter {
     // Golden rim at the bottom of the top cap
     final topRimRect = RRect.fromRectAndRadius(
       Rect.fromLTRB(width * 0.33, height * 0.23, width * 0.67, height * 0.26),
-      const Radius.circular(3),
+      const Radius.circular(4),
     );
     canvas.drawRRect(topRimRect, goldPaint);
     canvas.drawRRect(topRimRect, borderPaint);
 
-    // 3. Middle Body (Slightly bulged oval, segmented glass style)
+    // 3. Middle Body (Slightly bulged oval with beautiful Radial Glow Gradient)
     final middlePaint = Paint()
-      ..color = middleColor
+      ..shader = RadialGradient(
+        colors: [
+          Colors.white,
+          middleColor,
+          middleColor.withValues(alpha: 0.95),
+        ],
+        center: const Alignment(0.0, -0.1),
+        radius: 0.85,
+      ).createShader(Rect.fromLTRB(width * 0.2, height * 0.26, width * 0.8, height * 0.74))
       ..style = PaintingStyle.fill;
 
     final middlePath = Path();
     middlePath.moveTo(width * 0.37, height * 0.26); // Top-left of body
     middlePath.cubicTo(
-      width * 0.16,
+      width * 0.14,
       height * 0.38,
-      width * 0.16,
+      width * 0.14,
       height * 0.62,
       width * 0.37,
       height * 0.74,
     );
     middlePath.lineTo(width * 0.63, height * 0.74); // Bottom-right of body
     middlePath.cubicTo(
-      width * 0.84,
+      width * 0.86,
       height * 0.62,
-      width * 0.84,
+      width * 0.86,
       height * 0.38,
       width * 0.63,
       height * 0.26,
@@ -793,9 +809,9 @@ class CartoonLanternPainter extends CustomPainter {
     final leftPanePath = Path();
     leftPanePath.moveTo(width * 0.45, height * 0.26);
     leftPanePath.cubicTo(
-      width * 0.32,
+      width * 0.31,
       height * 0.38,
-      width * 0.32,
+      width * 0.31,
       height * 0.62,
       width * 0.45,
       height * 0.74,
@@ -806,18 +822,18 @@ class CartoonLanternPainter extends CustomPainter {
     final rightPanePath = Path();
     rightPanePath.moveTo(width * 0.55, height * 0.26);
     rightPanePath.cubicTo(
-      width * 0.68,
+      width * 0.69,
       height * 0.38,
-      width * 0.68,
+      width * 0.69,
       height * 0.62,
       width * 0.55,
       height * 0.74,
     );
     canvas.drawPath(rightPanePath, panePaint);
 
-    // Glass panel star details
+    // Glass panel star details (Tiny cute stars)
     final starPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.4)
+      ..color = Colors.white.withValues(alpha: 0.5)
       ..style = PaintingStyle.fill;
 
     void drawTinyStar(Offset center, double size) {
@@ -836,13 +852,58 @@ class CartoonLanternPainter extends CustomPainter {
       canvas.drawPath(path, starPaint);
     }
 
-    drawTinyStar(Offset(width * 0.5, height * 0.5), 6);
-    drawTinyStar(Offset(width * 0.35, height * 0.46), 4);
-    drawTinyStar(Offset(width * 0.65, height * 0.54), 4);
+    drawTinyStar(Offset(width * 0.5, height * 0.36), 6);
+    drawTinyStar(Offset(width * 0.34, height * 0.44), 4.5);
+    drawTinyStar(Offset(width * 0.66, height * 0.44), 4.5);
 
-    // 4. Bottom Cap
+    // --- CUTE CARTOON FACIAL DETAILS (Kawaii Eyes & Smile) ---
+    final facePaint = Paint()
+      ..color = const Color(0xFF2B2D42) // Dark Slate
+      ..style = PaintingStyle.fill;
+
+    final whitePaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+
+    // Draw eyes
+    canvas.drawCircle(Offset(width * 0.43, height * 0.52), width * 0.038, facePaint);
+    canvas.drawCircle(Offset(width * 0.57, height * 0.52), width * 0.038, facePaint);
+
+    // Eye highlights (sparkling reflection)
+    canvas.drawCircle(Offset(width * 0.442, height * 0.505), width * 0.014, whitePaint);
+    canvas.drawCircle(Offset(width * 0.582, height * 0.505), width * 0.014, whitePaint);
+    canvas.drawCircle(Offset(width * 0.418, height * 0.535), width * 0.007, whitePaint);
+    canvas.drawCircle(Offset(width * 0.558, height * 0.535), width * 0.007, whitePaint);
+
+    // Rosy cheeks (cute pink blush)
+    final cheekPaint = Paint()
+      ..color = const Color(0xFFFF85A1).withValues(alpha: 0.55)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(Offset(width * 0.35, height * 0.56), width * 0.035, cheekPaint);
+    canvas.drawCircle(Offset(width * 0.65, height * 0.56), width * 0.035, cheekPaint);
+
+    // Happy smiling mouth
+    final mouthPaint = Paint()
+      ..color = const Color(0xFF2B2D42)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3.5
+      ..strokeCap = StrokeCap.round;
+
+    final mouthPath = Path();
+    mouthPath.moveTo(width * 0.47, height * 0.56);
+    mouthPath.quadraticBezierTo(width * 0.5, height * 0.61, width * 0.53, height * 0.56);
+    canvas.drawPath(mouthPath, mouthPaint);
+
+    // 4. Bottom Cap (Dome cap with Gradients)
     final bottomPaint = Paint()
-      ..color = bottomColor
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          bottomColor,
+          bottomColor.withValues(alpha: 0.8),
+        ],
+      ).createShader(Rect.fromLTRB(width * 0.37, height * 0.74, width * 0.63, height * 0.83))
       ..style = PaintingStyle.fill;
 
     final bottomPath = Path();
@@ -864,7 +925,7 @@ class CartoonLanternPainter extends CustomPainter {
     // Golden rim at the top of the bottom cap
     final bottomRimRect = RRect.fromRectAndRadius(
       Rect.fromLTRB(width * 0.33, height * 0.72, width * 0.67, height * 0.75),
-      const Radius.circular(3),
+      const Radius.circular(4),
     );
     canvas.drawRRect(bottomRimRect, goldPaint);
     canvas.drawRRect(bottomRimRect, borderPaint);
@@ -880,13 +941,13 @@ class CartoonLanternPainter extends CustomPainter {
     final tasselStrokePaint = Paint()
       ..color = const Color(0xFFFFD166)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0
+      ..strokeWidth = 2.5
       ..strokeCap = StrokeCap.round;
 
     final tasselBorderPaint = Paint()
       ..color = const Color(0xFF2B2D42)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.5
+      ..strokeWidth = 4.0
       ..strokeCap = StrokeCap.round;
 
     void drawTasselStrand(Path strandPath) {
@@ -915,7 +976,7 @@ class CartoonLanternPainter extends CustomPainter {
     // Highlight sheen
     if (isColored) {
       final highlightPaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.25)
+        ..color = Colors.white.withValues(alpha: 0.22)
         ..style = PaintingStyle.fill;
 
       canvas.drawCircle(

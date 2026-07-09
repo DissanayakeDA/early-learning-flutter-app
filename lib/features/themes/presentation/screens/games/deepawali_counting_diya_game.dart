@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:math';
 import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
@@ -30,6 +31,7 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
     with TickerProviderStateMixin {
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
+  late AnimationController _flameCtrl;
 
   int _count = 0;
   final int _targetCount = 5;
@@ -41,8 +43,8 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
   void initState() {
     super.initState();
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -68,17 +70,23 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
       parent: _successCtrl,
       curve: Curves.elasticOut,
     );
+
+    _flameCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 1),
+    )..repeat(reverse: true);
   }
 
   @override
   void dispose() {
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
     _successCtrl.dispose();
+    _flameCtrl.dispose();
     super.dispose();
   }
 
@@ -163,35 +171,49 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
                             shadowColor: isTapped
                                 ? const Color(0xFF7209B7)
                                 : const Color(0xFFE85D04),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
-                              curve: Curves.elasticOut,
-                              transform: Matrix4.identity()
-                                ..scale(isTapped ? 1.15 : 1.0),
-                              padding: const EdgeInsets.all(12),
-                              child: Stack(
-                                alignment: Alignment.center,
-                                children: [
-                                  // The item emoji
-                                  const Text('🪔',
-                                      style: TextStyle(fontSize: 80, fontFamily: 'Roboto')),
-                                  // Checkmark overlay if tapped
-                                  if (isTapped)
-                                    Positioned(
-                                      bottom: 0,
-                                      right: 0,
-                                      child: Container(
-                                        padding: const EdgeInsets.all(4),
-                                        decoration: const BoxDecoration(
-                                          color: Colors.green,
-                                          shape: BoxShape.circle,
+                            child: AnimatedBuilder(
+                              animation: _flameCtrl,
+                              builder: (context, _) {
+                                final pulse = 1.0 + 0.12 * _flameCtrl.value;
+                                return AnimatedContainer(
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.elasticOut,
+                                  transform: Matrix4.identity()
+                                    ..scale(isTapped ? 1.15 : 1.0),
+                                  padding: const EdgeInsets.all(12),
+                                  child: Stack(
+                                    alignment: Alignment.center,
+                                    children: [
+                                      // Beautiful vector CustomPaint Diya
+                                      SizedBox(
+                                        width: 100,
+                                        height: 100,
+                                        child: CustomPaint(
+                                          painter: DiyaPainter(
+                                            isLit: isTapped,
+                                            flamePulse: pulse,
+                                          ),
                                         ),
-                                        child: const Icon(Icons.check,
-                                            color: Colors.white, size: 24),
                                       ),
-                                    ),
-                                ],
-                              ),
+                                      // Checkmark overlay if tapped
+                                      if (isTapped)
+                                        Positioned(
+                                          bottom: 0,
+                                          right: 0,
+                                          child: Container(
+                                            padding: const EdgeInsets.all(4),
+                                            decoration: const BoxDecoration(
+                                              color: Colors.green,
+                                              shape: BoxShape.circle,
+                                            ),
+                                            child: const Icon(Icons.check,
+                                                color: Colors.white, size: 16),
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                );
+                              },
                             ),
                           );
                         }),
@@ -347,5 +369,98 @@ class _ThreeDContainer extends StatelessWidget {
         child: child,
       ),
     );
+  }
+}
+
+// ─── Custom Terracotta Diya Painter ───
+class DiyaPainter extends CustomPainter {
+  final bool isLit;
+  final double flamePulse;
+
+  DiyaPainter({required this.isLit, this.flamePulse = 1.0});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Clay base of the Diya (terracotta brown)
+    final basePaint = Paint()
+      ..color = const Color(0xFFD05A3F)
+      ..style = PaintingStyle.fill;
+
+    final borderPaint = Paint()
+      ..color = const Color(0xFFFFB703) // Gold details
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+
+    final path = Path()
+      ..moveTo(10, h * 0.5)
+      ..cubicTo(w * 0.15, h * 0.9, w * 0.85, h * 0.9, w - 10, h * 0.5)
+      ..quadraticBezierTo(w * 0.5, h * 0.6, 10, h * 0.5)
+      ..close();
+
+    canvas.drawPath(path, basePaint);
+    canvas.drawPath(path, borderPaint);
+
+    // Decorative golden circles along the top rim
+    final dotPaint = Paint()..color = const Color(0xFFFFD166)..style = PaintingStyle.fill;
+    for (int i = 1; i <= 5; i++) {
+      double t = i / 6;
+      double dx = 10 + t * (w - 20);
+      double dy = h * 0.5 + sin(t * 3.14159) * 8;
+      canvas.drawCircle(Offset(dx, dy), 3, dotPaint);
+    }
+
+    // Flame at the top (if lit)
+    if (isLit) {
+      final double flameHeight = 35.0 * flamePulse;
+      final double flameWidth = 16.0 * flamePulse;
+      final Offset flameBottom = Offset(w / 2, h * 0.5 - 2);
+
+      // Outer warm orange glow
+      final glowPaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.orange.withValues(alpha: 0.6),
+            Colors.yellow.withValues(alpha: 0.2),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromCircle(center: flameBottom - Offset(0, flameHeight * 0.4), radius: 35))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      canvas.drawCircle(flameBottom - Offset(0, flameHeight * 0.4), 28, glowPaint);
+
+      // Flame shape (Orange)
+      final flamePath = Path()
+        ..moveTo(flameBottom.dx - flameWidth / 2, flameBottom.dy)
+        ..quadraticBezierTo(flameBottom.dx - flameWidth, flameBottom.dy - flameHeight * 0.4, flameBottom.dx, flameBottom.dy - flameHeight)
+        ..quadraticBezierTo(flameBottom.dx + flameWidth, flameBottom.dy - flameHeight * 0.4, flameBottom.dx + flameWidth / 2, flameBottom.dy)
+        ..close();
+
+      final flameOuterPaint = Paint()
+        ..color = const Color(0xFFE85D04)
+        ..style = PaintingStyle.fill;
+      canvas.drawPath(flamePath, flameOuterPaint);
+
+      // Inner flame (Yellow core)
+      final innerFlamePath = Path()
+        ..moveTo(flameBottom.dx - flameWidth / 3, flameBottom.dy)
+        ..quadraticBezierTo(flameBottom.dx - flameWidth * 0.6, flameBottom.dy - flameHeight * 0.3, flameBottom.dx, flameBottom.dy - flameHeight * 0.7)
+        ..quadraticBezierTo(flameBottom.dx + flameWidth * 0.6, flameBottom.dy - flameHeight * 0.3, flameBottom.dx + flameWidth / 3, flameBottom.dy)
+        ..close();
+
+      final flameInnerPaint = Paint()
+        ..color = const Color(0xFFFFD166)
+        ..style = PaintingStyle.fill;
+      canvas.drawPath(innerFlamePath, flameInnerPaint);
+
+      // White hot point
+      canvas.drawCircle(flameBottom - Offset(0, flameHeight * 0.2), 3.5, Paint()..color = Colors.white);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant DiyaPainter oldDelegate) {
+    return oldDelegate.isLit != isLit || oldDelegate.flamePulse != flamePulse;
   }
 }

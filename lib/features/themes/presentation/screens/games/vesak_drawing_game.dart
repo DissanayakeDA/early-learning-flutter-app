@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/vesak_magical_background.dart';
@@ -470,72 +471,63 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
   }
 
   Widget _buildReferenceCard() {
-    return Container(
-      width: 125,
-      height: 220,
-      decoration: BoxDecoration(
-        color: Colors.amber.shade50.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.orange.shade200, width: 2.0),
-      ),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          const Text(
-            '👀',
-            style: TextStyle(fontSize: 24),
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            width: 100,
-            height: 150,
-            child: CustomPaint(
-              painter: CartoonVesakLanternPainter(
-                topColor: _referenceColors['top']!,
-                middleColor: _referenceColors['middle']!,
-                bottomColor: _referenceColors['bottom']!,
-                isColored: true,
+    return GlossyThemeCard(
+      accentColor: const Color(0xFFFFB703),
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        width: 125,
+        height: 220,
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const Text(
+              '👀',
+              style: TextStyle(fontSize: 24),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 6),
+            SizedBox(
+              width: 100,
+              height: 150,
+              child: CustomPaint(
+                painter: CartoonVesakLanternPainter(
+                  topColor: _referenceColors['top']!,
+                  middleColor: _referenceColors['middle']!,
+                  bottomColor: _referenceColors['bottom']!,
+                  isColored: true,
+                ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   Widget _buildTargetCard() {
-    return Container(
-      width: 180,
-      height: 240,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colors.orange.shade200, width: 2.0),
-        boxShadow: const [
-          BoxShadow(
-            color: Colors.black12,
-            blurRadius: 6,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          // The target Vesak lantern CustomPaint
-          Positioned.fill(
-            child: CustomPaint(
-              painter: CartoonVesakLanternPainter(
-                topColor: _targetColors['top']!,
-                middleColor: _targetColors['middle']!,
-                bottomColor: _targetColors['bottom']!,
-                isColored: _targetColors['top'] != Colors.white ||
-                    _targetColors['middle'] != Colors.white ||
-                    _targetColors['bottom'] != Colors.white,
+    return GlossyThemeCard(
+      accentColor: const Color(0xFFF72585),
+      borderRadius: BorderRadius.circular(24),
+      child: Container(
+        width: 180,
+        height: 240,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // The target Vesak lantern CustomPaint
+            Positioned.fill(
+              child: CustomPaint(
+                painter: CartoonVesakLanternPainter(
+                  topColor: _targetColors['top']!,
+                  middleColor: _targetColors['middle']!,
+                  bottomColor: _targetColors['bottom']!,
+                  isColored: _targetColors['top'] != Colors.white ||
+                      _targetColors['middle'] != Colors.white ||
+                      _targetColors['bottom'] != Colors.white,
+                ),
               ),
             ),
-          ),
 
           // Interactive overlays for top, middle, bottom vertical slices
           _buildDragTarget(
@@ -571,8 +563,9 @@ _showError ? '❌ ආයෙත් බලලා ලස්සන පාට දා�
           ),
         ],
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildDragTarget(String part,
       {required double top,
@@ -642,134 +635,113 @@ class CartoonVesakLanternPainter extends CustomPainter {
 
     // Hanging string
     canvas.drawLine(
-      Offset(width * 0.5, height * 0.05),
-      Offset(width * 0.5, height * 0.3),
+      Offset(width * 0.5, 0),
+      Offset(width * 0.5, height * 0.28),
       accentPaint,
     );
 
-    // Side tassels (left/right corners)
-    final leftTasselPath = Path();
-    leftTasselPath.moveTo(width * 0.28, height * 0.5);
-    leftTasselPath.lineTo(width * 0.32, height * 0.5);
-    leftTasselPath.lineTo(width * 0.32, height * 0.68);
-    leftTasselPath.lineTo(width * 0.28, height * 0.68);
-    leftTasselPath.close();
-    canvas.drawPath(leftTasselPath, fillAccentPaint);
-
-    final rightTasselPath = Path();
-    rightTasselPath.moveTo(width * 0.68, height * 0.5);
-    rightTasselPath.lineTo(width * 0.72, height * 0.5);
-    rightTasselPath.lineTo(width * 0.72, height * 0.68);
-    rightTasselPath.lineTo(width * 0.68, height * 0.68);
-    rightTasselPath.close();
-    canvas.drawPath(rightTasselPath, fillAccentPaint);
-
-    // Bottom tassels
-    // Middle bottom
-    final bottomTasselPath = Path();
-    bottomTasselPath.moveTo(width * 0.47, height * 0.7);
-    bottomTasselPath.lineTo(width * 0.53, height * 0.7);
-    bottomTasselPath.lineTo(width * 0.53, height * 0.95);
-    bottomTasselPath.lineTo(width * 0.47, height * 0.95);
-    bottomTasselPath.close();
-    canvas.drawPath(bottomTasselPath, fillAccentPaint);
-
-    // Left bottom tassel
-    final leftBottomPath = Path();
-    leftBottomPath.moveTo(width * 0.38, height * 0.65);
-    leftBottomPath.lineTo(width * 0.42, height * 0.65);
-    leftBottomPath.lineTo(width * 0.42, height * 0.88);
-    leftBottomPath.lineTo(width * 0.38, height * 0.88);
-    leftBottomPath.close();
-    canvas.drawPath(leftBottomPath, fillAccentPaint);
-
-    // Right bottom tassel
-    final rightBottomPath = Path();
-    rightBottomPath.moveTo(width * 0.58, height * 0.65);
-    rightBottomPath.lineTo(width * 0.62, height * 0.65);
-    rightBottomPath.lineTo(width * 0.62, height * 0.88);
-    rightBottomPath.lineTo(width * 0.58, height * 0.88);
-    rightBottomPath.close();
-    canvas.drawPath(rightBottomPath, fillAccentPaint);
-
-    // Border line paints
-    final strokePaint = Paint()
+    final borderPaint = Paint()
       ..color = const Color(0xFF2B2D42)
+      ..strokeWidth = 2.5
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 3.0
       ..strokeCap = StrokeCap.round;
 
-    // 1. Top Part (Top-left and Top-right triangles)
-    final topPaint = Paint()
-      ..color = topColor
-      ..style = PaintingStyle.fill;
-    final topLeftPath = Path();
-    topLeftPath.moveTo(width * 0.5, height * 0.3);
-    topLeftPath.lineTo(width * 0.3, height * 0.5);
-    topLeftPath.lineTo(width * 0.3, height * 0.3);
-    topLeftPath.close();
-    canvas.drawPath(topLeftPath, topPaint);
-    canvas.drawPath(topLeftPath, strokePaint);
+    // Define coordinates
+    final topPoint = Offset(width * 0.5, height * 0.28);
+    final bottomPoint = Offset(width * 0.5, height * 0.68);
+    final leftPoint = Offset(width * 0.28, height * 0.48);
+    final rightPoint = Offset(width * 0.72, height * 0.48);
 
-    final topRightPath = Path();
-    topRightPath.moveTo(width * 0.5, height * 0.3);
-    topRightPath.lineTo(width * 0.7, height * 0.5);
-    topRightPath.lineTo(width * 0.7, height * 0.3);
-    topRightPath.close();
-    canvas.drawPath(topRightPath, topPaint);
-    canvas.drawPath(topRightPath, strokePaint);
+    final topLeftOuter = Offset(width * 0.26, height * 0.32);
+    final topRightOuter = Offset(width * 0.74, height * 0.32);
+    final bottomLeftOuter = Offset(width * 0.26, height * 0.64);
+    final bottomRightOuter = Offset(width * 0.74, height * 0.64);
 
-    // 2. Middle Part (Central Diamond)
-    final middlePaint = Paint()
-      ..color = middleColor
-      ..style = PaintingStyle.fill;
-    final diamondPath = Path();
-    diamondPath.moveTo(width * 0.5, height * 0.3);
-    diamondPath.lineTo(width * 0.7, height * 0.5);
-    diamondPath.lineTo(width * 0.5, height * 0.7);
-    diamondPath.lineTo(width * 0.3, height * 0.5);
-    diamondPath.close();
-    canvas.drawPath(diamondPath, middlePaint);
-    canvas.drawPath(diamondPath, strokePaint);
-
-    // 3. Bottom Part (Bottom-left and Bottom-right triangles)
-    final bottomPaint = Paint()
-      ..color = bottomColor
-      ..style = PaintingStyle.fill;
-    final bottomLeftPath = Path();
-    bottomLeftPath.moveTo(width * 0.5, height * 0.7);
-    bottomLeftPath.lineTo(width * 0.3, height * 0.5);
-    bottomLeftPath.lineTo(width * 0.3, height * 0.7);
-    bottomLeftPath.close();
-    canvas.drawPath(bottomLeftPath, bottomPaint);
-    canvas.drawPath(bottomLeftPath, strokePaint);
-
-    final bottomRightPath = Path();
-    bottomRightPath.moveTo(width * 0.5, height * 0.7);
-    bottomRightPath.lineTo(width * 0.7, height * 0.5);
-    bottomRightPath.lineTo(width * 0.7, height * 0.7);
-    bottomRightPath.close();
-    canvas.drawPath(bottomRightPath, bottomPaint);
-    canvas.drawPath(bottomRightPath, strokePaint);
-
-    // Draw little inner frame lines for decorative effect
-    final decorPaint = Paint()
-      ..color = const Color(0xFF2B2D42).withValues(alpha: 0.15)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.5;
-    canvas.drawPath(diamondPath, decorPaint);
-
-    // Sheen/Highlight
-    if (isColored) {
-      final highlightPaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.2)
+    // Helpers to draw shaded panels
+    void drawPanel(Offset p1, Offset p2, Offset p3, Color color, {bool shade = false}) {
+      final path = Path()
+        ..moveTo(p1.dx, p1.dy)
+        ..lineTo(p2.dx, p2.dy)
+        ..lineTo(p3.dx, p3.dy)
+        ..close();
+      
+      final fillPaint = Paint()
+        ..color = shade ? color.withValues(alpha: 0.82) : color
         ..style = PaintingStyle.fill;
-      final highlightPath = Path();
-      highlightPath.moveTo(width * 0.5, height * 0.33);
-      highlightPath.lineTo(width * 0.53, height * 0.38);
-      highlightPath.lineTo(width * 0.47, height * 0.38);
-      highlightPath.close();
-      canvas.drawPath(highlightPath, highlightPaint);
+        
+      canvas.drawPath(path, fillPaint);
+      canvas.drawPath(path, borderPaint);
+    }
+
+    // Inner glow if colored
+    if (isColored) {
+      final center = Offset(width * 0.5, height * 0.48);
+      final glowPaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.yellow.withValues(alpha: 0.45),
+            Colors.yellow.withValues(alpha: 0.1),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: width * 0.32))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      canvas.drawCircle(center, width * 0.28, glowPaint);
+    }
+
+    // ─── Draw Tassels / Ribbons ───
+    final tasselPaint = Paint()
+      ..color = const Color(0xFFFFD166)
+      ..style = PaintingStyle.fill;
+
+    void drawRibbon(Offset start, double w, double h) {
+      final path = Path()
+        ..moveTo(start.dx, start.dy)
+        ..lineTo(start.dx + w, start.dy)
+        ..quadraticBezierTo(start.dx + w + 2, start.dy + h/2, start.dx + w, start.dy + h)
+        ..lineTo(start.dx, start.dy + h)
+        ..quadraticBezierTo(start.dx - 2, start.dy + h/2, start.dx, start.dy)
+        ..close();
+      canvas.drawPath(path, tasselPaint);
+      canvas.drawPath(path, borderPaint);
+    }
+
+    // Draw bottom hanging ribbons
+    drawRibbon(Offset(width * 0.48, height * 0.68), width * 0.04, height * 0.27); // Middle
+    drawRibbon(Offset(width * 0.40, height * 0.64), width * 0.04, height * 0.22); // Left-Mid
+    drawRibbon(Offset(width * 0.56, height * 0.64), width * 0.04, height * 0.22); // Right-Mid
+
+    // Draw side hanging tassels
+    drawRibbon(leftPoint, width * 0.03, height * 0.18);
+    drawRibbon(rightPoint - Offset(width * 0.03, 0), width * 0.03, height * 0.18);
+
+    // ─── 1. TOP PART (Triangular segments) ───
+    drawPanel(topPoint, topLeftOuter, leftPoint, topColor, shade: true);
+    drawPanel(topPoint, topRightOuter, rightPoint, topColor);
+
+    // ─── 2. MIDDLE PART (Central Diamond) ───
+    final centerPoint = Offset(width * 0.5, height * 0.48);
+    drawPanel(topPoint, leftPoint, centerPoint, middleColor, shade: true);
+    drawPanel(topPoint, rightPoint, centerPoint, middleColor);
+    drawPanel(bottomPoint, leftPoint, centerPoint, middleColor, shade: true);
+    drawPanel(bottomPoint, rightPoint, centerPoint, middleColor);
+
+    // ─── 3. BOTTOM PART (Triangular segments) ───
+    drawPanel(bottomPoint, bottomLeftOuter, leftPoint, bottomColor, shade: true);
+    drawPanel(bottomPoint, bottomRightOuter, rightPoint, bottomColor);
+
+    // Cute candle flame inside if colored
+    if (isColored) {
+      final center = Offset(width * 0.5, height * 0.48);
+      final flamePaint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            Colors.white,
+            Colors.yellowAccent.withValues(alpha: 0.9),
+            Colors.transparent,
+          ],
+        ).createShader(Rect.fromCircle(center: center, radius: 8))
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
+      canvas.drawCircle(center, 8, flamePaint);
     }
   }
 

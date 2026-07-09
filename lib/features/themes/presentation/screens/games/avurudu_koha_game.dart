@@ -65,6 +65,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -846,7 +847,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                     ),
 
                   // ── Bottom Section (Score / Next Button) ─────────────────
-                  if (AvuruduTeacherGuideConfig.showActivityText || isCompleted)
+                  if (AvuruduTeacherGuideConfig.showActivityText && !isCompleted)
                     Padding(
                       padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                       child: Container(
@@ -860,9 +861,7 @@ class _AvuruduKohaGameState extends State<AvuruduKohaGame>
                         ),
                         alignment: Alignment.center,
                         padding: const EdgeInsets.symmetric(horizontal: 16),
-                        child: isCompleted
-                            ? const SizedBox.shrink()
-                            : Row(
+                        child: Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,
                                 children: [

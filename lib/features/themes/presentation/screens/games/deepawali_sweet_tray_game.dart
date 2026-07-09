@@ -44,22 +44,7 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       DeviceOrientation.landscapeLeft,
       DeviceOrientation.landscapeRight,
     ]);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(0.0, 0.72),
-        end: const Alignment(0.0, -0.10),
-        targets: const [
-          Alignment(-0.42, 0.72),
-          Alignment(0.0, 0.72),
-          Alignment(0.42, 0.72),
-          Alignment(0.0, -0.10),
-        ],
-      );
-    });
+    
     ThemeSounds.play('audio/themes/deepawali_sweet_tray_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -106,6 +91,35 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
         ThemeSounds.playCorrectVoice();
       }
     }
+  }
+
+    Widget _buildGuideOverlay() {
+    if (_droppedCount == _totalItems) return const SizedBox.shrink();
+
+    int fromIndex = -1;
+    for (int i = 0; i < _totalItems; i++) {
+      if (!_isDropped[i]) {
+        fromIndex = i;
+        break;
+      }
+    }
+
+    if (fromIndex == -1) return const SizedBox.shrink();
+
+    final startX = (fromIndex - (_totalItems - 1) / 2.0) * 0.6;
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(fromIndex),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(startX, 0.72),
+        end: const Alignment(0.0, -0.10),
+        targets: [
+          Alignment(startX, 0.72),
+          const Alignment(0.0, -0.10),
+        ],
+      ),
+    );
   }
 
   @override

@@ -38,6 +38,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -957,10 +958,12 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(
-                    item['emoji'] as String,
-                    style: const TextStyle(fontSize: 36),
-                  ),
+                  item['type'] == 'matchbox'
+                      ? const CuteMatchboxGraphic(size: 45)
+                      : Text(
+                          item['emoji'] as String,
+                          style: const TextStyle(fontSize: 36),
+                        ),
                 ],
               ),
             ),
@@ -1155,12 +1158,14 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                     padding: const EdgeInsets.only(bottom: 12.0),
                     child: Opacity(
                       opacity: isDone ? 1.0 : (widget.isActiveTarget ? 0.95 : 0.65),
-                      child: Text(
-                        widget.itemEmoji,
-                        style: const TextStyle(
-                          fontSize: 52,
-                        ),
-                      ),
+                      child: widget.itemEmoji == '📦'
+                          ? const CuteMatchboxGraphic(size: 65)
+                          : Text(
+                              widget.itemEmoji,
+                              style: const TextStyle(
+                                fontSize: 52,
+                              ),
+                            ),
                     ),
                   ),
                 ),
@@ -1177,10 +1182,12 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
                   alignment: WrapAlignment.center,
                   children: List.generate(
                     widget.currentCount,
-                    (_) => Text(
-                      widget.itemEmoji,
-                      style: const TextStyle(fontSize: 14),
-                    ),
+                    (_) => widget.itemEmoji == '📦'
+                        ? const CuteMatchboxGraphic(size: 20)
+                        : Text(
+                            widget.itemEmoji,
+                            style: const TextStyle(fontSize: 14),
+                          ),
                   ),
                 ),
               ),
@@ -1199,6 +1206,71 @@ class _HearthBasketWidgetState extends State<HearthBasketWidget>
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+
+// 📦 Cute Custom Matchbox Graphic Widget
+class CuteMatchboxGraphic extends StatelessWidget {
+  final double size;
+
+  const CuteMatchboxGraphic({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size * 0.7,
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFD166), // Cute Yellow matchbox body
+        borderRadius: BorderRadius.circular(size * 0.12),
+        border: Border.all(color: const Color(0xFFE85D04), width: size * 0.05),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 2,
+            offset: Offset(0, 1.5),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          // Side strike strip (dark brown)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: size * 0.05,
+            height: size * 0.12,
+            child: Container(
+              color: const Color(0xFF624765), // Brown friction strip
+            ),
+          ),
+          // Matchstick drawing/icon in the center
+          Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Matchstick shaft (wood)
+                Container(
+                  width: size * 0.42,
+                  height: size * 0.06,
+                  color: const Color(0xFFFFE3B3),
+                ),
+                // Matchstick head (red)
+                Container(
+                  width: size * 0.12,
+                  height: size * 0.12,
+                  decoration: const BoxDecoration(
+                    color: Colors.red,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

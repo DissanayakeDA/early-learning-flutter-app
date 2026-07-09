@@ -1,4 +1,5 @@
 import 'dart:ui';
+import 'dart:math';
 import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
@@ -47,8 +48,8 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
     super.initState();
     _colors.shuffle(); // Shuffle the options
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
@@ -80,8 +81,8 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
   @override
   void dispose() {
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
     ]);
@@ -149,15 +150,14 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                   child: Stack(
                     alignment: Alignment.center,
                     children: [
-                      // Beautiful flower mandala emoji representing Rangoli
-                      ColorFiltered(
-                        colorFilter: ColorFilter.mode(
-                          _isCompleted ? targetColor : Colors.white60,
-                          BlendMode.srcIn,
-                        ),
-                        child: const Text(
-                          '🏵️',
-                          style: TextStyle(fontSize: 200, fontFamily: 'Roboto'),
+                      // Beautiful vector CustomPaint flower mandala Rangoli
+                      SizedBox(
+                        width: 250,
+                        height: 250,
+                        child: CustomPaint(
+                          painter: RangoliPainter(
+                            isLit: _isCompleted,
+                          ),
                         ),
                       ),
                       if (_isCompleted)
@@ -295,5 +295,122 @@ class _ThreeDContainer extends StatelessWidget {
         child: child,
       ),
     );
+  }
+}
+
+// ─── Custom Rangoli Painter (Mandala Art) ───
+class RangoliPainter extends CustomPainter {
+  final bool isLit;
+
+  RangoliPainter({required this.isLit});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final double w = size.width;
+    final double h = size.height;
+    final Offset center = Offset(w / 2, h / 2);
+    final double radius = min(w, h) / 2 - 10;
+    const double pi = 3.141592653589793;
+
+    final borderPaint = Paint()
+      ..color = Colors.white
+      ..strokeWidth = 3
+      ..style = PaintingStyle.stroke;
+
+    // 1. Outer circular frame with gold dots
+    final bgPaint = Paint()
+      ..color = const Color(0xFF7209B7).withValues(alpha: 0.15)
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius, bgPaint);
+    canvas.drawCircle(center, radius, borderPaint);
+
+    final dotPaint = Paint()..color = const Color(0xFFFFB703)..style = PaintingStyle.fill;
+    for (int i = 0; i < 16; i++) {
+      double angle = i * 2 * pi / 16;
+      double dx = center.dx + cos(angle) * (radius - 8);
+      double dy = center.dy + sin(angle) * (radius - 8);
+      canvas.drawCircle(Offset(dx, dy), 4, dotPaint);
+    }
+
+    // 2. Outer petals (Teal)
+    final outerPetalPaint = Paint()
+      ..color = const Color(0xFF2EC4B6)
+      ..style = PaintingStyle.fill;
+    for (int i = 0; i < 8; i++) {
+      double angle = i * 2 * pi / 8;
+      final path = Path();
+      double startX = center.dx + cos(angle - 0.2) * (radius * 0.4);
+      double startY = center.dy + sin(angle - 0.2) * (radius * 0.4);
+      double endX = center.dx + cos(angle + 0.2) * (radius * 0.4);
+      double endY = center.dy + sin(angle + 0.2) * (radius * 0.4);
+      double peakX = center.dx + cos(angle) * (radius * 0.85);
+      double peakY = center.dy + sin(angle) * (radius * 0.85);
+
+      path.moveTo(startX, startY);
+      path.quadraticBezierTo(center.dx + cos(angle - 0.1) * (radius * 0.75), center.dy + sin(angle - 0.1) * (radius * 0.75), peakX, peakY);
+      path.quadraticBezierTo(center.dx + cos(angle + 0.1) * (radius * 0.75), center.dy + sin(angle + 0.1) * (radius * 0.75), endX, endY);
+      path.close();
+      canvas.drawPath(path, outerPetalPaint);
+      canvas.drawPath(path, borderPaint);
+    }
+
+    // 3. Middle petals (Pink)
+    final midPetalPaint = Paint()
+      ..color = const Color(0xFFF72585)
+      ..style = PaintingStyle.fill;
+    for (int i = 0; i < 8; i++) {
+      double angle = (i * 2 * pi / 8) + (pi / 8); // Offset to interlock
+      final path = Path();
+      double startX = center.dx + cos(angle - 0.25) * (radius * 0.2);
+      double startY = center.dy + sin(angle - 0.25) * (radius * 0.2);
+      double endX = center.dx + cos(angle + 0.25) * (radius * 0.2);
+      double endY = center.dy + sin(angle + 0.25) * (radius * 0.2);
+      double peakX = center.dx + cos(angle) * (radius * 0.6);
+      double peakY = center.dy + sin(angle) * (radius * 0.6);
+
+      path.moveTo(startX, startY);
+      path.quadraticBezierTo(center.dx + cos(angle - 0.15) * (radius * 0.5), center.dy + sin(angle - 0.15) * (radius * 0.5), peakX, peakY);
+      path.quadraticBezierTo(center.dx + cos(angle + 0.15) * (radius * 0.5), center.dy + sin(angle + 0.15) * (radius * 0.5), endX, endY);
+      path.close();
+      canvas.drawPath(path, midPetalPaint);
+      canvas.drawPath(path, borderPaint);
+    }
+
+    // 4. Center petals (Yellow if completed, Grey if not)
+    final centerPetalPaint = Paint()
+      ..color = isLit ? const Color(0xFFFFB703) : Colors.grey.shade400
+      ..style = PaintingStyle.fill;
+    for (int i = 0; i < 8; i++) {
+      double angle = i * 2 * pi / 8;
+      final path = Path();
+      double startX = center.dx;
+      double startY = center.dy;
+      double peakX = center.dx + cos(angle) * (radius * 0.35);
+      double peakY = center.dy + sin(angle) * (radius * 0.35);
+      double leftX = center.dx + cos(angle - pi / 8) * (radius * 0.2);
+      double leftY = center.dy + sin(angle - pi / 8) * (radius * 0.2);
+      double rightX = center.dx + cos(angle + pi / 8) * (radius * 0.2);
+      double rightY = center.dy + sin(angle + pi / 8) * (radius * 0.2);
+
+      path.moveTo(startX, startY);
+      path.lineTo(leftX, leftY);
+      path.lineTo(peakX, peakY);
+      path.lineTo(rightX, rightY);
+      path.close();
+      canvas.drawPath(path, centerPetalPaint);
+      canvas.drawPath(path, borderPaint);
+    }
+
+    // 5. Very core center circle
+    final corePaint = Paint()
+      ..color = isLit ? Colors.white : Colors.grey.shade300
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, radius * 0.08, corePaint);
+    canvas.drawCircle(center, radius * 0.08, borderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant RangoliPainter oldDelegate) {
+    return oldDelegate.isLit != isLit;
   }
 }

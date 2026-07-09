@@ -41,21 +41,7 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.72),
-        end: const Alignment(0.0, -0.08),
-        targets: const [
-          Alignment(-0.42, 0.72),
-          Alignment(0.0, 0.72),
-          Alignment(0.42, 0.72),
-          Alignment(0.0, -0.08),
-        ],
-      );
-    });
+    
     ThemeSounds.play('audio/themes/christmas_sharing_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -95,6 +81,37 @@ class _ChristmasSharingGameState extends State<ChristmasSharingGame>
     } else {
       ThemeSounds.playCorrectVoice();
     }
+  }
+
+    Widget _buildGuideOverlay() {
+    if (_sharedItems.length == _itemsToShare.length) return const SizedBox.shrink();
+
+    String? targetId;
+    int fromIndex = 0;
+    for (int i = 0; i < _itemsToShare.length; i++) {
+       if (!_sharedItems.contains(_itemsToShare[i]['id'])) {
+          targetId = _itemsToShare[i]['id'] as String;
+          fromIndex = i;
+          break;
+       }
+    }
+
+    if (targetId == null) return const SizedBox.shrink();
+
+    final startX = (fromIndex - (_itemsToShare.length - 1)/2.0) * 0.6; 
+    
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(targetId),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(startX, 0.72),
+        end: const Alignment(0.0, -0.08),
+        targets: [
+          Alignment(startX, 0.72),
+          const Alignment(0.0, -0.08),
+        ],
+      ),
+    );
   }
 
   @override

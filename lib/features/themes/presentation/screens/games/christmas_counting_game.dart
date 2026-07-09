@@ -43,8 +43,8 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
   void initState() {
     super.initState();
     SystemChrome.setPreferredOrientations([
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -78,8 +78,8 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,
-      DeviceOrientation.landscapeLeft,
-      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
     ]);
     _successCtrl.dispose();
     super.dispose();
@@ -88,14 +88,16 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
   void _initPositions(Size size) {
     if (_positionsInitialized) return;
     _positionsInitialized = true;
-    final random = Random(123);
 
-    // Distribute gifts around the screen
-    for (int i = 0; i < targetCount; i++) {
-      double x = 0.1 + random.nextDouble() * 0.7;
-      double y = 0.15 + random.nextDouble() * 0.6;
-      _giftPositions.add(Offset(x, y));
-    }
+    // Hand-picked non-overlapping positions to distribute the 6 gifts nicely
+    _giftPositions.addAll(const [
+      Offset(0.12, 0.15),
+      Offset(0.68, 0.15),
+      Offset(0.40, 0.30),
+      Offset(0.12, 0.50),
+      Offset(0.68, 0.50),
+      Offset(0.40, 0.65),
+    ]);
   }
 
   String get _speechText {
