@@ -106,12 +106,20 @@ class _EidDrawingGameState extends State<EidDrawingGame>
   String get _speechText => widget.activity.voicePrompt;
 
   void _showNextGuide() {
+    // Paint buckets are in the bottom panel: orange(left)≈x=-0.45, purple≈x=0.0, green(right)≈x=+0.45
+    // Target lantern card is on the right side of screen (x≈0.35):
+    //   top section    ≈ y=-0.38
+    //   middle section ≈ y=-0.02
+    //   bottom section ≈ y=+0.22
     if (_targetColors['top'] == Colors.white) {
-      _showGuide(const Alignment(-0.25, 0.68), const Alignment(0.45, -0.20));
+      // Drag orange bucket → top of lantern
+      _showGuide(const Alignment(-0.45, 0.82), const Alignment(0.35, -0.38));
     } else if (_targetColors['middle'] == Colors.white) {
-      _showGuide(const Alignment(0.0, 0.68), const Alignment(0.45, 0.05));
+      // Drag purple bucket → middle of lantern
+      _showGuide(const Alignment(0.0, 0.82), const Alignment(0.35, -0.02));
     } else if (_targetColors['bottom'] == Colors.white) {
-      _showGuide(const Alignment(0.25, 0.68), const Alignment(0.45, 0.30));
+      // Drag green bucket → bottom of lantern
+      _showGuide(const Alignment(0.45, 0.82), const Alignment(0.35, 0.22));
     }
   }
 
