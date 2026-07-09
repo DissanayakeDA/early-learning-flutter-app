@@ -385,7 +385,8 @@ class _GuidePathPainter extends CustomPainter {
     canvas.drawCircle(start, 34 + (pulse * 8), startGlowPaint);
     canvas.drawCircle(end, 38 + (pulse * 10), endGlowPaint);
 
-    // Thick outer amber path line
+    // Thick outer amber path line and thin white inner path line are commented out to remove the yellow line underneath the hand animation as requested.
+    /*
     final amberPaint = Paint()
       ..color = const Color(0xFFFFC107).withValues(alpha: 0.92)
       ..strokeWidth = 8
@@ -393,7 +394,6 @@ class _GuidePathPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     canvas.drawLine(start, finger, amberPaint);
 
-    // Thin inner white path line
     final whitePaint = Paint()
       ..color = Colors.white.withValues(alpha: 0.88)
       ..strokeWidth = 3
@@ -401,7 +401,6 @@ class _GuidePathPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
     canvas.drawLine(start, finger, whitePaint);
 
-    // Arrowhead at finger position
     if (progress > 0.08) {
       final angle = (end - start).direction;
       const arrowLen = 14.0;
@@ -417,6 +416,7 @@ class _GuidePathPainter extends CustomPainter {
         ..close();
       canvas.drawPath(arrowPath, arrowPaint);
     }
+    */
   }
 
   @override

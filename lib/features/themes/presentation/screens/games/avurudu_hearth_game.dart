@@ -82,6 +82,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   // List of all items to be sorted
   late List<Map<String, dynamic>> _unsortedItems;
+  final Set<String> _sortedItemIds = {};
 
   // Basket states
   late Map<String, int> _basketCounts;
@@ -172,6 +173,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
     items.shuffle();
     _unsortedItems = items;
+    _sortedItemIds.clear();
     _selectedItemId = null;
     _isCompleted = false;
     _currentActiveType = 'firewood';
@@ -254,7 +256,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
   void _handleSortSuccess(String itemId, String type) {
     HapticFeedback.mediumImpact();
     setState(() {
-      _unsortedItems.removeWhere((item) => item['id'] == itemId);
+      _sortedItemIds.add(itemId);
       _basketCounts[type] = (_basketCounts[type] ?? 0) + 1;
       _selectedItemId = null;
       _showError = false;
@@ -717,7 +719,7 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                 Padding(
                                   padding:
                                       const EdgeInsets.fromLTRB(10, 32, 10, 10),
-                                  child: _unsortedItems.isEmpty
+                                  child: _sortedItemIds.length == _unsortedItems.length
                                       ? Center(
                                           child: Text(
                                             ThemeLocalizer.translate(
@@ -741,6 +743,9 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
                                           ),
                                           itemBuilder: (context, idx) {
                                             final item = _unsortedItems[idx];
+                                            if (_sortedItemIds.contains(item['id'])) {
+                                              return const SizedBox(width: 95, height: 110);
+                                            }
                                             final isSelected =
                                                 _selectedItemId == item['id'];
                                             final bool isCorrect = item['type'] == _activeSortType;
@@ -891,8 +896,8 @@ class _AvuruduHearthGameState extends State<AvuruduHearthGame>
 
   Widget _buildDraggableItem(Map<String, dynamic> item, bool isSelected) {
     final firstActiveItem = _unsortedItems.firstWhere(
-      (i) => i['type'] == _activeSortType,
-      orElse: () => _unsortedItems[0],
+      (i) => i['type'] == _activeSortType && !_sortedItemIds.contains(i['id']),
+      orElse: () => _unsortedItems.firstWhere((item) => !_sortedItemIds.contains(item['id']), orElse: () => _unsortedItems[0]),
     );
     final isFirstActive = item['id'] == firstActiveItem['id'];
 
