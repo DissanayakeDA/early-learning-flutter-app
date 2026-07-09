@@ -375,15 +375,7 @@ class _GuidePathPainter extends CustomPainter {
     final finger = Offset.lerp(start, end, progress)!;
     final pulse = progress < 0.5 ? progress * 2 : (1 - progress) * 2;
 
-    // Glow circles at the start and end
-    final startGlowPaint = Paint()
-      ..color = const Color(0xFFFFC107).withValues(alpha: 0.25)
-      ..style = PaintingStyle.fill;
-    final endGlowPaint = Paint()
-      ..color = const Color(0xFFFFC107).withValues(alpha: 0.42)
-      ..style = PaintingStyle.fill;
-    canvas.drawCircle(start, 34 + (pulse * 8), startGlowPaint);
-    canvas.drawCircle(end, 38 + (pulse * 10), endGlowPaint);
+    // Glow circles removed as requested - no yellow indicators shown
 
     // Thick outer amber path line and thin white inner path line are commented out to remove the yellow line underneath the hand animation as requested.
     /*
