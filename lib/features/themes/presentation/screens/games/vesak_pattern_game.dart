@@ -1,11 +1,10 @@
 import 'dart:ui';
-import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import '../../widgets/vesak_magical_background.dart';
+import '../../widgets/vesak_game_kit.dart';
 
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
@@ -45,9 +44,11 @@ class _VesakPatternGameState extends State<VesakPatternGame>
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
+  late AnimationController _slotPulseCtrl;
 
   int _currentQuestionIndex = 0;
   String? _wrongAnswer;
+  int _wrongTrigger = 0;
   String? _selectedAnswer;
 
   final List<PatternQuestion> _questions = [
@@ -76,7 +77,8 @@ class _VesakPatternGameState extends State<VesakPatternGame>
     });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      int correctIndex = _questions[0].options.indexOf(_questions[0].correctAnswer);
+      int correctIndex =
+          _questions[0].options.indexOf(_questions[0].correctAnswer);
       Alignment correctAlignment = const Alignment(0.0, 0.66);
       if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.66);
       if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.66);
@@ -84,12 +86,9 @@ class _VesakPatternGameState extends State<VesakPatternGame>
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.wand,
-        start: correctAlignment, // Pointer starts from correct tile
-        end: const Alignment(0.0, 0.18), // Moves to empty box
-        targets: [
-          correctAlignment,
-          const Alignment(0.0, 0.18),
-        ],
+        start: correctAlignment,
+        end: const Alignment(0.0, 0.18),
+        targets: [correctAlignment, const Alignment(0.0, 0.18)],
       );
     });
     ThemeSounds.play('audio/themes/vesak_pattern_prompt.mp3');
@@ -98,10 +97,13 @@ class _VesakPatternGameState extends State<VesakPatternGame>
       vsync: this,
       duration: const Duration(milliseconds: 800),
     );
-    _successAnim = CurvedAnimation(
-      parent: _successCtrl,
-      curve: Curves.elasticOut,
-    );
+    _successAnim =
+        CurvedAnimation(parent: _successCtrl, curve: Curves.elasticOut);
+
+    _slotPulseCtrl = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 700),
+    )..repeat(reverse: true);
 
     for (var q in _questions) {
       q.options.shuffle();
@@ -111,27 +113,22 @@ class _VesakPatternGameState extends State<VesakPatternGame>
   @override
   void dispose() {
     _successCtrl.dispose();
+    _slotPulseCtrl.dispose();
     super.dispose();
-  }
-
-  String get _speechText {
-    if (_currentQuestionIndex >= _questions.length) {
-      return 'හරිම හොඳයි! ඔයා රටා ඔක්කොම සම්පූර්ණ කළා.';
-    }
-    return widget.activity.voicePrompt;
   }
 
   void _checkAnswer(String selectedAnswer) {
     if (_currentQuestionIndex >= _questions.length) return;
-
     final question = _questions[_currentQuestionIndex];
+
     if (selectedAnswer == question.correctAnswer) {
       setState(() {
         _selectedAnswer = selectedAnswer;
+        _wrongAnswer = null;
       });
       ThemeSounds.playCorrectVoice();
 
-      Future.delayed(const Duration(seconds: 1), () {
+      Future.delayed(const Duration(milliseconds: 900), () {
         if (!mounted) return;
         setState(() {
           _selectedAnswer = null;
@@ -147,7 +144,14 @@ class _VesakPatternGameState extends State<VesakPatternGame>
         }
       });
     } else {
+      setState(() {
+        _wrongAnswer = selectedAnswer;
+        _wrongTrigger++;
+      });
       ThemeSounds.playWrongVoice();
+      Future.delayed(const Duration(milliseconds: 800), () {
+        if (mounted) setState(() => _wrongAnswer = null);
+      });
     }
   }
 
@@ -157,231 +161,197 @@ class _VesakPatternGameState extends State<VesakPatternGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: ThemeAppBar(
-        title: "", // Textless
-        themeColor: const Color(0xFFE85D04),
-      ),
-      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
-        children: [
-          const Positioned.fill(
-            child: VesakMagicalBackground(),
-          ),
-          SafeArea(
-          child: Column(
-            children: [
-              // --- Instruction Card Removed ---
-
-              // --- Progress Stars ---
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-                  decoration: BoxDecoration(
-                    color: Colors.black26,
-                    borderRadius: BorderRadius.circular(20),
-                    border: Border.all(
-                      color: const Color(0xFF2EC4B6),
-                      width: 5,
+      appBar: ThemeAppBar(title: "", themeColor: const Color(0xFFE85D04)),
+      body: IgnorePointer(
+        ignoring: _isNarrating,
+        child: Stack(
+          children: [
+            const Positioned.fill(child: VesakMagicalBackground()),
+            SafeArea(
+              child: Column(
+                children: [
+                  // ── Progress ───────────────────────────────────────
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 24.0, vertical: 10.0),
+                    child: VesakProgressBar(
+                      total: _questions.length,
+                      filled: _currentQuestionIndex,
                     ),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0xFF1B8278),
-                        offset: Offset(0, 5),
-                        blurRadius: 0,
-                      ),
-                    ],
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(_questions.length, (index) {
-                      bool passed = index < _currentQuestionIndex;
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                        child: Icon(
-                          passed
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color:
-                              passed ? const Color(0xFFFFB703) : Colors.white54,
-                          size: 40,
-                        ),
-                      );
-                    }),
-                  ),
-                ),
-              ),
 
-              // --- Pattern Display Area ---
-              Expanded(
-                flex: 2,
-                child: Center(
-                  child: isCompleted
-                      ? ScaleTransition(
-                          scale: _successAnim,
-                          child:
-                              const Text('🎉', style: TextStyle(fontSize: 120)),
-                        )
-                      : Container(
-                          padding: const EdgeInsets.symmetric(
-                              vertical: 30, horizontal: 16),
-                          margin: const EdgeInsets.symmetric(horizontal: 16),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFF8F0),
-                            borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                                color: const Color(0xFFFFB703), width: 5),
-                            boxShadow: const [
-                              BoxShadow(
-                                  color: Color(0xFFD49702),
-                                  offset: Offset(0, 5),
-                                  blurRadius: 0)
-                            ],
-                          ),
-                          child: Wrap(
-                            alignment: WrapAlignment.center,
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              ..._questions[_currentQuestionIndex]
-                                  .pattern
-                                  .map((item) {
-                                return Container(
-                                  padding: const EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(
-                                        color: Colors.black12, width: 2),
-                                  ),
-                                  child: Text(item,
-                                      style: const TextStyle(fontSize: 50)),
-                                );
-                              }),
-                              // The empty slot to fill
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                width: 80,
-                                height: 80,
-                                decoration: BoxDecoration(
-                                  color: _selectedAnswer != null
-                                      ? Colors.white
-                                      : Colors.grey.shade200,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: _selectedAnswer != null
-                                        ? const Color(0xFF2EC4B6)
-                                        : Colors.grey.shade400,
-                                    width: 4,
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: _selectedAnswer != null
-                                          ? const Color(0xFF1B8278)
-                                          : Colors.black12,
-                                      offset: const Offset(0, 4),
-                                      blurRadius: 0,
+                  // ── Pattern Display ────────────────────────────────
+                  Expanded(
+                    flex: 2,
+                    child: Center(
+                      child: isCompleted
+                          ? Stack(
+                              alignment: Alignment.center,
+                              children: [
+                                const VesakCompletionBurst(),
+                                ScaleTransition(
+                                  scale: _successAnim,
+                                  child: const Text('🎉',
+                                      style: TextStyle(fontSize: 110)),
+                                ),
+                              ],
+                            )
+                          : Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 16.0),
+                              child: vesakGlassCard(
+                                borderColor: kVesakGold,
+                                padding: const EdgeInsets.symmetric(
+                                    vertical: 24, horizontal: 12),
+                                child: Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: [
+                                    // Pattern tiles
+                                    ..._questions[_currentQuestionIndex]
+                                        .pattern
+                                        .map((item) {
+                                      return VesakGlassOption(
+                                        accent: kVesakGold,
+                                        radius: 16,
+                                        padding: const EdgeInsets.all(6),
+                                        child: Text(item,
+                                            style:
+                                                const TextStyle(fontSize: 46)),
+                                      );
+                                    }).toList(),
+                                    // Empty slot with pulse
+                                    AnimatedBuilder(
+                                      animation: _slotPulseCtrl,
+                                      builder: (context, child) {
+                                        final glow = _slotPulseCtrl.value;
+                                        return Container(
+                                          width: 70,
+                                          height: 70,
+                                          decoration: BoxDecoration(
+                                            borderRadius:
+                                                BorderRadius.circular(16 + 3),
+                                            border: Border.all(
+                                              color: _selectedAnswer != null
+                                                  ? kVesakTeal
+                                                  : kVesakGold.withValues(
+                                                      alpha: 0.5 + 0.5 * glow),
+                                              width: 4,
+                                            ),
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: kVesakGold.withValues(
+                                                    alpha:
+                                                        0.3 + 0.4 * glow),
+                                                blurRadius:
+                                                    10 + 12 * glow,
+                                                spreadRadius:
+                                                    1 + 3 * glow,
+                                              ),
+                                            ],
+                                          ),
+                                          child: ClipRRect(
+                                            borderRadius:
+                                                BorderRadius.circular(16),
+                                            child: BackdropFilter(
+                                              filter: ImageFilter.blur(
+                                                  sigmaX: 8, sigmaY: 8),
+                                              child: Container(
+                                                color: _selectedAnswer != null
+                                                    ? kVesakTeal.withValues(
+                                                        alpha: 0.3)
+                                                    : Colors.white.withValues(
+                                                        alpha: 0.12),
+                                                child: Center(
+                                                  child: _selectedAnswer != null
+                                                      ? Text(
+                                                          _selectedAnswer!,
+                                                          style:
+                                                              const TextStyle(
+                                                                  fontSize: 46),
+                                                        )
+                                                      : Text(
+                                                          '?',
+                                                          style: TextStyle(
+                                                            fontSize: 36,
+                                                            fontWeight:
+                                                                FontWeight.w900,
+                                                            color: kVesakGold
+                                                                .withValues(
+                                                                    alpha:
+                                                                        0.7),
+                                                          ),
+                                                        ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        );
+                                      },
                                     ),
                                   ],
                                 ),
-                                child: Center(
-                                  child: _selectedAnswer != null
-                                      ? Text(_selectedAnswer!,
-                                          style: const TextStyle(fontSize: 50))
-                                      : const Text('?',
-                                          style: TextStyle(
-                                              fontSize: 40,
-                                              color: Colors.grey)),
+                              ),
+                            ),
+                    ),
+                  ),
+
+                  // ── Options ────────────────────────────────────────
+                  Expanded(
+                    flex: 2,
+                    child: Padding(
+                      padding:
+                          const EdgeInsets.fromLTRB(16, 0, 16, 16),
+                      child: isCompleted
+                          ? AutoNavigateOverlay(
+                              activity: widget.activity,
+                              module: widget.module)
+                          : vesakGlassCard(
+                              borderColor: kVesakGold,
+                              padding: const EdgeInsets.all(12),
+                              child: Center(
+                                child: Row(
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceEvenly,
+                                  children: _questions[
+                                          _currentQuestionIndex]
+                                      .options
+                                      .map((option) {
+                                    final isWrong = _wrongAnswer == option;
+                                    return VesakShakeWidget(
+                                      trigger:
+                                          isWrong ? _wrongTrigger : 0,
+                                      child: SizedBox(
+                                        width: 100,
+                                        height: 100,
+                                        child: VesakGlassOption(
+                                          accent: isWrong
+                                              ? kVesakCoral
+                                              : kVesakTeal,
+                                          onTap: () => _checkAnswer(option),
+                                          padding: EdgeInsets.zero,
+                                          radius: kVesakOptionRadius,
+                                          child: Center(
+                                            child: Text(option,
+                                                style: const TextStyle(
+                                                    fontSize: 54)),
+                                          ),
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                ),
-              ),
-
-              // --- Options Area ---
-              Expanded(
-                flex: 2,
-                child: Container(
-                  width: double.infinity,
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(24),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 5),
-                    boxShadow: const [
-                      BoxShadow(
-                        color: Color(0xFFD49702),
-                        offset: Offset(0, 5),
-                        blurRadius: 0,
-                      ),
-                    ],
-                  ),
-                  child: isCompleted
-                      ? AutoNavigateOverlay(
-                          activity: widget.activity, module: widget.module)
-                      : Center(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: _questions[_currentQuestionIndex]
-                                  .options
-                                  .map((option) {
-                                return _Vesak3DButton(
-                                  onTap: () => _checkAnswer(option),
-                                  backgroundColor: Colors.white,
-                                  borderColor: const Color(0xFF2EC4B6),
-                                  shadowColor: const Color(0xFF1B8278),
-                                  child: Center(
-                                    child: Text(option,
-                                        style: const TextStyle(fontSize: 60)),
-                                  ),
-                                );
-                              }).toList(),
                             ),
-                          ),
-                        ),
-                ),
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
-      )),
+      ),
     );
   }
 }
-
-class _Vesak3DButton extends StatelessWidget {
-  final Widget child;
-  final VoidCallback onTap;
-  final Color backgroundColor;
-  final Color borderColor;
-  final Color shadowColor;
-  final double borderRadius;
-
-  const _Vesak3DButton({
-    required this.child,
-    required this.onTap,
-    this.backgroundColor = const Color(0xFFFFB703),
-    this.borderColor = const Color(0xFF2EC4B6),
-    this.shadowColor = const Color(0xFF1B8278),
-    this.borderRadius = 20,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return GlossyThemeOptionCard(
-      accentColor: borderColor,
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: child,
-    );
-  }
-}
-
-
