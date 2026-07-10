@@ -1,7 +1,7 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
 import 'avurudu_completion_screen.dart';
@@ -25,6 +25,7 @@ class EidIftarGame extends StatefulWidget {
 
 class _EidIftarGameState extends State<EidIftarGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final Set<String> _droppedItems = {};
   bool _showError = false;
   String _errorMsg = '';
@@ -32,22 +33,22 @@ class _EidIftarGameState extends State<EidIftarGame>
   final List<Map<String, dynamic>> _iftarFoods = [
     {
       'id': 'dates',
-      'emoji': '🌴',
+      'emoji': '🫘',
       'label': 'රටඉඳි',
       'color': const Color(0xFFB5541A),
       'glowColor': const Color(0xFFFF8C42),
     },
     {
       'id': 'water',
-      'emoji': '💧',
-      'label': 'වතුර වීදුරුව',
+      'emoji': '🫗',
+      'label': 'වතුර ජොගුව',
       'color': const Color(0xFF1565C0),
       'glowColor': const Color(0xFF42A5F5),
     },
     {
-      'id': 'fruits',
-      'emoji': '🍉',
-      'label': 'පළතුරු පිඟාන',
+      'id': 'sweets',
+      'emoji': '🍮',
+      'label': 'කෑම',
       'color': const Color(0xFFC62828),
       'glowColor': const Color(0xFFEF5350),
     },
@@ -80,6 +81,12 @@ class _EidIftarGameState extends State<EidIftarGame>
   void initState() {
     super.initState();
     ThemeSounds.play('audio/themes/eid_iftar_prompt.mp3');
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _stars = List.generate(60, (_) => _StarParticle(_rng));
 
@@ -181,14 +188,48 @@ class _EidIftarGameState extends State<EidIftarGame>
 
   String get _speechText {
     if (_isCompleted) {
-      return '🎉 වාව්! නියමයි! ඉෆ්තාර් මේසය සූදානම් කරලා ඉවරයි! දැන් පවුලේ සැමට එකතු වෙලා උපවාසය අවසන් කරන්න පුළුවන්. 🍉💧🌴🏡';
+      return '🎉 වාව්! නියමයි! ඉෆ්තාර් මේසය සූදානම් කරලා ඉවරයි! දැන් පවුලේ සැමට එකතු වෙලා උපවාසය අවසන් කරන්න පුළුවන්. 🍮💧🌴🏡';
     }
     if (_showError) return _errorMsg;
     final remaining = 3 - _droppedItems.length;
     if (remaining == 3) {
-      return '🍽️ උපවාසය අවසන් කරන්න ඉෆ්තාර් මේසයට රටඉඳි, වතුර සහ පලතුරු එකතු කරමු!';
+      return '🍽️ උපවාසය අවසන් කරන්න ඉෆ්තාර් මේසයට රටඉඳි, වතුර සහ කෑම එකතු කරමු!';
     }
     return '✨ නියමයි! තව කෑම වර්ග $remaining ක් මේසය මත තියන්න!';
+  }
+
+  Widget _buildGuideOverlay() {
+    if (_isCompleted) return const SizedBox.shrink();
+
+    String? nextId;
+    int fromIndex = -1;
+    for (int i = 0; i < _iftarFoods.length; i++) {
+      final id = _iftarFoods[i]['id'] as String;
+      if (!_droppedItems.contains(id)) {
+        nextId = id;
+        fromIndex = i;
+        break;
+      }
+    }
+
+    if (nextId == null || fromIndex == -1) return const SizedBox.shrink();
+
+    // Spaced horizontally: dates at index 0, water at index 1, sweets at index 2
+    final startX = (fromIndex - 1.0) * 0.6;
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(nextId),
+        action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
+        start: Alignment(startX, 0.72),
+        end: const Alignment(0.0, -0.10),
+        targets: [
+          Alignment(startX, 0.72),
+          const Alignment(0.0, -0.10),
+        ],
+      ),
+    );
   }
 
   @override
@@ -274,7 +315,9 @@ class _EidIftarGameState extends State<EidIftarGame>
 
           // ── Main Content ──
           SafeArea(
-            child: Column(
+            child: IgnorePointer(
+              ignoring: _isNarrating,
+              child: Column(
               children: [
                 // Swinging Lanterns Header
                 _buildLanternsRow(),
@@ -323,12 +366,15 @@ class _EidIftarGameState extends State<EidIftarGame>
                 ),
 
                 // Fairy Guide Speech Bubble
-                _buildSpeechBubble(),
+                if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                  _buildSpeechBubble(),
 
                 // Draggable Tray Panel
                 _buildDraggableTray(size),
+                if (!_isCompleted) _buildGuideOverlay(),
               ],
             ),
+          ),
           ),
         ],
       ),
@@ -592,8 +638,8 @@ _speechText,
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          itemColor.withValues(alpha: 0.25),
-                          itemColor.withValues(alpha: 0.12),
+                          itemColor.withValues(alpha: 0.30),
+                          itemColor.withValues(alpha: 0.15),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(18),
@@ -610,8 +656,10 @@ _speechText,
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(item['emoji'] as String,
-                            style: const TextStyle(fontSize: 34)),
+                        id == 'dates'
+                            ? const CuteDatesPlateGraphic(size: 38)
+                            : Text(item['emoji'] as String,
+                                style: const TextStyle(fontSize: 34)),
                         const SizedBox(height: 2),
                         Text(
                           item['label'] as String,
@@ -650,7 +698,7 @@ _speechText,
   Widget _buildDiningScene(Size size) {
     final hasDates = _droppedItems.contains('dates');
     final hasWater = _droppedItems.contains('water');
-    final hasFruits = _droppedItems.contains('fruits');
+    final hasSweets = _droppedItems.contains('sweets');
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -677,114 +725,193 @@ _speechText,
               ),
             ),
 
-            // ── Table cloth / large oval table ──
+            // ── Beautiful wooden dining table with white tablecloth ──
             Positioned(
-              bottom: h * 0.06,
+              bottom: 0,
+              left: 0,
+              right: 0,
               child: AnimatedBuilder(
                 animation: _tablePattern,
                 builder: (_, child) => Container(
-                  width: w * 0.82,
-                  height: h * 0.52,
+                  width: w,
+                  height: h * 0.48,
                   decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment.center,
-                      radius: 0.85,
+                    // Wood table surface
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
                       colors: [
-                        const Color(0xFF6D2400), // warm mahogany center
-                        const Color(0xFF4A1700), // deep brown edge
+                        Color(0xFF5D3A1A),
+                        Color(0xFF3E2005),
                       ],
                     ),
-                    borderRadius: BorderRadius.all(
-                      Radius.elliptical(w * 0.41, h * 0.26),
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(16),
+                      topRight: Radius.circular(16),
                     ),
                     border: Border.all(
-                      color: const Color(0xFFFFD700).withValues(alpha: _tablePattern.value),
-                      width: 4,
+                      color: const Color(0xFFFFD700)
+                          .withValues(alpha: _tablePattern.value * 0.6),
+                      width: 3,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF8B4513).withValues(alpha: 0.6),
-                        blurRadius: 30,
-                        offset: const Offset(0, 12),
-                      ),
-                      BoxShadow(
-                        color: const Color(0xFFFFD700).withValues(alpha: 0.15 * _tablePattern.value),
+                        color: Colors.black.withValues(alpha: 0.5),
                         blurRadius: 20,
+                        offset: const Offset(0, -4),
+                      ),
+                    ],
+                  ),
+                  child: child,
+                ),
+                child: Stack(
+                  children: [
+                    // White tablecloth layer
+                    Positioned(
+                      top: 6,
+                      left: 10,
+                      right: 10,
+                      bottom: 0,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.92),
+                          borderRadius: const BorderRadius.only(
+                            topLeft: Radius.circular(12),
+                            topRight: Radius.circular(12),
+                          ),
+                          border: Border.all(
+                            color: const Color(0xFFFFD700).withValues(alpha: 0.5),
+                            width: 1.5,
+                            strokeAlign: BorderSide.strokeAlignOutside,
+                          ),
+                        ),
+                        child: CustomPaint(
+                          painter: _LacePatternPainter(),
+                        ),
+                      ),
+                    ),
+                    // Gold fringe at bottom
+                    Positioned(
+                      bottom: 0,
+                      left: 10,
+                      right: 10,
+                      child: SizedBox(
+                        height: 14,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: List.generate(
+                            24,
+                            (i) => Container(
+                              width: 6,
+                              height: 14,
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFD700)
+                                    .withValues(alpha: 0.75),
+                                borderRadius: const BorderRadius.only(
+                                  bottomLeft: Radius.circular(3),
+                                  bottomRight: Radius.circular(3),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+
+            // ── Red oval serving plate (always visible, center) ──
+            Positioned(
+              bottom: h * 0.25,
+              child: AnimatedBuilder(
+                animation: _tablePattern,
+                builder: (_, child) => Container(
+                  width: w * 0.55,
+                  height: h * 0.10,
+                  decoration: BoxDecoration(
+                    gradient: const RadialGradient(
+                      colors: [Color(0xFFD32F2F), Color(0xFF7F0000)],
+                    ),
+                    borderRadius: BorderRadius.all(
+                      Radius.elliptical(w * 0.275, h * 0.05),
+                    ),
+                    border: Border.all(
+                      color: const Color(0xFFFFD700)
+                          .withValues(alpha: _tablePattern.value),
+                      width: 3,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: const Color(0xFFD32F2F).withValues(alpha: 0.4),
+                        blurRadius: 12,
                         spreadRadius: 2,
                       ),
                     ],
                   ),
                   child: child,
                 ),
-                child: CustomPaint(
-                  painter: _IslamicPatternPainter(),
-                ),
-              ),
-            ),
-
-            // ── Center Plate ──
-            Positioned(
-              bottom: h * 0.2,
-              child: AnimatedBuilder(
-                animation: _tablePattern,
-                builder: (_, child) => Container(
-                  width: w * 0.44,
-                  height: h * 0.26,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: const RadialGradient(
-                      colors: [Color(0xFFFFF8F0), Color(0xFFFFECB3)],
-                    ),
-                    border: Border.all(
-                      color: const Color(0xFFFFD700).withValues(alpha: _tablePattern.value),
-                      width: 3,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFFD700).withValues(alpha: 0.3),
-                        blurRadius: 16,
-                        spreadRadius: 3,
-                      ),
-                    ],
-                  ),
-                  alignment: Alignment.center,
-                  child: child,
-                ),
                 child: !_isCompleted && _droppedItems.isEmpty
-                    ? const Text(
-                        'කෑම මේසයට\nඇදලා දාන්න',
-                        style: TextStyle(
-                          color: Color(0xFFB5541A),
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
+                    ? const Center(
+                        child: Text(
+                          'කෑම මේසයට\nඇදලා දාන්න',
+                          style: TextStyle(
+                            color: Colors.white70,
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                          ),
+                          textAlign: TextAlign.center,
                         ),
-                        textAlign: TextAlign.center,
                       )
                     : null,
               ),
             ),
 
+            // ── Drop target hint: dashed circles for empty slots ──
+            if (!hasDates && !_isCompleted)
+              Positioned(
+                bottom: h * 0.27,
+                left: w * 0.08,
+                child: _buildDropHintCircle(w * 0.20, h * 0.10),
+              ),
+            if (!hasWater && !_isCompleted)
+              Positioned(
+                bottom: h * 0.33,
+                right: w * 0.08,
+                child: _buildDropHintCircle(w * 0.14, h * 0.08),
+              ),
+            if (!hasSweets && !_isCompleted)
+              Positioned(
+                bottom: h * 0.38,
+                left: w * 0.35,
+                child: _buildDropHintCircle(w * 0.28, h * 0.09),
+              ),
+
             // ── Food Items placed on table ──
+
+            // Dates bowl – left side
             if (hasDates)
               Positioned(
                 bottom: h * 0.26,
-                left: w * 0.30,
-                child: _buildPlacedItem('🌴', 50,
-                    const Color(0xFFFF8C42), _glowAnim),
+                left: w * 0.06,
+                child: _buildPremiumDatesItem(w, h),
               ),
+
+            // Water jug – right side
             if (hasWater)
               Positioned(
-                bottom: h * 0.32,
-                left: w * 0.48,
-                child: _buildPlacedItem('💧', 50,
-                    const Color(0xFF42A5F5), _glowAnim),
+                bottom: h * 0.28,
+                right: w * 0.06,
+                child: _buildPremiumWaterJug(w, h),
               ),
-            if (hasFruits)
+
+            // Sweets – top-center of table
+            if (hasSweets)
               Positioned(
-                bottom: h * 0.20,
-                left: w * 0.46,
-                child: _buildPlacedItem('🍉', 56,
-                    const Color(0xFFEF5350), _glowAnim),
+                bottom: h * 0.36,
+                left: w * 0.25,
+                child: _buildPremiumSweets(w, h),
               ),
 
             // ── Completion: Stars & Glow ──
@@ -812,30 +939,6 @@ _speechText,
     );
   }
 
-  Widget _buildPlacedItem(
-      String emoji, double size, Color glowColor, Animation<double> anim) {
-    return AnimatedBuilder(
-      animation: anim,
-      builder: (_, child) => Transform.scale(
-        scale: 0.9 + 0.1 * anim.value,
-        child: Container(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            boxShadow: [
-              BoxShadow(
-                color: glowColor.withValues(alpha: 0.6 * anim.value),
-                blurRadius: 16,
-                spreadRadius: 4,
-              ),
-            ],
-          ),
-          child: child,
-        ),
-      ),
-      child: Text(emoji, style: TextStyle(fontSize: size)),
-    );
-  }
-
   Widget _buildPulsingEmoji(
       String emoji, double size, Animation<double> anim) {
     return AnimatedBuilder(
@@ -845,6 +948,142 @@ _speechText,
       child: Text(emoji, style: TextStyle(fontSize: size)),
     );
   }
+
+  Widget _buildDropHintCircle(double w, double h) {
+    return Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.all(Radius.elliptical(w / 2, h / 2)),
+        border: Border.all(
+          color: const Color(0xFFFFD700).withValues(alpha: 0.35),
+          width: 2,
+          // Dashed look is achieved via low opacity
+        ),
+        color: const Color(0xFFFFD700).withValues(alpha: 0.06),
+      ),
+    );
+  }
+
+  Widget _buildPremiumDatesItem(double w, double h) {
+    return AnimatedBuilder(
+      animation: _glowAnim,
+      builder: (_, child) => Transform.scale(
+        scale: 0.92 + 0.08 * (_glowAnim.value - 0.85) / 0.30,
+        child: child,
+      ),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          // Brown oval plate
+          Container(
+            width: w * 0.26,
+            height: h * 0.10,
+            decoration: BoxDecoration(
+              gradient: const RadialGradient(
+                colors: [Color(0xFFB5541A), Color(0xFF6D2A0A)],
+              ),
+              borderRadius: BorderRadius.all(
+                Radius.elliptical(w * 0.13, h * 0.05),
+              ),
+              border: Border.all(
+                  color: const Color(0xFFFFD700).withValues(alpha: 0.8),
+                  width: 2.5),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFB5541A).withValues(alpha: 0.5),
+                  blurRadius: 10,
+                  spreadRadius: 2,
+                ),
+              ],
+            ),
+          ),
+          // Dates graphic
+          CuteDatesPlateGraphic(size: w * 0.18),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPremiumWaterJug(double w, double h) {
+    return AnimatedBuilder(
+      animation: _glowAnim,
+      builder: (_, child) => Transform.scale(
+        scale: 0.95 + 0.05 * (_glowAnim.value - 0.85) / 0.30,
+        child: Container(
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF42A5F5)
+                    .withValues(alpha: 0.6 * _glowAnim.value),
+                blurRadius: 16,
+                spreadRadius: 4,
+              ),
+            ],
+          ),
+          child: child,
+        ),
+      ),
+      child: CustomPaint(
+        size: Size(w * 0.18, h * 0.22),
+        painter: _WaterJugPainter(),
+      ),
+    );
+  }
+
+  Widget _buildPremiumSweets(double w, double h) {
+    return AnimatedBuilder(
+      animation: _glowAnim,
+      builder: (_, child) => Transform.scale(
+        scale: 0.95 + 0.05 * (_glowAnim.value - 0.85) / 0.30,
+        child: child,
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildSweetBowl(w * 0.10, h * 0.09, const Color(0xFFD32F2F),
+              const Color(0xFFFFD700), '🍮'),
+          SizedBox(width: w * 0.02),
+          _buildSweetBowl(w * 0.10, h * 0.09, const Color(0xFFAD1457),
+              const Color(0xFFFF80AB), '🧁'),
+          SizedBox(width: w * 0.02),
+          _buildSweetBowl(w * 0.10, h * 0.09, const Color(0xFF6A1B9A),
+              const Color(0xFFCE93D8), '🍯'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSweetBowl(
+      double w, double h, Color plateColor, Color glowColor, String emoji) {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(emoji, style: TextStyle(fontSize: w * 1.2)),
+        Container(
+          width: w,
+          height: h * 0.3,
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              colors: [plateColor, plateColor.withValues(alpha: 0.6)],
+            ),
+            borderRadius: BorderRadius.all(Radius.elliptical(w / 2, h * 0.15)),
+            border: Border.all(
+                color: glowColor.withValues(alpha: 0.8), width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: glowColor.withValues(alpha: 0.4),
+                blurRadius: 8,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
 }
 
 // ──────────────────────────────────────────────────────────
@@ -888,51 +1127,209 @@ class _StarryNightPainter extends CustomPainter {
 }
 
 // ──────────────────────────────────────────────────────────
-//  Islamic Geometric Pattern Painter (on table)
+
+
 // ──────────────────────────────────────────────────────────
-class _IslamicPatternPainter extends CustomPainter {
+//  Lace pattern painter for tablecloth
+// ──────────────────────────────────────────────────────────
+class _LacePatternPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = const Color(0xFFFFD700).withValues(alpha: 0.12)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-
-    final cx = size.width / 2;
-    final cy = size.height / 2;
-    final r = math.min(cx, cy) * 0.85;
-
-    // Draw concentric decorative circles
-    for (int i = 1; i <= 3; i++) {
-      canvas.drawCircle(Offset(cx, cy), r * i / 3, paint);
-    }
-
-    // Draw 8-pointed star pattern
-    final starPaint = Paint()
-      ..color = const Color(0xFFFFD700).withValues(alpha: 0.18)
+      ..color = const Color(0xFFFFD700).withValues(alpha: 0.15)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.0;
 
-    for (int j = 0; j < 8; j++) {
-      final angle = j * math.pi / 4;
-      final x = cx + r * 0.8 * math.cos(angle);
-      final y = cy + r * 0.8 * math.sin(angle);
-      canvas.drawLine(Offset(cx, cy), Offset(x, y), starPaint);
+    // Draw simple dashed border lace
+    const dashWidth = 8.0;
+    const dashSpace = 6.0;
+    const margin = 8.0;
+
+    // Top border
+    double x = margin;
+    while (x < size.width - margin) {
+      canvas.drawLine(Offset(x, margin), Offset(x + dashWidth, margin), paint);
+      x += dashWidth + dashSpace;
     }
-
-    // Small dots at cardinal points
+    // Bottom border
+    x = margin;
+    while (x < size.width - margin) {
+      canvas.drawLine(Offset(x, size.height - margin),
+          Offset(x + dashWidth, size.height - margin), paint);
+      x += dashWidth + dashSpace;
+    }
+    // Small floral dots along top
     final dotPaint = Paint()
-      ..color = const Color(0xFFFFD700).withValues(alpha: 0.25)
+      ..color = const Color(0xFFFFD700).withValues(alpha: 0.18)
       ..style = PaintingStyle.fill;
-
-    for (int k = 0; k < 8; k++) {
-      final angle = k * math.pi / 4;
-      final x = cx + r * 0.55 * math.cos(angle);
-      final y = cy + r * 0.55 * math.sin(angle);
-      canvas.drawCircle(Offset(x, y), 3.5, dotPaint);
+    for (double dx = margin + 12; dx < size.width - margin; dx += 32) {
+      canvas.drawCircle(Offset(dx, margin + 8), 3, dotPaint);
     }
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// ──────────────────────────────────────────────────────────
+//  Water Jug CustomPainter
+// ──────────────────────────────────────────────────────────
+class _WaterJugPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+
+    // Jug body
+    final bodyPaint = Paint()
+      ..color = const Color(0xFF1565C0).withValues(alpha: 0.85)
+      ..style = PaintingStyle.fill;
+
+    final bodyPath = Path()
+      ..moveTo(w * 0.20, h * 0.15)
+      ..lineTo(w * 0.10, h * 0.85)
+      ..quadraticBezierTo(w * 0.10, h * 0.95, w * 0.25, h * 0.97)
+      ..lineTo(w * 0.75, h * 0.97)
+      ..quadraticBezierTo(w * 0.90, h * 0.95, w * 0.90, h * 0.85)
+      ..lineTo(w * 0.80, h * 0.15)
+      ..close();
+    canvas.drawPath(bodyPath, bodyPaint);
+
+    // Water level inside jug
+    final waterPaint = Paint()
+      ..color = const Color(0xFF42A5F5).withValues(alpha: 0.5)
+      ..style = PaintingStyle.fill;
+    final waterPath = Path()
+      ..moveTo(w * 0.22, h * 0.45)
+      ..lineTo(w * 0.13, h * 0.85)
+      ..quadraticBezierTo(w * 0.13, h * 0.92, w * 0.27, h * 0.94)
+      ..lineTo(w * 0.73, h * 0.94)
+      ..quadraticBezierTo(w * 0.87, h * 0.92, w * 0.87, h * 0.85)
+      ..lineTo(w * 0.78, h * 0.45)
+      ..close();
+    canvas.drawPath(waterPath, waterPaint);
+
+    // Jug neck
+    final neckPaint = Paint()
+      ..color = const Color(0xFF0D47A1).withValues(alpha: 0.9)
+      ..style = PaintingStyle.fill;
+    canvas.drawRRect(
+        RRect.fromRectAndRadius(
+            Rect.fromLTWH(w * 0.28, h * 0.05, w * 0.44, h * 0.12),
+            const Radius.circular(6)),
+        neckPaint);
+
+    // Jug spout
+    final spoutPath = Path()
+      ..moveTo(w * 0.72, h * 0.08)
+      ..quadraticBezierTo(w * 1.0, h * 0.05, w * 1.05, h * 0.18)
+      ..lineTo(w * 0.85, h * 0.20)
+      ..quadraticBezierTo(w * 0.88, h * 0.12, w * 0.72, h * 0.16)
+      ..close();
+    canvas.drawPath(spoutPath, neckPaint);
+
+    // Handle
+    final handlePaint = Paint()
+      ..color = const Color(0xFF1565C0).withValues(alpha: 0.7)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w * 0.12
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+        Rect.fromCenter(
+            center: Offset(w * 0.08, h * 0.55), width: w * 0.28, height: h * 0.35),
+        -math.pi / 2,
+        math.pi,
+        false,
+        handlePaint);
+
+    // Gold border
+    final borderPaint = Paint()
+      ..color = const Color(0xFFFFD700).withValues(alpha: 0.75)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    canvas.drawPath(bodyPath, borderPaint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+}
+
+// 🌴 Cute Custom Dates Plate Graphic Widget
+class CuteDatesPlateGraphic extends StatelessWidget {
+  final double size;
+
+  const CuteDatesPlateGraphic({super.key, required this.size});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8F9F9), // Clean white plate
+        shape: BoxShape.circle,
+        border: Border.all(color: const Color(0xFFD5D8DC), width: size * 0.05),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black12,
+            blurRadius: 3,
+            offset: Offset(0, 1.5),
+          ),
+        ],
+      ),
+      child: Center(
+        child: SizedBox(
+          width: size * 0.75,
+          height: size * 0.75,
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              // Date 1
+              Positioned(
+                top: size * 0.22,
+                left: size * 0.12,
+                child: _buildDateFruit(size * 0.38, size * 0.22),
+              ),
+              // Date 2
+              Positioned(
+                top: size * 0.12,
+                right: size * 0.12,
+                child: Transform.rotate(
+                  angle: 0.5,
+                  child: _buildDateFruit(size * 0.38, size * 0.22),
+                ),
+              ),
+              // Date 3
+              Positioned(
+                bottom: size * 0.12,
+                left: size * 0.22,
+                child: Transform.rotate(
+                  angle: -0.4,
+                  child: _buildDateFruit(size * 0.38, size * 0.22),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateFruit(double w, double h) {
+    return Container(
+      width: w,
+      height: h,
+      decoration: BoxDecoration(
+        color: const Color(0xFF4E2C17), // Deep dark brown date color
+        borderRadius: BorderRadius.circular(h * 0.5),
+        boxShadow: const [
+          BoxShadow(
+            color: Colors.black26,
+            blurRadius: 1,
+            offset: Offset(0, 0.8),
+          ),
+        ],
+      ),
+    );
+  }
 }

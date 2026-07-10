@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -25,32 +28,40 @@ class DeepawaliGreetingCardGame extends StatefulWidget {
 
 class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
-  final List<Map<String, dynamic>> _itemsToShare = [
-    {'id': 'sweets', 'emoji': '🥮', 'label': 'රසකැවිලි'},
-    {'id': 'gift', 'emoji': '🎁', 'label': 'තෑග්ග'},
-    {'id': 'diya', 'emoji': '🪔', 'label': 'පහන'},
+  final List<Map<String, String>> _itemsToShare = [
+    {'id': 'card', 'emoji': '✉️'}, // Greeting Card
+    {'id': 'sweet', 'emoji': '🥮'}, // Sweets
+    {'id': 'diya', 'emoji': '🪔'}, // Diya
   ];
 
-  final Set<String> _sharedItems = {};
+  final List<String> _sharedItems = [];
 
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.72),
-        end: const Alignment(0.0, -0.08),
+        guideType: TeacherGuideType.pointer,
+        start: const Alignment(-0.65, 0.68),
+        end: const Alignment(-0.65, 0.68),
         targets: const [
-          Alignment(-0.42, 0.72),
-          Alignment(0.0, 0.72),
-          Alignment(0.42, 0.72),
-          Alignment(0.0, -0.08),
+          Alignment(-0.65, 0.68),
+          Alignment(0.0, 0.68),
+          Alignment(0.65, 0.68),
         ],
       );
     });
@@ -68,34 +79,40 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
 
   String get _speechText {
-    if (_sharedItems.length == _itemsToShare.length) {
-      return 'ගොඩක් හොඳයි! යාළුවන්ට උදව් කරන එක හරිම වටිනවා.';
+    if (_sharedItems.length >= _itemsToShare.length) {
+      return 'සාර්ථකයි! ඔයා හැම තෑග්ගක්ම යාළුවා එක්ක බෙදාගත්තා.';
     }
-    return 'දීපාවලි සුබපැතුම් පත යාළුවාගේ අතට දෙමු.';
+    return 'දීපාවලි සුබපැතුම්පත් සහ තෑගි යාළුවාට දෙමු.';
   }
 
-  void _onItemShared(String id) {
-    if (_sharedItems.contains(id)) return;
-
+  void _onItemShared(String itemId) {
     setState(() {
-      _sharedItems.add(id);
+      _sharedItems.add(itemId);
     });
 
-    if (_sharedItems.length == _itemsToShare.length) {
+    if (_sharedItems.length >= _itemsToShare.length) {
       ThemeSounds.play('audio/themes/deepawali_greeting_card_completed.mp3');
       widget.activity.isCompleted = true;
       _successCtrl.forward();
+    } else {
+      ThemeSounds.playCorrectVoice();
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final isCompleted = _sharedItems.length == _itemsToShare.length;
+    final isCompleted = _sharedItems.length >= _itemsToShare.length;
 
     return Scaffold(
       extendBodyBehindAppBar: true,
@@ -103,7 +120,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -117,7 +134,7 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -133,13 +150,13 @@ _speechText,
                   child: isCompleted
                       ? ScaleTransition(
                           scale: _successAnim,
-                          child: Column(
+                          child: const Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text('👧💖👦',
+                              Text('👧💖👦',
                                   style: TextStyle(fontSize: 100, fontFamily: 'Roboto')),
-                              const SizedBox(height: 20),
-                              const Text(
+                              SizedBox(height: 20),
+                              Text(
                                 'යාළුවොත් එක්ක සතුටින්!',
                                 style: TextStyle(
                                     fontSize: 24,
@@ -156,29 +173,19 @@ _speechText,
                               _onItemShared(details.data),
                           builder: (context, candidateData, rejectedData) {
                             final isHovering = candidateData.isNotEmpty;
-                            return AnimatedContainer(
-                              duration: const Duration(milliseconds: 300),
+                            return _ThreeDContainer(
+                              shape: BoxShape.circle,
                               width: 220,
                               height: 220,
-                              decoration: BoxDecoration(
-                                color: isHovering
-                                    ? Colors.white.withValues(alpha: 0.35)
-                                    : Colors.white.withValues(alpha: 0.15),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isHovering
-                                      ? const Color(0xFFFFB703)
-                                      : Colors.white60,
-                                  width: isHovering ? 6 : 3.5,
-                                ),
-                                boxShadow: isHovering
-                                    ? [
-                                        BoxShadow(
-                                            color: const Color(0xFFFFB703).withValues(alpha: 0.4),
-                                            blurRadius: 24)
-                                      ]
-                                    : [],
-                              ),
+                              backgroundColor: isHovering
+                                  ? Colors.white.withValues(alpha: 0.35)
+                                  : Colors.white.withValues(alpha: 0.15),
+                              borderColor: isHovering
+                                  ? const Color(0xFFFB5607)
+                                  : const Color(0xFFFFB703),
+                              shadowColor: const Color(0xFF7209B7),
+                              borderWidth: isHovering ? 6.0 : 4.0,
+                              shadowOffset: isHovering ? 0.0 : 6.0,
                               child: Stack(
                                 alignment: Alignment.center,
                                 children: [
@@ -202,24 +209,14 @@ _speechText,
               // --- Draggables Area ---
               Expanded(
                 flex: 2,
-                child: Container(
-                  width: double.infinity,
+                child: _ThreeDContainer(
+                  backgroundColor: Colors.white,
+                  borderColor: const Color(0xFFFFB703),
+                  shadowColor: const Color(0xFF7209B7),
+                  borderRadius: 28,
+                  borderWidth: 5.0,
+                  shadowOffset: 5.0,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.94),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: const Color(0xFFFFB703).withValues(alpha: 0.7),
-                      width: 3.0,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFFFFB703).withValues(alpha: 0.15),
-                        blurRadius: 12,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                  ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
                           activity: widget.activity, module: widget.module)
@@ -258,14 +255,14 @@ _speechText,
                                         color: Colors.white,
                                         shape: BoxShape.circle,
                                         border: Border.all(
-                                          color: const Color(0xFFFFB703).withValues(alpha: 0.4),
-                                          width: 1.5,
+                                          color: const Color(0xFFFFB703),
+                                          width: 4.0,
                                         ),
                                         boxShadow: const [
                                           BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 6,
-                                              offset: Offset(0, 3))
+                                              color: Color(0xFFE85D04),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 0)
                                         ],
                                       ),
                                       child: Center(
@@ -285,6 +282,56 @@ _speechText,
             ],
           ),
         ),
+      )),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
       ),
     );
   }

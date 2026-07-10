@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -24,6 +27,7 @@ class DeepawaliShadowGame extends StatefulWidget {
 
 class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -42,6 +46,9 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _shuffledDraggables = _items.keys.toList()..shuffle();
     _shuffledTargets = _items.keys.toList()..shuffle();
 
@@ -49,16 +56,21 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
       _matched[key] = false;
     }
 
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(-0.45, -0.08),
-        end: const Alignment(0.45, 0.48),
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(-0.55, -0.20),
+        end: const Alignment(0.55, 0.20),
         targets: const [
-          Alignment(-0.45, -0.08),
-          Alignment(0.45, 0.48),
+          Alignment(-0.55, -0.20),
+          Alignment(0.55, 0.20),
         ],
       );
     });
@@ -76,6 +88,12 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -101,6 +119,31 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
     }
   }
 
+    Widget _buildGuideOverlay() {
+    if (_matched.values.every((m) => m)) return const SizedBox.shrink();
+
+    final unmatchedItem = _shuffledDraggables.firstWhere((item) => !_matched[item]!);
+    final fromIndex = _shuffledDraggables.indexOf(unmatchedItem);
+    final toIndex = _shuffledTargets.indexOf(unmatchedItem);
+
+    // spaceEvenly distributes 5 items into 6 gaps: 1/6, 2/6, 3/6, 4/6, 5/6
+    final startY = ((fromIndex + 1) / 6.0) * 2.0 - 1.0;
+    final endY = ((toIndex + 1) / 6.0) * 2.0 - 1.0;
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(unmatchedItem),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(-0.5, startY),
+        end: Alignment(0.5, endY),
+        targets: [
+          Alignment(-0.5, startY),
+          Alignment(0.5, endY),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _matched.values.every((m) => m);
@@ -111,7 +154,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -125,7 +168,7 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -137,126 +180,169 @@ _speechText,
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: Row(
-                    children: [
-                      // Draggables (Colored items)
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: _shuffledDraggables.map((item) {
-                            if (_matched[item]!) {
-                              return const SizedBox(
-                                  height: 76,
-                                  width: 76); // Empty space if matched
-                            }
-                            return Draggable<String>(
-                              data: item,
-                              onDraggableCanceled: (_, __) =>
-                                  ThemeSounds.playWrongVoice(),
-                              feedback: Material(
-                                color: Colors.transparent,
-                                child: Text(item,
-                                    style: const TextStyle(fontSize: 80, fontFamily: 'Roboto')),
-                              ),
-                              childWhenDragging: Opacity(
-                                opacity: 0.3,
-                                child: Text(item,
-                                    style: const TextStyle(fontSize: 70, fontFamily: 'Roboto')),
-                              ),
-                              child: Container(
-                                width: 76,
-                                height: 76,
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: const Color(0xFFFFB703).withValues(alpha: 0.4),
-                                    width: 1.5,
+                  child: _ThreeDContainer(
+                    backgroundColor: Colors.white.withValues(alpha: 0.9),
+                    borderColor: const Color(0xFFFFB703),
+                    shadowColor: const Color(0xFF7209B7),
+                    borderRadius: 28,
+                    borderWidth: 5.0,
+                    shadowOffset: 5.0,
+                    child: Row(
+                      children: [
+                        // Draggables (Colored items)
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: _shuffledDraggables.map((item) {
+                              if (_matched[item]!) {
+                                return const SizedBox(
+                                    height: 76,
+                                    width: 76); // Empty space if matched
+                              }
+                              return Draggable<String>(
+                                data: item,
+                                onDraggableCanceled: (_, __) =>
+                                    ThemeSounds.playWrongVoice(),
+                                feedback: Material(
+                                  color: Colors.transparent,
+                                  child: Container(
+                                    width: 76,
+                                    height: 76,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: const Color(0xFFFFB703),
+                                        width: 4.0,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0xFFE85D04),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 0,
+                                        )
+                                      ],
+                                    ),
+                                    child: Center(
+                                      child: Text(item,
+                                          style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
+                                    ),
                                   ),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                        color: Colors.black12,
-                                        blurRadius: 6,
-                                        offset: Offset(0, 3))
-                                  ],
                                 ),
-                                child: Center(
-                                  child: Text(item,
-                                      style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
+                                childWhenDragging: Opacity(
+                                  opacity: 0.3,
+                                  child: Container(
+                                    width: 76,
+                                    height: 76,
+                                    decoration: const BoxDecoration(
+                                      color: Colors.transparent,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Center(
+                                      child: Text(item,
+                                          style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                            );
-                          }).toList(),
-                        ),
-                      ),
-
-                      // DragTargets (Shadows)
-                      Expanded(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                          children: _shuffledTargets.map((item) {
-                            final isMatched = _matched[item]!;
-                            return DragTarget<String>(
-                              onWillAcceptWithDetails: (details) =>
-                                  details.data == item,
-                              onAcceptWithDetails: (details) {
-                                _onMatch(details.data);
-                              },
-                              builder:
-                                  (context, candidateData, rejectedData) {
-                                return AnimatedContainer(
-                                  duration: const Duration(milliseconds: 300),
+                                child: Container(
                                   width: 76,
                                   height: 76,
                                   decoration: BoxDecoration(
-                                    color: isMatched
-                                        ? Colors.white
-                                        : Colors.white.withValues(alpha: 0.08),
+                                    color: Colors.white,
                                     shape: BoxShape.circle,
                                     border: Border.all(
-                                      color: isMatched
-                                          ? const Color(0xFFFFB703)
-                                          : (candidateData.isNotEmpty
-                                              ? const Color(0xFFFFB703)
-                                              : Colors.white30),
-                                      width: isMatched || candidateData.isNotEmpty ? 3.0 : 1.5,
+                                      color: const Color(0xFFFFB703),
+                                      width: 4.0,
                                     ),
-                                    boxShadow: isMatched
-                                        ? [
-                                            BoxShadow(
-                                                color: const Color(0xFFFFB703).withValues(alpha: 0.5),
-                                                blurRadius: 12,
-                                                spreadRadius: 2)
-                                          ]
-                                        : null,
+                                    boxShadow: const [
+                                      BoxShadow(
+                                        color: Color(0xFFE85D04),
+                                        offset: Offset(0, 4),
+                                        blurRadius: 0,
+                                      )
+                                    ],
                                   ),
                                   child: Center(
-                                    child: isMatched
-                                        ? Text(item,
-                                            style:
-                                                const TextStyle(fontSize: 40, fontFamily: 'Roboto'))
-                                        // Display the shadow by making the text black or using color filter
-                                        : ColorFiltered(
-                                            colorFilter:
-                                                const ColorFilter.mode(
-                                              Colors.black,
-                                              BlendMode.srcIn,
-                                            ),
-                                            child: Text(item,
-                                                style: const TextStyle(
-                                                    fontSize: 40, fontFamily: 'Roboto')),
-                                          ),
+                                    child: Text(item,
+                                        style: const TextStyle(fontSize: 40, fontFamily: 'Roboto')),
                                   ),
-                                );
-                              },
-                            );
-                          }).toList(),
+                                ),
+                              );
+                            }).toList(),
+                          ),
                         ),
-                      ),
-                    ],
+
+                        // DragTargets (Shadows)
+                        Expanded(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                            children: _shuffledTargets.map((item) {
+                              final isMatched = _matched[item]!;
+                              return DragTarget<String>(
+                                onWillAcceptWithDetails: (details) =>
+                                    details.data == item,
+                                onAcceptWithDetails: (details) {
+                                  _onMatch(details.data);
+                                },
+                                builder:
+                                    (context, candidateData, rejectedData) {
+                                  final isHovering = candidateData.isNotEmpty;
+                                  return AnimatedContainer(
+                                    duration: const Duration(milliseconds: 300),
+                                    width: 76,
+                                    height: 76,
+                                    decoration: BoxDecoration(
+                                      color: isMatched
+                                          ? Colors.white
+                                          : Colors.black.withValues(alpha: 0.8),
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: isMatched
+                                            ? const Color(0xFFFFB703)
+                                            : (isHovering
+                                                ? const Color(0xFFFFB703)
+                                                : Colors.white30),
+                                        width: isMatched || isHovering ? 4.0 : 2.0,
+                                      ),
+                                      boxShadow: isMatched
+                                          ? const [
+                                              BoxShadow(
+                                                color: Color(0xFF7209B7),
+                                                offset: Offset(0, 4),
+                                                blurRadius: 0,
+                                              )
+                                            ]
+                                          : [],
+                                    ),
+                                    child: Center(
+                                      child: isMatched
+                                          ? Text(item,
+                                              style:
+                                                  const TextStyle(fontSize: 40, fontFamily: 'Roboto'))
+                                          // Display the shadow by making the text black or using color filter
+                                          : ColorFiltered(
+                                              colorFilter:
+                                                  const ColorFilter.mode(
+                                                Colors.black38,
+                                                BlendMode.srcIn,
+                                              ),
+                                              child: Text(item,
+                                                  style: const TextStyle(
+                                                      fontSize: 40, fontFamily: 'Roboto')),
+                                            ),
+                                    ),
+                                  );
+                                },
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
+              if (!isCompleted) _buildGuideOverlay(),
               if (isCompleted)
                 AutoNavigateOverlay(
                   activity: widget.activity,
@@ -265,6 +351,56 @@ _speechText,
             ],
           ),
         ),
+      )),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
       ),
     );
   }

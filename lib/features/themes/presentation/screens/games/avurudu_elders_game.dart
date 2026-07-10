@@ -40,6 +40,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -125,6 +126,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.tap,
+            guideType: TeacherGuideType.crayon,
             start: align,
             end: align,
             targets: [align],
@@ -134,6 +136,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.tap,
+            guideType: TeacherGuideType.crayon,
             start: const Alignment(0, 0.62),
             end: const Alignment(0, 0.62),
             targets: const [Alignment(0, 0.62)],
@@ -169,6 +172,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: startAlign,
             end: endAlign,
             targets: [startAlign, endAlign],
@@ -179,6 +183,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
           showAvuruduTeacherGuide(
             context,
             action: AvuruduGuideAction.drag,
+            guideType: TeacherGuideType.hand,
             start: const Alignment(0.0, 0.62),
             end: endAlign,
             targets: [const Alignment(0.0, 0.62), endAlign],
@@ -817,34 +822,7 @@ class _AvuruduEldersGameState extends State<AvuruduEldersGame>
 
   Widget _buildOfferingTools() {
     if (_isCompleted) {
-      return Center(
-        child: ElevatedButton.icon(
-          onPressed: () {
-            Navigator.pushReplacement(
-                context,
-                MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                        completedActivity: widget.activity,
-                        module: widget.module)));
-          },
-          icon: const Icon(Icons.star_rounded, size: 22),
-          label: AvuruduTeacherGuideConfig.showActivityText
-              ? Text(
-                  ThemeLocalizer.translate('great_next', 'නියමයි! ඊළඟට යමු 🎉'),
-                  style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.bold),
-                )
-              : const SizedBox.shrink(),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.amber[500],
-            foregroundColor: const Color(0xFF4A148C),
-            padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 30),
-            elevation: 8,
-            shape:
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          ),
-        ),
-      );
+      return const SizedBox.shrink();
     }
 
     return Center(

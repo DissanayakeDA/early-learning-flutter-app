@@ -1,7 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import 'package:flutter/services.dart';
 import 'dart:math';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -37,6 +39,7 @@ class DeepawaliMemoryGame extends StatefulWidget {
 
 class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -49,17 +52,24 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _initCards();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.48, -0.18),
-        end: const Alignment(0.48, 0.38),
+        guideType: TeacherGuideType.pointer,
+        start: const Alignment(-0.50, -0.15),
+        end: const Alignment(0.50, 0.25),
         targets: const [
-          Alignment(-0.48, -0.18),
-          Alignment(0.0, 0.10),
-          Alignment(0.48, 0.38),
+          Alignment(-0.50, -0.15),
+          Alignment(0.50, 0.25),
         ],
       );
     });
@@ -83,6 +93,12 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -152,7 +168,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -166,7 +182,7 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -178,71 +194,70 @@ _speechText,
               Expanded(
                 child: Center(
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                    child: GridView.builder(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      gridDelegate:
-                          const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 4,
-                        mainAxisSpacing: 14,
-                        crossAxisSpacing: 14,
-                        childAspectRatio: 1.0,
-                      ),
-                      itemCount: _cards.length,
-                      itemBuilder: (context, index) {
-                        final card = _cards[index];
-                        return GestureDetector(
-                          onTap: () => _onCardTap(index),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            curve: Curves.easeInOutBack,
-                            transform: Matrix4.identity()
-                              ..setEntry(3, 2, 0.001)
-                              ..rotateY(card.isFlipped ? pi : 0),
-                            transformAlignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              color: card.isMatched
-                                  ? Colors.white.withValues(alpha: 0.15)
-                                  : (card.isFlipped
-                                      ? Colors.white
-                                      : const Color(0xFFFFB703)),
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(
-                                color: card.isMatched
-                                    ? Colors.white38
-                                    : Colors.white,
-                                width: 2.5,
-                              ),
-                              boxShadow: card.isMatched
-                                  ? []
-                                  : [
-                                      BoxShadow(
-                                          color: Colors.black.withValues(alpha: 0.15),
-                                          blurRadius: 6,
-                                          offset: const Offset(0, 3))
-                                    ],
-                            ),
-                            child: Center(
-                              child: Transform(
-                                alignment: Alignment.center,
-                                transform: Matrix4.identity()
-                                  ..rotateY(card.isFlipped ? pi : 0),
-                                child: card.isFlipped || card.isMatched
-                                    ? Text(card.emoji,
-                                        style: const TextStyle(fontSize: 40, fontFamily: 'Roboto'))
-                                    : const Text(
-                                        '🌸',
-                                        style: TextStyle(
-                                          fontSize: 34,
-                                          fontFamily: 'Roboto',
+                    padding: const EdgeInsets.all(20.0),
+                    child: _ThreeDContainer(
+                      backgroundColor: Colors.white.withValues(alpha: 0.9),
+                      borderColor: const Color(0xFFFFB703),
+                      shadowColor: const Color(0xFF7209B7),
+                      borderRadius: 28,
+                      borderWidth: 5.0,
+                      shadowOffset: 5.0,
+                      padding: const EdgeInsets.all(16),
+                      child: GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        gridDelegate:
+                            const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 4,
+                          mainAxisSpacing: 14,
+                          crossAxisSpacing: 14,
+                          childAspectRatio: 1.0,
+                        ),
+                        itemCount: _cards.length,
+                        itemBuilder: (context, index) {
+                          final card = _cards[index];
+                          return _ThreeDButton(
+                            onTap: () => _onCardTap(index),
+                            borderRadius: 18.0,
+                            borderWidth: card.isMatched ? 2.0 : 4.0,
+                            backgroundColor: card.isMatched
+                                ? Colors.white.withValues(alpha: 0.2)
+                                : (card.isFlipped
+                                    ? Colors.white
+                                    : const Color(0xFFFFB703)),
+                            borderColor: card.isMatched ? Colors.white38 : Colors.white,
+                            shadowColor: card.isMatched ? Colors.transparent : const Color(0xFFE85D04),
+                            shadowOffset: card.isMatched ? 0.0 : 4.0,
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 300),
+                              curve: Curves.easeInOutBack,
+                              transform: Matrix4.identity()
+                                ..setEntry(3, 2, 0.001)
+                                ..rotateY(card.isFlipped ? pi : 0),
+                              transformAlignment: Alignment.center,
+                              width: double.infinity,
+                              height: double.infinity,
+                              child: Center(
+                                child: Transform(
+                                  alignment: Alignment.center,
+                                  transform: Matrix4.identity()
+                                    ..rotateY(card.isFlipped ? pi : 0),
+                                  child: card.isFlipped || card.isMatched
+                                      ? Text(card.emoji,
+                                          style: const TextStyle(fontSize: 40, fontFamily: 'Roboto'))
+                                      : const Text(
+                                          '🌸',
+                                          style: TextStyle(
+                                            fontSize: 34,
+                                            fontFamily: 'Roboto',
+                                          ),
                                         ),
-                                      ),
+                                ),
                               ),
                             ),
-                          ),
-                        );
-                      },
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
@@ -255,6 +270,90 @@ _speechText,
             ],
           ),
         ),
+      )),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+
+  const _ThreeDButton({
+    required this.child,
+    required this.onTap,
+    this.backgroundColor = const Color(0xFFFFB703),
+    this.borderColor = const Color(0xFFE85D04),
+    this.shadowColor = const Color(0xFF7209B7),
+    this.borderRadius = 20.0,
+    this.borderWidth = 4.0,
+    this.shadowOffset = 4.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlossyThemeOptionCard(
+      accentColor: borderColor,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: child,
+    );
+  }
+}
+
+
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
       ),
     );
   }

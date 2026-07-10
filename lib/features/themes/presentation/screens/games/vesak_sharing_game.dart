@@ -1,6 +1,8 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
@@ -27,6 +29,7 @@ class VesakSharingGame extends StatefulWidget {
 
 class _VesakSharingGameState extends State<VesakSharingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -42,21 +45,10 @@ class _VesakSharingGameState extends State<VesakSharingGame>
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.72),
-        end: const Alignment(0.0, -0.08),
-        targets: const [
-          Alignment(-0.42, 0.72),
-          Alignment(0.0, 0.72),
-          Alignment(0.42, 0.72),
-          Alignment(0.0, -0.08),
-        ],
-      );
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
     });
+    // Removed hardcoded teacher guide in initState
     ThemeSounds.play('audio/themes/vesak_sharing_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -93,7 +85,40 @@ class _VesakSharingGameState extends State<VesakSharingGame>
       ThemeSounds.playCorrectVoice();
       widget.activity.isCompleted = true;
       _successCtrl.forward();
+    } else {
+      ThemeSounds.playCorrectVoice();
     }
+  }
+
+  Widget _buildGuideOverlay() {
+    if (_sharedItems.length == _itemsToShare.length) return const SizedBox.shrink();
+
+    String? targetId;
+    int fromIndex = 0;
+    for (int i = 0; i < _itemsToShare.length; i++) {
+       if (!_sharedItems.contains(_itemsToShare[i]['id'])) {
+          targetId = _itemsToShare[i]['id'] as String;
+          fromIndex = i;
+          break;
+       }
+    }
+
+    if (targetId == null) return const SizedBox.shrink();
+
+    final startX = (fromIndex - (_itemsToShare.length - 1)/2.0) * 0.6; 
+    
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(targetId),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(startX, 0.72),
+        end: const Alignment(0.0, -0.08),
+        targets: [
+          Alignment(startX, 0.72),
+          const Alignment(0.0, -0.08),
+        ],
+      ),
+    );
   }
 
   @override
@@ -103,66 +128,21 @@ class _VesakSharingGameState extends State<VesakSharingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF1D3557), // Dark blue
-              Color(0xFF457B9D), // Light blue
-            ],
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
+          SafeArea(
+          child: Stack(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_sharing_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Positioned.fill(
+                child: Column(
+                  children: [
+              // --- Instruction Card Removed ---
 
               // --- Friend / Sharing Zone ---
               Expanded(
@@ -247,7 +227,14 @@ _speechText,
                     color: const Color(0xFFFFF8F0),
                     borderRadius: BorderRadius.circular(24),
                     border:
-                        Border.all(color: const Color(0xFFFFD166), width: 3),
+                        Border.all(color: const Color(0xFFFFB703), width: 5),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFD49702),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -287,11 +274,16 @@ _speechText,
                                       decoration: BoxDecoration(
                                         color: Colors.white,
                                         borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: const Color(0xFF2EC4B6),
+                                          width: 4,
+                                        ),
                                         boxShadow: const [
                                           BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
+                                            color: Color(0xFF1B8278),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 0,
+                                          ),
                                         ],
                                       ),
                                       child: Text(item['emoji'],
@@ -305,10 +297,15 @@ _speechText,
                         ),
                 ),
               ),
+                  ],
+                ),
+              ),
+              _buildGuideOverlay(),
             ],
           ),
         ),
-      ),
+      ],
+      )),
     );
   }
 }

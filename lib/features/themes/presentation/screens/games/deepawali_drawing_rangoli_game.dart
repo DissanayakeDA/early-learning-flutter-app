@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -32,6 +35,7 @@ class DeepawaliDrawingRangoliGame extends StatefulWidget {
 
 class _DeepawaliDrawingRangoliGameState
     extends State<DeepawaliDrawingRangoliGame> with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -54,16 +58,23 @@ class _DeepawaliDrawingRangoliGameState
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.48, 0.68),
-        end: const Alignment(0.0, -0.05),
+        guideType: TeacherGuideType.crayon,
+        start: const Alignment(-0.45, 0.80),
+        end: const Alignment(0.30, -0.35),
         targets: const [
-          Alignment(-0.48, 0.68),
-          Alignment(0.0, -0.05),
-          Alignment(0.0, 0.18),
+          Alignment(-0.45, 0.80),
+          Alignment(0.30, -0.35),
         ],
       );
     });
@@ -81,6 +92,12 @@ class _DeepawaliDrawingRangoliGameState
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -109,7 +126,7 @@ class _DeepawaliDrawingRangoliGameState
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -123,7 +140,7 @@ class _DeepawaliDrawingRangoliGameState
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -136,18 +153,13 @@ _speechText,
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: const [
-                        BoxShadow(
-                            color: Colors.black26,
-                            blurRadius: 8,
-                            offset: Offset(0, 4)),
-                      ],
-                    ),
-                    clipBehavior: Clip.hardEdge,
+                  child: _ThreeDContainer(
+                    backgroundColor: Colors.white,
+                    borderColor: const Color(0xFFFFB703),
+                    shadowColor: const Color(0xFFE85D04),
+                    borderRadius: 24,
+                    borderWidth: 5.0,
+                    shadowOffset: 5.0,
                     child: Stack(
                       children: [
                         // Rangoli placeholder
@@ -217,23 +229,14 @@ _speechText,
               if (!isCompleted)
                 Padding(
                   padding: const EdgeInsets.all(16.0),
-                  child: Container(
+                  child: _ThreeDContainer(
+                    backgroundColor: Colors.white,
+                    borderColor: const Color(0xFFFFB703),
+                    shadowColor: const Color(0xFF7209B7),
+                    borderRadius: 28,
+                    borderWidth: 5.0,
+                    shadowOffset: 5.0,
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.94),
-                      borderRadius: BorderRadius.circular(28),
-                      border: Border.all(
-                        color: const Color(0xFFFFB703).withValues(alpha: 0.7),
-                        width: 3.0,
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFFFFB703).withValues(alpha: 0.15),
-                          blurRadius: 12,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -243,63 +246,35 @@ _speechText,
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: _colors.map((color) {
                               final isSelected = color == _selectedColor;
-                              return GestureDetector(
-                                behavior: HitTestBehavior.opaque,
-                                onTap: () {
-                                  setState(() {
-                                    _selectedColor = color;
-                                  });
-                                },
-                                child: AnimatedContainer(
-                                  duration: const Duration(milliseconds: 200),
-                                  margin: const EdgeInsets.symmetric(horizontal: 6),
-                                  width: isSelected ? 48 : 38,
-                                  height: isSelected ? 48 : 38,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    gradient: RadialGradient(
-                                      colors: [
-                                        Colors.white.withValues(alpha: 0.6),
-                                        color,
-                                      ],
-                                      center: const Alignment(-0.3, -0.3),
-                                      radius: 0.7,
-                                    ),
-                                    border: Border.all(
-                                      color: isSelected
-                                          ? Colors.white
-                                          : Colors.black12,
-                                      width: isSelected ? 2.5 : 1,
-                                    ),
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: isSelected
-                                            ? color.withValues(alpha: 0.5)
-                                            : Colors.black12,
-                                        blurRadius: isSelected ? 10 : 4,
-                                        spreadRadius: isSelected ? 2 : 0,
-                                        offset: Offset(0, isSelected ? 4 : 2),
-                                      ),
-                                    ],
+                              return Padding(
+                                padding: const EdgeInsets.symmetric(horizontal: 6),
+                                child: _ThreeDButton(
+                                  onTap: () {
+                                    setState(() {
+                                      _selectedColor = color;
+                                    });
+                                  },
+                                  borderRadius: 24,
+                                  borderWidth: isSelected ? 4.0 : 2.0,
+                                  backgroundColor: color,
+                                  borderColor: isSelected ? const Color(0xFF7209B7) : Colors.white,
+                                  shadowColor: const Color(0xFFE85D04),
+                                  shadowOffset: isSelected ? 0.0 : 4.0,
+                                  child: SizedBox(
+                                    width: isSelected ? 40 : 34,
+                                    height: isSelected ? 40 : 34,
+                                    child: isSelected
+                                        ? Center(
+                                            child: Icon(
+                                              Icons.check_rounded,
+                                              color: color == Colors.white
+                                                  ? Colors.grey.shade700
+                                                  : Colors.white,
+                                              size: 20,
+                                            ),
+                                          )
+                                        : null,
                                   ),
-                                  child: isSelected
-                                      ? Center(
-                                          child: Icon(
-                                            Icons.check_rounded,
-                                            color: color == Colors.white
-                                                ? Colors.grey.shade700
-                                                : Colors.white,
-                                            size: 24,
-                                            shadows: const [
-                                              Shadow(
-                                                color: Colors.black45,
-                                                blurRadius: 3,
-                                                offset: Offset(0, 1),
-                                              ),
-                                            ],
-                                          ),
-                                        )
-                                      : null,
                                 ),
                               );
                             }).toList(),
@@ -309,66 +284,53 @@ _speechText,
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: [
-                            ElevatedButton.icon(
-                              onPressed: () {
+                            _ThreeDButton(
+                              onTap: () {
                                 setState(() {
                                   _points.clear();
                                 });
                               },
-                              icon: const Icon(Icons.delete_sweep_rounded, size: 20),
-                              label: const Text('මකන්න',
-                                  style: TextStyle(
-                                      fontWeight: FontWeight.bold, fontSize: 14)),
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: Colors.transparent,
-                                foregroundColor: const Color(0xFFD32F2F),
-                                elevation: 0,
-                                shadowColor: Colors.transparent,
-                                padding: const EdgeInsets.symmetric(
-                                    horizontal: 20, vertical: 12),
-                                shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(18),
-                                    side: BorderSide(
-                                        color: const Color(0xFFD32F2F)
-                                            .withValues(alpha: 0.3),
-                                        width: 2)),
-                              ),
-                            ),
-                            Container(
-                              decoration: BoxDecoration(
-                                gradient: const LinearGradient(
-                                  colors: [
-                                    Color(0xFFFFB703),
-                                    Color(0xFFFB5607),
+                              borderRadius: 18,
+                              backgroundColor: Colors.white,
+                              borderColor: const Color(0xFFD32F2F),
+                              shadowColor: const Color(0xFFD32F2F).withValues(alpha: 0.5),
+                              borderWidth: 3.0,
+                              shadowOffset: 3.0,
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.delete_sweep_rounded, size: 20, color: Color(0xFFD32F2F)),
+                                    SizedBox(width: 6),
+                                    Text('මකන්න',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFFD32F2F))),
                                   ],
                                 ),
-                                borderRadius: BorderRadius.circular(18),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: const Color(0xFFFB5607)
-                                        .withValues(alpha: 0.4),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
                               ),
-                              child: ElevatedButton.icon(
-                                onPressed: _points.isEmpty ? null : _completeGame,
-                                icon: const Icon(Icons.check_circle_rounded,
-                                    size: 22),
-                                label: const Text('ඉවරයි',
-                                    style: TextStyle(
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16)),
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: Colors.transparent,
-                                  foregroundColor: Colors.white,
-                                  elevation: 0,
-                                  shadowColor: Colors.transparent,
-                                  padding: const EdgeInsets.symmetric(
-                                      horizontal: 26, vertical: 12),
-                                  shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(18)),
+                            ),
+                            _ThreeDButton(
+                              onTap: _points.isEmpty ? () {} : _completeGame,
+                              borderRadius: 18,
+                              backgroundColor: const Color(0xFFFFB703),
+                              borderColor: const Color(0xFFE85D04),
+                              shadowColor: const Color(0xFF7209B7),
+                              borderWidth: 3.0,
+                              shadowOffset: 3.0,
+                              child: const Padding(
+                                padding: EdgeInsets.symmetric(horizontal: 26, vertical: 10),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(Icons.check_circle_rounded, size: 22, color: Colors.white),
+                                    SizedBox(width: 6),
+                                    Text('ඉවරයි',
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16,
+                                            color: Colors.white)),
+                                  ],
                                 ),
                               ),
                             ),
@@ -381,7 +343,7 @@ _speechText,
             ],
           ),
         ),
-      ),
+      )),
     );
   }
 }
@@ -406,4 +368,88 @@ class _DrawingPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => true;
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+
+  const _ThreeDButton({
+    required this.child,
+    required this.onTap,
+    this.backgroundColor = const Color(0xFFFFB703),
+    this.borderColor = const Color(0xFFE85D04),
+    this.shadowColor = const Color(0xFF7209B7),
+    this.borderRadius = 20.0,
+    this.borderWidth = 4.0,
+    this.shadowOffset = 4.0,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlossyThemeOptionCard(
+      accentColor: borderColor,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: child,
+    );
+  }
+}
+
+
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
+      ),
+    );
+  }
 }

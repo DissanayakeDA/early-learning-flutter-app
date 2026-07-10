@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../models/theme_activity.dart';
 import '../../../models/theme_module.dart';
@@ -39,6 +42,7 @@ class DeepawaliFindingStarGame extends StatefulWidget {
 
 class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -48,16 +52,24 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.45, -0.38),
-        end: const Alignment(0.50, 0.30),
+        guideType: TeacherGuideType.pointer,
+        start: const Alignment(0.40, -0.25),
+        end: const Alignment(0.40, -0.25),
         targets: const [
-          Alignment(-0.45, -0.38),
-          Alignment(0.10, -0.08),
-          Alignment(0.50, 0.30),
+          Alignment(0.40, -0.25),
+          Alignment(-0.45, 0.20),
+          Alignment(0.55, 0.45),
         ],
       );
     });
@@ -94,6 +106,12 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -135,7 +153,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -150,7 +168,7 @@ class _DeepawaliFindingStarGameState extends State<DeepawaliFindingStarGame>
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -162,17 +180,15 @@ _speechText,
               // --- Progress indicator / Target items ---
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                child: Container(
+                child: _ThreeDContainer(
+                  backgroundColor: const Color(0xFF7209B7),
+                  borderColor: const Color(0xFFFFB703),
+                  shadowColor: const Color(0xFFE85D04),
+                  borderRadius: 24,
+                  borderWidth: 5.0,
+                  shadowOffset: 5.0,
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFFFFB703).withValues(alpha: 0.5),
-                      width: 2.0,
-                    ),
-                  ),
                   child: Wrap(
                     alignment: WrapAlignment.center,
                     crossAxisAlignment: WrapCrossAlignment.center,
@@ -184,7 +200,7 @@ _speechText,
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFFFFB703),
+                          color: Colors.white,
                         ),
                       ),
                       ..._items.map((item) {
@@ -225,15 +241,14 @@ _speechText,
                                 ThemeSounds.playWrongSkyVoice();
                               }
                             },
-                            child: Container(
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.05),
-                                borderRadius: BorderRadius.circular(28),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.15),
-                                  width: 2.0,
-                                ),
-                              ),
+                            child: _ThreeDContainer(
+                              backgroundColor: Colors.white.withValues(alpha: 0.05),
+                              borderColor: const Color(0xFFFFB703),
+                              shadowColor: const Color(0xFF7209B7),
+                              borderRadius: 28,
+                              borderWidth: 5.0,
+                              shadowOffset: 5.0,
+                              child: const SizedBox.expand(),
                             ),
                           ),
                         ),
@@ -285,23 +300,23 @@ _speechText,
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
                                       color: item.isFound
-                                          ? Colors.white.withValues(alpha: 0.5)
-                                          : Colors.white.withValues(alpha: 0.08),
+                                          ? const Color(0xFFFFB703)
+                                          : Colors.white.withValues(alpha: 0.05),
                                       shape: BoxShape.circle,
                                       border: Border.all(
                                         color: item.isFound
-                                            ? Colors.yellow
-                                            : Colors.white12,
-                                        width: 1.5,
+                                            ? const Color(0xFFE85D04)
+                                            : Colors.white24,
+                                        width: item.isFound ? 4.0 : 1.5,
                                       ),
                                       boxShadow: item.isFound
                                           ? [
-                                              BoxShadow(
-                                                  color: Colors.yellow.withValues(alpha: 0.6),
-                                                  blurRadius: 20,
-                                                  spreadRadius: 5)
+                                              const BoxShadow(
+                                                  color: Color(0xFF7209B7),
+                                                  offset: Offset(0, 4),
+                                                  blurRadius: 0)
                                             ]
-                                          : null,
+                                          : [],
                                     ),
                                     child: Text(item.emoji,
                                         style: const TextStyle(fontSize: 44, fontFamily: 'Roboto')),
@@ -326,6 +341,56 @@ _speechText,
             ],
           ),
         ),
+      )),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
       ),
     );
   }

@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
@@ -25,6 +28,7 @@ class DeepawaliSizeGame extends StatefulWidget {
 
 class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -43,21 +47,25 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _itemsToPlace = List.from(_sizes)..shuffle();
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+    
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.12),
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(-0.45, 0.40),
+        end: const Alignment(-0.50, -0.10),
         targets: const [
-          Alignment(-0.45, 0.70),
-          Alignment(0.0, 0.70),
-          Alignment(0.45, 0.70),
-          Alignment(-0.45, -0.12),
-          Alignment(0.0, -0.12),
-          Alignment(0.45, -0.12),
+          Alignment(-0.45, 0.40),
+          Alignment(-0.50, -0.10),
         ],
       );
     });
@@ -75,6 +83,12 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -124,23 +138,23 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
               height: zoneSize,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: isHovering 
+                color: isHovering
                     ? const Color(0xFFFFB703).withValues(alpha: 0.3)
                     : Colors.white.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: isHovering 
-                      ? const Color(0xFFFB5607) 
-                      : const Color(0xFFFFB703).withValues(alpha: 0.6),
-                  width: isHovering ? 4 : 2,
-                  style: placedSize != null ? BorderStyle.none : BorderStyle.solid,
+                  color: isHovering
+                      ? const Color(0xFFFB5607)
+                      : (placedSize != null ? const Color(0xFFFFB703) : const Color(0xFFFFB703).withValues(alpha: 0.6)),
+                  width: isHovering || placedSize != null ? 4 : 2,
+                  style: BorderStyle.solid,
                 ),
-                boxShadow: isHovering 
+                boxShadow: isHovering || placedSize != null
                     ? [
                         BoxShadow(
-                          color: const Color(0xFFFFB703).withValues(alpha: 0.5),
-                          blurRadius: 12,
-                          spreadRadius: 2,
+                          color: const Color(0xFF7209B7).withValues(alpha: 0.3),
+                          offset: const Offset(0, 4),
+                          blurRadius: 0,
                         )
                       ]
                     : [],
@@ -150,7 +164,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
                       child: Text(
                         '🪔',
                         style: TextStyle(
-                          fontSize: placedSize * 0.9, 
+                          fontSize: placedSize * 0.9,
                           fontFamily: 'Roboto',
                         ),
                       ),
@@ -168,14 +182,21 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
             ),
             const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFF3A0CA3).withValues(alpha: 0.6),
+                color: const Color(0xFF7209B7),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
-                  color: const Color(0xFFFFB703).withValues(alpha: 0.4),
-                  width: 1,
+                  color: const Color(0xFFFFB703),
+                  width: 2,
                 ),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0xFFE85D04),
+                    offset: Offset(0, 3),
+                    blurRadius: 0,
+                  )
+                ],
               ),
               child: Text(
                 _sizeLabels[index],
@@ -192,6 +213,39 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
     );
   }
 
+    Widget _buildGuideOverlay() {
+    if (_placedItems.every((item) => item != null)) return const SizedBox.shrink();
+    
+    double targetSize = 0;
+    int targetIndex = -1;
+    for (int i=0; i<3; i++) {
+       if (_placedItems[i] == null) {
+          targetSize = _sizes[i];
+          targetIndex = i;
+          break;
+       }
+    }
+    
+    if (targetIndex == -1) return const SizedBox.shrink();
+    
+    final fromIndex = _itemsToPlace.indexOf(targetSize);
+    final startX = (fromIndex - (_itemsToPlace.length - 1)/2.0) * 0.6; 
+    final endX = (targetIndex - 1.0) * 0.45;
+    
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(targetSize),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(startX, 0.70),
+        end: Alignment(endX, -0.12),
+        targets: [
+          Alignment(startX, 0.70),
+          Alignment(endX, -0.12),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _placedItems.every((item) => item != null);
@@ -202,7 +256,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
         title: widget.activity.title,
         themeColor: const Color(0xFFE85D04),
       ),
-      body: DeepawaliBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: DeepawaliBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -216,7 +270,7 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
                   }
                 },
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -263,27 +317,17 @@ _speechText,
               // --- Draggables Area ---
               Expanded(
                 flex: 2,
-                child: Container(
-                  width: double.infinity,
+                child: _ThreeDContainer(
+                  backgroundColor: Colors.white.withValues(alpha: 0.9),
+                  borderColor: const Color(0xFFFFB703),
+                  shadowColor: const Color(0xFF7209B7),
+                  borderRadius: 24,
+                  borderWidth: 5.0,
+                  shadowOffset: 5.0,
                   margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(24),
-                    border: Border.all(
-                      color: const Color(0xFFFFB703).withValues(alpha: 0.6),
-                      width: 2.5,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.2),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      )
-                    ],
-                  ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
-                          activity: widget.activity, 
+                          activity: widget.activity,
                           module: widget.module,
                         )
                       : Center(
@@ -307,12 +351,19 @@ _speechText,
                                         height: sizeData + 20,
                                         alignment: Alignment.center,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFFFE5D9).withValues(alpha: 0.9),
+                                          color: Colors.white,
                                           shape: BoxShape.circle,
                                           border: Border.all(
                                             color: const Color(0xFFFFB703),
-                                            width: 2,
+                                            width: 4,
                                           ),
+                                          boxShadow: const [
+                                            BoxShadow(
+                                              color: Color(0xFF7209B7),
+                                              offset: Offset(0, 4),
+                                              blurRadius: 0,
+                                            )
+                                          ],
                                         ),
                                         child: Text(
                                           '🪔',
@@ -329,8 +380,8 @@ _speechText,
                                         width: sizeData + 20,
                                         height: sizeData + 20,
                                         alignment: Alignment.center,
-                                        decoration: BoxDecoration(
-                                          color: Colors.white.withValues(alpha: 0.2),
+                                        decoration: const BoxDecoration(
+                                          color: Colors.transparent,
                                           shape: BoxShape.circle,
                                         ),
                                         child: Text(
@@ -347,17 +398,17 @@ _speechText,
                                       height: sizeData + 20,
                                       alignment: Alignment.center,
                                       decoration: BoxDecoration(
-                                        color: Colors.white.withValues(alpha: 0.95),
+                                        color: Colors.white,
                                         shape: BoxShape.circle,
                                         border: Border.all(
                                           color: const Color(0xFFFFB703),
-                                          width: 3,
+                                          width: 4,
                                         ),
-                                        boxShadow: [
+                                        boxShadow: const [
                                           BoxShadow(
-                                            color: Colors.black.withValues(alpha: 0.1),
-                                            blurRadius: 4,
-                                            offset: const Offset(0, 2),
+                                            color: Color(0xFF7209B7),
+                                            offset: Offset(0, 4),
+                                            blurRadius: 0,
                                           )
                                         ],
                                       ),
@@ -380,6 +431,56 @@ _speechText,
             ],
           ),
         ),
+      )),
+    );
+  }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  KIDS-FRIENDLY 3D UI WIDGETS
+// ═══════════════════════════════════════════════════════════
+
+class _ThreeDContainer extends StatelessWidget {
+  final Widget child;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+  final double borderWidth;
+  final double shadowOffset;
+  final double? width;
+  final double? height;
+  final EdgeInsetsGeometry? padding;
+  final EdgeInsetsGeometry? margin;
+  final BoxShape shape;
+
+  const _ThreeDContainer({
+    required this.child,
+    this.backgroundColor = Colors.white,
+    this.borderColor = const Color(0xFFFFB703),
+    this.shadowColor = const Color(0xFFE85D04),
+    this.borderRadius = 24.0,
+    this.borderWidth = 5.0,
+    this.shadowOffset = 5.0,
+    this.width,
+    this.height,
+    this.padding,
+    this.margin,
+    this.shape = BoxShape.rectangle,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      margin: margin,
+      child: GlossyThemeCard(
+        accentColor: borderColor,
+        borderRadius: shape == BoxShape.circle ? null : BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        borderWidth: borderWidth,
+        child: child,
       ),
     );
   }

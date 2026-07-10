@@ -1,6 +1,8 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
@@ -26,6 +28,7 @@ class VesakShadowGame extends StatefulWidget {
 
 class _VesakShadowGameState extends State<VesakShadowGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
@@ -45,6 +48,9 @@ class _VesakShadowGameState extends State<VesakShadowGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     _shuffledDraggables = _items.keys.toList()..shuffle();
     _shuffledTargets = _items.keys.toList()..shuffle();
 
@@ -52,19 +58,7 @@ class _VesakShadowGameState extends State<VesakShadowGame>
       _matched[key] = false;
     }
 
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(-0.45, -0.08),
-        end: const Alignment(0.45, 0.48),
-        targets: const [
-          Alignment(-0.45, -0.08),
-          Alignment(0.45, 0.48),
-        ],
-      );
-    });
+    // Removed hardcoded teacher guide; replaced with dynamic overlay.
     ThemeSounds.play('audio/themes/vesak_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -104,6 +98,31 @@ class _VesakShadowGameState extends State<VesakShadowGame>
     }
   }
 
+  Widget _buildGuideOverlay() {
+    if (_matched.values.every((m) => m)) return const SizedBox.shrink();
+
+    final unmatchedItem = _shuffledDraggables.firstWhere((item) => !_matched[item]!);
+    final fromIndex = _shuffledDraggables.indexOf(unmatchedItem);
+    final toIndex = _shuffledTargets.indexOf(unmatchedItem);
+
+    // spaceEvenly distributes 5 items into 6 gaps: 1/6, 2/6, 3/6, 4/6, 5/6
+    final startY = ((fromIndex + 1) / 6.0) * 2.0 - 1.0;
+    final endY = ((toIndex + 1) / 6.0) * 2.0 - 1.0;
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(unmatchedItem),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(-0.5, startY),
+        end: Alignment(0.5, endY),
+        targets: [
+          Alignment(-0.5, startY),
+          Alignment(0.5, endY),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _matched.values.every((m) => m);
@@ -111,66 +130,21 @@ class _VesakShadowGameState extends State<VesakShadowGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1D3557), // Dark blue night
-              Color(0xFF457B9D), // Light blue night
-            ],
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
-          child: Column(
+          SafeArea(
+          child: Stack(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_shadow_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              Positioned.fill(
+                child: Column(
+                  children: [
+              // --- Instruction Card Removed ---
 
               Expanded(
                   child: Padding(
@@ -199,19 +173,24 @@ _speechText,
                                   child: Text(item,
                                       style: const TextStyle(fontSize: 70)),
                                 ),
-                                child: Container(
-                                  width: 80,
-                                  height: 80,
-                                  decoration: BoxDecoration(
-                                    color: Colors.white,
-                                    borderRadius: BorderRadius.circular(16),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: Colors.black26,
-                                          blurRadius: 8,
-                                          offset: Offset(0, 4))
-                                    ],
-                                  ),
+                                  child: Container(
+                                    width: 80,
+                                    height: 80,
+                                    decoration: BoxDecoration(
+                                      color: Colors.white,
+                                      borderRadius: BorderRadius.circular(16),
+                                      border: Border.all(
+                                        color: const Color(0xFF2EC4B6),
+                                        width: 4,
+                                      ),
+                                      boxShadow: const [
+                                        BoxShadow(
+                                          color: Color(0xFF1B8278),
+                                          offset: Offset(0, 4),
+                                          blurRadius: 0,
+                                        ),
+                                      ],
+                                    ),
                                   child: Center(
                                     child: Text(item,
                                         style: const TextStyle(fontSize: 50)),
@@ -245,19 +224,25 @@ _speechText,
                                           ? Colors.white
                                           : Colors.black.withValues(alpha: 0.4),
                                       borderRadius: BorderRadius.circular(16),
-                                      border: candidateData.isNotEmpty
-                                          ? Border.all(
-                                              color: const Color(0xFFFFB703),
-                                              width: 4)
-                                          : null,
-                                      boxShadow: isMatched
-                                          ? [
-                                              const BoxShadow(
-                                                  color: Colors.yellow,
-                                                  blurRadius: 10,
-                                                  spreadRadius: 2)
-                                            ]
-                                          : null,
+                                      border: Border.all(
+                                        color: isMatched
+                                            ? const Color(0xFFFFB703)
+                                            : (candidateData.isNotEmpty
+                                                ? const Color(0xFF2EC4B6)
+                                                : Colors.white24),
+                                        width: 5,
+                                      ),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: isMatched
+                                              ? const Color(0xFFD49702)
+                                              : (candidateData.isNotEmpty
+                                                  ? const Color(0xFF1B8278)
+                                                  : Colors.black38),
+                                          offset: const Offset(0, 5),
+                                          blurRadius: 0,
+                                        ),
+                                      ],
                                     ),
                                     child: Center(
                                       child: isMatched
@@ -286,15 +271,20 @@ _speechText,
                     ),
                   ),
                 ),
-              if (isCompleted)
-                AutoNavigateOverlay(
-                  activity: widget.activity,
-                  module: widget.module,
+                  if (isCompleted)
+                    AutoNavigateOverlay(
+                      activity: widget.activity,
+                      module: widget.module,
+                    ),
+                  ],
                 ),
+              ),
+              _buildGuideOverlay(),
             ],
           ),
         ),
-      ),
+      ],
+      )),
     );
   }
 }

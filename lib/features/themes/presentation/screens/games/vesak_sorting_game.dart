@@ -1,7 +1,7 @@
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
-import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
+import '../../widgets/vesak_magical_background.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
 import 'package:early_learning_flutter_app/core/utils/theme_sounds.dart';
@@ -27,11 +27,13 @@ class VesakSortingGame extends StatefulWidget {
 
 class _VesakSortingGameState extends State<VesakSortingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -69,21 +71,11 @@ class _VesakSortingGameState extends State<VesakSortingGame>
   @override
   void initState() {
     super.initState();
-    _itemsToPlace.shuffle();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.18),
-        targets: const [
-          Alignment(0.0, 0.70),
-          Alignment(-0.45, -0.18),
-          Alignment(0.45, -0.18),
-        ],
-      );
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
     });
+    _itemsToPlace.shuffle();
+    
     _playAudio('audio/themes/vesak_sorting_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -128,6 +120,41 @@ class _VesakSortingGameState extends State<VesakSortingGame>
     }
   }
 
+    Widget _buildGuideOverlay() {
+    if (_itemsToPlace.isEmpty) return const SizedBox.shrink();
+
+    final nextItem = _itemsToPlace.first;
+    final correctTarget = _targetMap[nextItem];
+    
+    final targetKeys = _placedItems.keys.toList();
+    final targetIndex = targetKeys.indexOf(correctTarget!);
+
+    Alignment endAlign = const Alignment(0.0, -0.18);
+    if (targetIndex == 0) {
+      endAlign = const Alignment(-0.45, -0.36);
+    } else if (targetIndex == 1) {
+      endAlign = const Alignment(0.45, -0.36);
+    } else if (targetIndex == 2) {
+      endAlign = const Alignment(-0.45, 0.08);
+    } else if (targetIndex == 3) {
+      endAlign = const Alignment(0.45, 0.08);
+    }
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(nextItem),
+        action: AvuruduGuideAction.drag,
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(0.0, 0.70),
+        end: endAlign,
+        targets: [
+          const Alignment(0.0, 0.70),
+          endAlign,
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _itemsToPlace.isEmpty;
@@ -135,22 +162,15 @@ class _VesakSortingGameState extends State<VesakSortingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0F172A), // Very dark blue
-              Color(0xFF1E3A8A), // Deep blue
-              Color(0xFF3B82F6), // Brighter blue
-            ],
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
+          SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
@@ -379,7 +399,8 @@ _speechText,
             ],
           ),
         ),
-      ),
+        ],
+      )),
     );
   }
 

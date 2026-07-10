@@ -44,6 +44,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
     if (mounted) setState(() => _isNarrating = true);
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       if (ThemeSounds.isEnglish) {
         await ThemeSounds.play(path, text: _speechText);
         _unlockNarration(token);
@@ -109,6 +110,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
+        guideType: TeacherGuideType.hand,
         start: const Alignment(-0.42, 0.62),
         end: const Alignment(0.42, 0.62),
         targets: const [
@@ -224,6 +226,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
               showAvuruduTeacherGuide(
                 context,
                 action: AvuruduGuideAction.drag,
+                guideType: TeacherGuideType.wand,
                 start: startAlign,
                 end: endAlign,
                 targets: [startAlign, endAlign],
@@ -235,6 +238,7 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
               showAvuruduTeacherGuide(
                 context,
                 action: AvuruduGuideAction.drag,
+                guideType: TeacherGuideType.wand,
                 start: fallbackStart,
                 end: fallbackEnd,
                 targets: const [fallbackStart, fallbackEnd],
@@ -528,62 +532,20 @@ class _AvuruduTempleGameState extends State<AvuruduTempleGame>
                   ),
 
                 // ── Interactive Actions Bottom Panel ───────────────────────
-                Expanded(
-                  flex: 3,
-                  child: Container(
-                    margin: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(26),
-                      border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.75),
-                          width: 1.5),
-                    ),
-                    padding: const EdgeInsets.all(12),
-                    child: _isCompleted
-                        ? ScaleTransition(
-                            scale: _successAnim,
-                            child: Center(
-                              child: SizedBox(
-                                width: double.infinity,
-                                child: ElevatedButton.icon(
-                                  onPressed: () => Navigator.pushReplacement(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (_) => AvuruduCompletionScreen(
-                                        completedActivity: widget.activity,
-                                        module: widget.module,
-                                      ),
-                                    ),
-                                  ),
-                                  icon:
-                                      const Icon(Icons.star_rounded, size: 22),
-                                  label:
-                                      AvuruduTeacherGuideConfig.showActivityText
-                                          ? Text(
-                                              ThemeLocalizer.translate(
-                                                  'great_next',
-                                                  'නියමයි! ඊළඟට යමු 🎉'),
-                                              style: const TextStyle(
-                                                  fontSize: 15,
-                                                  fontWeight: FontWeight.bold),
-                                            )
-                                          : const SizedBox.shrink(),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.amber[500],
-                                    foregroundColor: const Color(0xFF4A148C),
-                                    padding: const EdgeInsets.symmetric(
-                                        vertical: 13),
-                                    elevation: 8,
-                                    shape: RoundedRectangleBorder(
-                                        borderRadius:
-                                            BorderRadius.circular(20)),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
-                        : _stage == 2
+                if (!_isCompleted)
+                  Expanded(
+                    flex: 3,
+                    child: Container(
+                      margin: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.6),
+                        borderRadius: BorderRadius.circular(26),
+                        border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.75),
+                            width: 1.5),
+                      ),
+                      padding: const EdgeInsets.all(12),
+                      child: _stage == 2
                             ? Row(
                                 mainAxisAlignment:
                                     MainAxisAlignment.spaceEvenly,

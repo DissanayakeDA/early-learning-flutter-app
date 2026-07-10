@@ -1,6 +1,10 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:early_learning_flutter_app/core/audio/media_focus.dart';
@@ -42,11 +46,13 @@ class VesakFindingGame extends StatefulWidget {
 
 class _VesakFindingGameState extends State<VesakFindingGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   final AudioPlayer _audioPlayer = MediaFocus.voicePlayer();
 
   Future<void> _playAudio(String path) async {
     try {
       await _audioPlayer.stop();
+      await ThemeSounds.stop();
       await _audioPlayer.play(AppAssets.audioSource(path));
     } catch (e) {
       debugPrint("Error playing audio $path: $e");
@@ -61,18 +67,32 @@ class _VesakFindingGameState extends State<VesakFindingGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      
+      final size = MediaQuery.of(context).size;
+      _initPositions(size);
+      
+      List<Alignment> alignments = [];
+      for(var item in _items) {
+          // left: dx * (size.width - 100)
+          // top: dy * (size.height * 0.5)
+          double px = item.position.dx * (size.width - 100) + 20; // + padding/offset
+          double py = item.position.dy * (size.height * 0.5) + 20; 
+          double ax = (px - (size.width/2)) / (size.width/2);
+          double ay = (py - (size.height/2)) / (size.height/2);
+          alignments.add(Alignment(ax, ay));
+      }
+
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(-0.55, -0.20),
-        end: const Alignment(0.60, 0.48),
-        targets: const [
-          Alignment(-0.55, -0.20),
-          Alignment(0.35, -0.05),
-          Alignment(-0.25, 0.38),
-          Alignment(0.60, 0.48),
-        ],
+        guideType: TeacherGuideType.magnifyingGlass,
+        start: alignments.isNotEmpty ? alignments[0] : Alignment.center,
+        end: alignments.isNotEmpty ? alignments.last : Alignment.center,
+        targets: alignments,
       );
     });
     _playAudio('audio/themes/vesak_finding_prompt.mp3');
@@ -143,75 +163,39 @@ class _VesakFindingGameState extends State<VesakFindingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFF0F172A), // Very dark blue/black for night
-              Color(0xFF1E1B4B),
-              Color(0xFF312E81),
-            ],
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
+          SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFFBEB).withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(20),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => _playAudio('audio/themes/vesak_finding_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF1E1B4B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              // --- Instruction Card Removed ---
 
               // --- Progress indicator / Target items ---
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16.0),
                 child: Container(
                   padding:
-                      const EdgeInsets.symmetric(vertical: 8, horizontal: 16),
+                      const EdgeInsets.symmetric(vertical: 12, horizontal: 24),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.3),
-                    borderRadius: BorderRadius.circular(16),
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFFFFB703),
+                      width: 5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFD49702),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
+                      ),
+                    ],
                   ),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
@@ -329,33 +313,39 @@ _speechText,
                         scale: _successAnim,
                         child: SizedBox(
                           width: double.infinity,
-                          child: ElevatedButton.icon(
-                            onPressed: () {
+                          child: _Vesak3DButton(
+                            onTap: () {
                               Future.delayed(const Duration(seconds: 4), () {
-              if (mounted) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => AvuruduCompletionScreen(
-                      completedActivity: widget.activity,
-                      module: widget.module,
-                    ),
-                  ),
-                );
-              }
-            });
+                                if (mounted) {
+                                  Navigator.pushReplacement(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => AvuruduCompletionScreen(
+                                        completedActivity: widget.activity,
+                                        module: widget.module,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              });
                             },
-                            icon: const Icon(Icons.star_rounded, size: 24),
-                            label: const Text('ඊළඟට',
-                                style: TextStyle(
-                                    fontSize: 18, fontWeight: FontWeight.bold)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: const Color(0xFFFFD166),
-                              foregroundColor: const Color(0xFF1E1B4B),
-                              padding: const EdgeInsets.symmetric(vertical: 16),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(20)),
-                              elevation: 8,
+                            backgroundColor: const Color(0xFFFFB703),
+                            borderColor: const Color(0xFF2EC4B6),
+                            shadowColor: const Color(0xFF1B8278),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Icon(Icons.star_rounded, size: 24, color: Color(0xFF1E1B4B)),
+                                  SizedBox(width: 8),
+                                  Text('ඊළඟට',
+                                      style: TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.bold,
+                                          color: Color(0xFF1E1B4B))),
+                                ],
+                              ),
                             ),
                           ),
                         ),
@@ -363,10 +353,55 @@ _speechText,
                     ),
                   ],
                 ),
+                
+              if (!isCompleted)
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: IconButton(
+                    onPressed: () => _playAudio('audio/themes/vesak_finding_prompt.mp3'),
+                    icon: const Icon(Icons.replay_rounded, size: 40,),
+                    color: Colors.white,
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.black45,
+                      padding: const EdgeInsets.all(12),
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
-      ),
+      ],
+      )),
     );
   }
 }
+
+class _Vesak3DButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+
+  const _Vesak3DButton({
+    required this.child,
+    required this.onTap,
+    this.backgroundColor = const Color(0xFFFFB703),
+    this.borderColor = const Color(0xFF2EC4B6),
+    this.shadowColor = const Color(0xFF1B8278),
+    this.borderRadius = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlossyThemeOptionCard(
+      accentColor: borderColor,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: child,
+    );
+  }
+}
+
+

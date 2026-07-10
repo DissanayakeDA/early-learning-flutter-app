@@ -1,6 +1,9 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
 import '../../../models/theme_activity.dart';
@@ -25,6 +28,7 @@ class ChristmasSizeGame extends StatefulWidget {
 
 class _ChristmasSizeGameState extends State<ChristmasSizeGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -35,29 +39,21 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
   List<double> _itemsToPlace = [];
 
   // The currently placed items in order (0=small, 1=medium, 2=big)
-  List<double?> _placedItems = [null, null, null];
+  final List<double?> _placedItems = [null, null, null];
 
   @override
   void initState() {
     super.initState();
-    _itemsToPlace = List.from(_sizes)..shuffle();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      showAvuruduTeacherGuide(
-        context,
-        action: AvuruduGuideAction.drag,
-        start: const Alignment(0.0, 0.70),
-        end: const Alignment(0.0, -0.12),
-        targets: const [
-          Alignment(-0.45, 0.70),
-          Alignment(0.0, 0.70),
-          Alignment(0.45, 0.70),
-          Alignment(-0.45, -0.12),
-          Alignment(0.0, -0.12),
-          Alignment(0.45, -0.12),
-        ],
-      );
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
     });
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
+
+    _itemsToPlace = List.from(_sizes)..shuffle();
+    
     ThemeSounds.play('audio/themes/christmas_size_prompt.mp3');
 
     _successCtrl = AnimationController(
@@ -72,6 +68,12 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
 
   @override
   void dispose() {
+    SystemChrome.setPreferredOrientations([
+      DeviceOrientation.portraitUp,
+      DeviceOrientation.portraitDown,
+      DeviceOrientation.landscapeLeft,
+      DeviceOrientation.landscapeRight,
+    ]);
     _successCtrl.dispose();
     super.dispose();
   }
@@ -110,6 +112,7 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
       onAcceptWithDetails: (details) => _onItemDropped(details.data, index),
       builder: (context, candidateData, rejectedData) {
         final isHovering = candidateData.isNotEmpty;
+        final accentColor = isHovering ? const Color(0xFF2EC4B6) : const Color(0xFF4361EE); // Snowy Teal vs Snowy Blue
 
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
@@ -117,14 +120,19 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
           height: 180,
           alignment: Alignment.bottomCenter,
           decoration: BoxDecoration(
-            color: isHovering ? Colors.white.withValues(alpha: 0.25) : Colors.transparent,
+            color: isHovering ? Colors.white.withOpacity(0.3) : Colors.white.withOpacity(0.15),
             borderRadius: BorderRadius.circular(16),
-            border: Border(
-              bottom: BorderSide(
-                color: isHovering ? const Color(0xFFFFD166) : Colors.white60,
-                width: isHovering ? 5 : 2.5,
-              ),
+            border: Border.all(
+              color: accentColor,
+              width: isHovering ? 5.0 : 3.0,
             ),
+            boxShadow: [
+              BoxShadow(
+                color: accentColor.withOpacity(0.35),
+                offset: const Offset(0, 4),
+                blurRadius: 0,
+              )
+            ],
           ),
           child: placedSize != null
               ? Padding(
@@ -134,11 +142,44 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
               : Padding(
                   padding: const EdgeInsets.only(bottom: 20),
                   child: Icon(Icons.arrow_downward,
-                      color: isHovering ? const Color(0xFFFFD166) : Colors.white38,
+                      color: accentColor,
                       size: 34),
                 ),
         );
       },
+    );
+  }
+
+    Widget _buildGuideOverlay() {
+    if (_placedItems.every((item) => item != null)) return const SizedBox.shrink();
+    
+    double targetSize = 0;
+    int targetIndex = -1;
+    for (int i=0; i<3; i++) {
+       if (_placedItems[i] == null) {
+          targetSize = _sizes[i];
+          targetIndex = i;
+          break;
+       }
+    }
+    
+    if (targetIndex == -1) return const SizedBox.shrink();
+    
+    final fromIndex = _itemsToPlace.indexOf(targetSize);
+    final startX = (fromIndex - (_itemsToPlace.length - 1)/2.0) * 0.6; 
+    final endX = (targetIndex - 1.0) * 0.45;
+    
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(targetSize),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(startX, 0.70),
+        end: Alignment(endX, -0.12),
+        targets: [
+          Alignment(startX, 0.70),
+          Alignment(endX, -0.12),
+        ],
+      ),
     );
   }
 
@@ -150,9 +191,9 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
         title: widget.activity.title,
-        themeColor: const Color(0xFFE85D04),
+        themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
-      body: ChristmasBackground(
+      body: IgnorePointer(ignoring: _isNarrating, child: ChristmasBackground(
         child: SafeArea(
           child: Column(
             children: [
@@ -160,7 +201,7 @@ class _ChristmasSizeGameState extends State<ChristmasSizeGame>
               if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) ChristmasInstructionCard(
                 onPlayPrompt: () => ThemeSounds.play('audio/themes/christmas_size_prompt.mp3'),
                 child: Text(
-_speechText,
+                  _speechText,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -203,66 +244,49 @@ _speechText,
                 flex: 2,
                 child: Container(
                   width: double.infinity,
-                  margin: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(28),
-                    border: Border.all(
-                      color: Colors.white.withValues(alpha: 0.3),
-                      width: 2,
-                    ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.15),
-                        blurRadius: 10,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
+                  margin: const EdgeInsets.fromLTRB(16, 16, 16, 16),
                   child: isCompleted
                       ? AutoNavigateOverlay(
-                          activity: widget.activity, module: widget.module)
-                      : Center(
-                          child: SingleChildScrollView(
-                            scrollDirection: Axis.horizontal,
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.center,
-                              children: _itemsToPlace.map((sizeData) {
-                                return Padding(
-                                  padding: const EdgeInsets.symmetric(horizontal: 16.0),
-                                  child: Draggable<double>(
-                                    data: sizeData,
-                                    feedback: Material(
-                                      color: Colors.transparent,
-                                      child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.9)),
-                                    ),
-                                    childWhenDragging: Opacity(
-                                      opacity: 0.3,
-                                      child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.7)),
-                                    ),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(12),
-                                      decoration: BoxDecoration(
-                                        color: Colors.white,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(
-                                          color: const Color(0xFFFFD166).withValues(alpha: 0.6),
-                                          width: 2,
-                                        ),
-                                        boxShadow: const [
-                                          BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 6,
-                                              offset: Offset(0, 3))
-                                        ],
+                          activity: widget.activity,
+                          module: widget.module,
+                        )
+                      : Display3DContainer(
+                          borderAccent: const Color(0xFF2F9E44), // Forest Green
+                          backgroundColor: Colors.white.withOpacity(0.9),
+                          padding: const EdgeInsets.symmetric(vertical: 10),
+                          child: Center(
+                            child: SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                crossAxisAlignment: CrossAxisAlignment.center,
+                                children: _itemsToPlace.map((sizeData) {
+                                  return Padding(
+                                    padding: const EdgeInsets.symmetric(horizontal: 16.0),
+                                    child: Draggable<double>(
+                                      data: sizeData,
+                                      feedback: Material(
+                                        color: Colors.transparent,
+                                        child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.9)),
                                       ),
-                                      child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.7)),
+                                      childWhenDragging: Opacity(
+                                        opacity: 0.3,
+                                        child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.7)),
+                                      ),
+                                      child: Option3DCard(
+                                        borderAccent: const Color(0xFFE53935), // Berry Red
+                                        borderRadius: 20,
+                                        width: 80,
+                                        height: 80,
+                                        child: Center(
+                                          child: Text('🎁', style: TextStyle(fontSize: sizeData * 0.7)),
+                                        ),
+                                      ),
                                     ),
-                                  ),
-                                );
-                              }).toList(),
+                                  );
+                                }).toList(),
+                              ),
                             ),
                           ),
                         ),
@@ -271,6 +295,74 @@ _speechText,
             ],
           ),
         ),
+      )),
+    );
+  }
+}
+
+class Display3DContainer extends StatelessWidget {
+  final Widget child;
+  final Color borderAccent;
+  final double? width;
+  final double? height;
+  final double borderRadius;
+  final Color backgroundColor;
+  final EdgeInsetsGeometry? padding;
+
+  const Display3DContainer({
+    super.key,
+    required this.child,
+    required this.borderAccent,
+    this.width,
+    this.height,
+    this.borderRadius = 28,
+    this.backgroundColor = Colors.white,
+    this.padding,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeCard(
+        accentColor: borderAccent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        padding: (padding as EdgeInsets?) ?? const EdgeInsets.all(14),
+        child: child,
+      ),
+    );
+  }
+}
+
+class Option3DCard extends StatelessWidget {
+  final Widget child;
+  final Color borderAccent;
+  final double width;
+  final double height;
+  final double borderRadius;
+  final Color backgroundColor;
+
+  const Option3DCard({
+    super.key,
+    required this.child,
+    required this.borderAccent,
+    this.width = 80,
+    this.height = 80,
+    this.borderRadius = 20,
+    this.backgroundColor = Colors.white,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: GlossyThemeCard(
+        accentColor: borderAccent,
+        borderRadius: BorderRadius.circular(borderRadius),
+        padding: EdgeInsets.zero,
+        child: child,
       ),
     );
   }

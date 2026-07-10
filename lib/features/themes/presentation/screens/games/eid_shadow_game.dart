@@ -1,4 +1,5 @@
 import '../../widgets/theme_header_bar.dart';
+import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import 'avurudu_completion_screen.dart';
@@ -24,6 +25,7 @@ class EidShadowGame extends StatefulWidget {
 
 class _EidShadowGameState extends State<EidShadowGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
@@ -50,6 +52,12 @@ class _EidShadowGameState extends State<EidShadowGame>
     }
 
     ThemeSounds.play('audio/themes/eid_shadow_prompt.mp3');
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
+    Future.delayed(const Duration(seconds: 8), () {
+      if (mounted && _isNarrating) setState(() => _isNarrating = false);
+    });
 
     _successCtrl = AnimationController(
       vsync: this,
@@ -88,6 +96,31 @@ class _EidShadowGameState extends State<EidShadowGame>
     }
   }
 
+    Widget _buildGuideOverlay() {
+    if (_matched.values.every((m) => m)) return const SizedBox.shrink();
+
+    final unmatchedItem = _shuffledDraggables.firstWhere((item) => !_matched[item]!);
+    final fromIndex = _shuffledDraggables.indexOf(unmatchedItem);
+    final toIndex = _shuffledTargets.indexOf(unmatchedItem);
+
+    // spaceEvenly distributes 5 items into 6 gaps: 1/6, 2/6, 3/6, 4/6, 5/6
+    final startY = ((fromIndex + 1) / 6.0) * 2.0 - 1.0;
+    final endY = ((toIndex + 1) / 6.0) * 2.0 - 1.0;
+
+    return Positioned.fill(
+      child: AvuruduTeacherGuideOverlay(
+        key: ValueKey(unmatchedItem),
+        action: AvuruduGuideAction.drag,
+        start: Alignment(-0.5, startY),
+        end: Alignment(0.5, endY),
+        targets: [
+          Alignment(-0.5, startY),
+          Alignment(0.5, endY),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isCompleted = _matched.values.every((m) => m);
@@ -110,13 +143,16 @@ class _EidShadowGameState extends State<EidShadowGame>
             ],
           ),
         ),
-        child: SafeArea(
+        child: IgnorePointer(
+          ignoring: _isNarrating,
+          child: SafeArea(
           child: Column(
             children: [
               // --- Instruction Card ---
-              Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
+              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble)
+                Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Container(
                   padding:
                       const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
                   decoration: BoxDecoration(
@@ -276,6 +312,7 @@ _speechText,
                     ),
                   ),
                 ),
+              if (!isCompleted) _buildGuideOverlay(),
               if (isCompleted)
                 AutoNavigateOverlay(
                   activity: widget.activity,
@@ -283,6 +320,7 @@ _speechText,
                 ),
             ],
           ),
+        ),
         ),
       ),
     );

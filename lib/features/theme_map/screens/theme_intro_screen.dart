@@ -7,12 +7,10 @@ import '../../../core/models/theme_model.dart';
 import '../../../core/models/mission_model.dart';
 import '../../../core/services/audio_playback_service.dart';
 import '../../missions/screens/mission_screen.dart';
-import '../../themes/presentation/widgets/fairy_instruction.dart';
-import 'dart:math' as math;
 
-import '../../missions/widgets/theme_environment_wrapper.dart';
 import '../../little_explorer/widgets/explorer_title_bar.dart';
 import '../../../core/assets/app_assets.dart';
+import '../../themes/presentation/widgets/reusable_theme_widgets.dart';
 
 class ThemeIntroScreen extends ConsumerStatefulWidget {
   final ThemeModel theme;
@@ -23,26 +21,10 @@ class ThemeIntroScreen extends ConsumerStatefulWidget {
   ConsumerState<ThemeIntroScreen> createState() => _ThemeIntroScreenState();
 }
 
-class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> with SingleTickerProviderStateMixin {
-  late AnimationController _btnController;
-  late Animation<double> _btnScale;
-
-  @override
-  void initState() {
-    super.initState();
-    _btnController = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    )..repeat(reverse: true);
-    
-    _btnScale = Tween<double>(begin: 1.0, end: 1.1).animate(
-      CurvedAnimation(parent: _btnController, curve: Curves.easeInOut),
-    );
-  }
+class _ThemeIntroScreenState extends ConsumerState<ThemeIntroScreen> {
 
   @override
   void dispose() {
-    _btnController.dispose();
     super.dispose();
   }
 
@@ -236,112 +218,173 @@ class _ActivityCardState extends ConsumerState<_ActivityCard> with SingleTickerP
             ),
           );
         },
+        // ── Frosted Glass 3D card: emoji + title + 1-line hint ──
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(32),
-            border: Border.all(
-              color: Colors.white,
-              width: 3.5,
-            ),
+            borderRadius: BorderRadius.circular(28),
             boxShadow: [
+              // Tactile 3D raised shadow
               BoxShadow(
-                color: color.withValues(alpha: 0.35),
+                color: themeDeepen(color),
+                blurRadius: 0,
+                offset: const Offset(0, 5),
+              ),
+              // Soft ambient drop shadow
+              BoxShadow(
+                color: color.withValues(alpha: 0.30),
                 blurRadius: 12,
-                spreadRadius: 2,
-                offset: const Offset(0, 6),
+                offset: const Offset(0, 9),
               ),
             ],
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(28),
-            child: Column(
-              children: [
-                // Top half with color and emoji
-                Expanded(
-                  flex: 5,
-                  child: Container(
-                    width: double.infinity,
-                    color: color.withValues(alpha: 0.15),
-                    child: Stack(
-                      alignment: Alignment.center,
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+              child: Stack(
+                children: [
+                  // Frosted background container
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.28),
+                      borderRadius: BorderRadius.circular(28),
+                      border: Border.all(color: color, width: 4),
+                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
                       children: [
+                        // Hero emoji circle with radial gradient
                         Container(
-                          width: 68,
-                          height: 68,
-                          alignment: Alignment.center,
+                          width: 64,
+                          height: 64,
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            gradient: RadialGradient(
+                              colors: [
+                                Colors.white,
+                                color.withValues(alpha: 0.22),
+                              ],
+                            ),
                             shape: BoxShape.circle,
+                            border: Border.all(
+                                color: color.withValues(alpha: 0.45), width: 2),
                             boxShadow: [
                               BoxShadow(
-                                color: color.withValues(alpha: 0.2),
-                                blurRadius: 8,
-                                offset: const Offset(0, 4),
+                                color: color.withValues(alpha: 0.15),
+                                blurRadius: 6,
+                                offset: const Offset(0, 3),
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              widget.act.emoji,
+                              style: const TextStyle(fontSize: 32),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 10),
+                        // Activity title
+                        Text(
+                          actTitle,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: themeDeepen(color, by: 0.25),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w900,
+                            height: 1.2,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        // 1-line subtitle hint
+                        Text(
+                          widget.isEnglish
+                              ? widget.act.subtitleEn
+                              : widget.isTamil
+                                  ? widget.act.subtitleTa
+                                  : widget.act.subtitleSi,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: themeDeepen(color, by: 0.1),
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        // Play CTA pill with deepened gradient fill
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 5),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [
+                                color,
+                                themeDeepen(color, by: 0.18),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: Colors.white.withValues(alpha: 0.6), width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: themeDeepen(color).withValues(alpha: 0.4),
+                                blurRadius: 4,
+                                offset: const Offset(0, 2),
                               )
                             ],
                           ),
-                          child: Text(
-                            widget.act.emoji,
-                            style: const TextStyle(fontSize: 34),
-                          ),
-                        ),
-                        // Small play badge overlay
-                        Positioned(
-                          bottom: 8,
-                          right: 8,
-                          child: Container(
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  color: color.withValues(alpha: 0.4),
-                                  blurRadius: 8,
-                                  spreadRadius: 2,
-                                )
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.play_arrow_rounded,
-                              color: _darken(color, 0.1),
-                              size: 18,
-                            ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Icon(Icons.play_arrow_rounded,
+                                  color: Colors.white, size: 16),
+                              const SizedBox(width: 4),
+                              Text(
+                                widget.isEnglish
+                                    ? 'Play'
+                                    : widget.isTamil
+                                        ? 'விளையாட்டு'
+                                        : 'සෙල්ලම්',
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],
                     ),
                   ),
-                ),
-                // Bottom half with text
-                Expanded(
-                  flex: 4,
-                  child: Container(
-                    width: double.infinity,
-                    decoration: const BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [Colors.white, Color(0xFFF8F9FA)],
-                      ),
-                    ),
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    alignment: Alignment.center,
-                    child: Text(
-                      actTitle,
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      style: TextStyle(
-                        color: _darken(color, 0.3),
-                        fontSize: 15,
-                        fontWeight: FontWeight.w900,
-                        height: 1.2,
+                  // Glossy top highlight strip
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    top: 0,
+                    height: 14,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: const BorderRadius.vertical(
+                            top: Radius.circular(28)),
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.white.withValues(alpha: 0.50),
+                            Colors.white.withValues(alpha: 0.0),
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -354,6 +397,7 @@ Color _darken(Color color, [double amount = 0.2]) {
   final hsv = HSVColor.fromColor(color);
   return hsv.withValue((hsv.value - amount).clamp(0.0, 1.0)).toColor();
 }
+
 
 class _ThemeActivityData {
   final String type;

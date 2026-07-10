@@ -1,6 +1,10 @@
+import 'dart:ui';
+import '../../widgets/reusable_theme_widgets.dart';
 import '../../widgets/theme_header_bar.dart';
 import '../../widgets/avurudu_teacher_guide_overlay.dart';
 import 'package:flutter/material.dart';
+import '../../widgets/vesak_magical_background.dart';
+
 import 'package:early_learning_flutter_app/core/localization/theme_localizer.dart';
 import '../../../../../core/utils/theme_sounds.dart';
 import 'avurudu_completion_screen.dart';
@@ -37,11 +41,13 @@ class VesakPatternGame extends StatefulWidget {
 
 class _VesakPatternGameState extends State<VesakPatternGame>
     with TickerProviderStateMixin {
+  bool _isNarrating = true;
 
   late AnimationController _successCtrl;
   late Animation<double> _successAnim;
 
   int _currentQuestionIndex = 0;
+  String? _wrongAnswer;
   String? _selectedAnswer;
 
   final List<PatternQuestion> _questions = [
@@ -65,17 +71,24 @@ class _VesakPatternGameState extends State<VesakPatternGame>
   @override
   void initState() {
     super.initState();
+    Future.delayed(const Duration(seconds: 6), () {
+      if (mounted) setState(() => _isNarrating = false);
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
+      int correctIndex = _questions[0].options.indexOf(_questions[0].correctAnswer);
+      Alignment correctAlignment = const Alignment(0.0, 0.66);
+      if (correctIndex == 0) correctAlignment = const Alignment(-0.6, 0.66);
+      if (correctIndex == 2) correctAlignment = const Alignment(0.6, 0.66);
+
       showAvuruduTeacherGuide(
         context,
-        start: const Alignment(0.0, 0.18),
-        end: const Alignment(0.42, 0.66),
-        targets: const [
-          Alignment(0.0, 0.18),
-          Alignment(-0.42, 0.66),
-          Alignment(0.0, 0.66),
-          Alignment(0.42, 0.66),
+        guideType: TeacherGuideType.wand,
+        start: correctAlignment, // Pointer starts from correct tile
+        end: const Alignment(0.0, 0.18), // Moves to empty box
+        targets: [
+          correctAlignment,
+          const Alignment(0.0, 0.18),
         ],
       );
     });
@@ -145,86 +158,57 @@ class _VesakPatternGameState extends State<VesakPatternGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "", // Textless
         themeColor: const Color(0xFFE85D04),
       ),
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1D3557), // Dark blue night
-              Color(0xFF457B9D), // Light blue night
-            ],
+      body: IgnorePointer(ignoring: _isNarrating, child: Stack(
+        children: [
+          const Positioned.fill(
+            child: VesakMagicalBackground(),
           ),
-        ),
-        child: SafeArea(
+          SafeArea(
           child: Column(
             children: [
-              // --- Instruction Card ---
-              if (AvuruduTeacherGuideConfig.showLegacySpeechBubble) Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF8F0),
-                    borderRadius: BorderRadius.circular(20),
-                    border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
-                    boxShadow: const [
-                      BoxShadow(
-                          color: Colors.black26,
-                          blurRadius: 8,
-                          offset: Offset(0, 4)),
-                    ],
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () => ThemeSounds.play('audio/themes/vesak_pattern_prompt.mp3'),
-                        child: Image(image: AppAssets.image('assets/images/items_and_objects/fairy_guide.png'),
-                            height: 65,
-                            fit: BoxFit.contain,
-                            errorBuilder: (_, __, ___) => const Text('🧚',
-                                style: TextStyle(fontSize: 42))),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(
-_speechText,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF7A1F2B),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+              // --- Instruction Card Removed ---
 
               // --- Progress Stars ---
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 8.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(_questions.length, (index) {
-                    bool passed = index < _currentQuestionIndex;
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8.0),
-                      child: Icon(
-                        passed
-                            ? Icons.star_rounded
-                            : Icons.star_outline_rounded,
-                        color:
-                            passed ? const Color(0xFFFFB703) : Colors.white54,
-                        size: 40,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+                  decoration: BoxDecoration(
+                    color: Colors.black26,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(
+                      color: const Color(0xFF2EC4B6),
+                      width: 5,
+                    ),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFF1B8278),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
                       ),
-                    );
-                  }),
+                    ],
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(_questions.length, (index) {
+                      bool passed = index < _currentQuestionIndex;
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                        child: Icon(
+                          passed
+                              ? Icons.star_rounded
+                              : Icons.star_outline_rounded,
+                          color:
+                              passed ? const Color(0xFFFFB703) : Colors.white54,
+                          size: 40,
+                        ),
+                      );
+                    }),
+                  ),
                 ),
               ),
 
@@ -249,9 +233,9 @@ _speechText,
                                 color: const Color(0xFFFFB703), width: 5),
                             boxShadow: const [
                               BoxShadow(
-                                  color: Colors.black26,
-                                  blurRadius: 10,
-                                  offset: Offset(0, 5))
+                                  color: Color(0xFFD49702),
+                                  offset: Offset(0, 5),
+                                  blurRadius: 0)
                             ],
                           ),
                           child: Wrap(
@@ -286,18 +270,19 @@ _speechText,
                                   borderRadius: BorderRadius.circular(16),
                                   border: Border.all(
                                     color: _selectedAnswer != null
-                                        ? const Color(0xFF8338EC)
+                                        ? const Color(0xFF2EC4B6)
                                         : Colors.grey.shade400,
-                                    width: 3,
+                                    width: 4,
                                   ),
-                                  boxShadow: _selectedAnswer != null
-                                      ? const [
-                                          BoxShadow(
-                                              color: Colors.black12,
-                                              blurRadius: 4,
-                                              offset: Offset(0, 2))
-                                        ]
-                                      : null,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: _selectedAnswer != null
+                                          ? const Color(0xFF1B8278)
+                                          : Colors.black12,
+                                      offset: const Offset(0, 4),
+                                      blurRadius: 0,
+                                    ),
+                                  ],
                                 ),
                                 child: Center(
                                   child: _selectedAnswer != null
@@ -325,7 +310,14 @@ _speechText,
                     color: const Color(0xFFFFF8F0),
                     borderRadius: BorderRadius.circular(24),
                     border:
-                        Border.all(color: const Color(0xFFFFB703), width: 3),
+                        Border.all(color: const Color(0xFFFFB703), width: 5),
+                    boxShadow: const [
+                      BoxShadow(
+                        color: Color(0xFFD49702),
+                        offset: Offset(0, 5),
+                        blurRadius: 0,
+                      ),
+                    ],
                   ),
                   child: isCompleted
                       ? AutoNavigateOverlay(
@@ -339,30 +331,14 @@ _speechText,
                               children: _questions[_currentQuestionIndex]
                                   .options
                                   .map((option) {
-                                return GestureDetector(
+                                return _Vesak3DButton(
                                   onTap: () => _checkAnswer(option),
-                                  child: Container(
-                                    margin: const EdgeInsets.symmetric(
-                                        horizontal: 10),
-                                    width: 90,
-                                    height: 90,
-                                    decoration: BoxDecoration(
-                                      color: Colors.white,
-                                      borderRadius: BorderRadius.circular(20),
-                                      border: Border.all(
-                                          color: const Color(0xFFFFB703),
-                                          width: 2),
-                                      boxShadow: const [
-                                        BoxShadow(
-                                            color: Colors.black12,
-                                            blurRadius: 4,
-                                            offset: Offset(0, 2))
-                                      ],
-                                    ),
-                                    child: Center(
-                                      child: Text(option,
-                                          style: const TextStyle(fontSize: 60)),
-                                    ),
+                                  backgroundColor: Colors.white,
+                                  borderColor: const Color(0xFF2EC4B6),
+                                  shadowColor: const Color(0xFF1B8278),
+                                  child: Center(
+                                    child: Text(option,
+                                        style: const TextStyle(fontSize: 60)),
                                   ),
                                 );
                               }).toList(),
@@ -374,7 +350,38 @@ _speechText,
             ],
           ),
         ),
-      ),
+      ],
+      )),
     );
   }
 }
+
+class _Vesak3DButton extends StatelessWidget {
+  final Widget child;
+  final VoidCallback onTap;
+  final Color backgroundColor;
+  final Color borderColor;
+  final Color shadowColor;
+  final double borderRadius;
+
+  const _Vesak3DButton({
+    required this.child,
+    required this.onTap,
+    this.backgroundColor = const Color(0xFFFFB703),
+    this.borderColor = const Color(0xFF2EC4B6),
+    this.shadowColor = const Color(0xFF1B8278),
+    this.borderRadius = 20,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GlossyThemeOptionCard(
+      accentColor: borderColor,
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(borderRadius),
+      child: child,
+    );
+  }
+}
+
+
