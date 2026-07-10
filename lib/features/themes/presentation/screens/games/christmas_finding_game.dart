@@ -140,7 +140,7 @@ class _ChristmasFindingGameState extends State<ChristmasFindingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: "",
+        title: widget.activity.title,
         themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
       body: IgnorePointer(
