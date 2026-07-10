@@ -55,12 +55,13 @@ class _DeepawaliCountingDiyaGameState extends State<DeepawaliCountingDiyaGame>
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.hand,
-        start: const Alignment(-0.45, -0.08),
-        end: const Alignment(0.45, 0.28),
+        start: const Alignment(-0.55, 0.05),
+        end: const Alignment(0.0, 0.05),
         targets: const [
-          Alignment(-0.45, -0.08),
-          Alignment(0.0, 0.08),
-          Alignment(0.45, 0.28),
+          Alignment(-0.55, 0.05),
+          Alignment(-0.18, 0.05),
+          Alignment(0.18, 0.05),
+          Alignment(0.55, 0.05),
         ],
       );
     });

@@ -56,6 +56,19 @@ class _DeepawaliSizeGameState extends State<DeepawaliSizeGame>
       DeviceOrientation.landscapeRight,
     ]);
     
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(-0.45, 0.40),
+        end: const Alignment(-0.50, -0.10),
+        targets: const [
+          Alignment(-0.45, 0.40),
+          Alignment(-0.50, -0.10),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_size_prompt.mp3');
 
     _successCtrl = AnimationController(

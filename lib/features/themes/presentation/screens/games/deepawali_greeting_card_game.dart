@@ -55,14 +55,13 @@ class _DeepawaliGreetingCardGameState extends State<DeepawaliGreetingCardGame>
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(-0.35, 0.70),
-        end: const Alignment(0.0, -0.10),
+        guideType: TeacherGuideType.pointer,
+        start: const Alignment(-0.65, 0.68),
+        end: const Alignment(-0.65, 0.68),
         targets: const [
-          Alignment(-0.35, 0.70),
-          Alignment(0.0, 0.70),
-          Alignment(0.35, 0.70),
-          Alignment(0.0, -0.10),
+          Alignment(-0.65, 0.68),
+          Alignment(0.0, 0.68),
+          Alignment(0.65, 0.68),
         ],
       );
     });

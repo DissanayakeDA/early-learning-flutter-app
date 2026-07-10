@@ -61,6 +61,19 @@ class _DeepawaliShadowGameState extends State<DeepawaliShadowGame>
       DeviceOrientation.landscapeRight,
     ]);
     
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(-0.55, -0.20),
+        end: const Alignment(0.55, 0.20),
+        targets: const [
+          Alignment(-0.55, -0.20),
+          Alignment(0.55, 0.20),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_shadow_prompt.mp3');
 
     _successCtrl = AnimationController(

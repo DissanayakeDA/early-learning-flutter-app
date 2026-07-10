@@ -60,13 +60,13 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.crayon,
-        start: const Alignment(0.0, 0.62),
-        end: const Alignment(0.0, -0.05),
+        start: const Alignment(0.0, 0.68),
+        end: const Alignment(0.0, 0.0),
         targets: const [
-          Alignment(-0.42, 0.62),
-          Alignment(0.0, 0.62),
-          Alignment(0.42, 0.62),
-          Alignment(0.0, -0.05),
+          Alignment(-0.45, 0.68),
+          Alignment(0.0, 0.68),
+          Alignment(0.45, 0.68),
+          Alignment(0.0, 0.0),
         ],
       );
     });
@@ -151,27 +151,38 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
               Expanded(
                 flex: 3,
                 child: Center(
-                  child: Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Beautiful vector CustomPaint flower mandala Rangoli
-                      SizedBox(
-                        width: 250,
-                        height: 250,
-                        child: CustomPaint(
-                          painter: RangoliPainter(
-                            isLit: _isCompleted,
+                  child: _ThreeDContainer(
+                    borderColor: const Color(0xFF7209B7),
+                    shadowColor: const Color(0xFFFFB703),
+                    backgroundColor: const Color(0xFFFFF3E0),
+                    borderRadius: 28,
+                    borderWidth: 5.0,
+                    shadowOffset: 5.0,
+                    width: 270,
+                    height: 270,
+                    padding: const EdgeInsets.all(8),
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        // Beautiful vector CustomPaint flower mandala Rangoli
+                        SizedBox(
+                          width: 230,
+                          height: 230,
+                          child: CustomPaint(
+                            painter: RangoliPainter(
+                              isLit: _isCompleted,
+                            ),
                           ),
                         ),
-                      ),
-                      if (_isCompleted)
-                        ScaleTransition(
-                          scale: _successAnim,
-                          child: const Center(
-                            child: Text('🎉', style: TextStyle(fontSize: 120)),
+                        if (_isCompleted)
+                          ScaleTransition(
+                            scale: _successAnim,
+                            child: const Center(
+                              child: Text('🎉', style: TextStyle(fontSize: 100)),
+                            ),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -195,11 +206,20 @@ class _DeepawaliRangoliColorGameState extends State<DeepawaliRangoliColorGame>
                           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           children: _colors.map((colorMap) {
                             final color = colorMap['color'] as Color;
+                            // Assign the button's own color as the accentColor
+                            Color accentColor;
+                            if (color == Colors.red) {
+                              accentColor = Colors.red;
+                            } else if (color == Colors.yellow) {
+                              accentColor = Colors.amber;
+                            } else {
+                              accentColor = Colors.blue;
+                            }
                             return _ThreeDButton(
                               onTap: () => _onColorSelected(color),
                               borderRadius: 38.0,
                               backgroundColor: color,
-                              borderColor: Colors.white,
+                              borderColor: accentColor,
                               shadowColor: const Color(0xFFE85D04),
                               child: const SizedBox(
                                 width: 68,

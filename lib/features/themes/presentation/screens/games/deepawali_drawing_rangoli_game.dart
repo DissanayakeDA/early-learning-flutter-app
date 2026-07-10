@@ -70,12 +70,11 @@ class _DeepawaliDrawingRangoliGameState
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.crayon,
-        start: const Alignment(-0.48, 0.68),
-        end: const Alignment(0.0, -0.05),
+        start: const Alignment(-0.45, 0.80),
+        end: const Alignment(0.30, -0.35),
         targets: const [
-          Alignment(-0.48, 0.68),
-          Alignment(0.0, -0.05),
-          Alignment(0.0, 0.18),
+          Alignment(-0.45, 0.80),
+          Alignment(0.30, -0.35),
         ],
       );
     });

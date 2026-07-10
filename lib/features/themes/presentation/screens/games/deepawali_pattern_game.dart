@@ -78,14 +78,12 @@ class _DeepawaliPatternGameState extends State<DeepawaliPatternGame>
       if (!mounted) return;
       showAvuruduTeacherGuide(
         context,
-        guideType: TeacherGuideType.pointer,
-        start: const Alignment(0.0, 0.18),
-        end: const Alignment(0.42, 0.66),
+        guideType: TeacherGuideType.wand,
+        start: const Alignment(0.0, 0.65),
+        end: const Alignment(0.48, -0.15),
         targets: const [
-          Alignment(0.0, 0.18),
-          Alignment(-0.42, 0.66),
-          Alignment(0.0, 0.66),
-          Alignment(0.42, 0.66),
+          Alignment(0.0, 0.65),
+          Alignment(0.48, -0.15),
         ],
       );
     });

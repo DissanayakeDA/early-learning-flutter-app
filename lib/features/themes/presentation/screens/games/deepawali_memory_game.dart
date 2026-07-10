@@ -65,12 +65,11 @@ class _DeepawaliMemoryGameState extends State<DeepawaliMemoryGame>
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(-0.48, -0.18),
-        end: const Alignment(0.48, 0.38),
+        start: const Alignment(-0.50, -0.15),
+        end: const Alignment(0.50, 0.25),
         targets: const [
-          Alignment(-0.48, -0.18),
-          Alignment(0.0, 0.10),
-          Alignment(0.48, 0.38),
+          Alignment(-0.50, -0.15),
+          Alignment(0.50, 0.25),
         ],
       );
     });

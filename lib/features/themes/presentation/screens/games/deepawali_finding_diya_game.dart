@@ -64,13 +64,12 @@ class _DeepawaliFindingDiyaGameState extends State<DeepawaliFindingDiyaGame>
       showAvuruduTeacherGuide(
         context,
         guideType: TeacherGuideType.pointer,
-        start: const Alignment(-0.50, -0.22),
-        end: const Alignment(0.55, 0.42),
+        start: const Alignment(-0.50, 0.15),
+        end: const Alignment(-0.50, 0.15),
         targets: const [
-          Alignment(-0.50, -0.22),
-          Alignment(0.35, -0.02),
-          Alignment(-0.15, 0.35),
-          Alignment(0.55, 0.42),
+          Alignment(-0.50, 0.15),
+          Alignment(0.35, -0.30),
+          Alignment(0.55, 0.40),
         ],
       );
     });

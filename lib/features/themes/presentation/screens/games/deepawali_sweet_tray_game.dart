@@ -49,6 +49,19 @@ class _DeepawaliSweetTrayGameState extends State<DeepawaliSweetTrayGame>
       DeviceOrientation.landscapeRight,
     ]);
     
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      showAvuruduTeacherGuide(
+        context,
+        guideType: TeacherGuideType.hand,
+        start: const Alignment(-0.55, 0.55),
+        end: const Alignment(0.0, -0.05),
+        targets: const [
+          Alignment(-0.55, 0.55),
+          Alignment(0.0, -0.05),
+        ],
+      );
+    });
     ThemeSounds.play('audio/themes/deepawali_sweet_tray_prompt.mp3');
 
     _successCtrl = AnimationController(

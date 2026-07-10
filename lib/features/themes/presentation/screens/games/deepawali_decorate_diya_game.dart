@@ -58,13 +58,11 @@ class _DeepawaliDecorateDiyaGameState extends State<DeepawaliDecorateDiyaGame>
       showAvuruduTeacherGuide(
         context,
         action: AvuruduGuideAction.drag,
-        guideType: TeacherGuideType.hand,
-        start: const Alignment(0.0, 0.72),
+        guideType: TeacherGuideType.wand,
+        start: const Alignment(-0.45, 0.72),
         end: const Alignment(0.0, -0.05),
         targets: const [
-          Alignment(-0.42, 0.72),
-          Alignment(0.0, 0.72),
-          Alignment(0.42, 0.72),
+          Alignment(-0.45, 0.72),
           Alignment(0.0, -0.05),
         ],
       );
