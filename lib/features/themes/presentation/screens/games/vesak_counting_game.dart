@@ -152,7 +152,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "",
         themeColor: const Color(0xFFE85D04),
       ),
       body: IgnorePointer(
@@ -422,32 +422,7 @@ class _VesakCountingGameState extends State<VesakCountingGame>
                               ),
                             ],
                           )
-                        : Center(
-                            child: GestureDetector(
-                              onTap: () => _playAudio(
-                                  'audio/themes/vesak_counting_prompt.mp3'),
-                              child: VesakHoverFloat(
-                                child: Container(
-                                  width: 64,
-                                  height: 64,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: kVesakTeal,
-                                    border: Border.all(
-                                        color: Colors.white, width: 3),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: kVesakTealDeep,
-                                          blurRadius: 0,
-                                          offset: Offset(0, 4))
-                                    ],
-                                  ),
-                                  child: const Icon(Icons.volume_up_rounded,
-                                      color: Colors.white, size: 30),
-                                ),
-                              ),
-                            ),
-                          ),
+                        : const SizedBox(height: 64),
                   ),
                 ],
               ),

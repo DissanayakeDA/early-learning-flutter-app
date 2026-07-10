@@ -161,7 +161,7 @@ class _VesakPatternGameState extends State<VesakPatternGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: ThemeAppBar(title: widget.activity.title, themeColor: const Color(0xFFE85D04)),
+      appBar: ThemeAppBar(title: "", themeColor: const Color(0xFFE85D04)),
       body: IgnorePointer(
         ignoring: _isNarrating,
         child: Stack(

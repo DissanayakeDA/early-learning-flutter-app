@@ -117,7 +117,7 @@ class _ChristmasDrawingGameState extends State<ChristmasDrawingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "",
         themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
       body: IgnorePointer(

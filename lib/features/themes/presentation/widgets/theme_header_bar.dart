@@ -54,69 +54,70 @@ class ThemeHeaderBar extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
-          // Title Banner
           Expanded(
             child: Center(
-              child: AvuruduTeacherGuideConfig.showActivityNames
-                  ? Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 9),
-                      decoration: BoxDecoration(
-                        color: themeColor,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: Colors.white, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: themeColor.withValues(alpha: 0.35),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Text('🍃', style: TextStyle(fontSize: 15)),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              title,
-                              maxLines: 2,
-                              textAlign: TextAlign.center,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.w900,
-                                fontSize: 14,
+              child: title.isEmpty
+                  ? const SizedBox.shrink()
+                  : (AvuruduTeacherGuideConfig.showActivityNames
+                      ? Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 18, vertical: 9),
+                          decoration: BoxDecoration(
+                            color: themeColor,
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: themeColor.withValues(alpha: 0.35),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
                               ),
-                            ),
+                            ],
                           ),
-                          const SizedBox(width: 6),
-                          const Text('🍃', style: TextStyle(fontSize: 15)),
-                        ],
-                      ),
-                    )
-                  : Container(
-                      width: 56,
-                      height: 42,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: themeColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                        boxShadow: [
-                          BoxShadow(
-                            color: themeColor.withValues(alpha: 0.35),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              const Text('🍃', style: TextStyle(fontSize: 15)),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  title,
+                                  maxLines: 2,
+                                  textAlign: TextAlign.center,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w900,
+                                    fontSize: 14,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 6),
+                              const Text('🍃', style: TextStyle(fontSize: 15)),
+                            ],
                           ),
-                        ],
-                      ),
-                      child: const Text(
-                        '🍃',
-                        style: TextStyle(fontSize: 18),
-                      ),
-                    ),
+                        )
+                      : Container(
+                          width: 56,
+                          height: 42,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: themeColor,
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 2),
+                            boxShadow: [
+                              BoxShadow(
+                                color: themeColor.withValues(alpha: 0.35),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Text(
+                            '🍃',
+                            style: TextStyle(fontSize: 18),
+                          ),
+                        )),
             ),
           ),
           // Actions or Placeholder to balance center alignment

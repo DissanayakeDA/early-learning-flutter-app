@@ -151,7 +151,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
 
     return Scaffold(
       extendBodyBehindAppBar: true,
-      appBar: ThemeAppBar(title: widget.activity.title, themeColor: const Color(0xFFE85D04)),
+      appBar: ThemeAppBar(title: "", themeColor: const Color(0xFFE85D04)),
       body: IgnorePointer(
         ignoring: _isNarrating,
         child: Stack(
@@ -439,32 +439,7 @@ class _VesakFindingGameState extends State<VesakFindingGame>
                               ),
                             ],
                           )
-                        : Center(
-                            child: GestureDetector(
-                              onTap: () => _playAudio(
-                                  'audio/themes/vesak_finding_prompt.mp3'),
-                              child: VesakHoverFloat(
-                                child: Container(
-                                  width: 60,
-                                  height: 60,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: kVesakTeal,
-                                    border: Border.all(
-                                        color: Colors.white, width: 3),
-                                    boxShadow: const [
-                                      BoxShadow(
-                                          color: kVesakTealDeep,
-                                          blurRadius: 0,
-                                          offset: Offset(0, 4))
-                                    ],
-                                  ),
-                                  child: const Icon(Icons.volume_up_rounded,
-                                      color: Colors.white, size: 28),
-                                ),
-                              ),
-                            ),
-                          ),
+                        : const SizedBox(height: 60),
                   ),
                 ],
               ),

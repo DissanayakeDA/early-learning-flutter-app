@@ -131,7 +131,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
     return Scaffold(
       extendBodyBehindAppBar: true,
       appBar: ThemeAppBar(
-        title: widget.activity.title,
+        title: "",
         themeColor: const Color(0xFF2F9E44), // Forest Green
       ),
       body: IgnorePointer(
@@ -312,36 +312,7 @@ class _ChristmasCountingGameState extends State<ChristmasCountingGame>
                             ),
                           ],
                         )
-                      : Center(
-                          child: GestureDetector(
-                            onTap: () => ThemeSounds.play(
-                                'audio/themes/christmas_counting_prompt.mp3'),
-                            child: ChristmasHoverFloat(
-                              child: Container(
-                                width: 64,
-                                height: 64,
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: kChristmasGreen,
-                                  border: Border.all(
-                                      color: Colors.white, width: 3),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: kChristmasGreenDeep,
-                                      blurRadius: 0,
-                                      offset: Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-                                child: const Icon(
-                                  Icons.volume_up_rounded,
-                                  color: Colors.white,
-                                  size: 30,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
+                      : const SizedBox(height: 64),
                 ),
               ],
             ),
